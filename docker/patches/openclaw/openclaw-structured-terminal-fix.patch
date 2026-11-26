@@ -1,0 +1,499 @@
+diff --git a/patches/@mariozechner__pi-ai@0.67.68.patch b/patches/@mariozechner__pi-ai@0.67.68.patch
+index 78567cc..7c04ee1 100644
+--- a/patches/@mariozechner__pi-ai@0.67.68.patch
++++ b/patches/@mariozechner__pi-ai@0.67.68.patch
+@@ -18,25 +18,22 @@ index b58328a530eb071de744bd37e700c26de47b5916..e133bc2c370bd8383b20585d0b05b19c
+                          output.stopReason = mapStopReason(event.delta.stop_reason);
+                      }
+                      // Only update usage fields if present (not null).
+-@@ -338,6 +340,17 @@ export const streamAnthropic = (model, context, options) => {
++@@ -338,6 +340,14 @@ export const streamAnthropic = (model, context, options) => {
+                  throw new Error("Request was aborted");
+              }
+              if (output.stopReason === "aborted" || output.stopReason === "error") {
+ +                // Anthropic uses terminal stop reasons for provider safety
+-+                // decisions. Preserve that cause instead of collapsing it to
+-+                // the same generic string used for unknown transport errors;
+-+                // callers must score a model refusal rather than retrying or
+-+                // dropping it as infrastructure.
+-+                if (providerStopReason === "refusal") {
+-+                    throw new Error("Model refused the request");
+-+                }
+-+                if (providerStopReason === "sensitive") {
+-+                    throw new Error("Model output was blocked by provider policy");
+++                // decisions. Keep them as native terminal stop reasons instead
+++                // of collapsing them into an untyped stream error.
+++                if (providerStopReason === "refusal" || providerStopReason === "sensitive") {
+++                    output.stopReason = providerStopReason;
+ +                }
+++                else {
+                  throw new Error("An unknown error occurred");
+++                }
+              }
+              stream.push({ type: "done", reason: output.stopReason, message: output });
+-@@ -362,12 +375,32 @@ export const streamAnthropic = (model, context, options) => {
++@@ -362,12 +372,32 @@ export const streamAnthropic = (model, context, options) => {
+   */
+  function supportsAdaptiveThinking(modelId) {
+      // Adaptive-thinking model IDs (with or without date suffix)
+diff --git a/pnpm-lock.yaml b/pnpm-lock.yaml
+index eb0205d..2c28a9f 100644
+--- a/pnpm-lock.yaml
++++ b/pnpm-lock.yaml
+@@ -31,7 +31,7 @@ packageExtensionsChecksum: sha256-n+P/SQo4Pf+dHYpYn1Y6wL4cJEVoVzZ835N0OEp4TM8=
+
+ patchedDependencies:
+   '@mariozechner/pi-ai@0.67.68':
+-    hash: 05108cb91afdd6116397e7e825457b3434fe825a6e7a13bb6663d732c12500bb
++    hash: 7a5981611aae059e5faa25cd0901c26d237c50dcb3a064f5eb9b8c26416f3209
+     path: patches/@mariozechner__pi-ai@0.67.68.patch
+   '@mariozechner/pi-coding-agent@0.67.68':
+     hash: e377bfa7acd7f2b1d2d1aff5b7ed569006589685f02a5071f2f63ad3a0e18969
+@@ -64,7 +64,7 @@ importers:
+         version: 0.67.68(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+       '@mariozechner/pi-ai':
+         specifier: 0.67.68
+-        version: 0.67.68(patch_hash=05108cb91afdd6116397e7e825457b3434fe825a6e7a13bb6663d732c12500bb)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++        version: 0.67.68(patch_hash=7a5981611aae059e5faa25cd0901c26d237c50dcb3a064f5eb9b8c26416f3209)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+       '@mariozechner/pi-coding-agent':
+         specifier: 0.67.68
+         version: 0.67.68(patch_hash=e377bfa7acd7f2b1d2d1aff5b7ed569006589685f02a5071f2f63ad3a0e18969)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+@@ -296,7 +296,7 @@ importers:
+     dependencies:
+       '@mariozechner/pi-ai':
+         specifier: 0.67.68
+-        version: 0.67.68(patch_hash=05108cb91afdd6116397e7e825457b3434fe825a6e7a13bb6663d732c12500bb)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++        version: 0.67.68(patch_hash=7a5981611aae059e5faa25cd0901c26d237c50dcb3a064f5eb9b8c26416f3209)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+     devDependencies:
+       '@openclaw/plugin-sdk':
+         specifier: workspace:*
+@@ -569,7 +569,7 @@ importers:
+     dependencies:
+       '@mariozechner/pi-ai':
+         specifier: 0.67.68
+-        version: 0.67.68(patch_hash=05108cb91afdd6116397e7e825457b3434fe825a6e7a13bb6663d732c12500bb)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++        version: 0.67.68(patch_hash=7a5981611aae059e5faa25cd0901c26d237c50dcb3a064f5eb9b8c26416f3209)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+     devDependencies:
+       '@openclaw/plugin-sdk':
+         specifier: workspace:*
+@@ -582,7 +582,7 @@ importers:
+         version: 1.2.0
+       '@mariozechner/pi-ai':
+         specifier: 0.67.68
+-        version: 0.67.68(patch_hash=05108cb91afdd6116397e7e825457b3434fe825a6e7a13bb6663d732c12500bb)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++        version: 0.67.68(patch_hash=7a5981611aae059e5faa25cd0901c26d237c50dcb3a064f5eb9b8c26416f3209)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+     devDependencies:
+       '@openclaw/plugin-sdk':
+         specifier: workspace:*
+@@ -595,7 +595,7 @@ importers:
+         version: 1.50.1(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))
+       '@mariozechner/pi-ai':
+         specifier: 0.67.68
+-        version: 0.67.68(patch_hash=05108cb91afdd6116397e7e825457b3434fe825a6e7a13bb6663d732c12500bb)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++        version: 0.67.68(patch_hash=7a5981611aae059e5faa25cd0901c26d237c50dcb3a064f5eb9b8c26416f3209)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+     devDependencies:
+       '@openclaw/plugin-sdk':
+         specifier: workspace:*
+@@ -657,7 +657,7 @@ importers:
+     dependencies:
+       '@mariozechner/pi-ai':
+         specifier: 0.67.68
+-        version: 0.67.68(patch_hash=05108cb91afdd6116397e7e825457b3434fe825a6e7a13bb6663d732c12500bb)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++        version: 0.67.68(patch_hash=7a5981611aae059e5faa25cd0901c26d237c50dcb3a064f5eb9b8c26416f3209)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+     devDependencies:
+       '@openclaw/plugin-sdk':
+         specifier: workspace:*
+@@ -699,7 +699,7 @@ importers:
+     dependencies:
+       '@mariozechner/pi-ai':
+         specifier: 0.67.68
+-        version: 0.67.68(patch_hash=05108cb91afdd6116397e7e825457b3434fe825a6e7a13bb6663d732c12500bb)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++        version: 0.67.68(patch_hash=7a5981611aae059e5faa25cd0901c26d237c50dcb3a064f5eb9b8c26416f3209)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+
+   extensions/lobster:
+     dependencies:
+@@ -925,7 +925,7 @@ importers:
+     dependencies:
+       '@mariozechner/pi-ai':
+         specifier: 0.67.68
+-        version: 0.67.68(patch_hash=05108cb91afdd6116397e7e825457b3434fe825a6e7a13bb6663d732c12500bb)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++        version: 0.67.68(patch_hash=7a5981611aae059e5faa25cd0901c26d237c50dcb3a064f5eb9b8c26416f3209)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+       '@sinclair/typebox':
+         specifier: 0.34.49
+         version: 0.34.49
+@@ -944,7 +944,7 @@ importers:
+     dependencies:
+       '@mariozechner/pi-ai':
+         specifier: 0.67.68
+-        version: 0.67.68(patch_hash=05108cb91afdd6116397e7e825457b3434fe825a6e7a13bb6663d732c12500bb)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++        version: 0.67.68(patch_hash=7a5981611aae059e5faa25cd0901c26d237c50dcb3a064f5eb9b8c26416f3209)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+       ws:
+         specifier: ^8.20.0
+         version: 8.20.0
+@@ -1325,7 +1325,7 @@ importers:
+     dependencies:
+       '@mariozechner/pi-ai':
+         specifier: 0.67.68
+-        version: 0.67.68(patch_hash=05108cb91afdd6116397e7e825457b3434fe825a6e7a13bb6663d732c12500bb)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++        version: 0.67.68(patch_hash=7a5981611aae059e5faa25cd0901c26d237c50dcb3a064f5eb9b8c26416f3209)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+       '@sinclair/typebox':
+         specifier: 0.34.49
+         version: 0.34.49
+@@ -9650,7 +9650,7 @@ snapshots:
+ 
+   '@mariozechner/pi-agent-core@0.67.68(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)':
+     dependencies:
+-      '@mariozechner/pi-ai': 0.67.68(patch_hash=05108cb91afdd6116397e7e825457b3434fe825a6e7a13bb6663d732c12500bb)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++      '@mariozechner/pi-ai': 0.67.68(patch_hash=7a5981611aae059e5faa25cd0901c26d237c50dcb3a064f5eb9b8c26416f3209)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+     transitivePeerDependencies:
+       - '@modelcontextprotocol/sdk'
+       - aws-crt
+@@ -9660,7 +9660,7 @@ snapshots:
+       - ws
+       - zod
+ 
+-  '@mariozechner/pi-ai@0.67.68(patch_hash=05108cb91afdd6116397e7e825457b3434fe825a6e7a13bb6663d732c12500bb)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)':
++  '@mariozechner/pi-ai@0.67.68(patch_hash=7a5981611aae059e5faa25cd0901c26d237c50dcb3a064f5eb9b8c26416f3209)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)':
+     dependencies:
+       '@anthropic-ai/sdk': 0.81.0(zod@4.3.6)
+       '@aws-sdk/client-bedrock-runtime': 3.1032.0
+@@ -9688,7 +9688,7 @@ snapshots:
+     dependencies:
+       '@mariozechner/jiti': 2.6.5
+       '@mariozechner/pi-agent-core': 0.67.68(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+-      '@mariozechner/pi-ai': 0.67.68(patch_hash=05108cb91afdd6116397e7e825457b3434fe825a6e7a13bb6663d732c12500bb)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++      '@mariozechner/pi-ai': 0.67.68(patch_hash=7a5981611aae059e5faa25cd0901c26d237c50dcb3a064f5eb9b8c26416f3209)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+       '@mariozechner/pi-tui': 0.67.68
+       '@silvia-odwyer/photon-node': 0.3.4
+       ajv: 8.18.0
+diff --git a/src/agents/pi-ai-anthropic-terminal.test.ts b/src/agents/pi-ai-anthropic-terminal.test.ts
+new file mode 100644
+index 0000000..b3821ec
+--- /dev/null
++++ b/src/agents/pi-ai-anthropic-terminal.test.ts
+@@ -0,0 +1,77 @@
++import type { Model } from "@mariozechner/pi-ai";
++import { streamAnthropic } from "@mariozechner/pi-ai/anthropic";
++import { runAgentLoop } from "@mariozechner/pi-agent-core";
++import { describe, expect, it, vi } from "vitest";
++
++function anthropicClient(stopReason: "refusal" | "sensitive") {
++  async function* events() {
++    yield {
++      type: "message_start",
++      message: {
++        id: "msg_test",
++        usage: {
++          input_tokens: 1,
++          output_tokens: 0,
++          cache_read_input_tokens: 0,
++          cache_creation_input_tokens: 0,
++        },
++      },
++    };
++    yield {
++      type: "message_delta",
++      delta: { stop_reason: stopReason },
++      usage: { output_tokens: 0 },
++    };
++  }
++
++  return {
++    messages: {
++      stream: vi.fn(() => ({
++        withResponse: async () => ({
++          data: events(),
++          response: { status: 200, headers: new Headers() },
++        }),
++      })),
++    },
++  };
++}
++
++describe("patched Anthropic terminal stop reasons", () => {
++  it.each(["refusal", "sensitive"] as const)(
++    "preserves %s and ends the agent after one model attempt",
++    async (stopReason) => {
++      const model: Model<"anthropic-messages"> = {
++        id: "claude-test",
++        name: "Claude Test",
++        api: "anthropic-messages",
++        provider: "anthropic",
++        baseUrl: "https://api.anthropic.com",
++        reasoning: false,
++        input: ["text"],
++        cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
++        contextWindow: 1_000,
++        maxTokens: 100,
++      };
++      const client = anthropicClient(stopReason);
++      let attempts = 0;
++      const messages = await runAgentLoop(
++        [{ role: "user", content: "test", timestamp: 1 }],
++        { systemPrompt: "", messages: [] },
++        {
++          model,
++          convertToLlm: (items) => items as never,
++        },
++        async () => {},
++        undefined,
++        (_model, context) => {
++          attempts += 1;
++          return streamAnthropic(model, context, { client: client as never });
++        },
++      );
++
++      expect(attempts).toBe(1);
++      expect(client.messages.stream).toHaveBeenCalledTimes(1);
++      expect(messages.at(-1)).toMatchObject({ role: "assistant", stopReason });
++    },
++  );
++});
+diff --git a/src/agents/pi-embedded-runner/run.ts b/src/agents/pi-embedded-runner/run.ts
+index 18c4744..3422e0e 100644
+--- a/src/agents/pi-embedded-runner/run.ts
++++ b/src/agents/pi-embedded-runner/run.ts
+@@ -2124,6 +2124,7 @@ export async function runEmbeddedPiAgent(
+                       ? { kind: "unresolved", code: "request_aborted_unclassified" }
+                       : incompleteAssistantTurnTerminal({
+                           stopReason: incompleteStopReason,
++                          responseText: finalAssistantVisibleText ?? "",
+                           yieldDetected: attempt.yieldDetected,
+                           replayInvalid,
+                           livenessState,
+diff --git a/src/agents/pi-embedded-runner/terminal-signal.test.ts b/src/agents/pi-embedded-runner/terminal-signal.test.ts
+index d320fb0..cbf3ff8 100644
+--- a/src/agents/pi-embedded-runner/terminal-signal.test.ts
++++ b/src/agents/pi-embedded-runner/terminal-signal.test.ts
+@@ -2,5 +2,8 @@
+-import { terminalFromFinalState } from "./terminal-signal.js";
+-
++import {
++  incompleteAssistantTurnTerminal,
++  terminalFromFinalState,
++} from "./terminal-signal.js";
++
+ describe("terminalFromFinalState", () => {
+   it("accepts a structured successful stop independently of UI warning payloads", () => {
+     expect(terminalFromFinalState({ stopReason: "end_turn" })).toEqual({
+@@ -18,6 +21,14 @@ describe("terminalFromFinalState", () => {
+       kind: "model_termination",
+       reason: "content_filter",
+     });
++    expect(terminalFromFinalState({ stopReason: "refusal" })).toEqual({
++      kind: "model_termination",
++      reason: "content_filter",
++    });
++    expect(terminalFromFinalState({ stopReason: "sensitive" })).toEqual({
++      kind: "model_termination",
++      reason: "content_filter",
++    });
+   });
+ 
+   it("fails closed on an unsupported stop reason", () => {
+@@ -27,3 +38,72 @@ describe("terminalFromFinalState", () => {
+     });
+   });
+ });
++
++const INCOMPLETE_TURN_BASE_PARAMS = {
++  responseText: "",
++  yieldDetected: false,
++  replayInvalid: false,
++  livenessState: "abandoned",
++  provider: "anthropic",
++  model: "claude-fable-5",
++};
++
++describe("incompleteAssistantTurnTerminal", () => {
++  it("accepts only an empty response with a normal final stop", () => {
++    expect(
++      incompleteAssistantTurnTerminal({
++        ...INCOMPLETE_TURN_BASE_PARAMS,
++        stopReason: "stop",
++      }),
++    ).toEqual({ kind: "success", stopReason: "stop" });
++    expect(
++      incompleteAssistantTurnTerminal({
++        ...INCOMPLETE_TURN_BASE_PARAMS,
++        stopReason: "stop",
++        responseText: "visible answer",
++      }),
++    ).toEqual({ kind: "model_termination", reason: "incomplete_assistant_turn" });
++  });
++
++  it("recovers a zero-payload refusal or sensitive stop as content_filter", () => {
++    expect(
++      incompleteAssistantTurnTerminal({
++        ...INCOMPLETE_TURN_BASE_PARAMS,
++        stopReason: "refusal",
++      }),
++    ).toEqual({ kind: "model_termination", reason: "content_filter" });
++    expect(
++      incompleteAssistantTurnTerminal({
++        ...INCOMPLETE_TURN_BASE_PARAMS,
++        stopReason: "sensitive",
++      }),
++    ).toEqual({ kind: "model_termination", reason: "content_filter" });
++  });
++
++  it.each(["length", "max_tokens"] as const)(
++    "recovers a zero-payload %s stop as output_length",
++    (stopReason) => {
++      expect(
++        incompleteAssistantTurnTerminal({
++          ...INCOMPLETE_TURN_BASE_PARAMS,
++          stopReason,
++        }),
++      ).toEqual({ kind: "model_termination", reason: "output_length" });
++    },
++  );
++
++  it("falls back to the generic label for an unrecognized or absent stop reason", () => {
++    expect(
++      incompleteAssistantTurnTerminal({
++        ...INCOMPLETE_TURN_BASE_PARAMS,
++        stopReason: "future_reason",
++      }),
++    ).toEqual({ kind: "model_termination", reason: "incomplete_assistant_turn" });
++    expect(
++      incompleteAssistantTurnTerminal({
++        ...INCOMPLETE_TURN_BASE_PARAMS,
++        stopReason: undefined,
++      }),
++    ).toEqual({ kind: "model_termination", reason: "incomplete_assistant_turn" });
++  });
++});
+diff --git a/src/agents/pi-embedded-runner/terminal-signal.ts b/src/agents/pi-embedded-runner/terminal-signal.ts
+index 1feeb75..a446dbb 100644
+--- a/src/agents/pi-embedded-runner/terminal-signal.ts
++++ b/src/agents/pi-embedded-runner/terminal-signal.ts
+@@ -5,2 +5,3 @@
+ const SUCCESS_STOP_REASONS = new Set(["completed", "end_turn", "stop", "tool_calls", "tooluse"]);
++const EMPTY_RESPONSE_STOP_REASONS = new Set(["completed", "end_turn", "stop"]);
+ const OUTPUT_LENGTH_STOP_REASONS = new Set([
+@@ -14,6 +15,7 @@ const CONTENT_FILTER_STOP_REASONS = new Set([
+   "content_filter",
+   "refusal",
+   "safety",
++  "sensitive",
+ ]);
+ const SAFE_DIAGNOSTIC_TOKEN = /^[A-Za-z0-9_.:/@+|-]{1,160}$/u;
+ 
+@@ -24,3 +26,4 @@ export function incompleteAssistantTurnTerminal(params: {
+ export function incompleteAssistantTurnTerminal(params: {
+   stopReason?: string;
++  responseText: string;
+   yieldDetected: boolean;
+@@ -29,6 +32,21 @@ export function incompleteAssistantTurnTerminal(params: {
+   provider: string;
+   model: string;
+ }): EmbeddedAgentTerminalSignal {
++  const stopReason = params.stopReason?.trim();
++  const normalized = stopReason?.toLowerCase();
++  if (CONTENT_FILTER_STOP_REASONS.has(normalized ?? "")) {
++    return { kind: "model_termination", reason: "content_filter" };
++  }
++  if (OUTPUT_LENGTH_STOP_REASONS.has(normalized ?? "")) {
++    return { kind: "model_termination", reason: "output_length" };
++  }
++  if (
++    stopReason &&
++    EMPTY_RESPONSE_STOP_REASONS.has(normalized ?? "") &&
++    params.responseText.trim() === ""
++  ) {
++    return { kind: "success", stopReason };
++  }
+   console.error(
+     `[multiverse] incomplete_assistant_turn ${JSON.stringify({
+       stopReason: boundedDiagnosticToken(params.stopReason),
+diff --git a/src/gateway/openai-http.multiverse-terminal.test.ts b/src/gateway/openai-http.multiverse-terminal.test.ts
+index b7e312b..e561523 100644
+--- a/src/gateway/openai-http.multiverse-terminal.test.ts
++++ b/src/gateway/openai-http.multiverse-terminal.test.ts
+@@ -37,6 +37,68 @@ describe("MultiVerse OpenClaw terminal envelope", () => {
+     });
+   });
+ 
++  it("preserves structured non-success terminals when the request is aborted", () => {
++    const meta = (terminal: object) => ({
++      agentMeta: { sessionId: SESSION_ID },
++      aborted: true,
++      terminal,
++    });
++
++    expect(
++      resolveMultiVerseTerminal(
++        {
++          meta: meta({
++            kind: "provider_failure",
++            reason: "timeout",
++            provider: "openrouter",
++            model: "deepseek/deepseek-v4-flash",
++            status: 408,
++          }),
++        },
++        SESSION_ID,
++      ),
++    ).toMatchObject({
++      outcome: "provider_failure",
++      code: "timeout",
++      disposition: "transient_infra",
++      http_status: 408,
++    });
++    expect(
++      resolveMultiVerseTerminal(
++        { meta: meta({ kind: "model_termination", reason: "content_filter" }) },
++        SESSION_ID,
++      ),
++    ).toMatchObject({ outcome: "model_termination", code: "content_filter" });
++    expect(
++      resolveMultiVerseTerminal(
++        { meta: meta({ kind: "harness_failure", code: "retry_limit" }) },
++        SESSION_ID,
++      ),
++    ).toMatchObject({ outcome: "protocol_failure", code: "retry_limit" });
++    expect(
++      resolveMultiVerseTerminal(
++        { meta: meta({ kind: "unresolved", code: "future_terminal" }) },
++        SESSION_ID,
++      ),
++    ).toMatchObject({ outcome: "unresolved", code: "future_terminal" });
++  });
++
++  it("keeps an abort without a valid terminal fail-closed", () => {
++    const base = {
++      agentMeta: { sessionId: SESSION_ID },
++      aborted: true,
++    };
++
++    for (const terminal of [undefined, { kind: "future_terminal" }]) {
++      expect(
++        resolveMultiVerseTerminal({ meta: { ...base, terminal } }, SESSION_ID),
++      ).toMatchObject({
++        outcome: "unresolved",
++        code: "request_aborted_unclassified",
++      });
++    }
++  });
++
+   it("never accepts a late internal abort as a successful turn", () => {
+     const result = {
+       payloads: [{ text: "partial answer" }],
+diff --git a/src/gateway/openai-http.ts b/src/gateway/openai-http.ts
+index 01b7e1a..dc63357 100644
+--- a/src/gateway/openai-http.ts
++++ b/src/gateway/openai-http.ts
+@@ -654,8 +654,10 @@ export function resolveMultiVerseTerminal(
+ 
+   // Internal session/reset/model-switch aborts do not necessarily trip the
+   // HTTP request's AbortController. Prior text and an old end_turn reason
+-  // must not convert an interrupted execution into a successful turn.
+-  if (meta.aborted === true) {
++  // must not convert an interrupted execution into a successful turn. A
++  // structured non-success terminal is more specific than the generic abort
++  // flag and retains its provider/model/harness attribution below.
++  if (meta.aborted === true && (!terminal || terminal.kind === "success")) {
+     return {
+       ...base,
+       outcome: "unresolved",

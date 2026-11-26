@@ -1,0 +1,844 @@
+diff --git a/patches/@mariozechner__pi-ai@0.67.68.patch b/patches/@mariozechner__pi-ai@0.67.68.patch
+index bc73c58..26377f7 100644
+--- a/patches/@mariozechner__pi-ai@0.67.68.patch
++++ b/patches/@mariozechner__pi-ai@0.67.68.patch
+@@ -82,6 +82,15 @@ index 3c76d76..41f6dc4 100644
+                          stream.push({
+                              type: "toolcall_end",
+                              contentIndex: blockIndex(),
++@@ -367,7 +370,7 @@ function buildParams(model, context, options) {
++         params.reasoning_effort = mapReasoningEffort(options.reasoningEffort, compat.reasoningEffortMap);
++     }
++     // OpenRouter provider routing preferences
++-    if (model.baseUrl.includes("openrouter.ai") && model.compat?.openRouterRouting) {
+++    if ((model.provider === "openrouter" || model.baseUrl.includes("openrouter.ai")) && model.compat?.openRouterRouting) {
++         params.provider = model.compat.openRouterRouting;
++     }
++     // Vercel AI Gateway provider routing preferences
+ @@ -430,6 +433,7 @@ export function convertMessages(model, context, compat) {
+          return id;
+      };
+diff --git a/pnpm-lock.yaml b/pnpm-lock.yaml
+index e329bac..89f8267 100644
+--- a/pnpm-lock.yaml
++++ b/pnpm-lock.yaml
+@@ -31,7 +31,7 @@ packageExtensionsChecksum: sha256-n+P/SQo4Pf+dHYpYn1Y6wL4cJEVoVzZ835N0OEp4TM8=
+ 
+ patchedDependencies:
+   '@mariozechner/pi-ai@0.67.68':
+-    hash: 1f23d3c17bba33e08d41a04ff08b12a2d6952cbe98c8f7367ef75c614c7e08dc
++    hash: 7117f54f5370aa557ddc391090a11c1f8a2a555d8186bb2b8ddf9229dae9562e
+     path: patches/@mariozechner__pi-ai@0.67.68.patch
+   '@mariozechner/pi-coding-agent@0.67.68':
+     hash: e377bfa7acd7f2b1d2d1aff5b7ed569006589685f02a5071f2f63ad3a0e18969
+@@ -64,7 +64,7 @@ importers:
+         version: 0.67.68(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+       '@mariozechner/pi-ai':
+         specifier: 0.67.68
+-        version: 0.67.68(patch_hash=1f23d3c17bba33e08d41a04ff08b12a2d6952cbe98c8f7367ef75c614c7e08dc)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++        version: 0.67.68(patch_hash=7117f54f5370aa557ddc391090a11c1f8a2a555d8186bb2b8ddf9229dae9562e)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+       '@mariozechner/pi-coding-agent':
+         specifier: 0.67.68
+         version: 0.67.68(patch_hash=e377bfa7acd7f2b1d2d1aff5b7ed569006589685f02a5071f2f63ad3a0e18969)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+@@ -296,7 +296,7 @@ importers:
+     dependencies:
+       '@mariozechner/pi-ai':
+         specifier: 0.67.68
+-        version: 0.67.68(patch_hash=1f23d3c17bba33e08d41a04ff08b12a2d6952cbe98c8f7367ef75c614c7e08dc)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++        version: 0.67.68(patch_hash=7117f54f5370aa557ddc391090a11c1f8a2a555d8186bb2b8ddf9229dae9562e)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+     devDependencies:
+       '@openclaw/plugin-sdk':
+         specifier: workspace:*
+@@ -569,7 +569,7 @@ importers:
+     dependencies:
+       '@mariozechner/pi-ai':
+         specifier: 0.67.68
+-        version: 0.67.68(patch_hash=1f23d3c17bba33e08d41a04ff08b12a2d6952cbe98c8f7367ef75c614c7e08dc)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++        version: 0.67.68(patch_hash=7117f54f5370aa557ddc391090a11c1f8a2a555d8186bb2b8ddf9229dae9562e)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+     devDependencies:
+       '@openclaw/plugin-sdk':
+         specifier: workspace:*
+@@ -582,7 +582,7 @@ importers:
+         version: 1.2.0
+       '@mariozechner/pi-ai':
+         specifier: 0.67.68
+-        version: 0.67.68(patch_hash=1f23d3c17bba33e08d41a04ff08b12a2d6952cbe98c8f7367ef75c614c7e08dc)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++        version: 0.67.68(patch_hash=7117f54f5370aa557ddc391090a11c1f8a2a555d8186bb2b8ddf9229dae9562e)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+     devDependencies:
+       '@openclaw/plugin-sdk':
+         specifier: workspace:*
+@@ -595,7 +595,7 @@ importers:
+         version: 1.50.1(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))
+       '@mariozechner/pi-ai':
+         specifier: 0.67.68
+-        version: 0.67.68(patch_hash=1f23d3c17bba33e08d41a04ff08b12a2d6952cbe98c8f7367ef75c614c7e08dc)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++        version: 0.67.68(patch_hash=7117f54f5370aa557ddc391090a11c1f8a2a555d8186bb2b8ddf9229dae9562e)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+     devDependencies:
+       '@openclaw/plugin-sdk':
+         specifier: workspace:*
+@@ -657,7 +657,7 @@ importers:
+     dependencies:
+       '@mariozechner/pi-ai':
+         specifier: 0.67.68
+-        version: 0.67.68(patch_hash=1f23d3c17bba33e08d41a04ff08b12a2d6952cbe98c8f7367ef75c614c7e08dc)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++        version: 0.67.68(patch_hash=7117f54f5370aa557ddc391090a11c1f8a2a555d8186bb2b8ddf9229dae9562e)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+     devDependencies:
+       '@openclaw/plugin-sdk':
+         specifier: workspace:*
+@@ -699,7 +699,7 @@ importers:
+     dependencies:
+       '@mariozechner/pi-ai':
+         specifier: 0.67.68
+-        version: 0.67.68(patch_hash=1f23d3c17bba33e08d41a04ff08b12a2d6952cbe98c8f7367ef75c614c7e08dc)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++        version: 0.67.68(patch_hash=7117f54f5370aa557ddc391090a11c1f8a2a555d8186bb2b8ddf9229dae9562e)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+ 
+   extensions/lobster:
+     dependencies:
+@@ -925,7 +925,7 @@ importers:
+     dependencies:
+       '@mariozechner/pi-ai':
+         specifier: 0.67.68
+-        version: 0.67.68(patch_hash=1f23d3c17bba33e08d41a04ff08b12a2d6952cbe98c8f7367ef75c614c7e08dc)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++        version: 0.67.68(patch_hash=7117f54f5370aa557ddc391090a11c1f8a2a555d8186bb2b8ddf9229dae9562e)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+       '@sinclair/typebox':
+         specifier: 0.34.49
+         version: 0.34.49
+@@ -944,7 +944,7 @@ importers:
+     dependencies:
+       '@mariozechner/pi-ai':
+         specifier: 0.67.68
+-        version: 0.67.68(patch_hash=1f23d3c17bba33e08d41a04ff08b12a2d6952cbe98c8f7367ef75c614c7e08dc)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++        version: 0.67.68(patch_hash=7117f54f5370aa557ddc391090a11c1f8a2a555d8186bb2b8ddf9229dae9562e)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+       ws:
+         specifier: ^8.20.0
+         version: 8.20.0
+@@ -1325,7 +1325,7 @@ importers:
+     dependencies:
+       '@mariozechner/pi-ai':
+         specifier: 0.67.68
+-        version: 0.67.68(patch_hash=1f23d3c17bba33e08d41a04ff08b12a2d6952cbe98c8f7367ef75c614c7e08dc)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++        version: 0.67.68(patch_hash=7117f54f5370aa557ddc391090a11c1f8a2a555d8186bb2b8ddf9229dae9562e)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+       '@sinclair/typebox':
+         specifier: 0.34.49
+         version: 0.34.49
+@@ -9650,7 +9650,7 @@ snapshots:
+ 
+   '@mariozechner/pi-agent-core@0.67.68(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)':
+     dependencies:
+-      '@mariozechner/pi-ai': 0.67.68(patch_hash=1f23d3c17bba33e08d41a04ff08b12a2d6952cbe98c8f7367ef75c614c7e08dc)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++      '@mariozechner/pi-ai': 0.67.68(patch_hash=7117f54f5370aa557ddc391090a11c1f8a2a555d8186bb2b8ddf9229dae9562e)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+     transitivePeerDependencies:
+       - '@modelcontextprotocol/sdk'
+       - aws-crt
+@@ -9660,7 +9660,7 @@ snapshots:
+       - ws
+       - zod
+ 
+-  '@mariozechner/pi-ai@0.67.68(patch_hash=1f23d3c17bba33e08d41a04ff08b12a2d6952cbe98c8f7367ef75c614c7e08dc)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)':
++  '@mariozechner/pi-ai@0.67.68(patch_hash=7117f54f5370aa557ddc391090a11c1f8a2a555d8186bb2b8ddf9229dae9562e)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)':
+     dependencies:
+       '@anthropic-ai/sdk': 0.81.0(zod@4.3.6)
+       '@aws-sdk/client-bedrock-runtime': 3.1032.0
+@@ -9688,7 +9688,7 @@ snapshots:
+     dependencies:
+       '@mariozechner/jiti': 2.6.5
+       '@mariozechner/pi-agent-core': 0.67.68(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+-      '@mariozechner/pi-ai': 0.67.68(patch_hash=1f23d3c17bba33e08d41a04ff08b12a2d6952cbe98c8f7367ef75c614c7e08dc)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++      '@mariozechner/pi-ai': 0.67.68(patch_hash=7117f54f5370aa557ddc391090a11c1f8a2a555d8186bb2b8ddf9229dae9562e)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+       '@mariozechner/pi-tui': 0.67.68
+       '@silvia-odwyer/photon-node': 0.3.4
+       ajv: 8.18.0
+diff --git a/src/agents/pi-embedded-runner/compact.hooks.harness.ts b/src/agents/pi-embedded-runner/compact.hooks.harness.ts
+index 3bbfbda..b4d6241 100644
+--- a/src/agents/pi-embedded-runner/compact.hooks.harness.ts
++++ b/src/agents/pi-embedded-runner/compact.hooks.harness.ts
+@@ -382,6 +382,7 @@ export async function loadCompactHooksHarness(): Promise<{
+   vi.doMock("./extra-params.js", () => ({
+     applyExtraParamsToAgent: applyExtraParamsToAgentMock,
+     resolveAgentTransportOverride: resolveAgentTransportOverrideMock,
++    resolveCompactionModel: ({ model }: { model: unknown }) => model,
+   }));
+ 
+   vi.doMock("./tool-split.js", () => ({
+diff --git a/src/agents/pi-embedded-runner/compact.ts b/src/agents/pi-embedded-runner/compact.ts
+index 38d20c3..de3effe 100644
+--- a/src/agents/pi-embedded-runner/compact.ts
++++ b/src/agents/pi-embedded-runner/compact.ts
+@@ -109,7 +109,7 @@ import {
+ } from "./compaction-safety-timeout.js";
+ import { applyFinalEffectiveToolPolicy } from "./effective-tool-policy.js";
+ import { buildEmbeddedExtensionFactories } from "./extensions.js";
+-import { applyExtraParamsToAgent } from "./extra-params.js";
++import { applyExtraParamsToAgent, resolveCompactionModel } from "./extra-params.js";
+ import { getDmHistoryLimitFromSessionKey, limitHistoryTurns } from "./history.js";
+ import { log } from "./logger.js";
+ import { hardenManualCompactionBoundary } from "./manual-compaction-boundary.js";
+@@ -495,7 +495,7 @@ export async function compactEmbeddedPiSessionDirect(
+       modelContextWindow: runtimeModelWithContext.contextWindow,
+       defaultTokens: DEFAULT_CONTEXT_TOKENS,
+     });
+-    const effectiveModel = applyMultiVerseCompactionReasoningCapability(
++    const authenticatedModel = applyMultiVerseCompactionReasoningCapability(
+       applyAuthHeaderOverride(
+         applyLocalNoAuthHeaderOverride(
+           ctxInfo.tokens < (runtimeModelWithContext.contextWindow ?? Infinity)
+@@ -511,6 +511,14 @@ export async function compactEmbeddedPiSessionDirect(
+       ),
+     );
+ 
++    const effectiveModel = resolveCompactionModel({
++      model: authenticatedModel,
++      cfg: params.config,
++      provider,
++      modelId,
++      agentId: effectiveSkillAgentId,
++    });
++
+     const runAbortController = new AbortController();
+     const toolsRaw = createOpenClawCodingTools({
+       exec: {
+@@ -838,6 +846,7 @@ export async function compactEmbeddedPiSessionDirect(
+         provider,
+         modelId,
+         model,
++        agentId: effectiveSkillAgentId,
+       });
+       const resourceLoader = new DefaultResourceLoader({
+         cwd: resolvedWorkspace,
+diff --git a/src/agents/pi-embedded-runner/extensions.ts b/src/agents/pi-embedded-runner/extensions.ts
+index 9e627df..e0580bf 100644
+--- a/src/agents/pi-embedded-runner/extensions.ts
++++ b/src/agents/pi-embedded-runner/extensions.ts
+@@ -12,6 +12,7 @@ import { makeToolPrunablePredicate } from "../pi-hooks/context-pruning/tools.js"
+ import { ensurePiCompactionReserveTokens } from "../pi-settings.js";
+ import { resolveTranscriptPolicy } from "../transcript-policy.js";
+ import { isCacheTtlEligibleProvider, readLastCacheTtlTimestamp } from "./cache-ttl.js";
++import { resolveCompactionModel } from "./extra-params.js";
+ 
+ function resolveContextWindowTokens(params: {
+   cfg: OpenClawConfig | undefined;
+@@ -83,6 +84,7 @@ export function buildEmbeddedExtensionFactories(params: {
+   provider: string;
+   modelId: string;
+   model: ProviderRuntimeModel | undefined;
++  agentId?: string;
+ }): ExtensionFactory[] {
+   const factories: ExtensionFactory[] = [];
+   if (resolveCompactionMode(params.cfg) === "safeguard") {
+@@ -104,7 +106,7 @@ export function buildEmbeddedExtensionFactories(params: {
+       customInstructions: compactionCfg?.customInstructions,
+       qualityGuardEnabled: qualityGuardCfg?.enabled ?? false,
+       qualityGuardMaxRetries: qualityGuardCfg?.maxRetries,
+-      model: params.model,
++      model: params.model ? resolveCompactionModel({ ...params, model: params.model }) : undefined,
+       recentTurnsPreserve: compactionCfg?.recentTurnsPreserve,
+       provider: compactionCfg?.provider,
+     });
+diff --git a/src/agents/pi-embedded-runner/extra-params.ts b/src/agents/pi-embedded-runner/extra-params.ts
+index 8c5afa6..90a393a 100644
+--- a/src/agents/pi-embedded-runner/extra-params.ts
++++ b/src/agents/pi-embedded-runner/extra-params.ts
+@@ -111,6 +111,27 @@ type CacheRetentionStreamOptions = Partial<SimpleStreamOptions> & {
+   cachedContent?: string;
+   openaiWsWarmup?: boolean;
+ };
++
++/** Summaries call completeSimple directly, outside the agent's stream wrappers. */
++export function resolveCompactionModel(params: {
++  model: ProviderRuntimeModel;
++  cfg: OpenClawConfig | undefined;
++  provider: string;
++  modelId: string;
++  agentId?: string;
++}): ProviderRuntimeModel {
++  if (params.provider !== "openrouter") {
++    return params.model;
++  }
++  const routing = resolvePreparedExtraParams(params).provider;
++  if (routing === null || typeof routing !== "object" || Array.isArray(routing)) {
++    return params.model;
++  }
++  return {
++    ...params.model,
++    compat: { ...params.model.compat, openRouterRouting: routing },
++  };
++}
+ type SupportedTransport = Exclude<CacheRetentionStreamOptions["transport"], undefined>;
+ 
+ function resolveSupportedTransport(value: unknown): SupportedTransport | undefined {
+diff --git a/src/agents/pi-embedded-runner/run/attempt.ts b/src/agents/pi-embedded-runner/run/attempt.ts
+index b650ddd..2b92e11 100644
+--- a/src/agents/pi-embedded-runner/run/attempt.ts
++++ b/src/agents/pi-embedded-runner/run/attempt.ts
+@@ -125,7 +125,11 @@ import { resolveCompactionTimeoutMs } from "../compaction-safety-timeout.js";
+ import { runContextEngineMaintenance } from "../context-engine-maintenance.js";
+ import { applyFinalEffectiveToolPolicy } from "../effective-tool-policy.js";
+ import { buildEmbeddedExtensionFactories } from "../extensions.js";
+-import { applyExtraParamsToAgent, resolveAgentTransportOverride } from "../extra-params.js";
++import {
++  applyExtraParamsToAgent,
++  resolveAgentTransportOverride,
++  resolveCompactionModel,
++} from "../extra-params.js";
+ import { prepareGooglePromptCacheStreamFn } from "../google-prompt-cache.js";
+ import { getDmHistoryLimitFromSessionKey, limitHistoryTurns } from "../history.js";
+ import { log } from "../logger.js";
+@@ -1029,6 +1033,7 @@ export async function runEmbeddedAttempt(
+         provider: params.provider,
+         modelId: params.modelId,
+         model: params.model,
++        agentId: sessionAgentId,
+       });
+       const resourceLoader = new DefaultResourceLoader({
+         cwd: resolvedWorkspace,
+@@ -1113,7 +1118,14 @@ export async function runEmbeddedAttempt(
+         agentDir,
+         authStorage: params.authStorage,
+         modelRegistry: params.modelRegistry,
+-        model: params.model,
++        // Native automatic compaction also calls the model outside streamFn.
++        model: resolveCompactionModel({
++          model: params.model,
++          cfg: params.config,
++          provider: params.provider,
++          modelId: params.modelId,
++          agentId: sessionAgentId,
++        }),
+         thinkingLevel: mapThinkingLevel(params.thinkLevel),
+         tools: builtInTools,
+         customTools: allCustomTools,
+diff --git a/src/agents/pi-embedded-runner/compaction-routing.test.ts b/src/agents/pi-embedded-runner/compaction-routing.test.ts
+new file mode 100644
+--- /dev/null
++++ b/src/agents/pi-embedded-runner/compaction-routing.test.ts
+@@ -0,0 +1,226 @@
++import type { AgentMessage } from "@mariozechner/pi-agent-core";
++import type { Model } from "@mariozechner/pi-ai";
++import {
++  compact,
++  generateSummary,
++  type CompactionPreparation,
++  type ExtensionAPI,
++} from "@mariozechner/pi-coding-agent";
++import { afterEach, beforeEach, expect, it, vi } from "vitest";
++import type { OpenClawConfig } from "../../config/types.openclaw.js";
++import { getCompactionSafeguardRuntime } from "../pi-hooks/compaction-safeguard-runtime.js";
++import compactionSafeguardExtension from "../pi-hooks/compaction-safeguard.js";
++import { buildEmbeddedExtensionFactories } from "./extensions.js";
++import { __testing, resolveCompactionModel } from "./extra-params.js";
++
++const provider = { only: ["alibaba"], quantizations: ["fp8"], ignore: ["DekaLLM"] };
++const model: Model<"openai-completions"> = {
++  id: "z-ai/glm-5.2",
++  name: "GLM 5.2",
++  api: "openai-completions",
++  provider: "openrouter",
++  baseUrl: "http://multiverse-openrouter-proxy:8080/api/v1",
++  reasoning: true,
++  input: ["text"],
++  contextWindow: 1048576,
++  maxTokens: 8192,
++  cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
++};
++const cfg: OpenClawConfig = {
++  agents: {
++    defaults: { params: { provider }, compaction: { mode: "safeguard", recentTurnsPreserve: 0 } },
++  },
++};
++const message: AgentMessage = {
++  role: "user",
++  content: "Remember cobalt orchard, 731 units.",
++  timestamp: 1,
++};
++const fetchMock = vi.fn();
++
++function preparation(): CompactionPreparation {
++  return {
++    firstKeptEntryId: "kept",
++    messagesToSummarize: [message],
++    turnPrefixMessages: [message],
++    isSplitTurn: true,
++    tokensBefore: 100,
++    fileOps: { read: new Set(), written: new Set(), edited: new Set() },
++    settings: { enabled: true, reserveTokens: 1000, keepRecentTokens: 100 },
++  };
++}
++
++function completion(text: string | null, finish = "stop") {
++  const chunks = [
++    {
++      id: "test",
++      model: model.id,
++      choices: [{ index: 0, delta: { role: "assistant", content: text }, finish_reason: null }],
++    },
++    { id: "test", model: model.id, choices: [{ index: 0, delta: {}, finish_reason: finish }] },
++  ];
++  return new Response(
++    chunks.map((chunk) => "data: " + JSON.stringify(chunk) + "\n\n").join("") + "data: [DONE]\n\n",
++    {
++      status: 200,
++      headers: { "content-type": "text/event-stream" },
++    },
++  );
++}
++
++function requestBodies() {
++  return fetchMock.mock.calls.map((call) => JSON.parse(String((call[1] as RequestInit).body)));
++}
++
++beforeEach(() => {
++  fetchMock.mockReset();
++  fetchMock.mockImplementation(async () => completion("Project cobalt orchard; 731 units."));
++  vi.stubGlobal("fetch", fetchMock);
++  __testing.setProviderRuntimeDepsForTest({
++    prepareProviderExtraParams: ({ context }) => context.extraParams,
++  });
++});
++afterEach(() => {
++  vi.unstubAllGlobals();
++  __testing.resetProviderRuntimeDepsForTest();
++});
++
++it("routes both native history and split-turn summaries without changing other request fields", async () => {
++  const params = { model, cfg, provider: model.provider, modelId: model.id };
++  await compact(preparation(), resolveCompactionModel(params), "test-key");
++  const routedBodies = requestBodies();
++  expect(routedBodies).toHaveLength(2);
++  expect(routedBodies.map((body) => body.provider)).toEqual([provider, provider]);
++  fetchMock.mockClear();
++  await compact(preparation(), model, "test-key");
++  const ordinaryBodies = requestBodies();
++  expect(routedBodies.map(({ provider: _routing, ...body }) => body)).toEqual(ordinaryBodies);
++  expect(routedBodies.map((body) => body.max_completion_tokens)).toEqual([800, 500]);
++  expect(routedBodies.map((body) => body.reasoning)).toEqual([
++    { effort: "high" },
++    { effort: "high" },
++  ]);
++  expect(model.compat).toBeUndefined();
++});
++
++it.each(["same", "new-model", "non-openrouter"])(
++  "keeps the actual safeguard selected model and routing: %s",
++  async (selection) => {
++    const sessionManager = {
++      getCwd: () => "/stub",
++      getSessionDir: () => "/stub",
++      getSessionId: () => "routing-test",
++      getSessionFile: () => undefined,
++      getLeafId: () => null,
++      getLeafEntry: () => undefined,
++      getEntry: () => undefined,
++      getLabel: () => undefined,
++      getBranch: () => [],
++      getHeader: () => null,
++      getEntries: () => [],
++      getTree: () => [],
++      getSessionName: () => undefined,
++    } as Parameters<typeof buildEmbeddedExtensionFactories>[0]["sessionManager"];
++    buildEmbeddedExtensionFactories({
++      sessionManager,
++      cfg,
++      model,
++      provider: model.provider,
++      modelId: model.id,
++    });
++    expect(getCompactionSafeguardRuntime(sessionManager)?.model?.compat?.openRouterRouting).toEqual(
++      provider,
++    );
++    let handler: ((event: unknown, ctx: unknown) => Promise<unknown>) | undefined;
++    compactionSafeguardExtension({
++      on: (name: string, callback: typeof handler) => {
++        if (name === "session_before_compact") handler = callback;
++      },
++    } as unknown as ExtensionAPI);
++    expect(handler).toBeDefined();
++    const selectedModel =
++      selection === "same"
++        ? model
++        : {
++            ...model,
++            id: "selected-model",
++            contextWindow: 32000,
++            provider: selection === "non-openrouter" ? "custom" : "openrouter",
++            headers: { "x-selected-auth": "selected-header" },
++          };
++    const result = await handler!(
++      { preparation: preparation(), customInstructions: "", signal: new AbortController().signal },
++      {
++        model: resolveCompactionModel({
++          model: selectedModel,
++          cfg,
++          provider: selectedModel.provider,
++          modelId: selectedModel.id,
++        }),
++        sessionManager,
++        modelRegistry: { getApiKeyAndHeaders: async () => ({ ok: true, apiKey: "test-key" }) },
++      },
++    );
++    expect(result).toHaveProperty("compaction.summary");
++    const bodies = requestBodies();
++    expect(bodies).toHaveLength(2);
++    expect(bodies.map((body) => body.model)).toEqual([selectedModel.id, selectedModel.id]);
++    expect(bodies.map((body) => body.provider)).toEqual(
++      selection === "non-openrouter" ? [undefined, undefined] : [provider, provider],
++    );
++    expect(bodies.map((body) => body.max_completion_tokens)).toEqual([800, 800]);
++  },
++);
++
++it("uses ordinary global, model, and agent routing precedence without mutation", () => {
++  const globalRouting = { only: ["global"] };
++  const modelRouting = { only: ["model"] };
++  const agentRouting = { only: ["agent"] };
++  const config: OpenClawConfig = {
++    agents: {
++      defaults: {
++        params: { provider: globalRouting },
++        models: { ["openrouter/" + model.id]: { params: { provider: modelRouting } } },
++      },
++      list: [{ id: "custom", params: { provider: agentRouting } }],
++    },
++  };
++  const before = JSON.stringify({ model, config });
++  const params = { model, cfg: config, provider: model.provider, modelId: model.id };
++  expect(resolveCompactionModel(params).compat?.openRouterRouting).toEqual(modelRouting);
++  expect(
++    resolveCompactionModel({ ...params, agentId: "custom" }).compat?.openRouterRouting,
++  ).toEqual(agentRouting);
++  expect(JSON.stringify({ model, config })).toBe(before);
++});
++
++it.each([undefined, null, "invalid", []].map((routing) => [routing]))(
++  "leaves absent or invalid routing unchanged: %j",
++  (routing) => {
++    const config = { agents: { defaults: { params: { provider: routing } } } } as OpenClawConfig;
++    expect(
++      resolveCompactionModel({ model, cfg: config, provider: model.provider, modelId: model.id }),
++    ).toBe(model);
++  },
++);
++
++it("leaves non-OpenRouter models unchanged", () => {
++  expect(resolveCompactionModel({ model, cfg, provider: "anthropic", modelId: model.id })).toBe(
++    model,
++  );
++});
++
++it.each([
++  [null, "stop", ""],
++  ["partial summary", "length", "partial summary"],
++])("preserves native summary acceptance for %j / %s", async (text, finish, expected) => {
++  fetchMock.mockImplementation(async () => completion(text, finish!));
++  const routed = resolveCompactionModel({
++    model,
++    cfg,
++    provider: model.provider,
++    modelId: model.id,
++  });
++  expect(await generateSummary([message], routed, 1000, "test-key")).toBe(expected);
++  expect(fetchMock).toHaveBeenCalledTimes(1);
++});
+diff --git a/src/agents/pi-embedded-runner/run.overflow-compaction.loop.test.ts b/src/agents/pi-embedded-runner/run.overflow-compaction.loop.test.ts
+index 448f9da..557515b 100644
+--- a/src/agents/pi-embedded-runner/run.overflow-compaction.loop.test.ts
++++ b/src/agents/pi-embedded-runner/run.overflow-compaction.loop.test.ts
+@@ -8,6 +8,7 @@ import {
+ } from "./run.overflow-compaction.fixture.js";
+ import {
+   loadRunOverflowCompactionHarness,
++  mockedClassifyFailoverReason,
+   mockedContextEngine,
+   mockedCompactDirect,
+   mockedIsCompactionFailureError,
+@@ -29,6 +30,8 @@ describe("overflow compaction in run loop", () => {
+ 
+   beforeEach(() => {
+     mockedRunEmbeddedAttempt.mockReset();
++    mockedClassifyFailoverReason.mockReset();
++    mockedClassifyFailoverReason.mockReturnValue(null);
+     mockedCompactDirect.mockReset();
+     mockedSessionLikelyHasOversizedToolResults.mockReset();
+     mockedTruncateOversizedToolResultsInSession.mockReset();
+@@ -172,6 +175,65 @@ describe("overflow compaction in run loop", () => {
+     expect(result.meta.error).toBeUndefined();
+   });
+ 
++  it("retries transient compaction failures without truncating session history", async () => {
++    queueOverflowAttemptWithOversizedToolOutput(mockedRunEmbeddedAttempt, makeOverflowError());
++    mockedRunEmbeddedAttempt.mockResolvedValueOnce(makeAttemptResult({ promptError: null }));
++
++    mockedCompactDirect
++      .mockResolvedValueOnce({
++        ok: false,
++        compacted: false,
++        reason: "HTTP 503: provider temporarily overloaded",
++      })
++      .mockResolvedValueOnce(
++        makeCompactionSuccess({
++          summary: "Compacted after transient provider recovery",
++          firstKeptEntryId: "entry-6",
++          tokensBefore: 140000,
++        }),
++      );
++    mockedClassifyFailoverReason.mockImplementation((message: string) =>
++      message.includes("503") ? "overloaded" : null,
++    );
++    mockedSessionLikelyHasOversizedToolResults.mockReturnValue(true);
++
++    const result = await runEmbeddedPiAgent(baseParams);
++
++    expect(mockedCompactDirect).toHaveBeenCalledTimes(2);
++    expect(mockedTruncateOversizedToolResultsInSession).not.toHaveBeenCalled();
++    expect(mockedRunEmbeddedAttempt).toHaveBeenCalledTimes(2);
++    expect(mockedLog.warn).toHaveBeenCalledWith(
++      expect.stringContaining("retrying compaction (2/3) without truncating history"),
++    );
++    expect(result.meta.error).toBeUndefined();
++  });
++
++  it("surfaces exhausted transient compaction failures without truncating session history", async () => {
++    queueOverflowAttemptWithOversizedToolOutput(mockedRunEmbeddedAttempt, makeOverflowError());
++    mockedCompactDirect.mockResolvedValue({
++      ok: false,
++      compacted: false,
++      reason: "HTTP 429: rate limit exceeded",
++    });
++    mockedClassifyFailoverReason.mockReturnValue("rate_limit");
++    mockedSessionLikelyHasOversizedToolResults.mockReturnValue(true);
++
++    const result = await runEmbeddedPiAgent(baseParams);
++
++    expect(mockedCompactDirect).toHaveBeenCalledTimes(3);
++    expect(mockedTruncateOversizedToolResultsInSession).not.toHaveBeenCalled();
++    expect(mockedRunEmbeddedAttempt).toHaveBeenCalledTimes(1);
++    expect(result.meta.error).toEqual({
++      kind: "compaction_failure",
++      message: "HTTP 429: rate limit exceeded",
++    });
++    expect(result.meta.terminal).toMatchObject({
++      kind: "provider_failure",
++      reason: "rate_limit",
++      provider: "anthropic",
++    });
++  });
++
+   it("retries after fallback truncation for a mixed oversized-plus-aggregate tool tail", async () => {
+     mockedRunEmbeddedAttempt
+       .mockResolvedValueOnce(
+diff --git a/src/agents/pi-embedded-runner/run.ts b/src/agents/pi-embedded-runner/run.ts
+index 3422e0e..018139d 100644
+--- a/src/agents/pi-embedded-runner/run.ts
++++ b/src/agents/pi-embedded-runner/run.ts
+@@ -469,6 +469,7 @@ export async function runEmbeddedPiAgent(
+ 
+       const MAX_TIMEOUT_COMPACTION_ATTEMPTS = 2;
+       const MAX_OVERFLOW_COMPACTION_ATTEMPTS = 3;
++      const MAX_TRANSIENT_COMPACTION_ATTEMPTS = 3;
+       const MAX_RUN_LOOP_ITERATIONS = resolveMaxRunRetryIterations(profileCandidates.length);
+       let overflowCompactionAttempts = 0;
+       let toolResultTruncationAttempted = false;
+@@ -1062,6 +1063,8 @@ export async function runEmbeddedPiAgent(
+             );
+             const isCompactionFailure = isCompactionFailureError(errorText);
+             const hadAttemptLevelCompaction = attemptCompactionCount > 0;
++            let transientCompactionFailure: FailoverReason | null = null;
++            let compactionFailureMessage: string | undefined;
+             // If this attempt already compacted (SDK auto-compaction), avoid immediately
+             // running another explicit compaction for the same overflow trigger.
+             if (
+@@ -1094,10 +1097,8 @@ export async function runEmbeddedPiAgent(
+                 `context overflow detected (attempt ${overflowCompactionAttempts}/${MAX_OVERFLOW_COMPACTION_ATTEMPTS}); attempting auto-compaction for ${provider}/${modelId}`,
+               );
+               let compactResult: Awaited<ReturnType<typeof contextEngine.compact>>;
+-              await runOwnsCompactionBeforeHook("overflow recovery");
+-              try {
+-                const overflowCompactionRuntimeContext = {
+-                  ...buildEmbeddedCompactionRuntimeContext({
++              const overflowCompactionRuntimeContext = {
++                ...buildEmbeddedCompactionRuntimeContext({
+                     sessionKey: params.sessionKey,
+                     messageChannel: params.messageChannel,
+                     messageProvider: params.messageProvider,
+@@ -1119,48 +1120,85 @@ export async function runEmbeddedPiAgent(
+                     bashElevated: params.bashElevated,
+                     extraSystemPrompt: params.extraSystemPrompt,
+                     ownerNumbers: params.ownerNumbers,
+-                  }),
+-                  ...(attempt.promptCache ? { promptCache: attempt.promptCache } : {}),
+-                  runId: params.runId,
+-                  trigger: "overflow",
+-                  ...(observedOverflowTokens !== undefined
+-                    ? { currentTokenCount: observedOverflowTokens }
+-                    : {}),
+-                  diagId: overflowDiagId,
+-                  attempt: overflowCompactionAttempts,
+-                  maxAttempts: MAX_OVERFLOW_COMPACTION_ATTEMPTS,
+-                };
+-                compactResult = await contextEngine.compact({
+-                  sessionId: params.sessionId,
+-                  sessionKey: params.sessionKey,
+-                  sessionFile: params.sessionFile,
+-                  tokenBudget: ctxInfo.tokens,
+-                  ...(observedOverflowTokens !== undefined
+-                    ? { currentTokenCount: observedOverflowTokens }
+-                    : {}),
+-                  force: true,
+-                  compactionTarget: "budget",
+-                  runtimeContext: overflowCompactionRuntimeContext,
+-                });
+-                if (compactResult.ok && compactResult.compacted) {
+-                  await runContextEngineMaintenance({
+-                    contextEngine,
++                }),
++                ...(attempt.promptCache ? { promptCache: attempt.promptCache } : {}),
++                runId: params.runId,
++                trigger: "overflow",
++                ...(observedOverflowTokens !== undefined
++                  ? { currentTokenCount: observedOverflowTokens }
++                  : {}),
++                diagId: overflowDiagId,
++                attempt: overflowCompactionAttempts,
++                maxAttempts: MAX_OVERFLOW_COMPACTION_ATTEMPTS,
++              };
++              for (
++                let compactionAttempt = 1;
++                compactionAttempt <= MAX_TRANSIENT_COMPACTION_ATTEMPTS;
++                compactionAttempt += 1
++              ) {
++                await runOwnsCompactionBeforeHook("overflow recovery");
++                try {
++                  compactResult = await contextEngine.compact({
+                     sessionId: params.sessionId,
+                     sessionKey: params.sessionKey,
+                     sessionFile: params.sessionFile,
+-                    reason: "compaction",
++                    tokenBudget: ctxInfo.tokens,
++                    ...(observedOverflowTokens !== undefined
++                      ? { currentTokenCount: observedOverflowTokens }
++                      : {}),
++                    force: true,
++                    compactionTarget: "budget",
+                     runtimeContext: overflowCompactionRuntimeContext,
+                   });
++                  if (compactResult.ok && compactResult.compacted) {
++                    await runContextEngineMaintenance({
++                      contextEngine,
++                      sessionId: params.sessionId,
++                      sessionKey: params.sessionKey,
++                      sessionFile: params.sessionFile,
++                      reason: "compaction",
++                      runtimeContext: overflowCompactionRuntimeContext,
++                    });
++                  }
++                } catch (compactErr) {
++                  log.warn(
++                    `contextEngine.compact() threw during overflow recovery for ${provider}/${modelId}: ${String(compactErr)}`,
++                  );
++                  compactResult = {
++                    ok: false,
++                    compacted: false,
++                    reason: String(compactErr),
++                  };
++                }
++
++                compactionFailureMessage = compactResult.compacted
++                  ? undefined
++                  : compactResult.reason;
++                const classifiedFailure = compactionFailureMessage
++                  ? classifyFailoverReason(compactionFailureMessage, { provider })
++                  : null;
++                transientCompactionFailure =
++                  classifiedFailure === "rate_limit" ||
++                  classifiedFailure === "overloaded" ||
++                  classifiedFailure === "timeout"
++                    ? classifiedFailure
++                    : null;
++                if (
++                  compactResult.compacted ||
++                  !transientCompactionFailure ||
++                  compactionAttempt === MAX_TRANSIENT_COMPACTION_ATTEMPTS
++                ) {
++                  break;
+                 }
+-              } catch (compactErr) {
+                 log.warn(
+-                  `contextEngine.compact() threw during overflow recovery for ${provider}/${modelId}: ${String(compactErr)}`,
++                  `auto-compaction hit transient ${transientCompactionFailure} for ` +
++                    `${provider}/${modelId}; retrying compaction ` +
++                    `(${compactionAttempt + 1}/${MAX_TRANSIENT_COMPACTION_ATTEMPTS}) without truncating history`,
++                );
++                await maybeBackoffBeforeFailover(
++                  transientCompactionFailure,
++                  compactionAttempt,
+                 );
+-                compactResult = {
+-                  ok: false,
+-                  compacted: false,
+-                  reason: String(compactErr),
+-                };
+               }
+               await runOwnsCompactionAfterHook("overflow recovery", compactResult);
+               if (compactResult.compacted) {
+@@ -1196,7 +1234,7 @@ export async function runEmbeddedPiAgent(
+                 `auto-compaction failed for ${provider}/${modelId}: ${compactResult.reason ?? "nothing to compact"}`,
+               );
+             }
+-            if (!toolResultTruncationAttempted) {
++            if (!toolResultTruncationAttempted && !transientCompactionFailure) {
+               const contextWindowTokens = ctxInfo.tokens;
+               const toolResultMaxChars = resolveLiveToolResultMaxChars({
+                 contextWindowTokens,
+@@ -1246,7 +1284,10 @@ export async function runEmbeddedPiAgent(
+                   `attempt=${overflowCompactionAttempts} maxAttempts=${MAX_OVERFLOW_COMPACTION_ATTEMPTS}`,
+               );
+             }
+-            const kind = isCompactionFailure ? "compaction_failure" : "context_overflow";
++            const kind =
++              isCompactionFailure || transientCompactionFailure
++                ? "compaction_failure"
++                : "context_overflow";
+             attempt.setTerminalLifecycleMeta?.({
+               replayInvalid: resolveReplayInvalidForAttempt(),
+               livenessState: "blocked",
+@@ -1254,9 +1295,10 @@ export async function runEmbeddedPiAgent(
+             return {
+               payloads: [
+                 {
+-                  text:
+-                    "Context overflow: prompt too large for the model. " +
+-                    "Try /reset (or /new) to start a fresh session, or use a larger-context model.",
++                  text: transientCompactionFailure
++                    ? "The AI service could not compact this session because the provider is temporarily unavailable. Please try again."
++                    : "Context overflow: prompt too large for the model. " +
++                      "Try /reset (or /new) to start a fresh session, or use a larger-context model.",
+                   isError: true,
+                 },
+               ],
+@@ -1275,11 +1317,23 @@ export async function runEmbeddedPiAgent(
+                 finalPromptText: attempt.finalPromptText,
+                 replayInvalid: resolveReplayInvalidForAttempt(),
+                 livenessState: "blocked",
+-                error: { kind, message: errorText },
++                error: {
++                  kind,
++                  message: transientCompactionFailure
++                    ? (compactionFailureMessage ?? errorText)
++                    : errorText,
++                },
+                 terminal:
+-                  kind === "context_overflow"
+-                    ? { kind: "model_termination", reason: "context_overflow" }
+-                    : { kind: "harness_failure", code: "compaction_failure" },
++                  transientCompactionFailure
++                    ? providerFailureTerminal({
++                        reason: transientCompactionFailure,
++                        provider,
++                        model: model.id,
++                        unresolvedCode: "compaction_provider_failure_unclassified",
++                      })
++                    : kind === "context_overflow"
++                      ? { kind: "model_termination", reason: "context_overflow" }
++                      : { kind: "harness_failure", code: "compaction_failure" },
+               },
+             };
+           }

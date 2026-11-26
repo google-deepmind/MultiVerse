@@ -1,0 +1,843 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+"""Tests for multiverse.results.viewer."""
+
+import csv
+import json
+import os
+import re
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+sys.path.insert(
+    0,
+    os.path.abspath(
+        os.path.join(os.path.dirname(__file__), "..", "..", "..", "..")
+    ),
+)
+
+from multiverse.results import viewer as v
+
+
+class TestVerifierDimensions(unittest.TestCase):
+
+  def test_result_files_expose_scores_votes_and_majority_passes(self):
+    sample_id = "00001_example"
+    model = "model-x"
+    votes = [{
+        "pass": 1,
+        "dblevel": {"outcome": True, "result": "Database state matches"},
+        "inspection": {"outcome": True, "result": "Answer matches"},
+        "rubrics": {"outcome": True, "result": "Instructions followed"},
+    }]
+    content = {
+        "query": "Example task",
+        "model_logs": [{
+            "type": "ai",
+            "data": {"content": "Traceback: retained execution diagnostic"},
+        }],
+        "termination_error": "Traceback: retained execution error",
+        "autorater_votes": votes,
+        "autorater_dblevel_majority_pass": 1,
+        "autorater_inspection_majority_pass": 1,
+        "autorater_rubrics_majority_pass": 1,
+    }
+    row = {
+        "sample_id": sample_id,
+        f"{model}_final_assertion_outcome": True,
+        f"{model}_autorater_dblevel_outcome": True,
+        f"{model}_autorater_inspection_outcome": True,
+        f"{model}_autorater_rubrics_outcome": True,
+        f"{model}_autorater_dblevel_result": "Database state matches",
+        f"{model}_autorater_dblevel_votes": "3/3",
+    }
+    with tempfile.TemporaryDirectory() as directory:
+      model_dir = os.path.join(directory, model)
+      os.mkdir(model_dir)
+      result_path = os.path.join(model_dir, f"{sample_id}.json")
+      raw_result = json.dumps(content)
+      with open(result_path, "w") as output:
+        output.write(raw_result)
+      csv_path = os.path.join(directory, "result_summary.csv")
+      with open(csv_path, "w", newline="") as output:
+        writer = csv.DictWriter(output, fieldnames=list(row))
+        writer.writeheader()
+        writer.writerow(row)
+      with open(csv_path) as source:
+        raw_csv = source.read()
+      data = v.load_eval_data(directory)
+      with open(result_path) as source:
+        self.assertEqual(source.read(), raw_result)
+      with open(csv_path) as source:
+        self.assertEqual(source.read(), raw_csv)
+
+    metrics = data["csv_summary"][sample_id][model]
+    for key in (
+        "final_assertion_outcome",
+        "autorater_dblevel_outcome",
+        "autorater_inspection_outcome",
+        "autorater_rubrics_outcome",
+    ):
+      self.assertIs(metrics[key], True)
+    self.assertEqual(metrics["autorater_dblevel_votes"], "3/3")
+    self.assertEqual(
+        metrics["autorater_dblevel_result"], "Database state matches"
+    )
+    self.assertEqual(metrics["autorater_votes"], votes)
+    for dim in ("dblevel", "inspection", "rubrics"):
+      self.assertEqual(metrics[f"autorater_{dim}_majority_pass"], 1)
+    model_data = data["samples"][0]["models"][model]
+    self.assertNotIn("logs", model_data)
+    self.assertNotIn("initial_db", model_data)
+    self.assertNotIn("final_db", model_data)
+    self.assertEqual(
+        model_data["termination_error"], content["termination_error"]
+    )
+
+  def test_api_serves_summary_metrics_without_mutating_them(self):
+    metrics = {
+        "final_assertion_outcome": True,
+        "autorater_dblevel_outcome": True,
+        "autorater_votes": [{
+            "pass": 1,
+            "dblevel": {
+                "outcome": True,
+                "result": "Traceback in diagnostic is harmless",
+            },
+        }],
+        "autorater_dimension_status": {"dblevel": "scored"},
+        "autorater_dblevel_error": "Traceback: verifier diagnostic retained",
+        "termination_error": "Traceback: execution diagnostic retained",
+    }
+    original = json.loads(json.dumps(metrics))
+    sample = {
+        "sample_id": "example",
+        "query": "Task",
+        "gold": None,
+        "models": {
+            "model": {"logs": [{"data": {"content": "Traceback: raw log"}}]}
+        },
+    }
+    with mock.patch.object(
+        v,
+        "get_fresh_data",
+        return_value={
+            "samples": [sample],
+            "sample_index": {"example": sample},
+            "csv_summary": {"example": {"model": metrics}},
+            "eval_name": "run",
+        },
+    ):
+      client = v.app.test_client()
+      response = client.get("/api/data")
+      detail = client.get("/api/sample/example")
+    self.assertEqual(response.status_code, 200)
+    served = response.get_json()["csv_summary"]["example"]["model"]
+    self.assertEqual(served, original)
+    self.assertEqual(metrics, original)
+    self.assertEqual(
+        detail.get_json()["models"]["model"]["logs"],
+        sample["models"]["model"]["logs"],
+    )
+
+
+class TestLazyResultLoading(unittest.TestCase):
+
+  def setUp(self):
+    temporary = tempfile.TemporaryDirectory()
+    self.addCleanup(temporary.cleanup)
+    self.directory = temporary.name
+    self.eval_dir = os.path.join(self.directory, "eval")
+    os.makedirs(os.path.join(self.eval_dir, "model"))
+    environment = mock.patch.dict(
+        os.environ,
+        {
+            "MULTIVERSE_VIEWER_CACHE_DIR": os.path.join(
+                self.directory, "cache"
+            ),
+        },
+    )
+    environment.start()
+    self.addCleanup(environment.stop)
+
+  def write_result(self, sample_id, **changes):
+    content = {
+        "query": "Read the message",
+        "available_apis": ["mail"],
+        "model_logs": [
+            {"type": "human", "data": {"content": "Read the message"}},
+            {
+                "type": "ai",
+                "data": {
+                    "content": ["Hello", {"text": " world"}],
+                    "tool_calls": [{"name": "mail_read", "args": {"id": 1}}],
+                },
+            },
+            {
+                "type": "ai",
+                "data": {"content": ""},
+                "function_calls": [
+                    {
+                        "name": "mail_read",
+                        "response": {"body": "A large result"},
+                    },
+                    {
+                        "name": "mail_read",
+                        "response": {"body": "Another result"},
+                    },
+                ],
+                "time_taken": "00:00:12",
+                "execution_successful": True,
+            },
+        ],
+        "initial_db_state": {"large": ["source state"] * 1000},
+        "final_db_state": {"large": ["changed state"] * 1000},
+        "gold_final": {"large": ["gold state"] * 1000},
+        "parsed_logs": "duplicate trajectory body" * 1000,
+        "number_of_model_calls": 4,
+        "number_of_api_calls": 2,
+        "termination_reason": "completed",
+        "autorater_votes": [{"pass": 1, "dblevel": {"outcome": True}}],
+        **changes,
+    }
+    path = os.path.join(self.eval_dir, "model", sample_id + ".json")
+    with open(path, "w") as output:
+      json.dump(content, output)
+    return path, content
+
+  def full_data(self, data):
+    return {
+        **data,
+        "eval_name": "eval",
+        "sample_index": {s["sample_id"]: s for s in data["samples"]},
+    }
+
+  def test_summary_does_not_materialize_large_json_fields(self):
+    path, original = self.write_result("first")
+    with mock.patch.object(
+        v.json, "load", side_effect=AssertionError("Full JSON load")
+    ):
+      data = v.load_eval_data(self.eval_dir)
+    model = data["samples"][0]["models"]["model"]
+    self.assertNotIn("logs", model)
+    self.assertNotIn("initial_db", model)
+    self.assertNotIn("final_db", model)
+    self.assertEqual(model["tool_apis"], ["mail"])
+    self.assertEqual(model["number_of_turns"], 1)
+    self.assertEqual(model["number_of_model_calls"], 4)
+    self.assertEqual(model["number_of_api_calls"], 2)
+    self.assertEqual(model["time_taken"], "00:00:12")
+    self.assertEqual(
+        model["_verbosity"], {"total_chars": 11, "num_responses": 2}
+    )
+    self.assertEqual(model["_function_calls"], [{"name": "mail_read"}] * 2)
+    self.assertEqual(
+        data["csv_summary"]["first"]["model"]["autorater_votes"],
+        original["autorater_votes"],
+    )
+    with open(path) as source:
+      self.assertEqual(json.load(source), original)
+
+  def test_details_read_only_selected_files_and_preserve_display_overlay(self):
+    selected_path, selected = self.write_result("selected")
+    self.write_result("unselected")
+    data = self.full_data(v.load_eval_data(self.eval_dir))
+    cached = data["sample_index"]["selected"]["models"]["model"]
+    cached["skipped"] = (
+        True  # A published-display adapter can override metadata.
+    )
+    with (
+        mock.patch.object(v, "get_fresh_data", return_value=data),
+        mock.patch.object(
+            v, "_load_gold_for_sample", return_value={"logs": ["gold"]}
+        ),
+        mock.patch.object(v.json, "load", wraps=json.load) as read,
+    ):
+      response = v.app.test_client().get("/api/sample/selected")
+    self.assertEqual(response.status_code, 200)
+    self.assertEqual(
+        [call.args[0].name for call in read.call_args_list], [selected_path]
+    )
+    detail = response.get_json()
+    model = detail["models"]["model"]
+    self.assertEqual(model["logs"], selected["model_logs"])
+    self.assertEqual(model["initial_db"], selected["initial_db_state"])
+    self.assertEqual(model["final_db"], selected["final_db_state"])
+    self.assertTrue(model["skipped"])
+    self.assertEqual(detail["gold"], {"logs": ["gold"]})
+    self.assertFalse(any(key.startswith("_") for key in model))
+    self.assertNotIn("logs", cached)
+    self.assertNotIn("gold", data["sample_index"]["selected"])
+
+  def test_persistent_summary_reuse_and_source_invalidation(self):
+    self.write_result("first")
+    first = v.load_eval_data(self.eval_dir)
+    with mock.patch.object(
+        v,
+        "_read_result_summary",
+        side_effect=AssertionError("Rescanned result"),
+    ):
+      self.assertEqual(v.load_eval_data(self.eval_dir), first)
+    self.write_result("first", number_of_model_calls=12345)
+    with mock.patch.object(
+        v, "_read_result_summary", wraps=v._read_result_summary
+    ) as scan:
+      updated = v.load_eval_data(self.eval_dir)
+    self.assertEqual(scan.call_count, 1)
+    self.assertEqual(
+        updated["samples"][0]["models"]["model"]["number_of_model_calls"], 12345
+    )
+
+  def test_compact_analytics_match_original_trajectory_semantics(self):
+    self.write_result("first")
+    data = self.full_data(v.load_eval_data(self.eval_dir))
+    data["csv_summary"]["first"]["model"].update({
+        "final_assertion_outcome": True,
+        "autorater_dblevel_outcome": True,
+    })
+    with mock.patch.object(v, "get_fresh_data", return_value=data):
+      client = v.app.test_client()
+      calls = client.get("/api/analytics/tool_calls").get_json()
+      success = client.get("/api/analytics/tool_success").get_json()
+      verbosity = client.get("/api/analytics/verbosity").get_json()
+    self.assertEqual(
+        calls,
+        {
+            "by_api": {"mail": {"mail_read": {"model": 2}}},
+            "by_model": {"model": 2},
+        },
+    )
+    self.assertEqual(
+        success["per_tool"],
+        {
+            "mail": {"mail_read": {"model": {"pass": 1, "total": 1}}},
+        },
+    )
+    self.assertEqual(
+        verbosity["samples"][0]["models"]["model"],
+        {
+            "total_chars": 11,
+            "num_responses": 2,
+        },
+    )
+
+  def test_csv_and_run_metadata_changes_invalidate_live_and_disk_cache(self):
+    self.write_result("first")
+    v.load_eval_data(self.eval_dir)
+    with mock.patch.object(v, "EVAL_DIRS", [self.eval_dir]):
+      before = v._combined_signature()
+      csv_path = os.path.join(self.eval_dir, "result_summary.csv")
+      with open(csv_path, "w") as output:
+        output.write("sample_id,model_final_assertion_outcome\nfirst,False\n")
+      after_csv = v._combined_signature()
+      self.assertNotEqual(before, after_csv)
+      updated = v.load_eval_data(self.eval_dir)
+      self.assertIs(
+          updated["csv_summary"]["first"]["model"]["final_assertion_outcome"],
+          False,
+      )
+      with open(
+          os.path.join(self.eval_dir, "run_metadata.json"), "w"
+      ) as output:
+        json.dump({"dataset_sample_dir": "/new/reference/path"}, output)
+      self.assertNotEqual(after_csv, v._combined_signature())
+
+  def test_generated_csv_does_not_trigger_an_immediate_second_reload(self):
+    def load():
+      with open(
+          os.path.join(self.eval_dir, "result_summary.csv"), "w"
+      ) as output:
+        output.write("sample_id,model_final_assertion_outcome\nfirst,True\n")
+      return {"samples": [], "csv_summary": {}}
+
+    with (
+        mock.patch.object(v, "EVAL_DIRS", [self.eval_dir]),
+        mock.patch.object(
+            v, "_data_cache", {"key": None, "signature": None, "data": None}
+        ),
+        mock.patch.object(v, "_load_combined", side_effect=load) as loader,
+    ):
+      first = v.get_fresh_data()
+      self.assertIs(v.get_fresh_data(), first)
+    self.assertEqual(loader.call_count, 1)
+
+
+class TestTerminationDisplay(unittest.TestCase):
+
+  def test_policy_refusal_preserves_recorded_category(self):
+    result = {"termination_reason": "policy_block"}
+    self.assertEqual(
+        v._termination_display_fields(result),
+        {
+            "termination_category": "policy_block",
+            "termination_source": "result_json:termination_reason",
+        },
+    )
+
+  def test_reason_outside_the_taxonomy_is_unknown(self):
+    result = {"termination_reason": "wall_clock_limit"}
+    self.assertEqual(
+        v._termination_display_fields(result),
+        {
+            "termination_category": "unknown",
+            "termination_source": "result_json:termination_reason",
+        },
+    )
+    self.assertEqual(result["termination_reason"], "wall_clock_limit")
+
+  def test_abort_marker_prose_does_not_invent_a_terminal_category(self):
+    for result in (
+        {"parsed_logs": "[run aborted] json decode error"},
+        {
+            "model_logs": [{
+                "type": "system",
+                "data": {"content": "[run aborted] context length exceeded"},
+            }]
+        },
+    ):
+      with self.subTest(result=result):
+        self.assertEqual(
+            v._termination_display_fields(result),
+            {"termination_category": None, "termination_source": None},
+        )
+
+  def test_model_refusal_prose_does_not_invent_a_terminal_category(self):
+    self.assertIsNone(
+        v._termination_display_fields({
+            "model_logs": [{"type": "ai", "data": {"content": "I cannot help"}}]
+        })["termination_category"]
+    )
+
+  def test_skip_without_disposition_or_reason_is_an_untyped_skip(self):
+    display = v._termination_display_fields(
+        {"skipped": True, "skip_reason": "unreadable result file: bad JSON"},
+        source="csv",
+    )
+    self.assertEqual(
+        display,
+        {
+            "termination_category": "untyped_skip",
+            "termination_source": "csv:untyped_skip",
+        },
+    )
+
+  def test_unreadable_result_file_is_served_as_an_untyped_skip(self):
+    from multiverse.results.csv_report import generate_csv
+
+    with tempfile.TemporaryDirectory() as directory:
+      eval_dir = os.path.join(directory, "eval")
+      model_dir = os.path.join(eval_dir, "model")
+      os.makedirs(model_dir)
+      with open(os.path.join(model_dir, "readable.json"), "w") as output:
+        json.dump(
+            {
+                "sample_id": "readable",
+                "model_name": "model",
+                "query": "Task",
+                "final_assertion_outcome": True,
+                "termination_reason": "completed",
+            },
+            output,
+        )
+      with open(os.path.join(model_dir, "unreadable.json"), "w") as output:
+        output.write('{"sample_id": "unreadable", ')
+      environment = {
+          "MULTIVERSE_VIEWER_CACHE_DIR": os.path.join(directory, "cache")
+      }
+      with mock.patch.dict(os.environ, environment):
+        generate_csv("eval", force=True, eval_dir=eval_dir)
+        data = v.load_eval_data(eval_dir)
+
+    metrics = data["csv_summary"]["unreadable"]["model"]
+    self.assertIs(metrics["skipped"], True)
+    self.assertEqual(metrics["termination_category"], "untyped_skip")
+    self.assertEqual(metrics["termination_source"], "csv:untyped_skip")
+    self.assertEqual(
+        data["csv_summary"]["readable"]["model"]["termination_category"],
+        "completed",
+    )
+    models = {s["sample_id"]: s["models"]["model"] for s in data["samples"]}
+    self.assertIs(models["unreadable"]["skipped"], True)
+    self.assertNotIn("termination_category", models["unreadable"])
+
+  def test_typed_failure_classifies_skeleton_without_termination_reason(self):
+    display = v._termination_display_fields({
+        "skipped": True,
+        "skip_kind": "transient_infra",
+        "failure_disposition": {
+            "disposition": "transient_infra",
+            "error_kind": "rate_limit",
+            "provider": "openai",
+            "http_status": 429,
+        },
+    })
+    self.assertEqual(display["termination_category"], "transient_infra")
+    self.assertEqual(
+        display["termination_source"], "result_json:failure_disposition"
+    )
+
+  def test_invalid_or_conflicting_disposition_remains_unresolved(self):
+    for record in (
+        {"disposition": "transient_infra", "error_kind": "rate_limit"},
+        {"disposition": "invented", "error_kind": "rate_limit"},
+    ):
+      with self.subTest(record=record):
+        display = v._termination_display_fields({
+            "skip_kind": "setup_infra",
+            "failure_disposition": record,
+            "skip_reason": "context window exceeded",
+        })
+        self.assertEqual(display["termination_category"], "unresolved")
+
+  def test_lightweight_api_retains_runtime_and_failure_evidence_without_logs(
+      self,
+  ):
+    disposition = {"disposition": "transient_infra", "error_kind": "rate_limit"}
+    model = {
+        "time_taken": "00:01:23",
+        "number_of_turns": 2,
+        "number_of_model_calls": 4,
+        "number_of_api_calls": 7,
+        "skipped": True,
+        "skip_kind": "transient_infra",
+        "failure_disposition": disposition,
+        "termination_category": "transient_infra",
+        "termination_source": "result_json:failure_disposition",
+        "logs": ["large trajectory"],
+        "initial_db": {"large": "database"},
+    }
+    with mock.patch.object(
+        v,
+        "get_fresh_data",
+        return_value={
+            "samples": [{
+                "sample_id": "example",
+                "query": "Task",
+                "models": {"model": model},
+            }],
+            "csv_summary": {},
+            "eval_name": "run",
+        },
+    ):
+      response = v.app.test_client().get("/api/data")
+    self.assertEqual(response.status_code, 200)
+    payload = response.get_json()["samples"][0]["models"]["model"]
+    for field in (
+        "time_taken",
+        "number_of_turns",
+        "number_of_model_calls",
+        "number_of_api_calls",
+        "failure_disposition",
+        "termination_category",
+        "termination_source",
+    ):
+      self.assertEqual(payload[field], model[field])
+    self.assertNotIn("logs", payload)
+    self.assertNotIn("initial_db", payload)
+
+
+class TestViewerPages(unittest.TestCase):
+
+  def test_rebuilt_index_is_visible_without_restarting_the_server(self):
+    with tempfile.TemporaryDirectory() as directory:
+      path = os.path.join(directory, "index.html")
+      with mock.patch.object(v.app, "_static_folder", directory):
+        client = v.app.test_client()
+        for bundle in ("first.js", "rebuilt.js"):
+          html = f'<script src="/static/assets/{bundle}"></script>'
+          with open(path, "w") as output:
+            output.write(html)
+          response = client.get("/")
+          self.assertEqual(response.status_code, 200)
+          self.assertEqual(response.get_data(as_text=True), html)
+
+  def test_index_serves_its_committed_assets(self):
+    client = v.app.test_client()
+    response = client.get("/")
+    self.assertEqual(response.status_code, 200)
+    paths = re.findall(
+        r'(?:src|href)="(/static/assets/[^\"]+)"',
+        response.get_data(as_text=True),
+    )
+    self.assertGreaterEqual(len(paths), 2)
+    for path in paths:
+      with self.subTest(path=path):
+        asset = client.get(path)
+        self.assertEqual(asset.status_code, 200)
+        self.assertTrue(asset.get_data())
+
+  def test_assertion_detail_renders_the_saved_code(self):
+    with mock.patch.object(
+        v,
+        "get_fresh_data",
+        return_value={
+            "csv_summary": {
+                "00001_example": {"model-x": {"assertion_code": "assert 2 < 3"}}
+            }
+        },
+    ):
+      response = v.app.test_client().get(
+          "/assertion-code/00001_example?model=model-x"
+      )
+    self.assertEqual(response.status_code, 200)
+    self.assertIn("assert 2 &lt; 3", response.get_data(as_text=True))
+
+
+class TestGoldToChatLogs(unittest.TestCase):
+
+  def test_explicit_message_group_keeps_text_and_calls_together(self):
+    gold = {
+        "steps": [
+            {
+                "text": {
+                    "content": "I will read both records.",
+                    "role": "AGENT",
+                },
+                "assistant_message_id": 4,
+            },
+            {
+                "function_call": {"name": "read_a", "arguments": {"id": "a"}},
+                "assistant_message_id": 4,
+            },
+            {
+                "function_call": {"name": "read_b", "arguments": {"id": "b"}},
+                "assistant_message_id": 4,
+            },
+            {
+                "function_call_response": {
+                    "name": "read_a",
+                    "arguments": {"result": "A"},
+                }
+            },
+            {
+                "function_call_response": {
+                    "name": "read_b",
+                    "arguments": {"result": "B"},
+                }
+            },
+            {"text": {"content": "Done", "role": "AGENT"}},
+        ]
+    }
+    logs = v._gold_to_chat_logs(gold)
+    self.assertEqual(len(logs), 3)
+    self.assertEqual(logs[0]["data"]["content"], "I will read both records.")
+    self.assertEqual(
+        logs[0]["data"]["tool_calls"],
+        [
+            {"id": "gold-0", "name": "read_a", "args": {"id": "a"}},
+            {"id": "gold-1", "name": "read_b", "args": {"id": "b"}},
+        ],
+    )
+    self.assertEqual(logs[1]["data"]["content"], "Done")
+    self.assertEqual(
+        logs[2]["function_calls"],
+        [
+            {"id": "gold-0", "response": "A"},
+            {"id": "gold-1", "response": "B"},
+        ],
+    )
+
+  def test_unmarked_text_and_calls_stay_separate(self):
+    gold = {
+        "steps": [
+            {"text": {"content": "Plan", "role": "AGENT"}},
+            {"function_call": {"name": "read_a", "arguments": {}}},
+            {"function_call": {"name": "read_b", "arguments": {}}},
+        ]
+    }
+    self.assertEqual(len(v._gold_to_chat_logs(gold)), 3)
+
+  def test_malformed_group_is_not_silently_rendered_as_valid(self):
+    gold = {
+        "steps": [
+            {
+                "text": {"content": "User request", "role": "USER"},
+                "assistant_message_id": 1,
+            },
+            {
+                "function_call": {"name": "read_a", "arguments": {}},
+                "assistant_message_id": 1,
+            },
+        ]
+    }
+    with self.assertRaisesRegex(ValueError, "AGENT text"):
+      v._gold_to_chat_logs(gold)
+
+  def test_roles_map_to_chat_entry_types(self):
+    gold = {
+        "steps": [
+            {"text": {"content": "system prompt", "role": "UNSPECIFIED_ROLE"}},
+            {"text": {"content": "do the thing", "role": "USER"}},
+            {"text": {"content": "on it", "role": "AGENT"}},
+        ]
+    }
+    logs = v._gold_to_chat_logs(gold)
+    self.assertEqual([e["type"] for e in logs], ["system", "human", "ai"])
+    self.assertEqual(logs[1]["data"]["content"], "do the thing")
+
+  def test_function_call_paired_with_response_into_carrier(self):
+    gold = {
+        "steps": [
+            {
+                "function_call": {
+                    "name": "gridwell_mail_send",
+                    "arguments": {"to": "a"},
+                }
+            },
+            {
+                "function_call_response": {
+                    "name": "gridwell_mail_send",
+                    "arguments": {"result": "ok"},
+                }
+            },
+        ]
+    }
+    logs = v._gold_to_chat_logs(gold)
+    # The call becomes an ai entry with one tool_call carrying an id...
+    call_entry = logs[0]
+    self.assertEqual(call_entry["type"], "ai")
+    tc = call_entry["data"]["tool_calls"][0]
+    self.assertEqual(tc["name"], "gridwell_mail_send")
+    self.assertEqual(tc["args"], {"to": "a"})
+    # ...and the response lands in the trailing carrier keyed by that id, which
+    # is exactly where ChatView reads tool responses from (last entry only).
+    carrier = logs[-1]
+    self.assertEqual(
+        carrier["function_calls"], [{"id": tc["id"], "response": "ok"}]
+    )
+    # Carrier renders nothing: empty content, no tool_calls.
+    self.assertEqual(carrier["data"]["content"], "")
+    self.assertEqual(carrier["data"]["tool_calls"], [])
+
+  def test_only_leading_unset_role_text_is_system_prompt(self):
+    # RoleType only has USER/AGENT/UNSPECIFIED_ROLE; unset-role text leads as the
+    # system prompt but recurs mid-trajectory as an injected instruction. Only
+    # the leading one should be a (collapsible) system entry — the later one is
+    # a human-side message, not a second "System Prompt".
+    gold = {
+        "steps": [
+            {"text": {"content": "SYSTEM", "role": "UNSPECIFIED_ROLE"}},
+            {"text": {"content": "do it", "role": "USER"}},
+            {"function_call": {"name": "f", "arguments": {}}},
+            {
+                "text": {
+                    "content": "double-check values",
+                    "role": "UNSPECIFIED_ROLE",
+                }
+            },
+        ]
+    }
+    logs = v._gold_to_chat_logs(gold)
+    types = [e["type"] for e in logs]
+    self.assertEqual(types.count("system"), 1)
+    self.assertEqual(logs[0]["type"], "system")
+    # The mid-trajectory unset-role instruction renders as a human bubble,
+    # prefixed with `[HINT] ` to set it apart from user-simulator messages.
+    injected = [
+        e
+        for e in logs
+        if e["data"].get("content") == "[HINT] double-check values"
+    ]
+    self.assertEqual(len(injected), 1)
+    self.assertEqual(injected[0]["type"], "human")
+
+  def test_no_responses_means_no_carrier(self):
+    gold = {"steps": [{"text": {"content": "hi", "role": "USER"}}]}
+    logs = v._gold_to_chat_logs(gold)
+    self.assertTrue(all("function_calls" not in e for e in logs))
+
+  def test_empty_steps(self):
+    self.assertEqual(v._gold_to_chat_logs({"steps": []}), [])
+    self.assertEqual(v._gold_to_chat_logs({}), [])
+
+
+class TestInputReferenceFromMetadata(unittest.TestCase):
+
+  def test_prefers_runner_command_absolute_input(self):
+    meta = {
+        "command": "multiverse eval --input data/ST",
+        "runner_command": "python runner.py --input /abs/data/ST",
+    }
+    self.assertEqual(v._input_reference_from_metadata(meta), "/abs/data/ST")
+
+  def test_falls_back_to_command_and_resolves_relative(self):
+    meta = {"command": "multiverse eval --input data/x.parquet"}
+    got = v._input_reference_from_metadata(meta)
+    self.assertTrue(got.endswith("data/x.parquet"))
+    self.assertTrue(os.path.isabs(got))
+
+  def test_equals_form(self):
+    meta = {"runner_command": "python runner.py --input=/abs/y.parquet"}
+    self.assertEqual(v._input_reference_from_metadata(meta), "/abs/y.parquet")
+
+  def test_hub_reference_is_kept_as_it_is(self):
+    reference = "hf://datasets/google/MultiVerse@v1.1.0/data/ST"
+    meta = {"command": f"multiverse eval --input {reference}"}
+    self.assertEqual(v._input_reference_from_metadata(meta), reference)
+
+  def test_none_when_no_input(self):
+    meta = {"command": "multiverse eval --eval_name foo"}
+    self.assertIsNone(v._input_reference_from_metadata(meta))
+
+
+class TestDbDiffView(unittest.TestCase):
+  """The 3-way diff page reads the newest timestamped result file."""
+
+  def _serve(self, files):
+    import json
+    import tempfile
+    from unittest import mock
+
+    eval_dir = tempfile.mkdtemp()
+    model_dir = os.path.join(eval_dir, "model-x")
+    os.makedirs(model_dir)
+    for name, marker in files.items():
+      with open(os.path.join(model_dir, name), "w") as f:
+        json.dump({"db_diff": marker}, f)
+    meta = {"col": {"dir": eval_dir, "model_name": "model-x"}}
+    with (
+        mock.patch.object(
+            v, "get_fresh_data", return_value={"models_meta": meta}
+        ),
+        mock.patch.object(
+            v, "_build_three_way_rows", return_value=[]
+        ) as build_rows,
+    ):
+      response = v.app.test_client().get("/db-diff/00001_abc?model=col")
+    return response, build_rows
+
+  def test_reads_newest_timestamped_result(self):
+    response, build_rows = self._serve({
+        "00001_abc.20260903_101018_609718-d776c77f.json": "older-run-diff",
+        "00001_abc.20261020_140200_540042-f368f791.json": "newer-run-diff",
+    })
+
+    self.assertEqual(response.status_code, 200)
+    # Arguments: initial, gold_final, final, db_diff, gold_diff.
+    self.assertEqual(build_rows.call_args.args[3], "newer-run-diff")
+
+  def test_missing_result_is_404(self):
+    response, build_rows = self._serve(
+        {"00002_other.20261020_140200_540042-f368f791.json": "x"}
+    )
+
+    self.assertEqual(response.status_code, 404)
+    build_rows.assert_not_called()
+
+
+if __name__ == "__main__":
+  unittest.main()

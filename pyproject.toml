@@ -1,0 +1,163 @@
+[project]
+name = "multiverse"
+version = "0.1.0"
+description = "MultiVerse Evaluation Framework"
+requires-python = ">=3.12"
+
+dependencies = [
+    # Task dataset (Parquet files, Hugging Face Hub)
+    "pyarrow",
+    "huggingface_hub",
+    # Core eval framework
+    "freezegun==1.5.2",
+    "google-api-python-client==2.182.0",
+    "python-dotenv==1.1.0",
+    "litellm>=1.84.0",
+    "click",
+    "Pillow==12.0.0",
+    "google-cloud-bigquery==3.37.0",
+    "anthropic>=0.72.0",
+    "openai>=1.0.0",
+    "aiohttp==3.13.3",
+    "ijson==3.5.1",
+    "fastapi",
+    "Flask==3.1.2",
+    "uvicorn",
+    "pydantic",
+    # Agent integrations
+    "google-adk==1.31.1",
+    "google-generativeai==0.8.5",
+    "google-genai>=1.63.0",
+]
+
+[project.optional-dependencies]
+# API simulation dependencies for the approved API release.
+apis = [
+    "pytest==8.3.5",
+    "bleach==6.2.0",
+    "coverage==7.8.0",
+    "python-dateutil==2.9.0.post0",
+    "pydantic[email]==2.13.3",
+    "email_validator==2.2.0",
+    "thefuzz==0.22.1",
+    "python-Levenshtein==0.27.1",
+    "json-repair==0.44.1",
+    "beautifulsoup4==4.13.4",
+    "readability-lxml==0.8.4.1",
+    "requests>=2.32.3",
+    "pymongo==4.13.0",
+    "mongomock==4.3.0",
+    "pymongo-schema==0.4.1",
+    "duckdb==1.3.0",
+    "sqlglot[rs]==26.25.3",
+    "playwright==1.52.0",
+    "nest-asyncio==1.6.0",
+    "docstring_parser==0.16",
+    "quickjs==1.19.4",
+    "mermaid-python==0.1",
+    "tzlocal==5.3.1",
+    "qdrant-client==1.14.3",
+    "Whoosh==2.7.4",
+    "gdown==5.2.0",
+    "openpyxl==3.1.2",
+    "python-pptx==0.6.21",
+    "tqdm==4.66.1",
+    "libcst==1.8.2",
+    "PyPDF2==3.0.1",
+    "tabulate==0.9.0",
+    "starlette==0.49.3",
+    "psutil==7.0.0",
+    "mcp==1.27.0",
+    "jsonpath_ng==1.7.0",
+    "phonenumbers==9.0.12",
+    "langchain==0.3.27",
+    "langchain_openai==0.3.35",
+    "langchain_anthropic==0.3.19",
+    "lark==1.2.2",
+    "polyline==2.0.2",
+    "time-machine==3.2.0",
+    "deepdiff==8.6.0",
+    "wcmatch==10.1",
+    "rfc3339_validator==0.1.4",
+    "reportlab==4.4.4",
+    "openapi-schema-validator==0.6.3",
+    "cachetools",
+    "markdown",
+    "icalendar",
+    "iso4217>=1.16.20260101",
+    "iso3166>=2.1.1",
+    "scikit-learn>=1.6.0",
+]
+
+[dependency-groups]
+dev = [
+    "pyink",
+    "isort",
+    "pytest>=8.0.0",
+    "pytest-cov>=6.0.0",
+    "pre-commit>=3.0.0",
+    "multiverse-cli",
+    "pandas",
+]
+
+[tool.pyink]
+line-length = 80
+unstable = true
+pyink-indentation = 2
+pyink-use-majority-quotes = true
+extend-exclude = '''
+/(
+    api_runtime
+  | visualizer/bundles
+  | APIs
+  | DBs
+  | Schemas
+  | Scripts
+)/
+'''
+# force-exclude also skips these when paths are passed explicitly
+# (e.g. the pre-commit lint hook); extend-exclude alone does not.
+force-exclude = '''
+/(
+    api_runtime
+  | visualizer/bundles
+  | APIs
+  | DBs
+  | Schemas
+  | Scripts
+)/
+'''
+pyink-annotation-pragmas = [
+    "noqa",
+    "pylint:",
+    "type: ignore",
+    "pytype:",
+    "mypy:",
+    "pyright:",
+    "pyre-",
+]
+
+[tool.isort]
+profile = "google"
+single_line_exclusions = []
+line_length = 200           # Prevent line wrap flickering.
+# Vendored upstream code is committed as-is; filter_files makes these
+# skips apply even when files are passed explicitly (lint hook).
+filter_files = true
+extend_skip_glob = ["api_runtime/*", "visualizer/bundles/*", "APIs/*", "DBs/*", "Schemas/*", "Scripts/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "docker/patches/hermes"]
+
+[tool.coverage.run]
+omit = ["api_runtime/*", "tests/*"]
+
+[tool.coverage.report]
+omit = ["api_runtime/*", "tests/*"]
+
+[tool.uv.workspace]
+members = ["cli"]
+
+[tool.uv.sources]
+multiverse-cli = { workspace = true, editable = true }

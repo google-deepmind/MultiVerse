@@ -1,0 +1,71 @@
+diff --git a/src/gateway/openai-http.ts b/src/gateway/openai-http.ts
+index dd8ee80..65254b3 100644
+--- a/src/gateway/openai-http.ts
++++ b/src/gateway/openai-http.ts
+@@ -91,6 +91,7 @@ type MultiVerseTerminalV1 = {
+   provider?: string;
+   model?: string;
+   http_status?: number;
++  boundary_failure_code?: string;
+ };
+ 
+ const MULTIVERSE_TERMINAL_HEADER = "x-openclaw-multiverse-terminal";
+@@ -616,6 +617,22 @@ function readTerminalSignal(value: unknown): EmbeddedAgentTerminalSignal | undef
+ export function resolveMultiVerseTerminal(
+   result: unknown,
+   expectedSessionId: string,
++): MultiVerseTerminalV1 {
++  const resolved = resolveMultiVerseTerminalOutcome(result, expectedSessionId);
++  const boundaryFailureCode = getForcedSandboxBoundaryFailureCode();
++  if (!boundaryFailureCode) {
++    return resolved;
++  }
++  // The per-exec forced-sandbox cleanup latch is advisory evidence for the
++  // MultiVerse host, whose run-level terminal sweep at seal is the stronger,
++  // later proof of sandbox cleanliness. Keep the true terminal outcome and
++  // surface the latch as a sidecar instead of overwriting the outcome.
++  return { ...resolved, boundary_failure_code: boundaryFailureCode };
++}
++
++function resolveMultiVerseTerminalOutcome(
++  result: unknown,
++  expectedSessionId: string,
+ ): MultiVerseTerminalV1 {
+   if (!result || typeof result !== "object") {
+     return {
+@@ -653,16 +670,6 @@ export function resolveMultiVerseTerminal(
+     };
+   }
+ 
+-  const boundaryFailureCode = getForcedSandboxBoundaryFailureCode();
+-  if (boundaryFailureCode) {
+-    return {
+-      ...base,
+-      outcome: "protocol_failure",
+-      code: boundaryFailureCode,
+-      stop_reason: null,
+-    };
+-  }
+-
+   // Internal session/reset/model-switch aborts do not necessarily trip the
+   // HTTP request's AbortController. Prior text and an old end_turn reason
+   // must not convert an interrupted execution into a successful turn. A
+diff --git a/src/gateway/openai-http.multiverse-terminal.test.ts b/src/gateway/openai-http.multiverse-terminal.test.ts
+index d917695..8c52245 100644
+--- a/src/gateway/openai-http.multiverse-terminal.test.ts
++++ b/src/gateway/openai-http.multiverse-terminal.test.ts
+@@ -189,10 +189,11 @@ describe("MultiVerse OpenClaw terminal envelope", () => {
+         ),
+       ).toEqual({
+         version: 1,
+-        outcome: "protocol_failure",
+-        code: "forced_sandbox_cleanup_unproven",
++        outcome: "success",
++        code: "completed",
+         session_id: SESSION_ID,
+-        stop_reason: null,
++        stop_reason: "end_turn",
++        boundary_failure_code: "forced_sandbox_cleanup_unproven",
+       });
+     } finally {
+       rmSync(directory, { recursive: true, force: true });

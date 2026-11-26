@@ -1,0 +1,32 @@
+# Context allowlist for visualizer/Dockerfile (BuildKit reads this because it
+# sits next to the Dockerfile). The multiverse repo root carries gigabytes of
+# tars/protos — without this the context transfer alone kills the build.
+*
+!pyproject.toml
+!uv.lock
+!cli
+cli/*
+!cli/pyproject.toml
+!cli/multiverse_cli
+cli/multiverse_cli/*
+!cli/multiverse_cli/__init__.py
+!cli/multiverse_cli/release.py
+!cli/multiverse_cli/runtime.py
+!multiverse
+multiverse/*
+!multiverse/__init__.py
+!multiverse/schema
+multiverse/schema/*
+!multiverse/schema/__init__.py
+!multiverse/schema/task_schema.py
+!multiverse/utils
+multiverse/utils/*
+!multiverse/utils/__init__.py
+!multiverse/utils/db_init_filter.py
+!visualizer
+visualizer/frontend/node_modules
+visualizer/data
+!api_runtime
+api_runtime/.cache
+**/__pycache__
+**/.venv

@@ -1,0 +1,39 @@
+{
+  "alias": "claude_opus_4_5",
+  "name": "claude-opus-4-5-20251101",
+  "provider": "anthropic",
+  "capabilities": {
+    "context_window": 200000,
+    "max_output_tokens": 64000,
+    "supports_thinking": true,
+    "supports_sampling": true,
+    "input_modalities": [
+      "text",
+      "image",
+      "pdf"
+    ],
+    "attachment": true,
+    "thinking_efforts": [
+      "low",
+      "medium",
+      "high"
+    ],
+    "thinking_contract": "manual_budget",
+    "thinking_effort_with_manual_budget": true
+  },
+  "generation": {
+    "thinking_level": "high",
+    "thinking_budget_tokens": 48000
+  },
+  "pricing": {
+    "input": 5,
+    "output": 25,
+    "cache_read": 0.5,
+    "cache_write": 6.25
+  },
+  "metadata": {
+    "display_name": "Claude Opus 4.5",
+    "family": "claude-opus",
+    "release_date": "2025-11-01"
+  }
+}

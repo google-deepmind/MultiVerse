@@ -1,0 +1,105 @@
+diff --git a/extensions/google/index.test.ts b/extensions/google/index.test.ts
+index 66d14fe1fd..b6dec2d749 100644
+--- a/extensions/google/index.test.ts
++++ b/extensions/google/index.test.ts
+@@ -56,7 +56,13 @@ describe("google provider plugin hooks", () => {
+         modelApi: "google-generative-ai",
+         modelId: "gemini-3.1-pro-preview",
+       } as never),
+-    ).toBe("tagged");
++    ).toBe("native");
++    expect(
++      provider.resolveReasoningOutputMode?.({
++        provider: "google",
++        modelId: "gemini-3.1-pro-preview",
++      } as never),
++    ).toBe("native");
+ 
+     const sanitized = await Promise.resolve(
+       provider.sanitizeReplayHistory?.({
+@@ -91,6 +97,40 @@ describe("google provider plugin hooks", () => {
+     expect(customEntries[0]?.customType).toBe("google-turn-ordering-bootstrap");
+   });
+ 
++  it("keeps Gemini CLI on tagged reasoning mode", async () => {
++    const { providers } = await registerProviderPlugin({
++      plugin: googleProviderPlugin,
++      id: "google",
++      name: "Google Provider",
++    });
++    const provider = requireRegisteredProvider(providers, "google-gemini-cli");
++
++    expect(
++      provider.resolveReasoningOutputMode?.({
++        provider: "google-gemini-cli",
++        modelApi: "google-gemini-cli",
++        modelId: "gemini-2.5-pro",
++      } as never),
++    ).toBe("tagged");
++  });
++
++  it("keeps Antigravity aliases on tagged reasoning mode", async () => {
++    const { providers } = await registerProviderPlugin({
++      plugin: googleProviderPlugin,
++      id: "google",
++      name: "Google Provider",
++    });
++    const provider = requireRegisteredProvider(providers, "google");
++
++    expect(
++      provider.resolveReasoningOutputMode?.({
++        provider: "google-antigravity",
++        modelApi: "openai-completions",
++        modelId: "gemini-3-pro-low",
++      } as never),
++    ).toBe("tagged");
++  });
++
+   it("owns Gemini CLI tool schema normalization", async () => {
+     const { providers } = await registerProviderPlugin({
+       plugin: googleProviderPlugin,
+diff --git a/extensions/google/provider-registration.ts b/extensions/google/provider-registration.ts
+index e429e4ef55..368d20cfd6 100644
+--- a/extensions/google/provider-registration.ts
++++ b/extensions/google/provider-registration.ts
+@@ -1,4 +1,7 @@
+-import type { OpenClawPluginApi } from "openclaw/plugin-sdk/plugin-entry";
++import type {
++  OpenClawPluginApi,
++  ProviderReasoningOutputModeContext,
++} from "openclaw/plugin-sdk/plugin-entry";
+ import { createProviderApiKeyAuthMethod } from "openclaw/plugin-sdk/provider-auth-api-key";
+ import type { ProviderPlugin } from "openclaw/plugin-sdk/provider-model-shared";
+ import { normalizeGoogleModelId } from "./model-id.js";
+@@ -11,6 +14,18 @@ import {
+ } from "./provider-policy.js";
+ import { createGoogleGenerativeAiTransportStreamFn } from "./transport-stream.js";
+ 
++function resolveGoogleReasoningOutputMode(
++  ctx: ProviderReasoningOutputModeContext,
++): "native" | "tagged" {
++  if (ctx.provider === "google") {
++    const api = ctx.model?.api ?? ctx.modelApi;
++    if (!api || api === "google-generative-ai") {
++      return "native";
++    }
++  }
++  return "tagged";
++}
++
+ export function buildGoogleProvider(): ProviderPlugin {
+   return {
+     id: "google",
+@@ -54,6 +69,12 @@ export function buildGoogleProvider(): ProviderPlugin {
+         ? createGoogleGenerativeAiTransportStreamFn()
+         : undefined,
+     ...GOOGLE_GEMINI_PROVIDER_HOOKS,
++    // Gemini 2.5+ delivers reasoning via native thinkingParts
++    // (thinkingConfig.includeThoughts). Tagged mode simultaneously injects
++    // <think>/<final>, which the model can open before a tool call and never
++    // close, leaving the post-tool turn empty (payloads=0). The CLI backend
++    // keeps tagged mode because it emits JSON text, not native thought parts.
++    resolveReasoningOutputMode: resolveGoogleReasoningOutputMode,
+     isModernModelRef: ({ modelId }) => isModernGoogleModel(modelId),
+   };
+ }

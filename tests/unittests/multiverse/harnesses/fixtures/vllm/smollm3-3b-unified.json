@@ -1,0 +1,31 @@
+{
+  "alias": "smollm3_unified",
+  "name": "smollm3-3b-unified",
+  "provider": "vllm",
+  "capabilities": {
+    "context_window": 65536,
+    "max_output_tokens": 2048,
+    "supports_thinking": false,
+    "supports_sampling": true
+  },
+  "generation": {
+    "default_temperature": 0.0
+  },
+  "deployment": {
+    "profile_id": "smollm3-3b-unified",
+    "repository": "HuggingFaceTB/SmolLM3-3B",
+    "revision": "a07cc9a04f16550a088caea529712d1d335b0ac1",
+    "tensor_parallel_size": 1,
+    "max_model_len": 65536,
+    "gpu_memory_utilization": 0.8,
+    "max_num_seqs": 1,
+    "max_num_batched_tokens": 8192,
+    "dtype": "auto",
+    "disable_custom_all_reduce": true,
+    "enable_prefix_caching": true,
+    "stream_interval": 20,
+    "language_model_only": true,
+    "enable_auto_tool_choice": true,
+    "tool_call_parser": "hermes"
+  }
+}

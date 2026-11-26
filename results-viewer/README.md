@@ -1,0 +1,64 @@
+# Evaluation results viewer
+
+The results viewer displays saved evaluation runs: model trajectories, scores,
+reference trajectories, analytics, database differences, and assertion code.
+Its Flask backend is `multiverse/results/viewer.py`. It can refresh derived
+CSV summaries while loading results; it does not execute benchmark tasks.
+
+The separate [task visualizer](../visualizer/README.md) loads task JSON and
+prepares simulated environments to explore initial and reference final states.
+
+## View a run
+
+After completing the [repository setup](../README.md#setup-and-installation-of-dependencies),
+run from the repository root with the virtual environment active:
+
+```bash
+multiverse view first-run
+```
+
+Open `http://localhost:5000`. Evaluation names resolve under `output/results/`.
+You can also pass an existing results directory, or comma-separated names and
+paths to compare several runs:
+
+```bash
+multiverse view first-run,second-run --port 5000
+```
+
+The committed frontend assets are ready to serve; Node.js is only needed when
+editing the frontend. `--regenerate` forces each run's CSV summary to rebuild.
+
+## Frontend source and assets
+
+- `frontend/`: React source, Vite configuration, and the npm dependency lockfile.
+- `static/`: the built index, JavaScript and CSS served by Flask, plus the
+  server-rendered `assertion_code.html` and `db_diff_3way.html` detail pages.
+
+To rebuild using Node.js 20, as in CI:
+
+```bash
+cd results-viewer/frontend
+npm ci
+npm run build
+```
+
+The build replaces `static/assets/` and `static/index.html`, and writes
+`static/THIRD_PARTY_LICENSES.txt` with the license of every package in the
+bundle. It preserves the two server-rendered detail pages. Commit the updated assets with frontend
+changes; CI rebuilds them and checks for differences.
+
+## Develop the frontend
+
+Start `multiverse view first-run --port 5000` from the repository root in one
+terminal. In another terminal:
+
+```bash
+cd results-viewer/frontend
+npm ci
+FLASK_PORT=5000 npm run dev
+```
+
+Open `http://localhost:5173/static/`. Vite forwards data requests and the
+assertion/database detail pages to Flask. Set `VITE_PORT` to change the frontend
+port, or `FLASK_PORT` to match a different results backend port. The normal
+Flask URL continues to serve the last production build.

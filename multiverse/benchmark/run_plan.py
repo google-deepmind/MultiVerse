@@ -1,0 +1,153 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+"""Immutable identity selected for one benchmark invocation."""
+
+from __future__ import annotations
+
+import dataclasses
+import os
+from typing import Optional
+
+from multiverse.models.model_config import validate_vllm_selection
+
+
+# Every downstream path.join(results/logs dir, eval_name, ...) trusts this
+# value to name exactly one child directory. An explicit --eval_name skips
+# the generator's own sanitization (generate_eval_name/_sanitize_eval_part
+# in runner.py), so validation belongs here instead -- RunPlan is the one
+# immutable construction point both the generated and explicit paths go
+# through, and every consumer (result_path, scheduler, accounting,
+# csv_report, ...) reads plan.eval_name, never a separately re-validated
+# copy.
+def _validate_eval_name(eval_name: str) -> None:
+  if os.path.isabs(eval_name) or "/" in eval_name or "\\" in eval_name:
+    raise ValueError(
+        "RunPlan eval_name must be one path component, not"
+        f" {eval_name!r} (no separators, not absolute)"
+    )
+  if eval_name in (".", "..") or os.path.normpath(eval_name) != eval_name:
+    raise ValueError(
+        f"RunPlan eval_name {eval_name!r} is not a safe directory name"
+    )
+
+
+@dataclasses.dataclass(frozen=True)
+class RunPlan:
+  """Normalized run identity shared by metadata and task construction.
+
+  Operational controls such as retry/force flags intentionally remain with
+  the scheduler. This value owns only fields whose identity must not drift
+  between run metadata, credential selection, and scheduled task records.
+  """
+
+  eval_name: str
+  input_path: str
+  sample_selector: Optional[str]
+  agent: str
+  harness: Optional[str]
+  action_models: tuple[str, ...]
+  user_simulator_model: str
+  verifier_model: str
+  image_name: str
+  tool_version: str
+  vllm_profile: Optional[str] = None
+
+  def __post_init__(self) -> None:
+    required_strings = {
+        "eval_name": self.eval_name,
+        "input_path": self.input_path,
+        "agent": self.agent,
+        "user_simulator_model": self.user_simulator_model,
+        "verifier_model": self.verifier_model,
+        "image_name": self.image_name,
+        "tool_version": self.tool_version,
+    }
+    for name, value in required_strings.items():
+      if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"RunPlan {name} must be a non-empty string")
+    _validate_eval_name(self.eval_name)
+    if self.sample_selector is not None and (
+        not isinstance(self.sample_selector, str)
+        or not self.sample_selector.strip()
+    ):
+      raise ValueError(
+          "RunPlan sample_selector must be None or a non-empty string"
+      )
+    if self.harness is not None and (
+        not isinstance(self.harness, str) or not self.harness.strip()
+    ):
+      raise ValueError("RunPlan harness must be None or a non-empty string")
+    if not self.action_models or any(
+        not isinstance(model, str) or not model.strip()
+        for model in self.action_models
+    ):
+      raise ValueError("RunPlan action_models must contain non-empty strings")
+    normalized_profile = validate_vllm_selection(
+        self.credential_models, self.vllm_profile
+    )
+    if normalized_profile != self.vllm_profile:
+      raise ValueError("RunPlan vllm_profile must already be normalized")
+
+  @classmethod
+  def from_args(
+      cls,
+      args,
+      *,
+      input_path: str,
+      sample_selector: Optional[str],
+      tool_version: str,
+  ) -> "RunPlan":
+    return cls(
+        eval_name=str(args.eval_name),
+        input_path=str(input_path),
+        sample_selector=(
+            None if sample_selector is None else str(sample_selector)
+        ),
+        agent=str(args.agent),
+        harness=args.harness,
+        action_models=tuple(args.action_models),
+        user_simulator_model=str(args.user_simulator_model),
+        verifier_model=str(args.verifier_model),
+        image_name=str(args.image_name),
+        tool_version=str(tool_version),
+        vllm_profile=getattr(args, "vllm_profile", None),
+    )
+
+  @property
+  def credential_models(self) -> tuple[str, ...]:
+    """Provider models whose credentials are selected for this run."""
+    return tuple(
+        dict.fromkeys((
+            *self.action_models,
+            self.user_simulator_model,
+            self.verifier_model,
+        ))
+    )
+
+  def metadata_identity(self) -> dict:
+    identity = {
+        "eval_name": self.eval_name,
+        "input_path": self.input_path,
+        "sample_selector": self.sample_selector,
+        "agent": self.agent,
+        "harness": self.harness,
+        "action_models": list(self.action_models),
+        "user_simulator_model": self.user_simulator_model,
+        "verifier_model": self.verifier_model,
+        "image_name": self.image_name,
+        "tool_version": self.tool_version,
+        "vllm_profile": self.vllm_profile,
+    }
+    return identity

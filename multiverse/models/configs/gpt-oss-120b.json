@@ -1,0 +1,40 @@
+{
+  "alias": "gpt_oss_120b",
+  "name": "openai/gpt-oss-120b",
+  "provider": "openrouter",
+  "openrouter_provider_pin": [
+    "deepinfra"
+  ],
+  "capabilities": {
+    "context_window": 131072,
+    "max_output_tokens": 16384,
+    "supports_thinking": true,
+    "supports_sampling": true,
+    "input_modalities": [
+      "text"
+    ],
+    "attachment": false,
+    "thinking_efforts": [
+      "low",
+      "medium",
+      "high"
+    ]
+  },
+  "generation": {
+    "thinking_level": "high"
+  },
+  "pricing": {
+    "input": 0.072,
+    "output": 0.28
+  },
+  "metadata": {
+    "display_name": "GPT OSS 120B",
+    "family": "gpt-oss",
+    "release_date": "2025-08-05"
+  },
+  "advanced": {
+    "litellm": {
+      "register_reasoning": false
+    }
+  }
+}

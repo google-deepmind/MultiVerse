@@ -1,0 +1,157 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+"""Build the immutable execution record and its canonical model history."""
+
+import copy
+from dataclasses import dataclass
+from types import MappingProxyType
+from typing import Any
+from typing import Dict
+from typing import List
+from typing import Mapping
+
+
+@dataclass(frozen=True)
+class ExecutionRecord:
+  """Defensive snapshot returned across the execution/persistence boundary."""
+
+  data: Mapping[str, Any]
+
+  def __post_init__(self) -> None:
+    snapshot = copy.deepcopy(dict(self.data))
+    object.__setattr__(self, "data", MappingProxyType(snapshot))
+
+  def to_dict(self) -> Dict[str, Any]:
+    """Return a mutable copy for deterministic result preparation."""
+    return copy.deepcopy(dict(self.data))
+
+
+def function_calls_from_history(history: List) -> List[Dict[str, Any]]:
+  """Rebuild the function_calls list from a conversation history.
+
+  Pairs each `ai` message tool_call with its `tool` message response by id.
+  The viewer pairs tool calls to responses via this list, so the serialized
+  conversation is the sole source and every call there must be represented.
+  """
+  responses: Dict[Any, Any] = {}
+  for msg in history or []:
+    if isinstance(msg, dict) and msg.get("type") == "tool":
+      data = msg.get("data", {}) or {}
+      responses[data.get("tool_call_id")] = data.get("content")
+  calls = []
+  for msg in history or []:
+    if isinstance(msg, dict) and msg.get("type") == "ai":
+      for tc in (msg.get("data", {}) or {}).get("tool_calls", []) or []:
+        calls.append({
+            "id": tc.get("id"),
+            "name": tc.get("name"),
+            "args": tc.get("args"),
+            "response": responses.get(tc.get("id")),
+        })
+  return calls
+
+
+def step_and_api_call_counts_from_history(history: List) -> tuple[int, int]:
+  """Return (number_of_steps, number_of_api_calls) derived from history.
+
+  Same single-source-of-truth pattern as ``function_calls_from_history``:
+  number_of_steps = count of `ai` messages, number_of_api_calls = total
+  tool_calls across them. The serialized conversation is the authoritative
+  record, including harness trajectories recovered after a timeout.
+  """
+  steps = 0
+  api_calls = 0
+  seen_v2_turns = set()
+  for msg in history or []:
+    if isinstance(msg, dict) and msg.get("type") == "ai":
+      data = msg.get("data", {}) or {}
+      if not isinstance(data, dict):
+        steps += 1
+        continue
+      if data.get("trace_projection_version") == 2:
+        native_turn = (
+            data.get("native_turn_index"),
+            data.get("native_turn_id"),
+        )
+        if (
+            data.get("projection_role") == "native_turn_start"
+            and native_turn not in seen_v2_turns
+        ):
+          seen_v2_turns.add(native_turn)
+          steps += 1
+      else:
+        steps += 1
+      api_calls += len(data.get("tool_calls", []) or [])
+  return steps, api_calls
+
+
+def create_execution_result_object(
+    chat_history: List,
+    program_execution: int,
+    final_assertion_passed: bool,
+    final_assertion_errors: List,
+    function_calls: List,
+    db_setup_errors: str = None,
+    time: str = None,
+    other_errors: str = None,
+) -> Dict[str, Any]:
+  chat_history = chat_history or []
+  function_calls = function_calls or []
+  return {
+      "no_of_executions": program_execution,
+      "chat_length": len(chat_history),
+      "execution_successful": final_assertion_passed,
+      "final_assertion_errors": final_assertion_errors,
+      "function_calls": function_calls,
+      "no_of_function_calls": len(function_calls),
+      "db_setup_errors": db_setup_errors,
+      "time_taken": time or "00:00 minutes",
+      "other_errors": other_errors,
+  }
+
+
+def build_execution_history(
+    chat_history: List,
+    *,
+    program_execution: int,
+    final_assertion_passed: bool,
+    final_assertion_errors: List,
+    elapsed_time: str,
+    model_execution_error: str = None,
+) -> List[Dict[str, Any]]:
+  """Build the canonical model-log trajectory without writing any files."""
+  history = list(chat_history or [])
+  if model_execution_error:
+    history.append({
+        "type": "system",
+        "data": {
+            "content": f"[run aborted] {model_execution_error}",
+        },
+    })
+
+  function_calls = function_calls_from_history(history)
+  history.append(
+      create_execution_result_object(
+          chat_history=history,
+          program_execution=program_execution,
+          final_assertion_passed=final_assertion_passed,
+          final_assertion_errors=final_assertion_errors,
+          function_calls=function_calls,
+          db_setup_errors=None,
+          time=elapsed_time,
+          other_errors=model_execution_error,
+      )
+  )
+  return history

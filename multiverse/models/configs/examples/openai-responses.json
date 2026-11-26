@@ -1,0 +1,34 @@
+{
+  "alias": "example_openai_responses",
+  "name": "example-openai-responses",
+  "provider": "openai",
+  "capabilities": {
+    "context_window": 131072,
+    "max_input_tokens": 114688,
+    "max_output_tokens": 16384,
+    "supports_thinking": true,
+    "supports_sampling": false,
+    "input_modalities": [
+      "text",
+      "image"
+    ],
+    "thinking_efforts": [
+      "low",
+      "medium",
+      "high"
+    ]
+  },
+  "generation": {
+    "thinking_level": "high",
+    "responses_reasoning_replay": true
+  },
+  "pricing": {
+    "input": 2.5,
+    "output": 10,
+    "cache_read": 0.25,
+    "cache_write": 0
+  },
+  "metadata": {
+    "display_name": "Example openai responses"
+  }
+}

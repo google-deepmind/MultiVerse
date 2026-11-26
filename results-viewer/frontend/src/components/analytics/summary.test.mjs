@@ -1,0 +1,155 @@
+// Copyright 2026 Google LLC
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     https://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { CHECKS, summarize, parseMinutes, settingFor } from './summary.js';
+
+const passed = { autorater_dblevel_outcome: true, final_assertion_outcome: true };
+const failed = { ...passed, autorater_rubrics_outcome: false };
+const visible = new Set(['a', 'b']);
+const sample = (id, models = { a: {}, b: {} }, flags = {}) => ({ sample_id: id, models, ...flags });
+
+test('all four settings remain distinct and complete-case agreement excludes missing and errored results', () => {
+  const samples = [
+    sample('st'), sample('if', undefined, { has_instructions: true }),
+    sample('mt', undefined, { is_multiturn: true }),
+    sample('mtif', undefined, { is_multiturn: true, has_instructions: true }),
+    sample('missing', { a: {} }), sample('error', { a: {}, b: { skipped: true } }),
+  ];
+  const csv = { st: { a: passed, b: passed }, if: { a: failed, b: failed }, mt: { a: passed, b: failed }, mtif: { a: passed, b: passed }, missing: { a: passed }, error: { a: passed } };
+  const result = summarize(samples, csv, visible);
+  assert.deepEqual(result.settings.map(s => s.tasks), [3, 1, 1, 1]);
+  assert.deepEqual(samples.slice(0, 4).map(settingFor), ['ST', 'IF', 'MT', 'MTIF']);
+  assert.equal(result.overview.pass, 7);
+  assert.equal(result.overview.fail, 3);
+  assert.equal(result.overview.evaluated, 10);
+  assert.equal(result.overview.errors, 1);
+  assert.equal(result.overview.skipped, 1);
+  assert.equal(result.overview.missing, 1);
+  assert.equal(result.overview.rate, .7);
+  assert.equal(result.consistency.eligible, 4);
+  assert.equal(result.consistency.excluded, 2);
+  assert.deepEqual(result.consistency.allPass.map(s => s.sample_id), ['st', 'mtif']);
+  assert.deepEqual(result.consistency.allFail.map(s => s.sample_id), ['if']);
+  assert.deepEqual(result.consistency.mixed.map(s => s.sample_id), ['mt']);
+});
+
+test('unknown evidence and rater exceptions do not become successes or failures; null checks are not applicable', () => {
+  const samples = [sample('none'), sample('partial'), sample('rater-error'), sample('known-fail'), sample('setup')];
+  const csv = {
+    none: { a: {} },
+    partial: { a: { autorater_dblevel_outcome: true } },
+    'rater-error': { a: { ...passed, autorater_inspection_error: 'timeout' } },
+    'known-fail': { a: { ...failed, autorater_inspection_error: 'timeout' } },
+    setup: { a: { ...passed, setup_errors: 'Environment unavailable' } },
+  };
+  const result = summarize(samples, csv, new Set(['a']));
+  assert.equal(result.overview.unscored, 3);
+  assert.equal(result.overview.fail, 1);
+  assert.equal(result.overview.errors, 1);
+  assert.equal(result.overview.evaluated, 1);
+  const inspection = result.checks.find(c => c.key === 'inspection');
+  assert.equal(inspection.errors, 2);
+  assert.equal(inspection.applicable, 0);
+  assert.equal(inspection.rate, null);
+  assert.equal(result.checks.find(c => c.key === 'dblevel').applicable, 3);
+  assert.equal(result.consistency.eligible, 0);
+});
+
+test('outcomes, errors, and split votes of a dimension outside the four verifiers have no effect on analytics', () => {
+  const samples = [
+    sample('pass', { a: { tool_apis: ['mail'] }, b: { tool_apis: ['mail'] } }),
+    sample('mixed'),
+    sample('unscored'),
+  ];
+  const baseline = {
+    pass: { a: passed, b: passed },
+    mixed: { a: failed, b: passed },
+    unscored: { a: {}, b: {} },
+  };
+  const withExtraDimension = Object.fromEntries(Object.entries(baseline).map(([id, columns]) => [
+    id,
+    Object.fromEntries(Object.entries(columns).map(([key, metrics]) => [key, {
+      ...metrics,
+      autorater_extra_outcome: false,
+      autorater_extra_error: 'Extra dimension failed',
+      autorater_extra_result: 'A verdict of the extra dimension',
+      autorater_votes: [
+        { pass: 1, extra: { outcome: true } },
+        { pass: 2, extra: { outcome: false } },
+        { pass: 3, extra: { outcome: true } },
+      ],
+    }])),
+  ]));
+  const before = summarize(samples, baseline, visible);
+  const after = summarize(samples, withExtraDimension, visible);
+  assert.deepEqual(after, before);
+  assert.deepEqual(CHECKS.map(check => check.key), ['assertion', 'dblevel', 'inspection', 'rubrics']);
+  assert.deepEqual(CHECKS.map(check => check.label), ['Assertion', 'DB State', 'Response', 'Instruction']);
+  assert.equal(after.overview.pass, 3);
+  assert.equal(after.overview.fail, 1);
+  assert.equal(after.overview.evaluated, 4);
+  assert.equal(after.overview.unscored, 2);
+  assert.equal(after.consistency.eligible, 2);
+  assert.equal(after.consistency.allPass.length, 1);
+  assert.equal(after.consistency.mixed.length, 1);
+  assert.equal(after.checks.length, 4);
+});
+
+test('execution reports observed coverage, preserves zero counts, and uses documented duration units', () => {
+  const samples = [
+    sample('one', { a: { number_of_api_calls: 0, number_of_model_calls: 4, number_of_turns: 1, time_taken: '01:30 minutes' } }),
+    sample('two', { a: { number_of_api_calls: '10', number_of_model_calls: 8, number_of_turns: 3, time_taken: 120 } }),
+    sample('three', { a: { number_of_api_calls: null, time_taken_minutes: 2.5 } }),
+  ];
+  const result = summarize(samples, {}, new Set(['a']));
+  assert.deepEqual(result.execution.toolCalls, { median: 5, mean: 5, min: 0, max: 10, observed: 2, total: 3 });
+  assert.deepEqual(result.execution.minutes, { median: 2, mean: 2, min: 1.5, max: 2.5, observed: 2, total: 3 });
+  assert.equal(parseMinutes('125:59 minutes'), 125 + 59 / 60);
+  assert.equal(parseMinutes('120 seconds'), 2);
+  assert.equal(parseMinutes('2.5 min'), 2.5);
+  assert.equal(parseMinutes('01:99 minutes'), null);
+  assert.equal(parseMinutes(120), null);
+  assert.equal(parseMinutes('120'), null);
+});
+
+test('service exposure counts task-results once and uses whole-task scored success, not tool-call success', () => {
+  const samples = [sample('one', { a: { tool_apis: ['mail', 'mail'] }, b: { tool_apis: ['mail', 'calendar'] } }), sample('two', { a: { tool_apis: ['mail'] }, b: { tool_apis: ['calendar'], skipped: true } })];
+  const csv = { one: { a: passed, b: failed }, two: { a: passed } };
+  const result = summarize(samples, csv, visible);
+  const mail = result.services.find(s => s.name === 'mail');
+  assert.equal(mail.tasks, 2);
+  assert.equal(mail.total, 3);
+  assert.equal(mail.evaluated, 3);
+  assert.equal(mail.rate, 2 / 3);
+  const calendar = result.services.find(s => s.name === 'calendar');
+  assert.equal(calendar.evaluated, 1);
+  assert.equal(calendar.errors, 1);
+  assert.equal(calendar.rate, 0);
+});
+
+test('scope and visible-column selection change every denominator without mutating source data', () => {
+  const samples = [sample('one'), sample('two')];
+  const csv = { one: { a: passed, b: failed }, two: { a: failed, b: passed } };
+  const before = JSON.stringify({ samples, csv });
+  const result = summarize(samples.slice(0, 1), csv, new Set(['b']), { b: { model_name: 'Model B', eval_name: 'Run 2' } });
+  assert.equal(result.overview.tasks, 1);
+  assert.equal(result.overview.total, 1);
+  assert.equal(result.overview.rate, 0);
+  assert.equal(result.columns[0].label, 'Model B');
+  assert.equal(result.columns[0].evalName, 'Run 2');
+  assert.equal(JSON.stringify({ samples, csv }), before);
+  assert.equal(summarize([], {}, new Set()).overview.rate, null);
+});

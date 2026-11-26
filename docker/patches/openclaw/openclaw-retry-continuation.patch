@@ -1,0 +1,623 @@
+diff --git a/patches/@mariozechner__pi-coding-agent@0.67.68.patch b/patches/@mariozechner__pi-coding-agent@0.67.68.patch
+index 057ca805e993e1eeb0f4133e8b682688af3d4421..46ff7100c2d64c1164cf5783c29dff9f6e438b6f 100644
+--- a/patches/@mariozechner__pi-coding-agent@0.67.68.patch
++++ b/patches/@mariozechner__pi-coding-agent@0.67.68.patch
+@@ -1,3 +1,46 @@
++diff --git a/dist/core/agent-session.js b/dist/core/agent-session.js
++--- a/dist/core/agent-session.js
+++++ b/dist/core/agent-session.js
++@@ -1961,7 +1961,7 @@
++             this._resolveRetry(); // Resolve so waitForRetry() completes
++             return false;
++         }
++-        const delayMs = settings.baseDelayMs * 2 ** (this._retryAttempt - 1);
+++        const delayMs = Math.min(settings.maxBackoffMs ?? Infinity, settings.baseDelayMs * 2 ** (this._retryAttempt - 1));
++         this._emit({
++             type: "auto_retry_start",
++             attempt: this._retryAttempt,
++diff --git a/dist/core/settings-manager.d.ts b/dist/core/settings-manager.d.ts
++--- a/dist/core/settings-manager.d.ts
+++++ b/dist/core/settings-manager.d.ts
++@@ -13,6 +13,8 @@
++     maxRetries?: number;
++     baseDelayMs?: number;
++     maxDelayMs?: number;
+++    /** Optional native retry sleep cap, separate from the provider Retry-After ceiling. */
+++    maxBackoffMs?: number;
++ }
++ export interface TerminalSettings {
++     showImages?: boolean;
++@@ -182,6 +184,7 @@
++         maxRetries: number;
++         baseDelayMs: number;
++         maxDelayMs: number;
+++        maxBackoffMs: number | undefined;
++     };
++     getHideThinkingBlock(): boolean;
++     setHideThinkingBlock(hide: boolean): void;
++diff --git a/dist/core/settings-manager.js b/dist/core/settings-manager.js
++--- a/dist/core/settings-manager.js
+++++ b/dist/core/settings-manager.js
++@@ -467,6 +467,7 @@
++             maxRetries: this.settings.retry?.maxRetries ?? 3,
++             baseDelayMs: this.settings.retry?.baseDelayMs ?? 2000,
++             maxDelayMs: this.settings.retry?.maxDelayMs ?? 60000,
+++            maxBackoffMs: this.settings.retry?.maxBackoffMs,
++         };
++     }
++     getHideThinkingBlock() {
+ diff --git a/dist/core/compaction/compaction.js b/dist/core/compaction/compaction.js
+ index 9b6848122e93dc2ee2ac4d7ca30a8fefadead4b0..b107893ff33367a3a37f7a294413b95d26eacc7c 100644
+ --- a/dist/core/compaction/compaction.js
+diff --git a/pnpm-lock.yaml b/pnpm-lock.yaml
+index 5303a0528d8b6bd251a68a9b14c9ce97558a47c9..781a476e7523eae997333b755c5e16ab3ecc73cb 100644
+--- a/pnpm-lock.yaml
++++ b/pnpm-lock.yaml
+@@ -34,7 +34,7 @@ patchedDependencies:
+     hash: 7117f54f5370aa557ddc391090a11c1f8a2a555d8186bb2b8ddf9229dae9562e
+     path: patches/@mariozechner__pi-ai@0.67.68.patch
+   '@mariozechner/pi-coding-agent@0.67.68':
+-    hash: e377bfa7acd7f2b1d2d1aff5b7ed569006589685f02a5071f2f63ad3a0e18969
++    hash: 7635641e87748c01284107d78603156b1399df9a016d93cd2ec1eea72d9a5d53
+     path: patches/@mariozechner__pi-coding-agent@0.67.68.patch
+   '@whiskeysockets/baileys@7.0.0-rc.9':
+     hash: 23ec8efe1484afa57c51b96955ba331d1467521a8e676a18c2690da7e70a6201
+@@ -67,7 +67,7 @@ importers:
+         version: 0.67.68(patch_hash=7117f54f5370aa557ddc391090a11c1f8a2a555d8186bb2b8ddf9229dae9562e)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+       '@mariozechner/pi-coding-agent':
+         specifier: 0.67.68
+-        version: 0.67.68(patch_hash=e377bfa7acd7f2b1d2d1aff5b7ed569006589685f02a5071f2f63ad3a0e18969)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++        version: 0.67.68(patch_hash=7635641e87748c01284107d78603156b1399df9a016d93cd2ec1eea72d9a5d53)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+       '@mariozechner/pi-tui':
+         specifier: 0.67.68
+         version: 0.67.68
+@@ -383,7 +383,7 @@ importers:
+     dependencies:
+       '@mariozechner/pi-coding-agent':
+         specifier: 0.67.68
+-        version: 0.67.68(patch_hash=e377bfa7acd7f2b1d2d1aff5b7ed569006589685f02a5071f2f63ad3a0e18969)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++        version: 0.67.68(patch_hash=7635641e87748c01284107d78603156b1399df9a016d93cd2ec1eea72d9a5d53)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+       ws:
+         specifier: ^8.20.0
+         version: 8.20.0
+@@ -9684,7 +9684,7 @@ snapshots:
+       - ws
+       - zod
+ 
+-  '@mariozechner/pi-coding-agent@0.67.68(patch_hash=e377bfa7acd7f2b1d2d1aff5b7ed569006589685f02a5071f2f63ad3a0e18969)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)':
++  '@mariozechner/pi-coding-agent@0.67.68(patch_hash=7635641e87748c01284107d78603156b1399df9a016d93cd2ec1eea72d9a5d53)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)':
+     dependencies:
+       '@mariozechner/jiti': 2.6.5
+       '@mariozechner/pi-agent-core': 0.67.68(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+diff --git a/src/agents/pi-embedded-runner/run.retry-continuation.test.ts b/src/agents/pi-embedded-runner/run.retry-continuation.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9bb33d77764ee6140710dcd18bd8093ba086153
+--- /dev/null
++++ b/src/agents/pi-embedded-runner/run.retry-continuation.test.ts
+@@ -0,0 +1,75 @@
++import { beforeAll, beforeEach, describe, expect, it } from "vitest";
++import { makeAssistantMessageFixture } from "../test-helpers/assistant-message-fixtures.js";
++import { makeAttemptResult } from "./run.overflow-compaction.fixture.js";
++import {
++  loadRunOverflowCompactionHarness,
++  MockedFailoverError,
++  mockedClassifyFailoverReason,
++  mockedFormatAssistantErrorText,
++  mockedGlobalHookRunner,
++  mockedIsFailoverAssistantError,
++  mockedIsRateLimitAssistantError,
++  mockedRunEmbeddedAttempt,
++  overflowBaseRunParams,
++  resetRunOverflowCompactionHarnessMocks,
++} from "./run.overflow-compaction.harness.js";
++
++let runEmbeddedPiAgent: typeof import("./run.js").runEmbeddedPiAgent;
++
++describe("runEmbeddedPiAgent after native retry exhaustion", () => {
++  beforeAll(async () => {
++    ({ runEmbeddedPiAgent } = await loadRunOverflowCompactionHarness());
++  });
++
++  beforeEach(() => {
++    resetRunOverflowCompactionHarnessMocks();
++    mockedGlobalHookRunner.hasHooks.mockReturnValue(false);
++  });
++
++  it.each([
++    { stage: "prompt", reason: "rate_limit", status: 429 },
++    { stage: "prompt", reason: "overloaded", status: 503 },
++    { stage: "assistant", reason: "rate_limit", status: 429 },
++    { stage: "assistant", reason: "overloaded", status: 503 },
++  ] as const)(
++    "surfaces $stage HTTP $status without appending the original task again",
++    async ({ stage, reason, status }) => {
++      const errorText = `Google Generative AI API error (${status}): ${reason}`;
++      mockedClassifyFailoverReason.mockReturnValue(reason);
++      mockedFormatAssistantErrorText.mockReturnValue(errorText);
++      mockedIsFailoverAssistantError.mockReturnValue(stage === "assistant");
++      mockedIsRateLimitAssistantError.mockReturnValue(
++        stage === "assistant" && reason === "rate_limit",
++      );
++      mockedRunEmbeddedAttempt.mockResolvedValue(
++        makeAttemptResult({
++          assistantTexts: [],
++          promptError: stage === "prompt" ? new Error(errorText) : null,
++          lastAssistant: makeAssistantMessageFixture({
++            api: "google-generative-ai",
++            provider: "google",
++            model: "gemini-3.8-flash",
++            stopReason: "error",
++            errorMessage: errorText,
++            content: [],
++          }),
++          replayMetadata: { hadPotentialSideEffects: true, replaySafe: false },
++        }),
++      );
++
++      const run = runEmbeddedPiAgent({
++        ...overflowBaseRunParams,
++        provider: "google",
++        model: "gemini-3.8-flash",
++        runId: `native-retry-exhausted-${stage}-${status}`,
++      });
++      if (stage === "prompt") {
++        await expect(run).rejects.toBeInstanceOf(MockedFailoverError);
++      } else {
++        const result = await run;
++        expect(result.payloads?.some((payload) => payload.isError)).toBe(true);
++      }
++      expect(mockedRunEmbeddedAttempt).toHaveBeenCalledTimes(1);
++    },
++  );
++});
+diff --git a/src/agents/pi-embedded-runner/run.ts b/src/agents/pi-embedded-runner/run.ts
+index 018139d836c0d3799b65f2827849cf6e2a48ab05..6320fa2bf2aff07873b7a453a80b9852b05d2871 100644
+--- a/src/agents/pi-embedded-runner/run.ts
++++ b/src/agents/pi-embedded-runner/run.ts
+@@ -514,18 +514,12 @@ export async function runEmbeddedPiAgent(
+       }) => {
+         rateLimitProfileRotations += 1;
+         if (rateLimitProfileRotations <= rateLimitProfileRotationLimit) {
+-          // multiverse-patch: pause before the caller retries. Upstream only backs off
+-          // on fallback_model escalation, so single-profile single-model setups
+-          // burn rotations against a still-saturated quota in seconds. Without
+-          // this, `rateLimitedBackoffMs` is effectively dead code for our
+-          // harness. Exponential shape: base * 2^(rotation-1), capped at 30s.
++          // Apply configured profile-rotation backoff before failover. Native
++          // Pi owns same-profile retries of a pending generation.
+           await maybeBackoffBeforeFailover("rate_limit", rateLimitProfileRotations);
+           return;
+         }
+-        // multiverse-patch: rotation budget exhausted. Throw a FailoverError so the
+-        // run actually gives up instead of looping forever. Upstream only
+-        // threw in the fallbackConfigured branch, which left single-profile
+-        // setups stuck retrying once the same-profile patch is in place.
++        // Surface exhausted profile-rotation budgets even without model fallback.
+         const status = resolveFailoverStatus("rate_limit");
+         log.warn(
+           `rate-limit profile rotation cap reached for ${sanitizeForLog(provider)}/${sanitizeForLog(modelId)} after ${rateLimitProfileRotations} rotations`,
+@@ -1495,30 +1489,9 @@ export async function runEmbeddedPiAgent(
+               await maybeBackoffBeforeOverloadFailover(promptFailoverReason);
+               continue;
+             }
+-            // multiverse-patch: single-profile rate-limit retry. Upstream falls through
+-            // to surface_error when rotate_profile is requested but no other
+-            // profile exists. For our single-profile harness we keep retrying
+-            // the same profile while rotation budget remains — the backoff
+-            // already fired in maybeEscalateRateLimitProfileFallback.
+-            if (
+-              promptFailoverReason === "rate_limit" &&
+-              promptFailoverDecision.action === "rotate_profile" &&
+-              rateLimitProfileRotations <= rateLimitProfileRotationLimit
+-            ) {
+-              traceAttempts.push({
+-                provider,
+-                model: modelId,
+-                result: "rotate_profile",
+-                reason: "rate_limit",
+-                stage: "prompt",
+-              });
+-              lastRetryFailoverReason = mergeRetryFailoverReason({
+-                previous: lastRetryFailoverReason,
+-                failoverReason: promptFailoverReason,
+-              });
+-              logPromptFailoverDecision("rotate_profile");
+-              continue;
+-            }
++            // With no alternate profile, surface the error. Re-entering the
++            // attempt would append the user task again after partial execution.
++            // Transient same-profile retries belong to Pi's native retry loop.
+             if (promptFailoverDecision.action === "rotate_profile") {
+               promptFailoverDecision = resolveRunFailoverDecision({
+                 stage: "prompt",
+diff --git a/src/agents/pi-embedded-runner/run/assistant-failover.ts b/src/agents/pi-embedded-runner/run/assistant-failover.ts
+index 6ff862e7ee9ade5b58aa7bc3c918fe3520a00842..db4408f7a643a2790f32d33589ac11bb22137e43 100644
+--- a/src/agents/pi-embedded-runner/run/assistant-failover.ts
++++ b/src/agents/pi-embedded-runner/run/assistant-failover.ts
+@@ -163,22 +163,8 @@ export async function handleAssistantFailover(params: {
+         }),
+       };
+     }
+-    // multiverse-patch: single-profile rate-limit retry. With no other profile to
+-    // rotate to, upstream falls through to surface_error after one hit. For
+-    // our single-profile harness we keep retrying the same profile — the
+-    // backoff already fired in maybeEscalateRateLimitProfileFallback.
+-    if (params.failoverReason === "rate_limit") {
+-      params.logAssistantFailoverDecision("rotate_profile");
+-      return {
+-        action: "retry",
+-        overloadProfileRotations,
+-        lastRetryFailoverReason: mergeRetryFailoverReason({
+-          previous: params.previousRetryFailoverReason,
+-          failoverReason: params.failoverReason,
+-          timedOut: params.timedOut,
+-        }),
+-      };
+-    }
++    // Pi has already exhausted same-profile retries using agent.continue().
++    // Do not start another attempt with the original user prompt here.
+     if (params.idleTimedOut && params.allowSameModelIdleTimeoutRetry) {
+       return sameModelIdleTimeoutRetry();
+     }
+diff --git a/src/agents/pi-project-settings.ts b/src/agents/pi-project-settings.ts
+index bb7bd1e7676a80928316df9e07f2ffa2d352bbf7..45b674bda57d965d9d2e9a9e5b3716314c8f1546 100644
+--- a/src/agents/pi-project-settings.ts
++++ b/src/agents/pi-project-settings.ts
+@@ -5,6 +5,7 @@ import {
+   loadEnabledBundlePiSettingsSnapshot,
+   resolveEmbeddedPiProjectSettingsPolicy,
+ } from "./pi-project-settings-snapshot.js";
++import { applyPiRetrySettings } from "./pi-retry-settings.js";
+ import { applyPiCompactionSettingsFromConfig } from "./pi-settings.js";
+ 
+ export {
+@@ -45,6 +46,7 @@ export function createPreparedEmbeddedPiSettingsManager(params: {
+   contextTokenBudget?: number;
+ }): SettingsManager {
+   const settingsManager = createEmbeddedPiSettingsManager(params);
++  applyPiRetrySettings(settingsManager);
+   applyPiCompactionSettingsFromConfig({
+     settingsManager,
+     cfg: params.cfg,
+diff --git a/src/agents/pi-retry-settings.test.ts b/src/agents/pi-retry-settings.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..0933a1024855fe61a726d57cc926d299072b3ec5
+--- /dev/null
++++ b/src/agents/pi-retry-settings.test.ts
+@@ -0,0 +1,304 @@
++import type { StreamFn } from "@mariozechner/pi-agent-core";
++import {
++  createAssistantMessageEventStream,
++  type AssistantMessage,
++  type Context,
++  type Model,
++} from "@mariozechner/pi-ai";
++import {
++  AuthStorage,
++  createAgentSession,
++  createExtensionRuntime,
++  ModelRegistry,
++  SessionManager,
++  SettingsManager,
++  type AgentSession,
++  type AgentSessionEvent,
++  type ResourceLoader,
++} from "@mariozechner/pi-coding-agent";
++import { Type } from "@sinclair/typebox";
++import { afterEach, describe, expect, it, vi } from "vitest";
++import { applyPiRetrySettings } from "./pi-retry-settings.js";
++
++const retryEnv = "MULTIVERSE_OPENCLAW_RETRY_SETTINGS";
++const retrySettings = {
++  enabled: true,
++  maxRetries: 9,
++  baseDelayMs: 1_000,
++  maxBackoffMs: 30_000,
++};
++const model: Model<"google-generative-ai"> = {
++  api: "google-generative-ai",
++  provider: "google",
++  id: "gemini-3.8-flash",
++  name: "Gemini retry fixture",
++  baseUrl: "https://example.invalid",
++  reasoning: false,
++  input: ["text"],
++  cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
++  contextWindow: 1_048_576,
++  maxTokens: 65_536,
++};
++
++function assistant(
++  content: AssistantMessage["content"],
++  stopReason: AssistantMessage["stopReason"],
++): AssistantMessage {
++  return {
++    role: "assistant",
++    content,
++    stopReason,
++    api: model.api,
++    provider: model.provider,
++    model: model.id,
++    usage: {
++      input: 0,
++      output: 0,
++      cacheRead: 0,
++      cacheWrite: 0,
++      totalTokens: 0,
++      cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
++    },
++    timestamp: 1,
++  };
++}
++
++function resourceLoader(): ResourceLoader {
++  const extensions = { extensions: [], errors: [], runtime: createExtensionRuntime() };
++  return {
++    getExtensions: () => extensions,
++    getSkills: () => ({ skills: [], diagnostics: [] }),
++    getPrompts: () => ({ prompts: [], diagnostics: [] }),
++    getThemes: () => ({ themes: [], diagnostics: [] }),
++    getAgentsFiles: () => ({ agentsFiles: [] }),
++    getSystemPrompt: () => "Complete the requested mutation once.",
++    getAppendSystemPrompt: () => [],
++    extendResources: () => {},
++    reload: async () => {},
++  };
++}
++
++const sessions: AgentSession[] = [];
++
++async function retryFixture(errorsBeforeSuccess: number) {
++  const settingsManager = SettingsManager.inMemory({
++    compaction: { enabled: false },
++    retry: { maxDelayMs: 60_000 },
++  });
++  applyPiRetrySettings(settingsManager);
++  const authStorage = AuthStorage.inMemory({ google: { type: "api_key", key: "test-key" } });
++  const sessionManager = SessionManager.inMemory(process.cwd());
++  const mutate = vi.fn(async () => ({
++    content: [{ type: "text" as const, text: "mutation committed" }],
++    details: { committed: true },
++  }));
++  const { session } = await createAgentSession({
++    cwd: process.cwd(),
++    agentDir: process.cwd(),
++    authStorage,
++    modelRegistry: ModelRegistry.inMemory(authStorage),
++    settingsManager,
++    sessionManager,
++    model,
++    tools: [],
++    customTools: [
++      {
++        name: "record_mutation",
++        label: "Record mutation",
++        description: "Commit the requested state change.",
++        parameters: Type.Object({}),
++        execute: mutate,
++      },
++    ],
++    resourceLoader: resourceLoader(),
++  });
++  sessions.push(session);
++  const contexts: Context[] = [];
++  const transportRetryLimits: Array<number | undefined> = [];
++  let errors = 0;
++  const stream = vi.fn<StreamFn>((_model, context, options) => {
++    contexts.push({ ...context, messages: structuredClone(context.messages) });
++    transportRetryLimits.push(options?.maxRetryDelayMs);
++    const hasMutation = context.messages.some((message) => message.role === "toolResult");
++    let message: AssistantMessage;
++    if (!hasMutation) {
++      message = assistant(
++        [{ type: "toolCall", id: "mutation-1", name: "record_mutation", arguments: {} }],
++        "toolUse",
++      );
++    } else if (errors < errorsBeforeSuccess) {
++      errors += 1;
++      message = {
++        ...assistant([], "error"),
++        errorMessage: "Google Generative AI API error (429): quota exceeded",
++      };
++    } else {
++      message = assistant([{ type: "text", text: "Mutation completed." }], "stop");
++    }
++    const events = createAssistantMessageEventStream();
++    if (message.stopReason === "error") {
++      events.push({ type: "error", reason: "error", error: message });
++    } else if (message.stopReason === "stop" || message.stopReason === "toolUse") {
++      events.push({ type: "done", reason: message.stopReason, message });
++    } else {
++      throw new Error(`Unexpected fixture stop reason: ${message.stopReason}`);
++    }
++    events.end();
++    return events;
++  });
++  session.agent.streamFn = stream;
++  const events: AgentSessionEvent[] = [];
++  session.subscribe((event) => events.push(event));
++  return {
++    session,
++    sessionManager,
++    mutate,
++    stream,
++    contexts,
++    transportRetryLimits,
++    events,
++    resetProviderFailures: () => {
++      errors = 0;
++    },
++  };
++}
++
++afterEach(async () => {
++  for (const session of sessions.splice(0)) {
++    await session.abort();
++    session.dispose();
++  }
++  vi.useRealTimers();
++  vi.unstubAllEnvs();
++});
++
++describe("applyPiRetrySettings", () => {
++  it("leaves native settings unchanged when the trusted override is absent", () => {
++    vi.stubEnv(retryEnv, undefined);
++    const manager = SettingsManager.inMemory({ retry: { maxRetries: 2, baseDelayMs: 250 } });
++    const before = manager.getRetrySettings();
++    applyPiRetrySettings(manager);
++    expect(manager.getRetrySettings()).toEqual(before);
++  });
++
++  it("applies the native retry budget without changing the provider retry-after limit", () => {
++    vi.stubEnv(retryEnv, JSON.stringify(retrySettings));
++    const manager = SettingsManager.inMemory({ retry: { maxDelayMs: 60_000 } });
++    applyPiRetrySettings(manager);
++    expect(manager.getRetrySettings()).toMatchObject({ ...retrySettings, maxDelayMs: 60_000 });
++  });
++
++  it.each(["not json", "null", "[]", '{"enabled":"yes"}', '{"maxRetries":-1}'])(
++    "rejects malformed trusted settings: %s",
++    (value) => {
++      vi.stubEnv(retryEnv, value);
++      expect(() => applyPiRetrySettings(SettingsManager.inMemory())).toThrow();
++    },
++  );
++});
++
++describe("Pi native retry continuation", () => {
++  it("keeps prompt pending through five 429 errors and resumes after the existing mutation", async () => {
++    vi.stubEnv(retryEnv, JSON.stringify(retrySettings));
++    vi.useFakeTimers();
++    const fixture = await retryFixture(5);
++    let resolved = false;
++    const prompt = fixture.session.prompt("Record the mutation once.").then(() => {
++      resolved = true;
++    });
++    await vi.advanceTimersByTimeAsync(1_000);
++    expect(resolved, JSON.stringify(fixture.session.messages)).toBe(false);
++    await vi.runAllTimersAsync();
++    await prompt;
++
++    expect(fixture.mutate).toHaveBeenCalledTimes(1);
++    expect(fixture.stream).toHaveBeenCalledTimes(7);
++    expect(fixture.session.messages.at(-1)).toMatchObject({ stopReason: "stop" });
++    expect(
++      fixture.sessionManager
++        .getEntries()
++        .filter((entry) => entry.type === "message" && entry.message.role === "user"),
++    ).toHaveLength(1);
++    for (const context of fixture.contexts.slice(1)) {
++      expect(context.messages.filter((message) => message.role === "user")).toHaveLength(1);
++      expect(context.messages.filter((message) => message.role === "toolResult")).toHaveLength(1);
++    }
++    expect(fixture.transportRetryLimits.every((limit) => limit === 60_000)).toBe(true);
++  });
++
++  it("exhausts ten provider attempts without adding another user prompt or repeating the mutation", async () => {
++    vi.stubEnv(retryEnv, JSON.stringify(retrySettings));
++    vi.useFakeTimers();
++    const fixture = await retryFixture(Number.POSITIVE_INFINITY);
++    const prompt = fixture.session.prompt("Record the mutation once.");
++    await vi.runAllTimersAsync();
++    await prompt;
++
++    expect(fixture.mutate).toHaveBeenCalledTimes(1);
++    expect(fixture.stream).toHaveBeenCalledTimes(11);
++    expect(fixture.session.messages.filter((message) => message.role === "user")).toHaveLength(1);
++    expect(fixture.session.messages.at(-1)).toMatchObject({ stopReason: "error" });
++    expect(fixture.events).toContainEqual(
++      expect.objectContaining({
++        type: "auto_retry_end",
++        success: false,
++        attempt: 9,
++      }),
++    );
++    expect(
++      fixture.events
++        .filter((event) => event.type === "auto_retry_start")
++        .map((event) => event.delayMs),
++    ).toEqual([1_000, 2_000, 4_000, 8_000, 16_000, 30_000, 30_000, 30_000, 30_000]);
++  });
++
++  it("resets retries after success and accepts a genuine second user prompt once", async () => {
++    vi.stubEnv(retryEnv, JSON.stringify(retrySettings));
++    vi.useFakeTimers();
++    const fixture = await retryFixture(5);
++    const firstPrompt = fixture.session.prompt("Record the mutation once.");
++    await vi.runAllTimersAsync();
++    await firstPrompt;
++    fixture.resetProviderFailures();
++
++    const secondPrompt = fixture.session.prompt("Confirm the existing mutation is complete.");
++    await vi.runAllTimersAsync();
++    await secondPrompt;
++
++    expect(fixture.mutate).toHaveBeenCalledTimes(1);
++    expect(fixture.stream).toHaveBeenCalledTimes(13);
++    expect(fixture.session.messages.filter((message) => message.role === "user")).toHaveLength(2);
++    expect(fixture.session.messages.at(-1)).toMatchObject({ stopReason: "stop" });
++    expect(
++      fixture.events
++        .filter((event) => event.type === "auto_retry_start")
++        .map((event) => event.attempt),
++    ).toEqual([1, 2, 3, 4, 5, 1, 2, 3, 4, 5]);
++  });
++
++  it("aborts during backoff without continuing the model or repeating the mutation", async () => {
++    vi.stubEnv(retryEnv, JSON.stringify(retrySettings));
++    vi.useFakeTimers();
++    const fixture = await retryFixture(Number.POSITIVE_INFINITY);
++    const retryStarted = new Promise<void>((resolve) => {
++      fixture.session.subscribe((event) => {
++        if (event.type === "auto_retry_start") resolve();
++      });
++    });
++    const prompt = fixture.session.prompt("Record the mutation once.");
++    await retryStarted;
++    await fixture.session.abort();
++    await prompt;
++    await vi.runAllTimersAsync();
++    expect(fixture.mutate).toHaveBeenCalledTimes(1);
++    expect(fixture.stream).toHaveBeenCalledTimes(2);
++    expect(fixture.session.isRetrying).toBe(false);
++    expect(fixture.events).toContainEqual(
++      expect.objectContaining({
++        type: "auto_retry_end",
++        success: false,
++        finalError: "Retry cancelled",
++      }),
++    );
++  });
++});
+diff --git a/src/agents/pi-retry-settings.ts b/src/agents/pi-retry-settings.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..008ba75d8e4dd2f60d13e0ebe16d5ec22b60891a
+--- /dev/null
++++ b/src/agents/pi-retry-settings.ts
+@@ -0,0 +1,26 @@
++import type { SettingsManager } from "@mariozechner/pi-coding-agent";
++import { z } from "zod";
++
++const retrySettingsSchema = z
++  .object({
++    enabled: z.literal(true),
++    maxRetries: z.number().int().nonnegative(),
++    baseDelayMs: z.number().int().positive().max(2_147_483_647),
++    maxBackoffMs: z.number().int().positive().max(2_147_483_647),
++  })
++  .strict()
++  .refine((settings) => settings.maxBackoffMs >= settings.baseDelayMs);
++
++export function applyPiRetrySettings(settingsManager: SettingsManager): void {
++  const raw = process.env.MULTIVERSE_OPENCLAW_RETRY_SETTINGS;
++  if (raw === undefined) {
++    return;
++  }
++  // Configure Pi's per-generation retry, never the outer task loop. Keep the
++  // provider Retry-After ceiling (maxDelayMs) independent of the sleep cap.
++  const parsed = retrySettingsSchema.safeParse(JSON.parse(raw));
++  if (!parsed.success) {
++    throw new Error("Invalid MULTIVERSE_OPENCLAW_RETRY_SETTINGS");
++  }
++  settingsManager.applyOverrides({ retry: parsed.data });
++}

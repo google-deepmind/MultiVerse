@@ -1,0 +1,36 @@
+{
+  "alias": "open_ai_o3",
+  "name": "o3-2025-04-16",
+  "provider": "openai",
+  "capabilities": {
+    "context_window": 200000,
+    "max_output_tokens": 100000,
+    "supports_thinking": true,
+    "supports_sampling": false,
+    "input_modalities": [
+      "text",
+      "image",
+      "pdf"
+    ],
+    "attachment": true,
+    "thinking_efforts": [
+      "low",
+      "medium",
+      "high"
+    ]
+  },
+  "generation": {
+    "thinking_level": "high"
+  },
+  "pricing": {
+    "input": 2,
+    "output": 8,
+    "cache_read": 0.5,
+    "cache_write": 0
+  },
+  "metadata": {
+    "display_name": "o3 (pinned 2025-04-16)",
+    "family": "o",
+    "release_date": "2025-04-16"
+  }
+}

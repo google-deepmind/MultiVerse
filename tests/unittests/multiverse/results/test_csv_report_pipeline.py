@@ -1,0 +1,477 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+"""Pipeline tests beyond the parsing cases in test_csv_report.py."""
+
+import json
+import os
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import pandas as pd
+
+from multiverse.results import csv_report as generate_csv
+
+
+def _write_result_json(
+    directory: str, sample_id: str, model_name: str, **extra
+):
+  """Write a result JSON under <directory>/<model>/<sample>.json."""
+  model_dir = os.path.join(directory, model_name)
+  os.makedirs(model_dir, exist_ok=True)
+  payload = {
+      "sample_id": sample_id,
+      "query": f"query for {sample_id}",
+      "model_name": model_name,
+      "final_assertion_outcome": True,
+      **extra,
+  }
+  with open(os.path.join(model_dir, f"{sample_id}.json"), "w") as f:
+    json.dump(payload, f)
+
+
+class TestListJsonFiles(unittest.TestCase):
+
+  def test_finds_nested_json(self):
+    with tempfile.TemporaryDirectory() as td:
+      target = os.path.join(td, "model", "x.json")
+      os.makedirs(os.path.dirname(target))
+      with open(target, "w") as file:
+        json.dump({"sample_id": "x", "model_name": "model"}, file)
+      with open(os.path.join(td, "run_report.json"), "w") as file:
+        json.dump({"publication_gate_passed": True}, file)
+      open(os.path.join(td, "not_json.txt"), "w").close()
+      results = generate_csv.list_json_files(td)
+      self.assertIn(target, results)
+      self.assertNotIn(os.path.join(td, "run_report.json"), results)
+      # non-json filtered out
+      self.assertTrue(all(r.endswith(".json") for r in results))
+
+  def test_excludes_timestamped_run_reports_and_non_sample_json(self):
+    with tempfile.TemporaryDirectory() as td:
+      _write_result_json(td, "sample-1", "modelA")
+      with open(
+          os.path.join(td, "outcome_report.20260731_120000.json"), "w"
+      ) as file:
+        json.dump(
+            {"publication_gate_passed": True, "attempted": 1, "scored": 1},
+            file,
+        )
+      os.makedirs(os.path.join(td, "modelA", "_sessions"))
+      with open(
+          os.path.join(td, "modelA", "_sessions", "trace.json"), "w"
+      ) as file:
+        json.dump({"session_id": "trace-only"}, file)
+
+      results = generate_csv.list_json_files(td)
+
+      self.assertEqual(
+          [os.path.basename(path) for path in results], ["sample-1.json"]
+      )
+
+  def test_excludes_json_whose_sample_id_disagrees_with_filename(self):
+    with tempfile.TemporaryDirectory() as td:
+      model_dir = os.path.join(td, "modelA")
+      os.makedirs(model_dir)
+      with open(os.path.join(model_dir, "not-a-sample.json"), "w") as file:
+        json.dump({"sample_id": "different", "model_name": "modelA"}, file)
+
+      self.assertEqual(generate_csv.list_json_files(td), [])
+
+  def test_empty_dir_returns_empty(self):
+    with tempfile.TemporaryDirectory() as td:
+      self.assertEqual(generate_csv.list_json_files(td), [])
+
+  def test_excludes_hermes_skills_pool(self):
+    """A hermes self-improving run defaults its skills pool to
+    <eval>/hermes_skills/, whose .usage.json and curator-backup manifest.json
+    must NOT be scooped up as phantom result rows."""
+    with tempfile.TemporaryDirectory() as td:
+      _write_result_json(td, "00000_real", "modelA")
+      _write_result_json(td, "00001_real", "modelA")
+      pool = os.path.join(td, "hermes_skills")
+      backup = os.path.join(pool, ".curator_backups", "2026-06-13T00-00-00Z")
+      os.makedirs(backup)
+      with open(os.path.join(pool, ".usage.json"), "w") as f:
+        json.dump({"some-skill": {"use_count": 3}}, f)
+      with open(os.path.join(backup, "manifest.json"), "w") as f:
+        json.dump({"id": "x", "skill_files": []}, f)
+
+      results = generate_csv.list_json_files(td)
+
+      self.assertEqual(len(results), 2, results)
+      self.assertTrue(all("hermes_skills" not in r for r in results), results)
+
+
+class TestGenerateCsvEmptyDir(unittest.TestCase):
+
+  def test_no_files_returns_empty_df(self):
+    with tempfile.TemporaryDirectory() as td:
+      with patch.object(generate_csv, "RESULTS_DIR", td):
+        df = generate_csv.generate_csv("no-such-eval")
+      self.assertTrue(df.empty)
+
+
+class TestGenerateCsvHappyPath(unittest.TestCase):
+
+  def test_pivots_multiple_models_into_wide_format(self):
+    with tempfile.TemporaryDirectory() as td:
+      eval_dir = os.path.join(td, "my-eval")
+      _write_result_json(
+          eval_dir,
+          "s1",
+          "modelA",
+          autorater_dblevel_outcome=True,
+      )
+      _write_result_json(
+          eval_dir,
+          "s1",
+          "modelB",
+          autorater_dblevel_outcome=False,
+      )
+      with patch.object(generate_csv, "RESULTS_DIR", td):
+        df = generate_csv.generate_csv("my-eval")
+      # one row per sample_id, columns suffixed by model name
+      self.assertEqual(len(df), 1)
+      self.assertEqual(df.iloc[0]["sample_id"], "s1")
+      cols = list(df.columns)
+      self.assertTrue(any("modelA_" in c for c in cols))
+      self.assertTrue(any("modelB_" in c for c in cols))
+      # both outcome columns exist (regex format details covered in
+      # test_csv_report.py).
+      self.assertIn("modelA_autorater_dblevel_outcome", cols)
+      self.assertIn("modelB_autorater_dblevel_outcome", cols)
+
+  def test_skipped_skeleton_preserved(self):
+    with tempfile.TemporaryDirectory() as td:
+      eval_dir = os.path.join(td, "skip-eval")
+      _write_result_json(
+          eval_dir,
+          "s1",
+          "modelA",
+          skipped=True,
+          skip_reason="timeout",
+      )
+      with patch.object(generate_csv, "RESULTS_DIR", td):
+        df = generate_csv.generate_csv("skip-eval")
+      self.assertEqual(len(df), 1)
+      self.assertTrue(df.iloc[0]["modelA_skipped"])
+      self.assertEqual(df.iloc[0]["modelA_skip_reason"], "timeout")
+
+  def test_dimension_status_mapping_is_flattened(self):
+    """Completion status survives JSON -> wide CSV as one scalar column per
+    dimension."""
+    with tempfile.TemporaryDirectory() as td:
+      eval_dir = os.path.join(td, "status-eval")
+      _write_result_json(
+          eval_dir,
+          "s1",
+          "modelA",
+          autorater_dimension_status={
+              "dblevel": "scored",
+              "inspection": "not_applicable",
+              "rubrics": "scored",
+          },
+          autorater_dblevel_outcome=True,
+          autorater_rubrics_outcome=False,
+      )
+      with patch.object(generate_csv, "RESULTS_DIR", td):
+        df = generate_csv.generate_csv("status-eval")
+
+    row = df.iloc[0]
+    self.assertEqual(row["modelA_autorater_dblevel_status"], "scored")
+    self.assertEqual(row["modelA_autorater_rubrics_status"], "scored")
+    self.assertEqual(
+        json.loads(row["modelA_autorater_dimension_status"]),
+        {
+            "dblevel": "scored",
+            "inspection": "not_applicable",
+            "rubrics": "scored",
+        },
+    )
+
+  def test_writes_exact_cross_dimension_disagreement_ledger(self):
+    with tempfile.TemporaryDirectory() as td:
+      eval_dir = os.path.join(td, "ledger-eval")
+      _write_result_json(
+          eval_dir,
+          "hard-fail",
+          "modelA",
+          final_assertion_outcome=False,
+          autorater_dblevel_outcome=True,
+      )
+      _write_result_json(
+          eval_dir,
+          "db-fail",
+          "modelA",
+          autorater_dblevel_outcome=False,
+      )
+      _write_result_json(
+          eval_dir,
+          "rubrics-fail",
+          "modelB",
+          autorater_dblevel_outcome=True,
+          autorater_rubrics_outcome=False,
+      )
+      _write_result_json(
+          eval_dir,
+          "inspection-fail",
+          "modelB",
+          autorater_dblevel_outcome=True,
+          autorater_inspection_outcome=False,
+      )
+      _write_result_json(
+          eval_dir,
+          "agrees",
+          "modelB",
+          autorater_dblevel_outcome=True,
+          autorater_inspection_outcome=True,
+      )
+
+      with patch.object(generate_csv, "RESULTS_DIR", td):
+        generate_csv.generate_csv("ledger-eval")
+
+      with open(
+          os.path.join(eval_dir, "scoring_disagreements.json"),
+          encoding="utf-8",
+      ) as ledger_file:
+        ledger = json.load(ledger_file)
+
+    self.assertEqual(ledger["schema_version"], 1)
+    self.assertEqual(ledger["evaluation"], "ledger-eval")
+    self.assertEqual(ledger["source_result_count"], 5)
+    self.assertEqual(ledger["disagreement_record_count"], 4)
+    self.assertEqual(
+        ledger["category_counts"],
+        {
+            "hard_fail_db_pass": 1,
+            "hard_pass_db_fail": 1,
+            "hard_db_pass_rubrics_fail": 1,
+            "hard_db_pass_inspection_fail": 1,
+        },
+    )
+    self.assertEqual(
+        {(row["model_name"], row["sample_id"]) for row in ledger["records"]},
+        {
+            ("modelA", "hard-fail"),
+            ("modelA", "db-fail"),
+            ("modelB", "rubrics-fail"),
+            ("modelB", "inspection-fail"),
+        },
+    )
+
+  def test_corrupted_json_surfaces_as_skipped_row(self):
+    with tempfile.TemporaryDirectory() as td:
+      eval_dir = os.path.join(td, "corrupt-eval")
+      _write_result_json(eval_dir, "s1", "modelA")
+      bad_dir = os.path.join(eval_dir, "modelA")
+      with open(os.path.join(bad_dir, "bad.json"), "w") as f:
+        f.write("not json {")
+      with patch.object(generate_csv, "RESULTS_DIR", td):
+        df = generate_csv.generate_csv("corrupt-eval")
+      # The unreadable file must stay VISIBLE as a skipped skeleton row —
+      # silently dropping it would remove the sample from every denominator,
+      # quietly inflating pass rates.
+      self.assertEqual(len(df), 2)
+      df = df.set_index("sample_id")
+      self.assertTrue(bool(df.loc["bad", "modelA_skipped"]))
+      self.assertIn(
+          "unreadable result file", str(df.loc["bad", "modelA_skip_reason"])
+      )
+      self.assertFalse(bool(df.loc["s1", "modelA_skipped"]))
+
+
+class TestDblevelOutcomeDerivation(unittest.TestCase):
+  """The dblevel outcome distinguishes three missing-value cases:
+  - Stored outcome: use it as-is.
+  - Rater text only: recompute the verdict from text.
+  - Neither: return NaN and exclude the sample from the denominator."""
+
+  def _generate(self, td):
+    with patch.object(generate_csv, "RESULTS_DIR", td):
+      return generate_csv.generate_csv("eval")
+
+  def test_three_cases_in_one_eval(self):
+    import pandas as pd
+
+    with tempfile.TemporaryDirectory() as td:
+      eval_dir = os.path.join(td, "eval")
+      # stored outcome wins, even over disagreeing text
+      _write_result_json(
+          eval_dir,
+          "s_stored",
+          "m",
+          autorater_dblevel_result="reasoning\nEvaluation: CORRECT_CHANGES",
+          autorater_dblevel_outcome=False,
+      )
+      # no stored outcome: recompute from rater text
+      _write_result_json(
+          eval_dir,
+          "s_text_pass",
+          "m",
+          autorater_dblevel_result="reasoning\nEvaluation: CORRECT_CHANGES",
+      )
+      _write_result_json(
+          eval_dir,
+          "s_text_fail",
+          "m",
+          autorater_dblevel_result="reasoning\nEvaluation: INCORRECT_CHANGES",
+      )
+      # inputs-only: never scored — must stay NaN, not False
+      _write_result_json(eval_dir, "s_unscored", "m")
+      # rater error text instead of a verdict (e.g. a timeout message): NaN,
+      # not a DB-state failure
+      _write_result_json(
+          eval_dir,
+          "s_error_text",
+          "m",
+          autorater_dblevel_result="ERROR: Database level evaluation timed out",
+      )
+
+      df = self._generate(td).set_index("sample_id")
+      col = "m_autorater_dblevel_outcome"
+      self.assertEqual(df.loc["s_stored", col], False)
+      self.assertEqual(df.loc["s_text_pass", col], True)
+      self.assertEqual(df.loc["s_text_fail", col], False)
+      self.assertTrue(pd.isna(df.loc["s_unscored", col]))
+      self.assertTrue(pd.isna(df.loc["s_error_text", col]))
+
+  def test_inspection_and_rubrics_error_text_is_nan_not_false(self):
+    import pandas as pd
+
+    with tempfile.TemporaryDirectory() as td:
+      eval_dir = os.path.join(td, "eval")
+      _write_result_json(
+          eval_dir,
+          "s_ok",
+          "m",
+          autorater_inspection_result='{"responses_are_same": true}',
+          autorater_rubrics_result="Evaluation: SATISFIES_ALL_EXPECTATIONS",
+      )
+      # rater error text in place of a verdict (e.g. verifier timeout):
+      # must be excluded (NaN), not an explicit fail
+      _write_result_json(
+          eval_dir,
+          "s_err",
+          "m",
+          autorater_inspection_result=(
+              "Gemini API call timed out after 240s for model x"
+          ),
+          autorater_rubrics_result="LLM_API_ERROR",
+      )
+
+      df = self._generate(td).set_index("sample_id")
+      self.assertEqual(df.loc["s_ok", "m_autorater_inspection_outcome"], True)
+      self.assertEqual(df.loc["s_ok", "m_autorater_rubrics_outcome"], True)
+      self.assertTrue(
+          pd.isna(df.loc["s_err", "m_autorater_inspection_outcome"])
+      )
+      self.assertTrue(pd.isna(df.loc["s_err", "m_autorater_rubrics_outcome"]))
+
+
+if __name__ == "__main__":
+  unittest.main()
+
+
+class TestMajorityVotingColumns(unittest.TestCase):
+  """Vote-tally columns + stored-outcome-wins under majority voting."""
+
+  def test_vote_tally_column_and_stored_outcome_wins(self):
+    with tempfile.TemporaryDirectory() as td:
+      eval_dir = os.path.join(td, "eval")
+      os.makedirs(eval_dir)
+      # Majority-voted result: stored outcome is the aggregated verdict; the
+      # result text is ONE representative pass's rationale, so the stored
+      # outcome must win over any re-parse of the text (here: rubrics text
+      # deliberately unparseable, stored False must survive).
+      _write_result_json(
+          eval_dir,
+          "00000_voted",
+          "modelA",
+          autorater_dblevel_result="rationale from pass 1",
+          autorater_dblevel_outcome=True,
+          autorater_rubrics_result="free-form rationale, no verdict tag",
+          autorater_rubrics_outcome=False,
+          autorater_votes=[
+              {
+                  "pass": 1,
+                  "dblevel": {"result": "a", "outcome": True},
+                  "rubrics": {"result": "x", "outcome": False},
+              },
+              {
+                  "pass": 2,
+                  "dblevel": {"result": "b", "outcome": False},
+                  "rubrics": {"result": "y", "outcome": False},
+              },
+              {
+                  "pass": 3,
+                  "dblevel": {"result": "c", "outcome": True},
+                  "rubrics": {"result": "z", "outcome": False},
+              },
+          ],
+      )
+      # Result without a votes list: the tally column stays NaN.
+      _write_result_json(
+          eval_dir,
+          "00001_no_votes",
+          "modelA",
+          autorater_dblevel_result="Evaluation: CORRECT_CHANGES",
+      )
+      # Votes-only result: all vote evidence exists without the scalar
+      # result/outcome fields.
+      _write_result_json(
+          eval_dir,
+          "00002_votes_only",
+          "modelA",
+          autorater_votes=[
+              {
+                  "pass": 1,
+                  "dblevel": {"result": "a", "outcome": True},
+                  "rubrics": {"result": "x", "outcome": False},
+              },
+              {
+                  "pass": 2,
+                  "dblevel": {"result": "b", "outcome": True},
+                  "rubrics": {"result": "y", "outcome": False},
+              },
+              {
+                  "pass": 3,
+                  "dblevel": {"result": "c", "outcome": False},
+                  "rubrics": {"result": "z", "outcome": False},
+              },
+          ],
+      )
+      with patch.object(generate_csv, "RESULTS_DIR", td):
+        df = generate_csv.generate_csv("eval")
+
+    voted = df[df["sample_id"] == "00000_voted"].iloc[0]
+    no_votes = df[df["sample_id"] == "00001_no_votes"].iloc[0]
+    votes_only = df[df["sample_id"] == "00002_votes_only"].iloc[0]
+
+    self.assertEqual(voted["modelA_autorater_dblevel_votes"], "2/3")
+    self.assertEqual(voted["modelA_autorater_rubrics_votes"], "3/3")
+    self.assertEqual(voted["modelA_autorater_dblevel_outcome"], True)
+    # Stored rubrics outcome wins although the representative text has no
+    # parseable verdict (a re-parse of the text would give NaN).
+    self.assertEqual(voted["modelA_autorater_rubrics_outcome"], False)
+
+    # Row without votes: outcome recomputed from text, tally absent.
+    self.assertEqual(no_votes["modelA_autorater_dblevel_outcome"], True)
+    self.assertTrue(pd.isna(no_votes["modelA_autorater_dblevel_votes"]))
+
+    self.assertEqual(votes_only["modelA_autorater_dblevel_outcome"], True)
+    self.assertEqual(votes_only["modelA_autorater_rubrics_outcome"], False)
+    self.assertEqual(votes_only["modelA_autorater_dblevel_votes"], "2/3")
+    self.assertEqual(votes_only["modelA_autorater_rubrics_votes"], "3/3")

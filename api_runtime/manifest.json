@@ -1,0 +1,16 @@
+{
+  "format_version": 1,
+  "default_api_version": "v1.1.0",
+  "versions": {
+    "v1.0.0": {
+      "manifest": "v1.0.0/manifest.json",
+      "archive": "v1.0.0/content.tar",
+      "sha256": "0fd9f99b79590944a04f0e9684baf08813d172c0db151317211b34563dbd0c56"
+    },
+    "v1.1.0": {
+      "manifest": "v1.1.0/manifest.json",
+      "archive": "v1.1.0/content.tar",
+      "sha256": "5ddddf3450c2d429601878762dd49761fa81e32058c4cc0d626deb50b0a82fdf"
+    }
+  }
+}

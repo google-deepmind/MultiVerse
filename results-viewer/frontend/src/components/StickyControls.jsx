@@ -1,0 +1,282 @@
+// Copyright 2026 Google LLC
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     https://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+import React from 'react';
+import DropdownFilter from './DropdownFilter.jsx';
+import Icon from './Icon.jsx';
+import { VERIFIERS, TERMINATION_BADGE, getTerminationReason } from '../constants.js';
+import { TASK_SETTINGS, getTaskSetting } from '../hooks/useFilters.js';
+
+export default function StickyControls({
+  showFailedOnly,
+  showDivergencesOnly,
+  showSplitVotesOnly,
+  setShowFailedOnly,
+  setShowDivergencesOnly,
+  setShowSplitVotesOnly,
+  activeEvalFilters,
+  activeActionModelFilters,
+  activeAutoraterFilters,
+  activeToolApiFilters,
+  activeTaskSettingFilters,
+  activeTerminationFilters,
+  toggleEvalFilter,
+  toggleActionModelFilter,
+  toggleAutoraterFilter,
+  toggleToolApiFilter,
+  toggleTaskSettingFilter,
+  toggleTerminationFilter,
+  allToolApis,
+  allEvalNames,
+  allActionModels,
+  filteredData,
+  filteredStats,
+  allData,
+  csvData,
+  visibleModels,
+  searchText,
+  setSearchText,
+  sortBy,
+  setSortBy,
+  clearAllFilters,
+}) {
+  const N = allData.length;
+  const models = [...(visibleModels || [])];
+
+  // Disabled state is based on allData (static), so activating a filter doesn't
+  // immediately disable itself because all *filtered* rows share the same value.
+
+  // For each autorater: disable if no rows have failures or all rows do
+  const autoraterItems = VERIFIERS.map(({ key, label, metric }) => {
+    const item = { key, label };
+    const hasFailing = sample => {
+      const sampleCsv = (csvData && csvData[sample.sample_id]) || {};
+      return models.some(m => sampleCsv[m] && sampleCsv[m][metric] === false);
+    };
+    const anyFail = N > 0 && allData.some(hasFailing);
+    const allFail = N > 0 && allData.every(hasFailing);
+    if (!anyFail) return { ...item, disabled: !activeAutoraterFilters.has(item.key), tooltip: 'No rows have failures for this auto-rater' };
+    if (allFail)  return { ...item, disabled: !activeAutoraterFilters.has(item.key), tooltip: 'All rows have this failure' };
+    return item;
+  });
+
+  const taskSettingCounts = { ST: 0, IF: 0, MT: 0, MTIF: 0 };
+  allData.forEach(sample => taskSettingCounts[getTaskSetting(sample)]++);
+  const taskSettingItems = TASK_SETTINGS.map(({ key, description }) => ({
+    key,
+    label: `${key} (${taskSettingCounts[key]})`,
+    tooltip: description,
+    disabled: taskSettingCounts[key] === 0 && !activeTaskSettingFilters.has(key),
+  }));
+
+  // Tool APIs: disable if no rows use it or all rows use it
+  const toolApiItems = allToolApis.map(api => {
+    const usesApi = s => Object.values(s.models).some(m => (m.tool_apis || []).includes(api));
+    const anyUse = N > 0 && allData.some(usesApi);
+    const allUse = N > 0 && allData.every(usesApi);
+    if (!anyUse) return { key: api, label: api, disabled: !activeToolApiFilters.has(api), tooltip: 'No rows use this tool' };
+    if (allUse)  return { key: api, label: api, disabled: !activeToolApiFilters.has(api), tooltip: 'All rows use this tool' };
+    return { key: api, label: api };
+  });
+
+  // Termination reason: disable a reason if no row terminated that way.
+  // Derived from TERMINATION_BADGE so new badged reasons appear automatically.
+  const terminationItems = Object.keys(TERMINATION_BADGE).map(key => {
+    const badge = TERMINATION_BADGE[key];
+    const hasReason = s => models.some(m => {
+      const info = s.models[m];
+      if (!info) return false;
+      const metrics = (csvData && csvData[s.sample_id] && csvData[s.sample_id][m]) || {};
+      return getTerminationReason(info, metrics) === key;
+    });
+    const anyHas = N > 0 && allData.some(hasReason);
+    const label = `${badge.icon} ${badge.label}`;
+    if (!anyHas) return { key, label, disabled: !activeTerminationFilters.has(key), tooltip: 'No rows hit this reason' };
+    return { key, label };
+  });
+
+  // Run-parameter column facets. Eval filter only earns its place with more
+  // than one eval loaded; action-model filter whenever the columns span more
+  // than one model. Items carry no `disabled` — selecting one always narrows.
+  const evalItems = (allEvalNames || []).map(name => ({ key: name, label: name }));
+  const actionModelItems = (allActionModels || []).map(name => ({ key: name, label: name }));
+  const showEvalFilter = evalItems.length > 1;
+  const showActionModelFilter = actionModelItems.length > 1;
+
+  const sortOptions = [
+    { value: 'id', label: 'Default order' },
+    { value: 'failures', label: 'Most failures' },
+    { value: 'divergences', label: 'Divergences' },
+    { value: 'toolCalls', label: 'Tool APIs' },
+  ];
+
+  let counterText = '';
+  if (allData.length > 0) {
+    const showing = filteredData.length === allData.length
+      ? `${allData.length} samples`
+      : `${filteredData.length} / ${allData.length} samples`;
+    const { pass, fail } = filteredStats;
+    const hasStats = (pass + fail) > 0;
+    counterText = hasStats
+      ? `${showing} — ${pass} pass / ${fail} fail`
+      : showing;
+  }
+
+  const activeFilterCount =
+    (showFailedOnly ? 1 : 0) +
+    (showDivergencesOnly ? 1 : 0) +
+    (showSplitVotesOnly ? 1 : 0) +
+    (searchText.trim() ? 1 : 0) +
+    (sortBy !== 'id' ? 1 : 0) +
+    activeEvalFilters.size +
+    activeActionModelFilters.size +
+    activeAutoraterFilters.size +
+    activeTaskSettingFilters.size +
+    activeTerminationFilters.size +
+    activeToolApiFilters.size;
+
+  const hasActiveFilters = activeFilterCount > 0;
+
+  return (
+    <div className="sticky-controls" id="sticky-controls">
+
+      <div className="filter-row filter-row-primary">
+        <label className="search-field">
+        <Icon name="search" />
+        <input
+          type="search"
+          className="search-input"
+          placeholder="Search queries or sample ID…"
+          aria-label="Search queries or sample ID"
+          value={searchText}
+          onChange={e => setSearchText(e.target.value)}
+        />
+        </label>
+
+        <div className="filter-row-divider" />
+
+        <button
+          className={`filter-pill filter-pill--diverge${showDivergencesOnly ? ' active' : ''}`}
+          onClick={() => setShowDivergencesOnly(v => !v)}
+          aria-pressed={showDivergencesOnly}
+          title="Show only samples where models disagree"
+        >
+          Divergences
+        </button>
+
+        <button
+          className={`filter-pill filter-pill--fail${showFailedOnly ? ' active' : ''}`}
+          onClick={() => setShowFailedOnly(v => !v)}
+          aria-pressed={showFailedOnly}
+          title="Show only samples with at least one failure"
+        >
+          Failed only
+        </button>
+
+        <button
+          className={`filter-pill filter-pill--split${showSplitVotesOnly ? ' active' : ''}`}
+          onClick={() => setShowSplitVotesOnly(v => !v)}
+          aria-pressed={showSplitVotesOnly}
+          title="Show only samples where the verifier votes were not unanimous (e.g. 2/3) for some model and dimension"
+        >
+          Split votes
+        </button>
+        <span className="sample-counter" role="status">{counterText}</span>
+      </div>
+      <div className="filter-row filter-row-secondary">
+        <span className="filter-caption"><Icon name="filter" /> Filters</span>
+
+        {showEvalFilter && (
+          <DropdownFilter
+            id="eval-filter-dropdown"
+            label="Eval"
+            items={evalItems}
+            activeItems={activeEvalFilters}
+            onToggle={toggleEvalFilter}
+          />
+        )}
+
+        {showActionModelFilter && (
+          <DropdownFilter
+            id="actionmodel-filter-dropdown"
+            label="Action Model"
+            items={actionModelItems}
+            activeItems={activeActionModelFilters}
+            onToggle={toggleActionModelFilter}
+          />
+        )}
+
+        <DropdownFilter
+          id="autorater-filter-dropdown"
+          label="Autoraters"
+          items={autoraterItems}
+          activeItems={activeAutoraterFilters}
+          onToggle={toggleAutoraterFilter}
+        />
+
+        <DropdownFilter
+          id="tasksetting-filter-dropdown"
+          label="Task setting"
+          items={taskSettingItems}
+          activeItems={activeTaskSettingFilters}
+          onToggle={toggleTaskSettingFilter}
+        />
+
+        <DropdownFilter
+          id="termination-filter-dropdown"
+          label="Termination"
+          items={terminationItems}
+          activeItems={activeTerminationFilters}
+          onToggle={toggleTerminationFilter}
+        />
+
+        <DropdownFilter
+          id="toolapi-filter-dropdown"
+          label="Tools"
+          items={toolApiItems}
+          activeItems={activeToolApiFilters}
+          onToggle={toggleToolApiFilter}
+        />
+
+        <div className="filter-row-divider" />
+
+        <label className="sort-label">
+          Sort:
+          <select
+            className="sort-select"
+            value={sortBy}
+            onChange={e => setSortBy(e.target.value)}
+          >
+            {sortOptions.map(o => (
+              <option key={o.value} value={o.value}>{o.label}</option>
+            ))}
+          </select>
+        </label>
+
+        {hasActiveFilters && (
+          <button
+            className="clear-filters-btn outline secondary"
+            onClick={clearAllFilters}
+            title="Clear all filters"
+          >
+            Clear All
+            <span className="filter-badge">{activeFilterCount}</span>
+          </button>
+        )}
+
+      </div>
+
+    </div>
+  );
+}

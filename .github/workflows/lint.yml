@@ -1,0 +1,166 @@
+name: Lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  style:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install dependencies
+        run: uv sync --group dev
+
+      # visualizer/bundles holds prebuilt GUI artifacts vendored from their
+      # source repo — linted there, not here (like the API runtime).
+      - name: Check import sorting
+        run: uv run isort --check-only --diff --extend-skip api_runtime --extend-skip visualizer/bundles .
+
+      - name: Check formatting
+        run: uv run pyink --check --extend-exclude "api_runtime|visualizer/bundles" .
+
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Fetch both public API archives
+        run: |
+          git lfs pull --include='api_runtime/*/content.tar' --exclude=""
+          for version in v1.0.0 v1.1.0; do
+            tar -tf "api_runtime/$version/content.tar" >/dev/null
+          done
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install dependencies
+        run: uv sync --group dev --extra apis
+
+      - name: Run tests
+        run: uv run --extra apis pytest tests/ --tb=short
+
+  harness-discovery-parity:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - api-version: v1.0.0
+            snapshot-tests: /content/APIs/sapspend/tests/test_flight_update_preservation.py /content/APIs/sapspend/tests/test_update_reservation.py
+          - api-version: v1.1.0
+            snapshot-tests: /content/APIs/sapspend/tests/test_update_reservation.py
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Resolve the selected API archive
+        id: release
+        env:
+          MULTIVERSE_API_VERSION: ${{ matrix.api-version }}
+        run: |
+          PYTHONPATH=cli python3 - >> "$GITHUB_OUTPUT" <<'PY'
+          from multiverse_cli.release import api_content_path
+
+          print(f"content_tar={api_content_path()}")
+          PY
+
+      - name: Fetch the selected public API archive
+        run: |
+          git lfs pull \
+            --include="${{ steps.release.outputs.content_tar }}" \
+            --exclude=""
+          tar -tf "${{ steps.release.outputs.content_tar }}" >/dev/null
+
+      - name: Build the debranded harness image
+        run: |
+          docker build \
+            -f docker/harness.Dockerfile \
+            -t "multiverse-harness-parity" \
+            --build-arg APP_GID="$(id -g)" \
+            --build-arg API_VERSION="${{ matrix.api-version }}" \
+            --build-arg CONTENT_TAR="${{ steps.release.outputs.content_tar }}" \
+            .
+
+      - name: Verify discovery and flight-update regressions against shipped APIs
+        run: |
+          docker run --rm --network none \
+            --entrypoint /content/.venv/bin/python \
+            -e MULTIVERSE_REQUIRE_DISCOVERY_PARITY=1 \
+            -v "$PWD/tests/unittests/multiverse/tool_server/test_discovery_parity.py:/tmp/test_discovery_parity.py:ro" \
+            "multiverse-harness-parity" \
+            -m pytest -q \
+            -o empty_parameter_set_mark=fail_at_collect \
+            /tmp/test_discovery_parity.py \
+            ${{ matrix.snapshot-tests }}
+
+  react-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install UI dependencies
+        working-directory: results-viewer/frontend
+        run: npm ci
+
+      - name: Rebuild bundle
+        working-directory: results-viewer/frontend
+        run: npm run build
+
+      # The build clears results-viewer/static/assets/ and re-emits the content-hashed bundles, so a
+      # dirty tree means committed assets are stale or a rebuild was never run.
+      - name: Check committed assets are in sync with the build
+        run: |
+          if [ -n "$(git status --porcelain results-viewer/static)" ]; then
+            echo "results-viewer/static/ is out of sync with the React build."
+            echo "Run 'npm run build' in results-viewer/frontend/ and commit the result."
+            git status --porcelain results-viewer/static
+            git diff -- results-viewer/static
+            exit 1
+          fi
+
+  visualizer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch both public API archives
+        run: git lfs pull --include='api_runtime/*/content.tar' --exclude=""
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Python dependencies
+        run: uv sync --group dev --extra apis
+
+      - name: Install Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Build visualizer frontend
+        working-directory: visualizer/frontend
+        run: npm ci && npm test && npm run build
+
+      - name: Check bundled playground frontends
+        run: visualizer/scripts/build_gui_bundle.sh --check
+
+      - name: Build and test optional desktop GUI
+        run: bash visualizer/desktop-gui/build.sh
+
+      - name: Run visualizer tests
+        run: uv run --extra apis pytest tests/unittests/visualizer --tb=short

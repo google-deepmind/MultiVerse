@@ -1,0 +1,259 @@
+diff --git a/extensions/google/transport-stream.test.ts b/extensions/google/transport-stream.test.ts
+index 4acaffb..a474d29 100644
+--- a/extensions/google/transport-stream.test.ts
++++ b/extensions/google/transport-stream.test.ts
+@@ -291,6 +291,45 @@ describe("google transport stream", () => {
+     );
+   });
+ 
++  it.each([
++    ["text only", [{ text: "Let me call it." }], "MALFORMED_FUNCTION_CALL", "error", "Google finish reason MALFORMED_FUNCTION_CALL"],
++    ["a valid call", [{ functionCall: { name: "lookup", args: {} } }], "MALFORMED_FUNCTION_CALL", "toolUse", undefined],
++    ["another error finish", [{ text: "blocked" }], "SAFETY", "error", "An unknown error occurred"],
++  ])("names a Gemini malformed function-call finish with %s", async (_name, parts, finishReason, stopReason, errorMessage) => {
++    guardedFetchMock.mockResolvedValueOnce(
++      buildSseResponse([{ candidates: [{ content: { parts }, finishReason }] }]),
++    );
++    const model = attachModelProviderRequestTransport(
++      {
++        id: "gemini-3.1-pro-preview",
++        name: "Gemini 3.1 Pro Preview",
++        api: "google-generative-ai",
++        provider: "google",
++        baseUrl: "https://generativelanguage.googleapis.com",
++        reasoning: false,
++        input: ["text"],
++        cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
++        contextWindow: 128000,
++        maxTokens: 8192,
++      } satisfies Model<"google-generative-ai">,
++      {},
++    );
++    const streamFn = createGoogleGenerativeAiTransportStreamFn();
++    const stream = await Promise.resolve(
++      streamFn(
++        model,
++        { messages: [{ role: "user", content: "hello", timestamp: 0 }] } as unknown as Parameters<
++          typeof streamFn
++        >[1],
++        { apiKey: "gemini-api-key" } as Parameters<typeof streamFn>[2],
++      ),
++    );
++    const result = await stream.result();
++
++    expect(result.stopReason).toBe(stopReason);
++    expect(result.errorMessage).toBe(errorMessage);
++  });
++
+   it("coerces replayed malformed tool-call args to an object for Google payloads", () => {
+     const params = buildGoogleGenerativeAiParams(buildGeminiModel(), {
+       messages: [
+diff --git a/extensions/google/transport-stream.ts b/extensions/google/transport-stream.ts
+index 71c500a..f517d70 100644
+--- a/extensions/google/transport-stream.ts
++++ b/extensions/google/transport-stream.ts
+@@ -195,6 +195,9 @@ function mapToolChoice(
+   }
+ }
+ 
++// Matched verbatim by the embedded runner (pi-embedded-runner/run.ts).
++export const GOOGLE_MALFORMED_FUNCTION_CALL_ERROR = "Google finish reason MALFORMED_FUNCTION_CALL";
++
+ function mapStopReasonString(reason: string): "stop" | "length" | "error" {
+   switch (reason) {
+     case "STOP":
+@@ -688,6 +691,7 @@ export function createGoogleGenerativeAiTransportStreamFn(): StreamFn {
+         }
+         stream.push({ type: "start", partial: output as never });
+         let currentBlockIndex = -1;
++        let malformedFunctionCall = false;
+         for await (const chunk of parseGoogleSseChunks(response, options?.signal)) {
+           output.responseId ||= chunk.responseId;
+           updateUsage(output, model, chunk);
+@@ -789,6 +793,7 @@ export function createGoogleGenerativeAiTransportStreamFn(): StreamFn {
+           }
+           if (typeof candidate?.finishReason === "string") {
+             output.stopReason = mapStopReasonString(candidate.finishReason);
++            malformedFunctionCall = candidate.finishReason === "MALFORMED_FUNCTION_CALL";
+             if (output.content.some((block) => block.type === "toolCall")) {
+               output.stopReason = "toolUse";
+             }
+@@ -797,6 +802,11 @@ export function createGoogleGenerativeAiTransportStreamFn(): StreamFn {
+         if (currentBlockIndex >= 0) {
+           pushTextBlockEnd(stream, output, currentBlockIndex);
+         }
++        // MultiVerse: name Gemini's invalid generated function call instead of
++        // the generic unknown error, so the runner scores it as a model failure.
++        if (malformedFunctionCall && output.stopReason === "error" && !options?.signal?.aborted) {
++          throw new Error(GOOGLE_MALFORMED_FUNCTION_CALL_ERROR);
++        }
+         finalizeTransportStream({ stream, output, signal: options?.signal });
+       } catch (error) {
+         failTransportStream({ stream, output, signal: options?.signal, error });
+diff --git a/src/agents/pi-embedded-runner/run.malformed-function-call.test.ts b/src/agents/pi-embedded-runner/run.malformed-function-call.test.ts
+new file mode 100644
+index 0000000..ea5cb5d
+--- /dev/null
++++ b/src/agents/pi-embedded-runner/run.malformed-function-call.test.ts
+@@ -0,0 +1,66 @@
++import { beforeAll, beforeEach, describe, expect, it } from "vitest";
++import { GOOGLE_MALFORMED_FUNCTION_CALL_ERROR } from "../../../extensions/google/transport-stream.js";
++import { makeAttemptResult } from "./run.overflow-compaction.fixture.js";
++import {
++  loadRunOverflowCompactionHarness,
++  mockedClassifyFailoverReason,
++  mockedGlobalHookRunner,
++  mockedRunEmbeddedAttempt,
++  overflowBaseRunParams,
++  resetRunOverflowCompactionHarnessMocks,
++} from "./run.overflow-compaction.harness.js";
++import type { EmbeddedRunAttemptResult } from "./run/types.js";
++
++// MultiVerse: a Gemini MALFORMED_FUNCTION_CALL is a scored model termination,
++// not a resubmitted prompt or an unresolved provider error.
++
++let runEmbeddedPiAgent: typeof import("./run.js").runEmbeddedPiAgent;
++
++function malformedAttempt(options: { outputTokens?: number; text?: string }): EmbeddedRunAttemptResult {
++  const { outputTokens = 0, text } = options;
++  return makeAttemptResult({
++    assistantTexts: text ? [text] : [],
++    lastAssistant: {
++      stopReason: "error",
++      errorMessage: GOOGLE_MALFORMED_FUNCTION_CALL_ERROR,
++      provider: "google",
++      model: "gemini-4-argon",
++      content: text ? [{ type: "text", text }] : [],
++      usage: { input: 100, output: outputTokens, totalTokens: 100 + outputTokens },
++    } as unknown as EmbeddedRunAttemptResult["lastAssistant"],
++  });
++}
++
++describe("runEmbeddedPiAgent malformed function call", () => {
++  beforeAll(async () => {
++    ({ runEmbeddedPiAgent } = await loadRunOverflowCompactionHarness());
++  });
++
++  beforeEach(() => {
++    resetRunOverflowCompactionHarnessMocks();
++    mockedGlobalHookRunner.hasHooks.mockImplementation(() => false);
++    mockedClassifyFailoverReason.mockReturnValue(null);
++  });
++
++  it.each([
++    ["with no output", { outputTokens: 0 }],
++    ["with thinking output", { outputTokens: 40 }],
++    ["with visible text", { outputTokens: 40, text: "Let me call the tool." }],
++  ])("is a scored model termination %s", async (_name, options) => {
++    mockedRunEmbeddedAttempt.mockResolvedValue(malformedAttempt(options));
++
++    const result = await runEmbeddedPiAgent({
++      ...overflowBaseRunParams,
++      provider: "google",
++      model: "gemini-4-argon",
++      runId: "run-malformed-function-call",
++    });
++
++    // Not resubmitted by the silent-error retry either.
++    expect(mockedRunEmbeddedAttempt).toHaveBeenCalledTimes(1);
++    expect(result.meta.terminal).toEqual({
++      kind: "model_termination",
++      reason: "malformed_function_call",
++    });
++  });
++});
+diff --git a/src/agents/pi-embedded-runner/run.ts b/src/agents/pi-embedded-runner/run.ts
+index 6320fa2..5a7f588 100644
+--- a/src/agents/pi-embedded-runner/run.ts
++++ b/src/agents/pi-embedded-runner/run.ts
+@@ -142,6 +142,8 @@ import { createUsageAccumulator, mergeUsageIntoAccumulator } from "./usage-accum
+ type ApiKeyInfo = ResolvedProviderAuth;
+ 
+ const MAX_SAME_MODEL_IDLE_TIMEOUT_RETRIES = 1;
++// Set by the Google transport (extensions/google/transport-stream.ts).
++const GOOGLE_MALFORMED_FUNCTION_CALL_ERROR = "Google finish reason MALFORMED_FUNCTION_CALL";
+ 
+ function buildTraceToolSummary(params: {
+   toolMetas: Array<{ toolName: string; meta?: string }>;
+@@ -2073,7 +2075,14 @@ export async function runEmbeddedPiAgent(
+           // use (resolveEmptyResponseRetryInstruction, reasoning-only, planning-
+           // only), which short-circuit on attempt.replayMetadata.hadPotentialSideEffects.
+           const silentErrorContent = sessionLastAssistant?.content as Array<unknown> | undefined;
++          // MultiVerse: a Gemini malformed function call is the model's own
++          // failure, scored like the other harnesses and not resubmitted.
++          const malformedFunctionCall =
++            !timedOut &&
++            sessionLastAssistant?.stopReason === "error" &&
++            sessionLastAssistant?.errorMessage === GOOGLE_MALFORMED_FUNCTION_CALL_ERROR;
+           if (
++            !malformedFunctionCall &&
+             incompleteTurnText &&
+             !aborted &&
+             !promptError &&
+@@ -2139,8 +2148,9 @@ export async function runEmbeddedPiAgent(
+                 finalAssistantRawText,
+                 replayInvalid,
+                 livenessState,
+-                terminal:
+-                  incompleteStopReason === "error" || timedOut
++                terminal: malformedFunctionCall
++                  ? { kind: "model_termination", reason: "malformed_function_call" }
++                  : incompleteStopReason === "error" || timedOut
+                     ? providerFailureTerminal({
+                         reason: timedOut ? "timeout" : assistantFailoverReason,
+                         provider: activeErrorContext.provider,
+@@ -2197,8 +2207,9 @@ export async function runEmbeddedPiAgent(
+             : attempt.yieldDetected
+               ? "end_turn"
+               : (sessionLastAssistant?.stopReason as string | undefined);
+-          const terminal =
+-            timedOut || sessionLastAssistant?.stopReason === "error"
++          const terminal = malformedFunctionCall
++            ? ({ kind: "model_termination", reason: "malformed_function_call" } as const)
++            : timedOut || sessionLastAssistant?.stopReason === "error"
+               ? providerFailureTerminal({
+                   reason: timedOut ? "timeout" : assistantFailoverReason,
+                   provider: activeErrorContext.provider,
+diff --git a/src/agents/pi-embedded-runner/types.ts b/src/agents/pi-embedded-runner/types.ts
+index 60c11a1..cab303c 100644
+--- a/src/agents/pi-embedded-runner/types.ts
++++ b/src/agents/pi-embedded-runner/types.ts
+@@ -120,7 +120,8 @@ export type EmbeddedAgentTerminalSignal =
+         | "token_budget"
+         | "planning_only_retries_exhausted"
+         | "reasoning_only_retries_exhausted"
+-        | "incomplete_assistant_turn";
++        | "incomplete_assistant_turn"
++        | "malformed_function_call";
+     }
+   | { kind: "harness_failure"; code: string }
+   | { kind: "unresolved"; code: string };
+diff --git a/src/gateway/openai-http.multiverse-terminal.test.ts b/src/gateway/openai-http.multiverse-terminal.test.ts
+index 8c52245..36cf861 100644
+--- a/src/gateway/openai-http.multiverse-terminal.test.ts
++++ b/src/gateway/openai-http.multiverse-terminal.test.ts
+@@ -89,6 +89,12 @@ describe("MultiVerse OpenClaw terminal envelope", () => {
+         SESSION_ID,
+       ),
+     ).toMatchObject({ outcome: "model_termination", code: "content_filter" });
++    expect(
++      resolveMultiVerseTerminal(
++        { meta: meta({ kind: "model_termination", reason: "malformed_function_call" }) },
++        SESSION_ID,
++      ),
++    ).toMatchObject({ outcome: "model_termination", code: "malformed_function_call" });
+     expect(
+       resolveMultiVerseTerminal(
+         { meta: meta({ kind: "harness_failure", code: "retry_limit" }) },
+diff --git a/src/gateway/openai-http.ts b/src/gateway/openai-http.ts
+index 65254b3..f4c547d 100644
+--- a/src/gateway/openai-http.ts
++++ b/src/gateway/openai-http.ts
+@@ -119,6 +119,7 @@ const MODEL_TERMINATION_REASONS = new Set([
+   "planning_only_retries_exhausted",
+   "reasoning_only_retries_exhausted",
+   "incomplete_assistant_turn",
++  "malformed_function_call",
+ ]);
+ const SUCCESS_STOP_REASONS = new Set(["completed", "end_turn", "stop", "tool_calls", "tooluse"]);
+ 

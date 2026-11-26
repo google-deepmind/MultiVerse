@@ -1,0 +1,35 @@
+{
+  "alias": "nemotron_3_super",
+  "name": "nvidia/nemotron-3-super-120b-a12b",
+  "provider": "openrouter",
+  "openrouter_provider_pin": [
+    "deepinfra"
+  ],
+  "capabilities": {
+    "context_window": 262144,
+    "max_output_tokens": 16384,
+    "supports_thinking": true,
+    "supports_sampling": true,
+    "input_modalities": [
+      "text"
+    ],
+    "attachment": false,
+    "thinking_efforts": [
+      "low",
+      "medium",
+      "high"
+    ]
+  },
+  "generation": {
+    "thinking_level": "high"
+  },
+  "pricing": {
+    "input": 0.1,
+    "output": 0.5
+  },
+  "metadata": {
+    "display_name": "Nemotron 3 Super",
+    "family": "nemotron",
+    "release_date": "2026-03-11"
+  }
+}

@@ -1,0 +1,26 @@
+.git
+.venv
+# Python writes bytecode throughout the source tree while the host runner and
+# tests execute. A root-only pattern does not exclude nested cache directories
+# from Docker's context, so identical source could produce a different image
+# ID between resume attempts.
+__pycache__
+**/__pycache__
+**/*.py[cod]
+.pytest_cache
+.ruff_cache
+tests/
+!tests/unittests/multiverse/harnesses/test_openhands_responses_replay.py
+results-viewer/
+cli/*
+!cli/multiverse_cli/
+cli/multiverse_cli/*
+!cli/multiverse_cli/__init__.py
+!cli/multiverse_cli/release.py
+!cli/multiverse_cli/route_policy.py
+tools/
+.env
+.env.*
+!.env.example
+output/
+api_runtime/.cache/
