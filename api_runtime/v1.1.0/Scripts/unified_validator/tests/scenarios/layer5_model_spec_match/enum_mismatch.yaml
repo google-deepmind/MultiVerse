@@ -1,0 +1,415 @@
+# =============================================================================
+# Layer 5: Model-Spec Match - ENUM_MISMATCH Scenarios
+# =============================================================================
+#
+# Tests for mismatches in enum values between model and spec.
+#
+# Impact:
+# - Model enum stricter: Valid API values rejected by model
+# - Spec enum stricter: Model accepts values API will reject
+# - Missing values: Some options unavailable
+# - Extra values: Confusing/invalid options exposed
+#
+# Python/Pydantic enum patterns:
+# - Literal["a", "b", "c"] = string literal union
+# - enum.Enum subclass = Python enum
+# - Field(... enum=["a", "b"]) = Pydantic enum validation
+# =============================================================================
+
+scenarios:
+
+# =============================================================================
+# MODEL HAS FEWER ENUM VALUES
+# =============================================================================
+
+- id: l5_enum_mismatch_model_subset
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: ENUM_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Model Literal has fewer values than spec enum.
+    Valid API options are rejected by model.
+  focus: |
+    Pattern: Model enum is subset of spec
+    
+    Model: Literal["active", "inactive"]
+    Spec: enum: [active, inactive, pending, archived]
+    Model rejects "pending" and "archived" which API accepts.
+  service: test_service
+  function_name: set_status
+  model_type: input
+  model_definition: |
+    class SetStatusInput(BaseModel):
+        status: Literal["active", "inactive"]  # Missing pending, archived
+  spec_schema:
+    name: set_status
+    description: Set item status
+    parameters:
+      type: object
+      properties:
+        status:
+          type: string
+          description: Status value
+          enum:
+            - active
+            - inactive
+            - pending     # Not in model
+            - archived    # Not in model
+      required:
+        - status
+  expected_result: fail
+  expected_issues:
+    - issue_type: ENUM_MISMATCH
+      property_path: status
+      model_value: '["active", "inactive"]'
+      spec_value: '["active", "inactive", "pending", "archived"]'
+      message_contains: model enum missing values
+
+- id: l5_enum_mismatch_model_missing_new_values
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: ENUM_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Spec added new enum values that model doesn't have.
+    API evolution not reflected in model.
+  focus: |
+    Pattern: API added new options
+    
+    Spec added "express" and "same_day" shipping options.
+    Model only knows about original options.
+  service: test_service
+  function_name: create_order
+  model_type: input
+  model_definition: |
+    class CreateOrderInput(BaseModel):
+        items: List[str]
+        shipping: Literal["standard", "priority"]  # Old options only
+  spec_schema:
+    name: create_order
+    description: Create order
+    parameters:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: string
+        shipping:
+          type: string
+          enum:
+            - standard
+            - priority
+            - express      # New!
+            - same_day     # New!
+      required:
+        - items
+        - shipping
+  expected_result: fail
+  expected_issues:
+    - issue_type: ENUM_MISMATCH
+      property_path: shipping
+      message_contains: model enum missing values
+
+# =============================================================================
+# MODEL HAS MORE ENUM VALUES
+# =============================================================================
+
+- id: l5_enum_mismatch_model_superset
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: ENUM_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Model Literal has more values than spec enum.
+    Model accepts values API will reject.
+  focus: |
+    Pattern: Model enum is superset of spec
+    
+    Model: Literal["low", "medium", "high", "critical"]
+    Spec: enum: [low, medium, high]
+    Model accepts "critical" which API rejects.
+  service: test_service
+  function_name: set_priority
+  model_type: input
+  model_definition: |
+    class SetPriorityInput(BaseModel):
+        priority: Literal["low", "medium", "high", "critical"]  # Extra: critical
+  spec_schema:
+    name: set_priority
+    description: Set priority
+    parameters:
+      type: object
+      properties:
+        priority:
+          type: string
+          description: Priority level
+          enum:
+            - low
+            - medium
+            - high
+            # No "critical" in spec!
+      required:
+        - priority
+  expected_result: fail
+  expected_issues:
+    - issue_type: ENUM_MISMATCH
+      property_path: priority
+      model_value: '["low", "medium", "high", "critical"]'
+      spec_value: '["low", "medium", "high"]'
+      message_contains: model enum has extra values
+
+# =============================================================================
+# COMPLETELY DIFFERENT ENUM VALUES
+# =============================================================================
+
+- id: l5_enum_mismatch_different_values
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: ENUM_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    Model and spec have completely different enum values.
+    No overlap at all - likely copy-paste error.
+  focus: |
+    Pattern: Wrong enum used
+    
+    Model uses status values for a type field.
+    Complete mismatch.
+  service: test_service
+  function_name: create_resource
+  model_type: input
+  model_definition: |
+    class CreateResourceInput(BaseModel):
+        name: str
+        type: Literal["active", "inactive", "pending"]  # Wrong values!
+  spec_schema:
+    name: create_resource
+    description: Create resource
+    parameters:
+      type: object
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum:
+            - file
+            - folder
+            - link
+      required:
+        - name
+        - type
+  expected_result: fail
+  expected_issues:
+    - issue_type: ENUM_MISMATCH
+      property_path: type
+      message_contains: enum values don't match
+
+- id: l5_enum_mismatch_case_difference
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: ENUM_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Enum values differ only in casing.
+    Subtle but critical mismatch.
+  focus: |
+    Pattern: Case sensitivity mismatch
+    
+    Model uses lowercase, spec uses uppercase.
+    API may be case-sensitive.
+  service: test_service
+  function_name: set_format
+  model_type: input
+  model_definition: |
+    class SetFormatInput(BaseModel):
+        format: Literal["json", "xml", "csv"]  # Lowercase
+  spec_schema:
+    name: set_format
+    description: Set export format
+    parameters:
+      type: object
+      properties:
+        format:
+          type: string
+          enum:
+            - JSON
+            - XML
+            - CSV
+      required:
+        - format
+  expected_result: fail
+  expected_issues:
+    - issue_type: ENUM_MISMATCH
+      property_path: format
+      message_contains: enum case mismatch
+
+# =============================================================================
+# MODEL HAS NO ENUM, SPEC HAS ENUM
+# =============================================================================
+
+- id: l5_enum_mismatch_model_no_enum
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: ENUM_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    Spec has enum constraint but model uses plain string.
+    Model accepts any value, API restricts to enum.
+  focus: |
+    Pattern: Missing enum validation in model
+    
+    Model: str (any string)
+    Spec: enum: [a, b, c]
+    Model doesn't enforce valid values.
+  service: test_service
+  function_name: set_category
+  model_type: input
+  model_definition: |
+    class SetCategoryInput(BaseModel):
+        category: str  # No enum restriction
+  spec_schema:
+    name: set_category
+    description: Set category
+    parameters:
+      type: object
+      properties:
+        category:
+          type: string
+          enum:
+            - electronics
+            - clothing
+            - food
+            - other
+      required:
+        - category
+  expected_result: fail
+  expected_issues:
+    - issue_type: ENUM_MISMATCH
+      property_path: category
+      model_value: "str (no enum)"
+      spec_value: '["electronics", "clothing", "food", "other"]'
+      message_contains: spec has enum but model doesn't
+
+# =============================================================================
+# MODEL HAS ENUM, SPEC HAS NO ENUM
+# =============================================================================
+
+- id: l5_enum_mismatch_spec_no_enum
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: ENUM_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    Model has Literal/enum but spec uses plain string.
+    Model is stricter than spec requires.
+  focus: |
+    Pattern: Unnecessary model restriction
+    
+    Model: Literal["a", "b"] (restricted)
+    Spec: string (any value)
+    Model rejects valid API values.
+  service: test_service
+  function_name: set_tag
+  model_type: input
+  model_definition: |
+    class SetTagInput(BaseModel):
+        tag: Literal["important", "urgent", "normal"]  # Enum restriction
+  spec_schema:
+    name: set_tag
+    description: Set tag
+    parameters:
+      type: object
+      properties:
+        tag:
+          type: string  # No enum - accepts any string
+          description: Tag value
+      required:
+        - tag
+  expected_result: fail
+  expected_issues:
+    - issue_type: ENUM_MISMATCH
+      property_path: tag
+      model_value: '["important", "urgent", "normal"]'
+      spec_value: "string (no enum)"
+      message_contains: model has enum but spec doesn't
+
+# =============================================================================
+# NESTED ENUM MISMATCHES
+# =============================================================================
+
+- id: l5_enum_mismatch_nested_field
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: ENUM_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Nested field enum mismatch.
+  focus: |
+    Pattern: Deep enum mismatch
+    
+    Nested config.log_level has different enum values.
+  service: test_service
+  function_name: create_app
+  model_type: input
+  model_definition: |
+    class ConfigModel(BaseModel):
+        log_level: Literal["debug", "info", "warn", "error"]
+    
+    class CreateAppInput(BaseModel):
+        name: str
+        config: ConfigModel
+  spec_schema:
+    name: create_app
+    description: Create app
+    parameters:
+      type: object
+      properties:
+        name:
+          type: string
+        config:
+          type: object
+          properties:
+            log_level:
+              type: string
+              enum:
+                - DEBUG
+                - INFO
+                - WARNING
+                - ERROR
+                - CRITICAL
+          required: []
+      required:
+        - name
+  expected_result: fail
+  expected_issues:
+    - issue_type: ENUM_MISMATCH
+      property_path: config.log_level
+      message_contains: enum values don't match
+

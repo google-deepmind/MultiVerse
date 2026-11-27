@@ -1,0 +1,417 @@
+{
+    "current_user": "octocat",
+    "repositories": {
+      "octocat/Hello-World": {
+        "id": 1,
+        "node_id": "MDEwOlJlcG9zaXRvcnkxMjk2MjY5",
+        "name": "Hello-World",
+        "owner": {
+          "login": "octocat",
+          "id": 1,
+          "node_id": "MDQ6VXNlcjE=",
+          "type": "User",
+          "site_admin": false
+        },
+        "private": false,
+        "collaborators": {
+          "octocat": "admin"
+        },
+        "workflows": {
+          "1": {
+            "id": 1,
+            "node_id": "MDg6V29ya2Zsb3cx",
+            "name": "CI Workflow",
+            "path": ".githut/workflows/ci.yml",
+            "state": "active",
+            "created_at": "2025-05-11T20:28:10.037308",
+            "updated_at": "2025-05-20T20:28:10.037308",
+            "repo_owner_login": "octocat",
+            "repo_name": "Hello-World",
+            "usage": {
+              "billable": {
+                "UBUNTU": {
+                  "total_ms": 120000,
+                  "jobs": 2
+                },
+                "MACOS": {
+                  "total_ms": 60000,
+                  "jobs": 1
+                }
+              }
+            }
+          },
+          "3": {
+            "id": 3,
+            "node_id": "MDg6V29ya2Zsb3cy",
+            "name": "Release Workflow",
+            "path": ".githut/workflows/release.yml",
+            "state": "disabled_manually",
+            "created_at": "2025-05-06T20:28:10.037308",
+            "updated_at": "2025-05-18T20:28:10.037308",
+            "repo_owner_login": "octocat",
+            "repo_name": "Hello-World",
+            "usage": null
+          }
+        },
+        "workflow_runs": {
+          "1": {
+            "id": 1,
+            "name": "CI Workflow",
+            "node_id": "DCg6V29ya2Zsb3dSdW4x",
+            "head_branch": "main",
+            "head_sha": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+            "path": ".githut/workflows/ci.yml",
+            "run_number": 5,
+            "event": "push",
+            "status": "completed",
+            "conclusion": "success",
+            "workflow_id": 1,
+            "check_suite_id": 101,
+            "check_suite_node_id": "DICgQ2hlY2tTdWl0ZTEwMQ==",
+            "created_at": "2025-05-21T19:28:10.037308",
+            "updated_at": "2025-05-21T19:58:10.037308",
+            "run_attempt": 1,
+            "run_started_at": "2025-05-21T19:28:10.037308",
+            "actor": {
+              "login": "octocat",
+              "id": 1,
+              "node_id": "MDQ6VXNlcjE=",
+              "type": "User",
+              "site_admin": false
+            },
+            "triggering_actor": {
+              "login": "octocat",
+              "id": 1,
+              "node_id": "MDQ6VXNlcjE=",
+              "type": "User",
+              "site_admin": false
+            },
+            "head_commit": {
+              "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+              "tree_id": "f1e2d3c4b5a6f1e2d3c4b5a6f1e2d3c4b5a6f1e2",
+              "message": "feat: Implement the new feature",
+              "timestamp": "2025-05-21T19:23:10.037308",
+              "author": {
+                "name": "octocat",
+                "email": "octocat@githut.com"
+              },
+              "committer": {
+                "name": "Githut Web Flow",
+                "email": "noreply@githut.com"
+              }
+            },
+            "repository": {
+              "id": 1,
+              "node_id": "MDEwOlJlcG9zaXRvcnkxMjk2MjY5",
+              "name": "Hello-World",
+              "full_name": "octocat/Hello-World",
+              "private": false,
+              "owner": {
+                "login": "octocat",
+                "id": 1,
+                "node_id": "MDQ6VXNlcjE=",
+                "type": "User",
+                "site_admin": false
+              }
+            },
+            "repo_owner_login": "octocat",
+            "repo_name": "Hello-World",
+            "jobs": [
+              {
+                "id": 1,
+                "run_id": 1,
+                "node_id": "MDg6Sm9iMQ==",
+                "head_sha": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+                "name": "build-and-test",
+                "status": "completed",
+                "conclusion": "success",
+                "started_at": "2025-05-21T19:33:10.037308",
+                "completed_at": "2025-05-21T19:53:10.037308",
+                "steps": [
+                  {
+                    "name": "Checkout code",
+                    "status": "completed",
+                    "conclusion": "success",
+                    "number": 1,
+                    "started_at": "2025-05-21T19:33:10.037308",
+                    "completed_at": "2025-05-21T19:33:40.037308"
+                  },
+                  {
+                    "name": "Run linters",
+                    "status": "completed",
+                    "conclusion": "success",
+                    "number": 2,
+                    "started_at": "2025-05-21T19:33:40.037308",
+                    "completed_at": "2025-05-21T19:34:10.037308"
+                  },
+                  {
+                    "name": "Run tests",
+                    "status": "completed",
+                    "conclusion": "success",
+                    "number": 3,
+                    "started_at": "2025-05-21T19:34:10.037308",
+                    "completed_at": "2025-05-21T19:53:10.037308"
+                  }
+                ],
+                "labels": [
+                  "ubuntu-latest"
+                ],
+                "runner_id": 123,
+                "runner_name": "GithutActions 2",
+                "runner_group_id": 1,
+                "runner_group_name": "GithutActions"
+              }
+            ]
+          },
+          "2": {
+            "id": 2,
+            "name": "CI Workflow",
+            "node_id": "DCg6V29ya2Zsb3dSdW4y",
+            "head_branch": "develop",
+            "head_sha": "b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3",
+            "path": ".githut/workflows/ci.yml",
+            "run_number": 6,
+            "event": "pull_request",
+            "status": "in_progress",
+            "conclusion": null,
+            "workflow_id": 1,
+            "check_suite_id": null,
+            "check_suite_node_id": null,
+            "created_at": "2025-05-21T20:23:10.037308",
+            "updated_at": "2025-05-21T20:27:10.037308",
+            "run_attempt": 1,
+            "run_started_at": "2025-05-21T20:23:10.037308",
+            "actor": {
+              "login": "hubot",
+              "id": 2,
+              "node_id": "MDQ6VXNlcjI=",
+              "type": "Bot",
+              "site_admin": false
+            },
+            "triggering_actor": {
+              "login": "octocat",
+              "id": 1,
+              "node_id": "MDQ6VXNlcjE=",
+              "type": "User",
+              "site_admin": false
+            },
+            "head_commit": {
+              "id": "b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3",
+              "tree_id": "e2d3c4b5a6f1e2d3c4b5a6f1e2d3c4b5a6f1e2d3",
+              "message": "fix: Address review comments",
+              "timestamp": "2025-05-21T20:18:10.037308",
+              "author": {
+                "name": "octocat",
+                "email": "octocat@githut.com"
+              },
+              "committer": {
+                "name": "octocat",
+                "email": "octocat@githut.com"
+              }
+            },
+            "repository": {
+              "id": 1,
+              "node_id": "MDEwOlJlcG9zaXRvcnkxMjk2MjY5",
+              "name": "Hello-World",
+              "full_name": "octocat/Hello-World",
+              "private": false,
+              "owner": {
+                "login": "octocat",
+                "id": 1,
+                "node_id": "MDQ6VXNlcjE=",
+                "type": "User",
+                "site_admin": false
+              }
+            },
+            "repo_owner_login": "octocat",
+            "repo_name": "Hello-World",
+            "jobs": [
+              {
+                "id": 2,
+                "run_id": 2,
+                "node_id": "MDg6Sm9iMg==",
+                "head_sha": "b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3",
+                "name": "build",
+                "status": "in_progress",
+                "conclusion": null,
+                "started_at": "2025-05-21T20:23:10.037308",
+                "completed_at": null,
+                "steps": [
+                  {
+                    "name": "Checkout",
+                    "status": "completed",
+                    "conclusion": "success",
+                    "number": 1,
+                    "started_at": "2025-05-21T20:23:10.037308",
+                    "completed_at": "2025-05-21T20:23:40.037308"
+                  },
+                  {
+                    "name": "Build project",
+                    "status": "in_progress",
+                    "conclusion": null,
+                    "number": 2,
+                    "started_at": "2025-05-21T20:23:40.037308",
+                    "completed_at": null
+                  }
+                ],
+                "labels": [
+                  "ubuntu-latest"
+                ],
+                "runner_id": null,
+                "runner_name": null,
+                "runner_group_id": null,
+                "runner_group_name": null
+              }
+            ]
+          }
+        }
+      },
+      "actions-ci/project-alpha": {
+        "id": 2,
+        "node_id": "MDEwOlJlcG9zaXRvcnkyNTk5ODgy",
+        "name": "project-alpha",
+        "owner": {
+          "login": "actions-ci",
+          "id": 3,
+          "node_id": "MDEyOk9yZ2FuaXphdGlvbjE=",
+          "type": "Organization",
+          "site_admin": false
+        },
+        "private": true,
+        "collaborators": {
+          "actions-ci": "admin"
+        },
+        "workflows": {
+          "2": {
+            "id": 2,
+            "node_id": "MDg6V29ya2Zsb3cz",
+            "name": "Main Build and Test",
+            "path": ".githut/workflows/main.yml",
+            "state": "active",
+            "created_at": "2025-05-09T20:28:10.037308",
+            "updated_at": "2025-05-20T15:28:10.037308",
+            "repo_owner_login": "actions-ci",
+            "repo_name": "project-alpha",
+            "usage": {
+              "billable": {
+                "UBUNTU": {
+                  "total_ms": 350000,
+                  "jobs": 5
+                }
+              }
+            }
+          }
+        },
+        "workflow_runs": {
+          "3": {
+            "id": 3,
+            "name": "Nightly build",
+            "node_id": "DCg6V29ya2Zsb3dSdW4z",
+            "head_branch": "main",
+            "head_sha": "c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+            "path": ".githut/workflows/main.yml",
+            "run_number": 12,
+            "event": "schedule",
+            "status": "completed",
+            "conclusion": "failure",
+            "workflow_id": 2,
+            "check_suite_id": null,
+            "check_suite_node_id": null,
+            "created_at": "2025-05-21T19:28:10.037308",
+            "updated_at": "2025-05-21T19:58:10.037308",
+            "run_attempt": 1,
+            "run_started_at": "2025-05-21T19:28:10.037308",
+            "actor": {
+              "login": "octocat",
+              "id": 1,
+              "node_id": "MDQ6VXNlcjE=",
+              "type": "User",
+              "site_admin": false
+            },
+            "triggering_actor": null,
+            "head_commit": {
+              "id": "c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+              "tree_id": "d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5",
+              "message": "Scheduled daily build",
+              "timestamp": "2025-05-21T19:26:10.037308",
+              "author": {
+                "name": "githut-actions[bot]",
+                "email": "actions@githut.com"
+              },
+              "committer": {
+                "name": "githut-actions[bot]",
+                "email": "actions@githut.com"
+              }
+            },
+            "repository": {
+              "id": 2,
+              "node_id": "MDEwOlJlcG9zaXRvcnkyNTk5ODgy",
+              "name": "project-alpha",
+              "full_name": "actions-ci/project-alpha",
+              "private": true,
+              "owner": {
+                "login": "actions-ci",
+                "id": 3,
+                "node_id": "MDEyOk9yZ2FuaXphdGlvbjE=",
+                "type": "Organization",
+                "site_admin": false
+              }
+            },
+            "repo_owner_login": "actions-ci",
+            "repo_name": "project-alpha",
+            "jobs": [
+              {
+                "id": 3,
+                "run_id": 3,
+                "node_id": "MDg6Sm9iMw==",
+                "head_sha": "c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+                "name": "test-suite",
+                "status": "completed",
+                "conclusion": "failure",
+                "started_at": "2025-05-21T19:28:10.037308",
+                "completed_at": "2025-05-21T19:58:10.037308",
+                "steps": [
+                  {
+                    "name": "Setup Environment",
+                    "status": "completed",
+                    "conclusion": "success",
+                    "number": 1,
+                    "started_at": "2025-05-21T19:28:10.037308",
+                    "completed_at": "2025-05-21T19:29:10.037308"
+                  },
+                  {
+                    "name": "Compile Source",
+                    "status": "completed",
+                    "conclusion": "success",
+                    "number": 2,
+                    "started_at": "2025-05-21T19:29:10.037308",
+                    "completed_at": "2025-05-21T19:31:10.037308"
+                  },
+                  {
+                    "name": "Run Unit Tests",
+                    "status": "completed",
+                    "conclusion": "failure",
+                    "number": 3,
+                    "started_at": "2025-05-21T19:31:10.037308",
+                    "completed_at": "2025-05-21T19:58:10.037308"
+                  }
+                ],
+                "labels": [
+                  "windows-latest"
+                ],
+                "runner_id": 789,
+                "runner_name": "Azure Pipelines 1",
+                "runner_group_id": null,
+                "runner_group_name": null
+              }
+            ]
+          }
+        }
+      }
+    },
+    "next_workflow_id": 4,
+    "next_run_id": 4,
+    "next_job_id": 4,
+    "next_repo_id": 3,
+    "next_user_id": 4
+  }

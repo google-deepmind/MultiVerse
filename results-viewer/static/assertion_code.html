@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        (function () {
+            function applyTheme(theme) {
+                document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark';
+            }
+            try { applyTheme(localStorage.getItem('multiverse_theme')); } catch (_) {}
+            window.addEventListener('storage', function (event) {
+                if (event.key === 'multiverse_theme' || event.key === null) applyTheme(event.newValue);
+            });
+        })();
+    </script>
+    <title>Assertion Code - {{ sample_id }}</title>
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" sizes="any">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon-32.png') }}" sizes="32x32">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.min.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
+    <style>
+        body {
+            background: #20212b;
+            color: #f0eff6;
+            padding: 1rem 2rem;
+        }
+        .assertion-header {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #454857;
+        }
+        .assertion-header h3 {
+            margin-bottom: 0.25rem;
+            color: #f0eff6;
+        }
+        .assertion-header .meta {
+            font-size: 0.85em;
+            color: #b2b5c6;
+        }
+        pre[class*="language-"] {
+            border-radius: 8px;
+            font-size: 0.9em;
+        }
+        /* Reset Pico CSS padding on <code> so it aligns with the
+           line-numbers gutter managed by the <pre>. */
+        pre[class*="language-"] > code {
+            padding: 0;
+            margin: 0;
+        }
+        pre[class*="language-"], code[class*="language-"] { background: #292a36; color: #f0eff6; }
+        .token.comment, .token.prolog, .token.doctype, .token.cdata { color: #b2b5c6; }
+        .token.punctuation { color: #f0eff6; }
+        .token.keyword, .token.atrule { color: #c4b8e8; }
+        .token.string, .token.char, .token.builtin, .token.attr-value { color: #aebfb8; }
+        .token.function, .token.class-name { color: #b3bccd; }
+        .token.number, .token.boolean, .token.constant { color: #c3b9ae; }
+        .token.operator, .token.entity, .token.url { color: #b2b5c6; }
+        .line-numbers-rows { border-color: #454857; }
+        .line-numbers-rows > span::before { color: #b2b5c6; }
+        .failing-line-label {
+            display: inline-block;
+            background: #46383d;
+            color: #dfbcc2;
+            padding: 0.15rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8em;
+            margin-left: 0.5rem;
+        }
+        /* Highlight for the failing line - applied via JS to the correct
+           line-numbers-rows span so it stays aligned with the code. */
+        .line-numbers-rows > span.failing-line {
+            background: rgba(180, 110, 120, 0.14);
+            /* Extend highlight across the full code width */
+            width: 200vw !important;
+            display: block;
+            pointer-events: none;
+        }
+        [data-theme="light"] { color-scheme: light; }
+        [data-theme="light"] body { background: #f7f7fb; color: #30303d; }
+        [data-theme="light"] .assertion-header { border-color: #d9d9e3; }
+        [data-theme="light"] .assertion-header h3 { color: #30303d; }
+        [data-theme="light"] .assertion-header .meta { color: #676777; }
+        [data-theme="light"] pre[class*="language-"],
+        [data-theme="light"] code[class*="language-"] {
+            background: #fff;
+            color: #30303d;
+            text-shadow: none;
+        }
+        [data-theme="light"] pre[class*="language-"] { border: 1px solid #d9d9e3; }
+        [data-theme="light"] .token.comment,
+        [data-theme="light"] .token.prolog,
+        [data-theme="light"] .token.doctype,
+        [data-theme="light"] .token.cdata { color: #676777; }
+        [data-theme="light"] .token.punctuation { color: #30303d; }
+        [data-theme="light"] .token.keyword,
+        [data-theme="light"] .token.atrule { color: #7053aa; }
+        [data-theme="light"] .token.string,
+        [data-theme="light"] .token.char,
+        [data-theme="light"] .token.builtin,
+        [data-theme="light"] .token.attr-value { color: #52665b; }
+        [data-theme="light"] .token.function,
+        [data-theme="light"] .token.class-name { color: #56647b; }
+        [data-theme="light"] .token.number,
+        [data-theme="light"] .token.boolean,
+        [data-theme="light"] .token.constant { color: #716455; }
+        [data-theme="light"] .token.operator,
+        [data-theme="light"] .token.entity,
+        [data-theme="light"] .token.url { color: #676777; }
+        [data-theme="light"] .line-numbers-rows { border-color: #d9d9e3; }
+        [data-theme="light"] .line-numbers-rows > span::before { color: #676777; }
+        [data-theme="light"] .line-numbers-rows > span.failing-line { background: rgba(170, 100, 110, 0.10); }
+        [data-theme="light"] .failing-line-label { background: #f3e7e9; color: #80535a; }
+    </style>
+</head>
+<body>
+    <div class="assertion-header">
+        <h3>Assertion Code</h3>
+        <div class="meta">
+            Sample: <strong>{{ sample_id }}</strong>
+            {% if model %} | Model: <strong>{{ model }}</strong>{% endif %}
+            {% if failing_line %} | Failing line: <strong>{{ failing_line }}</strong><span class="failing-line-label">FAILED</span>{% endif %}
+        </div>
+    </div>
+
+    <pre class="line-numbers"><code class="language-python">{{ code }}</code></pre>
+
+    <script>
+        var FAILING_LINE = {{ failing_line|default('null', true) }};
+
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!FAILING_LINE) return;
+
+            // Wait for Prism to finish rendering line numbers
+            setTimeout(function() {
+                var rows = document.querySelector('.line-numbers-rows');
+                if (!rows) return;
+
+                // line-numbers-rows children are 0-indexed, FAILING_LINE is 1-indexed
+                var target = rows.children[FAILING_LINE - 1];
+                if (target) {
+                    target.classList.add('failing-line');
+                    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }, 200);
+        });
+    </script>
+</body>
+</html>

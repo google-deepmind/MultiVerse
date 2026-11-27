@@ -1,0 +1,1499 @@
+# =============================================================================
+# Layer 5: Model-Spec Match - FORMAT_MISMATCH Scenarios
+# =============================================================================
+#
+# Tests for format constraint mismatches between Pydantic models and specs.
+# JSON Schema 'format' keyword specifies semantic validation for strings.
+#
+# Common JSON Schema format values:
+# - Date/Time: date-time, date, time, duration
+# - Email/URI: email, uri, uri-reference, uri-template
+# - Network: hostname, ipv4, ipv6
+# - Identifiers: uuid, regex
+# - Others: json-pointer, relative-json-pointer
+#
+# Pydantic equivalents:
+# - EmailStr for email format
+# - AnyUrl/HttpUrl for uri formats
+# - IPv4Address/IPv6Address for ip formats
+# - UUID/UUID4 for uuid format
+# - datetime/date/time for temporal formats
+# - Custom validators or constr(pattern=) for others
+#
+# Impact of mismatches:
+# - Model doesn't validate format: Accepts invalid data
+# - Model uses wrong format type: Type errors or validation failures
+# - Format stricter in model: Rejects valid API data
+# =============================================================================
+
+scenarios:
+
+# =============================================================================
+# TEST FILE MATCHING SCENARIOS
+# =============================================================================
+
+- id: l5_format_mismatch_datetime_vs_string
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: null
+  test_type: positive
+  is_included: true
+  description: Model uses datetime but spec has no format.
+  service: test_service
+  function_name: create_event
+  model_type: input
+  model_definition: |
+    class EventInput(BaseModel):
+        name: str
+        scheduled_at: datetime
+  spec_schema:
+    name: create_event
+    parameters:
+      type: object
+      properties:
+        name:
+          type: string
+        scheduled_at:
+          type: string
+      required:
+        - name
+        - scheduled_at
+  expected_result: pass
+  expected_issues: []
+
+- id: l5_format_mismatch_string_vs_datetime
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: FORMAT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  description: Model uses str but spec has format date-time.
+  service: test_service
+  function_name: create_task
+  model_type: input
+  model_definition: |
+    class TaskInput(BaseModel):
+        title: str
+        due_date: str
+  spec_schema:
+    name: create_task
+    parameters:
+      type: object
+      properties:
+        title:
+          type: string
+        due_date:
+          type: string
+          format: date-time
+      required:
+        - title
+        - due_date
+  expected_result: fail
+  expected_issues:
+    - issue_type: FORMAT_MISMATCH
+      property_path: due_date
+
+- id: l5_format_mismatch_date_vs_datetime
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: FORMAT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  description: Model uses date but spec has format date-time.
+  service: test_service
+  function_name: generate_report
+  model_type: input
+  model_definition: |
+    class ReportInput(BaseModel):
+        report_date: date
+  spec_schema:
+    name: generate_report
+    parameters:
+      type: object
+      properties:
+        report_date:
+          type: string
+          format: date-time
+      required:
+        - report_date
+  expected_result: fail
+  expected_issues:
+    - issue_type: FORMAT_MISMATCH
+      property_path: report_date
+
+- id: l5_format_mismatch_string_vs_email
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: FORMAT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  description: Model uses plain str but spec has format email.
+  service: test_service
+  function_name: create_contact
+  model_type: input
+  model_definition: |
+    class ContactInput(BaseModel):
+        name: str
+        email: str
+  spec_schema:
+    name: create_contact
+    parameters:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+      required:
+        - name
+        - email
+  expected_result: fail
+  expected_issues:
+    - issue_type: FORMAT_MISMATCH
+      property_path: email
+
+- id: l5_format_mismatch_string_vs_uri
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: FORMAT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  description: Model uses plain str but spec has format uri.
+  service: test_service
+  function_name: register_webhook
+  model_type: input
+  model_definition: |
+    class WebhookInput(BaseModel):
+        name: str
+        callback_url: str
+  spec_schema:
+    name: register_webhook
+    parameters:
+      type: object
+      properties:
+        name:
+          type: string
+        callback_url:
+          type: string
+          format: uri
+      required:
+        - name
+        - callback_url
+  expected_result: fail
+  expected_issues:
+    - issue_type: FORMAT_MISMATCH
+      property_path: callback_url
+
+- id: l5_format_mismatch_string_vs_uuid
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: FORMAT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  description: Model uses plain str but spec has format uuid.
+  service: test_service
+  function_name: get_item
+  model_type: input
+  model_definition: |
+    class ItemInput(BaseModel):
+        id: str
+  spec_schema:
+    name: get_item
+    parameters:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+      required:
+        - id
+  expected_result: fail
+  expected_issues:
+    - issue_type: FORMAT_MISMATCH
+      property_path: id
+
+- id: l5_format_mismatch_nested_format
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: FORMAT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  description: Format mismatch in nested object.
+  service: test_service
+  function_name: get_resource
+  model_type: output
+  model_definition: |
+    class MetadataModel(BaseModel):
+        created_at: str
+    
+    class ResourceOutput(BaseModel):
+        id: str
+        metadata: MetadataModel
+  spec_schema:
+    name: get_resource
+    response:
+      type: object
+      properties:
+        id:
+          type: string
+        metadata:
+          type: object
+          properties:
+            created_at:
+              type: string
+              format: date-time
+      required:
+        - id
+  expected_result: fail
+  expected_issues:
+    - issue_type: FORMAT_MISMATCH
+      property_path: metadata.created_at
+
+# =============================================================================
+# DATE/TIME FORMATS
+# =============================================================================
+
+- id: l5_format_datetime_missing
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: FORMAT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Spec requires date-time format, model uses plain str.
+    Model accepts invalid datetime strings.
+  focus: |
+    Pattern: Missing date-time format validation
+    
+    Spec: format: date-time (ISO 8601)
+    Model: str (any string)
+    
+    Model accepts "not-a-date" but API requires valid ISO datetime.
+  service: test_service
+  function_name: schedule_event
+  model_type: input
+  model_definition: |
+    class ScheduleEventInput(BaseModel):
+        event_name: str
+        scheduled_at: str  # Should be datetime
+  spec_schema:
+    name: schedule_event
+    description: Schedule an event
+    parameters:
+      type: object
+      properties:
+        event_name:
+          type: string
+        scheduled_at:
+          type: string
+          format: date-time  # ISO 8601
+      required:
+        - event_name
+        - scheduled_at
+  expected_result: fail
+  expected_issues:
+    - issue_type: FORMAT_MISMATCH
+      property_path: scheduled_at
+      model_value: "str"
+      spec_value: "format: date-time"
+      message_contains: missing date-time format
+
+- id: l5_format_datetime_correct
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: null
+  severity: null
+  test_type: positive
+  is_included: true
+  confidence: 100
+  description: |
+    Model uses datetime type matching spec's date-time format.
+  focus: |
+    Pattern: Correct datetime type
+    
+    Spec: format: date-time
+    Model: datetime
+  service: test_service
+  function_name: create_reminder
+  model_type: input
+  model_definition: |
+    from datetime import datetime
+    
+    class CreateReminderInput(BaseModel):
+        title: str
+        remind_at: datetime
+  spec_schema:
+    name: create_reminder
+    description: Create a reminder
+    parameters:
+      type: object
+      properties:
+        title:
+          type: string
+        remind_at:
+          type: string
+          format: date-time
+      required:
+        - title
+        - remind_at
+  expected_result: pass
+  expected_issues: []
+
+- id: l5_format_date_missing
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: FORMAT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Spec requires date format, model uses plain str.
+  focus: |
+    Pattern: Missing date format validation
+    
+    Spec: format: date (YYYY-MM-DD)
+    Model: str
+    
+    Model accepts "2024/01/01" but API requires "2024-01-01".
+  service: test_service
+  function_name: set_birthday
+  model_type: input
+  model_definition: |
+    class SetBirthdayInput(BaseModel):
+        user_id: str
+        birthday: str  # Should be date
+  spec_schema:
+    name: set_birthday
+    description: Set user birthday
+    parameters:
+      type: object
+      properties:
+        user_id:
+          type: string
+        birthday:
+          type: string
+          format: date  # YYYY-MM-DD
+      required:
+        - user_id
+        - birthday
+  expected_result: fail
+  expected_issues:
+    - issue_type: FORMAT_MISMATCH
+      property_path: birthday
+      model_value: "str"
+      spec_value: "format: date"
+
+- id: l5_format_time_missing
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: FORMAT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Spec requires time format, model uses plain str.
+  focus: |
+    Pattern: Missing time format validation
+    
+    Spec: format: time (HH:MM:SS)
+    Model: str
+  service: test_service
+  function_name: set_alarm
+  model_type: input
+  model_definition: |
+    class SetAlarmInput(BaseModel):
+        alarm_name: str
+        trigger_time: str  # Should be time
+  spec_schema:
+    name: set_alarm
+    description: Set alarm
+    parameters:
+      type: object
+      properties:
+        alarm_name:
+          type: string
+        trigger_time:
+          type: string
+          format: time  # HH:MM:SS
+      required:
+        - alarm_name
+        - trigger_time
+  expected_result: fail
+  expected_issues:
+    - issue_type: FORMAT_MISMATCH
+      property_path: trigger_time
+      model_value: "str"
+      spec_value: "format: time"
+
+- id: l5_format_duration_missing
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: FORMAT_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    Spec requires ISO 8601 duration format.
+    Model uses plain str or int (seconds).
+  focus: |
+    Pattern: Missing duration format
+    
+    Spec: format: duration (ISO 8601: P1DT2H)
+    Model: str
+    
+    ISO duration format: P[n]Y[n]M[n]DT[n]H[n]M[n]S
+  service: test_service
+  function_name: set_timeout
+  model_type: input
+  model_definition: |
+    class SetTimeoutInput(BaseModel):
+        timeout: str  # Should validate ISO duration
+  spec_schema:
+    name: set_timeout
+    description: Set timeout duration
+    parameters:
+      type: object
+      properties:
+        timeout:
+          type: string
+          format: duration  # ISO 8601 duration
+      required:
+        - timeout
+  expected_result: fail
+  expected_issues:
+    - issue_type: FORMAT_MISMATCH
+      property_path: timeout
+      model_value: "str"
+      spec_value: "format: duration"
+
+# =============================================================================
+# EMAIL FORMAT
+# =============================================================================
+
+- id: l5_format_email_missing
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: FORMAT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Spec requires email format, model uses plain str.
+    Model accepts invalid email addresses.
+  focus: |
+    Pattern: Missing email format validation
+    
+    Spec: format: email
+    Model: str
+    
+    Model accepts "not-an-email" but API requires valid email.
+  service: test_service
+  function_name: create_user
+  model_type: input
+  model_definition: |
+    class CreateUserInput(BaseModel):
+        username: str
+        email: str  # Should be EmailStr
+  spec_schema:
+    name: create_user
+    description: Create user account
+    parameters:
+      type: object
+      properties:
+        username:
+          type: string
+        email:
+          type: string
+          format: email
+      required:
+        - username
+        - email
+  expected_result: fail
+  expected_issues:
+    - issue_type: FORMAT_MISMATCH
+      property_path: email
+      model_value: "str"
+      spec_value: "format: email"
+      message_contains: missing email format
+
+- id: l5_format_email_correct
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: null
+  severity: null
+  test_type: positive
+  is_included: true
+  confidence: 100
+  description: |
+    Model uses EmailStr matching spec's email format.
+  focus: |
+    Pattern: Correct email type
+    
+    Spec: format: email
+    Model: EmailStr
+  service: test_service
+  function_name: invite_user
+  model_type: input
+  model_definition: |
+    from pydantic import EmailStr
+    
+    class InviteUserInput(BaseModel):
+        email: EmailStr
+        message: str
+  spec_schema:
+    name: invite_user
+    description: Invite user
+    parameters:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        message:
+          type: string
+      required:
+        - email
+  expected_result: pass
+  expected_issues: []
+
+# =============================================================================
+# URI/URL FORMATS
+# =============================================================================
+
+- id: l5_format_uri_missing
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: FORMAT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Spec requires URI format, model uses plain str.
+  focus: |
+    Pattern: Missing URI format validation
+    
+    Spec: format: uri
+    Model: str
+    
+    Model accepts "not-a-uri" but API requires valid URI.
+  service: test_service
+  function_name: set_webhook
+  model_type: input
+  model_definition: |
+    class SetWebhookInput(BaseModel):
+        webhook_url: str  # Should be AnyUrl
+  spec_schema:
+    name: set_webhook
+    description: Set webhook URL
+    parameters:
+      type: object
+      properties:
+        webhook_url:
+          type: string
+          format: uri
+      required:
+        - webhook_url
+  expected_result: fail
+  expected_issues:
+    - issue_type: FORMAT_MISMATCH
+      property_path: webhook_url
+      model_value: "str"
+      spec_value: "format: uri"
+
+- id: l5_format_uri_correct
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: null
+  severity: null
+  test_type: positive
+  is_included: true
+  confidence: 100
+  description: |
+    Model uses HttpUrl matching spec's uri format.
+  focus: |
+    Pattern: Correct URL type
+    
+    Spec: format: uri
+    Model: HttpUrl
+  service: test_service
+  function_name: add_link
+  model_type: input
+  model_definition: |
+    from pydantic import HttpUrl
+    
+    class AddLinkInput(BaseModel):
+        url: HttpUrl
+        label: str
+  spec_schema:
+    name: add_link
+    description: Add link
+    parameters:
+      type: object
+      properties:
+        url:
+          type: string
+          format: uri
+        label:
+          type: string
+      required:
+        - url
+  expected_result: pass
+  expected_issues: []
+
+- id: l5_format_uri_reference
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: FORMAT_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    Spec uses uri-reference (allows relative), model uses absolute URL type.
+  focus: |
+    Pattern: URI vs URI-reference mismatch
+    
+    Spec: format: uri-reference (allows /path/to/resource)
+    Model: HttpUrl (requires absolute URL)
+    
+    Model rejects relative paths that API accepts.
+  service: test_service
+  function_name: set_redirect
+  model_type: input
+  model_definition: |
+    from pydantic import HttpUrl
+    
+    class SetRedirectInput(BaseModel):
+        redirect_uri: HttpUrl  # Requires absolute, but spec allows relative
+  spec_schema:
+    name: set_redirect
+    description: Set redirect URI
+    parameters:
+      type: object
+      properties:
+        redirect_uri:
+          type: string
+          format: uri-reference  # Allows relative paths
+      required:
+        - redirect_uri
+  expected_result: fail
+  expected_issues:
+    - issue_type: FORMAT_MISMATCH
+      property_path: redirect_uri
+      model_value: "HttpUrl (absolute only)"
+      spec_value: "format: uri-reference (relative allowed)"
+      message_contains: model stricter than spec
+
+# =============================================================================
+# UUID FORMAT
+# =============================================================================
+
+- id: l5_format_uuid_missing
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: FORMAT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Spec requires UUID format, model uses plain str.
+  focus: |
+    Pattern: Missing UUID format validation
+    
+    Spec: format: uuid
+    Model: str
+    
+    Model accepts "not-a-uuid" but API requires valid UUID.
+  service: test_service
+  function_name: get_item
+  model_type: input
+  model_definition: |
+    class GetItemInput(BaseModel):
+        item_id: str  # Should be UUID
+  spec_schema:
+    name: get_item
+    description: Get item by UUID
+    parameters:
+      type: object
+      properties:
+        item_id:
+          type: string
+          format: uuid
+      required:
+        - item_id
+  expected_result: fail
+  expected_issues:
+    - issue_type: FORMAT_MISMATCH
+      property_path: item_id
+      model_value: "str"
+      spec_value: "format: uuid"
+      message_contains: missing uuid format
+
+- id: l5_format_uuid_correct
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: null
+  severity: null
+  test_type: positive
+  is_included: true
+  confidence: 100
+  description: |
+    Model uses UUID type matching spec's uuid format.
+  focus: |
+    Pattern: Correct UUID type
+    
+    Spec: format: uuid
+    Model: UUID
+  service: test_service
+  function_name: delete_item
+  model_type: input
+  model_definition: |
+    from uuid import UUID
+    
+    class DeleteItemInput(BaseModel):
+        item_id: UUID
+  spec_schema:
+    name: delete_item
+    description: Delete item
+    parameters:
+      type: object
+      properties:
+        item_id:
+          type: string
+          format: uuid
+      required:
+        - item_id
+  expected_result: pass
+  expected_issues: []
+
+- id: l5_format_uuid4_vs_uuid
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: FORMAT_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 80
+  description: |
+    Model uses UUID4 (version 4 only) but spec accepts any UUID.
+    Model may reject valid UUIDs.
+  focus: |
+    Pattern: UUID version mismatch
+    
+    Spec: format: uuid (any version)
+    Model: UUID4 (version 4 only)
+    
+    Model rejects UUIDv1, UUIDv5 that API accepts.
+  service: test_service
+  function_name: link_resource
+  model_type: input
+  model_definition: |
+    from pydantic import UUID4
+    
+    class LinkResourceInput(BaseModel):
+        resource_id: UUID4  # Only accepts version 4
+  spec_schema:
+    name: link_resource
+    description: Link resource
+    parameters:
+      type: object
+      properties:
+        resource_id:
+          type: string
+          format: uuid  # Any UUID version
+      required:
+        - resource_id
+  expected_result: fail
+  expected_issues:
+    - issue_type: FORMAT_MISMATCH
+      property_path: resource_id
+      model_value: "UUID4 (version 4 only)"
+      spec_value: "format: uuid (any version)"
+      message_contains: model stricter
+
+# =============================================================================
+# NETWORK FORMATS
+# =============================================================================
+
+- id: l5_format_ipv4_missing
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: FORMAT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Spec requires IPv4 format, model uses plain str.
+  focus: |
+    Pattern: Missing IPv4 format validation
+    
+    Spec: format: ipv4
+    Model: str
+    
+    Model accepts "not.an.ip.addr" but API requires valid IPv4.
+  service: test_service
+  function_name: set_server
+  model_type: input
+  model_definition: |
+    class SetServerInput(BaseModel):
+        server_ip: str  # Should be IPv4Address
+  spec_schema:
+    name: set_server
+    description: Set server IP
+    parameters:
+      type: object
+      properties:
+        server_ip:
+          type: string
+          format: ipv4
+      required:
+        - server_ip
+  expected_result: fail
+  expected_issues:
+    - issue_type: FORMAT_MISMATCH
+      property_path: server_ip
+      model_value: "str"
+      spec_value: "format: ipv4"
+
+- id: l5_format_ipv6_missing
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: FORMAT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Spec requires IPv6 format, model uses plain str.
+  focus: |
+    Pattern: Missing IPv6 format validation
+    
+    Spec: format: ipv6
+    Model: str
+  service: test_service
+  function_name: set_ipv6
+  model_type: input
+  model_definition: |
+    class SetIPv6Input(BaseModel):
+        address: str  # Should be IPv6Address
+  spec_schema:
+    name: set_ipv6
+    description: Set IPv6 address
+    parameters:
+      type: object
+      properties:
+        address:
+          type: string
+          format: ipv6
+      required:
+        - address
+  expected_result: fail
+  expected_issues:
+    - issue_type: FORMAT_MISMATCH
+      property_path: address
+      model_value: "str"
+      spec_value: "format: ipv6"
+
+- id: l5_format_hostname_missing
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: FORMAT_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    Spec requires hostname format, model uses plain str.
+  focus: |
+    Pattern: Missing hostname format validation
+    
+    Spec: format: hostname
+    Model: str
+    
+    Hostname has specific rules (labels, length limits, no underscores).
+  service: test_service
+  function_name: set_hostname
+  model_type: input
+  model_definition: |
+    class SetHostnameInput(BaseModel):
+        hostname: str  # No hostname validation
+  spec_schema:
+    name: set_hostname
+    description: Set hostname
+    parameters:
+      type: object
+      properties:
+        hostname:
+          type: string
+          format: hostname
+      required:
+        - hostname
+  expected_result: fail
+  expected_issues:
+    - issue_type: FORMAT_MISMATCH
+      property_path: hostname
+      model_value: "str"
+      spec_value: "format: hostname"
+
+- id: l5_format_ip_address_union
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: FORMAT_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 80
+  description: |
+    Model uses Union of IP types, but spec only allows IPv4.
+  focus: |
+    Pattern: IP address type mismatch
+    
+    Spec: format: ipv4 (IPv4 only)
+    Model: Union[IPv4Address, IPv6Address] (both)
+    
+    Model accepts IPv6 but API only handles IPv4.
+  service: test_service
+  function_name: configure_network
+  model_type: input
+  model_definition: |
+    from ipaddress import IPv4Address, IPv6Address
+    from typing import Union
+    
+    class ConfigureNetworkInput(BaseModel):
+        gateway: Union[IPv4Address, IPv6Address]  # Too permissive
+  spec_schema:
+    name: configure_network
+    description: Configure network
+    parameters:
+      type: object
+      properties:
+        gateway:
+          type: string
+          format: ipv4  # Only IPv4
+      required:
+        - gateway
+  expected_result: fail
+  expected_issues:
+    - issue_type: FORMAT_MISMATCH
+      property_path: gateway
+      model_value: "Union[IPv4Address, IPv6Address]"
+      spec_value: "format: ipv4"
+      message_contains: model more permissive
+
+# =============================================================================
+# REGEX FORMAT
+# =============================================================================
+
+- id: l5_format_regex_missing
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: FORMAT_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 80
+  description: |
+    Spec requires regex format, model uses plain str.
+    Model accepts invalid regex patterns.
+  focus: |
+    Pattern: Missing regex format validation
+    
+    Spec: format: regex (must be valid regex)
+    Model: str
+    
+    Model accepts "[invalid(" but API requires valid regex.
+  service: test_service
+  function_name: add_pattern
+  model_type: input
+  model_definition: |
+    class AddPatternInput(BaseModel):
+        pattern: str  # No regex validation
+  spec_schema:
+    name: add_pattern
+    description: Add search pattern
+    parameters:
+      type: object
+      properties:
+        pattern:
+          type: string
+          format: regex  # Must be valid regex
+      required:
+        - pattern
+  expected_result: fail
+  expected_issues:
+    - issue_type: FORMAT_MISMATCH
+      property_path: pattern
+      model_value: "str"
+      spec_value: "format: regex"
+
+# =============================================================================
+# NESTED FORMAT MISMATCHES
+# =============================================================================
+
+- id: l5_format_nested_datetime
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: FORMAT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Nested object property has format mismatch.
+  focus: |
+    Pattern: Nested format mismatch
+    
+    Spec: metadata.created_at format: date-time
+    Model: metadata.created_at is str
+  service: test_service
+  function_name: create_document
+  model_type: input
+  model_definition: |
+    class MetadataModel(BaseModel):
+        created_at: str  # Should be datetime
+        author: str
+    
+    class CreateDocumentInput(BaseModel):
+        title: str
+        metadata: MetadataModel
+  spec_schema:
+    name: create_document
+    description: Create document
+    parameters:
+      type: object
+      properties:
+        title:
+          type: string
+        metadata:
+          type: object
+          properties:
+            created_at:
+              type: string
+              format: date-time
+            author:
+              type: string
+          required:
+            - created_at
+      required:
+        - title
+        - metadata
+  expected_result: fail
+  expected_issues:
+    - issue_type: FORMAT_MISMATCH
+      property_path: metadata.created_at
+      model_value: "str"
+      spec_value: "format: date-time"
+
+- id: l5_format_array_item
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: FORMAT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Array item property has format mismatch.
+  focus: |
+    Pattern: Array item format mismatch
+    
+    Each event's 'timestamp' should be datetime but model uses str.
+  service: test_service
+  function_name: log_events
+  model_type: input
+  model_definition: |
+    class EventModel(BaseModel):
+        event_type: str
+        timestamp: str  # Should be datetime
+    
+    class LogEventsInput(BaseModel):
+        events: List[EventModel]
+  spec_schema:
+    name: log_events
+    description: Log events
+    parameters:
+      type: object
+      properties:
+        events:
+          type: array
+          items:
+            type: object
+            properties:
+              event_type:
+                type: string
+              timestamp:
+                type: string
+                format: date-time
+            required:
+              - event_type
+              - timestamp
+      required:
+        - events
+  expected_result: fail
+  expected_issues:
+    - issue_type: FORMAT_MISMATCH
+      property_path: events[].timestamp
+      model_value: "str"
+      spec_value: "format: date-time"
+
+# =============================================================================
+# MULTIPLE FORMATS IN ONE MODEL
+# =============================================================================
+
+- id: l5_format_multiple_missing
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: FORMAT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Model has multiple properties missing format validation.
+  focus: |
+    Pattern: Multiple format mismatches
+    
+    Missing formats: email, uri, uuid, date-time
+    All use plain str in model.
+  service: test_service
+  function_name: create_profile
+  model_type: input
+  model_definition: |
+    class CreateProfileInput(BaseModel):
+        user_id: str       # Should be UUID
+        email: str         # Should be EmailStr
+        website: str       # Should be HttpUrl
+        created_at: str    # Should be datetime
+  spec_schema:
+    name: create_profile
+    description: Create user profile
+    parameters:
+      type: object
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        website:
+          type: string
+          format: uri
+        created_at:
+          type: string
+          format: date-time
+      required:
+        - user_id
+        - email
+  expected_result: fail
+  expected_issues:
+    - issue_type: FORMAT_MISMATCH
+      property_path: user_id
+      spec_value: "format: uuid"
+    - issue_type: FORMAT_MISMATCH
+      property_path: email
+      spec_value: "format: email"
+    - issue_type: FORMAT_MISMATCH
+      property_path: website
+      spec_value: "format: uri"
+    - issue_type: FORMAT_MISMATCH
+      property_path: created_at
+      spec_value: "format: date-time"
+
+# =============================================================================
+# OUTPUT MODEL FORMATS
+# =============================================================================
+
+- id: l5_format_output_datetime
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: FORMAT_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 80
+  description: |
+    Output spec has datetime format, model uses str.
+    Model won't parse datetime automatically.
+  focus: |
+    Pattern: Output datetime format mismatch
+    
+    Spec: response.timestamp format: date-time
+    Model: str
+    
+    Model receives ISO string but doesn't parse to datetime.
+    Less critical than input but loses type safety.
+  service: test_service
+  function_name: get_status
+  model_type: output
+  model_definition: |
+    class GetStatusOutput(BaseModel):
+        status: str
+        timestamp: str  # Receives datetime string, doesn't parse
+  spec_schema:
+    name: get_status
+    description: Get status
+    response:
+      type: object
+      properties:
+        status:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+      required:
+        - status
+        - timestamp
+  expected_result: fail
+  expected_issues:
+    - issue_type: FORMAT_MISMATCH
+      property_path: timestamp
+      severity: warning  # Lower severity for output
+      message_contains: output format
+
+# =============================================================================
+# CUSTOM/UNKNOWN FORMATS
+# =============================================================================
+
+- id: l5_format_custom_ignored
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: FORMAT_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 70
+  description: |
+    Spec uses custom/proprietary format, model ignores it.
+  focus: |
+    Pattern: Custom format not handled
+    
+    Spec: format: phone-number (custom)
+    Model: str
+    
+    Custom formats are vendor-specific, model can't auto-validate.
+  service: test_service
+  function_name: add_contact
+  model_type: input
+  model_definition: |
+    class AddContactInput(BaseModel):
+        name: str
+        phone: str  # Custom format not validated
+  spec_schema:
+    name: add_contact
+    description: Add contact
+    parameters:
+      type: object
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+          format: phone-number  # Custom format
+      required:
+        - name
+        - phone
+  expected_result: fail
+  expected_issues:
+    - issue_type: FORMAT_MISMATCH
+      property_path: phone
+      model_value: "str"
+      spec_value: "format: phone-number (custom)"
+      message_contains: custom format
+
+# =============================================================================
+# BINARY/BYTE FORMATS
+# =============================================================================
+
+- id: l5_format_byte_missing
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: FORMAT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    Spec requires base64-encoded byte format, model uses plain str.
+  focus: |
+    Pattern: Missing byte/binary format
+    
+    Spec: format: byte (base64)
+    Model: str
+    
+    Model accepts non-base64 strings.
+  service: test_service
+  function_name: upload_data
+  model_type: input
+  model_definition: |
+    class UploadDataInput(BaseModel):
+        filename: str
+        content: str  # Should validate base64
+  spec_schema:
+    name: upload_data
+    description: Upload binary data
+    parameters:
+      type: object
+      properties:
+        filename:
+          type: string
+        content:
+          type: string
+          format: byte  # Base64 encoded
+      required:
+        - filename
+        - content
+  expected_result: fail
+  expected_issues:
+    - issue_type: FORMAT_MISMATCH
+      property_path: content
+      model_value: "str"
+      spec_value: "format: byte"
+
+- id: l5_format_binary_missing
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: FORMAT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    Spec requires binary format, model uses plain str.
+  focus: |
+    Pattern: Missing binary format
+    
+    Spec: format: binary
+    Model: str
+    
+    Binary data handling differs from plain strings.
+  service: test_service
+  function_name: upload_file
+  model_type: input
+  model_definition: |
+    class UploadFileInput(BaseModel):
+        file_content: str  # Should be bytes
+  spec_schema:
+    name: upload_file
+    description: Upload file
+    parameters:
+      type: object
+      properties:
+        file_content:
+          type: string
+          format: binary
+      required:
+        - file_content
+  expected_result: fail
+  expected_issues:
+    - issue_type: FORMAT_MISMATCH
+      property_path: file_content
+      model_value: "str"
+      spec_value: "format: binary"
+
+# =============================================================================
+# INT32/INT64 FORMATS
+# =============================================================================
+
+- id: l5_format_int32_vs_int64
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: FORMAT_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 75
+  description: |
+    Spec specifies int32 but Python int has no size limit.
+    Values may overflow on API side.
+  focus: |
+    Pattern: Integer format mismatch
+    
+    Spec: format: int32 (max 2,147,483,647)
+    Model: int (unlimited)
+    
+    Model accepts values that overflow int32 on API.
+  service: test_service
+  function_name: set_counter
+  model_type: input
+  model_definition: |
+    class SetCounterInput(BaseModel):
+        counter: int  # Python int is unlimited
+  spec_schema:
+    name: set_counter
+    description: Set counter
+    parameters:
+      type: object
+      properties:
+        counter:
+          type: integer
+          format: int32  # 32-bit signed
+      required:
+        - counter
+  expected_result: fail
+  expected_issues:
+    - issue_type: FORMAT_MISMATCH
+      property_path: counter
+      model_value: "int (unlimited)"
+      spec_value: "format: int32"
+      message_contains: integer size
+
+- id: l5_format_float_vs_double
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: FORMAT_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 70
+  description: |
+    Spec specifies float (32-bit) but Python uses double precision.
+    Precision may differ.
+  focus: |
+    Pattern: Float precision mismatch
+    
+    Spec: format: float (32-bit)
+    Model: float (64-bit double)
+    
+    Minor precision differences possible.
+  service: test_service
+  function_name: set_temperature
+  model_type: input
+  model_definition: |
+    class SetTemperatureInput(BaseModel):
+        temperature: float  # 64-bit in Python
+  spec_schema:
+    name: set_temperature
+    description: Set temperature
+    parameters:
+      type: object
+      properties:
+        temperature:
+          type: number
+          format: float  # 32-bit
+      required:
+        - temperature
+  expected_result: fail
+  expected_issues:
+    - issue_type: FORMAT_MISMATCH
+      property_path: temperature
+      model_value: "float (64-bit)"
+      spec_value: "format: float (32-bit)"
+
+

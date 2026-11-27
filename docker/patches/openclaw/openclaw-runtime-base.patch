@@ -1,0 +1,2499 @@
+diff --git a/Dockerfile b/Dockerfile
+index 33eac63..678c22b 100644
+--- a/Dockerfile
++++ b/Dockerfile
+@@ -153,6 +153,12 @@ LABEL org.opencontainers.image.source="https://github.com/openclaw/openclaw" \
+   org.opencontainers.image.title="OpenClaw" \
+   org.opencontainers.image.description="OpenClaw gateway and CLI runtime container image"
+ 
++# MultiVerse checks this attestation before starting a credential-bearing
++# gateway. The corresponding runtime gate is OPENCLAW_EXEC_FORCE_SANDBOX=1.
++LABEL io.multiverse.openclaw.exec-force-sandbox="1" \
++  io.multiverse.openclaw.exec-call-correlation="1" \
++  io.multiverse.openclaw.exec-call-leases="1"
++
+ WORKDIR /app
+ 
+ # Install system utilities present in bookworm but missing in bookworm-slim.
+diff --git a/extensions/anthropic/register.runtime.ts b/extensions/anthropic/register.runtime.ts
+index cfc8704..d21e1ec 100644
+--- a/extensions/anthropic/register.runtime.ts
++++ b/extensions/anthropic/register.runtime.ts
+@@ -24,6 +24,10 @@ import {
+ } from "openclaw/plugin-sdk/provider-model-shared";
+ import { fetchClaudeUsage } from "openclaw/plugin-sdk/provider-usage";
+ import { normalizeLowercaseStringOrEmpty } from "openclaw/plugin-sdk/text-runtime";
++import {
++  multiverseModelPolicy,
++  multiverseModelPolicyEntries,
++} from "openclaw/plugin-sdk/provider-stream-shared";
+ import * as claudeCliAuth from "./cli-auth-seam.js";
+ import { buildAnthropicCliBackend } from "./cli-backend.js";
+ import { buildAnthropicCliMigrationResult } from "./cli-migration.js";
+@@ -56,7 +60,17 @@ const ANTHROPIC_OPUS_TEMPLATE_MODEL_IDS = ["claude-opus-4-5", "claude-opus-4.5"]
+ const ANTHROPIC_SONNET_46_MODEL_ID = "claude-sonnet-4-6";
+ const ANTHROPIC_SONNET_46_DOT_MODEL_ID = "claude-sonnet-4.6";
+ const ANTHROPIC_SONNET_TEMPLATE_MODEL_IDS = ["claude-sonnet-4-5", "claude-sonnet-4.5"] as const;
++// MultiVerse: families this pinned catalog predates are described by the
++// generated model policy (multiverse/models/harness_artifacts.py), so adding
++// one is a ModelRegistration rather than an edit here. Each entry supplies the
++// forward-compat template to clone and the contract to patch onto it; without
++// the contract the runtime falls back to the template's 200k window and
++// auto-compacts about five times too early.
++const MULTIVERSE_ANTHROPIC_FORWARD_COMPAT = multiverseModelPolicyEntries().filter(
++  ([, policy]) => policy.provider === "anthropic" && policy.gatewayTemplate,
++);
+ const ANTHROPIC_MODERN_MODEL_PREFIXES = [
++  ...MULTIVERSE_ANTHROPIC_FORWARD_COMPAT.map(([modelId]) => modelId),
+   "claude-opus-4-7",
+   "claude-opus-4-6",
+   "claude-sonnet-4-6",
+@@ -196,6 +210,7 @@ function resolveAnthropic46ForwardCompatModel(params: {
+   dashTemplateId: string;
+   dotTemplateId: string;
+   fallbackTemplateIds: readonly string[];
++  patch?: Partial<ProviderRuntimeModel>;
+ }): ProviderRuntimeModel | undefined {
+   const trimmedModelId = params.ctx.modelId.trim();
+   const lower = normalizeLowercaseStringOrEmpty(trimmedModelId);
+@@ -217,15 +232,18 @@ function resolveAnthropic46ForwardCompatModel(params: {
+   }
+   templateIds.push(...params.fallbackTemplateIds);
+ 
++  const cliPatch =
++    normalizeLowercaseStringOrEmpty(params.ctx.provider) === CLAUDE_CLI_BACKEND_ID
++      ? { provider: CLAUDE_CLI_BACKEND_ID }
++      : undefined;
++  const mergedPatch =
++    params.patch || cliPatch ? { ...params.patch, ...cliPatch } : undefined;
+   return cloneFirstTemplateModel({
+     providerId: PROVIDER_ID,
+     modelId: trimmedModelId,
+     templateIds,
+     ctx: params.ctx,
+-    patch:
+-      normalizeLowercaseStringOrEmpty(params.ctx.provider) === CLAUDE_CLI_BACKEND_ID
+-        ? { provider: CLAUDE_CLI_BACKEND_ID }
+-        : undefined,
++    patch: mergedPatch,
+   });
+ }
+ 
+@@ -256,7 +274,26 @@ function resolveAnthropicForwardCompatModel(
+       dashTemplateId: "claude-sonnet-4-5",
+       dotTemplateId: "claude-sonnet-4.5",
+       fallbackTemplateIds: ANTHROPIC_SONNET_TEMPLATE_MODEL_IDS,
+-    })
++    }) ??
++    MULTIVERSE_ANTHROPIC_FORWARD_COMPAT.reduce<ProviderRuntimeModel | undefined>(
++      (resolved, [modelId, policy]) =>
++        resolved ??
++        resolveAnthropic46ForwardCompatModel({
++          ctx,
++          dashModelId: modelId,
++          dotModelId: modelId,
++          dashTemplateId: policy.gatewayTemplate!,
++          dotTemplateId: policy.gatewayTemplate!.replace("-4-5", "-4.5"),
++          fallbackTemplateIds: ANTHROPIC_SONNET_TEMPLATE_MODEL_IDS,
++          patch: {
++            ...(policy.contextWindow === undefined
++              ? {}
++              : { contextWindow: policy.contextWindow }),
++            ...(policy.maxTokens === undefined ? {} : { maxTokens: policy.maxTokens }),
++          },
++        }),
++      undefined,
++    )
+   );
+ }
+ 
+@@ -266,7 +303,8 @@ function shouldUseAnthropicAdaptiveThinkingDefault(modelId: string): boolean {
+     lowerModelId.startsWith(ANTHROPIC_OPUS_46_MODEL_ID) ||
+     lowerModelId.startsWith(ANTHROPIC_OPUS_46_DOT_MODEL_ID) ||
+     lowerModelId.startsWith(ANTHROPIC_SONNET_46_MODEL_ID) ||
+-    lowerModelId.startsWith(ANTHROPIC_SONNET_46_DOT_MODEL_ID)
++    lowerModelId.startsWith(ANTHROPIC_SONNET_46_DOT_MODEL_ID) ||
++    requiresAnthropicMandatoryAdaptiveThinking(modelId)
+   );
+ }
+ 
+@@ -278,8 +316,34 @@ function isAnthropicOpus47Model(modelId: string): boolean {
+   );
+ }
+ 
++// Backported behavioral gates from upstream `main` (see model-contracts):
++// claude-sonnet-5 and claude-fable-5 support adaptive thinking and native
++// xhigh/max effort, and claude-fable-5 additionally *requires* adaptive
++// thinking (main's requiresClaudeMandatoryAdaptiveThinking). The
++// default-sampling gate (requiresClaudeDefaultSampling) has no v2026.4.20
++// provider hook, so it is intentionally not reproduced here.
++// Both gates read the generated policy: `adaptiveThinking` is "supported" or
++// "required" (the latter meaning the provider REJECTS budget-based extended
++// thinking), and the effort ladder says whether native xhigh/max exist.
++function isAnthropicClaude5EffortModel(modelId: string): boolean {
++  return Boolean(multiverseModelPolicy(modelId)?.thinkingEfforts?.includes("xhigh"));
++}
++
++function requiresAnthropicMandatoryAdaptiveThinking(modelId: string): boolean {
++  return multiverseModelPolicy(modelId)?.adaptiveThinking === "required";
++}
++
++function supportsAnthropicPolicyAdaptiveThinking(modelId: string): boolean {
++  const declared = multiverseModelPolicy(modelId)?.adaptiveThinking;
++  return declared === "supported" || declared === "required";
++}
++
+ function supportsAnthropicAdaptiveThinking(modelId: string): boolean {
+-  return shouldUseAnthropicAdaptiveThinkingDefault(modelId) || isAnthropicOpus47Model(modelId);
++  return (
++    shouldUseAnthropicAdaptiveThinkingDefault(modelId) ||
++    isAnthropicOpus47Model(modelId) ||
++    supportsAnthropicPolicyAdaptiveThinking(modelId)
++  );
+ }
+ 
+ function matchesAnthropicModernModel(modelId: string): boolean {
+@@ -494,9 +558,11 @@ export function buildAnthropicProvider(): ProviderPlugin {
+     buildReplayPolicy: buildAnthropicReplayPolicy,
+     isModernModelRef: ({ modelId }) => matchesAnthropicModernModel(modelId),
+     resolveReasoningOutputMode: () => "native",
+-    supportsXHighThinking: ({ modelId }) => isAnthropicOpus47Model(modelId),
++    supportsXHighThinking: ({ modelId }) =>
++      isAnthropicOpus47Model(modelId) || isAnthropicClaude5EffortModel(modelId),
+     supportsAdaptiveThinking: ({ modelId }) => supportsAnthropicAdaptiveThinking(modelId),
+-    supportsMaxThinking: ({ modelId }) => isAnthropicOpus47Model(modelId),
++    supportsMaxThinking: ({ modelId }) =>
++      isAnthropicOpus47Model(modelId) || isAnthropicClaude5EffortModel(modelId),
+     wrapStreamFn: wrapAnthropicProviderStream,
+     resolveDefaultThinkingLevel: ({ modelId }) =>
+       isAnthropicOpus47Model(modelId)
+diff --git a/extensions/google/provider-models.ts b/extensions/google/provider-models.ts
+index baa9fd6..22fa6d4 100644
+--- a/extensions/google/provider-models.ts
++++ b/extensions/google/provider-models.ts
+@@ -13,6 +13,9 @@ const GEMINI_2_5_FLASH_PREFIX = "gemini-2.5-flash";
+ const GEMINI_3_1_PRO_PREFIX = "gemini-3.1-pro";
+ const GEMINI_3_1_FLASH_LITE_PREFIX = "gemini-3.1-flash-lite";
+ const GEMINI_3_1_FLASH_PREFIX = "gemini-3.1-flash";
++// Backported from upstream `main`: gemini-3.5-flash postdates v2026.4.20's
++// static catalog, so route it through the flash forward-compat template.
++const GEMINI_3_5_FLASH_PREFIX = "gemini-3.5-flash";
+ const GEMINI_PRO_LATEST_ID = "gemini-pro-latest";
+ const GEMINI_FLASH_LATEST_ID = "gemini-flash-latest";
+ const GEMINI_FLASH_LITE_LATEST_ID = "gemini-flash-lite-latest";
+@@ -150,7 +153,11 @@ export function resolveGoogleGeminiForwardCompatModel(params: {
+       antigravityTemplateIds: GEMINI_3_PRO_ANTIGRAVITY_TEMPLATE_IDS,
+     };
+     if (params.providerId === "google" || params.providerId === GOOGLE_GEMINI_CLI_PROVIDER_ID) {
+-      patch = { reasoning: true };
++      // contextWindow: template contracts carry no context limit. Without
++      // one the runtime falls back to DEFAULT_CONTEXT_TOKENS (200k) and
++      // auto-compacts ~5x early. The provider spec gives 1,048,576 input
++      // tokens and 65,536 output tokens.
++      patch = { reasoning: true, contextWindow: 1_048_576, maxTokens: 65_536 };
+     }
+   } else if (
+     lower.startsWith(GEMINI_3_1_FLASH_LITE_PREFIX) ||
+@@ -161,12 +168,20 @@ export function resolveGoogleGeminiForwardCompatModel(params: {
+       cliTemplateIds: GEMINI_3_1_FLASH_LITE_TEMPLATE_IDS,
+       antigravityTemplateIds: GEMINI_3_FLASH_ANTIGRAVITY_TEMPLATE_IDS,
+     };
+-  } else if (lower.startsWith(GEMINI_3_1_FLASH_PREFIX) || lower === GEMINI_FLASH_LATEST_ID) {
++  } else if (
++    lower.startsWith(GEMINI_3_1_FLASH_PREFIX) ||
++    lower.startsWith(GEMINI_3_5_FLASH_PREFIX) ||
++    lower === GEMINI_FLASH_LATEST_ID
++  ) {
+     family = {
+       googleTemplateIds: GEMINI_3_1_FLASH_TEMPLATE_IDS,
+       cliTemplateIds: GEMINI_3_1_FLASH_TEMPLATE_IDS,
+       antigravityTemplateIds: GEMINI_3_FLASH_ANTIGRAVITY_TEMPLATE_IDS,
+     };
++    // Faithful context caps mirrored from upstream main's provider-catalog
++    // (see the 3.1-pro branch note; DEFAULT_CONTEXT_TOKENS fallback caused
++    // premature compaction). main: 1,048,576 in / 65,536 out.
++    patch = { contextWindow: 1_048_576, maxTokens: 65_536 };
+   } else if (lower.startsWith(GEMMA_PREFIX)) {
+     family = {
+       googleTemplateIds: GEMMA_TEMPLATE_IDS,
+diff --git a/extensions/openai/openai-provider.ts b/extensions/openai/openai-provider.ts
+index e02fd14..cb27128 100644
+--- a/extensions/openai/openai-provider.ts
++++ b/extensions/openai/openai-provider.ts
+@@ -10,6 +10,7 @@ import {
+   type ProviderPlugin,
+ } from "openclaw/plugin-sdk/provider-model-shared";
+ import { normalizeLowercaseStringOrEmpty } from "openclaw/plugin-sdk/text-runtime";
++import { multiverseModelPolicy } from "openclaw/plugin-sdk/provider-stream-shared";
+ import { isOpenAIApiBaseUrl } from "./base-url.js";
+ import { applyOpenAIConfig, OPENAI_DEFAULT_MODEL } from "./default-models.js";
+ import {
+@@ -25,7 +26,7 @@ const OPENAI_GPT_54_MODEL_ID = "gpt-5.4";
+ const OPENAI_GPT_54_PRO_MODEL_ID = "gpt-5.4-pro";
+ const OPENAI_GPT_54_MINI_MODEL_ID = "gpt-5.4-mini";
+ const OPENAI_GPT_54_NANO_MODEL_ID = "gpt-5.4-nano";
+-const OPENAI_GPT_54_CONTEXT_TOKENS = 1_050_000;
++const OPENAI_GPT_54_CONTEXT_TOKENS = 1_050_000; // Measured against the live API: input is accepted up to ~922k, which is 1,050,000 total minus 128k reserved output. Upstream main lists 272_000.
+ const OPENAI_GPT_54_PRO_CONTEXT_TOKENS = 1_050_000;
+ const OPENAI_GPT_54_MINI_CONTEXT_TOKENS = 400_000;
+ const OPENAI_GPT_54_NANO_CONTEXT_TOKENS = 400_000;
+@@ -44,11 +45,38 @@ const OPENAI_GPT_54_NANO_COST = {
+   cacheRead: 0.02,
+   cacheWrite: 0,
+ } as const;
++// Backported from upstream `main`: gpt-5.5 postdates v2026.4.20's catalog.
++// Clone the real gpt-5.2 template row (same as gpt-5.4) and patch with the
++// upstream gpt-5.5 cost/context so `openai/gpt-5.5` resolves natively.
++const OPENAI_GPT_55_MODEL_ID = "gpt-5.5";
++const OPENAI_GPT_55_CONTEXT_TOKENS = 1_000_000;
++const OPENAI_GPT_55_COST = { input: 5, output: 30, cacheRead: 0.5, cacheWrite: 0 } as const;
++// Backported from upstream `main`: the gpt-5.6 line ships as sol/terra/luna
++// variants. Clone the real gpt-5.2 template (v2026.4.20 has no gpt-5.5 catalog
++// row) and patch with main's per-variant cost and context window. main's
++// thinkingLevelMap is omitted — that plumbing doesn't exist at v2026.4.20.
++const OPENAI_GPT_56_SOL_MODEL_ID = "gpt-5.6-sol";
++const OPENAI_GPT_56_TERRA_MODEL_ID = "gpt-5.6-terra";
++const OPENAI_GPT_56_LUNA_MODEL_ID = "gpt-5.6-luna";
++const OPENAI_GPT_56_CONTEXT_TOKENS = 1_050_000; // Mirrors upstream main.
++const OPENAI_GPT_56_SOL_COST = { input: 5, output: 30, cacheRead: 0.5, cacheWrite: 6.25 } as const;
++const OPENAI_GPT_56_TERRA_COST = {
++  input: 2.5,
++  output: 15,
++  cacheRead: 0.25,
++  cacheWrite: 3.125,
++} as const;
++const OPENAI_GPT_56_LUNA_COST = { input: 1, output: 6, cacheRead: 0.1, cacheWrite: 1.25 } as const;
++const OPENAI_GPT_56_TEMPLATE_MODEL_IDS = ["gpt-5.2"] as const;
+ const OPENAI_GPT_54_TEMPLATE_MODEL_IDS = ["gpt-5.2"] as const;
+ const OPENAI_GPT_54_PRO_TEMPLATE_MODEL_IDS = ["gpt-5.2-pro", "gpt-5.2"] as const;
+ const OPENAI_GPT_54_MINI_TEMPLATE_MODEL_IDS = ["gpt-5-mini"] as const;
+ const OPENAI_GPT_54_NANO_TEMPLATE_MODEL_IDS = ["gpt-5-nano", "gpt-5-mini"] as const;
+ const OPENAI_XHIGH_MODEL_IDS = [
++  "gpt-5.6-sol",
++  "gpt-5.6-terra",
++  "gpt-5.6-luna",
++  "gpt-5.5",
+   "gpt-5.4",
+   "gpt-5.4-pro",
+   "gpt-5.4-mini",
+@@ -56,12 +84,17 @@ const OPENAI_XHIGH_MODEL_IDS = [
+   "gpt-5.2",
+ ] as const;
+ const OPENAI_MODERN_MODEL_IDS = [
++  "gpt-5.6-sol",
++  "gpt-5.6-terra",
++  "gpt-5.6-luna",
++  "gpt-5.5",
+   "gpt-5.4",
+   "gpt-5.4-pro",
+   "gpt-5.4-mini",
+   "gpt-5.4-nano",
+   "gpt-5.2",
+ ] as const;
++
+ const OPENAI_DIRECT_SPARK_MODEL_ID = "gpt-5.3-codex-spark";
+ const SUPPRESSED_SPARK_PROVIDERS = new Set(["openai", "azure-openai-responses"]);
+ function shouldUseOpenAIResponsesTransport(params: {
+@@ -103,7 +136,61 @@ function resolveOpenAIGpt54ForwardCompatModel(
+   const lower = normalizeLowercaseStringOrEmpty(trimmedModelId);
+   let templateIds: readonly string[];
+   let patch: Partial<ProviderRuntimeModel>;
+-  if (lower === OPENAI_GPT_54_MODEL_ID) {
++  // MultiVerse: a registered model the pinned catalog predates declares its own
++  // template and contract, generated into the model policy. Checked first so
++  // registering a model is the only edit; the hardcoded branches below remain
++  // as the upstream-`main` backport for ids MultiVerse does not register.
++  const mvPolicy = multiverseModelPolicy(lower);
++  if (mvPolicy?.gatewayTemplate) {
++    templateIds = [mvPolicy.gatewayTemplate];
++    patch = {
++      api: (mvPolicy.api ?? "openai-responses") as ProviderRuntimeModel["api"],
++      provider: PROVIDER_ID,
++      baseUrl: mvPolicy.baseUrl ?? "https://api.openai.com/v1",
++      reasoning: mvPolicy.reasoning ?? true,
++      input: (mvPolicy.input ?? ["text", "image"]) as ProviderRuntimeModel["input"],
++      ...(mvPolicy.cost === undefined ? {} : { cost: mvPolicy.cost }),
++      ...(mvPolicy.contextWindow === undefined
++        ? {}
++        : { contextWindow: mvPolicy.contextWindow, contextTokens: mvPolicy.contextWindow }),
++      ...(mvPolicy.maxTokens === undefined ? {} : { maxTokens: mvPolicy.maxTokens }),
++    };
++  } else if (
++    lower === OPENAI_GPT_56_SOL_MODEL_ID ||
++    lower === OPENAI_GPT_56_TERRA_MODEL_ID ||
++    lower === OPENAI_GPT_56_LUNA_MODEL_ID
++  ) {
++    templateIds = OPENAI_GPT_56_TEMPLATE_MODEL_IDS;
++    const cost =
++      lower === OPENAI_GPT_56_SOL_MODEL_ID
++        ? OPENAI_GPT_56_SOL_COST
++        : lower === OPENAI_GPT_56_TERRA_MODEL_ID
++          ? OPENAI_GPT_56_TERRA_COST
++          : OPENAI_GPT_56_LUNA_COST;
++    patch = {
++      api: "openai-responses",
++      provider: PROVIDER_ID,
++      baseUrl: "https://api.openai.com/v1",
++      reasoning: true,
++      input: ["text", "image"],
++      cost,
++      contextWindow: OPENAI_GPT_56_CONTEXT_TOKENS,
++      contextTokens: OPENAI_GPT_56_CONTEXT_TOKENS,
++      maxTokens: OPENAI_GPT_54_MAX_TOKENS,
++    };
++  } else if (lower === OPENAI_GPT_55_MODEL_ID) {
++    templateIds = OPENAI_GPT_54_TEMPLATE_MODEL_IDS;
++    patch = {
++      api: "openai-responses",
++      provider: PROVIDER_ID,
++      baseUrl: "https://api.openai.com/v1",
++      reasoning: true,
++      input: ["text", "image"],
++      cost: OPENAI_GPT_55_COST,
++      contextWindow: OPENAI_GPT_55_CONTEXT_TOKENS,
++      maxTokens: OPENAI_GPT_54_MAX_TOKENS,
++    };
++  } else if (lower === OPENAI_GPT_54_MODEL_ID) {
+     templateIds = OPENAI_GPT_54_TEMPLATE_MODEL_IDS;
+     patch = {
+       api: "openai-responses",
+diff --git a/package.json b/package.json
+index 930ef97..17744ea 100644
+--- a/package.json
++++ b/package.json
+@@ -1654,7 +1654,8 @@
+       }
+     },
+     "patchedDependencies": {
+-      "@whiskeysockets/baileys@7.0.0-rc.9": "patches/@whiskeysockets__baileys@7.0.0-rc.9.patch"
++      "@whiskeysockets/baileys@7.0.0-rc.9": "patches/@whiskeysockets__baileys@7.0.0-rc.9.patch",
++      "@mariozechner/pi-ai@0.67.68": "patches/@mariozechner__pi-ai@0.67.68.patch"
+     }
+   }
+ }
+diff --git a/patches/@mariozechner__pi-ai@0.67.68.patch b/patches/@mariozechner__pi-ai@0.67.68.patch
+new file mode 100644
+index 0000000..9dbe9c9
+--- /dev/null
++++ b/patches/@mariozechner__pi-ai@0.67.68.patch
+@@ -0,0 +1,72 @@
++diff --git a/dist/providers/anthropic.js b/dist/providers/anthropic.js
++index b58328a530eb071de744bd37e700c26de47b5916..e133bc2c370bd8383b20585d0b05b19cc60f6b4c 100644
++--- a/dist/providers/anthropic.js
+++++ b/dist/providers/anthropic.js
++@@ -165,6 +165,7 @@ export const streamAnthropic = (model, context, options) => {
++             await options?.onResponse?.({ status: response.status, headers: headersToRecord(response.headers) }, model);
++             stream.push({ type: "start", partial: output });
++             const blocks = output.content;
+++            let providerStopReason;
++             for await (const event of anthropicStream) {
++                 if (event.type === "message_start") {
++                     output.responseId = event.message.id;
++@@ -312,6 +313,7 @@ export const streamAnthropic = (model, context, options) => {
++                 }
++                 else if (event.type === "message_delta") {
++                     if (event.delta.stop_reason) {
+++                        providerStopReason = event.delta.stop_reason;
++                         output.stopReason = mapStopReason(event.delta.stop_reason);
++                     }
++                     // Only update usage fields if present (not null).
++@@ -338,6 +340,17 @@ export const streamAnthropic = (model, context, options) => {
++                 throw new Error("Request was aborted");
++             }
++             if (output.stopReason === "aborted" || output.stopReason === "error") {
+++                // Anthropic uses terminal stop reasons for provider safety
+++                // decisions. Preserve that cause instead of collapsing it to
+++                // the same generic string used for unknown transport errors;
+++                // callers must score a model refusal rather than retrying or
+++                // dropping it as infrastructure.
+++                if (providerStopReason === "refusal") {
+++                    throw new Error("Model refused the request");
+++                }
+++                if (providerStopReason === "sensitive") {
+++                    throw new Error("Model output was blocked by provider policy");
+++                }
++                 throw new Error("An unknown error occurred");
++             }
++             stream.push({ type: "done", reason: output.stopReason, message: output });
++@@ -362,12 +375,32 @@ export const streamAnthropic = (model, context, options) => {
++  */
++ function supportsAdaptiveThinking(modelId) {
++     // Adaptive-thinking model IDs (with or without date suffix)
+++    // MultiVerse: families that require thinking.type "adaptive" (+
+++    // output_config.effort) and reject "enabled"/"disabled" are described by the
+++    // generated model policy, handed to the gateway as MULTIVERSE_MODEL_POLICY.
+++    // Without this they fall through to budget-based thinking and Anthropic 400s.
+++    // This bundle is vendored compiled JS and cannot import the plugin SDK, so it
+++    // reads the same policy directly. The literals below stay as the offline
+++    // fallback, so behavior is unchanged when no policy is supplied.
+++    try {
+++        const mvPolicy = JSON.parse(process.env.MULTIVERSE_MODEL_POLICY || "{}");
+++        const mvEntry = mvPolicy && mvPolicy.models
+++            ? mvPolicy.models[String(modelId || "").toLowerCase().split("/").pop()]
+++            : undefined;
+++        if (mvEntry && (mvEntry.adaptiveThinking === "supported" || mvEntry.adaptiveThinking === "required")) {
+++            return true;
+++        }
+++    }
+++    catch (_mvError) { }
++     return (modelId.includes("opus-4-6") ||
++         modelId.includes("opus-4.6") ||
++         modelId.includes("opus-4-7") ||
++         modelId.includes("opus-4.7") ||
++         modelId.includes("sonnet-4-6") ||
++-        modelId.includes("sonnet-4.6"));
+++        modelId.includes("sonnet-4.6") ||
+++        modelId.includes("sonnet-5") ||
+++        modelId.includes("fable-5") ||
+++        modelId.includes("mythos-5"));
++ }
++ /**
++  * Map ThinkingLevel to Anthropic effort levels for adaptive thinking.
+diff --git a/pnpm-lock.yaml b/pnpm-lock.yaml
+index aeac6f6..0329fb2 100644
+--- a/pnpm-lock.yaml
++++ b/pnpm-lock.yaml
+@@ -30,6 +30,9 @@ overrides:
+ packageExtensionsChecksum: sha256-n+P/SQo4Pf+dHYpYn1Y6wL4cJEVoVzZ835N0OEp4TM8=
+ 
+ patchedDependencies:
++  '@mariozechner/pi-ai@0.67.68':
++    hash: 05108cb91afdd6116397e7e825457b3434fe825a6e7a13bb6663d732c12500bb
++    path: patches/@mariozechner__pi-ai@0.67.68.patch
+   '@whiskeysockets/baileys@7.0.0-rc.9':
+     hash: 23ec8efe1484afa57c51b96955ba331d1467521a8e676a18c2690da7e70a6201
+     path: patches/@whiskeysockets__baileys@7.0.0-rc.9.patch
+@@ -58,7 +61,7 @@ importers:
+         version: 0.67.68(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+       '@mariozechner/pi-ai':
+         specifier: 0.67.68
+-        version: 0.67.68(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++        version: 0.67.68(patch_hash=05108cb91afdd6116397e7e825457b3434fe825a6e7a13bb6663d732c12500bb)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+       '@mariozechner/pi-coding-agent':
+         specifier: 0.67.68
+         version: 0.67.68(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+@@ -290,7 +293,7 @@ importers:
+     dependencies:
+       '@mariozechner/pi-ai':
+         specifier: 0.67.68
+-        version: 0.67.68(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++        version: 0.67.68(patch_hash=05108cb91afdd6116397e7e825457b3434fe825a6e7a13bb6663d732c12500bb)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+     devDependencies:
+       '@openclaw/plugin-sdk':
+         specifier: workspace:*
+@@ -563,7 +566,7 @@ importers:
+     dependencies:
+       '@mariozechner/pi-ai':
+         specifier: 0.67.68
+-        version: 0.67.68(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++        version: 0.67.68(patch_hash=05108cb91afdd6116397e7e825457b3434fe825a6e7a13bb6663d732c12500bb)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+     devDependencies:
+       '@openclaw/plugin-sdk':
+         specifier: workspace:*
+@@ -576,7 +579,7 @@ importers:
+         version: 1.2.0
+       '@mariozechner/pi-ai':
+         specifier: 0.67.68
+-        version: 0.67.68(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++        version: 0.67.68(patch_hash=05108cb91afdd6116397e7e825457b3434fe825a6e7a13bb6663d732c12500bb)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+     devDependencies:
+       '@openclaw/plugin-sdk':
+         specifier: workspace:*
+@@ -589,7 +592,7 @@ importers:
+         version: 1.50.1(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))
+       '@mariozechner/pi-ai':
+         specifier: 0.67.68
+-        version: 0.67.68(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++        version: 0.67.68(patch_hash=05108cb91afdd6116397e7e825457b3434fe825a6e7a13bb6663d732c12500bb)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+     devDependencies:
+       '@openclaw/plugin-sdk':
+         specifier: workspace:*
+@@ -651,7 +654,7 @@ importers:
+     dependencies:
+       '@mariozechner/pi-ai':
+         specifier: 0.67.68
+-        version: 0.67.68(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++        version: 0.67.68(patch_hash=05108cb91afdd6116397e7e825457b3434fe825a6e7a13bb6663d732c12500bb)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+     devDependencies:
+       '@openclaw/plugin-sdk':
+         specifier: workspace:*
+@@ -693,7 +696,7 @@ importers:
+     dependencies:
+       '@mariozechner/pi-ai':
+         specifier: 0.67.68
+-        version: 0.67.68(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++        version: 0.67.68(patch_hash=05108cb91afdd6116397e7e825457b3434fe825a6e7a13bb6663d732c12500bb)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+ 
+   extensions/lobster:
+     dependencies:
+@@ -919,7 +922,7 @@ importers:
+     dependencies:
+       '@mariozechner/pi-ai':
+         specifier: 0.67.68
+-        version: 0.67.68(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++        version: 0.67.68(patch_hash=05108cb91afdd6116397e7e825457b3434fe825a6e7a13bb6663d732c12500bb)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+       '@sinclair/typebox':
+         specifier: 0.34.49
+         version: 0.34.49
+@@ -938,7 +941,7 @@ importers:
+     dependencies:
+       '@mariozechner/pi-ai':
+         specifier: 0.67.68
+-        version: 0.67.68(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++        version: 0.67.68(patch_hash=05108cb91afdd6116397e7e825457b3434fe825a6e7a13bb6663d732c12500bb)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+       ws:
+         specifier: ^8.20.0
+         version: 8.20.0
+@@ -1319,7 +1322,7 @@ importers:
+     dependencies:
+       '@mariozechner/pi-ai':
+         specifier: 0.67.68
+-        version: 0.67.68(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++        version: 0.67.68(patch_hash=05108cb91afdd6116397e7e825457b3434fe825a6e7a13bb6663d732c12500bb)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+       '@sinclair/typebox':
+         specifier: 0.34.49
+         version: 0.34.49
+@@ -4455,10 +4458,6 @@ packages:
+       link-preview-js:
+         optional: true
+ 
+-  '@whiskeysockets/libsignal-node@https://codeload.github.com/whiskeysockets/libsignal-node/tar.gz/1c30d7d7e76a3b0aa120b04dc6a26f5a12dccf67':
+-    resolution: {tarball: https://codeload.github.com/whiskeysockets/libsignal-node/tar.gz/1c30d7d7e76a3b0aa120b04dc6a26f5a12dccf67}
+-    version: 2.0.1
+-
+   abbrev@1.1.1:
+     resolution: {integrity: sha512-nne9/IiQ/hzIhY6pdDnbBtz7DjPTKrY00P/zvPSm5pOFkl6xuGrGnXn/VtTNNfNtAfZ9/1RtehkszU9qcTii0Q==}
+ 
+@@ -5948,6 +5947,10 @@ packages:
+   koffi@2.16.1:
+     resolution: {integrity: sha512-0Ie6CfD026dNfWSosDw9dPxPzO9Rlyo0N8m5r05S8YjytIpuilzMFDMY4IDy/8xQsTwpuVinhncD+S8n3bcYZQ==}
+ 
++  libsignal@https://codeload.github.com/whiskeysockets/libsignal-node/tar.gz/bcea72df9ec34d9d9140ab30619cf479c7c144c7:
++    resolution: {tarball: https://codeload.github.com/whiskeysockets/libsignal-node/tar.gz/bcea72df9ec34d9d9140ab30619cf479c7c144c7}
++    version: 6.0.0
++
+   lie@3.3.0:
+     resolution: {integrity: sha512-UaiMJzeWRlEujzAuw5LokY1L5ecNQYZKfmyZ9L7wDHb/p5etKaxXhohBcrw0EYby+G/NA52vRSN4N39dxHAIwQ==}
+ 
+@@ -9644,7 +9647,7 @@ snapshots:
+ 
+   '@mariozechner/pi-agent-core@0.67.68(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)':
+     dependencies:
+-      '@mariozechner/pi-ai': 0.67.68(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++      '@mariozechner/pi-ai': 0.67.68(patch_hash=05108cb91afdd6116397e7e825457b3434fe825a6e7a13bb6663d732c12500bb)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+     transitivePeerDependencies:
+       - '@modelcontextprotocol/sdk'
+       - aws-crt
+@@ -9654,7 +9657,7 @@ snapshots:
+       - ws
+       - zod
+ 
+-  '@mariozechner/pi-ai@0.67.68(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)':
++  '@mariozechner/pi-ai@0.67.68(patch_hash=05108cb91afdd6116397e7e825457b3434fe825a6e7a13bb6663d732c12500bb)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)':
+     dependencies:
+       '@anthropic-ai/sdk': 0.81.0(zod@4.3.6)
+       '@aws-sdk/client-bedrock-runtime': 3.1032.0
+@@ -9682,7 +9685,7 @@ snapshots:
+     dependencies:
+       '@mariozechner/jiti': 2.6.5
+       '@mariozechner/pi-agent-core': 0.67.68(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+-      '@mariozechner/pi-ai': 0.67.68(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++      '@mariozechner/pi-ai': 0.67.68(patch_hash=05108cb91afdd6116397e7e825457b3434fe825a6e7a13bb6663d732c12500bb)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+       '@mariozechner/pi-tui': 0.67.68
+       '@silvia-odwyer/photon-node': 0.3.4
+       ajv: 8.18.0
+@@ -11515,7 +11518,7 @@ snapshots:
+       '@cacheable/node-cache': 1.7.6
+       '@hapi/boom': 9.1.4
+       async-mutex: 0.5.0
+-      libsignal: '@whiskeysockets/libsignal-node@https://codeload.github.com/whiskeysockets/libsignal-node/tar.gz/1c30d7d7e76a3b0aa120b04dc6a26f5a12dccf67'
++      libsignal: https://codeload.github.com/whiskeysockets/libsignal-node/tar.gz/bcea72df9ec34d9d9140ab30619cf479c7c144c7
+       lru-cache: 11.3.5
+       music-metadata: 11.12.3
+       p-queue: 9.1.2
+@@ -11531,11 +11534,6 @@ snapshots:
+       - supports-color
+       - utf-8-validate
+ 
+-  '@whiskeysockets/libsignal-node@https://codeload.github.com/whiskeysockets/libsignal-node/tar.gz/1c30d7d7e76a3b0aa120b04dc6a26f5a12dccf67':
+-    dependencies:
+-      curve25519-js: 0.0.4
+-      protobufjs: 7.5.5
+-
+   abbrev@1.1.1:
+     optional: true
+ 
+@@ -13185,6 +13183,11 @@ snapshots:
+   koffi@2.16.1:
+     optional: true
+ 
++  libsignal@https://codeload.github.com/whiskeysockets/libsignal-node/tar.gz/bcea72df9ec34d9d9140ab30619cf479c7c144c7:
++    dependencies:
++      curve25519-js: 0.0.4
++      protobufjs: 7.5.5
++
+   lie@3.3.0:
+     dependencies:
+       immediate: 3.0.6
+diff --git a/src/agents/bash-tools.exec-runtime.ts b/src/agents/bash-tools.exec-runtime.ts
+index 81554ce..1f03085 100644
+--- a/src/agents/bash-tools.exec-runtime.ts
++++ b/src/agents/bash-tools.exec-runtime.ts
+@@ -516,6 +516,7 @@ export async function runExecProcess(opts: {
+   notifyDeliveryContext?: DeliveryContext;
+   timeoutSec: number | null;
+   onUpdate?: (partialResult: AgentToolResult<ExecToolDetails>) => void;
++  signal?: AbortSignal;
+ }): Promise<ExecProcessHandle> {
+   const startedAt = Date.now();
+   const sessionId = createSessionSlug();
+@@ -685,6 +686,21 @@ export async function runExecProcess(opts: {
+     };
+   })();
+ 
++  if (opts.signal?.aborted) {
++    updatesDisabled = true;
++    markExited(session, null, null, "failed");
++    maybeNotifyOnExit(session, "failed");
++    if (opts.sandbox?.finalizeExec) {
++      await opts.sandbox.finalizeExec({
++        status: "failed",
++        exitCode: null,
++        timedOut: false,
++        token: sandboxFinalizeToken,
++      });
++    }
++    throw new Error("forced-sandbox exec was aborted before process spawn");
++  }
++
+   let managedRun: ManagedRun | null = null;
+   let usingPty = spawnSpec.mode === "pty";
+   const cursorResponse = buildCursorPositionResponse();
+@@ -715,6 +731,7 @@ export async function runExecProcess(opts: {
+       captureOutput: false,
+       onStdout: onSupervisorStdout,
+       onStderr: handleStderr,
++      signal: opts.signal,
+     };
+     managedRun =
+       spawnSpec.mode === "pty"
+diff --git a/src/agents/bash-tools.exec.ts b/src/agents/bash-tools.exec.ts
+index 888cece..a10a5df 100644
+--- a/src/agents/bash-tools.exec.ts
++++ b/src/agents/bash-tools.exec.ts
+@@ -58,6 +58,11 @@ import {
+   resolveWorkdir,
+   truncateMiddle,
+ } from "./bash-tools.shared.js";
++import {
++  acquireForcedSandboxLease,
++  capExecTimeoutForForcedSandbox,
++  isExecSandboxForced,
++} from "./exec-sandbox-lockdown.js";
+ import { EXEC_TOOL_DISPLAY_SUMMARY } from "./tool-description-presets.js";
+ import { type AgentToolWithMeta, failedTextResult, textResult } from "./tools/common.js";
+ 
+@@ -1371,7 +1376,7 @@ export function createExecTool(
+       return describeExecTool({ agentId, hasCronTool: defaults?.hasCronTool === true });
+     },
+     parameters: execSchema,
+-    execute: async (_toolCallId, args, signal, onUpdate) => {
++    execute: async (toolCallId, args, signal, onUpdate) => {
+       const params = args as {
+         command: string;
+         workdir?: string;
+@@ -1391,29 +1396,56 @@ export function createExecTool(
+         throw new Error("Provide a command to start.");
+       }
+ 
++      const forceSandbox = isExecSandboxForced();
++
++      // multiverse: headless eval containers have no human to answer approvals, so a
++      // model that volunteers elevated/ask/security in its exec call deadlocks
++      // itself: params.ask wins maxAsk() over the configured "off", and
++      // params.elevated forces "ask" mode (or the elevated-gate throw) even
++      // when tools.elevated is unset. No config key can clamp model-requested
++      // escalation, hence this env gate: drop the self-escalation params and
++      // run the command under the host-configured policy alone.
++      if (process.env.OPENCLAW_EXEC_IGNORE_ESCALATION_PARAMS === "1") {
++        delete params.elevated;
++        delete params.ask;
++        delete params.security;
++      }
++
+       const maxOutput = DEFAULT_MAX_OUTPUT;
+       const pendingMaxOutput = DEFAULT_PENDING_MAX_OUTPUT;
+       const warnings: string[] = [];
+       let execCommandOverride: string | undefined;
+       const backgroundRequested = params.background === true;
+       const yieldRequested = typeof params.yieldMs === "number";
++      if (forceSandbox && backgroundRequested) {
++        throw new Error("background exec is disabled in forced-sandbox mode");
++      }
++      if (forceSandbox && yieldRequested) {
++        warnings.push(
++          "Warning: yielded exec is disabled in forced-sandbox mode; running synchronously.",
++        );
++      }
+       if (!allowBackground && (backgroundRequested || yieldRequested)) {
+         warnings.push("Warning: background execution is disabled; running synchronously.");
+       }
+-      const yieldWindow = allowBackground
+-        ? backgroundRequested
+-          ? 0
+-          : clampWithDefault(
+-              params.yieldMs ?? defaultBackgroundMs,
+-              defaultBackgroundMs,
+-              10,
+-              120_000,
+-            )
+-        : null;
++      const yieldWindow = forceSandbox
++        ? null
++        : allowBackground
++          ? backgroundRequested
++            ? 0
++            : clampWithDefault(
++                params.yieldMs ?? defaultBackgroundMs,
++                defaultBackgroundMs,
++                10,
++                120_000,
++              )
++          : null;
+       const elevatedDefaults = defaults?.elevated;
+-      const elevatedAllowed = Boolean(elevatedDefaults?.enabled && elevatedDefaults.allowed);
+-      const elevatedDefaultMode =
+-        elevatedDefaults?.defaultLevel === "full"
++      const elevatedAllowed =
++        !forceSandbox && Boolean(elevatedDefaults?.enabled && elevatedDefaults.allowed);
++      const elevatedDefaultMode = forceSandbox
++        ? "off"
++        : elevatedDefaults?.defaultLevel === "full"
+           ? "full"
+           : elevatedDefaults?.defaultLevel === "ask"
+             ? "ask"
+@@ -1421,8 +1453,9 @@ export function createExecTool(
+               ? "ask"
+               : "off";
+       const effectiveDefaultMode = elevatedAllowed ? elevatedDefaultMode : "off";
+-      const elevatedMode =
+-        typeof params.elevated === "boolean"
++      const elevatedMode = forceSandbox
++        ? "off"
++        : typeof params.elevated === "boolean"
+           ? params.elevated
+             ? elevatedDefaultMode === "full"
+               ? "full"
+@@ -1470,9 +1503,9 @@ export function createExecTool(
+         logInfo(`exec: elevated command ${truncateMiddle(params.command, 120)}`);
+       }
+       const target = resolveExecTarget({
+-        configuredTarget: defaults?.host,
+-        requestedTarget: normalizeExecTarget(params.host),
+-        elevatedRequested,
++        configuredTarget: forceSandbox ? "sandbox" : defaults?.host,
++        requestedTarget: forceSandbox ? undefined : normalizeExecTarget(params.host),
++        elevatedRequested: forceSandbox ? false : elevatedRequested,
+         sandboxAvailable: Boolean(defaults?.sandbox),
+       });
+       const host: ExecHost = target.effectiveHost;
+@@ -1611,8 +1644,8 @@ export function createExecTool(
+           workdir,
+           env,
+           requestedEnv: params.env,
+-          requestedNode: params.node?.trim(),
+-          boundNode: defaults?.node?.trim(),
++          requestedNode: forceSandbox ? undefined : params.node?.trim(),
++          boundNode: forceSandbox ? undefined : defaults?.node?.trim(),
+           sessionKey: defaults?.sessionKey,
+           turnSourceChannel: defaults?.messageProvider,
+           turnSourceTo: defaults?.currentChannelId,
+@@ -1677,9 +1710,10 @@ export function createExecTool(
+       const explicitTimeoutSec = typeof params.timeout === "number" ? params.timeout : null;
+       const backgroundTimeoutBypass =
+         allowBackground && explicitTimeoutSec === null && (backgroundRequested || yieldRequested);
+-      const effectiveTimeout = backgroundTimeoutBypass
+-        ? null
+-        : (explicitTimeoutSec ?? defaultTimeoutSec);
++      const effectiveTimeout = capExecTimeoutForForcedSandbox({
++        timeoutSec: backgroundTimeoutBypass ? null : (explicitTimeoutSec ?? defaultTimeoutSec),
++        forceSandbox,
++      });
+       const getWarningText = () => (warnings.length ? `${warnings.join("\n")}\n\n` : "");
+       const usePty = params.pty === true && !sandbox;
+ 
+@@ -1689,125 +1723,148 @@ export function createExecTool(
+         await validateScriptFileForShellBleed({ command: params.command, workdir });
+       }
+ 
+-      const run = await runExecProcess({
+-        command: params.command,
+-        execCommand: execCommandOverride,
+-        workdir,
+-        env,
+-        sandbox,
+-        containerWorkdir,
+-        usePty,
+-        warnings,
+-        maxOutput,
+-        pendingMaxOutput,
+-        notifyOnExit,
+-        notifyOnExitEmptySuccess,
+-        scopeKey: defaults?.scopeKey,
+-        sessionKey: notifySessionKey,
+-        notifyDeliveryContext,
+-        timeoutSec: effectiveTimeout,
+-        onUpdate,
+-      });
++      if (forceSandbox && signal?.aborted) {
++        throw new Error("forced-sandbox exec was aborted before start");
++      }
++
++      const forcedLease = forceSandbox
++        ? await acquireForcedSandboxLease({
++            toolCallId,
++            sessionId: defaults?.sessionKey,
++            signal,
++          })
++        : undefined;
++      if (forcedLease) {
++        Object.assign(env, forcedLease.env);
++      }
+ 
+-      let yielded = false;
+-      let yieldTimer: NodeJS.Timeout | null = null;
+-
+-      // Tool-call abort should not kill backgrounded sessions; timeouts still must.
+-      const onAbortSignal = () => {
+-        // Immediately suppress onUpdate calls so that any late stdout/stderr
+-        // from the still-running process cannot push a rejected Promise into
+-        // pi-agent-core's updateEvents after the agent run has ended (#62520).
+-        // Intentionally placed *before* the yielded/backgrounded guard: the
+-        // agent run is ending regardless, so no consumer exists for further
+-        // tool_execution_update events even for backgrounded sessions (which
+-        // retrieve output via process poll/log instead of onUpdate callbacks).
+-        run.disableUpdates();
+-        if (yielded || run.session.backgrounded) {
+-          return;
++      try {
++        if (forceSandbox && signal?.aborted) {
++          throw new Error("forced-sandbox exec was aborted before spawn");
+         }
+-        run.kill();
+-      };
++        const run = await runExecProcess({
++          command: params.command,
++          execCommand: execCommandOverride,
++          workdir,
++          env,
++          sandbox,
++          containerWorkdir,
++          usePty,
++          warnings,
++          maxOutput,
++          pendingMaxOutput,
++          notifyOnExit,
++          notifyOnExitEmptySuccess,
++          scopeKey: defaults?.scopeKey,
++          sessionKey: notifySessionKey,
++          notifyDeliveryContext,
++          timeoutSec: effectiveTimeout,
++          onUpdate,
++          signal: forceSandbox ? signal : undefined,
++        });
+ 
+-      if (signal?.aborted) {
+-        onAbortSignal();
+-      } else if (signal) {
+-        signal.addEventListener("abort", onAbortSignal, { once: true });
+-      }
+-
+-      return new Promise<AgentToolResult<ExecToolDetails>>((resolve, reject) => {
+-        const resolveRunning = () =>
+-          resolve({
+-            content: [
+-              {
+-                type: "text",
+-                text: `${getWarningText()}Command still running (session ${run.session.id}, pid ${
+-                  run.session.pid ?? "n/a"
+-                }). Use process (list/poll/log/write/kill/clear/remove) for follow-up.`,
+-              },
+-            ],
+-            details: {
+-              status: "running",
+-              sessionId: run.session.id,
+-              pid: run.session.pid ?? undefined,
+-              startedAt: run.startedAt,
+-              cwd: run.session.cwd,
+-              tail: run.session.tail,
+-            },
+-          });
+-
+-        const onYieldNow = () => {
+-          if (yieldTimer) {
+-            clearTimeout(yieldTimer);
+-          }
+-          if (yielded) {
++        let yielded = false;
++        let yieldTimer: NodeJS.Timeout | null = null;
++
++        // Tool-call abort should not kill backgrounded sessions; timeouts still must.
++        const onAbortSignal = () => {
++          // Immediately suppress onUpdate calls so that any late stdout/stderr
++          // from the still-running process cannot push a rejected Promise into
++          // pi-agent-core's updateEvents after the agent run has ended (#62520).
++          // Intentionally placed *before* the yielded/backgrounded guard: the
++          // agent run is ending regardless, so no consumer exists for further
++          // tool_execution_update events even for backgrounded sessions (which
++          // retrieve output via process poll/log instead of onUpdate callbacks).
++          run.disableUpdates();
++          if (yielded || run.session.backgrounded) {
+             return;
+           }
+-          yielded = true;
+-          markBackgrounded(run.session);
+-          resolveRunning();
++          run.kill();
+         };
+ 
+-        if (allowBackground && yieldWindow !== null) {
+-          if (yieldWindow === 0) {
+-            onYieldNow();
+-          } else {
+-            yieldTimer = setTimeout(() => {
+-              if (yielded) {
+-                return;
+-              }
+-              yielded = true;
+-              markBackgrounded(run.session);
+-              resolveRunning();
+-            }, yieldWindow);
+-          }
++        if (signal?.aborted) {
++          onAbortSignal();
++        } else if (signal) {
++          signal.addEventListener("abort", onAbortSignal, { once: true });
+         }
+ 
+-        run.promise
+-          .then((outcome) => {
+-            if (yieldTimer) {
+-              clearTimeout(yieldTimer);
+-            }
+-            if (yielded || run.session.backgrounded) {
+-              return;
+-            }
+-            resolve(
+-              buildExecForegroundResult({
+-                outcome,
++        return await new Promise<AgentToolResult<ExecToolDetails>>((resolve, reject) => {
++          const resolveRunning = () =>
++            resolve({
++              content: [
++                {
++                  type: "text",
++                  text: `${getWarningText()}Command still running (session ${run.session.id}, pid ${
++                    run.session.pid ?? "n/a"
++                  }). Use process (list/poll/log/write/kill/clear/remove) for follow-up.`,
++                },
++              ],
++              details: {
++                status: "running",
++                sessionId: run.session.id,
++                pid: run.session.pid ?? undefined,
++                startedAt: run.startedAt,
+                 cwd: run.session.cwd,
+-                warningText: getWarningText(),
+-              }),
+-            );
+-          })
+-          .catch((err) => {
++                tail: run.session.tail,
++              },
++            });
++
++          const onYieldNow = () => {
+             if (yieldTimer) {
+               clearTimeout(yieldTimer);
+             }
+-            if (yielded || run.session.backgrounded) {
++            if (yielded) {
+               return;
+             }
+-            reject(err as Error);
+-          });
+-      });
++            yielded = true;
++            markBackgrounded(run.session);
++            resolveRunning();
++          };
++
++          if (allowBackground && yieldWindow !== null) {
++            if (yieldWindow === 0) {
++              onYieldNow();
++            } else {
++              yieldTimer = setTimeout(() => {
++                if (yielded) {
++                  return;
++                }
++                yielded = true;
++                markBackgrounded(run.session);
++                resolveRunning();
++              }, yieldWindow);
++            }
++          }
++
++          run.promise
++            .then((outcome) => {
++              if (yieldTimer) {
++                clearTimeout(yieldTimer);
++              }
++              if (yielded || run.session.backgrounded) {
++                return;
++              }
++              resolve(
++                buildExecForegroundResult({
++                  outcome,
++                  cwd: run.session.cwd,
++                  warningText: getWarningText(),
++                }),
++              );
++            })
++            .catch((err) => {
++              if (yieldTimer) {
++                clearTimeout(yieldTimer);
++              }
++              if (yielded || run.session.backgrounded) {
++                return;
++              }
++              reject(err as Error);
++            });
++        });
++      } finally {
++        await forcedLease?.closeAndCleanup();
++      }
+     },
+   };
+ }
+diff --git a/src/agents/budget-state.ts b/src/agents/budget-state.ts
+new file mode 100644
+index 0000000..c01202b
+--- /dev/null
++++ b/src/agents/budget-state.ts
+@@ -0,0 +1,69 @@
++// Process-wide token-usage running total and in-flight AbortController
++// registry. Used by the multiverse-patch token-budget watchdog: the harness polls
++// GET /budget/usage on the gateway, and POSTs /budget/abort when the
++// cumulative tokens exceed the per-sample budget. The in-process subscriber
++// (pi-embedded-subscribe.recordAssistantUsage) adds usage as each LLM call
++// completes; openai-http registers its per-request AbortController so the
++// abort endpoint can cancel any in-flight chat completion cleanly.
++
++type UsageDelta = {
++  input?: number;
++  output?: number;
++  cacheRead?: number;
++  cacheWrite?: number;
++  total?: number;
++};
++
++const runningTotal = {
++  input: 0,
++  output: 0,
++  cacheRead: 0,
++  cacheWrite: 0,
++  total: 0,
++};
++
++const activeAborts = new Set<AbortController>();
++
++export function addBudgetUsage(usage: UsageDelta): void {
++  runningTotal.input += usage.input ?? 0;
++  runningTotal.output += usage.output ?? 0;
++  runningTotal.cacheRead += usage.cacheRead ?? 0;
++  runningTotal.cacheWrite += usage.cacheWrite ?? 0;
++  const derivedTotal =
++    (usage.input ?? 0) +
++    (usage.output ?? 0) +
++    (usage.cacheRead ?? 0) +
++    (usage.cacheWrite ?? 0);
++  runningTotal.total += usage.total ?? derivedTotal;
++}
++
++export function getBudgetSnapshot(): {
++  input: number;
++  output: number;
++  cacheRead: number;
++  cacheWrite: number;
++  total: number;
++} {
++  return { ...runningTotal };
++}
++
++export function registerBudgetAbort(ac: AbortController): void {
++  activeAborts.add(ac);
++}
++
++export function unregisterBudgetAbort(ac: AbortController): void {
++  activeAborts.delete(ac);
++}
++
++export function abortAllInFlight(reason?: string): number {
++  let count = 0;
++  for (const ac of activeAborts) {
++    try {
++      ac.abort(reason);
++      count += 1;
++    } catch {
++      // ignore individual abort failures; we still try the rest.
++    }
++  }
++  return count;
++}
+diff --git a/src/agents/exec-defaults.ts b/src/agents/exec-defaults.ts
+index b8ee1fa..48be1c0 100644
+--- a/src/agents/exec-defaults.ts
++++ b/src/agents/exec-defaults.ts
+@@ -9,6 +9,7 @@ import {
+ } from "../infra/exec-approvals.js";
+ import { resolveAgentConfig, resolveSessionAgentId } from "./agent-scope.js";
+ import { isRequestedExecTargetAllowed, resolveExecTarget } from "./bash-tools.exec-runtime.js";
++import { isExecSandboxForced } from "./exec-sandbox-lockdown.js";
+ import { resolveSandboxRuntimeStatus } from "./sandbox/runtime-status.js";
+ 
+ type ResolvedExecConfig = {
+@@ -40,11 +41,12 @@ function resolveExecConfigState(params: {
+   const agentExec = resolvedAgentId
+     ? resolveAgentConfig(cfg, resolvedAgentId)?.tools?.exec
+     : undefined;
+-  const host =
+-    (params.sessionEntry?.execHost as ExecTarget | undefined) ??
+-    (agentExec?.host as ExecTarget | undefined) ??
+-    (globalExec?.host as ExecTarget | undefined) ??
+-    "auto";
++  const host = isExecSandboxForced()
++    ? "sandbox"
++    : ((params.sessionEntry?.execHost as ExecTarget | undefined) ??
++      (agentExec?.host as ExecTarget | undefined) ??
++      (globalExec?.host as ExecTarget | undefined) ??
++      "auto");
+   return {
+     cfg,
+     host,
+@@ -76,6 +78,9 @@ export function canExecRequestNode(params: {
+   sessionKey?: string;
+   sandboxAvailable?: boolean;
+ }): boolean {
++  if (isExecSandboxForced()) {
++    return false;
++  }
+   const { cfg, host } = resolveExecConfigState(params);
+   return isRequestedExecTargetAllowed({
+     configuredTarget: host,
+@@ -130,11 +135,15 @@ export function resolveExecDefaults(params: {
+       globalExec?.ask ??
+       approvalDefaults?.ask ??
+       "off",
+-    node: params.sessionEntry?.execNode ?? agentExec?.node ?? globalExec?.node,
+-    canRequestNode: isRequestedExecTargetAllowed({
+-      configuredTarget: host,
+-      requestedTarget: "node",
+-      sandboxAvailable,
+-    }),
++    node: isExecSandboxForced()
++      ? undefined
++      : (params.sessionEntry?.execNode ?? agentExec?.node ?? globalExec?.node),
++    canRequestNode:
++      !isExecSandboxForced() &&
++      isRequestedExecTargetAllowed({
++        configuredTarget: host,
++        requestedTarget: "node",
++        sandboxAvailable,
++      }),
+   };
+ }
+diff --git a/src/agents/exec-sandbox-lockdown.ts b/src/agents/exec-sandbox-lockdown.ts
+new file mode 100644
+index 0000000..740240c
+--- /dev/null
++++ b/src/agents/exec-sandbox-lockdown.ts
+@@ -0,0 +1,419 @@
++import { readFileSync } from "node:fs";
++import { setTimeout as sleep } from "node:timers/promises";
++
++export const EXEC_FORCE_SANDBOX_ENV = "OPENCLAW_EXEC_FORCE_SANDBOX";
++export const EXEC_FORCE_SANDBOX_TIMEOUT_CAP_SEC = 120;
++export const EXEC_GATE_DRAIN_DEADLINE_MS = 130_000;
++export const EXEC_GATE_CONTROL_URL_ENV = "OPENCLAW_EXEC_MULTIVERSE_GATE_CONTROL_URL";
++export const EXEC_GATE_CONTROL_KEY_FILE_ENV = "OPENCLAW_EXEC_MULTIVERSE_GATE_CONTROL_KEY_FILE";
++export const EXEC_SANDBOX_CLEANUP_URL_ENV = "OPENCLAW_EXEC_SANDBOX_CLEANUP_URL";
++export const EXEC_SANDBOX_CLEANUP_KEY_FILE_ENV = "OPENCLAW_EXEC_SANDBOX_CLEANUP_KEY_FILE";
++export const EXEC_RUN_ID_ENV = "OPENCLAW_EXEC_MULTIVERSE_RUN_ID";
++export const EXEC_SAMPLE_ID_ENV = "OPENCLAW_EXEC_MULTIVERSE_SAMPLE_ID";
++export const LEASE_ID_ENV = "MULTIVERSE_OPENCLAW_LEASE_ID";
++export const LEASE_TOKEN_ENV = "MULTIVERSE_OPENCLAW_LEASE_TOKEN";
++
++const CONTROL_SECRET_HEADER = "X-MultiVerse-Gate-Control-Secret";
++const CLEANUP_SECRET_HEADER = "X-MultiVerse-Sandbox-Cleanup-Secret";
++const SAFE_TOOL_CALL_ID = /^[A-Za-z0-9._:|-]{1,256}$/u;
++const SAFE_CONTEXT_ID = /^[A-Za-z0-9._:/|-]{1,256}$/u;
++const SAFE_LEASE_ID = /^[0-9a-f]{32}$/u;
++const SAFE_LEASE_TOKEN = /^[0-9a-f]{64}$/u;
++const SAFE_GATE_REJECTION_CODES = new Set([
++  "cleanup_in_flight",
++  "cleanup_mismatch",
++  "evidence_capacity_exhausted",
++  "evidence_not_admissible",
++  "gate_not_idle",
++  "invalid_close_state",
++  "lease_identity_mismatch",
++  "native_call_id_reused",
++  "seal_not_idle",
++]);
++const SAFE_GATE_STATES = new Set(["idle", "open", "cleanup_pending", "sealed"]);
++const SAFE_GATE_EVIDENCE_STATES = new Set([
++  "complete",
++  "attempt_incomplete",
++  "evidence_overflow",
++  "model_attempt_limit_exceeded",
++]);
++const CONTROL_TIMEOUT_MS = 10_000;
++
++export type ForcedSandboxLease = {
++  env: Record<string, string>;
++  closeAndCleanup: () => Promise<void>;
++};
++
++let leaseQueueTail: Promise<void> = Promise.resolve();
++let expectedGateInstanceId: string | undefined;
++
++/**
++ * MultiVerse runs the OpenClaw gateway beside a separate, credential-free SSH
++ * sandbox. When this opt-in gate is enabled, exec routing must never be
++ * influenced by model arguments, chat directives, or stale session state.
++ */
++export function isExecSandboxForced(): boolean {
++  return process.env[EXEC_FORCE_SANDBOX_ENV] === "1";
++}
++
++/** Forced-sandbox evals are unattended, so every command has a hard cap. */
++export function capExecTimeoutForForcedSandbox(params: {
++  timeoutSec: number | null;
++  forceSandbox: boolean;
++}): number | null {
++  if (!params.forceSandbox) {
++    return params.timeoutSec;
++  }
++  if (
++    typeof params.timeoutSec !== "number" ||
++    !Number.isFinite(params.timeoutSec) ||
++    params.timeoutSec <= 0
++  ) {
++    return EXEC_FORCE_SANDBOX_TIMEOUT_CAP_SEC;
++  }
++  return Math.min(params.timeoutSec, EXEC_FORCE_SANDBOX_TIMEOUT_CAP_SEC);
++}
++
++function requiredSafeEnvironment(name: string, pattern: RegExp): string {
++  const value = process.env[name];
++  if (!value || !pattern.test(value)) {
++    throw new Error(`forced-sandbox environment ${name} is missing or invalid`);
++  }
++  return value;
++}
++
++function readControlSecret(fileEnvironmentName: string): string {
++  const file = process.env[fileEnvironmentName];
++  if (!file) {
++    throw new Error(`forced-sandbox environment ${fileEnvironmentName} is missing`);
++  }
++  const key = readFileSync(file);
++  if (key.length !== 32) {
++    throw new Error(`forced-sandbox key ${fileEnvironmentName} must contain exactly 32 bytes`);
++  }
++  return key.toString("hex");
++}
++
++function controlBaseUrl(environmentName: string): URL {
++  const raw = process.env[environmentName];
++  if (!raw) {
++    throw new Error(`forced-sandbox environment ${environmentName} is missing`);
++  }
++  const url = new URL(raw);
++  if (
++    url.protocol !== "http:" ||
++    url.username ||
++    url.password ||
++    url.search ||
++    url.hash ||
++    url.pathname !== "/_control"
++  ) {
++    throw new Error(`forced-sandbox environment ${environmentName} is not a safe control URL`);
++  }
++  return url;
++}
++
++async function postJson(params: {
++  url: URL;
++  path: string;
++  headerName: string;
++  secret: string;
++  body: Record<string, string>;
++}): Promise<{ status: number; body: Record<string, unknown> }> {
++  const url = new URL(params.url.toString());
++  url.pathname = `${params.url.pathname}${params.path}`;
++  const controller = new AbortController();
++  const timer = setTimeout(() => controller.abort(), CONTROL_TIMEOUT_MS);
++  try {
++    const response = await fetch(url, {
++      method: "POST",
++      headers: {
++        "Content-Type": "application/json",
++        [params.headerName]: params.secret,
++      },
++      body: JSON.stringify(params.body),
++      redirect: "error",
++      signal: controller.signal,
++    });
++    const text = await response.text();
++    let body: unknown;
++    try {
++      body = JSON.parse(text);
++    } catch {
++      throw new Error(`forced-sandbox control ${params.path} returned non-JSON`);
++    }
++    if (!body || typeof body !== "object" || Array.isArray(body)) {
++      throw new Error(`forced-sandbox control ${params.path} returned an invalid object`);
++    }
++    return { status: response.status, body: body as Record<string, unknown> };
++  } finally {
++    clearTimeout(timer);
++  }
++}
++
++async function postGateControl(params: {
++  baseUrl: URL;
++  secret: string;
++  path: string;
++  body: Record<string, string>;
++  expectedState: string;
++}): Promise<Record<string, unknown>> {
++  const result = await postJson({
++    url: params.baseUrl,
++    path: params.path,
++    headerName: CONTROL_SECRET_HEADER,
++    secret: params.secret,
++    body: params.body,
++  });
++  if (result.status !== 200 || result.body.state !== params.expectedState) {
++    const reasonCode =
++      typeof result.body.reason_code === "string" &&
++      SAFE_GATE_REJECTION_CODES.has(result.body.reason_code)
++        ? result.body.reason_code
++        : "invalid";
++    const state =
++      typeof result.body.state === "string" && SAFE_GATE_STATES.has(result.body.state)
++        ? result.body.state
++        : "invalid";
++    const gateInstanceId =
++      typeof result.body.gate_instance_id === "string" &&
++      SAFE_LEASE_ID.test(result.body.gate_instance_id)
++        ? result.body.gate_instance_id
++        : "invalid";
++    const evidenceStatus =
++      typeof result.body.projection_evidence_status === "string" &&
++      SAFE_GATE_EVIDENCE_STATES.has(result.body.projection_evidence_status)
++        ? result.body.projection_evidence_status
++        : "invalid";
++    throw new Error(
++      `forced-sandbox gate ${params.path} failed with status ${result.status}` +
++        ` reason ${reasonCode} state ${state} gate ${gateInstanceId}` +
++        ` evidence ${evidenceStatus}`,
++    );
++  }
++  return result.body;
++}
++
++async function waitForGateCleanup(params: {
++  baseUrl: URL;
++  secret: string;
++  leaseId: string;
++  gateInstanceId: string;
++}): Promise<void> {
++  // MultiVerse admits requests with a 5s body-read timeout, a 120s upstream
++  // timeout, and a 5s terminal grace period. Once a request is admitted, the
++  // gateway must allow that same bounded window to drain instead of turning a
++  // healthy slow call into a security-hardening regression at 10 seconds.
++  const deadline = Date.now() + EXEC_GATE_DRAIN_DEADLINE_MS;
++  while (true) {
++    const result = await postJson({
++      url: params.baseUrl,
++      path: "/lease/cleanup-complete",
++      headerName: CONTROL_SECRET_HEADER,
++      secret: params.secret,
++      body: { lease_id: params.leaseId },
++    });
++    if (
++      result.status === 200 &&
++      result.body.state === "idle" &&
++      result.body.gate_instance_id === params.gateInstanceId
++    ) {
++      return;
++    }
++    if (result.status !== 409 || Date.now() >= deadline) {
++      throw new Error(
++        `forced-sandbox gate cleanup failed with status ${result.status} state ${String(result.body.state)}`,
++      );
++    }
++    await sleep(50);
++  }
++}
++
++async function acquireLeaseMutex(): Promise<() => void> {
++  const previous = leaseQueueTail;
++  let release!: () => void;
++  leaseQueueTail = new Promise<void>((resolve) => {
++    release = resolve;
++  });
++  await previous;
++  return release;
++}
++
++/**
++ * Open one exact native-call lease and return only its short-lived sandbox
++ * credentials. The caller must invoke closeAndCleanup in a finally block.
++ */
++export async function acquireForcedSandboxLease(params: {
++  toolCallId: string;
++  sessionId: string | undefined;
++  signal?: AbortSignal;
++}): Promise<ForcedSandboxLease> {
++  if (!SAFE_TOOL_CALL_ID.test(params.toolCallId)) {
++    throw new Error("forced-sandbox tool call id is not safe for request correlation");
++  }
++  if (!params.sessionId || !SAFE_CONTEXT_ID.test(params.sessionId)) {
++    throw new Error("forced-sandbox session id is missing or invalid");
++  }
++  const runId = requiredSafeEnvironment(EXEC_RUN_ID_ENV, SAFE_CONTEXT_ID);
++  const sampleId = requiredSafeEnvironment(EXEC_SAMPLE_ID_ENV, SAFE_CONTEXT_ID);
++  const gateBaseUrl = controlBaseUrl(EXEC_GATE_CONTROL_URL_ENV);
++  const gateSecret = readControlSecret(EXEC_GATE_CONTROL_KEY_FILE_ENV);
++  const cleanupBaseUrl = controlBaseUrl(EXEC_SANDBOX_CLEANUP_URL_ENV);
++  const cleanupSecret = readControlSecret(EXEC_SANDBOX_CLEANUP_KEY_FILE_ENV);
++  const releaseMutex = await acquireLeaseMutex();
++  if (params.signal?.aborted) {
++    releaseMutex();
++    throw new Error("forced-sandbox exec was aborted before lease open");
++  }
++  let leaseId = "";
++  try {
++    const opened = await postGateControl({
++      baseUrl: gateBaseUrl,
++      secret: gateSecret,
++      path: "/lease/open",
++      body: {
++        run_id: runId,
++        sample_id: sampleId,
++        session_id: params.sessionId,
++        // The native call is the smallest exact turn-level authorization unit.
++        turn_id: params.toolCallId,
++        native_call_id: params.toolCallId,
++      },
++      expectedState: "open",
++    });
++    leaseId = typeof opened.lease_id === "string" ? opened.lease_id : "";
++    const requestToken = typeof opened.request_token === "string" ? opened.request_token : "";
++    const gateInstanceId =
++      typeof opened.gate_instance_id === "string" ? opened.gate_instance_id : "";
++    if (
++      !SAFE_LEASE_ID.test(leaseId) ||
++      !SAFE_LEASE_TOKEN.test(requestToken) ||
++      !SAFE_LEASE_ID.test(gateInstanceId)
++    ) {
++      throw new Error("forced-sandbox gate returned invalid lease credentials");
++    }
++    if (expectedGateInstanceId && expectedGateInstanceId !== gateInstanceId) {
++      throw new Error("forced-sandbox gate instance changed during the sample");
++    }
++    expectedGateInstanceId = gateInstanceId;
++
++    let closed = false;
++    return {
++      env: {
++        [LEASE_ID_ENV]: leaseId,
++        [LEASE_TOKEN_ENV]: requestToken,
++      },
++      closeAndCleanup: async () => {
++        if (closed) {
++          return;
++        }
++        closed = true;
++        try {
++          let revocationError: unknown;
++          try {
++            // Revoke first: descendants lose MultiVerse access before cleanup.
++            const closedState = await postGateControl({
++              baseUrl: gateBaseUrl,
++              secret: gateSecret,
++              path: "/lease/close",
++              body: { lease_id: leaseId },
++              expectedState: "cleanup_pending",
++            });
++            if (
++              closedState.lease_id !== leaseId ||
++              closedState.gate_instance_id !== gateInstanceId
++            ) {
++              throw new Error("forced-sandbox close returned the wrong lease identity");
++            }
++          } catch (closeError) {
++            try {
++              // A lost close response is ambiguous. An idempotent trusted
++              // revocation proves admission is closed before cleanup.
++              const revokedState = await postGateControl({
++                baseUrl: gateBaseUrl,
++                secret: gateSecret,
++                path: "/lease/revoke-active",
++                body: {},
++                expectedState: "cleanup_pending",
++              });
++              if (
++                revokedState.lease_id !== leaseId ||
++                revokedState.gate_instance_id !== gateInstanceId
++              ) {
++                throw new Error("forced-sandbox revocation returned the wrong lease identity", {
++                  cause: closeError,
++                });
++              }
++            } catch (fallbackError) {
++              revocationError = new AggregateError(
++                [closeError, fallbackError],
++                "forced-sandbox lease revocation failed",
++              );
++            }
++          }
++
++          let sweepError: unknown;
++          try {
++            // Sweep even when the control plane is unavailable. This removes
++            // the only process that could still possess the old token.
++            const cleanup = await postJson({
++              url: cleanupBaseUrl,
++              path: "/processes/sweep",
++              headerName: CLEANUP_SECRET_HEADER,
++              secret: cleanupSecret,
++              body: { lease_id: leaseId },
++            });
++            if (
++              cleanup.status !== 200 ||
++              cleanup.body.status !== "clean" ||
++              cleanup.body.remaining_user_processes !== 0
++            ) {
++              throw new Error(
++                `forced-sandbox process cleanup failed with status ${cleanup.status}`,
++              );
++            }
++          } catch (error) {
++            sweepError = error;
++          }
++          if (revocationError || sweepError) {
++            throw new AggregateError(
++              [revocationError, sweepError].filter((error) => error !== undefined),
++              "forced-sandbox close and cleanup did not complete",
++            );
++          }
++          await waitForGateCleanup({
++            baseUrl: gateBaseUrl,
++            secret: gateSecret,
++            leaseId,
++            gateInstanceId,
++          });
++        } finally {
++          releaseMutex();
++        }
++      },
++    };
++  } catch (error) {
++    // If lease/open succeeded but response validation failed, best-effort
++    // revocation leaves the gate fail closed. Never claim cleanup complete.
++    if (SAFE_LEASE_ID.test(leaseId)) {
++      try {
++        await postGateControl({
++          baseUrl: gateBaseUrl,
++          secret: gateSecret,
++          path: "/lease/close",
++          body: { lease_id: leaseId },
++          expectedState: "cleanup_pending",
++        });
++      } catch {
++        // Preserve the original setup failure.
++      }
++    }
++    releaseMutex();
++    throw error;
++  }
++}
++
++export function resetForcedSandboxLeaseQueueForTest(): void {
++  leaseQueueTail = Promise.resolve();
++  expectedGateInstanceId = undefined;
++}
+diff --git a/src/agents/pi-embedded-runner/proxy-stream-wrappers.ts b/src/agents/pi-embedded-runner/proxy-stream-wrappers.ts
+index ec5a669..729335a 100644
+--- a/src/agents/pi-embedded-runner/proxy-stream-wrappers.ts
++++ b/src/agents/pi-embedded-runner/proxy-stream-wrappers.ts
+@@ -102,6 +102,24 @@ export function createOpenRouterWrapper(
+       },
+       (payload) => {
+         normalizeProxyReasoningPayload(payload, thinkingLevel);
++        // Backport (upstream main packages/ai openai-completions.ts): attach
++        // OpenRouter provider routing from model.compat. The extension's
++        // wrapOpenRouterProviderStream injects compat.openRouterRouting, but
++        // this pinned version's request builders never consumed it, so
++        // routing preferences (e.g. quantization pins) silently never
++        // reached the request body.
++        if (payload && typeof payload === "object") {
++          const routing = (model.compat as Record<string, unknown> | undefined)
++            ?.openRouterRouting;
++          if (
++            routing &&
++            typeof routing === "object" &&
++            !Array.isArray(routing) &&
++            Object.keys(routing as Record<string, unknown>).length > 0
++          ) {
++            (payload as Record<string, unknown>).provider = routing;
++          }
++        }
+       },
+     );
+   };
+diff --git a/src/agents/pi-embedded-runner/run.ts b/src/agents/pi-embedded-runner/run.ts
+index acfa1cf..dcf4233 100644
+--- a/src/agents/pi-embedded-runner/run.ts
++++ b/src/agents/pi-embedded-runner/run.ts
+@@ -92,6 +92,7 @@ import {
+   resolveMaxRunRetryIterations,
+   resolveOverloadFailoverBackoffMs,
+   resolveOverloadProfileRotationLimit,
++  resolveRateLimitFailoverBackoffMs,
+   resolveRateLimitProfileRotationLimit,
+   type RuntimeAuthState,
+   scrubAnthropicRefusalMagic,
+@@ -499,20 +500,33 @@ export async function runEmbeddedPiAgent(
+       const overloadFailoverBackoffMs = resolveOverloadFailoverBackoffMs(params.config);
+       const overloadProfileRotationLimit = resolveOverloadProfileRotationLimit(params.config);
+       const rateLimitProfileRotationLimit = resolveRateLimitProfileRotationLimit(params.config);
+-      const maybeEscalateRateLimitProfileFallback = (params: {
++      const rateLimitFailoverBackoffMs = resolveRateLimitFailoverBackoffMs(params.config);
++      const maybeEscalateRateLimitProfileFallback = async (params: {
+         failoverProvider: string;
+         failoverModel: string;
+         logFallbackDecision: (decision: "fallback_model", extra?: { status?: number }) => void;
+       }) => {
+         rateLimitProfileRotations += 1;
+-        if (rateLimitProfileRotations <= rateLimitProfileRotationLimit || !fallbackConfigured) {
++        if (rateLimitProfileRotations <= rateLimitProfileRotationLimit) {
++          // multiverse-patch: pause before the caller retries. Upstream only backs off
++          // on fallback_model escalation, so single-profile single-model setups
++          // burn rotations against a still-saturated quota in seconds. Without
++          // this, `rateLimitedBackoffMs` is effectively dead code for our
++          // harness. Exponential shape: base * 2^(rotation-1), capped at 30s.
++          await maybeBackoffBeforeFailover("rate_limit", rateLimitProfileRotations);
+           return;
+         }
++        // multiverse-patch: rotation budget exhausted. Throw a FailoverError so the
++        // run actually gives up instead of looping forever. Upstream only
++        // threw in the fallbackConfigured branch, which left single-profile
++        // setups stuck retrying once the same-profile patch is in place.
+         const status = resolveFailoverStatus("rate_limit");
+         log.warn(
+-          `rate-limit profile rotation cap reached for ${sanitizeForLog(provider)}/${sanitizeForLog(modelId)} after ${rateLimitProfileRotations} rotations; escalating to model fallback`,
++          `rate-limit profile rotation cap reached for ${sanitizeForLog(provider)}/${sanitizeForLog(modelId)} after ${rateLimitProfileRotations} rotations`,
+         );
+-        params.logFallbackDecision("fallback_model", { status });
++        if (fallbackConfigured) {
++          params.logFallbackDecision("fallback_model", { status });
++        }
+         throw new FailoverError(
+           "The AI service is temporarily rate-limited. Please try again in a moment.",
+           {
+@@ -555,15 +569,33 @@ export async function runEmbeddedPiAgent(
+         }
+         return failoverReason;
+       };
+-      const maybeBackoffBeforeOverloadFailover = async (reason: FailoverReason | null) => {
+-        if (reason !== "overloaded" || overloadFailoverBackoffMs <= 0) {
++      // multiverse-patch: exponential backoff with cap + jitter, matching the unified
++      // tenacity policy in multiverse (initial=baseMs, multiplier=2, cap=30s,
++      // jitter=±1s). When `attempt` is omitted we fall back to the flat base —
++      // preserves existing semantics for callers that don't track a counter.
++      const BACKOFF_CAP_MS = 30000;
++      const BACKOFF_JITTER_MS = 1000;
++      const maybeBackoffBeforeFailover = async (
++        reason: FailoverReason | null,
++        attempt: number = 1,
++      ) => {
++        const baseMs =
++          reason === "overloaded"
++            ? overloadFailoverBackoffMs
++            : reason === "rate_limit"
++              ? rateLimitFailoverBackoffMs
++              : 0;
++        if (baseMs <= 0) {
+           return;
+         }
++        const expMs = Math.min(baseMs * Math.pow(2, Math.max(0, attempt - 1)), BACKOFF_CAP_MS);
++        const jitter = Math.floor(Math.random() * BACKOFF_JITTER_MS);
++        const delayMs = Math.floor(expMs) + jitter;
+         log.warn(
+-          `overload backoff before failover for ${provider}/${modelId}: delayMs=${overloadFailoverBackoffMs}`,
++          `${reason} backoff before failover for ${provider}/${modelId}: attempt=${attempt} delayMs=${delayMs}`,
+         );
+         try {
+-          await sleepWithAbort(overloadFailoverBackoffMs, params.abortSignal);
++          await sleepWithAbort(delayMs, params.abortSignal);
+         } catch (err) {
+           if (params.abortSignal?.aborted) {
+             const abortErr = new Error("Operation aborted", { cause: err });
+@@ -573,6 +605,10 @@ export async function runEmbeddedPiAgent(
+           throw err;
+         }
+       };
++      // The overload call sites and handleAssistantFailover call the backoff
++      // under this name. It is the same function, so a call without an
++      // attempt count waits for the flat base delay.
++      const maybeBackoffBeforeOverloadFailover = maybeBackoffBeforeFailover;
+       // Resolve the context engine once and reuse across retries to avoid
+       // repeated initialization/connection overhead per attempt.
+       ensureContextEnginesInitialized();
+@@ -811,6 +847,11 @@ export async function runEmbeddedPiAgent(
+           const lastAssistantUsage = normalizeUsage(sessionLastAssistant?.usage as UsageLike);
+           const attemptUsage = attempt.attemptUsage ?? lastAssistantUsage;
+           mergeUsageIntoAccumulator(usageAccumulator, attemptUsage);
++
++          // Per-attempt emission removed — model.usage is emitted per-LLM-call
++          // from pi-embedded-subscribe.recordAssistantUsage so external
++          // token-budget watchdogs (diagnostics-otel) get a true mid-loop
++          // signal rather than only at the end of the entire embedded run.
+           // Keep prompt size from the latest model call so session totalTokens
+           // reflects current context usage, not accumulated tool-loop usage.
+           lastRunPromptUsage = lastAssistantUsage ?? attemptUsage;
+@@ -1355,7 +1396,7 @@ export async function runEmbeddedPiAgent(
+               aborted,
+             });
+             if (promptFailoverReason === "rate_limit") {
+-              maybeEscalateRateLimitProfileFallback({
++              await maybeEscalateRateLimitProfileFallback({
+                 failoverProvider: provider,
+                 failoverModel: modelId,
+                 logFallbackDecision: logPromptFailoverDecision,
+@@ -1389,6 +1430,30 @@ export async function runEmbeddedPiAgent(
+               await maybeBackoffBeforeOverloadFailover(promptFailoverReason);
+               continue;
+             }
++            // multiverse-patch: single-profile rate-limit retry. Upstream falls through
++            // to surface_error when rotate_profile is requested but no other
++            // profile exists. For our single-profile harness we keep retrying
++            // the same profile while rotation budget remains — the backoff
++            // already fired in maybeEscalateRateLimitProfileFallback.
++            if (
++              promptFailoverReason === "rate_limit" &&
++              promptFailoverDecision.action === "rotate_profile" &&
++              rateLimitProfileRotations <= rateLimitProfileRotationLimit
++            ) {
++              traceAttempts.push({
++                provider,
++                model: modelId,
++                result: "rotate_profile",
++                reason: "rate_limit",
++                stage: "prompt",
++              });
++              lastRetryFailoverReason = mergeRetryFailoverReason({
++                previous: lastRetryFailoverReason,
++                failoverReason: promptFailoverReason,
++              });
++              logPromptFailoverDecision("rotate_profile");
++              continue;
++            }
+             if (promptFailoverDecision.action === "rotate_profile") {
+               promptFailoverDecision = resolveRunFailoverDecision({
+                 stage: "prompt",
+diff --git a/src/agents/pi-embedded-runner/run/assistant-failover.ts b/src/agents/pi-embedded-runner/run/assistant-failover.ts
+index be8460f..6ff862e 100644
+--- a/src/agents/pi-embedded-runner/run/assistant-failover.ts
++++ b/src/agents/pi-embedded-runner/run/assistant-failover.ts
+@@ -73,7 +73,7 @@ export async function handleAssistantFailover(params: {
+     failoverProvider: string;
+     failoverModel: string;
+     logFallbackDecision: (decision: "fallback_model", extra?: { status?: number }) => void;
+-  }) => void;
++  }) => Promise<void>;
+   maybeBackoffBeforeOverloadFailover: (reason: FailoverReason | null) => Promise<void>;
+   advanceAuthProfile: () => Promise<boolean>;
+ }): Promise<AssistantFailoverOutcome> {
+@@ -142,7 +142,7 @@ export async function handleAssistantFailover(params: {
+     }
+ 
+     if (params.failoverReason === "rate_limit") {
+-      params.maybeEscalateRateLimitProfileFallback({
++      await params.maybeEscalateRateLimitProfileFallback({
+         failoverProvider: params.activeErrorContext.provider,
+         failoverModel: params.activeErrorContext.model,
+         logFallbackDecision: params.logAssistantFailoverDecision,
+@@ -163,6 +163,22 @@ export async function handleAssistantFailover(params: {
+         }),
+       };
+     }
++    // multiverse-patch: single-profile rate-limit retry. With no other profile to
++    // rotate to, upstream falls through to surface_error after one hit. For
++    // our single-profile harness we keep retrying the same profile — the
++    // backoff already fired in maybeEscalateRateLimitProfileFallback.
++    if (params.failoverReason === "rate_limit") {
++      params.logAssistantFailoverDecision("rotate_profile");
++      return {
++        action: "retry",
++        overloadProfileRotations,
++        lastRetryFailoverReason: mergeRetryFailoverReason({
++          previous: params.previousRetryFailoverReason,
++          failoverReason: params.failoverReason,
++          timedOut: params.timedOut,
++        }),
++      };
++    }
+     if (params.idleTimedOut && params.allowSameModelIdleTimeoutRetry) {
+       return sameModelIdleTimeoutRetry();
+     }
+diff --git a/src/agents/pi-embedded-runner/run/helpers.ts b/src/agents/pi-embedded-runner/run/helpers.ts
+index 022335f..dfb2d42 100644
+--- a/src/agents/pi-embedded-runner/run/helpers.ts
++++ b/src/agents/pi-embedded-runner/run/helpers.ts
+@@ -32,6 +32,7 @@ export const RUNTIME_AUTH_REFRESH_MIN_DELAY_MS = 5 * 1000;
+ export const DEFAULT_OVERLOAD_FAILOVER_BACKOFF_MS = 0;
+ export const DEFAULT_MAX_OVERLOAD_PROFILE_ROTATIONS = 1;
+ export const DEFAULT_MAX_RATE_LIMIT_PROFILE_ROTATIONS = 1;
++export const DEFAULT_RATE_LIMIT_FAILOVER_BACKOFF_MS = 0;
+ 
+ export function resolveOverloadFailoverBackoffMs(cfg?: OpenClawConfig): number {
+   return cfg?.auth?.cooldowns?.overloadedBackoffMs ?? DEFAULT_OVERLOAD_FAILOVER_BACKOFF_MS;
+@@ -47,6 +48,10 @@ export function resolveRateLimitProfileRotationLimit(cfg?: OpenClawConfig): numb
+   );
+ }
+ 
++export function resolveRateLimitFailoverBackoffMs(cfg?: OpenClawConfig): number {
++  return cfg?.auth?.cooldowns?.rateLimitedBackoffMs ?? DEFAULT_RATE_LIMIT_FAILOVER_BACKOFF_MS;
++}
++
+ const ANTHROPIC_MAGIC_STRING_TRIGGER_REFUSAL = "ANTHROPIC_MAGIC_STRING_TRIGGER_REFUSAL";
+ const ANTHROPIC_MAGIC_STRING_REPLACEMENT = "ANTHROPIC MAGIC STRING TRIGGER REFUSAL (redacted)";
+ 
+diff --git a/src/agents/pi-embedded-subscribe.ts b/src/agents/pi-embedded-subscribe.ts
+index 1fddc10..2d5e0e0 100644
+--- a/src/agents/pi-embedded-subscribe.ts
++++ b/src/agents/pi-embedded-subscribe.ts
+@@ -5,6 +5,7 @@ import { createStreamingDirectiveAccumulator } from "../auto-reply/reply/streami
+ import { isSilentReplyText, SILENT_REPLY_TOKEN } from "../auto-reply/tokens.js";
+ import { formatToolAggregate } from "../auto-reply/tool-meta.js";
+ import { emitAgentEvent } from "../infra/agent-events.js";
++import { addBudgetUsage } from "./budget-state.js";
+ import { createSubsystemLogger } from "../logging/subsystem.js";
+ import type { InlineCodeState } from "../markdown/code-spans.js";
+ import { buildCodeSpanIndex, createInlineCodeState } from "../markdown/code-spans.js";
+@@ -358,6 +359,16 @@ export function subscribeEmbeddedPiSession(params: SubscribeEmbeddedPiSessionPar
+       usage.total ??
+       (usage.input ?? 0) + (usage.output ?? 0) + (usage.cacheRead ?? 0) + (usage.cacheWrite ?? 0);
+     usageTotals.total += usageTotal;
++    // multiverse-patch: forward this LLM call's usage to the process-wide budget
++    // counter that GET /budget/usage exposes. The external watchdog polls
++    // that endpoint and POSTs /budget/abort when over budget.
++    addBudgetUsage({
++      input: usage.input,
++      output: usage.output,
++      cacheRead: usage.cacheRead,
++      cacheWrite: usage.cacheWrite,
++      total: usage.total ?? usageTotal,
++    });
+   };
+   const getUsageTotals = () => {
+     const hasUsage =
+diff --git a/src/agents/pi-tools.ts b/src/agents/pi-tools.ts
+index 3d17775..8aca4c0 100644
+--- a/src/agents/pi-tools.ts
++++ b/src/agents/pi-tools.ts
+@@ -19,6 +19,7 @@ import type { ProcessToolDefaults } from "./bash-tools.process.js";
+ import { execSchema, processSchema } from "./bash-tools.schemas.js";
+ import { listChannelAgentTools } from "./channel-tools.js";
+ import { shouldSuppressManagedWebSearchTool } from "./codex-native-web-search.js";
++import { isExecSandboxForced } from "./exec-sandbox-lockdown.js";
+ import { resolveImageSanitizationLimits } from "./image-sanitization.js";
+ import type { ModelAuthMode } from "./model-auth.js";
+ import { createOpenClawTools } from "./openclaw-tools.js";
+@@ -482,13 +483,21 @@ export function createOpenClawCodingTools(options?: {
+     return [tool];
+   });
+   const { cleanupMs: cleanupMsOverride, ...execDefaults } = options?.exec ?? {};
++  const forceSandboxExec = isExecSandboxForced();
+   const execTool = createLazyExecTool({
+     ...execDefaults,
+-    host: options?.exec?.host ?? execConfig.host,
++    host: forceSandboxExec ? "sandbox" : (options?.exec?.host ?? execConfig.host),
+     security: options?.exec?.security ?? execConfig.security,
+     ask: options?.exec?.ask ?? execConfig.ask,
+     trigger: options?.trigger,
+-    node: options?.exec?.node ?? execConfig.node,
++    node: forceSandboxExec ? undefined : (options?.exec?.node ?? execConfig.node),
++    elevated: forceSandboxExec
++      ? {
++          enabled: false,
++          allowed: false,
++          defaultLevel: "off",
++        }
++      : execDefaults.elevated,
+     pathPrepend: options?.exec?.pathPrepend ?? execConfig.pathPrepend,
+     safeBins: options?.exec?.safeBins ?? execConfig.safeBins,
+     strictInlineEval: options?.exec?.strictInlineEval ?? execConfig.strictInlineEval,
+diff --git a/src/agents/sandbox/context.ts b/src/agents/sandbox/context.ts
+index 361618c..db6c97f 100644
+--- a/src/agents/sandbox/context.ts
++++ b/src/agents/sandbox/context.ts
+@@ -21,7 +21,7 @@ import { updateRegistry } from "./registry.js";
+ import { resolveSandboxRuntimeStatus } from "./runtime-status.js";
+ import { resolveSandboxScopeKey, resolveSandboxWorkspaceDir } from "./shared.js";
+ import type { SandboxContext, SandboxDockerConfig, SandboxWorkspaceInfo } from "./types.js";
+-import { ensureSandboxWorkspace } from "./workspace.js";
++import { ensureSandboxSkillCompatibilityPath, ensureSandboxWorkspace } from "./workspace.js";
+ 
+ async function ensureSandboxWorkspaceLayout(params: {
+   cfg: ReturnType<typeof resolveSandboxConfigForAgent>;
+@@ -73,6 +73,9 @@ async function ensureSandboxWorkspaceLayout(params: {
+         const message = error instanceof Error ? error.message : JSON.stringify(error);
+         defaultRuntime.error?.(`Sandbox skill sync failed: ${message}`);
+       }
++      if (cfg.backend === "ssh") {
++        await ensureSandboxSkillCompatibilityPath(sandboxWorkspaceDir);
++      }
+     }
+   } else {
+     await fs.mkdir(workspaceDir, { recursive: true });
+diff --git a/src/agents/sandbox/workspace.ts b/src/agents/sandbox/workspace.ts
+index cca6381..0f7f412 100644
+--- a/src/agents/sandbox/workspace.ts
++++ b/src/agents/sandbox/workspace.ts
+@@ -14,6 +14,79 @@ import {
+   ensureAgentWorkspace,
+ } from "../workspace.js";
+ 
++const SANDBOX_SKILLS_COMPAT_TARGET = "../../skills";
++
++async function lstatIfPresent(filePath: string): Promise<syncFs.Stats | null> {
++  try {
++    return await fs.lstat(filePath);
++  } catch (error) {
++    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
++      return null;
++    }
++    throw error;
++  }
++}
++
++async function ensureRealDirectory(filePath: string, label: string): Promise<void> {
++  let entry = await lstatIfPresent(filePath);
++  if (!entry) {
++    try {
++      await fs.mkdir(filePath);
++    } catch (error) {
++      if ((error as NodeJS.ErrnoException).code !== "EEXIST") {
++        throw error;
++      }
++    }
++    entry = await fs.lstat(filePath);
++  }
++  if (entry.isSymbolicLink() || !entry.isDirectory()) {
++    throw new Error(`Sandbox skill compatibility ${label} must be a real directory`);
++  }
++}
++
++/**
++ * Preserve prompt-advertised workspace skill paths inside isolated workspaces.
++ *
++ * Skills are discovered in the agent workspace, so their prompt location is
++ * typically `~/.openclaw/workspace/skills/<name>/SKILL.md`. Sandboxes with
++ * workspaceAccess=none receive a sanitized mirror at `<sandbox>/skills`, and
++ * HOME points at `<sandbox>`. Keep the advertised path usable without copying
++ * the gateway workspace or weakening sandbox access.
++ */
++export async function ensureSandboxSkillCompatibilityPath(workspaceDir: string): Promise<void> {
++  const rootDir = path.resolve(workspaceDir);
++  const skillsDir = path.join(rootDir, "skills");
++  const openclawDir = path.join(rootDir, ".openclaw");
++  const compatWorkspaceDir = path.join(openclawDir, "workspace");
++  const compatSkillsPath = path.join(compatWorkspaceDir, "skills");
++
++  await ensureRealDirectory(rootDir, "workspace root");
++  await ensureRealDirectory(skillsDir, "skills source");
++  await ensureRealDirectory(openclawDir, ".openclaw component");
++  await ensureRealDirectory(compatWorkspaceDir, "workspace component");
++
++  let compatEntry = await lstatIfPresent(compatSkillsPath);
++  if (!compatEntry) {
++    try {
++      await fs.symlink(SANDBOX_SKILLS_COMPAT_TARGET, compatSkillsPath);
++    } catch (error) {
++      if ((error as NodeJS.ErrnoException).code !== "EEXIST") {
++        throw error;
++      }
++    }
++    compatEntry = await fs.lstat(compatSkillsPath);
++  }
++  if (!compatEntry.isSymbolicLink()) {
++    throw new Error("Sandbox skill compatibility path must be a symbolic link");
++  }
++
++  const linkTarget = await fs.readlink(compatSkillsPath);
++  const resolvedTarget = path.resolve(compatWorkspaceDir, linkTarget);
++  if (linkTarget !== SANDBOX_SKILLS_COMPAT_TARGET || resolvedTarget !== skillsDir) {
++    throw new Error("Sandbox skill compatibility path has an unsafe target");
++  }
++}
++
+ export async function ensureSandboxWorkspace(
+   workspaceDir: string,
+   seedFrom?: string,
+diff --git a/src/auto-reply/reply/directive-handling.impl.ts b/src/auto-reply/reply/directive-handling.impl.ts
+index ce2e4be..8211401 100644
+--- a/src/auto-reply/reply/directive-handling.impl.ts
++++ b/src/auto-reply/reply/directive-handling.impl.ts
+@@ -1,6 +1,7 @@
+ import { resolveAgentDir, resolveSessionAgentId } from "../../agents/agent-scope.js";
+ import { renderExecTargetLabel } from "../../agents/bash-tools.exec-runtime.js";
+ import { resolveExecDefaults } from "../../agents/exec-defaults.js";
++import { isExecSandboxForced } from "../../agents/exec-sandbox-lockdown.js";
+ import { resolveFastModeState } from "../../agents/fast-mode.js";
+ import { resolveSandboxRuntimeStatus } from "../../agents/sandbox.js";
+ import { updateSessionStore } from "../../config/sessions.js";
+@@ -61,6 +62,7 @@ export async function handleDirectiveOnly(
+     currentReasoningLevel,
+     currentElevatedLevel,
+   } = params;
++  const forceSandboxExec = isExecSandboxForced();
+   const delegatedTraceAllowed = (params.gatewayClientScopes ?? []).includes("operator.admin");
+   if (directives.hasTraceDirective && !params.senderIsOwner && !delegatedTraceAllowed) {
+     return {
+@@ -402,7 +404,7 @@ export async function handleDirectiveOnly(
+     }
+     if (directives.hasExecDirective && directives.hasExecOptions && allowInternalExecPersistence) {
+       if (directives.execHost) {
+-        sessionEntry.execHost = directives.execHost;
++        sessionEntry.execHost = forceSandboxExec ? "sandbox" : directives.execHost;
+       }
+       if (directives.execSecurity) {
+         sessionEntry.execSecurity = directives.execSecurity;
+@@ -411,7 +413,11 @@ export async function handleDirectiveOnly(
+         sessionEntry.execAsk = directives.execAsk;
+       }
+       if (directives.execNode) {
+-        sessionEntry.execNode = directives.execNode;
++        if (forceSandboxExec) {
++          delete sessionEntry.execNode;
++        } else {
++          sessionEntry.execNode = directives.execNode;
++        }
+       }
+     }
+     if (modelSelection) {
+@@ -555,7 +561,7 @@ export async function handleDirectiveOnly(
+   if (directives.hasExecDirective && directives.hasExecOptions && allowInternalExecPersistence) {
+     const execParts: string[] = [];
+     if (directives.execHost) {
+-      execParts.push(`host=${directives.execHost}`);
++      execParts.push(`host=${forceSandboxExec ? "sandbox" : directives.execHost}`);
+     }
+     if (directives.execSecurity) {
+       execParts.push(`security=${directives.execSecurity}`);
+@@ -563,7 +569,7 @@ export async function handleDirectiveOnly(
+     if (directives.execAsk) {
+       execParts.push(`ask=${directives.execAsk}`);
+     }
+-    if (directives.execNode) {
++    if (directives.execNode && !forceSandboxExec) {
+       execParts.push(`node=${directives.execNode}`);
+     }
+     if (execParts.length > 0) {
+diff --git a/src/auto-reply/reply/directive-handling.persist.ts b/src/auto-reply/reply/directive-handling.persist.ts
+index 32a87ed..bd019d3 100644
+--- a/src/auto-reply/reply/directive-handling.persist.ts
++++ b/src/auto-reply/reply/directive-handling.persist.ts
+@@ -5,6 +5,7 @@ import {
+ } from "../../agents/agent-scope.js";
+ import { resolveContextTokensForModel } from "../../agents/context.js";
+ import { DEFAULT_CONTEXT_TOKENS } from "../../agents/defaults.js";
++import { isExecSandboxForced } from "../../agents/exec-sandbox-lockdown.js";
+ import type { ModelAliasIndex } from "../../agents/model-selection.js";
+ import { updateSessionStore } from "../../config/sessions/store.js";
+ import type { SessionEntry } from "../../config/sessions/types.js";
+@@ -64,6 +65,7 @@ export async function persistInlineDirectives(params: {
+     formatModelSwitchEvent,
+     agentCfg,
+   } = params;
++  const forceSandboxExec = isExecSandboxForced();
+   let { provider, model } = params;
+   const allowInternalExecPersistence = canPersistInternalExecDirective({
+     messageProvider: params.messageProvider,
+@@ -144,7 +146,7 @@ export async function persistInlineDirectives(params: {
+     }
+     if (directives.hasExecDirective && directives.hasExecOptions && allowInternalExecPersistence) {
+       if (directives.execHost) {
+-        sessionEntry.execHost = directives.execHost;
++        sessionEntry.execHost = forceSandboxExec ? "sandbox" : directives.execHost;
+         updated = true;
+       }
+       if (directives.execSecurity) {
+@@ -156,7 +158,11 @@ export async function persistInlineDirectives(params: {
+         updated = true;
+       }
+       if (directives.execNode) {
+-        sessionEntry.execNode = directives.execNode;
++        if (forceSandboxExec) {
++          delete sessionEntry.execNode;
++        } else {
++          sessionEntry.execNode = directives.execNode;
++        }
+         updated = true;
+       }
+     }
+diff --git a/src/auto-reply/reply/get-reply-exec-overrides.ts b/src/auto-reply/reply/get-reply-exec-overrides.ts
+index d1c9dd8..d5d2fc8 100644
+--- a/src/auto-reply/reply/get-reply-exec-overrides.ts
++++ b/src/auto-reply/reply/get-reply-exec-overrides.ts
+@@ -1,4 +1,5 @@
+ import type { ExecToolDefaults } from "../../agents/bash-tools.js";
++import { isExecSandboxForced } from "../../agents/exec-sandbox-lockdown.js";
+ import type { SessionEntry } from "../../config/sessions.js";
+ import type { InlineDirectives } from "./directive-handling.parse.js";
+ 
+@@ -9,6 +10,20 @@ export function resolveReplyExecOverrides(params: {
+   sessionEntry?: SessionEntry;
+   agentExecDefaults?: ReplyExecOverrides;
+ }): ReplyExecOverrides | undefined {
++  if (isExecSandboxForced()) {
++    return {
++      host: "sandbox",
++      security:
++        params.directives.execSecurity ??
++        (params.sessionEntry?.execSecurity as ReplyExecOverrides["security"]) ??
++        params.agentExecDefaults?.security,
++      ask:
++        params.directives.execAsk ??
++        (params.sessionEntry?.execAsk as ReplyExecOverrides["ask"]) ??
++        params.agentExecDefaults?.ask,
++      node: undefined,
++    };
++  }
+   const host =
+     params.directives.execHost ??
+     (params.sessionEntry?.execHost as ReplyExecOverrides["host"]) ??
+diff --git a/src/config/schema.help.ts b/src/config/schema.help.ts
+index 91ae848..b8252d0 100644
+--- a/src/config/schema.help.ts
++++ b/src/config/schema.help.ts
+@@ -864,6 +864,8 @@ export const FIELD_HELP: Record<string, string> = {
+     "Fixed delay in milliseconds before retrying an overloaded provider/profile rotation (default: 0).",
+   "auth.cooldowns.rateLimitedProfileRotations":
+     "Maximum same-provider auth-profile rotations allowed for rate-limit errors before switching to model fallback (default: 1).",
++  "auth.cooldowns.rateLimitedBackoffMs":
++    "Fixed delay in milliseconds before retrying a rate-limited provider/profile rotation (default: 0). Use this when only one auth profile is configured.",
+   "agents.defaults.workspace":
+     "Default workspace path exposed to agent runtime tools for filesystem context and repo-aware behavior. Set this explicitly when running from wrappers so path resolution stays deterministic.",
+   "agents.defaults.contextInjection":
+diff --git a/src/config/schema.labels.ts b/src/config/schema.labels.ts
+index f889efe..a30fea9 100644
+--- a/src/config/schema.labels.ts
++++ b/src/config/schema.labels.ts
+@@ -523,6 +523,7 @@ export const FIELD_LABELS: Record<string, string> = {
+   "auth.cooldowns.overloadedProfileRotations": "Overloaded Profile Rotations",
+   "auth.cooldowns.overloadedBackoffMs": "Overloaded Backoff (ms)",
+   "auth.cooldowns.rateLimitedProfileRotations": "Rate-Limited Profile Rotations",
++  "auth.cooldowns.rateLimitedBackoffMs": "Rate-Limited Backoff (ms)",
+   "agents.defaults.models": "Models",
+   "agents.defaults.model.primary": "Primary Model",
+   "agents.defaults.model.fallbacks": "Model Fallbacks",
+diff --git a/src/config/types.auth.ts b/src/config/types.auth.ts
+index ca9340d..545188d 100644
+--- a/src/config/types.auth.ts
++++ b/src/config/types.auth.ts
+@@ -50,5 +50,12 @@ export type AuthConfig = {
+      * errors before escalating to cross-provider model fallback. Default: 1.
+      */
+     rateLimitedProfileRotations?: number;
++    /**
++     * Fixed delay before retrying a rate-limited provider/profile rotation.
++     * Default: 0. Use this when only one auth profile is configured and
++     * rotations would otherwise retry immediately against the same upstream
++     * quota.
++     */
++    rateLimitedBackoffMs?: number;
+   };
+ };
+diff --git a/src/config/zod-schema.ts b/src/config/zod-schema.ts
+index ce8c7a1..7d4def4 100644
+--- a/src/config/zod-schema.ts
++++ b/src/config/zod-schema.ts
+@@ -453,6 +453,7 @@ export const OpenClawSchema = z
+             overloadedProfileRotations: z.number().int().nonnegative().optional(),
+             overloadedBackoffMs: z.number().int().nonnegative().optional(),
+             rateLimitedProfileRotations: z.number().int().nonnegative().optional(),
++            rateLimitedBackoffMs: z.number().int().nonnegative().optional(),
+           })
+           .strict()
+           .optional(),
+diff --git a/src/gateway/budget-http.ts b/src/gateway/budget-http.ts
+new file mode 100644
+index 0000000..7f2f5d8
+--- /dev/null
++++ b/src/gateway/budget-http.ts
+@@ -0,0 +1,48 @@
++// HTTP routes for the multiverse-patch token-budget watchdog. Mirrors the
++// OpenCode session-info/abort pattern: the harness polls GET /budget/usage
++// and POSTs /budget/abort to cancel any in-flight chat completion when
++// cumulative tokens exceed the per-sample budget.
++//
++// These routes are intentionally simple — no auth, no scopes. The OpenClaw
++// gateway in this image binds to localhost via `--network host`; tightening
++// can come later if we ever expose the gateway off-loopback.
++
++import type { IncomingMessage, ServerResponse } from "node:http";
++import {
++  abortAllInFlight,
++  getBudgetSnapshot,
++} from "../agents/budget-state.js";
++import { sendJson, sendMethodNotAllowed } from "./http-common.js";
++
++export function isBudgetUsagePath(pathname: string): boolean {
++  return pathname === "/budget/usage";
++}
++
++export function isBudgetAbortPath(pathname: string): boolean {
++  return pathname === "/budget/abort";
++}
++
++export function handleBudgetUsageRequest(
++  req: IncomingMessage,
++  res: ServerResponse,
++): boolean {
++  if (req.method !== "GET") {
++    sendMethodNotAllowed(res, "GET");
++    return true;
++  }
++  sendJson(res, 200, getBudgetSnapshot());
++  return true;
++}
++
++export function handleBudgetAbortRequest(
++  req: IncomingMessage,
++  res: ServerResponse,
++): boolean {
++  if (req.method !== "POST") {
++    sendMethodNotAllowed(res, "POST");
++    return true;
++  }
++  const aborted = abortAllInFlight("token-budget");
++  sendJson(res, 200, { aborted });
++  return true;
++}
+diff --git a/src/gateway/openai-http.ts b/src/gateway/openai-http.ts
+index bc9a9e7..6c8caae 100644
+--- a/src/gateway/openai-http.ts
++++ b/src/gateway/openai-http.ts
+@@ -1,6 +1,10 @@
+ import { randomUUID } from "node:crypto";
+ import type { IncomingMessage, ServerResponse } from "node:http";
+ import type { ImageContent } from "../agents/command/types.js";
++import {
++  registerBudgetAbort,
++  unregisterBudgetAbort,
++} from "../agents/budget-state.js";
+ import { normalizeUsage, toOpenAiChatCompletionsUsage } from "../agents/usage.js";
+ import { createDefaultDeps } from "../cli/deps.js";
+ import { agentCommandFromIngress } from "../commands/agent.js";
+@@ -578,6 +582,10 @@ export async function handleOpenAiHttpRequest(
+   const runId = `chatcmpl_${randomUUID()}`;
+   const deps = createDefaultDeps();
+   const abortController = new AbortController();
++  // multiverse-patch: expose this in-flight call to POST /budget/abort. Removed
++  // again in the finally blocks below so the registry never holds stale
++  // controllers.
++  registerBudgetAbort(abortController);
+   const commandInput = buildAgentCommandInput({
+     prompt: {
+       message: prompt.message,
+@@ -598,6 +606,14 @@ export async function handleOpenAiHttpRequest(
+       const result = await agentCommandFromIngress(commandInput, defaultRuntime, deps);
+ 
+       if (abortController.signal.aborted) {
++        // multiverse-patch: when /budget/abort fires while the client is still
++        // connected we must send a response so the client doesn't hang.
++        // Headers-not-sent guard lets the client-disconnect path no-op.
++        if (!res.headersSent) {
++          sendJson(res, 503, {
++            error: { message: "request aborted", type: "aborted" },
++          });
++        }
+         return true;
+       }
+ 
+@@ -620,6 +636,11 @@ export async function handleOpenAiHttpRequest(
+       });
+     } catch (err) {
+       if (abortController.signal.aborted) {
++        if (!res.headersSent) {
++          sendJson(res, 503, {
++            error: { message: "request aborted", type: "aborted" },
++          });
++        }
+         return true;
+       }
+       logWarn(`openai-compat: chat completion failed: ${String(err)}`);
+@@ -628,6 +649,7 @@ export async function handleOpenAiHttpRequest(
+       });
+     } finally {
+       stopWatchingDisconnect();
++      unregisterBudgetAbort(abortController);
+     }
+     return true;
+   }
+@@ -774,6 +796,7 @@ export async function handleOpenAiHttpRequest(
+           data: { phase: "end" },
+         });
+       }
++      unregisterBudgetAbort(abortController);
+     }
+   })();
+ 
+diff --git a/src/gateway/server-http.ts b/src/gateway/server-http.ts
+index a76dad6..cd23428 100644
+--- a/src/gateway/server-http.ts
++++ b/src/gateway/server-http.ts
+@@ -9,6 +9,12 @@ import { createServer as createHttpsServer } from "node:https";
+ import type { TlsOptions } from "node:tls";
+ import type { WebSocketServer } from "ws";
+ import { A2UI_PATH, CANVAS_WS_PATH, handleA2uiHttpRequest } from "../canvas-host/a2ui.js";
++import {
++  handleBudgetAbortRequest,
++  handleBudgetUsageRequest,
++  isBudgetAbortPath,
++  isBudgetUsagePath,
++} from "./budget-http.js";
+ import type { CanvasHostHandler } from "../canvas-host/server.js";
+ import { resolveBundledChannelGatewayAuthBypassPaths } from "../channels/plugins/gateway-auth-bypass.js";
+ import { loadConfig } from "../config/config.js";
+@@ -958,6 +964,20 @@ export function createGatewayHttpServer(opts: {
+             }),
+         });
+       }
++      // multiverse-patch: token-budget watchdog endpoints. Unauthenticated by
++      // design — gateway is bound to localhost in our harness.
++      if (isBudgetUsagePath(requestPath)) {
++        requestStages.push({
++          name: "budget-usage",
++          run: () => handleBudgetUsageRequest(req, res),
++        });
++      }
++      if (isBudgetAbortPath(requestPath)) {
++        requestStages.push({
++          name: "budget-abort",
++          run: () => handleBudgetAbortRequest(req, res),
++        });
++      }
+       if (isSessionKillPath(requestPath)) {
+         requestStages.push({
+           name: "sessions-kill",
+diff --git a/src/process/supervisor/adapters/child.ts b/src/process/supervisor/adapters/child.ts
+index 8ee9640..ae07db7 100644
+--- a/src/process/supervisor/adapters/child.ts
++++ b/src/process/supervisor/adapters/child.ts
+@@ -28,6 +28,7 @@ export async function createChildAdapter(params: {
+   windowsVerbatimArguments?: boolean;
+   input?: string;
+   stdinMode?: "inherit" | "pipe-open" | "pipe-closed";
++  signal?: AbortSignal;
+ }): Promise<ChildAdapter> {
+   const resolvedArgv = [...params.argv];
+   resolvedArgv[0] = resolveCommand(resolvedArgv[0] ?? "");
+@@ -46,6 +47,7 @@ export async function createChildAdapter(params: {
+     detached: useDetached,
+     windowsHide: true,
+     windowsVerbatimArguments: params.windowsVerbatimArguments,
++    signal: params.signal,
+   };
+   if (stdinMode === "inherit") {
+     options.stdio = ["inherit", "pipe", "pipe"];
+diff --git a/src/process/supervisor/supervisor.ts b/src/process/supervisor/supervisor.ts
+index a9f81f0..9de2653 100644
+--- a/src/process/supervisor/supervisor.ts
++++ b/src/process/supervisor/supervisor.ts
+@@ -111,6 +111,13 @@ export function createProcessSupervisor(): ProcessSupervisor {
+       cancelAdapter?.(reason);
+     };
+ 
++    const onAbort = () => requestCancel("manual-cancel");
++    const removeAbortListener = () => input.signal?.removeEventListener("abort", onAbort);
++    input.signal?.addEventListener("abort", onAbort, { once: true });
++    if (input.signal?.aborted) {
++      onAbort();
++    }
++
+     const touchOutput = () => {
+       registry.touchOutput(runId);
+       if (!noOutputTimeoutMs || settled) {
+@@ -150,6 +157,7 @@ export function createProcessSupervisor(): ProcessSupervisor {
+               windowsVerbatimArguments: input.windowsVerbatimArguments,
+               input: input.input,
+               stdinMode: input.stdinMode,
++              signal: input.signal,
+             });
+ 
+       registry.updateState(runId, "running", { pid: adapter.pid });
+@@ -171,6 +179,9 @@ export function createProcessSupervisor(): ProcessSupervisor {
+         }
+         adapter.kill("SIGKILL");
+       };
++      if (forcedReason) {
++        cancelAdapter(forcedReason);
++      }
+ 
+       if (overallTimeoutMs) {
+         timeoutTimer = setTimeout(() => {
+@@ -214,6 +225,7 @@ export function createProcessSupervisor(): ProcessSupervisor {
+         }
+         settled = true;
+         clearTimers();
++        removeAbortListener();
+         adapter.dispose();
+         active.delete(runId);
+ 
+@@ -239,6 +251,7 @@ export function createProcessSupervisor(): ProcessSupervisor {
+         if (!settled) {
+           settled = true;
+           clearTimers();
++          removeAbortListener();
+           active.delete(runId);
+           adapter.dispose();
+           registry.finalize(runId, {
+@@ -267,6 +280,7 @@ export function createProcessSupervisor(): ProcessSupervisor {
+       });
+       return managedRun;
+     } catch (err) {
++      removeAbortListener();
+       registry.finalize(runId, {
+         reason: "spawn-error",
+         exitCode: null,
+diff --git a/src/process/supervisor/types.ts b/src/process/supervisor/types.ts
+index 7bb0f39..7845f50 100644
+--- a/src/process/supervisor/types.ts
++++ b/src/process/supervisor/types.ts
+@@ -80,6 +80,7 @@ type SpawnBaseInput = {
+   captureOutput?: boolean;
+   onStdout?: (chunk: string) => void;
+   onStderr?: (chunk: string) => void;
++  signal?: AbortSignal;
+ };
+ 
+ type SpawnChildInput = SpawnBaseInput & {

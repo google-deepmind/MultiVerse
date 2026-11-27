@@ -1,0 +1,9 @@
+# API releases are imported artifacts whose file hashes are recorded. Preserve
+# their reviewed bytes exactly, without line-ending conversion; repository
+# formatters already exclude these trees.
+api_runtime/** -text -whitespace
+api_runtime/*/SHA256SUMS linguist-generated
+# Unified-diff context lines for blank source lines contain the mandatory
+# single-space context marker. Treat patch payloads as byte-preserved artifacts
+# instead of reporting that syntax as repository trailing whitespace.
+docker/patches/**/*.patch -whitespace

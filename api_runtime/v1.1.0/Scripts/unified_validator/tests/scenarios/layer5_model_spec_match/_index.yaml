@@ -1,0 +1,162 @@
+# =============================================================================
+# Layer 5: Model-Spec Match - Index Configuration
+# =============================================================================
+#
+# This file contains shared configuration for all Layer 5 scenarios.
+# Individual issue type files are in the same directory.
+# =============================================================================
+
+layer_config:
+  layer: 5
+  layer_name: model_spec_match
+  description: |
+    Compares Pydantic models with their corresponding tool spec schemas
+    using AST parsing to detect mismatches that can cause runtime issues.
+  
+  # Issue types and their default severities
+  issue_types:
+    MISSING_PROPERTY:
+      severity: error
+      description: Property in model but not in spec
+      impact: Model expects data the API won't provide
+    
+    EXTRA_PROPERTY:
+      severity: error  
+      description: Property in spec but not in model
+      impact: API accepts data the model ignores
+    
+    TYPE_MISMATCH:
+      severity: error
+      description: Types don't match between model and spec
+      impact: Type coercion or validation failures
+    
+    DEFAULT_MISMATCH:
+      severity: warning
+      description: Default values differ
+      impact: Inconsistent behavior depending on which default is used
+    
+    REQUIRED_MISMATCH:
+      severity: error
+      description: Required status doesn't match
+      impact: Validation may pass/fail unexpectedly
+    
+    NULLABLE_MISMATCH:
+      severity: warning
+      description: Nullable settings differ
+      impact: Null values may be accepted/rejected unexpectedly
+    
+    ENUM_MISMATCH:
+      severity: error
+      description: Enum values don't match
+      impact: Valid values rejected on one side
+    
+    ARRAY_ITEMS_MISMATCH:
+      severity: error
+      description: Array items schema doesn't match
+      impact: Array element validation inconsistency
+    
+    # Union-specific issue types (edge cases)
+    UNION_BRANCH_MISMATCH:
+      severity: error
+      description: Property exists in wrong Union branch
+      impact: Property may exist in Union but not in expected branch
+    
+    DISCRIMINATOR_MISMATCH:
+      severity: error
+      description: Discriminator field/value differs
+      impact: Wrong Union branch selected for validation
+    
+    UNION_STRUCTURE_MISMATCH:
+      severity: error
+      description: Union branches don't match spec anyOf options
+      impact: Some types can't be represented or are rejected
+    
+    # Duplicate property issue types
+    DUPLICATE_PROPERTY_CONFLICT:
+      severity: error
+      description: Same property name with different definitions across Union branches
+      impact: Type ambiguity - unclear which definition applies
+    
+    INHERITANCE_PROPERTY_CONFLICT:
+      severity: error
+      description: Child model redefines parent property with different type/required status
+      impact: Liskov Substitution Principle violation, type inconsistency
+    
+    DUPLICATE_NESTED_PROPERTY:
+      severity: warning
+      description: Same model reused with different requirements in different contexts
+      impact: Model can't satisfy all spec requirements simultaneously
+    
+    SPEC_DUPLICATE_KEY:
+      severity: error
+      description: Duplicate property key in spec (programmatic generation error)
+      impact: Invalid spec - undefined which definition applies
+    
+    SHADOWED_PROPERTY:
+      severity: warning
+      description: Same property name at different nesting levels with different types
+      impact: Potential confusion, though technically valid
+    
+    # additionalProperties issue types
+    ADDITIONAL_PROPERTIES_MISMATCH:
+      severity: error
+      description: Model and spec have different additionalProperties configurations
+      impact: Model accepts/rejects data differently than API expects
+    
+    # Constraint issue types
+    CONSTRAINT_MISMATCH:
+      severity: error
+      description: Validation constraints differ (min/max, length, pattern, etc.)
+      impact: Model validates differently than API - accepts/rejects different values
+    
+    # Format issue types
+    FORMAT_MISMATCH:
+      severity: error
+      description: String format validation differs (datetime, email, uri, uuid, etc.)
+      impact: Model doesn't validate format or uses wrong format type
+    
+    # Alias issue types
+    ALIAS_MISMATCH:
+      severity: error
+      description: Property name/alias doesn't match spec (e.g., snake_case vs camelCase)
+      impact: Data won't map correctly - None values or missing fields
+
+  # Files in this layer
+  scenario_files:
+    - missing_property.yaml
+    - extra_property.yaml
+    - type_mismatch.yaml
+    - default_mismatch.yaml
+    - required_mismatch.yaml
+    - nullable_mismatch.yaml
+    - enum_mismatch.yaml
+    - array_items_mismatch.yaml
+    - union_edge_cases.yaml               # Union type edge cases
+    - duplicate_property_edge_cases.yaml  # Duplicate/conflicting properties
+    - additional_properties.yaml          # additionalProperties matching
+    - constraint_mismatch.yaml            # min/max, length, pattern constraints
+    - format_mismatch.yaml                # datetime, email, uri, uuid formats
+    - alias_mismatch.yaml                 # Property name/alias mismatches
+    - positive_cases.yaml
+
+  # Common test services used in scenarios
+  test_services:
+    - test_service
+    - gridwell_mail
+    - slick
+    - zira
+
+# Type mapping reference (Python types to JSON Schema types)
+type_mapping:
+  python_to_json:
+    str: string
+    int: integer
+    float: number
+    bool: boolean
+    list: array
+    dict: object
+    List: array
+    Dict: object
+    Optional: nullable
+    Union: anyOf
+

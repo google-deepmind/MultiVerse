@@ -1,0 +1,312 @@
+[project]
+name = "google-agents-api-gen"
+version = "0.1.0"
+description = "Agents API Generator"
+requires-python = ">=3.11"
+dependencies = [
+  "bleach==6.2.0",
+  "cachetools==6.2.6",
+  "python-dateutil==2.9.0.post0",
+  "pydantic[email]==2.11.4",
+  "email_validator==2.2.0",
+  "thefuzz==0.22.1",
+  "python-Levenshtein==0.27.1",
+  "google-genai==1.38.0",
+  "python-dotenv==1.1.0",
+  "json-repair==0.44.1",
+  "beautifulsoup4==4.13.4",
+  "readability-lxml==0.8.4.1",
+  "requests==2.32.3",
+  "pymongo==4.13.0",
+  "mongomock==4.3.0",
+  "pymongo-schema==0.4.1",
+  "duckdb==1.3.0",
+  "sqlglot[rs]==26.25.3",
+  "playwright==1.52.0",
+  "nest-asyncio==1.6.0",
+  "docstring_parser==0.16",
+  "quickjs==1.19.4",
+  "mermaid-python==0.1",
+  "tzlocal==5.3.1",
+  "qdrant-client==1.14.3",
+  "Whoosh==2.7.4",
+  "scikit-learn>=1.6.0",
+  "gdown==5.2.0",
+  "openpyxl==3.1.2",
+  "python-pptx==0.6.21",
+  "tqdm==4.66.1",
+  "libcst===1.8.2",
+  "google-generativeai==0.8.5",
+  "PyPDF2==3.0.1",
+  "tabulate==0.9.0",
+  "uvicorn==0.35.0",
+  "starlette==0.47.2",
+  "psutil==7.0.0",
+  "mcp==1.12.4",
+  "jsonpath_ng==1.7.0",
+  "phonenumbers==9.0.12",
+  "litellm==1.80.0",
+  "langchain==0.3.27",
+  "langchain_openai==0.3.30",
+  "langchain_anthropic==0.3.19",
+  "deepdiff==8.6.0",
+  "wcmatch==10.1",
+  "rfc3339_validator==0.1.4",
+  "icalendar==7.0.3",
+  "reportlab==4.4.4",
+  "openapi-schema-validator==0.6.3",
+  "lark==1.2.2",
+  "polyline==2.0.2",
+  "time-machine==3.2.0",
+  
+  # Testing dependencies
+  "pytest==8.3.5",
+  "pytest-xdist>=3.6.0",
+  "coverage==7.8.0",
+  "freezegun==1.5.2",
+
+  # Development dependencies
+  "ruff>=0.8.0",
+  "mypy>=1.8.0",
+  "pre-commit>=3.6.0",
+  "import-linter>=1.9.0",
+  "markdown>=3.10",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["APIs", "Scripts"]
+norecursedirs = ["notebooks"]
+addopts = "-q"
+pythonpath = ["APIs"]
+python_files = ["test_*.py", "*_test.py"]
+
+# pytest-xdist configuration for parallel test execution
+# Use -n auto to automatically detect CPU count, or specify a number like -n 4
+# Use -n 0 to disable parallel execution
+# Use --dist=loadscope to group tests by scope (class/module) for better isolation
+# Use --dist=worksteal for better load balancing across workers
+markers = [
+    "am_pm_validation: Custom marker: am_pm_validation",
+    "bug: Marks tests that verify bug fixes",
+    "calendar_normalization: Custom marker: calendar_normalization",
+    "date_conversion: Custom marker: date_conversion",
+    "date_validation: Custom marker: date_validation",
+    "datetime_format: Custom marker: datetime_format",
+    "datetime_validation: Custom marker: datetime_validation",
+    "days_of_month_validation: Custom marker: days_of_month_validation",
+    "days_of_week_validation: Custom marker: days_of_week_validation",
+    "edge_cases: Custom marker: edge_cases",
+    "event_validation: Custom marker: event_validation",
+    "file_output: Custom marker: file_output",
+    "generated: Marks tests as auto-generated from Sim2Real scenarios",
+    "input_validation: Marks tests for input validation",
+    "integration: Marks integration tests",
+    "json_parsing: Custom marker: json_parsing",
+    "key_merging: Custom marker: key_merging",
+    "logical: Marks tests for logical validation",
+    "no_llm_mock: Marks tests that should not mock LLM calls",
+    "occurrence_validation: Custom marker: occurrence_validation",
+    "p0: Priority 0 (Critical) test cases",
+    "p1: Priority 1 (High) test cases",
+    "p2: Priority 2 (Medium) test cases",
+    "p3: Priority 3 (Low) test cases",
+    "pydantic_validation: Custom marker: pydantic_validation",
+    "recurrence: Custom marker: recurrence",
+    "referential_integrity: Marks tests for referential integrity checks",
+    "reminder_validation: Custom marker: reminder_validation",
+    "repeat_validation: Custom marker: repeat_validation",
+    "time_order: Custom marker: time_order",
+    "time_validation: Custom marker: time_validation",
+    "unicode_validation: Custom marker: unicode_validation",
+    "uri_patching: Custom marker: uri_patching",
+    "weeks_of_month_validation: Custom marker: weeks_of_month_validation",
+]
+
+[tool.ruff]
+# Ruff configuration
+preview = true
+target-version = "py311"
+line-length = 100
+exclude = [
+    "regression_testing/",
+    "scenario_testing/",
+]
+
+[tool.ruff.lint]
+ignore = [
+  "E501",  # line-too-long (explicitly ignored per project standards)
+  "B006", # mutable data structures for argument defaults
+  "B007", # unused-loop-control-variable
+  "B904",  # raise-without-from-inside-except
+  "C408",  # unnecessary-collection-call
+]
+
+select = [
+  # Original rules from approved list
+  "F541",   # f-string without placeholders (autofix)
+  "F401",   # unused imports
+  "PLR1722", # sys-exit-alias
+  "E401",   # multiple imports on one line (autofix)
+  "E502",   # redundant backslash between brackets (autofix; preview-only)
+  "E703",   # useless semicolon (autofix)
+  "W292",   # missing newline at end of file (autofix)
+
+  "I001",   # unsorted imports
+  "I002",   # missing required import (if configured)
+
+  "RUF100", # unused noqa
+  "E713",   # not in test
+  "E714",   # not is test
+  "W391",   # blank line at end of file
+  "W605",   # invalid escape sequence
+
+  "UP015",  # redundant open modes
+  "UP032",  # f-string
+
+  "B009",   # getattr with constant
+  "B010",   # setattr with constant
+
+  "ISC001", # single-line implicit string concatenation
+
+  "PIE804", # unnecessary dict kwargs
+  "PIE808", # unnecessary range start
+
+  "PT022",  # pytest useless yield fixture
+
+  "RET501", # unnecessary return None
+  "RET506", # superfluous else after raise
+  "RET507", # superfluous else after continue
+  "RET508", # superfluous else after break
+
+  # Additional autofixable rules for linting effort
+  "E262",   # inline-comment-too-many-spaces (autofix)
+  "W291",   # trailing-whitespace (autofix)
+  "W293",   # blank-line-with-whitespace (autofix)
+  "F811",   # redefinition-of-unused-name (autofix)
+  "F841",   # unused-variable (autofix)
+  "F631",   # assert-tuple (NOT autofixable)
+  "SIM201", # negate-equal-op (autofix)
+  "SIM910", # avoid-to-bool (autofix)
+  "PLW1510", # subprocess-run-without-check (autofix)
+  "PTH115", # open-file-with-contextlib (autofix)
+  "PTH204", # os-path-getmtime (autofix)
+
+  # Additional RUF rules (all autofixable)
+  "RUF019", # unnecessary-key-check (autofix)
+  "RUF021", # parenthesize-chained-operators (autofix)
+  "RUF027", # missing-f-string-syntax (autofix)
+  "RUF031", # incorrectly-parenthesized-tuple-in-subscript (autofix)
+  "RUF032", # decimal-from-float-literal (autofix)
+  "RUF039", # unnecessary-list-cast (autofix)
+  "RUF051", # unnecessary-list-comprehension (autofix)
+  "RUF055", # unnecessary-cast-to-int (autofix)
+  "RUF056", # unnecessary-cast-to-float (autofix)
+
+  # Additional PLR rules
+  "PLR0124", # comparison-with-itself (NOT autofixable)
+  "PLR1711", # useless-return (autofix)
+  "PLR1716", # unpacking-over-concatenation (autofix)
+  "PLR1730", # if-stmt-min-max (autofix)
+  "PLR1733", # unnecessary-dict-index-lookup (autofix)
+  "PLR2044", # empty-comment (autofix)
+]
+
+[tool.ruff.lint.isort]
+# isort configuration
+known-first-party = [
+  "APIs",
+  "Scripts",
+  "Utils"
+]
+
+[tool.ruff.format]
+# Ruff formatter configuration
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"
+
+[tool.mypy]
+# Target Python version
+python_version = "3.11"
+
+# Strictness settings
+check_untyped_defs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+disallow_untyped_decorators = true
+no_implicit_optional = true
+strict_equality = true
+
+# Warnings
+warn_return_any = true
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_no_return = true
+warn_unreachable = true
+
+# Imports
+ignore_missing_imports = false # Report missing type hints for all imports
+
+# Enable full strict mode
+strict = true
+
+[tool.coverage.run]
+relative_files = true
+source = ["APIs"]
+omit = ["*/m01/*", "*/tests/*", "APIs/*/tests/*", "test_*.py", "*_test.py"]
+
+[tool.importlinter]
+root_package = "APIs"
+ignore_imports = ["APIs.*.tests.*", "APIs.*.test_*"]
+include_external_packages = true
+
+# Contract 1: Prevent circular dependencies from common_utils
+# common_utils can be imported by all services but cannot import from them
+[[tool.importlinter.contracts]]
+name = "No circular dependencies from common_utils"
+type = "forbidden"
+ignore_imports = [
+  "APIs.common_utils.tests.test_service_based_error_formatter_handling -> APIs.gridwell_mail",
+]
+
+source_modules = ["APIs.common_utils"]
+forbidden_modules = [
+  "APIs.authentication",
+  "APIs.clock",
+  "APIs.docfluence",
+  "APIs.contacts",
+  "APIs.device_actions",
+  "APIs.device_setting",
+  "APIs.gridwell_drive",
+  "APIs.generic_media",
+  "APIs.generic_reminders",
+  "APIs.githut",
+  "APIs.githut_actions",
+  "APIs.gridwell_mail",
+  "APIs.gridwell_calendar",
+  "APIs.gridwell_chat",
+  "APIs.gridwell_docs",
+  "APIs.gridwell_meet",
+  "APIs.gridwell_sheets",
+  "APIs.gridwell_slides",
+  "APIs.hubscape",
+  "APIs.photogram",
+  "APIs.zira",
+  "APIs.linkedup",
+  "APIs.media_control",
+  "APIs.messages",
+  "APIs.notes_and_lists",
+  "APIs.notifications",
+  "APIs.phone",
+  "APIs.salespower",
+  "APIs.sapspend",
+  "APIs.shopster",
+  "APIs.slick",
+  "APIs.streamify",
+  "APIs.strope",
+  "APIs.cliptok",
+  "APIs.whatsup",
+  "APIs.zenhelp",
+]

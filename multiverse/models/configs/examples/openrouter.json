@@ -1,0 +1,26 @@
+{
+  "alias": "example_openrouter",
+  "name": "example-vendor/example-model",
+  "provider": "openrouter",
+  "capabilities": {
+    "context_window": 200000,
+    "max_output_tokens": 32000,
+    "supports_thinking": true,
+    "supports_sampling": true,
+    "input_modalities": [
+      "text",
+      "image"
+    ],
+    "thinking_efforts": [
+      "low",
+      "medium",
+      "high"
+    ]
+  },
+  "generation": {
+    "thinking_level": "high"
+  },
+  "metadata": {
+    "display_name": "Example vendor/Example model"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "alias": "gemini_3_7_flash",
+  "name": "gemini-3.7-flash",
+  "provider": "google",
+  "whole_toolset_discovery": true,
+  "capabilities": {
+    "context_window": 1048576,
+    "max_output_tokens": 65536,
+    "supports_thinking": true,
+    "supports_sampling": false,
+    "input_modalities": [
+      "text",
+      "image",
+      "video",
+      "audio",
+      "pdf"
+    ],
+    "attachment": true,
+    "thinking_efforts": [
+      "low",
+      "medium",
+      "high"
+    ]
+  },
+  "generation": {
+    "thinking_level": "high"
+  },
+  "pricing": {
+    "input": 0.75,
+    "output": 3.75,
+    "cache_read": 0.075,
+    "cache_write": 0
+  },
+  "metadata": {
+    "display_name": "Gemini 3.7 Flash",
+    "family": "gemini-flash",
+    "release_date": "2026-08-13"
+  }
+}

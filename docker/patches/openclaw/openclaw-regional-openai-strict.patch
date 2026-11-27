@@ -1,0 +1,47 @@
+diff --git a/src/agents/openai-strict-tool-setting.ts b/src/agents/openai-strict-tool-setting.ts
+--- a/src/agents/openai-strict-tool-setting.ts
++++ b/src/agents/openai-strict-tool-setting.ts
+@@ -1,2 +1,5 @@
+ import { readStringValue } from "../shared/string-coerce.js";
+-import { resolveProviderRequestCapabilities } from "./provider-attribution.js";
++import {
++  resolveProviderEndpoint,
++  resolveProviderRequestCapabilities,
++} from "./provider-attribution.js";
+@@ -44,6 +47,13 @@ export function resolveOpenAIStrictToolSetting(
+   model: OpenAIStrictToolModel,
+   options?: { transport?: OpenAITransportKind; supportsStrictMode?: boolean },
+ ): boolean | undefined {
++  const endpoint = resolveProviderEndpoint(optionalString(model.baseUrl));
++  if (endpoint.hostname?.endsWith(".api.openai.com")) {
++    // Regional OpenAI Responses endpoints otherwise fall through to
++    // `undefined`, which lets the server normalize authored optional fields
++    // into a strict schema. Preserve the caller's schema explicitly.
++    return false;
++  }
+   if (resolvesToNativeOpenAIStrictTools(model, options?.transport ?? "stream")) {
+     return true;
+   }
+diff --git a/src/agents/provider-attribution.test.ts b/src/agents/provider-attribution.test.ts
+--- a/src/agents/provider-attribution.test.ts
++++ b/src/agents/provider-attribution.test.ts
+@@ -1,2 +1,3 @@
+ import { describe, expect, it } from "vitest";
++import { resolveOpenAIStrictToolSetting } from "./openai-strict-tool-setting.js";
+ import {
+@@ -14,1 +15,12 @@
+ describe("provider attribution", () => {
++  it("opts regional OpenAI Responses routes out of schema normalization", () => {
++    expect(
++      resolveOpenAIStrictToolSetting({
++        provider: "openai",
++        api: "openai-responses",
++        baseUrl: "https://us.api.openai.com/v1",
++        id: "gpt-5.4",
++      }),
++    ).toBe(false);
++  });
++
+   it("resolves the canonical OpenClaw product and runtime version", () => {
+     const identity = resolveProviderAttributionIdentity({
+       OPENCLAW_VERSION: "2026.3.99",

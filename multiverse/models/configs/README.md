@@ -1,0 +1,472 @@
+# Model configuration guide
+
+Add a model for a supported provider with **one JSON file**. Describe the model
+and the settings you want for evaluation; adapters generate routine harness
+configuration. No Python edits or harness templates are needed for the providers
+listed below. A new provider or an unsupported API still needs adapter work.
+
+## Quick start
+
+1. Copy a [provider example](#provider-examples) from `examples/` into the top
+   level of `multiverse/models/configs/`. Use a descriptive filename; it does
+   not have to match the model ID.
+2. Replace the example alias and provider model ID. Fill in **verified** limits,
+   modalities, and reasoning settings. Example values are illustrative.
+3. Set credentials and [run an evaluation](#run-an-evaluation) using the JSON
+   **alias**. Commit only the model JSON. The launcher validates the selected
+   configuration and supplies each harness's runtime settings automatically.
+
+The optional
+`uv run python tools/validate_model_config.py --file path/to/model.json`
+checker explains settings without starting an evaluation.
+
+## What is required?
+
+| Field | Meaning |
+| --- | --- |
+| `alias` | Unique command-line name, preferably lowercase with underscores. |
+| `name` | Exact provider model ID, including any vendor prefix and original case. |
+| `provider` | `openai`, `anthropic`, `google`, `openrouter`, or `vllm`. |
+
+Every configuration also declares, explicitly, `capabilities.supports_thinking`
+and `capabilities.supports_sampling` (`true` or `false`, even when the value
+matches a default) and a `generation` section (`{}` when nothing differs from
+the defaults). A model that sends an effort also declares
+`capabilities.thinking_efforts` and `generation.thinking_level`. Managed vLLM
+models also require `deployment`. For predictable onboarding across harnesses,
+use the complete provider examples: declare `capabilities.context_window` and
+`capabilities.max_output_tokens`, plus the generation settings that the model's
+API needs. Use the provider's published limits. OpenCode requires declared context and output limits; its catalog is built
+from the registry at startup. Other integrations can use their SDK metadata
+or discovery paths when settings are omitted.
+
+| Section | What belongs here |
+| --- | --- |
+| `capabilities` | What the model is and accepts: limits, modalities, whether it thinks and samples, its effort ladder and Anthropic thinking request format. Required. |
+| `generation` | What an evaluation sends: effort level, temperature, thinking budget, betas, and Responses replay. Required (may be `{}`). |
+| `pricing` | Optional known rates in USD per million tokens. |
+| `metadata` | Optional display name, family, and release date. |
+| `advanced` | Integration exceptions; leave it out for ordinary onboarding. |
+| `deployment` | Required for managed vLLM registrations; forbidden for API providers. |
+
+Limits are declared only in `capabilities`. `max_output_tokens` is the model's output
+limit and the cap sent on routes that send one. OpenRouter requests carry no
+cap: declare the smallest limit across the hosts your pins allow, which can
+leave no room for the prompt. Harnesses with their own per-call budgets keep
+them (OpenCode sends at most 32,000; OpenHands applies its SDK default when no
+cap is sent). For vLLM, every limit must fit `deployment.max_model_len` and the
+output cap must leave room for the prompt. Omitted limits keep adapter defaults.
+
+For a model with a configuration file, adapters take the provider from the
+`provider` field, not from the model name, and OpenRouter routing pins come
+only from the file. A record without a configuration file (a local
+`models.json` override or an unregistered provider-qualified reference) is
+matched to a provider by its name.
+
+## Managed vLLM models in the same directory
+
+For an existing local or external vLLM server, a JSON file with `provider:
+"vllm"` and no `deployment` registers the model's client settings for evals.
+It does not register a server profile with the secured deployment controller.
+The [Qwen3-1.7B test model](vllm-qwen3-1.7b-e2e.json) uses this form because
+its 65,536-token test server needs Hugging Face overrides the controller does
+not support. Select its endpoint with `--vllm_profile local` and the
+`LOCAL_VLLM_*` environment variables.
+
+Copy [the vLLM template](examples/vllm.json) into this directory. Its pinned
+SmolLM3 revision is a concrete example; choose server limits and parsers that
+fit your model and hardware. Edit these three independent names:
+
+- `alias`: selector for action, user simulator, and verifier models.
+- `name`: exact name advertised by the inference server.
+- `deployment.profile_id`: stable ID enabled in the host's server configuration.
+
+`capabilities` declares the client limits. `deployment` pins the repository,
+revision, server capacity and parsers. Never duplicate `served_model_name` inside
+`deployment`; it comes from `name`. Changing a filename does not change identity.
+Client limits must fit server capacity. Unsupported vLLM generation settings
+fail validation rather than being silently discarded. Variants share the same
+server settings and may override supported evaluation settings.
+
+```sh
+uv run python tools/validate_model_config.py --file path/to/model.json --vllm_profile local
+multiverse eval --action_models example_local_model --user_simulator_model example_local_model \
+  --verifier_model example_local_model --vllm_profile local \
+  --input hf://datasets/google/MultiVerse@v1.1.0/data/ST
+```
+
+Set `LOCAL_VLLM_API_BASE` and `LOCAL_VLLM_API_KEY` in the runner environment
+for `--vllm_profile local`, or the `HOSTED_VLLM_*` variables for `hosted` (see
+the [deployment guide](../../../tools/vllm/README.md)).
+
+Only top-level JSON files are discovered. API and vLLM documents can sit side by
+side.
+
+A provider-qualified reference uses the primary declaration for that wire ID.
+Select a variant's alias to use its different generation settings or limits;
+unselected variants do not replace the primary in another run's catalog.
+
+For editor completion, generate a local schema from the authoritative Python
+and Pydantic types and associate it with `configs/*.json` in your editor:
+
+```sh
+uv run python tools/validate_model_config.py --schema > /tmp/model.schema.json
+```
+
+The checker also enforces cross-field and transport rules which JSON Schema
+cannot fully express. Its static report does not certify endpoint availability,
+GPU compatibility or actual tool calling. Pricing is optional.
+
+## Provider requirements
+
+Each provider needs a credential and a few settings in the model JSON.
+Credentials belong in the shell or `.env`, never in the JSON. `api_key_env` can
+name a different credential variable; its value is the variable's name, not its secret.
+The settings named in the last column of the table are fields of the model JSON.
+
+| Provider | Default credential | What to declare in the model JSON |
+| --- | --- | --- |
+| OpenAI | `OPENAI_API_KEY` | Every harness uses the Responses API; there is no API setting to declare. A chat-completions-only server is not an `openai` model; serve it as `vllm`. Reasoning, sampling restrictions, and replay are explicit model facts. |
+| Anthropic | `ANTHROPIC_API_KEY` | Enable thinking only when supported. Set `capabilities.thinking_contract` to `"manual_budget"` with `generation.thinking_budget_tokens`, or to `"adaptive"` without a budget. Declare the output limit. |
+| Google | `GEMINI_API_KEY` | Uses Google AI Studio. Declare the selected reasoning level. Models rejecting sampling declare `capabilities.supports_sampling: false`. |
+| OpenRouter | `OPENROUTER_API_KEY` | Use a vendor-qualified `name`. Declare reasoning/replay when supported. Provider and precision pins are optional. |
+
+`capabilities.thinking_contract` applies to Anthropic models only. It names the
+format of the thinking request that the model accepts: `"manual_budget"` sends
+a fixed token budget (`generation.thinking_budget_tokens`), and `"adaptive"`
+sends an effort level and no budget.
+
+Thinking is a capability: `capabilities.supports_thinking: true` declares a
+thinking model, and every harness then requests thinking from it. A thinking
+model must declare how much it thinks and what it accepts:
+`generation.thinking_level` (there is no default effort) and
+`capabilities.thinking_efforts`, the provider's effort ladder, which must
+contain the level. The one exception is an Anthropic `manual_budget` model
+that sends no effort: its thinking is set by `generation.thinking_budget_tokens`
+and it declares neither a level nor a ladder. Variants inherit the level and
+cannot clear it. Copy the ladder from the provider's documentation (for
+example Google's thinking page lists `minimal` for Gemini 3 Flash but not for
+Gemini 3.1 Pro); when a provider documents none, declare `low`/`medium`/`high`,
+the efforts every provider accepts. An effort outside the ladder, or an
+unknown name, is refused when the model is selected, on every harness; it is
+never remapped. A `manual_budget` Claude without
+`thinking_effort_with_manual_budget` takes its budget, not an effort, so
+selecting one is refused. A model with `supports_thinking: false` gets no
+thinking configuration from any harness.
+`MULTIVERSE_REASONING_EFFORT` is a Hermes-only run override: the runner checks
+it against each action model's ladder before the run starts and refuses it
+for any other harness (use a variant's `thinking_level` instead).
+
+## Provider examples
+
+These schema-tested templates live in `multiverse/models/configs/examples/`.
+They are not automatically loaded: the registry reads only top-level JSON files
+in `configs/`. Copy a template into that top level to register your model.
+Their IDs are fictitious and limits/prices are illustrative. Replace them with
+verified model facts before running an evaluation. Do not copy a feature flag
+unless the model supports it. None requires an `advanced` block.
+
+| Start here | Use when |
+| --- | --- |
+| [OpenAI standard](examples/openai-standard.json) | No reasoning is requested. |
+| [OpenAI Responses](examples/openai-responses.json) | `high` reasoning effort, no sampling, encrypted reasoning replay. Includes an optional illustrative pricing section. |
+| [Anthropic standard](examples/anthropic-standard.json) | No reasoning is requested. |
+| [Anthropic manual thinking](examples/anthropic-manual.json) | Manual thinking budget; the output cap must exceed that budget. |
+| [Anthropic adaptive thinking](examples/anthropic-adaptive.json) | Adaptive thinking with an explicit `high` effort. |
+| [Google with variants](examples/google.json) | One provider model with separate `high` and `low` aliases. |
+| [Managed vLLM](examples/vllm.json) | Pinned local model with shared generation settings and a `deployment` section. |
+| [OpenRouter](examples/openrouter.json) | Vendor-qualified model, reasoning enabled, and reasoning replay. |
+
+## Harness requirements
+
+The optional checker examines all modes by default; narrow the checks when useful:
+
+```bash
+uv run python tools/validate_model_config.py --model gpt_6_astra
+uv run python tools/validate_model_config.py --all --json
+uv run python tools/validate_model_config.py --file multiverse/models/configs/examples/anthropic-adaptive.json --harness openclaw --harness hermes
+```
+
+The checker reads files only: no credentials, provider calls, Docker startup,
+or generated-file writes. It checks candidates against the current registry
+for duplicate identities and expands all variants. Checking an existing registry
+file does not count that same file twice.
+
+Its results distinguish:
+
+- **valid_local_configuration**: local parsing and adapter configuration succeeded.
+- **configuration_error**: fix the reported file/variant/field; the command exits nonzero.
+- **external_verification_required**: the configuration depends on an external or
+  bundled runtime catalog/discovery that this offline check cannot confirm.
+
+Output shows advertised limits, request settings, the selected API,
+and the sources of defaults. JSON output includes adapter options. Every result
+still needs a request test to establish provider availability and API
+acceptance. Missing pricing is informational and does not prevent evaluation.
+
+
+| Mode | What is derived automatically, and what to check |
+| --- | --- |
+| Native `llm_agent` | Uses shared generation settings and sends the declared output cap, except to OpenRouter. |
+| OpenCode | Catalog metadata and standard provider reasoning options derive from shared settings. Every selected ID needs declared context/output limits. Responses replay settings generate the matching provider options. |
+| OpenClaw | Gateway registration, template mechanics, and supported modalities derive from the provider and the declared limits. Explicit endpoint overrides take precedence. OpenRouter models use the gateway's own context discovery and output budget. Manual thinking uses the gateway SDK's effort-to-budget mapping; the shared manual budget is not forwarded on that path, which the checker flags for external verification. |
+| Hermes | Anthropic declarations supply the thinking request format for each exact model ID. References without a configuration file (local overrides, unregistered IDs) are matched by model-name prefix. OpenRouter context uses live discovery. |
+| OpenHands | Selected model settings and routing pins are serialized into the evaluator. Missing SDK capability entries derive from the declaration without authoring prices or request caps. OpenAI, no-sampling and manual-budget Claude models send the declared limits; other models use the SDK's defaults. |
+
+**A declared limit is not a promise of identical request payloads across harnesses.**
+Each harness keeps its own budget and compaction policies. Use request captures
+and smoke tests for the modes you intend to support.
+
+The checker also flags SDK transformations that need request verification.
+For example, OpenHands' pinned LiteLLM may map an unfamiliar Google ID's
+reasoning effort to a token budget instead of a thinking-level field. Adding
+capability metadata does not by itself prove that an SDK path accepts the request.
+
+Adding a model needs no manual image rebuild; the evaluation launcher builds
+the required runtime images. Do not add internal serialization versions to the
+JSON.
+
+### Advanced settings: exceptions and compatibility
+
+Most new configurations should omit this section. Shared facts cannot be
+contradicted by an exception. An auxiliary call can deliberately have a different
+reasoning policy from the main action call.
+
+| Object | Appropriate uses |
+| --- | --- |
+| `advanced.opencode` | Optional experimental catalog modes, interleaved reasoning metadata, auxiliary-call settings, or exceptional provider options. Responses replay cannot be contradicted by `store: true` or by dropping encrypted reasoning content. |
+| `advanced.openclaw` | Exceptional gateway entries. `use_catalog_defaults: true` keeps OpenClaw on its built-in catalog row instead of a derived gateway entry. `gemini-3-flash-preview` keeps it: the gateway's baked catalog already describes that model, and a derived entry would replace the baked context and output limits with the declared ones, which cannot be verified offline. |
+| `advanced.hermes` | Optional profile settings, and `adaptive_guard_prefix`, the model-name prefix that Hermes treats as adaptive-only. Anthropic models derive the prefix from the declared `thinking_contract`. |
+| `advanced.openhands` | Optional LLM constructor settings. The same LLM is used for action and compaction calls. |
+| `advanced.litellm` | `register_costs: true` registers the declared prices with LiteLLM and requires `pricing`. `register_reasoning` registers reasoning support with LiteLLM: OpenRouter thinking models register automatically, and `false` keeps the SDK's own handling. |
+
+### Harness-owned options
+
+To use an option supported by your installed harness, put it under
+`advanced.<harness>.options`. These objects accept JSON strings, numbers,
+booleans, arrays, nested objects, and `null`, including new fields that this
+repository does not recognize. You do not need to extend a field allowlist.
+
+Each adapter forwards the object to a specific destination:
+
+| Configuration object | Runtime destination |
+| --- | --- |
+| `advanced.opencode.options` | Selected model's provider `options`, merged with derived reasoning/replay settings. |
+| `advanced.opencode.auxiliary_options` | OpenCode's options for auxiliary-model calls; separate from main-action options. |
+| `advanced.openclaw.options` | `agents.defaults` in the gateway configuration. For provider request options, nest them under `params`. |
+| `advanced.hermes.options` | Hermes profile `config.yaml`, merged with generated defaults. |
+| `advanced.openhands.options` | OpenHands `LLM` constructor. Provider completion extras belong under `litellm_extra_body` when supported by the installed SDK. |
+
+For example, this customizes Hermes's compaction threshold while keeping the
+model's shared generation settings:
+
+```json
+{
+  "advanced": {
+    "hermes": {
+      "options": {
+        "compression": {"threshold": 0.9}
+      }
+    }
+  }
+}
+```
+
+This is a fragment to merge into a complete model file. Most models need no
+options. Objects merge recursively; arrays and scalar values replace defaults.
+`null` is forwarded as JSON null, so its meaning depends on the harness. Use
+nested objects, not dotted paths, for OpenClaw options.
+
+The shared schema and the outer `advanced` structure remain validated. Model
+identity, credentials, endpoints, routing, shared limits, sampling, and main
+reasoning settings must use their existing fields. Options cannot replace those
+fields or the adapter's evaluation wiring (for example MCP servers or sandbox
+configuration). Existing explicit replay requirements also remain enforced.
+Do not put credentials or other secrets into model JSON.
+
+**Validation belongs to the installed harness, SDK, or provider.** Our checker
+checks JSON structure and these shared boundaries, then reports forwarded
+options as `external_verification_required`, without printing their values. It
+does not claim a new option is supported, detect every deprecated option, or
+verify its request effect. The upstream consumer may reject, warn about, or
+ignore an unsupported option. Check its version's documentation and capture a
+request or run a smoke evaluation when adding an option. Updating options does
+not upgrade a pinned harness or change the APIs it supports.
+
+All forwarded options are saved with run settings and included in resume
+identity comparisons. Changing one requires a fresh run. A run saved without
+forwarded options can be resumed only while the options are absent and the
+rest of the behavior matches.
+
+A configuration that sets `advanced.openclaw.gateway_template` itself can use
+`claude-sonnet-4-5` / `claude-opus-4-5` (Anthropic), `flash` / `pro` /
+`flash-lite` (Google), and `gpt-5.2` / `gpt-5.2-pro` / `gpt-5-mini` /
+`gpt-5-nano` (OpenAI). Projection flags and explicit API/endpoint settings are
+optional; a derived template does not need them. Gateway price overrides
+require all four rates, including cache rates; never invent zero rates to satisfy
+validation.
+
+## Field reference
+
+`capabilities` and `generation` are required; `pricing`, `metadata` and
+`advanced` may be omitted. Every setting other than identity, credentials, and
+routing lives in a section; a top-level setting such as `max_tokens` is
+rejected as an unknown field.
+
+### Identity, credentials, and routing
+
+| Field | Default / usage |
+| --- | --- |
+| `api_key_env` | Provider default from the table above. Custom variable name; never a credential value. |
+| `api_base_env` | Omitted. Names an environment variable for a custom endpoint on adapters that support it; it is not a URL and does not switch providers or transports. |
+| `openrouter_provider_pin` | Omitted. Array of serving-provider names; OpenRouter only. |
+| `openrouter_quantization_pin` | Omitted. Array of allowed precisions; OpenRouter only. |
+| `whole_toolset_discovery` | `false`. Opt-in for built-in models whose full tool catalog has been verified against context limits. Ordinary onboarding should leave it off. |
+| `variants` | Omitted. Alias-to-override mapping; see below. |
+
+### Capabilities
+
+| Field | Default / usage |
+| --- | --- |
+| `context_window`, `max_input_tokens`, `max_output_tokens` | Undeclared. Positive integer limits; input cannot exceed context. Declare `max_input_tokens` only when the provider publishes a separate input limit; otherwise the input limit falls back to `context_window`. These are model capabilities; when and how a harness compacts is its own policy (OpenCode and OpenClaw reserve a token budget, OpenHands compacts by event count). `max_output_tokens` is also the request output cap on routes that send one (not OpenRouter). Required with `manual_budget` and must be greater than `thinking_budget_tokens`. |
+| `supports_thinking` | Required, `true` or `false`. Whether the model thinks; every harness requests thinking from a thinking model and none from any other. Reasoning replay across tool turns follows it (OpenRouter reasoning fields, Google thought signatures); it is not configurable. Google thinking models use the Gemini 3 thinking-level request format (level from the declared effort, no sampling when `supports_sampling` is false) whatever their name; budget-only models such as Gemini 2.5 are not supported. |
+| `supports_sampling` | Required, `true` or `false`. `false` makes requests omit temperature and the other sampling parameters. Otherwise every path sends `generation.default_temperature` and no top_p/top_k, except that an Anthropic request with thinking enabled carries no sampling parameters (the API rejects them with thinking). |
+| `input_modalities`, `output_modalities` | Undeclared. Arrays such as `["text", "image"]`. Each adapter exposes only the modalities it supports. |
+| `attachment` | Undeclared. Catalog attachment support. |
+| `thinking_efforts` | Required for a thinking model that sends an effort; rejected otherwise. The provider's effort ladder in weakest-first order: a subset of `minimal`, `low`, `medium`, `high`, `xhigh`, `max`, lowercase. Must contain `generation.thinking_level`. |
+| `thinking_contract` | Undeclared. Anthropic only: `"manual_budget"` or `"adaptive"`, the thinking request format the model accepts. Required for an Anthropic thinking model with declared limits. |
+| `thinking_effort_with_manual_budget` | `false`. The model accepts an effort alongside a manual budget (Opus 4.5); requires `manual_budget`. |
+| `adaptive_thinking_required` | `false`. Requires `thinking_contract: "adaptive"`. |
+
+### Generation
+
+| Field | Default / usage |
+| --- | --- |
+| `thinking_level` | Required when `capabilities.supports_thinking` is true (except a `manual_budget` Claude without `thinking_effort_with_manual_budget`); otherwise omit it. The effort sent, for example `"low"` or `"high"`; must be on `capabilities.thinking_efforts`. |
+| `default_temperature` | `1.0`. Finite number sent by every client and harness when the model supports sampling; it cannot be `null` then. Omitted (and must not be declared) when `supports_sampling` is false. |
+| `thinking_budget_tokens` | `null`. Positive integer token budget sent with `manual_budget`; required there, rejected otherwise. |
+| `betas` | `null`. Array of Anthropic beta header strings sent with requests. |
+| `responses_reasoning_replay` | `false`. Send encrypted Responses reasoning items back on the native OpenAI replay path (`store: false`); requires an OpenAI thinking model. |
+
+### Pricing and metadata
+
+| Field | Default / usage |
+| --- | --- |
+| `pricing.input`, `pricing.output` | Both required **if `pricing` is supplied**. Finite, non-negative USD per million tokens. |
+| `pricing.cache_read`, `pricing.cache_write` | Optional unless required by gateway pricing. Same units. OpenAI and Google do not bill cache writes: declare `cache_write: 0`. |
+| `pricing.context_tiers` | Optional object keyed by token thresholds. The pinned integrations support `"200000"` for OpenCode's context tier and `"272000"` for LiteLLM's tier. Values contain named prices using the same four rate keys. |
+| `pricing.modes` | Optional named rates for OpenCode experimental modes. Each mode must exist under `advanced.opencode.catalog.experimental.modes`. |
+| `metadata.display_name`, `metadata.family`, `metadata.release_date` | Optional non-empty strings. Use `YYYY-MM-DD` for the release date. |
+
+## Files, aliases, and variants
+
+- The loader reads **all top-level `*.json` files** in this directory once at
+  module import. It validates the whole registry, not just the selected model.
+  An invalid unrelated file can therefore prevent an evaluation from starting.
+- Filenames need not match `name` or `alias`. Model-like names are recommended
+  for readability. `README.md` and files inside the `examples/`
+  subdirectory are not loaded as built-in model configurations.
+- Keep one file per `(provider, name)` pair. Register different settings for
+  that same model under `variants`, rather than duplicating files.
+- Select the root `alias` or a variant key with `--action_models`. A filename
+  or a file's position does not select a reasoning variant. Use the alias to
+  preserve variant-specific behavior instead of relying on shared wire-ID lookup.
+- Variants merge nested objects. Arrays replace inherited arrays; `null`
+  clears a nullable field. Variants cannot override `alias`, `name`, or
+  `provider`. Non-nullable sections cannot be cleared wholesale.
+- Keep shipped aliases stable. New model aliases need no Python edits.
+- Enum names derive from aliases. Do not add `enum_name` or `order` fields.
+  Discovery is deterministic: filenames first, then variant aliases in sorted
+  order.
+
+## Run an evaluation
+
+After saving the JSON, use the normal evaluation command. Restart running
+processes to load edits.
+
+Set the action-model credential and credentials for your chosen user simulator
+and verifier models. Then replace the example alias and dataset reference:
+
+```bash
+export MULTIVERSE_DATASET=hf://datasets/google/MultiVerse@v1.1.0/data/ST
+
+uv run multiverse eval --eval_name model_smoke \
+  --action_models example_openai_responses --input "$MULTIVERSE_DATASET" --limit 1
+
+uv run multiverse eval --eval_name model_smoke_opencode --harness opencode \
+  --action_models example_openai_responses --input "$MULTIVERSE_DATASET" --limit 1
+```
+
+Use `--harness hermes`, `--harness openhands`, or `--harness openclaw` for the
+other harnesses. Test every mode you intend to support; a native-client pass
+does not validate a harness's request translation. To select a variant, use
+its alias, for example `--action_models gemini_3_1_pro_low`.
+Pass multiple aliases as a comma-separated list, for example
+`--action_models gemini_3_1_pro_low,gemini_3_1_pro_high`.
+
+## Common validation errors
+
+| Error | Fix |
+| --- | --- |
+| Missing identity or unknown field | Supply `alias`, `name`, and a supported `provider`; use the exact nested field names above. |
+| Missing explicit declaration | Declare `capabilities.supports_thinking`, `capabilities.supports_sampling`, a `generation` section, and for a model that sends an effort `capabilities.thinking_efforts`. |
+| Duplicate JSON key, alias, or derived enum name | Remove duplicate keys. Use distinct aliases that also remain distinct after uppercasing and replacing punctuation with underscores. |
+| Duplicate provider/model | Move alternate settings into the existing file's `variants`. |
+| Top-level setting reported as an unknown field | Move it into its section; limits belong in `capabilities`. |
+| Invalid type or limit | Use JSON numbers and booleans, not quoted strings; limits must be positive integers. |
+| Thinking level without thinking support | Enable thinking only if the model supports it, or remove the effort setting. |
+| Effort outside the ladder | Correct `thinking_efforts` or select a supported effort explicitly. |
+| Manual budget conflict | Supply a budget for `manual_budget` and set `capabilities.max_output_tokens` greater than that budget. Omit the budget for `adaptive`. |
+| Sampling disabled | `capabilities.supports_sampling: false` automatically suppresses temperature and the other sampling parameters. |
+| Missing catalog/gateway limits | Declare context and output limits; enable the capability projection flags when a gateway template needs them. |
+| Incomplete gateway pricing | Supply all four rate fields when pricing is published to a gateway template. |
+| Generated policy collision | Check models/variants that share a policy lookup name; some generated policies are keyed by the final model-ID segment. |
+
+Errors include the offending file and, where applicable, the variant and nested
+field. A missing or empty configuration directory fails at startup. API errors
+such as unsupported reasoning, unavailable routing pins, or excessive tool
+counts require a runtime smoke test; passing JSON validation does not rule them out.
+
+## Local model overrides
+
+For a temporary experiment, an optional `models.json` in the repository root
+can override a canonical `provider/model` reference. A built-in alias continues
+to use its committed registration. Local records use the flat input format
+shown below; built-in files use the nested sections documented above.
+
+```json
+{
+  "openai/gpt-5.6-sol": {
+    "name": "gpt-5.6-sol",
+    "provider": "openai",
+    "api_key_env": "OPENAI_API_KEY",
+    "default_temperature": 1.0,
+    "supports_thinking": true,
+    "thinking_level": "high",
+    "thinking_efforts": ["low", "medium", "high", "xhigh", "max"],
+    "max_tokens": 64000
+  }
+}
+```
+
+Local records use this flat shape: `supports_thinking`, `thinking_efforts`,
+`thinking_contract` and `thinking_effort_with_manual_budget` are top-level
+keys here. Unknown keys are rejected with the record's key in the error.
+
+Select this record with `--action_models openai/gpt-5.6-sol`, or use the
+explicit `litellm/openai/gpt-5.6-sol` transport where supported. Output-cap
+forwarding still depends on the adapter as described above. A reference with
+no registration or override defaults to temperature `1.0`, thinking disabled,
+and no explicit configuration output cap; provider/client fallbacks still apply.
+
+The runner freezes local records for each evaluation and passes the snapshot
+to workers and evaluators. The file is not needed by the Docker build. Edits
+take effect on the next run; local records do not grant `whole_toolset_discovery`. Use a built-in JSON file for published
+comparisons. `api_key_env: "not_needed"` is only for an endpoint that requires
+no credential.
+
+## Other configuration sources
+
+The schema is defined in [shared_settings.py](../shared_settings.py), identity
+and loading in [model_config.py](../model_config.py), and runtime projections
+in [harness_artifacts.py](../harness_artifacts.py).

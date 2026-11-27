@@ -1,0 +1,181 @@
+{
+  "global": {
+    "indent": null,
+    "encoding": "utf-8",
+    "create_dirs_on_save": false,
+    "clear_on_load_state": true,
+    "validate_on_load": true,
+    "validate_on_save": true,
+    "validate_on_get": true,
+    "validate_references": true,
+    "roundtrip_on_load": true,
+    "run_generators_on_load": false,
+    "validation_mode": "strict",
+    "capture_initial_state": false,
+    "load_mode": "replace",
+    "model_dump_kwargs": {}
+  },
+  "services": {
+    "airline": {
+      "indent": 2
+    },
+    "ces_account_management": {
+      "indent": 2,
+      "model_dump_kwargs": {
+        "by_alias": true
+      }
+    },
+    "ces_flights": {
+      "indent": 2,
+      "model_dump_kwargs": {
+        "by_alias": true
+      }
+    },
+    "ces_loyalty_auth": {
+      "indent": 2,
+      "capture_initial_state": true,
+      "model_dump_kwargs": {
+        "by_alias": true
+      }
+    },
+    "ces_tech_support": {
+      "indent": 2,
+      "model_dump_kwargs": {
+        "by_alias": true
+      }
+    },
+    "clock": {
+      "indent": 2,
+      "create_dirs_on_save": true
+    },
+    "ces_system_activation": {
+      "model_dump_kwargs": {
+        "by_alias": true
+      }
+    },
+    "contacts": {
+      "indent": 2,
+      "model_dump_kwargs": {
+        "by_alias": true
+      }
+    },
+    "device_setting": {
+      "create_dirs_on_save": true
+    },
+    "generic_media": {
+      "indent": 2
+    },
+    "githut_actions": {
+      "indent": 2,
+      "create_dirs_on_save": true
+    },
+    "gridwell_calendar": {
+      "indent": 2
+    },
+    "gridwell_chat": {
+      "capture_initial_state": true
+    },
+    "gridwell_search": {
+      "indent": 2
+    },
+    "gridwell_meet": {
+      "indent": 2,
+      "create_dirs_on_save": true
+    },
+    "hubscape": {
+      "indent": 2,
+      "create_dirs_on_save": true,
+      "model_dump_kwargs": {
+        "by_alias": true
+      }
+    },
+    "photogram": {
+      "indent": 2,
+      "load_mode": "merge"
+    },
+    "zira": {
+      "indent": 2,
+      "capture_initial_state": true
+    },
+    "linkedup": {
+      "indent": 2,
+      "create_dirs_on_save": true
+    },
+    "media_control": {
+      "indent": 2,
+      "create_dirs_on_save": true,
+      "clear_on_load_state": false
+    },
+    "messages": {
+      "indent": 2,
+      "create_dirs_on_save": true,
+      "capture_initial_state": true,
+      "model_dump_kwargs": {
+        "by_alias": true
+      }
+    },
+    "notes_and_lists": {
+      "indent": 2,
+      "capture_initial_state": true
+    },
+    "notifications": {
+      "indent": 2,
+      "clear_on_load_state": false
+    },
+    "phone": {
+      "indent": 2,
+      "capture_initial_state": true
+    },
+    "sapspend": {
+      "indent": 2,
+      "capture_initial_state": true,
+      "create_dirs_on_save": true
+    },
+    "salespower": {
+      "indent": 2,
+      "create_dirs_on_save": true,
+      "capture_initial_state": true
+    },
+    "slick": {
+      "indent": 2,
+      "create_dirs_on_save": true,
+      "capture_initial_state": true
+    },
+    "streamify": {
+      "indent": 2,
+      "create_dirs_on_save": true,
+      "capture_initial_state": true
+    },
+    "strope": {
+      "indent": 2,
+      "create_dirs_on_save": true
+    },
+    "cliptok": {
+      "indent": 4,
+      "create_dirs_on_save": true
+    },
+    "whatsup": {
+      "indent": 2,
+      "create_dirs_on_save": true,
+      "capture_initial_state": true
+    },
+    "youtube_tool": {
+      "roundtrip_on_load": false
+    },
+    "workday": {
+      "indent": 2,
+      "create_dirs_on_save": true,
+      "roundtrip_on_load": true
+    },
+    "zenhelp": {
+      "clear_on_load_state": false,
+      "model_dump_kwargs": {
+        "by_alias": true
+      }
+    },
+    "gridwell_home": {
+      "indent": 2,
+      "capture_initial_state": true
+    }
+  }
+}

@@ -1,0 +1,1271 @@
+[
+  {
+    "name": "make_call",
+    "description": "Make a call to a single recipient with exactly one phone number endpoint.\n\nTo resolve the phone number endpoint, you may have to call one or more tools\nprior to calling this operation. Before calling this operation, always check\nif the Geofencing Policy applies. If there is a recipient with more than one\nphone number endpoints, ask the user for the intended endpoint by invoking\nshow_call_recipient_choices. Do not call this operation until the user has\nchosen a single recipient with exactly one phone number endpoint.\n\nWhen recipient is provided, the function validates that contact_name and\ncontact_endpoints belong to the same contact in the database.",
+    "parameters_json_schema": {
+      "description": "Input model for make_call function.",
+      "type": "object",
+      "$defs": {
+        "ConfidenceLevel": {
+          "description": "Confidence level of the recipient match.",
+          "type": "string",
+          "enum": [
+            "LOW",
+            "MEDIUM",
+            "HIGH"
+          ],
+          "title": "ConfidenceLevel"
+        },
+        "PhoneEndpoint": {
+          "description": "Model for phone contact endpoint.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "endpoint_type": {
+              "description": "Type of endpoint",
+              "type": "string",
+              "default": "PHONE_NUMBER",
+              "title": "Endpoint Type"
+            },
+            "endpoint_value": {
+              "description": "Endpoint value (phone number)",
+              "type": "string",
+              "title": "Endpoint Value"
+            },
+            "endpoint_label": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Endpoint label",
+              "title": "Endpoint Label"
+            },
+            "is_primary": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Primary endpoint flag (legacy field from contacts DB).",
+              "title": "Is Primary"
+            }
+          },
+          "required": [
+            "endpoint_value"
+          ],
+          "title": "PhoneEndpoint"
+        },
+        "RecipientModelOptionalEndpoints": {
+          "description": "Recipient model with optional contact_endpoints.\nUsed for make_call and prepare_call where endpoints might be searched for.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "contact_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Unique identifier for the contact",
+              "title": "Contact Id"
+            },
+            "contact_name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Name of the contact",
+              "title": "Contact Name"
+            },
+            "recipient_type": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "CONTACT",
+                    "BUSINESS",
+                    "DIRECT",
+                    "VOICEMAIL"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Type of recipient",
+              "title": "Recipient Type"
+            },
+            "address": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Address of the recipient",
+              "title": "Address"
+            },
+            "distance": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Distance to the recipient",
+              "title": "Distance"
+            },
+            "contact_endpoints": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/$defs/PhoneEndpoint"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "List of endpoints for the contact",
+              "title": "Contact Endpoints"
+            },
+            "contact_photo_url": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "URL to the contact's profile photo",
+              "title": "Contact Photo Url"
+            },
+            "confidence_level": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ConfidenceLevel"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Confidence level of the recipient match"
+            }
+          },
+          "title": "RecipientModelOptionalEndpoints"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "recipient": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RecipientModelOptionalEndpoints"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The recipient of the phone call."
+        },
+        "on_speakerphone": {
+          "description": "If True, the phone call will be placed on the speakerphone. Defaults to False.",
+          "type": "boolean",
+          "default": false,
+          "title": "On Speakerphone"
+        },
+        "recipient_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The recipient's name.",
+          "title": "Recipient Name"
+        },
+        "recipient_phone_number": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The phone number of the recipient to make the call to, e.g. \"+11234567890\". This value is validated for proper format.",
+          "title": "Recipient Phone Number"
+        },
+        "recipient_photo_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The url to the profile photo of the recipient.",
+          "title": "Recipient Photo Url"
+        }
+      },
+      "title": "MakeCallInput"
+    },
+    "response_json_schema": {
+      "description": "Response model for make_call function.",
+      "type": "object",
+      "$defs": {
+        "ConfidenceLevel": {
+          "description": "Confidence level of the recipient match.",
+          "type": "string",
+          "enum": [
+            "LOW",
+            "MEDIUM",
+            "HIGH"
+          ],
+          "title": "ConfidenceLevel"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "description": "\"success\" if call was made successfully.",
+          "type": "string",
+          "enum": [
+            "success",
+            "error"
+          ],
+          "title": "Status"
+        },
+        "call_id": {
+          "description": "Unique identifier for the call.",
+          "type": "string",
+          "title": "Call Id"
+        },
+        "emitted_action_count": {
+          "description": "Number of actions generated (always 1).",
+          "type": "integer",
+          "title": "Emitted Action Count"
+        },
+        "templated_tts": {
+          "description": "Text-to-speech message about the call.",
+          "type": "string",
+          "title": "Templated Tts"
+        },
+        "action_card_content_passthrough": {
+          "description": "Content for action card display.",
+          "type": "string",
+          "title": "Action Card Content Passthrough"
+        },
+        "confidence_level": {
+          "$ref": "#/$defs/ConfidenceLevel"
+        }
+      },
+      "required": [
+        "status",
+        "call_id",
+        "emitted_action_count",
+        "templated_tts",
+        "action_card_content_passthrough",
+        "confidence_level"
+      ],
+      "title": "MakeCallResponse"
+    }
+  },
+  {
+    "name": "prepare_call",
+    "description": "Prepare a call to one or more recipients, given provided recipient information.",
+    "parameters_json_schema": {
+      "description": "Input model for prepare_call function.",
+      "type": "object",
+      "$defs": {
+        "ConfidenceLevel": {
+          "description": "Confidence level of the recipient match.",
+          "type": "string",
+          "enum": [
+            "LOW",
+            "MEDIUM",
+            "HIGH"
+          ],
+          "title": "ConfidenceLevel"
+        },
+        "PhoneEndpoint": {
+          "description": "Model for phone contact endpoint.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "endpoint_type": {
+              "description": "Type of endpoint",
+              "type": "string",
+              "default": "PHONE_NUMBER",
+              "title": "Endpoint Type"
+            },
+            "endpoint_value": {
+              "description": "Endpoint value (phone number)",
+              "type": "string",
+              "title": "Endpoint Value"
+            },
+            "endpoint_label": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Endpoint label",
+              "title": "Endpoint Label"
+            },
+            "is_primary": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Primary endpoint flag (legacy field from contacts DB).",
+              "title": "Is Primary"
+            }
+          },
+          "required": [
+            "endpoint_value"
+          ],
+          "title": "PhoneEndpoint"
+        },
+        "RecipientModel": {
+          "description": "Base recipient model with required contact_endpoints.\nUsed for show_call_recipient_choices where endpoints are needed to show choices.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "contact_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Unique identifier for the contact",
+              "title": "Contact Id"
+            },
+            "contact_name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Name of the contact",
+              "title": "Contact Name"
+            },
+            "recipient_type": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "CONTACT",
+                    "BUSINESS",
+                    "DIRECT",
+                    "VOICEMAIL"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Type of recipient",
+              "title": "Recipient Type"
+            },
+            "address": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Address of the recipient",
+              "title": "Address"
+            },
+            "distance": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Distance to the recipient",
+              "title": "Distance"
+            },
+            "contact_endpoints": {
+              "description": "List of endpoints for the contact.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/PhoneEndpoint"
+              },
+              "title": "Contact Endpoints"
+            },
+            "contact_photo_url": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "URL to the contact's profile photo",
+              "title": "Contact Photo Url"
+            },
+            "confidence_level": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ConfidenceLevel"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Confidence level of the recipient match"
+            }
+          },
+          "required": [
+            "contact_endpoints"
+          ],
+          "title": "RecipientModel"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "recipients": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/RecipientModel"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "A list of recipient objects to prepare call cards for.",
+          "title": "Recipients"
+        }
+      },
+      "title": "PrepareCallInput"
+    },
+    "response_json_schema": {
+      "description": "Response model for prepare_call function.",
+      "type": "object",
+      "$defs": {
+        "PrepareCallCard": {
+          "description": "A prepared call card for a recipient.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "recipient_name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Name of the recipient.",
+              "title": "Recipient Name"
+            },
+            "recipient_photo_url": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "URL to the recipient's profile photo.",
+              "title": "Recipient Photo Url"
+            },
+            "recipient_type": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "CONTACT",
+                    "BUSINESS",
+                    "DIRECT",
+                    "VOICEMAIL"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Type of recipient.",
+              "title": "Recipient Type"
+            },
+            "address": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Address of the recipient.",
+              "title": "Address"
+            },
+            "distance": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Distance to the recipient.",
+              "title": "Distance"
+            },
+            "endpoints": {
+              "description": "List of endpoints for this recipient.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/PrepareCallCardEndpointModel"
+              },
+              "title": "Endpoints"
+            }
+          },
+          "required": [
+            "endpoints"
+          ],
+          "title": "PrepareCallCard"
+        },
+        "PrepareCallCardEndpointModel": {
+          "description": "Endpoint on prepare_call output: spec requires only ``value``; ``type`` is optional.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "anyOf": [
+                {
+                  "const": "PHONE_NUMBER",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Type of endpoint",
+              "title": "Type"
+            },
+            "value": {
+              "description": "The endpoint value (e.g., phone number)",
+              "type": "string",
+              "title": "Value"
+            },
+            "label": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Label for the endpoint",
+              "title": "Label"
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "title": "PrepareCallCardEndpointModel"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "description": "\"success\" if call was made successfully.",
+          "type": "string",
+          "enum": [
+            "success",
+            "error"
+          ],
+          "title": "Status"
+        },
+        "call_id": {
+          "description": "Unique identifier for the call.",
+          "type": "string",
+          "title": "Call Id"
+        },
+        "emitted_action_count": {
+          "description": "Number of actions generated (always 1).",
+          "type": "integer",
+          "title": "Emitted Action Count"
+        },
+        "templated_tts": {
+          "description": "Text-to-speech message about the call.",
+          "type": "string",
+          "title": "Templated Tts"
+        },
+        "action_card_content_passthrough": {
+          "description": "Content for action card display.",
+          "type": "string",
+          "title": "Action Card Content Passthrough"
+        },
+        "recipients": {
+          "description": "List of prepared call cards.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PrepareCallCard"
+          },
+          "title": "Recipients"
+        }
+      },
+      "required": [
+        "status",
+        "call_id",
+        "emitted_action_count",
+        "templated_tts",
+        "action_card_content_passthrough",
+        "recipients"
+      ],
+      "title": "PrepareCallResponse"
+    }
+  },
+  {
+    "name": "show_call_recipient_choices",
+    "description": "Show a list of one or more recipients to the user to choose from.\n\nThis operation uses a UI component to show the list of choices. You do not\nneed to enumerate the list of choices in your final response. If you call\nthis operation, you may not call other operations from this tool before\ndrafting the final response.\n\nThe function validates that contact_name and contact_endpoints belong to the same contact\nin the database to prevent mismatched data.\n\nInvoke this operation in the following scenarios:\n    * There are multiple recipients (contacts or businesses) to choose from.\n    * There are multiple phone number endpoints for a business to choose from.\n    * There are multiple phone number endpoints for a single contact to choose from.\n    * There is a single contact recipient with `confidence_level` LOW.\n    * The Geofencing Policy applies.",
+    "parameters_json_schema": {
+      "description": "Input model for show_call_recipient_choices function.",
+      "type": "object",
+      "$defs": {
+        "ConfidenceLevel": {
+          "description": "Confidence level of the recipient match.",
+          "type": "string",
+          "enum": [
+            "LOW",
+            "MEDIUM",
+            "HIGH"
+          ],
+          "title": "ConfidenceLevel"
+        },
+        "PhoneEndpoint": {
+          "description": "Model for phone contact endpoint.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "endpoint_type": {
+              "description": "Type of endpoint",
+              "type": "string",
+              "default": "PHONE_NUMBER",
+              "title": "Endpoint Type"
+            },
+            "endpoint_value": {
+              "description": "Endpoint value (phone number)",
+              "type": "string",
+              "title": "Endpoint Value"
+            },
+            "endpoint_label": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Endpoint label",
+              "title": "Endpoint Label"
+            },
+            "is_primary": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Primary endpoint flag (legacy field from contacts DB).",
+              "title": "Is Primary"
+            }
+          },
+          "required": [
+            "endpoint_value"
+          ],
+          "title": "PhoneEndpoint"
+        },
+        "RecipientModel": {
+          "description": "Base recipient model with required contact_endpoints.\nUsed for show_call_recipient_choices where endpoints are needed to show choices.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "contact_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Unique identifier for the contact",
+              "title": "Contact Id"
+            },
+            "contact_name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Name of the contact",
+              "title": "Contact Name"
+            },
+            "recipient_type": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "CONTACT",
+                    "BUSINESS",
+                    "DIRECT",
+                    "VOICEMAIL"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Type of recipient",
+              "title": "Recipient Type"
+            },
+            "address": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Address of the recipient",
+              "title": "Address"
+            },
+            "distance": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Distance to the recipient",
+              "title": "Distance"
+            },
+            "contact_endpoints": {
+              "description": "List of endpoints for the contact.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/PhoneEndpoint"
+              },
+              "title": "Contact Endpoints"
+            },
+            "contact_photo_url": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "URL to the contact's profile photo",
+              "title": "Contact Photo Url"
+            },
+            "confidence_level": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ConfidenceLevel"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Confidence level of the recipient match"
+            }
+          },
+          "required": [
+            "contact_endpoints"
+          ],
+          "title": "RecipientModel"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "recipients": {
+          "description": "A list of recipient objects to display as choices.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RecipientModel"
+          },
+          "minItems": 1,
+          "title": "Recipients"
+        }
+      },
+      "required": [
+        "recipients"
+      ],
+      "title": "ShowCallRecipientChoicesInput"
+    },
+    "response_json_schema": {
+      "description": "Response model for show_call_recipient_choices function.",
+      "type": "object",
+      "$defs": {
+        "ChoiceEndpointModel": {
+          "description": "Represents a single phone endpoint (choices UI, prepared call cards, DB).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "description": "Type of endpoint",
+              "type": "string",
+              "const": "PHONE_NUMBER",
+              "title": "Type"
+            },
+            "value": {
+              "description": "The endpoint value (e.g., phone number)",
+              "type": "string",
+              "title": "Value"
+            },
+            "label": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Label for the endpoint",
+              "title": "Label"
+            }
+          },
+          "required": [
+            "type",
+            "value"
+          ],
+          "title": "ChoiceEndpointModel"
+        },
+        "MultipleEndpointChoiceModel": {
+          "description": "Represents a choice with a single endpoint (for recipients with multiple endpoints).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "contact_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Unique identifier for the contact",
+              "title": "Contact Id"
+            },
+            "contact_name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Name of the contact",
+              "title": "Contact Name"
+            },
+            "recipient_type": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "CONTACT",
+                    "BUSINESS",
+                    "DIRECT",
+                    "VOICEMAIL"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Type of recipient",
+              "title": "Recipient Type"
+            },
+            "address": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Address of the recipient",
+              "title": "Address"
+            },
+            "distance": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Distance to the recipient",
+              "title": "Distance"
+            },
+            "contact_photo_url": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "URL to the contact's profile photo",
+              "title": "Contact Photo Url"
+            },
+            "endpoint": {
+              "$ref": "#/$defs/ChoiceEndpointModel",
+              "description": "Single endpoint for this choice"
+            }
+          },
+          "required": [
+            "endpoint"
+          ],
+          "title": "MultipleEndpointChoiceModel"
+        },
+        "SingleEndpointChoiceModel": {
+          "description": "Represents a choice with a single endpoint (for recipients with one endpoint).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "contact_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Unique identifier for the contact",
+              "title": "Contact Id"
+            },
+            "contact_name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Name of the contact",
+              "title": "Contact Name"
+            },
+            "recipient_type": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "CONTACT",
+                    "BUSINESS",
+                    "DIRECT",
+                    "VOICEMAIL"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Type of recipient",
+              "title": "Recipient Type"
+            },
+            "address": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Address of the recipient",
+              "title": "Address"
+            },
+            "distance": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Distance to the recipient",
+              "title": "Distance"
+            },
+            "contact_photo_url": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "URL to the contact's profile photo",
+              "title": "Contact Photo Url"
+            },
+            "endpoints": {
+              "description": "List of endpoints for the contact",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ChoiceEndpointModel"
+              },
+              "title": "Endpoints"
+            }
+          },
+          "required": [
+            "endpoints"
+          ],
+          "title": "SingleEndpointChoiceModel"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "description": "\"success\" if call was made successfully.",
+          "type": "string",
+          "enum": [
+            "success",
+            "error"
+          ],
+          "title": "Status"
+        },
+        "call_id": {
+          "description": "Unique identifier for the call.",
+          "type": "string",
+          "title": "Call Id"
+        },
+        "emitted_action_count": {
+          "description": "Number of actions generated (always 1).",
+          "type": "integer",
+          "title": "Emitted Action Count"
+        },
+        "templated_tts": {
+          "description": "Text-to-speech message about the call.",
+          "type": "string",
+          "title": "Templated Tts"
+        },
+        "action_card_content_passthrough": {
+          "description": "Content for action card display.",
+          "type": "string",
+          "title": "Action Card Content Passthrough"
+        },
+        "choices": {
+          "description": "List of recipient choices to display to the user.",
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/SingleEndpointChoiceModel"
+              },
+              {
+                "$ref": "#/$defs/MultipleEndpointChoiceModel"
+              }
+            ]
+          },
+          "title": "Choices"
+        }
+      },
+      "required": [
+        "status",
+        "call_id",
+        "emitted_action_count",
+        "templated_tts",
+        "action_card_content_passthrough",
+        "choices"
+      ],
+      "title": "ShowCallRecipientChoicesResponse"
+    }
+  },
+  {
+    "name": "show_call_recipient_not_found_or_specified",
+    "description": "Show a message to the user when the call recipient is not found or not specified.\n\nYou must attempt to search for a recipient before calling this operation.\nCall this operation when no match is found for a recipient, or when the user\nexpresses an intent to call without specifying a recipient.",
+    "parameters_json_schema": {
+      "description": "Input model for show_call_recipient_not_found_or_specified function.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contact_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The recipient name that was searched for.",
+          "title": "Contact Name"
+        }
+      },
+      "title": "ShowCallRecipientNotFoundInput"
+    },
+    "response_json_schema": {
+      "description": "Response model for show_call_recipient_not_found_or_specified function.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "description": "\"success\" if call was made successfully.",
+          "type": "string",
+          "enum": [
+            "success",
+            "error"
+          ],
+          "title": "Status"
+        },
+        "call_id": {
+          "description": "Unique identifier for the call.",
+          "type": "string",
+          "title": "Call Id"
+        },
+        "emitted_action_count": {
+          "description": "Number of actions generated (always 0 for not-found prompts).",
+          "type": "integer",
+          "minimum": 0,
+          "title": "Emitted Action Count"
+        },
+        "templated_tts": {
+          "description": "Text-to-speech message about the call.",
+          "type": "string",
+          "title": "Templated Tts"
+        },
+        "action_card_content_passthrough": {
+          "description": "Content for action card display.",
+          "type": "string",
+          "title": "Action Card Content Passthrough"
+        }
+      },
+      "required": [
+        "status",
+        "call_id",
+        "emitted_action_count",
+        "templated_tts",
+        "action_card_content_passthrough"
+      ],
+      "title": "ShowCallRecipientNotFoundResponse"
+    }
+  }
+]

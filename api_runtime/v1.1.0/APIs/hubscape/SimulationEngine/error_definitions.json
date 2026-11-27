@@ -1,0 +1,182 @@
+{
+    "hubscape.Templates.get_templates": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Hubscape Templates service encountered an unexpected error while retrieving templates"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Hubscape Templates service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The template retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of template retrieval requests allowed. Please try again later."
+        }
+    ],
+    "hubscape.Templates.create_template": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Hubscape Templates service encountered an unexpected error while creating template"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Hubscape Templates service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The template creation request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 403: Resource limit exceeded - You have reached the maximum number of templates allowed for your account."
+        }
+    ],
+    "hubscape.Forms.get_forms": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Hubscape Forms service encountered an unexpected error while retrieving forms"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Hubscape Forms service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The form retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of form retrieval requests allowed. Please try again later."
+        }
+    ],
+    "hubscape.MarketingEvents.get_events": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Hubscape Marketing Events service encountered an unexpected error while retrieving events"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Hubscape Marketing Events service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The event retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of event retrieval requests allowed. Please try again later."
+        }
+    ],
+    "hubscape.MarketingEvents.create_event": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Hubscape Marketing Events service encountered an unexpected error while creating event"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Hubscape Marketing Events service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The event creation request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 403: Resource limit exceeded - You have reached the maximum number of marketing events allowed for your account."
+        }
+    ],
+    "hubscape.SingleSend.sendSingleEmail": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Hubscape Single Send service encountered an unexpected error while sending email"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Hubscape Single Send service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The email sending request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of emails allowed to be sent. Please try again later."
+        }
+    ],
+    "hubscape.TransactionalEmails.sendSingleEmail": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Hubscape Transactional Emails service encountered an unexpected error while sending email"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Hubscape Transactional Emails service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The transactional email sending request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of transactional emails allowed to be sent. Please try again later."
+        }
+    ],
+    "hubscape.FormGlobalEvents.get_subscription_definitions": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Hubscape Form Global Events service encountered an unexpected error while retrieving subscription definitions"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Hubscape Form Global Events service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The subscription definitions retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of subscription definition requests allowed. Please try again later."
+        }
+    ],
+    "hubscape.Campaigns.get_campaigns": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Hubscape Campaigns service encountered an unexpected error while retrieving campaigns"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Hubscape Campaigns service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The campaign retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of campaign retrieval requests allowed. Please try again later."
+        }
+    ],
+    "hubscape.MarketingEmails.create": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Hubscape Marketing Emails service encountered an unexpected error while creating marketing email"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Hubscape Marketing Emails service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The marketing email creation request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 403: Resource limit exceeded - You have reached the maximum number of marketing emails allowed for your account."
+        }
+    ]
+} 

@@ -1,0 +1,113 @@
+# =============================================================================
+# Layer 2: Custom Rules - Format Rules (FC028)
+# =============================================================================
+
+scenarios:
+
+- id: l2_fc028_invalid_format_value
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC028
+  rule_name: valid_format_values
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC028: Format must be a valid JSON Schema format value.
+    Custom format values like 'phone-number' are not standard.
+  focus: |
+    Tests that non-standard format value is rejected (as warning).
+  schema:
+    name: set_phone
+    description: Set phone number
+    parameters:
+      type: object
+      properties:
+        phone:
+          type: string
+          description: Phone number
+          format: phone-number
+      required:
+        - phone
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC028
+      message_contains: Invalid format
+      severity: warning
+
+- id: l2_fc028_format_on_wrong_type
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC028
+  rule_name: valid_format_values
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC028: Format 'email' should only be on string type.
+  schema:
+    name: set_email
+    description: Set email
+    parameters:
+      type: object
+      properties:
+        email:
+          type: integer
+          description: Email (wrong type)
+          format: email
+      required:
+        - email
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC028
+      message_contains: format
+
+- id: l2_fc028_valid_email_format
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC028
+  rule_name: valid_format_values
+  test_type: positive
+  is_included: true
+  description: |
+    Valid usage of standard 'email' format.
+  schema:
+    name: set_email
+    description: Set email address
+    parameters:
+      type: object
+      properties:
+        email:
+          type: string
+          description: Email address
+          format: email
+      required:
+        - email
+  expected_result: pass
+  expected_errors: []
+
+- id: l2_fc028_valid_datetime_format
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC028
+  rule_name: valid_format_values
+  test_type: positive
+  is_included: true
+  description: |
+    Valid usage of standard 'date-time' format.
+  schema:
+    name: set_timestamp
+    description: Set timestamp
+    parameters:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          description: Timestamp
+          format: date-time
+      required:
+        - timestamp
+  expected_result: pass
+  expected_errors: []
+
+

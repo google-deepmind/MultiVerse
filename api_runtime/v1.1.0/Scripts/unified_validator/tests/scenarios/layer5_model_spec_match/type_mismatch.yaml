@@ -1,0 +1,747 @@
+# =============================================================================
+# Layer 5: Model-Spec Match - TYPE_MISMATCH Scenarios
+# =============================================================================
+#
+# Tests for type mismatches between Pydantic models and tool spec schemas.
+# These are critical errors that can cause runtime failures.
+#
+# Common type mismatch patterns:
+# - str vs int/float
+# - List vs single value
+# - Dict vs List
+# - Optional vs non-optional base type
+# - Nested object type differences
+# =============================================================================
+
+scenarios:
+
+# =============================================================================
+# PRIMITIVE TYPE MISMATCHES
+# =============================================================================
+
+- id: l5_type_mismatch_str_vs_int
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: TYPE_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    Model declares field as int but spec declares it as string.
+    This is a fundamental type mismatch that will cause coercion or failure.
+  focus: |
+    Pattern: Primitive type confusion (int vs str)
+    
+    Common cause: Copy-paste errors or incorrect type annotation.
+    The API will send/receive strings but model expects integers.
+    Pydantic may coerce "123" to 123 but "abc" will fail.
+  service: test_service
+  function_name: get_item
+  model_type: input
+  model_definition: |
+    class GetItemInput(BaseModel):
+        item_id: int  # Model says integer
+  spec_schema:
+    name: get_item
+    description: Get item by ID
+    parameters:
+      type: object
+      properties:
+        item_id:
+          type: string  # Spec says string
+          description: The item identifier
+      required:
+        - item_id
+  expected_result: fail
+  expected_issues:
+    - issue_type: TYPE_MISMATCH
+      property_path: item_id
+      model_value: "int"
+      spec_value: "string"
+      message_contains: type mismatch
+
+- id: l5_type_mismatch_int_vs_str
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: TYPE_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    Model declares field as str but spec declares it as integer.
+    Reverse of the common str vs int mismatch.
+  focus: |
+    Pattern: Model is more permissive (str) than spec (int)
+    
+    Model accepts any string but API only accepts integers.
+    Validation may pass in model but fail at API level.
+  service: test_service
+  function_name: set_count
+  model_type: input
+  model_definition: |
+    class SetCountInput(BaseModel):
+        count: str  # Model says string
+  spec_schema:
+    name: set_count
+    description: Set count value
+    parameters:
+      type: object
+      properties:
+        count:
+          type: integer  # Spec says integer
+          description: The count value
+      required:
+        - count
+  expected_result: fail
+  expected_issues:
+    - issue_type: TYPE_MISMATCH
+      property_path: count
+      model_value: "str"
+      spec_value: "integer"
+
+- id: l5_type_mismatch_int_vs_number
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: TYPE_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    Model declares int but spec declares number (which includes floats).
+    This is a subtle mismatch - spec allows decimals, model doesn't.
+  focus: |
+    Pattern: Numeric precision mismatch
+    
+    Spec's "number" type accepts 3.14, but Python int truncates to 3.
+    May cause data loss if floats are passed.
+  service: test_service
+  function_name: set_value
+  model_type: input
+  model_definition: |
+    class SetValueInput(BaseModel):
+        value: int  # Only integers
+  spec_schema:
+    name: set_value
+    description: Set a numeric value
+    parameters:
+      type: object
+      properties:
+        value:
+          type: number  # Includes floats
+          description: The numeric value
+      required:
+        - value
+  expected_result: fail
+  expected_issues:
+    - issue_type: TYPE_MISMATCH
+      property_path: value
+      model_value: "int"
+      spec_value: "number"
+
+- id: l5_type_mismatch_float_vs_integer
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: TYPE_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    Model declares float but spec declares integer.
+    Model allows decimals but API only accepts whole numbers.
+  focus: |
+    Pattern: Model more permissive than spec
+    
+    Model accepts 3.14 but API will reject it or truncate.
+  service: test_service
+  function_name: set_quantity
+  model_type: input
+  model_definition: |
+    class SetQuantityInput(BaseModel):
+        quantity: float  # Allows decimals
+  spec_schema:
+    name: set_quantity
+    description: Set quantity
+    parameters:
+      type: object
+      properties:
+        quantity:
+          type: integer  # Whole numbers only
+          description: The quantity
+      required:
+        - quantity
+  expected_result: fail
+  expected_issues:
+    - issue_type: TYPE_MISMATCH
+      property_path: quantity
+      model_value: "float"
+      spec_value: "integer"
+
+- id: l5_type_mismatch_bool_vs_str
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: TYPE_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    Model declares bool but spec declares string.
+    API sends "true"/"false" strings but model expects Python booleans.
+  focus: |
+    Pattern: String representation of boolean
+    
+    Common in APIs that use "true"/"false" or "yes"/"no" strings.
+    Model will fail to parse unless using Pydantic's coercion.
+  service: test_service
+  function_name: set_active
+  model_type: input
+  model_definition: |
+    class SetActiveInput(BaseModel):
+        is_active: bool
+  spec_schema:
+    name: set_active
+    description: Set active status
+    parameters:
+      type: object
+      properties:
+        is_active:
+          type: string
+          description: Whether active ("true" or "false")
+      required:
+        - is_active
+  expected_result: fail
+  expected_issues:
+    - issue_type: TYPE_MISMATCH
+      property_path: is_active
+      model_value: "bool"
+      spec_value: "string"
+
+# =============================================================================
+# COLLECTION TYPE MISMATCHES
+# =============================================================================
+
+- id: l5_type_mismatch_list_vs_object
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: TYPE_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    Model declares List but spec declares object.
+    Fundamental structural mismatch.
+  focus: |
+    Pattern: Array vs Object confusion
+    
+    Model expects [item1, item2] but API returns {key: value}.
+    Complete data structure mismatch.
+  service: test_service
+  function_name: get_items
+  model_type: output
+  model_definition: |
+    class GetItemsOutput(BaseModel):
+        items: List[str]  # Expects array
+  spec_schema:
+    name: get_items
+    description: Get items
+    response:
+      type: object
+      properties:
+        items:
+          type: object  # Returns object
+          description: Items dictionary
+          properties:
+            count:
+              type: integer
+          required: []
+      required:
+        - items
+  expected_result: fail
+  expected_issues:
+    - issue_type: TYPE_MISMATCH
+      property_path: items
+      model_value: "List[str]"
+      spec_value: "object"
+
+- id: l5_type_mismatch_single_vs_list
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: TYPE_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    Model declares single value but spec declares array.
+    Model expects one item but API returns/accepts multiple.
+  focus: |
+    Pattern: Cardinality mismatch
+    
+    Common when API evolves from single to multiple values.
+    Model takes "email" but API now takes "emails" array.
+  service: test_service
+  function_name: send_notification
+  model_type: input
+  model_definition: |
+    class SendNotificationInput(BaseModel):
+        recipient: str  # Single recipient
+  spec_schema:
+    name: send_notification
+    description: Send notification
+    parameters:
+      type: object
+      properties:
+        recipient:
+          type: array  # Multiple recipients
+          description: Recipient list
+          items:
+            type: string
+      required:
+        - recipient
+  expected_result: fail
+  expected_issues:
+    - issue_type: TYPE_MISMATCH
+      property_path: recipient
+      model_value: "str"
+      spec_value: "array"
+
+- id: l5_type_mismatch_dict_vs_list
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: TYPE_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    Model declares Dict but spec declares array.
+  focus: |
+    Pattern: Dictionary vs List confusion
+    
+    Model expects {id: data} mapping but API returns [item1, item2].
+  service: test_service
+  function_name: get_users
+  model_type: output
+  model_definition: |
+    class GetUsersOutput(BaseModel):
+        users: Dict[str, Any]  # Expects dict
+  spec_schema:
+    name: get_users
+    description: Get users
+    response:
+      type: object
+      properties:
+        users:
+          type: array  # Returns array
+          description: List of users
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              name:
+                type: string
+            required:
+              - id
+      required:
+        - users
+  expected_result: fail
+  expected_issues:
+    - issue_type: TYPE_MISMATCH
+      property_path: users
+      model_value: "Dict[str, Any]"
+      spec_value: "array"
+
+# =============================================================================
+# NESTED OBJECT TYPE MISMATCHES
+# =============================================================================
+
+- id: l5_type_mismatch_nested_field
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: TYPE_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Type mismatch in a nested object field.
+    Nested mismatches can be harder to detect.
+  focus: |
+    Pattern: Deep type mismatch
+    
+    Mismatch at address.zip_code level.
+    Model expects int but spec declares string.
+  service: test_service
+  function_name: create_contact
+  model_type: input
+  model_definition: |
+    class AddressModel(BaseModel):
+        street: str
+        city: str
+        zip_code: int  # Integer zip
+    
+    class CreateContactInput(BaseModel):
+        name: str
+        address: AddressModel
+  spec_schema:
+    name: create_contact
+    description: Create contact
+    parameters:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Contact name
+        address:
+          type: object
+          description: Address
+          properties:
+            street:
+              type: string
+              description: Street
+            city:
+              type: string
+              description: City
+            zip_code:
+              type: string  # String zip (for international)
+              description: ZIP/Postal code
+          required:
+            - street
+            - city
+      required:
+        - name
+  expected_result: fail
+  expected_issues:
+    - issue_type: TYPE_MISMATCH
+      property_path: address.zip_code
+      model_value: "int"
+      spec_value: "string"
+
+- id: l5_type_mismatch_nested_object_vs_primitive
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: TYPE_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    Nested field is object in model but primitive in spec.
+  focus: |
+    Pattern: Object flattening mismatch
+    
+    Model uses nested object for metadata but spec has flat string.
+    Common when API simplifies complex structures.
+  service: test_service
+  function_name: get_resource
+  model_type: output
+  model_definition: |
+    class MetadataModel(BaseModel):
+        created_at: str
+        updated_at: str
+        version: int
+    
+    class GetResourceOutput(BaseModel):
+        id: str
+        name: str
+        metadata: MetadataModel  # Nested object
+  spec_schema:
+    name: get_resource
+    description: Get resource
+    response:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        metadata:
+          type: string  # Just a string (e.g., JSON string)
+          description: Metadata as JSON string
+      required:
+        - id
+        - name
+  expected_result: fail
+  expected_issues:
+    - issue_type: TYPE_MISMATCH
+      property_path: metadata
+      model_value: "MetadataModel"
+      spec_value: "string"
+
+# =============================================================================
+# OPTIONAL/UNION TYPE MISMATCHES
+# =============================================================================
+
+- id: l5_type_mismatch_optional_inner_type
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: TYPE_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Optional field has different inner type than spec.
+    Both are optional but the actual types differ.
+  focus: |
+    Pattern: Optional with mismatched inner type
+    
+    Model: Optional[int] vs Spec: string (nullable)
+    Even though both are optional, the actual types differ.
+  service: test_service
+  function_name: update_setting
+  model_type: input
+  model_definition: |
+    class UpdateSettingInput(BaseModel):
+        key: str
+        value: Optional[int] = None  # Optional int
+  spec_schema:
+    name: update_setting
+    description: Update setting
+    parameters:
+      type: object
+      properties:
+        key:
+          type: string
+          description: Setting key
+        value:
+          type: string  # String, not int
+          nullable: true
+          description: Setting value
+      required:
+        - key
+  expected_result: fail
+  expected_issues:
+    - issue_type: TYPE_MISMATCH
+      property_path: value
+      model_value: "Optional[int]"
+      spec_value: "string"
+
+- id: l5_type_mismatch_union_vs_single
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: TYPE_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    Model uses Union type but spec only declares single type.
+    Model is more flexible than spec allows.
+  focus: |
+    Pattern: Union narrowing
+    
+    Model: Union[str, int] - accepts both
+    Spec: string only
+    Model accepts inputs that API will reject.
+  service: test_service
+  function_name: set_identifier
+  model_type: input
+  model_definition: |
+    class SetIdentifierInput(BaseModel):
+        id: Union[str, int]  # Accepts both
+  spec_schema:
+    name: set_identifier
+    description: Set identifier
+    parameters:
+      type: object
+      properties:
+        id:
+          type: string  # Only string
+          description: Resource ID
+      required:
+        - id
+  expected_result: fail
+  expected_issues:
+    - issue_type: TYPE_MISMATCH
+      property_path: id
+      model_value: "Union[str, int]"
+      spec_value: "string"
+
+# =============================================================================
+# LIST ITEM TYPE MISMATCHES
+# =============================================================================
+
+- id: l5_type_mismatch_list_item_type
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: TYPE_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    List item types differ between model and spec.
+    Both are arrays but contain different types.
+  focus: |
+    Pattern: Array element type mismatch
+    
+    Model: List[int] - array of integers
+    Spec: array of strings
+    Each element will have type issues.
+  service: test_service
+  function_name: process_ids
+  model_type: input
+  model_definition: |
+    class ProcessIdsInput(BaseModel):
+        ids: List[int]  # List of integers
+  spec_schema:
+    name: process_ids
+    description: Process IDs
+    parameters:
+      type: object
+      properties:
+        ids:
+          type: array
+          description: List of IDs
+          items:
+            type: string  # Array of strings
+      required:
+        - ids
+  expected_result: fail
+  expected_issues:
+    - issue_type: TYPE_MISMATCH
+      property_path: ids
+      message_contains: array item type
+
+# =============================================================================
+# REAL-WORLD SERVICE EXAMPLES
+# =============================================================================
+
+- id: l5_type_mismatch_gridwell_mail_message_id
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: TYPE_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    GridwellMail-like example where message ID type differs.
+    Message IDs are typically strings but model may incorrectly use int.
+  focus: |
+    Real-world pattern: API identifier type confusion
+    
+    GridwellMail message IDs are strings (e.g., "18a5b8c...")
+    Incorrect model might assume numeric IDs.
+  service: gridwell_mail
+  function_name: get_message
+  model_type: input
+  model_definition: |
+    class GetMessageInput(BaseModel):
+        user_id: str = "me"
+        message_id: int  # Wrong: should be str
+  spec_schema:
+    name: get_message
+    description: Get a GridwellMail message
+    parameters:
+      type: object
+      properties:
+        user_id:
+          type: string
+          description: User ID (default "me")
+          default: me
+        message_id:
+          type: string  # GridwellMail IDs are strings
+          description: Message ID
+      required:
+        - message_id
+  expected_result: fail
+  expected_issues:
+    - issue_type: TYPE_MISMATCH
+      property_path: message_id
+      model_value: "int"
+      spec_value: "string"
+
+- id: l5_type_mismatch_slick_timestamp
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: TYPE_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Slick-like example where timestamp type differs.
+    Slick uses string timestamps (e.g., "1234567890.123456").
+  focus: |
+    Real-world pattern: Timestamp representation
+    
+    Slick message timestamps are strings with decimal notation.
+    Model might incorrectly use float or int.
+  service: slick
+  function_name: get_message
+  model_type: input
+  model_definition: |
+    class GetMessageInput(BaseModel):
+        channel: str
+        ts: float  # Wrong: Slick ts is string
+  spec_schema:
+    name: get_message
+    description: Get a Slick message
+    parameters:
+      type: object
+      properties:
+        channel:
+          type: string
+          description: Channel ID
+        ts:
+          type: string  # Slick timestamps are strings
+          description: Message timestamp
+      required:
+        - channel
+        - ts
+  expected_result: fail
+  expected_issues:
+    - issue_type: TYPE_MISMATCH
+      property_path: ts
+      model_value: "float"
+      spec_value: "string"
+
+- id: l5_type_mismatch_zira_issue_key
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: TYPE_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    ZIRA-like example where issue key/ID confusion.
+    ZIRA has both issue keys (PROJECT-123) and numeric IDs.
+  focus: |
+    Real-world pattern: Key vs ID confusion
+    
+    ZIRA issue keys are strings (PROJ-123)
+    ZIRA issue IDs are integers (10001)
+    Model/spec must agree on which to use.
+  service: zira
+  function_name: get_issue
+  model_type: input
+  model_definition: |
+    class GetIssueInput(BaseModel):
+        issue_key: int  # Wrong: keys are strings like "PROJ-123"
+  spec_schema:
+    name: get_issue
+    description: Get a ZIRA issue
+    parameters:
+      type: object
+      properties:
+        issue_key:
+          type: string  # Keys are strings
+          description: Issue key (e.g., PROJ-123)
+      required:
+        - issue_key
+  expected_result: fail
+  expected_issues:
+    - issue_type: TYPE_MISMATCH
+      property_path: issue_key
+      model_value: "int"
+      spec_value: "string"
+

@@ -1,0 +1,581 @@
+# =============================================================================
+# Layer 5: Model-Spec Match - POSITIVE TEST CASES
+# =============================================================================
+#
+# These scenarios should PASS validation - no mismatches expected.
+# Used to verify the validator doesn't produce false positives.
+#
+# Coverage:
+# - Basic aligned models
+# - Complex nested structures
+# - Optional fields properly handled
+# - Enums correctly matched
+# - Arrays with proper item types
+# =============================================================================
+
+scenarios:
+
+# =============================================================================
+# BASIC ALIGNED MODELS
+# =============================================================================
+
+- id: l5_positive_basic_input_model
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: NONE
+  severity: null
+  test_type: positive
+  is_included: true
+  confidence: 100
+  description: |
+    Basic input model perfectly aligned with spec.
+    Simple case with primitive types.
+  service: test_service
+  function_name: create_user
+  model_type: input
+  model_definition: |
+    class CreateUserInput(BaseModel):
+        name: str
+        email: str
+        age: Optional[int] = None
+  spec_schema:
+    name: create_user
+    description: Create a new user
+    parameters:
+      type: object
+      properties:
+        name:
+          type: string
+          description: User name
+        email:
+          type: string
+          description: User email
+        age:
+          type: integer
+          description: User age
+          nullable: true
+      required:
+        - name
+        - email
+  expected_result: pass
+  expected_issues: []
+
+- id: l5_positive_basic_output_model
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: NONE
+  test_type: positive
+  is_included: true
+  description: |
+    Basic output model perfectly aligned with spec.
+  service: test_service
+  function_name: get_user
+  model_type: output
+  model_definition: |
+    class GetUserOutput(BaseModel):
+        id: str
+        name: str
+        email: str
+        created_at: str
+  spec_schema:
+    name: get_user
+    description: Get user details
+    response:
+      type: object
+      properties:
+        id:
+          type: string
+          description: User ID
+        name:
+          type: string
+          description: User name
+        email:
+          type: string
+          description: User email
+        created_at:
+          type: string
+          description: Creation timestamp
+      required:
+        - id
+        - name
+        - email
+        - created_at
+  expected_result: pass
+  expected_issues: []
+
+# =============================================================================
+# NESTED OBJECT ALIGNMENT
+# =============================================================================
+
+- id: l5_positive_nested_objects
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: NONE
+  test_type: positive
+  is_included: true
+  description: |
+    Nested object model correctly aligned with spec.
+  service: test_service
+  function_name: create_order
+  model_type: input
+  model_definition: |
+    class AddressModel(BaseModel):
+        street: str
+        city: str
+        postal_code: str
+        country: str
+    
+    class CreateOrderInput(BaseModel):
+        customer_id: str
+        shipping_address: AddressModel
+        notes: Optional[str] = None
+  spec_schema:
+    name: create_order
+    description: Create an order
+    parameters:
+      type: object
+      properties:
+        customer_id:
+          type: string
+          description: Customer ID
+        shipping_address:
+          type: object
+          description: Shipping address
+          properties:
+            street:
+              type: string
+            city:
+              type: string
+            postal_code:
+              type: string
+            country:
+              type: string
+          required:
+            - street
+            - city
+            - postal_code
+            - country
+        notes:
+          type: string
+          nullable: true
+          description: Order notes
+      required:
+        - customer_id
+        - shipping_address
+  expected_result: pass
+  expected_issues: []
+
+- id: l5_positive_deeply_nested
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: NONE
+  test_type: positive
+  is_included: true
+  description: |
+    Deeply nested model aligned with spec.
+  service: test_service
+  function_name: create_project
+  model_type: input
+  model_definition: |
+    class TeamMember(BaseModel):
+        name: str
+        role: str
+    
+    class TeamModel(BaseModel):
+        name: str
+        members: List[TeamMember]
+    
+    class ConfigModel(BaseModel):
+        team: TeamModel
+        budget: int
+    
+    class CreateProjectInput(BaseModel):
+        title: str
+        config: ConfigModel
+  spec_schema:
+    name: create_project
+    description: Create project
+    parameters:
+      type: object
+      properties:
+        title:
+          type: string
+        config:
+          type: object
+          properties:
+            team:
+              type: object
+              properties:
+                name:
+                  type: string
+                members:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      name:
+                        type: string
+                      role:
+                        type: string
+                    required:
+                      - name
+                      - role
+              required:
+                - name
+                - members
+            budget:
+              type: integer
+          required:
+            - team
+      required:
+        - title
+        - config
+  expected_result: pass
+  expected_issues: []
+
+# =============================================================================
+# ARRAY ALIGNMENT
+# =============================================================================
+
+- id: l5_positive_array_of_primitives
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: NONE
+  test_type: positive
+  is_included: true
+  description: |
+    Array of primitives correctly aligned.
+  service: test_service
+  function_name: process_ids
+  model_type: input
+  model_definition: |
+    class ProcessIdsInput(BaseModel):
+        ids: List[str]
+        batch_size: int = 100
+  spec_schema:
+    name: process_ids
+    description: Process IDs
+    parameters:
+      type: object
+      properties:
+        ids:
+          type: array
+          items:
+            type: string
+          description: List of IDs
+        batch_size:
+          type: integer
+          default: 100
+      required:
+        - ids
+  expected_result: pass
+  expected_issues: []
+
+- id: l5_positive_array_of_objects
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: NONE
+  test_type: positive
+  is_included: true
+  description: |
+    Array of objects correctly aligned.
+  service: test_service
+  function_name: create_tasks
+  model_type: input
+  model_definition: |
+    class TaskModel(BaseModel):
+        title: str
+        description: Optional[str] = None
+        status: str = "pending"
+    
+    class CreateTasksInput(BaseModel):
+        tasks: List[TaskModel]
+  spec_schema:
+    name: create_tasks
+    description: Create tasks
+    parameters:
+      type: object
+      properties:
+        tasks:
+          type: array
+          items:
+            type: object
+            properties:
+              title:
+                type: string
+              description:
+                type: string
+                nullable: true
+              status:
+                type: string
+                default: pending
+            required:
+              - title
+      required:
+        - tasks
+  expected_result: pass
+  expected_issues: []
+
+# =============================================================================
+# ENUM ALIGNMENT
+# =============================================================================
+
+- id: l5_positive_enum_alignment
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: NONE
+  test_type: positive
+  is_included: true
+  description: |
+    Enum (Literal) correctly aligned with spec enum.
+  service: test_service
+  function_name: set_status
+  model_type: input
+  model_definition: |
+    class SetStatusInput(BaseModel):
+        status: Literal["active", "inactive", "pending", "archived"]
+  spec_schema:
+    name: set_status
+    description: Set status
+    parameters:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+            - pending
+            - archived
+      required:
+        - status
+  expected_result: pass
+  expected_issues: []
+
+# =============================================================================
+# OPTIONAL/NULLABLE ALIGNMENT
+# =============================================================================
+
+- id: l5_positive_optional_nullable_alignment
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: NONE
+  test_type: positive
+  is_included: true
+  description: |
+    Optional fields correctly aligned with nullable spec.
+  service: test_service
+  function_name: update_profile
+  model_type: input
+  model_definition: |
+    class UpdateProfileInput(BaseModel):
+        name: str
+        bio: Optional[str] = None
+        avatar_url: Optional[str] = None
+        location: Optional[str] = None
+  spec_schema:
+    name: update_profile
+    description: Update profile
+    parameters:
+      type: object
+      properties:
+        name:
+          type: string
+        bio:
+          type: string
+          nullable: true
+        avatar_url:
+          type: string
+          nullable: true
+        location:
+          type: string
+          nullable: true
+      required:
+        - name
+  expected_result: pass
+  expected_issues: []
+
+# =============================================================================
+# DEFAULT VALUE ALIGNMENT
+# =============================================================================
+
+- id: l5_positive_default_alignment
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: NONE
+  test_type: positive
+  is_included: true
+  description: |
+    Default values correctly aligned between model and spec.
+  service: test_service
+  function_name: list_items
+  model_type: input
+  model_definition: |
+    class ListItemsInput(BaseModel):
+        query: str
+        page: int = 1
+        per_page: int = 20
+        sort_order: str = "asc"
+  spec_schema:
+    name: list_items
+    description: List items
+    parameters:
+      type: object
+      properties:
+        query:
+          type: string
+        page:
+          type: integer
+          default: 1
+        per_page:
+          type: integer
+          default: 20
+        sort_order:
+          type: string
+          default: asc
+      required:
+        - query
+  expected_result: pass
+  expected_issues: []
+
+# =============================================================================
+# COMPLEX REAL-WORLD EXAMPLES
+# =============================================================================
+
+- id: l5_positive_gridwell_mail_like_model
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: NONE
+  test_type: positive
+  is_included: true
+  description: |
+    GridwellMail-like model correctly aligned.
+  service: gridwell_mail
+  function_name: send_message
+  model_type: input
+  model_definition: |
+    class SendMessageInput(BaseModel):
+        to: List[str]
+        cc: Optional[List[str]] = None
+        bcc: Optional[List[str]] = None
+        subject: str
+        body: str
+        attachments: Optional[List[str]] = None
+  spec_schema:
+    name: send_message
+    description: Send email message
+    parameters:
+      type: object
+      properties:
+        to:
+          type: array
+          items:
+            type: string
+          description: Recipient emails
+        cc:
+          type: array
+          items:
+            type: string
+          nullable: true
+        bcc:
+          type: array
+          items:
+            type: string
+          nullable: true
+        subject:
+          type: string
+        body:
+          type: string
+        attachments:
+          type: array
+          items:
+            type: string
+          nullable: true
+      required:
+        - to
+        - subject
+        - body
+  expected_result: pass
+  expected_issues: []
+
+- id: l5_positive_complex_output_model
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: NONE
+  test_type: positive
+  is_included: true
+  description: |
+    Complex output model correctly aligned.
+  service: test_service
+  function_name: get_dashboard
+  model_type: output
+  model_definition: |
+    class MetricModel(BaseModel):
+        name: str
+        value: float
+        unit: str
+    
+    class ChartModel(BaseModel):
+        title: str
+        type: Literal["line", "bar", "pie"]
+        data: List[float]
+    
+    class DashboardOutput(BaseModel):
+        title: str
+        metrics: List[MetricModel]
+        charts: List[ChartModel]
+        last_updated: str
+  spec_schema:
+    name: get_dashboard
+    description: Get dashboard
+    response:
+      type: object
+      properties:
+        title:
+          type: string
+        metrics:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              value:
+                type: number
+              unit:
+                type: string
+            required:
+              - name
+              - value
+              - unit
+        charts:
+          type: array
+          items:
+            type: object
+            properties:
+              title:
+                type: string
+              type:
+                type: string
+                enum:
+                  - line
+                  - bar
+                  - pie
+              data:
+                type: array
+                items:
+                  type: number
+            required:
+              - title
+              - type
+              - data
+        last_updated:
+          type: string
+      required:
+        - title
+        - metrics
+        - charts
+        - last_updated
+  expected_result: pass
+  expected_issues: []
+

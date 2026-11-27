@@ -1,0 +1,69 @@
+{
+  "alias": "claude_opus_4_6",
+  "name": "claude-opus-4-6",
+  "provider": "anthropic",
+  "capabilities": {
+    "context_window": 1000000,
+    "max_output_tokens": 128000,
+    "supports_thinking": true,
+    "supports_sampling": true,
+    "input_modalities": [
+      "text",
+      "image",
+      "pdf"
+    ],
+    "attachment": true,
+    "thinking_efforts": [
+      "low",
+      "medium",
+      "high",
+      "max"
+    ],
+    "thinking_contract": "adaptive"
+  },
+  "generation": {
+    "thinking_level": "high"
+  },
+  "pricing": {
+    "input": 5,
+    "output": 25,
+    "cache_read": 0.5,
+    "cache_write": 6.25,
+    "modes": {
+      "fast": {
+        "input": 30,
+        "output": 150,
+        "cache_read": 3,
+        "cache_write": 37.5
+      }
+    }
+  },
+  "metadata": {
+    "display_name": "Claude Opus 4.6",
+    "family": "claude-opus",
+    "release_date": "2026-02-05"
+  },
+  "advanced": {
+    "opencode": {
+      "catalog": {
+        "experimental": {
+          "modes": {
+            "fast": {
+              "provider": {
+                "body": {
+                  "speed": "fast"
+                },
+                "headers": {
+                  "anthropic-beta": "fast-mode-2026-02-01"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "variants": {
+    "claude": {}
+  }
+}

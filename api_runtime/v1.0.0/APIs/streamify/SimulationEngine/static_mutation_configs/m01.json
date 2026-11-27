@@ -1,0 +1,697 @@
+{
+  "mutation_name": "m01",
+  "functions": [
+    {
+      "original_name": "get_current_user_profile",
+      "new_name": "fetch_authenticated_user_details",
+      "args": []
+    },
+    {
+      "original_name": "get_user_top_artists_and_tracks",
+      "new_name": "retrieve_user_listening_favorites",
+      "args": [
+        {
+          "original_name": "type",
+          "new_name": "favorite_entity_type"
+        },
+        {
+          "original_name": "limit",
+          "new_name": "max_items_to_return"
+        },
+        {
+          "original_name": "offset",
+          "new_name": "starting_index_for_results"
+        },
+        {
+          "original_name": "time_range",
+          "new_name": "listening_history_period"
+        }
+      ]
+    },
+    {
+      "original_name": "get_user_profile",
+      "new_name": "fetch_public_user_information",
+      "args": [
+        {
+          "original_name": "user_id",
+          "new_name": "target_user_streamify_id"
+        }
+      ]
+    },
+    {
+      "original_name": "follow_playlist",
+      "new_name": "subscribe_to_playlist",
+      "args": [
+        {
+          "original_name": "playlist_id",
+          "new_name": "playlist_identifier_to_follow"
+        },
+        {
+          "original_name": "public",
+          "new_name": "make_follow_publicly_visible"
+        }
+      ]
+    },
+    {
+      "original_name": "unfollow_playlist",
+      "new_name": "unsubscribe_from_playlist",
+      "args": [
+        {
+          "original_name": "playlist_id",
+          "new_name": "playlist_identifier_to_unfollow"
+        }
+      ]
+    },
+    {
+      "original_name": "follow_artists_or_users",
+      "new_name": "add_entities_to_followed_list",
+      "args": [
+        {
+          "original_name": "ids",
+          "new_name": "entity_streamify_ids_to_follow"
+        },
+        {
+          "original_name": "type",
+          "new_name": "followable_entity_category"
+        }
+      ]
+    },
+    {
+      "original_name": "unfollow_artists_or_users",
+      "new_name": "remove_entities_from_followed_list",
+      "args": [
+        {
+          "original_name": "ids",
+          "new_name": "entity_streamify_ids_to_unfollow"
+        },
+        {
+          "original_name": "type",
+          "new_name": "unfollowable_entity_category"
+        }
+      ]
+    },
+    {
+      "original_name": "check_user_follows_playlist",
+      "new_name": "verify_playlist_followers_status",
+      "args": [
+        {
+          "original_name": "playlist_id",
+          "new_name": "playlist_id_to_check"
+        },
+        {
+          "original_name": "user_ids",
+          "new_name": "list_of_user_ids_to_verify"
+        }
+      ]
+    },
+    {
+      "original_name": "check_user_follows_artists_or_users",
+      "new_name": "confirm_current_user_follow_status",
+      "args": [
+        {
+          "original_name": "ids",
+          "new_name": "entity_ids_for_follow_check"
+        },
+        {
+          "original_name": "type",
+          "new_name": "entity_type_for_follow_check"
+        }
+      ]
+    },
+    {
+      "original_name": "get_followed_artists",
+      "new_name": "list_current_user_followed_artists",
+      "args": [
+        {
+          "original_name": "limit",
+          "new_name": "page_result_limit"
+        },
+        {
+          "original_name": "after",
+          "new_name": "pagination_cursor_artist_id"
+        }
+      ]
+    },
+    {
+      "original_name": "get_album",
+      "new_name": "fetch_single_album_details",
+      "args": [
+        {
+          "original_name": "album_id",
+          "new_name": "album_streamify_identifier"
+        },
+        {
+          "original_name": "market",
+          "new_name": "country_code_for_availability"
+        }
+      ]
+    },
+    {
+      "original_name": "get_several_albums",
+      "new_name": "fetch_multiple_album_details",
+      "args": [
+        {
+          "original_name": "album_ids",
+          "new_name": "list_of_album_streamify_ids"
+        },
+        {
+          "original_name": "market",
+          "new_name": "region_code_for_album_data"
+        }
+      ]
+    },
+    {
+      "original_name": "get_album_tracks",
+      "new_name": "retrieve_tracks_from_album",
+      "args": [
+        {
+          "original_name": "album_id",
+          "new_name": "source_album_id"
+        },
+        {
+          "original_name": "market",
+          "new_name": "track_availability_market_code"
+        },
+        {
+          "original_name": "limit",
+          "new_name": "max_tracks_per_page"
+        },
+        {
+          "original_name": "offset",
+          "new_name": "tracklist_page_offset"
+        }
+      ]
+    },
+    {
+      "original_name": "get_users_saved_albums",
+      "new_name": "fetch_current_user_library_albums",
+      "args": [
+        {
+          "original_name": "limit",
+          "new_name": "album_retrieval_limit"
+        },
+        {
+          "original_name": "offset",
+          "new_name": "saved_albums_start_index"
+        },
+        {
+          "original_name": "market",
+          "new_name": "market_code_for_album_info"
+        }
+      ]
+    },
+    {
+      "original_name": "save_albums_for_user",
+      "new_name": "add_albums_to_user_library",
+      "args": [
+        {
+          "original_name": "album_ids",
+          "new_name": "album_identifiers_to_save"
+        }
+      ]
+    },
+    {
+      "original_name": "remove_albums_for_user",
+      "new_name": "delete_albums_from_user_library",
+      "args": [
+        {
+          "original_name": "album_ids",
+          "new_name": "album_identifiers_to_remove"
+        }
+      ]
+    },
+    {
+      "original_name": "check_users_saved_albums",
+      "new_name": "verify_albums_in_user_library",
+      "args": [
+        {
+          "original_name": "album_ids",
+          "new_name": "album_ids_for_library_check"
+        }
+      ]
+    },
+    {
+      "original_name": "get_artist",
+      "new_name": "retrieve_single_artist_data",
+      "args": [
+        {
+          "original_name": "artist_id",
+          "new_name": "target_artist_streamify_id"
+        }
+      ]
+    },
+    {
+      "original_name": "get_several_artists",
+      "new_name": "retrieve_multiple_artists_data",
+      "args": [
+        {
+          "original_name": "artist_ids",
+          "new_name": "list_of_artist_streamify_ids"
+        }
+      ]
+    },
+    {
+      "original_name": "get_artists_albums",
+      "new_name": "fetch_artist_discography",
+      "args": [
+        {
+          "original_name": "artist_id",
+          "new_name": "discography_artist_id"
+        },
+        {
+          "original_name": "include_groups",
+          "new_name": "album_type_filter"
+        },
+        {
+          "original_name": "market",
+          "new_name": "regional_availability_code"
+        },
+        {
+          "original_name": "limit",
+          "new_name": "discography_page_size"
+        },
+        {
+          "original_name": "offset",
+          "new_name": "discography_page_start_index"
+        }
+      ]
+    },
+    {
+      "original_name": "get_artists_top_tracks",
+      "new_name": "fetch_artist_hit_songs_by_region",
+      "args": [
+        {
+          "original_name": "artist_id",
+          "new_name": "subject_artist_id"
+        },
+        {
+          "original_name": "market",
+          "new_name": "country_code_for_top_tracks"
+        }
+      ]
+    },
+    {
+      "original_name": "get_artists_related_artists",
+      "new_name": "discover_similar_artists",
+      "args": [
+        {
+          "original_name": "artist_id",
+          "new_name": "source_artist_id_for_similarity"
+        }
+      ]
+    },
+    {
+      "original_name": "get_new_releases",
+      "new_name": "browse_latest_album_releases",
+      "args": [
+        {
+          "original_name": "country",
+          "new_name": "release_country_filter"
+        },
+        {
+          "original_name": "limit",
+          "new_name": "number_of_releases_to_fetch"
+        },
+        {
+          "original_name": "offset",
+          "new_name": "release_list_start_offset"
+        }
+      ]
+    },
+    {
+      "original_name": "get_featured_playlists",
+      "new_name": "browse_streamify_featured_playlists",
+      "args": [
+        {
+          "original_name": "country",
+          "new_name": "featured_playlist_country_code"
+        },
+        {
+          "original_name": "locale",
+          "new_name": "language_and_region_code"
+        },
+        {
+          "original_name": "limit",
+          "new_name": "max_playlists_to_show"
+        },
+        {
+          "original_name": "offset",
+          "new_name": "featured_list_page_number"
+        },
+        {
+          "original_name": "timestamp",
+          "new_name": "local_time_for_curation"
+        }
+      ]
+    },
+    {
+      "original_name": "get_categories",
+      "new_name": "list_all_content_categories",
+      "args": [
+        {
+          "original_name": "country",
+          "new_name": "category_country_relevance"
+        },
+        {
+          "original_name": "locale",
+          "new_name": "category_language_preference"
+        },
+        {
+          "original_name": "limit",
+          "new_name": "category_list_page_size"
+        },
+        {
+          "original_name": "offset",
+          "new_name": "category_list_start_position"
+        }
+      ]
+    },
+    {
+      "original_name": "get_category",
+      "new_name": "fetch_single_category_details",
+      "args": [
+        {
+          "original_name": "category_id",
+          "new_name": "streamify_category_identifier"
+        },
+        {
+          "original_name": "country",
+          "new_name": "category_data_country_context"
+        },
+        {
+          "original_name": "locale",
+          "new_name": "category_data_locale_setting"
+        }
+      ]
+    },
+    {
+      "original_name": "get_category_playlists",
+      "new_name": "retrieve_playlists_by_category",
+      "args": [
+        {
+          "original_name": "category_id",
+          "new_name": "source_category_id_for_playlists"
+        },
+        {
+          "original_name": "country",
+          "new_name": "playlist_relevance_country"
+        },
+        {
+          "original_name": "limit",
+          "new_name": "max_playlists_in_response"
+        },
+        {
+          "original_name": "offset",
+          "new_name": "playlist_list_start_index"
+        }
+      ]
+    },
+    {
+      "original_name": "get_recommendations",
+      "new_name": "generate_track_recommendations",
+      "args": [
+        {
+          "original_name": "seed_artists",
+          "new_name": "initial_artist_seeds"
+        },
+        {
+          "original_name": "seed_genres",
+          "new_name": "initial_genre_seeds"
+        },
+        {
+          "original_name": "seed_tracks",
+          "new_name": "initial_track_seeds"
+        },
+        {
+          "original_name": "limit",
+          "new_name": "recommendation_list_size_target"
+        },
+        {
+          "original_name": "market",
+          "new_name": "recommendation_market_context"
+        }
+      ]
+    },
+    {
+      "original_name": "get_available_genre_seeds",
+      "new_name": "list_recommendation_genre_seeds",
+      "args": []
+    },
+    {
+      "original_name": "search_for_item",
+      "new_name": "execute_catalog_search_query",
+      "args": [
+        {
+          "original_name": "q",
+          "new_name": "search_keyword_string"
+        },
+        {
+          "original_name": "type",
+          "new_name": "search_item_types"
+        },
+        {
+          "original_name": "market",
+          "new_name": "search_result_market_scope"
+        },
+        {
+          "original_name": "limit",
+          "new_name": "search_result_page_limit"
+        },
+        {
+          "original_name": "offset",
+          "new_name": "search_result_start_offset"
+        },
+        {
+          "original_name": "include_external",
+          "new_name": "enable_external_audio_content"
+        }
+      ]
+    },
+    {
+      "original_name": "get_playlist",
+      "new_name": "fetch_playlist_by_id",
+      "args": [
+        {
+          "original_name": "playlist_id",
+          "new_name": "target_playlist_identifier"
+        },
+        {
+          "original_name": "market",
+          "new_name": "content_availability_region"
+        },
+        {
+          "original_name": "fields",
+          "new_name": "response_field_filter"
+        },
+        {
+          "original_name": "additional_types",
+          "new_name": "supported_item_types"
+        }
+      ]
+    },
+    {
+      "original_name": "change_playlist_details",
+      "new_name": "update_playlist_metadata",
+      "args": [
+        {
+          "original_name": "playlist_id",
+          "new_name": "playlist_id_for_update"
+        },
+        {
+          "original_name": "name",
+          "new_name": "new_playlist_title"
+        },
+        {
+          "original_name": "public",
+          "new_name": "new_public_visibility_status"
+        },
+        {
+          "original_name": "collaborative",
+          "new_name": "new_collaborative_status"
+        },
+        {
+          "original_name": "description",
+          "new_name": "new_playlist_description_text"
+        }
+      ]
+    },
+    {
+      "original_name": "get_playlist_items",
+      "new_name": "retrieve_playlist_contents",
+      "args": [
+        {
+          "original_name": "playlist_id",
+          "new_name": "source_playlist_id_for_items"
+        },
+        {
+          "original_name": "market",
+          "new_name": "item_availability_market"
+        },
+        {
+          "original_name": "fields",
+          "new_name": "item_response_field_selector"
+        },
+        {
+          "original_name": "limit",
+          "new_name": "item_list_page_size"
+        },
+        {
+          "original_name": "offset",
+          "new_name": "item_list_start_index"
+        },
+        {
+          "original_name": "additional_types",
+          "new_name": "extra_supported_item_types"
+        }
+      ]
+    },
+    {
+      "original_name": "update_playlist_items",
+      "new_name": "reorder_or_replace_playlist_tracks",
+      "args": [
+        {
+          "original_name": "playlist_id",
+          "new_name": "playlist_to_modify_id"
+        },
+        {
+          "original_name": "uris",
+          "new_name": "new_item_uri_list"
+        },
+        {
+          "original_name": "range_start",
+          "new_name": "reorder_start_position"
+        },
+        {
+          "original_name": "insert_before",
+          "new_name": "reorder_target_position"
+        },
+        {
+          "original_name": "range_length",
+          "new_name": "number_of_items_to_reorder"
+        },
+        {
+          "original_name": "snapshot_id",
+          "new_name": "playlist_version_id"
+        }
+      ]
+    },
+    {
+      "original_name": "add_items_to_playlist",
+      "new_name": "append_items_to_playlist",
+      "args": [
+        {
+          "original_name": "playlist_id",
+          "new_name": "destination_playlist_id"
+        },
+        {
+          "original_name": "uris",
+          "new_name": "item_uris_to_add"
+        },
+        {
+          "original_name": "position",
+          "new_name": "insertion_point_index"
+        }
+      ]
+    },
+    {
+      "original_name": "remove_playlist_items",
+      "new_name": "delete_items_from_playlist",
+      "args": [
+        {
+          "original_name": "playlist_id",
+          "new_name": "target_playlist_id_for_removal"
+        },
+        {
+          "original_name": "tracks",
+          "new_name": "items_to_be_removed"
+        },
+        {
+          "original_name": "snapshot_id",
+          "new_name": "playlist_snapshot_to_modify"
+        }
+      ]
+    },
+    {
+      "original_name": "get_current_users_playlists",
+      "new_name": "list_authenticated_user_playlists",
+      "args": [
+        {
+          "original_name": "limit",
+          "new_name": "playlist_count_limit"
+        },
+        {
+          "original_name": "offset",
+          "new_name": "playlist_list_offset"
+        }
+      ]
+    },
+    {
+      "original_name": "get_user_playlists",
+      "new_name": "list_specific_user_playlists",
+      "args": [
+        {
+          "original_name": "user_id",
+          "new_name": "streamify_user_id_for_playlists"
+        },
+        {
+          "original_name": "limit",
+          "new_name": "max_playlists_per_request"
+        },
+        {
+          "original_name": "offset",
+          "new_name": "pagination_offset_for_playlists"
+        }
+      ]
+    },
+    {
+      "original_name": "create_playlist",
+      "new_name": "generate_new_user_playlist",
+      "args": [
+        {
+          "original_name": "user_id",
+          "new_name": "playlist_owner_user_id"
+        },
+        {
+          "original_name": "name",
+          "new_name": "initial_playlist_name"
+        },
+        {
+          "original_name": "public",
+          "new_name": "set_playlist_public_status"
+        },
+        {
+          "original_name": "collaborative",
+          "new_name": "enable_playlist_collaboration"
+        },
+        {
+          "original_name": "description",
+          "new_name": "initial_playlist_description"
+        }
+      ]
+    },
+    {
+      "original_name": "get_playlist_cover_image",
+      "new_name": "fetch_playlist_artwork",
+      "args": [
+        {
+          "original_name": "playlist_id",
+          "new_name": "playlist_id_for_cover_art"
+        }
+      ]
+    },
+    {
+      "original_name": "add_custom_playlist_cover_image",
+      "new_name": "upload_playlist_cover_jpeg",
+      "args": [
+        {
+          "original_name": "playlist_id",
+          "new_name": "target_playlist_id_for_cover"
+        },
+        {
+          "original_name": "image_data",
+          "new_name": "base64_encoded_jpeg_data"
+        }
+      ]
+    }
+  ]
+}

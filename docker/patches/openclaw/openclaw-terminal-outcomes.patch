@@ -1,0 +1,1055 @@
+diff --git a/Dockerfile b/Dockerfile
+index 678c22b70ffffc9311b55e39e028bac31a14d3f3..b1a679f6e5e573ad008d9fe12b297d0e64881dc4 100644
+--- a/Dockerfile
++++ b/Dockerfile
+@@ -138,6 +138,7 @@ LABEL org.opencontainers.image.base.name="docker.io/library/node:24-bookworm-sli
+ 
+ # ── Stage 3: Runtime ────────────────────────────────────────────
+ FROM base-${OPENCLAW_VARIANT}
++ARG OPENCLAW_SOURCE_REVISION=unknown
+ ARG OPENCLAW_VARIANT
+ ARG OPENCLAW_BUNDLED_PLUGIN_DIR
+ ARG OPENCLAW_DOCKER_APT_UPGRADE
+@@ -150,6 +151,7 @@ LABEL org.opencontainers.image.source="https://github.com/openclaw/openclaw" \
+   org.opencontainers.image.url="https://openclaw.ai" \
+   org.opencontainers.image.documentation="https://docs.openclaw.ai/install/docker" \
+   org.opencontainers.image.licenses="MIT" \
++  org.opencontainers.image.revision="${OPENCLAW_SOURCE_REVISION}" \
+   org.opencontainers.image.title="OpenClaw" \
+   org.opencontainers.image.description="OpenClaw gateway and CLI runtime container image"
+ 
+@@ -157,7 +159,8 @@ LABEL org.opencontainers.image.source="https://github.com/openclaw/openclaw" \
+ # gateway. The corresponding runtime gate is OPENCLAW_EXEC_FORCE_SANDBOX=1.
+ LABEL io.multiverse.openclaw.exec-force-sandbox="1" \
+   io.multiverse.openclaw.exec-call-correlation="1" \
+-  io.multiverse.openclaw.exec-call-leases="1"
++  io.multiverse.openclaw.exec-call-leases="1" \
++  io.multiverse.openclaw.structured-terminal="1"
+ 
+ WORKDIR /app
+ 
+diff --git a/src/agents/pi-embedded-runner/run.ts b/src/agents/pi-embedded-runner/run.ts
+index 63fdfeb175fc6dac963039417b6cb7880031dae7..2f60a3e26762d9827718cbf03e407277738239f0 100644
+--- a/src/agents/pi-embedded-runner/run.ts
++++ b/src/agents/pi-embedded-runner/run.ts
+@@ -120,6 +120,11 @@ import {
+   resolveHookModelSelection,
+ } from "./run/setup.js";
+ import { mergeAttemptToolMediaPayloads } from "./run/tool-media-payloads.js";
++import {
++  incompleteAssistantTurnTerminal,
++  providerFailureTerminal,
++  terminalFromFinalState,
++} from "./terminal-signal.js";
+ import {
+   resolveLiveToolResultMaxChars,
+   sessionLikelyHasOversizedToolResults,
+@@ -1271,6 +1276,10 @@ export async function runEmbeddedPiAgent(
+                 replayInvalid: resolveReplayInvalidForAttempt(),
+                 livenessState: "blocked",
+                 error: { kind, message: errorText },
++                terminal:
++                  kind === "context_overflow"
++                    ? { kind: "model_termination", reason: "context_overflow" }
++                    : { kind: "harness_failure", code: "compaction_failure" },
+               },
+             };
+           }
+@@ -1326,6 +1335,7 @@ export async function runEmbeddedPiAgent(
+                   replayInvalid: resolveReplayInvalidForAttempt(),
+                   livenessState: "blocked",
+                   error: { kind: "role_ordering", message: errorText },
++                  terminal: { kind: "harness_failure", code: "role_ordering" },
+                 },
+               };
+             }
+@@ -1365,6 +1375,7 @@ export async function runEmbeddedPiAgent(
+                   replayInvalid: resolveReplayInvalidForAttempt(),
+                   livenessState: "blocked",
+                   error: { kind: "image_size", message: errorText },
++                  terminal: { kind: "model_termination", reason: "image_size" },
+                 },
+               };
+             }
+@@ -1513,6 +1524,20 @@ export async function runEmbeddedPiAgent(
+               });
+               logPromptFailoverDecision("surface_error");
+             }
++            if (normalizedPromptFailover) {
++              throw normalizedPromptFailover;
++            }
++            if (promptFailoverReason && promptFailoverReason !== "unknown") {
++              throw new FailoverError(errorText, {
++                reason: promptFailoverReason,
++                provider: activeErrorContext.provider,
++                model: activeErrorContext.model,
++                profileId: lastProfileId,
++                status: promptErrorDetails.status ?? resolveFailoverStatus(promptFailoverReason),
++                code: promptErrorDetails.code,
++                cause: promptError instanceof Error ? promptError : undefined,
++              });
++            }
+             throw promptError;
+           }
+ 
+@@ -1760,6 +1785,12 @@ export async function runEmbeddedPiAgent(
+                 finalAssistantRawText,
+                 replayInvalid,
+                 livenessState,
++                terminal: providerFailureTerminal({
++                  reason: "timeout",
++                  provider: activeErrorContext.provider,
++                  model: activeErrorContext.model,
++                  unresolvedCode: "model_timeout",
++                }),
+               },
+               didSendViaMessagingTool: attempt.didSendViaMessagingTool,
+               didSendDeterministicApprovalPrompt: attempt.didSendDeterministicApprovalPrompt,
+@@ -1917,6 +1948,10 @@ export async function runEmbeddedPiAgent(
+                 finalAssistantRawText,
+                 replayInvalid,
+                 livenessState,
++                terminal: {
++                  kind: "model_termination",
++                  reason: "planning_only_retries_exhausted",
++                },
+               },
+               didSendViaMessagingTool: attempt.didSendViaMessagingTool,
+               didSendDeterministicApprovalPrompt: attempt.didSendDeterministicApprovalPrompt,
+@@ -1964,6 +1999,10 @@ export async function runEmbeddedPiAgent(
+                 finalAssistantRawText,
+                 replayInvalid,
+                 livenessState,
++                terminal: {
++                  kind: "model_termination",
++                  reason: "reasoning_only_retries_exhausted",
++                },
+               },
+               didSendViaMessagingTool: attempt.didSendViaMessagingTool,
+               didSendDeterministicApprovalPrompt: attempt.didSendDeterministicApprovalPrompt,
+@@ -2073,6 +2112,24 @@ export async function runEmbeddedPiAgent(
+                 finalAssistantRawText,
+                 replayInvalid,
+                 livenessState,
++                terminal:
++                  incompleteStopReason === "error" || timedOut
++                    ? providerFailureTerminal({
++                        reason: timedOut ? "timeout" : assistantFailoverReason,
++                        provider: activeErrorContext.provider,
++                        model: activeErrorContext.model,
++                        unresolvedCode: "incomplete_assistant_turn_unclassified",
++                      })
++                    : aborted || incompleteStopReason === "aborted"
++                      ? { kind: "unresolved", code: "request_aborted_unclassified" }
++                      : incompleteAssistantTurnTerminal({
++                          stopReason: incompleteStopReason,
++                          yieldDetected: attempt.yieldDetected,
++                          replayInvalid,
++                          livenessState,
++                          provider: activeErrorContext.provider,
++                          model: activeErrorContext.model,
++                        }),
+               },
+               didSendViaMessagingTool: attempt.didSendViaMessagingTool,
+               didSendDeterministicApprovalPrompt: attempt.didSendDeterministicApprovalPrompt,
+@@ -2112,6 +2169,17 @@ export async function runEmbeddedPiAgent(
+             : attempt.yieldDetected
+               ? "end_turn"
+               : (sessionLastAssistant?.stopReason as string | undefined);
++          const terminal =
++            timedOut || sessionLastAssistant?.stopReason === "error"
++              ? providerFailureTerminal({
++                  reason: timedOut ? "timeout" : assistantFailoverReason,
++                  provider: activeErrorContext.provider,
++                  model: activeErrorContext.model,
++                  unresolvedCode: "assistant_error_unclassified",
++                })
++              : aborted
++                ? { kind: "unresolved" as const, code: "request_aborted_unclassified" }
++                : terminalFromFinalState({ stopReason });
+           attempt.setTerminalLifecycleMeta?.({
+             replayInvalid,
+             livenessState,
+@@ -2128,6 +2195,7 @@ export async function runEmbeddedPiAgent(
+               finalAssistantRawText,
+               replayInvalid,
+               livenessState,
++              terminal,
+               // Handle client tool calls (OpenResponses hosted tools)
+               // Propagate the LLM stop reason so callers (lifecycle events,
+               // ACP bridge) can distinguish end_turn from max_tokens.
+diff --git a/src/agents/pi-embedded-runner/run.timeout-triggered-compaction.test.ts b/src/agents/pi-embedded-runner/run.timeout-triggered-compaction.test.ts
+--- a/src/agents/pi-embedded-runner/run.timeout-triggered-compaction.test.ts
++++ b/src/agents/pi-embedded-runner/run.timeout-triggered-compaction.test.ts
+@@ -206,8 +206,9 @@ describe("timeout-triggered compaction", () => {
+   it("does not attempt compaction when prompt token usage is low", async () => {
+     // Timeout with low prompt usage (20k / 200k = 10%)
+     mockedRunEmbeddedAttempt.mockResolvedValueOnce(
+       makeAttemptResult({
+         timedOut: true,
++        aborted: true,
+         lastAssistant: {
+           usage: { input: 20000 },
+         } as never,
+@@ -220,4 +221,10 @@ describe("timeout-triggered compaction", () => {
+     expect(mockedCompactDirect).not.toHaveBeenCalled();
+     expect(result.payloads?.[0]?.isError).toBe(true);
+     expect(result.payloads?.[0]?.text).toContain("timed out");
++    expect(result.meta.terminal).toEqual(
++      expect.objectContaining({
++        kind: "provider_failure",
++        reason: "timeout",
++      }),
++    );
+   });
+diff --git a/src/agents/pi-embedded-runner/run/retry-limit.terminal.test.ts b/src/agents/pi-embedded-runner/run/retry-limit.terminal.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..74e4fe2e4894d0c7b576bdc118013ce4fc8a7415
+--- /dev/null
++++ b/src/agents/pi-embedded-runner/run/retry-limit.terminal.test.ts
+@@ -0,0 +1,25 @@
++import { describe, expect, it } from "vitest";
++import { handleRetryLimitExhaustion } from "./retry-limit.js";
++
++describe("retry-limit terminal outcome", () => {
++  it("stays a harness failure instead of inheriting an earlier provider error", () => {
++    const result = handleRetryLimitExhaustion({
++      message: "retry guard reached",
++      decision: { action: "return_error_payload" },
++      provider: "google",
++      model: "gemini",
++      durationMs: 10,
++      agentMeta: {
++        sessionId: "session",
++        provider: "google",
++        model: "gemini",
++      },
++      livenessState: "blocked",
++    });
++
++    expect(result.meta.terminal).toEqual({
++      kind: "harness_failure",
++      code: "retry_limit",
++    });
++  });
++});
+diff --git a/src/agents/pi-embedded-runner/run/retry-limit.ts b/src/agents/pi-embedded-runner/run/retry-limit.ts
+index 6be80e54703efb7a7526fd6ef014d23aaad63d74..01fbee9a67d5dfd0eaf76c94cbacfaa2fde1f76b 100644
+--- a/src/agents/pi-embedded-runner/run/retry-limit.ts
++++ b/src/agents/pi-embedded-runner/run/retry-limit.ts
+@@ -1,6 +1,9 @@
+ import { FailoverError, resolveFailoverStatus } from "../../failover-error.js";
+-import type { EmbeddedRunLivenessState } from "../types.js";
+-import type { EmbeddedPiAgentMeta, EmbeddedPiRunResult } from "../types.js";
++import type {
++  EmbeddedPiAgentMeta,
++  EmbeddedPiRunResult,
++  EmbeddedRunLivenessState,
++} from "../types.js";
+ import type { RetryLimitFailoverDecision } from "./failover-policy.js";
+ 
+ export function handleRetryLimitExhaustion(params: {
+@@ -39,6 +42,7 @@ export function handleRetryLimitExhaustion(params: {
+       ...(params.replayInvalid ? { replayInvalid: true } : {}),
+       ...(params.livenessState ? { livenessState: params.livenessState } : {}),
+       error: { kind: "retry_limit", message: params.message },
++      terminal: { kind: "harness_failure", code: "retry_limit" },
+     },
+   };
+ }
+diff --git a/src/agents/pi-embedded-runner/terminal-signal.test.ts b/src/agents/pi-embedded-runner/terminal-signal.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..d320fb061da4de4a9e960ddb0a7d82fa547f567e
+--- /dev/null
++++ b/src/agents/pi-embedded-runner/terminal-signal.test.ts
+@@ -0,0 +1,29 @@
++import { describe, expect, it } from "vitest";
++import { terminalFromFinalState } from "./terminal-signal.js";
++
++describe("terminalFromFinalState", () => {
++  it("accepts a structured successful stop independently of UI warning payloads", () => {
++    expect(terminalFromFinalState({ stopReason: "end_turn" })).toEqual({
++      kind: "success",
++      stopReason: "end_turn",
++    });
++  });
++
++  it("keeps output length and content filtering unscored", () => {
++    expect(terminalFromFinalState({ stopReason: "max_tokens" })).toEqual({
++      kind: "model_termination",
++      reason: "output_length",
++    });
++    expect(terminalFromFinalState({ stopReason: "safety" })).toEqual({
++      kind: "model_termination",
++      reason: "content_filter",
++    });
++  });
++
++  it("fails closed on an unsupported stop reason", () => {
++    expect(terminalFromFinalState({ stopReason: "future_reason" })).toEqual({
++      kind: "unresolved",
++      code: "unsupported_stop_reason",
++    });
++  });
++});
+diff --git a/src/agents/pi-embedded-runner/terminal-signal.ts b/src/agents/pi-embedded-runner/terminal-signal.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..739f569de6c183202d348045ccc637e7cd3b53bb
+--- /dev/null
++++ b/src/agents/pi-embedded-runner/terminal-signal.ts
+@@ -0,0 +1,93 @@
++import { resolveFailoverStatus } from "../failover-error.js";
++import type { FailoverReason } from "../pi-embedded-helpers/types.js";
++import type { EmbeddedAgentTerminalSignal } from "./types.js";
++
++const SUCCESS_STOP_REASONS = new Set(["completed", "end_turn", "stop", "tool_calls", "tooluse"]);
++const OUTPUT_LENGTH_STOP_REASONS = new Set([
++  "length",
++  "max_tokens",
++  "maxtokens",
++  "max_output_tokens",
++]);
++const CONTENT_FILTER_STOP_REASONS = new Set([
++  "content-filter",
++  "content_filter",
++  "refusal",
++  "safety",
++]);
++const SAFE_DIAGNOSTIC_TOKEN = /^[A-Za-z0-9_.:/@+|-]{1,160}$/u;
++
++function boundedDiagnosticToken(value: unknown): string {
++  return typeof value === "string" && SAFE_DIAGNOSTIC_TOKEN.test(value) ? value : "invalid";
++}
++
++export function incompleteAssistantTurnTerminal(params: {
++  stopReason?: string;
++  yieldDetected: boolean;
++  replayInvalid: boolean;
++  livenessState: string;
++  provider: string;
++  model: string;
++}): EmbeddedAgentTerminalSignal {
++  console.error(
++    `[multiverse] incomplete_assistant_turn ${JSON.stringify({
++      stopReason: boundedDiagnosticToken(params.stopReason),
++      yieldDetected: params.yieldDetected === true,
++      replayInvalid: params.replayInvalid === true,
++      livenessState: boundedDiagnosticToken(params.livenessState),
++      provider: boundedDiagnosticToken(params.provider),
++      model: boundedDiagnosticToken(params.model),
++    })}`,
++  );
++  return { kind: "model_termination", reason: "incomplete_assistant_turn" };
++}
++
++export function providerFailureTerminal(params: {
++  reason: FailoverReason | null | undefined;
++  provider: string;
++  model: string;
++  status?: number;
++  code?: string;
++  unresolvedCode: string;
++}): EmbeddedAgentTerminalSignal {
++  if (!params.reason) {
++    console.error(
++      `[multiverse] provider_failure_unclassified ${JSON.stringify({
++        code: boundedDiagnosticToken(params.unresolvedCode),
++        reason: boundedDiagnosticToken(params.reason ?? "missing"),
++        provider: boundedDiagnosticToken(params.provider),
++        model: boundedDiagnosticToken(params.model),
++        status: Number.isInteger(params.status) ? params.status : null,
++      })}`,
++    );
++    return { kind: "unresolved", code: params.unresolvedCode };
++  }
++  return {
++    kind: "provider_failure",
++    reason: params.reason,
++    provider: params.provider,
++    model: params.model,
++    status: params.status ?? resolveFailoverStatus(params.reason),
++    ...(params.code ? { code: params.code } : {}),
++  };
++}
++
++export function terminalFromFinalState(params: {
++  stopReason?: string;
++}): EmbeddedAgentTerminalSignal {
++  const stopReason = params.stopReason?.trim();
++  const normalized = stopReason?.toLowerCase();
++  if (OUTPUT_LENGTH_STOP_REASONS.has(normalized ?? "")) {
++    return { kind: "model_termination", reason: "output_length" };
++  }
++  if (CONTENT_FILTER_STOP_REASONS.has(normalized ?? "")) {
++    return { kind: "model_termination", reason: "content_filter" };
++  }
++  if (stopReason && SUCCESS_STOP_REASONS.has(normalized ?? "")) {
++    return { kind: "success", stopReason };
++  }
++  return {
++    kind: "unresolved",
++    code: normalized ? "unsupported_stop_reason" : "missing_stop_reason",
++  };
++}
+diff --git a/src/agents/pi-embedded-runner/types.ts b/src/agents/pi-embedded-runner/types.ts
+index 7c1dae928f3f5bfc349fe0ee3a072d997876fd0b..60c11a139eee507d08a237d1bdb20a811a216712 100644
+--- a/src/agents/pi-embedded-runner/types.ts
++++ b/src/agents/pi-embedded-runner/types.ts
+@@ -1,4 +1,5 @@
+ import type { CliSessionBinding, SessionSystemPromptReport } from "../../config/sessions/types.js";
++import type { FailoverReason } from "../pi-embedded-helpers/types.js";
+ import type { MessagingToolSend } from "../pi-embedded-messaging.types.js";
+ 
+ export type EmbeddedPiAgentMeta = {
+@@ -94,6 +95,36 @@ export type ContextManagementTrace = {
+ 
+ export type EmbeddedRunLivenessState = "working" | "paused" | "blocked" | "abandoned";
+ 
++/**
++ * Machine-readable terminal state produced where the embedded runner still has
++ * structured provider and lifecycle information. HTTP and other transports
++ * must not reconstruct this state from user-visible error text.
++ */
++export type EmbeddedAgentTerminalSignal =
++  | { kind: "success"; stopReason: string }
++  | {
++      kind: "provider_failure";
++      reason: FailoverReason;
++      provider: string;
++      model: string;
++      status?: number;
++      code?: string;
++    }
++  | {
++      kind: "model_termination";
++      reason:
++        | "context_overflow"
++        | "output_length"
++        | "content_filter"
++        | "image_size"
++        | "token_budget"
++        | "planning_only_retries_exhausted"
++        | "reasoning_only_retries_exhausted"
++        | "incomplete_assistant_turn";
++    }
++  | { kind: "harness_failure"; code: string }
++  | { kind: "unresolved"; code: string };
++
+ export type EmbeddedPiRunMeta = {
+   durationMs: number;
+   agentMeta?: EmbeddedPiAgentMeta;
+@@ -104,6 +135,7 @@ export type EmbeddedPiRunMeta = {
+   finalAssistantRawText?: string;
+   replayInvalid?: boolean;
+   livenessState?: EmbeddedRunLivenessState;
++  terminal?: EmbeddedAgentTerminalSignal;
+   error?: {
+     kind:
+       | "context_overflow"
+diff --git a/src/gateway/openai-http.multiverse-terminal.test.ts b/src/gateway/openai-http.multiverse-terminal.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..0abce47fe7c565483abe50124b86c68fb4e39643
+--- /dev/null
++++ b/src/gateway/openai-http.multiverse-terminal.test.ts
+@@ -0,0 +1,91 @@
++import { describe, expect, it } from "vitest";
++import { resolveNonErrorAgentResponseText, resolveMultiVerseTerminal } from "./openai-http.js";
++
++const SESSION_ID = "12345678-1234-4123-8123-123456789abc";
++
++describe("MultiVerse OpenClaw terminal envelope", () => {
++  it("keeps a recovered successful turn scoreable when it also has a UI warning", () => {
++    const result = {
++      payloads: [{ text: "Done." }, { text: "Write failed.", isError: true }],
++      meta: {
++        agentMeta: { sessionId: SESSION_ID },
++        terminal: { kind: "success", stopReason: "end_turn" },
++      },
++    };
++
++    expect(resolveMultiVerseTerminal(result, SESSION_ID)).toEqual({
++      version: 1,
++      outcome: "success",
++      code: "completed",
++      session_id: SESSION_ID,
++      stop_reason: "end_turn",
++    });
++  });
++
++  it("still rejects an explicit hard terminal failure", () => {
++    const result = {
++      payloads: [{ text: "internal warning", isError: true }],
++      meta: {
++        agentMeta: { sessionId: SESSION_ID },
++        terminal: { kind: "harness_failure", code: "retry_limit" },
++      },
++    };
++
++    expect(resolveMultiVerseTerminal(result, SESSION_ID)).toMatchObject({
++      outcome: "protocol_failure",
++      code: "retry_limit",
++    });
++  });
++
++  it("never accepts a late internal abort as a successful turn", () => {
++    const result = {
++      payloads: [{ text: "partial answer" }],
++      meta: {
++        agentMeta: { sessionId: SESSION_ID },
++        aborted: true,
++        terminal: { kind: "success", stopReason: "end_turn" },
++      },
++    };
++
++    expect(resolveMultiVerseTerminal(result, SESSION_ID)).toEqual({
++      version: 1,
++      outcome: "unresolved",
++      code: "request_aborted_unclassified",
++      session_id: SESSION_ID,
++      stop_reason: null,
++    });
++  });
++
++  it("returns only the terminal assistant text after intermediate tool-use narration", () => {
++    const intermediate = "Document updated. Now I need to contact billing.";
++    const terminal = "I updated the document and contacted billing.";
++    const result = {
++      payloads: [{ text: intermediate }, { text: terminal }],
++      meta: {
++        agentMeta: { sessionId: SESSION_ID },
++        finalAssistantVisibleText: terminal,
++        terminal: { kind: "success", stopReason: "end_turn" },
++      },
++    };
++
++    expect(resolveNonErrorAgentResponseText(result)).toBe(terminal);
++    // Response projection must not consume or rewrite the persisted narration
++    // that the native-trace reader reconciles independently.
++    expect(result.payloads).toEqual([{ text: intermediate }, { text: terminal }]);
++  });
++
++  it("filters error payloads and returns empty text for an explicit empty terminal", () => {
++    expect(
++      resolveNonErrorAgentResponseText({
++        payloads: [{ text: "Done." }, { text: "Write failed.", isError: true }],
++      }),
++    ).toBe("Done.");
++
++    expect(
++      resolveNonErrorAgentResponseText({
++        payloads: [{ text: "Intermediate narration." }],
++        meta: { finalAssistantVisibleText: undefined },
++      }),
++    ).toBe("");
++  });
++});
+diff --git a/src/gateway/openai-http.ts b/src/gateway/openai-http.ts
+index 6cfcc3be0d5ad77296ef943783803b358b87b2b7..f7f5ac0330145e01ba46550516c8280f9b38ce9a 100644
+--- a/src/gateway/openai-http.ts
++++ b/src/gateway/openai-http.ts
+@@ -1,10 +1,10 @@
+ import { randomUUID } from "node:crypto";
+ import type { IncomingMessage, ServerResponse } from "node:http";
++import { registerBudgetAbort, unregisterBudgetAbort } from "../agents/budget-state.js";
+ import type { ImageContent } from "../agents/command/types.js";
+-import {
+-  registerBudgetAbort,
+-  unregisterBudgetAbort,
+-} from "../agents/budget-state.js";
++import { isFailoverError } from "../agents/failover-error.js";
++import { isFallbackSummaryError } from "../agents/model-fallback.js";
++import type { EmbeddedAgentTerminalSignal } from "../agents/pi-embedded-runner/types.js";
+ import { normalizeUsage, toOpenAiChatCompletionsUsage } from "../agents/usage.js";
+ import { createDefaultDeps } from "../cli/deps.js";
+ import { agentCommandFromIngress } from "../commands/agent.js";
+@@ -37,6 +37,7 @@ import type { ResolvedGatewayAuth } from "./auth.js";
+ import { sendJson, setSseHeaders, watchClientDisconnect, writeDone } from "./http-common.js";
+ import { handleGatewayPostJsonEndpoint } from "./http-endpoint-helpers.js";
+ import {
++  getHeader,
+   resolveGatewayRequestContext,
+   resolveOpenAiCompatModelOverride,
+   resolveOpenAiCompatibleHttpOperatorScopes,
+@@ -68,6 +69,53 @@ type OpenAiChatCompletionRequest = {
+   user?: unknown;
+ };
+ 
++type MultiVerseTerminalOutcome =
++  | "success"
++  | "model_termination"
++  | "provider_failure"
++  | "protocol_failure"
++  | "unresolved";
++
++type MultiVerseTerminalV1 = {
++  version: 1;
++  outcome: MultiVerseTerminalOutcome;
++  code: string;
++  session_id: string | null;
++  stop_reason: string | null;
++  disposition?: "setup_infra" | "transient_infra";
++  provider?: string;
++  model?: string;
++  http_status?: number;
++};
++
++const MULTIVERSE_TERMINAL_HEADER = "x-openclaw-multiverse-terminal";
++const MULTIVERSE_SESSION_ID_HEADER = "x-openclaw-multiverse-session-id";
++const SESSION_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
++const MULTIVERSE_TERMINAL_CODE_RE = /^[a-z0-9_.-]{1,128}$/;
++const PROVIDER_FAILURE_REASONS = new Set([
++  "auth",
++  "auth_permanent",
++  "format",
++  "rate_limit",
++  "overloaded",
++  "billing",
++  "timeout",
++  "model_not_found",
++  "session_expired",
++  "unknown",
++]);
++const MODEL_TERMINATION_REASONS = new Set([
++  "context_overflow",
++  "output_length",
++  "content_filter",
++  "image_size",
++  "token_budget",
++  "planning_only_retries_exhausted",
++  "reasoning_only_retries_exhausted",
++  "incomplete_assistant_turn",
++]);
++const SUCCESS_STOP_REASONS = new Set(["completed", "end_turn", "stop", "tool_calls", "tooluse"]);
++
+ const DEFAULT_OPENAI_CHAT_COMPLETIONS_BODY_BYTES = 20 * 1024 * 1024;
+ const IMAGE_ONLY_USER_MESSAGE = "User sent image(s) with no text.";
+ const DEFAULT_OPENAI_MAX_IMAGE_PARTS = 8;
+@@ -120,6 +168,7 @@ function buildAgentCommandInput(params: {
+   prompt: { message: string; extraSystemPrompt?: string; images?: ImageContent[] };
+   modelOverride?: string;
+   sessionKey: string;
++  sessionId?: string;
+   runId: string;
+   messageChannel: string;
+   senderIsOwner: boolean;
+@@ -131,6 +180,7 @@ function buildAgentCommandInput(params: {
+     images: params.prompt.images,
+     model: params.modelOverride,
+     sessionKey: params.sessionKey,
++    sessionId: params.sessionId,
+     runId: params.runId,
+     deliver: false as const,
+     messageChannel: params.messageChannel,
+@@ -462,6 +512,271 @@ function resolveAgentResponseText(result: unknown): string {
+   return content || "No response from OpenClaw.";
+ }
+ 
++export function resolveNonErrorAgentResponseText(result: unknown): string {
++  const view = result as {
++    payloads?: Array<{ text?: string; isError?: boolean }>;
++    meta?: { finalAssistantVisibleText?: unknown };
++  } | null;
++  const meta = view?.meta;
++  if (meta && Object.hasOwn(meta, "finalAssistantVisibleText")) {
++    return typeof meta.finalAssistantVisibleText === "string" ? meta.finalAssistantVisibleText : "";
++  }
++  const payloads = view?.payloads;
++  if (!Array.isArray(payloads)) {
++    return "";
++  }
++  return payloads
++    .filter((payload) => payload?.isError !== true)
++    .map((payload) => (typeof payload.text === "string" ? payload.text : ""))
++    .filter(Boolean)
++    .join("\n\n");
++}
++
++function numericHttpStatus(value: unknown): number | undefined {
++  return typeof value === "number" && Number.isInteger(value) && value >= 100 && value <= 599
++    ? value
++    : undefined;
++}
++
++function providerTerminalFromSignal(params: {
++  sessionId: string | null;
++  stopReason: string | null;
++  provider?: unknown;
++  model?: unknown;
++  reason?: unknown;
++  status?: unknown;
++}): MultiVerseTerminalV1 {
++  const reason = typeof params.reason === "string" ? params.reason : "";
++  const status = numericHttpStatus(params.status);
++  const setup =
++    reason === "auth" ||
++    reason === "auth_permanent" ||
++    reason === "billing" ||
++    reason === "model_not_found";
++  const transient = reason === "rate_limit" || reason === "overloaded" || reason === "timeout" || reason === "unknown";
++  if (!setup && !transient) {
++    return {
++      version: 1,
++      outcome: "unresolved",
++      code: "provider_failure_unclassified",
++      session_id: params.sessionId,
++      stop_reason: params.stopReason,
++    };
++  }
++  return {
++    version: 1,
++    outcome: "provider_failure",
++    code: reason,
++    session_id: params.sessionId,
++    stop_reason: params.stopReason,
++    disposition: setup ? "setup_infra" : "transient_infra",
++    ...(typeof params.provider === "string" ? { provider: params.provider } : {}),
++    ...(typeof params.model === "string" ? { model: params.model } : {}),
++    ...(status !== undefined ? { http_status: status } : {}),
++  };
++}
++
++function readTerminalSignal(value: unknown): EmbeddedAgentTerminalSignal | undefined {
++  if (!value || typeof value !== "object") {
++    return undefined;
++  }
++  const signal = value as Record<string, unknown>;
++  switch (signal.kind) {
++    case "success":
++      return typeof signal.stopReason === "string" &&
++        SUCCESS_STOP_REASONS.has(signal.stopReason.trim().toLowerCase())
++        ? (signal as EmbeddedAgentTerminalSignal)
++        : undefined;
++    case "provider_failure":
++      return typeof signal.reason === "string" &&
++        PROVIDER_FAILURE_REASONS.has(signal.reason) &&
++        typeof signal.provider === "string" &&
++        typeof signal.model === "string"
++        ? (signal as EmbeddedAgentTerminalSignal)
++        : undefined;
++    case "model_termination":
++      return typeof signal.reason === "string" && MODEL_TERMINATION_REASONS.has(signal.reason)
++        ? (signal as EmbeddedAgentTerminalSignal)
++        : undefined;
++    case "harness_failure":
++    case "unresolved":
++      return typeof signal.code === "string" && MULTIVERSE_TERMINAL_CODE_RE.test(signal.code)
++        ? (signal as EmbeddedAgentTerminalSignal)
++        : undefined;
++    default:
++      return undefined;
++  }
++}
++
++export function resolveMultiVerseTerminal(
++  result: unknown,
++  expectedSessionId: string,
++): MultiVerseTerminalV1 {
++  if (!result || typeof result !== "object") {
++    return {
++      version: 1,
++      outcome: "protocol_failure",
++      code: "result_malformed",
++      session_id: null,
++      stop_reason: null,
++    };
++  }
++  const view = result as {
++    payloads?: unknown;
++    meta?: unknown;
++  };
++  const meta =
++    view.meta && typeof view.meta === "object" ? (view.meta as Record<string, unknown>) : {};
++  const agentMeta =
++    meta.agentMeta && typeof meta.agentMeta === "object"
++      ? (meta.agentMeta as Record<string, unknown>)
++      : {};
++  const sessionId = typeof agentMeta.sessionId === "string" ? agentMeta.sessionId : null;
++  const terminal = readTerminalSignal(meta.terminal);
++  const stopReason = terminal?.kind === "success" ? terminal.stopReason : null;
++  const base = {
++    version: 1 as const,
++    session_id: sessionId,
++    stop_reason: stopReason,
++  };
++
++  if (sessionId !== expectedSessionId) {
++    return {
++      ...base,
++      outcome: "protocol_failure",
++      code: sessionId === null ? "session_id_missing" : "session_id_mismatch",
++    };
++  }
++
++  // Internal session/reset/model-switch aborts do not necessarily trip the
++  // HTTP request's AbortController. Prior text and an old end_turn reason
++  // must not convert an interrupted execution into a successful turn.
++  if (meta.aborted === true) {
++    return {
++      ...base,
++      outcome: "unresolved",
++      code: "request_aborted_unclassified",
++      stop_reason: null,
++    };
++  }
++
++  if (!terminal) {
++    return {
++      ...base,
++      outcome: "protocol_failure",
++      code: "terminal_signal_missing_or_malformed",
++    };
++  }
++
++  switch (terminal.kind) {
++    case "success":
++      return { ...base, outcome: "success", code: "completed" };
++    case "provider_failure":
++      return providerTerminalFromSignal({
++        sessionId,
++        stopReason: "error",
++        provider: terminal.provider,
++        model: terminal.model,
++        reason: terminal.reason,
++        status: terminal.status,
++      });
++    case "model_termination":
++      return { ...base, outcome: "model_termination", code: terminal.reason };
++    case "harness_failure":
++      return { ...base, outcome: "protocol_failure", code: terminal.code };
++    case "unresolved":
++      return { ...base, outcome: "unresolved", code: terminal.code };
++    default:
++      return { ...base, outcome: "protocol_failure", code: "terminal_signal_unsupported" };
++  }
++}
++
++export function resolveMultiVerseThrownTerminal(
++  error: unknown,
++  expectedSessionId: string,
++): MultiVerseTerminalV1 {
++  if (isFailoverError(error)) {
++    return providerTerminalFromSignal({
++      sessionId: expectedSessionId,
++      stopReason: "error",
++      provider: error.provider,
++      model: error.model,
++      reason: error.reason,
++      status: error.status,
++    });
++  }
++  if (isFallbackSummaryError(error)) {
++    const attempt = error.attempts.toReversed().find((candidate) => candidate.reason);
++    if (attempt) {
++      return providerTerminalFromSignal({
++        sessionId: expectedSessionId,
++        stopReason: "error",
++        provider: attempt.provider,
++        model: attempt.model,
++        reason: attempt.reason,
++        status: attempt.status,
++      });
++    }
++    return {
++      version: 1,
++      outcome: "unresolved",
++      code: "fallback_unclassified",
++      session_id: expectedSessionId,
++      stop_reason: "error",
++    };
++  }
++  return {
++    version: 1,
++    outcome: "unresolved",
++    code: "gateway_exception_unclassified",
++    session_id: expectedSessionId,
++    stop_reason: "error",
++  };
++}
++
++export function resolveMultiVerseAbortTerminal(
++  reason: unknown,
++  expectedSessionId: string,
++): MultiVerseTerminalV1 {
++  if (reason === "token-budget") {
++    return {
++      version: 1,
++      outcome: "model_termination",
++      code: "token_budget",
++      session_id: expectedSessionId,
++      stop_reason: null,
++    };
++  }
++  return {
++    version: 1,
++    outcome: "unresolved",
++    code: "request_aborted_unclassified",
++    session_id: expectedSessionId,
++    stop_reason: null,
++  };
++}
++
++function sendMultiVerseTerminalOnlyResponse(params: {
++  res: ServerResponse;
++  runId: string;
++  model: string;
++  terminal: MultiVerseTerminalV1;
++}): void {
++  sendJson(params.res, 200, {
++    id: params.runId,
++    object: "chat.completion",
++    created: Math.floor(Date.now() / 1000),
++    model: params.model,
++    choices: [],
++    usage: {
++      prompt_tokens: 0,
++      completion_tokens: 0,
++      total_tokens: 0,
++    },
++    openclaw_terminal: params.terminal,
++  });
++}
++
+ type AgentUsageMeta = {
+   input?: number;
+   output?: number;
+@@ -530,6 +838,25 @@ export async function handleOpenAiHttpRequest(
+ 
+   const payload = coerceRequest(handled.body);
+   const stream = Boolean(payload.stream);
++  const multiVerseTerminalRequested = getHeader(req, MULTIVERSE_TERMINAL_HEADER)?.trim() === "1";
++  const requestedMultiVerseSessionId = getHeader(req, MULTIVERSE_SESSION_ID_HEADER)?.trim();
++  if (multiVerseTerminalRequested) {
++    if (!requestedMultiVerseSessionId || !SESSION_ID_RE.test(requestedMultiVerseSessionId)) {
++      sendJson(res, 400, {
++        error: { message: "Invalid MultiVerse session binding.", type: "invalid_request_error" },
++      });
++      return true;
++    }
++    if (stream) {
++      sendJson(res, 400, {
++        error: {
++          message: "MultiVerse structured terminal mode does not support streaming.",
++          type: "invalid_request_error",
++        },
++      });
++      return true;
++    }
++  }
+   const streamIncludeUsage = stream && resolveIncludeUsageForStreaming(payload);
+   const model = typeof payload.model === "string" ? payload.model : "openclaw";
+   const user = typeof payload.user === "string" ? payload.user : undefined;
+@@ -594,6 +921,7 @@ export async function handleOpenAiHttpRequest(
+     },
+     modelOverride,
+     sessionKey,
++    sessionId: multiVerseTerminalRequested ? requestedMultiVerseSessionId : undefined,
+     runId,
+     messageChannel,
+     abortSignal: abortController.signal,
+@@ -606,6 +934,18 @@ export async function handleOpenAiHttpRequest(
+       const result = await agentCommandFromIngress(commandInput, defaultRuntime, deps);
+ 
+       if (abortController.signal.aborted) {
++        if (multiVerseTerminalRequested && requestedMultiVerseSessionId && !res.headersSent) {
++          sendMultiVerseTerminalOnlyResponse({
++            res,
++            runId,
++            model,
++            terminal: resolveMultiVerseAbortTerminal(
++              abortController.signal.reason,
++              requestedMultiVerseSessionId,
++            ),
++          });
++          return true;
++        }
+         // multiverse-patch: when /budget/abort fires while the client is still
+         // connected we must send a response so the client doesn't hang.
+         // Headers-not-sent guard lets the client-disconnect path no-op.
+@@ -620,6 +960,32 @@ export async function handleOpenAiHttpRequest(
+       const content = resolveAgentResponseText(result);
+       const usage = resolveChatCompletionUsage(result);
+ 
++      if (multiVerseTerminalRequested && requestedMultiVerseSessionId) {
++        const terminal = resolveMultiVerseTerminal(result, requestedMultiVerseSessionId);
++        const trustedContent = resolveNonErrorAgentResponseText(result);
++        sendJson(res, 200, {
++          id: runId,
++          object: "chat.completion",
++          created: Math.floor(Date.now() / 1000),
++          model,
++          choices: [
++            {
++              index: 0,
++              message: { role: "assistant", content: trustedContent },
++              finish_reason:
++                terminal.code === "output_length"
++                  ? "length"
++                  : terminal.code === "content_filter"
++                    ? "content_filter"
++                    : "stop",
++            },
++          ],
++          usage,
++          openclaw_terminal: terminal,
++        });
++        return true;
++      }
++
+       sendJson(res, 200, {
+         id: runId,
+         object: "chat.completion",
+@@ -636,6 +1002,18 @@ export async function handleOpenAiHttpRequest(
+       });
+     } catch (err) {
+       if (abortController.signal.aborted) {
++        if (multiVerseTerminalRequested && requestedMultiVerseSessionId && !res.headersSent) {
++          sendMultiVerseTerminalOnlyResponse({
++            res,
++            runId,
++            model,
++            terminal: resolveMultiVerseAbortTerminal(
++              abortController.signal.reason,
++              requestedMultiVerseSessionId,
++            ),
++          });
++          return true;
++        }
+         if (!res.headersSent) {
+           sendJson(res, 503, {
+             error: { message: "request aborted", type: "aborted" },
+@@ -643,6 +1021,15 @@ export async function handleOpenAiHttpRequest(
+         }
+         return true;
+       }
++      if (multiVerseTerminalRequested && requestedMultiVerseSessionId) {
++        sendMultiVerseTerminalOnlyResponse({
++          res,
++          runId,
++          model,
++          terminal: resolveMultiVerseThrownTerminal(err, requestedMultiVerseSessionId),
++        });
++        return true;
++      }
+       logWarn(`openai-compat: chat completion failed: ${String(err)}`);
+       sendJson(res, 500, {
+         error: { message: "internal error", type: "api_error" },
+diff --git a/src/infra/outbound/payloads.ts b/src/infra/outbound/payloads.ts
+index d9ed5f47e6650e373b8df8f676f1d1993c924236..03610dd0f0a42e3a9faea250e6edc4953753cef3 100644
+--- a/src/infra/outbound/payloads.ts
++++ b/src/infra/outbound/payloads.ts
+@@ -31,6 +31,7 @@ export type OutboundPayloadJson = {
+   text: string;
+   mediaUrl: string | null;
+   mediaUrls?: string[];
++  isError?: boolean;
+   audioAsVoice?: boolean;
+   interactive?: InteractiveReply;
+   channelData?: Record<string, unknown>;
+@@ -277,6 +278,7 @@ export function projectOutboundPayloadPlanForJson(
+       text: entry.parts.text,
+       mediaUrl: payload.mediaUrl ?? null,
+       mediaUrls: entry.parts.mediaUrls.length ? entry.parts.mediaUrls : undefined,
++      isError: payload.isError === true ? true : undefined,
+       audioAsVoice: payload.audioAsVoice === true ? true : undefined,
+       interactive: payload.interactive,
+       channelData: payload.channelData,

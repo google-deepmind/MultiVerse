@@ -1,0 +1,560 @@
+{
+    "gridwell_chat.Media.download": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Chat service encountered an unexpected error while downloading media"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Chat service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The media download request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of media downloads allowed. Please try again later."
+        }
+    ],
+    "gridwell_chat.Media.upload": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Chat service encountered an unexpected error while uploading media"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Chat service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The media upload request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of media uploads allowed. Please try again later."
+        }
+    ],
+    "gridwell_chat.Spaces.Members.list": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Chat service encountered an unexpected error while listing space members"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Chat service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The space members listing request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of space member listings allowed. Please try again later."
+        }
+    ],
+    "gridwell_chat.Spaces.Members.get": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Chat service encountered an unexpected error while retrieving space member"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Chat service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The space member retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of space member retrievals allowed. Please try again later."
+        }
+    ],
+    "gridwell_chat.Spaces.Members.create": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Chat service encountered an unexpected error while creating space member"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Chat service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The space member creation request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of space member creations allowed. Please try again later."
+        }
+    ],
+    "gridwell_chat.Spaces.Members.patch": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Chat service encountered an unexpected error while patching space member"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Chat service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The space member patch request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of space member patches allowed. Please try again later."
+        }
+    ],
+    "gridwell_chat.Spaces.Members.delete": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Chat service encountered an unexpected error while deleting space member"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Chat service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The space member deletion request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of space member deletions allowed. Please try again later."
+        }
+    ],
+    "gridwell_chat.Spaces.list": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Chat service encountered an unexpected error while listing spaces"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Chat service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The spaces listing request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of space listings allowed. Please try again later."
+        }
+    ],
+    "gridwell_chat.Spaces.search": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Chat service encountered an unexpected error while searching spaces"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Chat service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The space search request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of space searches allowed. Please try again later."
+        }
+    ],
+    "gridwell_chat.Spaces.get": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Chat service encountered an unexpected error while retrieving space"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Chat service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The space retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of space retrievals allowed. Please try again later."
+        }
+    ],
+    "gridwell_chat.Spaces.create": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Chat service encountered an unexpected error while creating space"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Chat service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The space creation request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of space creations allowed. Please try again later."
+        }
+    ],
+    "gridwell_chat.Spaces.setup": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Chat service encountered an unexpected error while setting up space"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Chat service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The space setup request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of space setups allowed. Please try again later."
+        }
+    ],
+    "gridwell_chat.Spaces.patch": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Chat service encountered an unexpected error while patching space"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Chat service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The space patch request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of space patches allowed. Please try again later."
+        }
+    ],
+    "gridwell_chat.Spaces.delete": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Chat service encountered an unexpected error while deleting space"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Chat service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The space deletion request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of space deletions allowed. Please try again later."
+        }
+    ],
+    "gridwell_chat.Spaces.SpaceEvents.get": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Chat service encountered an unexpected error while retrieving space event"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Chat service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The space event retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of space event retrievals allowed. Please try again later."
+        }
+    ],
+    "gridwell_chat.Spaces.SpaceEvents.list": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Chat service encountered an unexpected error while listing space events"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Chat service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The space events listing request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of space event listings allowed. Please try again later."
+        }
+    ],
+    "gridwell_chat.Spaces.Messages.Reactions.create": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Chat service encountered an unexpected error while creating message reaction"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Chat service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The message reaction creation request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of message reaction creations allowed. Please try again later."
+        }
+    ],
+    "gridwell_chat.Spaces.Messages.Reactions.list": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Chat service encountered an unexpected error while listing message reactions"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Chat service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The message reactions listing request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of message reaction listings allowed. Please try again later."
+        }
+    ],
+    "gridwell_chat.Spaces.Messages.Reactions.delete": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Chat service encountered an unexpected error while deleting message reaction"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Chat service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The message reaction deletion request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of message reaction deletions allowed. Please try again later."
+        }
+    ],
+    "gridwell_chat.Spaces.Messages.create": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Chat service encountered an unexpected error while creating message"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Chat service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The message creation request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of message creations allowed. Please try again later."
+        }
+    ],
+    "gridwell_chat.Spaces.Messages.list": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Chat service encountered an unexpected error while listing messages"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Chat service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The messages listing request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of message listings allowed. Please try again later."
+        }
+    ],
+    "gridwell_chat.Spaces.Messages.get": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Chat service encountered an unexpected error while retrieving message"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Chat service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The message retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of message retrievals allowed. Please try again later."
+        }
+    ],
+    "gridwell_chat.Spaces.Messages.update": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Chat service encountered an unexpected error while updating message"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Chat service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The message update request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of message updates allowed. Please try again later."
+        }
+    ],
+    "gridwell_chat.Spaces.Messages.patch": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Chat service encountered an unexpected error while patching message"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Chat service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The message patch request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of message patches allowed. Please try again later."
+        }
+    ],
+    "gridwell_chat.Spaces.Messages.delete": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Chat service encountered an unexpected error while deleting message"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Chat service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The message deletion request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of message deletions allowed. Please try again later."
+        }
+    ],
+    "gridwell_chat.Spaces.Messages.Attachments.get": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Chat service encountered an unexpected error while retrieving message attachment"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Chat service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The message attachment retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of message attachment retrievals allowed. Please try again later."
+        }
+    ],
+    "gridwell_chat.Users.Spaces.Threads.getThreadReadState": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Chat service encountered an unexpected error while retrieving thread read state"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Chat service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The thread read state retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of thread read state retrievals allowed. Please try again later."
+        }
+    ],
+    "gridwell_chat.Users.Spaces.getSpaceReadState": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Chat service encountered an unexpected error while retrieving space read state"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Chat service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The space read state retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of space read state retrievals allowed. Please try again later."
+        }
+    ],
+    "gridwell_chat.Users.Spaces.updateSpaceReadState": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Chat service encountered an unexpected error while updating space read state"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Chat service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The space read state update request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of space read state updates allowed. Please try again later."
+        }
+    ],
+    "gridwell_chat.Users.Spaces.SpaceNotificationSetting.get": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Chat service encountered an unexpected error while retrieving space notification setting"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Chat service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The space notification setting retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of space notification setting retrievals allowed. Please try again later."
+        }
+    ],
+    "gridwell_chat.Users.Spaces.SpaceNotificationSetting.patch": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Chat service encountered an unexpected error while patching space notification setting"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Chat service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The space notification setting patch request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of space notification setting patches allowed. Please try again later."
+        }
+    ]
+}

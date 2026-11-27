@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "models": {
+    "gemini-3-flash-policy-probe": {
+      "provider": "google",
+      "supportsSampling": false,
+      "gatewayTemplate": "flash",
+      "contextWindow": 92000,
+      "maxTokens": 7000,
+      "reasoning": true,
+      "cost": {
+        "input": 1,
+        "output": 2,
+        "cacheRead": 3,
+        "cacheWrite": 4
+      }
+    },
+    "gemini-3-flash-narrow-policy-probe": {
+      "provider": "google",
+      "supportsSampling": false,
+      "thinkingEfforts": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "gpt-policy-probe": {
+      "provider": "openai",
+      "supportsSampling": false,
+      "thinkingEfforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "smallOptions": {
+        "forceReasoning": true,
+        "reasoningEffort": "low",
+        "store": false
+      }
+    },
+    "qwen3-policy-probe": {
+      "provider": "vllm",
+      "defaultTemperature": 0.0
+    }
+  }
+}

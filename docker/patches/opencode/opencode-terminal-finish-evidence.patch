@@ -1,0 +1,63 @@
+diff --git a/packages/opencode/src/session/processor.ts b/packages/opencode/src/session/processor.ts
+index e72823e37..f1e3d53c3 100644
+--- a/packages/opencode/src/session/processor.ts
++++ b/packages/opencode/src/session/processor.ts
+@@ -63,6 +63,19 @@ export interface Interface {
+   readonly create: (input: Input) => Effect.Effect<Handle>
+ }
+ 
++export function terminalFinishError(
++  finishReason: string,
++  error: MessageV2.Assistant["error"],
++): MessageV2.Assistant["error"] {
++  if (error || (finishReason !== "error" && finishReason !== "unknown")) return error
++  return {
++    name: "UnknownError",
++    data: {
++      message: `Provider stream ended with finish reason ${finishReason} without error details`,
++    },
++  }
++}
++
+ type ToolCall = {
+   partID: MessageV2.ToolPart["id"]
+   messageID: MessageV2.ToolPart["messageID"]
+@@ -523,6 +536,7 @@ export const layer: Layer.Layer<
+               }
+             }
+             ctx.assistantMessage.finish = value.finishReason
++            ctx.assistantMessage.error = terminalFinishError(value.finishReason, ctx.assistantMessage.error)
+             ctx.assistantMessage.cost += usage.cost
+             ctx.assistantMessage.tokens = usage.tokens
+             yield* session.updatePart({
+diff --git a/packages/opencode/test/session/processor-effect.test.ts b/packages/opencode/test/session/processor-effect.test.ts
+index c9edec761..ed2afcac5 100644
+--- a/packages/opencode/test/session/processor-effect.test.ts
++++ b/packages/opencode/test/session/processor-effect.test.ts
+@@ -388,6 +388,26 @@ it.live("session.processor effect tests preserve text start time", () =>
+   ),
+ )
+ 
++it.live("session.processor retains evidence for terminal error finish reasons", () =>
++  Effect.sync(() => {
++    for (const finishReason of ["error", "unknown"]) {
++      expect(SessionProcessor.terminalFinishError(finishReason, undefined)).toEqual({
++        name: "UnknownError",
++        data: {
++          message: `Provider stream ended with finish reason ${finishReason} without error details`,
++        },
++      })
++    }
++
++    const existing: MessageV2.Assistant["error"] = {
++      name: "UnknownError",
++      data: { message: "original evidence" },
++    }
++    expect(SessionProcessor.terminalFinishError("error", existing)).toBe(existing)
++    expect(SessionProcessor.terminalFinishError("stop", undefined)).toBeUndefined()
++  }),
++)
++
+ it.live("session.processor effect tests stop after token overflow requests compaction", () =>
+   provideTmpdirServer(
+     ({ dir, llm }) =>

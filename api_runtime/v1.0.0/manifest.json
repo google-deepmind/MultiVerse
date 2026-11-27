@@ -1,0 +1,9 @@
+{
+  "format_version": 1,
+  "api_version": "v1.0.0",
+  "debranded": true,
+  "archive": "content.tar",
+  "sha256": "db68cfa8aa800438d1c0f163f10a479d1224ca01cb59d1379ad92f29eb73f14d",
+  "bytes": 179558400,
+  "file_count": 2570
+}

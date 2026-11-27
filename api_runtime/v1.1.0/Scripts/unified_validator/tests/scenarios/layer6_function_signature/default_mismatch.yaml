@@ -1,0 +1,118 @@
+# =============================================================================
+# Layer 6: Function-Signature Match - DEFAULT_MISMATCH Scenarios
+# =============================================================================
+#
+# Default values differ between function signature and Pydantic model.
+# =============================================================================
+
+scenarios:
+
+- id: l6_default_mismatch_different_values
+  layer: 6
+  layer_name: function_signature
+  issue_type: DEFAULT_MISMATCH
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Default values differ between function signature and model.
+  focus: |
+    Function defaults 'page_size' to 20 but model defaults to 50.
+    Different behavior depending on which default is used.
+  service: test_service
+  function_name: list_records
+  function_signature: |
+    def list_records(query: str, page_size: int = 20) -> List[Dict]:
+        ...
+  model_definition: |
+    class ListRecordsInput(BaseModel):
+        query: str
+        page_size: int = 50  # Different default
+  expected_result: fail
+  expected_issues:
+    - issue_type: DEFAULT_MISMATCH
+      parameter_name: page_size
+      message_contains: default
+
+- id: l6_default_mismatch_function_none_model_value
+  layer: 6
+  layer_name: function_signature
+  issue_type: DEFAULT_MISMATCH
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    Function has no default but model provides one.
+  focus: |
+    Function's 'format' has no default but model defaults to "json".
+  service: test_service
+  function_name: export_data
+  function_signature: |
+    def export_data(data_id: str, format: str) -> bytes:  # No default
+        ...
+  model_definition: |
+    class ExportDataInput(BaseModel):
+        data_id: str
+        format: str = "json"  # Has default
+  expected_result: fail
+  expected_issues:
+    - issue_type: DEFAULT_MISMATCH
+      parameter_name: format
+      message_contains: default
+
+- id: l6_default_mismatch_function_value_model_none
+  layer: 6
+  layer_name: function_signature
+  issue_type: DEFAULT_MISMATCH
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    Function has default but model doesn't.
+  service: test_service
+  function_name: create_item
+  function_signature: |
+    def create_item(name: str, priority: int = 5) -> Dict:
+        ...
+  model_definition: |
+    class CreateItemInput(BaseModel):
+        name: str
+        priority: int  # No default - required in model
+  expected_result: fail
+  expected_issues:
+    - issue_type: DEFAULT_MISMATCH
+      parameter_name: priority
+
+- id: l6_default_mismatch_multiple
+  layer: 6
+  layer_name: function_signature
+  issue_type: DEFAULT_MISMATCH
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Multiple default value mismatches.
+  service: test_service
+  function_name: configure
+  function_signature: |
+    def configure(
+        timeout: int = 30,
+        retries: int = 3,
+        debug: bool = False
+    ) -> None:
+        ...
+  model_definition: |
+    class ConfigureInput(BaseModel):
+        timeout: int = 60  # Different
+        retries: int = 5   # Different
+        debug: bool = True # Different
+  expected_result: fail
+  expected_issues:
+    - issue_type: DEFAULT_MISMATCH
+      parameter_name: timeout
+    - issue_type: DEFAULT_MISMATCH
+      parameter_name: retries
+    - issue_type: DEFAULT_MISMATCH
+      parameter_name: debug
+
+

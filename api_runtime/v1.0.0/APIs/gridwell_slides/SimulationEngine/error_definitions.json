@@ -1,0 +1,112 @@
+{
+    "gridwell_slides.presentations.create_presentation": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Failed to create presentation"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - GridwellSlides API is temporarily unavailable"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The request to create presentation timed out"
+        },
+        {
+            "exception": "PermissionError",
+            "message": "Error 403: Forbidden - Insufficient permissions to create presentations"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Too many requests - Presentation creation quota exceeded. Please try again later"
+        }
+    ],
+    "gridwell_slides.presentations.get_presentation": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Failed to retrieve presentation"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - GridwellSlides API is temporarily unavailable"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The request to retrieve presentation timed out"
+        },
+        {
+            "exception": "PermissionError",
+            "message": "Error 403: Forbidden - Insufficient permissions to access the presentation"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Too many requests - Presentation retrieval quota exceeded. Please try again later"
+        }
+    ],
+    "gridwell_slides.presentations.batch_update_presentation": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Failed to perform batch update on presentation"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - GridwellSlides API is temporarily unavailable"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The request to batch update presentation timed out"
+        },
+        {
+            "exception": "PermissionError",
+            "message": "Error 403: Forbidden - Insufficient permissions to update the presentation"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Too many requests - Batch update quota exceeded. Please try again later"
+        }
+    ],
+    "gridwell_slides.presentations.get_page": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Failed to retrieve page from presentation"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - GridwellSlides API is temporarily unavailable"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The request to retrieve page timed out"
+        },
+        {
+            "exception": "PermissionError",
+            "message": "Error 403: Forbidden - Insufficient permissions to access the page"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Too many requests - Page retrieval quota exceeded. Please try again later"
+        }
+    ],
+    "gridwell_slides.presentations.summarize_presentation": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Failed to summarize presentation"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - GridwellSlides API is temporarily unavailable"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The request to summarize presentation timed out"
+        },
+        {
+            "exception": "PermissionError",
+            "message": "Error 403: Forbidden - Insufficient permissions to summarize the presentation"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Too many requests - Presentation summarization quota exceeded. Please try again later"
+        }
+    ]
+}

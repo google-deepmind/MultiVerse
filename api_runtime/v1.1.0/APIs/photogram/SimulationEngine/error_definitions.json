@@ -1,0 +1,182 @@
+{
+    "photogram.User.create_user": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Photogram user service encountered an unexpected error while creating user account"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Photogram user service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - Too many user creation requests. Please try again in a few minutes"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The user creation request timed out. Please try again"
+        }
+    ],
+    "photogram.User.get_user": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Photogram user service encountered an unexpected error while retrieving user information"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Photogram user service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - Too many user information requests. Please try again in a few minutes"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The user information request timed out. Please try again"
+        }
+    ],
+    "photogram.User.list_users": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Photogram user service encountered an unexpected error while listing users"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Photogram user service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - Too many user listing requests. Please try again in a few minutes"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The user listing request timed out. Please try again"
+        }
+    ],
+    "photogram.User.delete_user": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Photogram user service encountered an unexpected error while deleting user account"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Photogram user service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - Too many user deletion requests. Please try again in a few minutes"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The user deletion request timed out. Please try again"
+        }
+    ],
+    "photogram.User.get_user_id_by_username": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Photogram user service encountered an unexpected error while retrieving user ID"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Photogram user service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - Too many user ID lookup requests. Please try again in a few minutes"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The user ID lookup request timed out. Please try again"
+        }
+    ],
+    "photogram.Media.create_media": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Photogram media service encountered an unexpected error while creating media"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Photogram media service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - Too many media creation requests. Please try again in a few minutes"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The media creation request timed out. Please try again"
+        }
+    ],
+    "photogram.Media.list_media": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Photogram media service encountered an unexpected error while listing media"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Photogram media service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - Too many media listing requests. Please try again in a few minutes"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The media listing request timed out. Please try again"
+        }
+    ],
+    "photogram.Media.delete_media": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Photogram media service encountered an unexpected error while deleting media"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Photogram media service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - Too many media deletion requests. Please try again in a few minutes"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The media deletion request timed out. Please try again"
+        }
+    ],
+    "photogram.Comment.add_comment": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Photogram comment service encountered an unexpected error while adding comment"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Photogram comment service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - Too many comment creation requests. Please try again in a few minutes"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The comment creation request timed out. Please try again"
+        }
+    ],
+    "photogram.Comment.list_comments": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Photogram comment service encountered an unexpected error while listing comments"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Photogram comment service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - Too many comment listing requests. Please try again in a few minutes"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The comment listing request timed out. Please try again"
+        }
+    ]
+} 

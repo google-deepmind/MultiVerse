@@ -1,0 +1,20 @@
+[build-system]
+requires = ["flit_core>=3.4,<4"]
+build-backend = "flit_core.buildapi"
+
+[project]
+name = "multiverse-cli"
+version = "0.1.0"
+description = "MultiVerse CLI for running evaluations"
+requires-python = ">=3.12"
+dependencies = [
+    "click",
+    "flask",
+    "python-dotenv==1.1.0",
+]
+
+[project.scripts]
+multiverse = "multiverse_cli.main:cli"
+
+[tool.flit.module]
+name = "multiverse_cli"

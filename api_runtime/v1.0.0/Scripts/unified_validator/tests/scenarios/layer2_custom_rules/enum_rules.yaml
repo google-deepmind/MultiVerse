@@ -1,0 +1,134 @@
+# =============================================================================
+# Layer 2: Custom Rules - Enum Rules (FC020-FC021)
+# =============================================================================
+
+scenarios:
+
+- id: l2_fc020_enum_empty
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC020
+  rule_name: enum_constraints
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC020: Enum must have at least 1 value.
+    Empty enums are not meaningful.
+  focus: |
+    Tests that empty enum array is rejected.
+  schema:
+    name: set_status
+    description: Set status
+    parameters:
+      type: object
+      properties:
+        status:
+          type: string
+          description: Status value
+          enum: []
+      required:
+        - status
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC020
+      message_contains: must have at least 1 value
+
+- id: l2_fc020_enum_with_duplicates
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC020
+  rule_name: enum_constraints
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC020: Enum values must be unique.
+    Duplicate values in enum are not allowed.
+  focus: |
+    Tests that enum with duplicate values is rejected.
+  schema:
+    name: set_priority
+    description: Set priority level
+    parameters:
+      type: object
+      properties:
+        priority:
+          type: string
+          description: Priority level
+          enum:
+            - high
+            - medium
+            - low
+            - high
+      required:
+        - priority
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC020
+      message_contains: has duplicate values
+
+- id: l2_fc021_enum_type_mismatch
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC021
+  rule_name: enum_value_types
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC021: Enum values must match the declared type.
+    String enum cannot have integer values.
+  focus: |
+    Tests that enum values not matching type are rejected.
+  schema:
+    name: set_status
+    description: Set status
+    parameters:
+      type: object
+      properties:
+        status:
+          type: string
+          description: Status value
+          enum:
+            - active
+            - 123
+            - inactive
+      required:
+        - status
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC021
+      message_contains: doesn't match type
+
+- id: l2_fc021_integer_enum_with_string
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC021
+  rule_name: enum_value_types
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC021: Integer enum cannot have string values.
+  schema:
+    name: set_level
+    description: Set level
+    parameters:
+      type: object
+      properties:
+        level:
+          type: integer
+          description: Level value
+          enum:
+            - 1
+            - 2
+            - "three"
+      required:
+        - level
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC021
+      message_contains: doesn't match type
+
+

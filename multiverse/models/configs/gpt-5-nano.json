@@ -1,0 +1,36 @@
+{
+  "alias": "gpt_5_nano",
+  "name": "gpt-5-nano",
+  "provider": "openai",
+  "capabilities": {
+    "context_window": 400000,
+    "max_input_tokens": 272000,
+    "max_output_tokens": 128000,
+    "supports_thinking": true,
+    "supports_sampling": false,
+    "input_modalities": [
+      "text",
+      "image"
+    ],
+    "attachment": true,
+    "thinking_efforts": [
+      "low",
+      "medium",
+      "high"
+    ]
+  },
+  "generation": {
+    "thinking_level": "high"
+  },
+  "pricing": {
+    "input": 0.05,
+    "output": 0.4,
+    "cache_read": 0.005,
+    "cache_write": 0
+  },
+  "metadata": {
+    "display_name": "GPT-5 Nano",
+    "family": "gpt-nano",
+    "release_date": "2025-08-07"
+  }
+}

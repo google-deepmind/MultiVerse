@@ -1,0 +1,119 @@
+# =============================================================================
+# Layer 4: FC Checkers - Output Validation
+# =============================================================================
+
+scenarios:
+
+- id: l4_output_type_mismatch
+  layer: 4
+  layer_name: fc_checkers
+  category: output_validation
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    Verify that function output matches declared response schema.
+    Function returning wrong type should be flagged.
+  focus: |
+    Schema says response is object but function returns string.
+  service: test_service
+  function_name: get_user_data
+  schema_snippet:
+    response:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+      required:
+        - id
+        - name
+  mock_output: "just a string"
+  expected_behavior: output_validation_error
+  expected_error_contains: type
+
+- id: l4_output_missing_required_field
+  layer: 4
+  layer_name: fc_checkers
+  category: output_validation
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    Verify that output includes all required fields from schema.
+  focus: |
+    Response missing required 'name' field should be flagged.
+  service: test_service
+  function_name: get_user_data
+  schema_snippet:
+    response:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+      required:
+        - id
+        - name
+  mock_output:
+    id: "user-123"
+  expected_behavior: output_validation_error
+  expected_error_contains: name
+
+- id: l4_output_wrong_field_type
+  layer: 4
+  layer_name: fc_checkers
+  category: output_validation
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    Verify that output field types match schema.
+  service: test_service
+  function_name: get_count
+  schema_snippet:
+    response:
+      type: object
+      properties:
+        count:
+          type: integer
+      required:
+        - count
+  mock_output:
+    count: "not a number"
+  expected_behavior: output_validation_error
+  expected_error_contains: type
+
+- id: l4_output_valid_complete
+  layer: 4
+  layer_name: fc_checkers
+  category: output_validation
+  test_type: positive
+  is_included: true
+  confidence: 95
+  description: |
+    Valid output matching schema.
+  service: test_service
+  function_name: get_user_data
+  schema_snippet:
+    response:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+      required:
+        - id
+        - name
+  mock_output:
+    id: "user-123"
+    name: "John Doe"
+    email: "john@example.com"
+  expected_behavior: success
+
+

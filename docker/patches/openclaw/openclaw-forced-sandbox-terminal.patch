@@ -1,0 +1,172 @@
+diff --git a/src/agents/exec-sandbox-lockdown.ts b/src/agents/exec-sandbox-lockdown.ts
+index 740240c..6463de4 100644
+--- a/src/agents/exec-sandbox-lockdown.ts
++++ b/src/agents/exec-sandbox-lockdown.ts
+@@ -38,6 +38,7 @@ const SAFE_GATE_EVIDENCE_STATES = new Set([
+   "model_attempt_limit_exceeded",
+ ]);
+ const CONTROL_TIMEOUT_MS = 10_000;
++const FORCED_SANDBOX_CLEANUP_FAILURE_CODE = "forced_sandbox_cleanup_unproven";
+ 
+ export type ForcedSandboxLease = {
+   env: Record<string, string>;
+@@ -46,6 +47,11 @@ export type ForcedSandboxLease = {
+ 
+ let leaseQueueTail: Promise<void> = Promise.resolve();
+ let expectedGateInstanceId: string | undefined;
++let forcedSandboxBoundaryFailureCode: string | undefined;
++
++export function getForcedSandboxBoundaryFailureCode(): string | undefined {
++  return forcedSandboxBoundaryFailureCode;
++}
+ 
+ /**
+  * MultiVerse runs the OpenClaw gateway beside a separate, credential-free SSH
+@@ -387,6 +393,9 @@ export async function acquireForcedSandboxLease(params: {
+             leaseId,
+             gateInstanceId,
+           });
++        } catch (error) {
++          forcedSandboxBoundaryFailureCode ??= FORCED_SANDBOX_CLEANUP_FAILURE_CODE;
++          throw error;
+         } finally {
+           releaseMutex();
+         }
+@@ -416,4 +425,5 @@ export async function acquireForcedSandboxLease(params: {
+ export function resetForcedSandboxLeaseQueueForTest(): void {
+   leaseQueueTail = Promise.resolve();
+   expectedGateInstanceId = undefined;
++  forcedSandboxBoundaryFailureCode = undefined;
+ }
+diff --git a/src/gateway/openai-http.multiverse-terminal.test.ts b/src/gateway/openai-http.multiverse-terminal.test.ts
+index e561523..6e6602d 100644
+--- a/src/gateway/openai-http.multiverse-terminal.test.ts
++++ b/src/gateway/openai-http.multiverse-terminal.test.ts
+@@ -1,9 +1,29 @@
+-import { describe, expect, it } from "vitest";
++import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
++import {
++  EXEC_GATE_CONTROL_KEY_FILE_ENV,
++  EXEC_GATE_CONTROL_URL_ENV,
++  EXEC_RUN_ID_ENV,
++  EXEC_SAMPLE_ID_ENV,
++  EXEC_SANDBOX_CLEANUP_KEY_FILE_ENV,
++  EXEC_SANDBOX_CLEANUP_URL_ENV,
++  acquireForcedSandboxLease,
++  resetForcedSandboxLeaseQueueForTest,
++} from "../agents/exec-sandbox-lockdown.js";
+ import { resolveNonErrorAgentResponseText, resolveMultiVerseTerminal } from "./openai-http.js";
+ 
+ const SESSION_ID = "12345678-1234-4123-8123-123456789abc";
+ 
+ describe("MultiVerse OpenClaw terminal envelope", () => {
++  beforeEach(resetForcedSandboxLeaseQueueForTest);
++  afterEach(() => {
++    vi.unstubAllEnvs();
++    vi.unstubAllGlobals();
++    resetForcedSandboxLeaseQueueForTest();
++  });
++
+   it("keeps a recovered successful turn scoreable when it also has a UI warning", () => {
+     const result = {
+       payloads: [{ text: "Done." }, { text: "Write failed.", isError: true }],
+@@ -118,6 +138,67 @@ describe("MultiVerse OpenClaw terminal envelope", () => {
+     });
+   });
+ 
++  it("makes an unproven forced-sandbox cleanup failure terminal", async () => {
++    const directory = mkdtempSync(join(tmpdir(), "openclaw-sandbox-lockdown-"));
++    try {
++      const gateKey = join(directory, "gate.key");
++      const cleanupKey = join(directory, "cleanup.key");
++      writeFileSync(gateKey, Buffer.alloc(32, 1));
++      writeFileSync(cleanupKey, Buffer.alloc(32, 2));
++      vi.stubEnv(EXEC_RUN_ID_ENV, "run-1");
++      vi.stubEnv(EXEC_SAMPLE_ID_ENV, "sample-1");
++      vi.stubEnv(EXEC_GATE_CONTROL_URL_ENV, "http://127.0.0.1:8000/_control");
++      vi.stubEnv(EXEC_GATE_CONTROL_KEY_FILE_ENV, gateKey);
++      vi.stubEnv(EXEC_SANDBOX_CLEANUP_URL_ENV, "http://127.0.0.1:8001/_control");
++      vi.stubEnv(EXEC_SANDBOX_CLEANUP_KEY_FILE_ENV, cleanupKey);
++      const fetchMock = vi
++        .fn()
++        .mockResolvedValueOnce(
++          new Response(
++            JSON.stringify({
++              state: "open",
++              lease_id: "1".repeat(32),
++              request_token: "2".repeat(64),
++              gate_instance_id: "3".repeat(32),
++            }),
++            { status: 200 },
++          ),
++        )
++        .mockRejectedValue(new Error("control plane unavailable"));
++      vi.stubGlobal("fetch", fetchMock);
++
++      const lease = await acquireForcedSandboxLease({
++        toolCallId: "call-1",
++        sessionId: "session-1",
++      });
++      await expect(lease.closeAndCleanup()).rejects.toThrow(
++        "forced-sandbox close and cleanup did not complete",
++      );
++
++      expect(fetchMock).toHaveBeenCalledTimes(4);
++      expect(
++        resolveMultiVerseTerminal(
++          {
++            payloads: [{ text: "The task is complete." }],
++            meta: {
++              agentMeta: { sessionId: SESSION_ID },
++              terminal: { kind: "success", stopReason: "end_turn" },
++            },
++          },
++          SESSION_ID,
++        ),
++      ).toEqual({
++        version: 1,
++        outcome: "protocol_failure",
++        code: "forced_sandbox_cleanup_unproven",
++        session_id: SESSION_ID,
++        stop_reason: null,
++      });
++    } finally {
++      rmSync(directory, { recursive: true, force: true });
++    }
++  });
++
+   it("returns only the terminal assistant text after intermediate tool-use narration", () => {
+     const intermediate = "Document updated. Now I need to contact billing.";
+     const terminal = "I updated the document and contacted billing.";
+diff --git a/src/gateway/openai-http.ts b/src/gateway/openai-http.ts
+index dc63357..ac47236 100644
+--- a/src/gateway/openai-http.ts
++++ b/src/gateway/openai-http.ts
+@@ -5,6 +5,7 @@ import {
+   registerBudgetAbort,
+   unregisterBudgetAbort,
+ } from "../agents/budget-state.js";
++import { getForcedSandboxBoundaryFailureCode } from "../agents/exec-sandbox-lockdown.js";
+ import type { ImageContent } from "../agents/command/types.js";
+ import { isFailoverError } from "../agents/failover-error.js";
+ import { isFallbackSummaryError } from "../agents/model-fallback.js";
+@@ -652,6 +653,16 @@ export function resolveMultiVerseTerminal(
+     };
+   }
+ 
++  const boundaryFailureCode = getForcedSandboxBoundaryFailureCode();
++  if (boundaryFailureCode) {
++    return {
++      ...base,
++      outcome: "protocol_failure",
++      code: boundaryFailureCode,
++      stop_reason: null,
++    };
++  }
++
+   // Internal session/reset/model-switch aborts do not necessarily trip the
+   // HTTP request's AbortController. Prior text and an old end_turn reason
+   // must not convert an interrupted execution into a successful turn. A

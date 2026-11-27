@@ -1,0 +1,40 @@
+{
+  "alias": "claude_sonnet_5_5",
+  "name": "claude-sonnet-5-5",
+  "provider": "anthropic",
+  "whole_toolset_discovery": true,
+  "capabilities": {
+    "context_window": 1000000,
+    "max_output_tokens": 128000,
+    "supports_thinking": true,
+    "supports_sampling": false,
+    "input_modalities": [
+      "text",
+      "image",
+      "pdf"
+    ],
+    "attachment": true,
+    "thinking_efforts": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+    ],
+    "thinking_contract": "adaptive"
+  },
+  "generation": {
+    "thinking_level": "high"
+  },
+  "pricing": {
+    "input": 2,
+    "output": 10,
+    "cache_read": 0.1,
+    "cache_write": 2.5
+  },
+  "metadata": {
+    "display_name": "Claude Sonnet 5.5",
+    "family": "claude-sonnet",
+    "release_date": "2026-09-28"
+  }
+}

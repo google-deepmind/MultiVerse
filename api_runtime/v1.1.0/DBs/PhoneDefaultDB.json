@@ -1,0 +1,884 @@
+{
+  "contacts": {
+    "people/c1a2b3c4-d5e6-f7a8-b9c0-d1e2f3a4b5c6": {
+      "resourceName": "people/c1a2b3c4-d5e6-f7a8-b9c0-d1e2f3a4b5c6",
+      "etag": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6",
+      "names": [
+        {
+          "givenName": "John",
+          "familyName": "Doe"
+        }
+      ],
+      "emailAddresses": [
+        {
+          "value": "john.doe@example.com",
+          "type": "home",
+          "primary": true
+        }
+      ],
+      "phoneNumbers": [
+        {
+          "value": "+14155552671",
+          "type": "mobile",
+          "primary": true
+        },
+        {
+          "value": "+14155552672",
+          "type": "work",
+          "primary": false
+        }
+      ],
+      "organizations": [
+        {
+          "name": "Gridwell",
+          "title": "Software Engineer",
+          "department": null,
+          "primary": false
+        }
+      ],
+      "phone": {
+        "contact_id": "contact_1",
+        "contact_name": "John Doe",
+        "contact_photo_url": null,
+        "contact_endpoints": [
+          {
+            "endpoint_type": "PHONE_NUMBER",
+            "endpoint_value": "+14155552671",
+            "endpoint_label": "mobile"
+          },
+          {
+            "endpoint_type": "PHONE_NUMBER",
+            "endpoint_value": "+14155552672",
+            "endpoint_label": "work"
+          }
+        ]
+      }
+    },
+    "people/19876543210@s.whatsup.net": {
+      "resourceName": "people/19876543210@s.whatsup.net",
+      "etag": "b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7",
+      "names": [
+        {
+          "givenName": "Jane",
+          "familyName": "Doe"
+        }
+      ],
+      "emailAddresses": [],
+      "phoneNumbers": [
+        {
+          "value": "+19876543210",
+          "type": "mobile",
+          "primary": true
+        }
+      ],
+      "organizations": [],
+      "whatsup": {
+        "jid": "19876543210@s.whatsup.net",
+        "name_in_address_book": "Jane Doe",
+        "profile_name": "Jane D.",
+        "phone_number": "+19876543210",
+        "is_whatsup_user": true
+      },
+      "phone": {
+        "contact_id": "19876543210@s.whatsup.net",
+        "contact_name": "Jane Doe",
+        "recipient_type": "CONTACT",
+        "contact_endpoints": [
+          {
+            "endpoint_type": "PHONE_NUMBER",
+            "endpoint_value": "+19876543210",
+            "endpoint_label": "mobile"
+          }
+        ],
+        "confidence_level": "HIGH"
+      }
+    },
+    "people/15554443333@s.whatsup.net": {
+      "resourceName": "people/15554443333@s.whatsup.net",
+      "etag": "c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8",
+      "names": [
+        {
+          "givenName": "Project",
+          "familyName": "Team"
+        }
+      ],
+      "emailAddresses": [],
+      "phoneNumbers": [
+        {
+          "value": "+14155552674",
+          "type": "mobile",
+          "primary": false
+        }
+      ],
+      "organizations": [],
+      "whatsup": {
+        "jid": "15554443333@s.whatsup.net",
+        "name_in_address_book": "Project Team",
+        "profile_name": "Team Updates",
+        "phone_number": "+15554443333",
+        "is_whatsup_user": true
+      },
+      "phone": {
+        "contact_id": "15554443333@s.whatsup.net",
+        "contact_name": "Project Team",
+        "recipient_type": "CONTACT",
+        "contact_endpoints": [
+          {
+            "endpoint_type": "PHONE_NUMBER",
+            "endpoint_value": "+14155552674",
+            "endpoint_label": "mobile"
+          }
+        ],
+        "confidence_level": "HIGH"
+      }
+    },
+    "people/c3a4b5c6-d7e8-f9a0-b1c2-d3e4f5a6b7c8": {
+      "resourceName": "people/c3a4b5c6-d7e8-f9a0-b1c2-d3e4f5a6b7c8",
+      "etag": "d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9",
+      "names": [
+        {
+          "givenName": "Michael",
+          "familyName": "Rodriguez"
+        }
+      ],
+      "emailAddresses": [
+        {
+          "value": "michael.rodriguez@techcorp.com",
+          "type": "work",
+          "primary": true
+        },
+        {
+          "value": "mike.rodriguez@gridwellmail.com",
+          "type": "home",
+          "primary": false
+        }
+      ],
+      "phoneNumbers": [
+        {
+          "value": "+14155550123",
+          "type": "mobile",
+          "primary": true
+        },
+        {
+          "value": "+14155550124",
+          "type": "work",
+          "primary": false
+        }
+      ],
+      "organizations": [
+        {
+          "name": "TechCorp Solutions",
+          "title": "Senior Software Engineer",
+          "department": "Engineering",
+          "primary": true
+        }
+      ],
+      "phone": {
+        "contact_id": "c3a4b5c6-d7e8-f9a0-b1c2-d3e4f5a6b7c8",
+        "contact_name": "Michael Rodriguez",
+        "recipient_type": "CONTACT",
+        "contact_photo_url": null,
+        "contact_endpoints": [
+          {
+            "endpoint_type": "PHONE_NUMBER",
+            "endpoint_value": "+14155550123",
+            "endpoint_label": "mobile"
+          },
+          {
+            "endpoint_type": "PHONE_NUMBER",
+            "endpoint_value": "+14155550124",
+            "endpoint_label": "work"
+          }
+        ]
+      }
+    },
+    "people/c1a2b3c4-d5e6-f7a8-b9c0-d1e2f3a4b5c9": {
+      "resourceName": "people/c1a2b3c4-d5e6-f7a8-b9c0-d1e2f3a4b5c9",
+      "etag": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6",
+      "names": [
+        {
+          "givenName": "Richard",
+          "familyName": "Doe"
+        }
+      ],
+      "emailAddresses": [],
+      "phoneNumbers": [
+        {
+          "value": "+14155552675",
+          "type": "mobile",
+          "primary": true
+        }
+      ],
+      "organizations": [],
+      "phone": {
+        "contact_id": "contact_2",
+        "contact_name": "Richard Doe",
+        "contact_photo_url": null,
+        "contact_endpoints": [
+          {
+            "endpoint_type": "PHONE_NUMBER",
+            "endpoint_value": "+14155552675",
+            "endpoint_label": "mobile"
+          }
+        ]
+      }
+    },
+    "people/c9d0e1f2-a3b4-c5d6-e7f8-a9b0c1d2e3f4": {
+      "resourceName": "people/c9d0e1f2-a3b4-c5d6-e7f8-a9b0c1d2e3f4",
+      "etag": "e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0",
+      "names": [
+        {
+          "givenName": "Jane",
+          "familyName": "Smith"
+        }
+      ],
+      "emailAddresses": [],
+      "phoneNumbers": [
+        {
+          "value": "+14155552676",
+          "type": "work",
+          "primary": true
+        }
+      ],
+      "organizations": [],
+      "phone": {
+        "contact_id": "c9d0e1f2-a3b4-c5d6-e7f8-a9b0c1d2e3f4",
+        "contact_name": "Jane Smith",
+        "contact_photo_url": "https://example.com/jane_photo.jpg",
+        "contact_endpoints": [
+          {
+            "endpoint_type": "PHONE_NUMBER",
+            "endpoint_value": "+14155552676",
+            "endpoint_label": "work"
+          }
+        ]
+      }
+    },
+    "people/c7d8e9f0-a1b2-c3d4-e5f6-a7b8c9d0e1f2": {
+      "resourceName": "people/c7d8e9f0-a1b2-c3d4-e5f6-a7b8c9d0e1f2",
+      "etag": "f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1",
+      "names": [
+        {
+          "givenName": "Robert",
+          "familyName": "Johnson"
+        }
+      ],
+      "emailAddresses": [],
+      "phoneNumbers": [
+        {
+          "value": "+14155552677",
+          "type": "mobile",
+          "primary": true
+        },
+        {
+          "value": "+14155552678",
+          "type": "home"
+        }
+      ],
+      "organizations": [],
+      "phone": {
+        "contact_id": "c7d8e9f0-a1b2-c3d4-e5f6-a7b8c9d0e1f2",
+        "contact_name": "Robert Johnson",
+        "contact_photo_url": null,
+        "contact_endpoints": [
+          {
+            "endpoint_type": "PHONE_NUMBER",
+            "endpoint_value": "+14155552677",
+            "endpoint_label": "mobile"
+          },
+          {
+            "endpoint_type": "PHONE_NUMBER",
+            "endpoint_value": "+14155552678",
+            "endpoint_label": "home"
+          }
+        ]
+      }
+    },
+    "people/c9d0e1f2-a3b4-c5d6-e7f8-a9b0c1d2e3f8": {
+      "resourceName": "people/c9d0e1f2-a3b4-c5d6-e7f8-a9b0c1d2e3f8",
+      "etag": "a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2",
+      "names": [
+        {
+          "givenName": "Emily",
+          "familyName": "Davis"
+        }
+      ],
+      "emailAddresses": [],
+      "phoneNumbers": [
+        {
+          "value": "+14155552679",
+          "type": "mobile",
+          "primary": true
+        }
+      ],
+      "organizations": [],
+      "phone": {
+        "contact_id": "c9d0e1f2-a3b4-c5d6-e7f8-a9b0c1d2e3f8",
+        "contact_name": "Emily Davis",
+        "contact_photo_url": "https://example.com/emily_photo.jpg",
+        "contact_endpoints": [
+          {
+            "endpoint_type": "PHONE_NUMBER",
+            "endpoint_value": "+14155552679",
+            "endpoint_label": "mobile"
+          }
+        ]
+      }
+    },
+    "people/111222333@s.whatsup.net": {
+      "resourceName": "people/111222333@s.whatsup.net",
+      "etag": "cUrReNtUsErEtAg123456",
+      "names": [
+        {
+          "givenName": "Alex",
+          "familyName": "Martinez"
+        }
+      ],
+      "emailAddresses": [
+        {
+          "value": "alex.martinez@example.com",
+          "type": "home",
+          "primary": true
+        }
+      ],
+      "phoneNumbers": [
+        {
+          "value": "+1234567890",
+          "type": "mobile",
+          "primary": true
+        }
+      ],
+      "organizations": [
+        {
+          "name": "Tech Innovations Inc",
+          "title": "Product Manager",
+          "department": "Product",
+          "primary": true
+        }
+      ],
+      "whatsup": {
+        "jid": "1234567890@s.whatsup.net",
+        "name_in_address_book": "Alex Martinez",
+        "profile_name": "Alex M.",
+        "phone_number": "+1234567890",
+        "is_whatsup_user": true
+      },
+      "phone": {
+        "contact_id": "111222333@s.whatsup.net",
+        "contact_name": "Alex Martinez",
+        "recipient_type": "CONTACT",
+        "contact_endpoints": [
+          {
+            "endpoint_type": "PHONE_NUMBER",
+            "endpoint_value": "+1234567890",
+            "endpoint_label": "mobile"
+          }
+        ],
+        "confidence_level": "HIGH"
+      }
+    },
+    "people/contact-alex-ray-123": {
+      "emailAddresses": [],
+      "etag": "pHoNeP1EtAg654321",
+      "names": [
+        {
+          "familyName": "Ray",
+          "givenName": "Alex"
+        }
+      ],
+      "organizations": [],
+      "phoneNumbers": [
+        {
+          "primary": true,
+          "type": "mobile",
+          "value": "+12125550111"
+        }
+      ],
+      "resourceName": "people/contact-alex-ray-123",
+      "phone": {
+        "contact_id": "contact-alex-ray-123",
+        "contact_name": "Alex Ray",
+        "recipient_type": "CONTACT",
+        "contact_photo_url": "https://example.com/photos/alex.jpg",
+        "contact_endpoints": [
+          {
+            "endpoint_type": "PHONE_NUMBER",
+            "endpoint_value": "+12125550111",
+            "endpoint_label": "mobile"
+          }
+        ],
+        "confidence_level": "HIGH"
+      }
+    },
+    "people/contact-casey-lee-456": {
+      "emailAddresses": [],
+      "etag": "pHoNeP25BFD7B89E",
+      "names": [
+        {
+          "familyName": "Lee",
+          "givenName": "Casey"
+        }
+      ],
+      "organizations": [],
+      "phoneNumbers": [
+        {
+          "primary": true,
+          "type": "mobile",
+          "value": "+14155552680"
+        },
+        {
+          "primary": false,
+          "type": "work",
+          "value": "+442079460333"
+        }
+      ],
+      "resourceName": "people/contact-casey-lee-456",
+      "phone": {
+        "contact_id": "contact-casey-lee-456",
+        "contact_name": "Casey Lee",
+        "recipient_type": "CONTACT",
+        "contact_photo_url": null,
+        "contact_endpoints": [
+          {
+            "endpoint_type": "PHONE_NUMBER",
+            "endpoint_value": "+14155552680",
+            "endpoint_label": "mobile"
+          },
+          {
+            "endpoint_type": "PHONE_NUMBER",
+            "endpoint_value": "+442079460333",
+            "endpoint_label": "work"
+          }
+        ],
+        "confidence_level": "MEDIUM"
+      }
+    },
+    "people/contact-hana-tanaka-201": {
+      "emailAddresses": [],
+      "etag": "pHoNeP936996852E",
+      "names": [
+        {
+          "familyName": "Tanaka",
+          "givenName": "Hana"
+        }
+      ],
+      "organizations": [],
+      "phoneNumbers": [
+        {
+          "primary": true,
+          "type": "mobile",
+          "value": "+819012345678"
+        }
+      ],
+      "resourceName": "people/contact-hana-tanaka-201",
+      "phone": {
+        "contact_id": "contact-hana-tanaka-201",
+        "contact_name": "Hana Tanaka",
+        "recipient_type": "CONTACT",
+        "contact_photo_url": null,
+        "contact_endpoints": [
+          {
+            "endpoint_type": "PHONE_NUMBER",
+            "endpoint_value": "+819012345678",
+            "endpoint_label": "mobile"
+          }
+        ],
+        "confidence_level": "LOW"
+      }
+    },
+    "people/contact-lucas-costa-202": {
+      "emailAddresses": [],
+      "etag": "pHoNePF3EDE22AA6",
+      "names": [
+        {
+          "familyName": "Costa",
+          "givenName": "Lucas"
+        }
+      ],
+      "organizations": [],
+      "phoneNumbers": [
+        {
+          "primary": true,
+          "type": "mobile",
+          "value": "+5511987654321"
+        },
+        {
+          "primary": false,
+          "type": "work",
+          "value": "+551155559876"
+        }
+      ],
+      "resourceName": "people/contact-lucas-costa-202",
+      "phone": {
+        "contact_id": "contact-lucas-costa-202",
+        "contact_name": "Lucas Costa",
+        "recipient_type": "CONTACT",
+        "contact_photo_url": null,
+        "contact_endpoints": [
+          {
+            "endpoint_type": "PHONE_NUMBER",
+            "endpoint_value": "+5511987654321",
+            "endpoint_label": "mobile"
+          },
+          {
+            "endpoint_type": "PHONE_NUMBER",
+            "endpoint_value": "+551155559876",
+            "endpoint_label": "work"
+          }
+        ]
+      }
+    },
+    "people/contact-priya-sharma-204": {
+      "emailAddresses": [],
+      "etag": "pHoNePB533A8E3F2",
+      "names": [
+        {
+          "familyName": "Sharma",
+          "givenName": "Priya"
+        }
+      ],
+      "organizations": [],
+      "phoneNumbers": [
+        {
+          "primary": true,
+          "type": "mobile",
+          "value": "+919820098200"
+        }
+      ],
+      "resourceName": "people/contact-priya-sharma-204",
+      "phone": {
+        "contact_id": "contact-priya-sharma-204",
+        "contact_name": "Priya Sharma",
+        "recipient_type": "CONTACT",
+        "contact_photo_url": "https://example.com/photos/priya.jpg",
+        "contact_endpoints": [
+          {
+            "endpoint_type": "PHONE_NUMBER",
+            "endpoint_value": "+919820098200",
+            "endpoint_label": "mobile"
+          }
+        ]
+      }
+    },
+    "people/contact-john-tremblay-205": {
+      "emailAddresses": [],
+      "etag": "pHoNePCD8EA335FB",
+      "names": [
+        {
+          "familyName": "Tremblay",
+          "givenName": "John"
+        }
+      ],
+      "organizations": [],
+      "phoneNumbers": [
+        {
+          "primary": true,
+          "type": "mobile (work)",
+          "value": "+14165550155"
+        },
+        {
+          "primary": false,
+          "type": "mobile (personal)",
+          "value": "+16475550166"
+        }
+      ],
+      "resourceName": "people/contact-john-tremblay-205",
+      "phone": {
+        "contact_id": "contact-john-tremblay-205",
+        "contact_name": "John Tremblay",
+        "recipient_type": "CONTACT",
+        "contact_photo_url": null,
+        "contact_endpoints": [
+          {
+            "endpoint_type": "PHONE_NUMBER",
+            "endpoint_value": "+14165550155",
+            "endpoint_label": "mobile (work)"
+          },
+          {
+            "endpoint_type": "PHONE_NUMBER",
+            "endpoint_value": "+16475550166",
+            "endpoint_label": "mobile (personal)"
+          }
+        ]
+      }
+    },
+    "people/contact-chloe-williams-206": {
+      "emailAddresses": [],
+      "etag": "pHoNePBBEF9556CC",
+      "names": [
+        {
+          "familyName": "Williams",
+          "givenName": "Chloe"
+        }
+      ],
+      "organizations": [],
+      "phoneNumbers": [
+        {
+          "primary": true,
+          "type": "mobile",
+          "value": "+61491570110"
+        }
+      ],
+      "resourceName": "people/contact-chloe-williams-206",
+      "phone": {
+        "contact_id": "contact-chloe-williams-206",
+        "contact_name": "Chloe Williams",
+        "recipient_type": "CONTACT",
+        "contact_photo_url": null,
+        "contact_endpoints": [
+          {
+            "endpoint_type": "PHONE_NUMBER",
+            "endpoint_value": "+61491570110",
+            "endpoint_label": "mobile"
+          }
+        ]
+      }
+    }
+  },
+  "businesses": {
+    "business-berlin-office-789": {
+      "contact_id": "business-berlin-office-789",
+      "contact_name": "Global Tech Inc. - Berlin Office",
+      "recipient_type": "BUSINESS",
+      "address": "Potsdamer Platz 1, 10785 Berlin, Germany",
+      "distance": null,
+      "contact_endpoints": [
+        {
+          "endpoint_type": "PHONE_NUMBER",
+          "endpoint_value": "+493012345678",
+          "endpoint_label": "main"
+        }
+      ]
+    },
+    "business-tokyo-hq-203": {
+      "contact_id": "business-tokyo-hq-203",
+      "contact_name": "Global Tech Inc. - Tokyo Head Office",
+      "recipient_type": "BUSINESS",
+      "address": "2 Chome-2-1 Marunouchi, Chiyoda City, Tokyo 100-0005, Japan",
+      "distance": null,
+      "contact_endpoints": [
+        {
+          "endpoint_type": "PHONE_NUMBER",
+          "endpoint_value": "+81312345678",
+          "endpoint_label": "reception"
+        }
+      ]
+    }
+  },
+  "special_contacts": {
+    "special-voicemail-000": {
+      "contact_id": "special-voicemail-000",
+      "contact_name": "Voicemail",
+      "recipient_type": "VOICEMAIL",
+      "contact_endpoints": [
+        {
+          "endpoint_type": "PHONE_NUMBER",
+          "endpoint_value": "*86",
+          "endpoint_label": "voicemail"
+        }
+      ]
+    }
+  },
+  "call_history": {
+    "37553960-0386-476d-917d-21d5cb5a495d": {
+      "call_id": "37553960-0386-476d-917d-21d5cb5a495d",
+      "timestamp": 1751368467.6458926,
+      "phone_number": "+12125550111",
+      "recipient_name": "Alex Ray",
+      "recipient_photo_url": "https://example.com/photos/alex.jpg",
+      "on_speakerphone": false,
+      "status": "completed"
+    },
+    "6a3cac0f-4937-4d0f-8453-7a33fb40484e": {
+      "call_id": "6a3cac0f-4937-4d0f-8453-7a33fb40484e",
+      "timestamp": 1751368467.6462147,
+      "phone_number": "+14155552675",
+      "recipient_name": "John Doe",
+      "recipient_photo_url": null,
+      "on_speakerphone": true,
+      "status": "completed"
+    },
+    "ee106a9d-ec76-4396-b3d4-10633d4a7eba": {
+      "call_id": "ee106a9d-ec76-4396-b3d4-10633d4a7eba",
+      "timestamp": 1751369096.7463174,
+      "phone_number": "+12125550111",
+      "recipient_name": "Alex Ray",
+      "recipient_photo_url": "https://example.com/photos/alex.jpg",
+      "on_speakerphone": false,
+      "status": "completed"
+    },
+    "849f902e-6fe3-4e2c-bbd9-8e44e0c56fdc": {
+      "call_id": "849f902e-6fe3-4e2c-bbd9-8e44e0c56fdc",
+      "timestamp": 1751369096.7467015,
+      "phone_number": "+14155552675",
+      "recipient_name": "John Doe",
+      "recipient_photo_url": null,
+      "on_speakerphone": true,
+      "status": "completed"
+    }
+  },
+  "prepared_calls": {
+    "020960e1-c4ce-48ca-b876-110cf33f85b5": {
+      "call_id": "020960e1-c4ce-48ca-b876-110cf33f85b5",
+      "timestamp": 1751368467.6466134,
+      "recipients": [
+        {
+          "recipient_name": "Casey Lee",
+          "recipient_photo_url": null,
+          "recipient_type": "CONTACT",
+          "address": null,
+          "distance": null,
+          "endpoints": [
+            {
+              "type": "PHONE_NUMBER",
+              "value": "+447700900222",
+              "label": "mobile"
+            },
+            {
+              "type": "PHONE_NUMBER",
+              "value": "+442079460333",
+              "label": "work"
+            }
+          ]
+        },
+        {
+          "recipient_name": "Global Tech Inc. - Berlin Office",
+          "recipient_photo_url": null,
+          "recipient_type": "BUSINESS",
+          "address": "Potsdamer Platz 1, 10785 Berlin, Germany",
+          "distance": null,
+          "endpoints": [
+            {
+              "type": "PHONE_NUMBER",
+              "value": "+493012345678",
+              "label": "main"
+            }
+          ]
+        }
+      ]
+    },
+    "c206a007-4395-4185-b51f-7f653d927bb2": {
+      "call_id": "c206a007-4395-4185-b51f-7f653d927bb2",
+      "timestamp": 1751369096.7471406,
+      "recipients": [
+        {
+          "recipient_name": "Casey Lee",
+          "recipient_photo_url": null,
+          "recipient_type": "CONTACT",
+          "address": null,
+          "distance": null,
+          "endpoints": [
+            {
+              "type": "PHONE_NUMBER",
+              "value": "+447700900222",
+              "label": "mobile"
+            },
+            {
+              "type": "PHONE_NUMBER",
+              "value": "+442079460333",
+              "label": "work"
+            }
+          ]
+        },
+        {
+          "recipient_name": "Global Tech Inc. - Berlin Office",
+          "recipient_photo_url": null,
+          "recipient_type": "BUSINESS",
+          "address": "Potsdamer Platz 1, 10785 Berlin, Germany",
+          "distance": null,
+          "endpoints": [
+            {
+              "type": "PHONE_NUMBER",
+              "value": "+493012345678",
+              "label": "main"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "recipient_choices": {
+    "68f45f13-a545-460a-bea5-220bcf987d92": {
+      "call_id": "68f45f13-a545-460a-bea5-220bcf987d92",
+      "timestamp": 1751368467.6469193,
+      "recipient_options": [
+        {
+          "contact_name": "Casey Lee",
+          "contact_photo_url": null,
+          "recipient_type": "CONTACT",
+          "address": null,
+          "distance": null,
+          "endpoint": {
+            "type": "PHONE_NUMBER",
+            "value": "+447700900222",
+            "label": "mobile"
+          }
+        },
+        {
+          "contact_name": "Casey Lee",
+          "contact_photo_url": null,
+          "recipient_type": "CONTACT",
+          "address": null,
+          "distance": null,
+          "endpoint": {
+            "type": "PHONE_NUMBER",
+            "value": "+442079460333",
+            "label": "work"
+          }
+        }
+      ]
+    },
+    "000c775a-00f7-46f7-beb6-1cc20d7fd613": {
+      "call_id": "000c775a-00f7-46f7-beb6-1cc20d7fd613",
+      "timestamp": 1751369096.747588,
+      "recipient_options": [
+        {
+          "contact_name": "Hana Tanaka",
+          "contact_photo_url": null,
+          "recipient_type": "CONTACT",
+          "address": null,
+          "distance": null,
+          "endpoint": {
+            "type": "PHONE_NUMBER",
+            "value": "+819012345678",
+            "label": "mobile"
+          }
+        },
+        {
+          "contact_name": "Lucas Costa",
+          "contact_photo_url": null,
+          "recipient_type": "CONTACT",
+          "address": null,
+          "distance": null,
+          "endpoint": {
+            "type": "PHONE_NUMBER",
+            "value": "+5511987654321",
+            "label": "mobile"
+          }
+        }
+      ]
+    }
+  },
+  "not_found_records": {
+    "8baa85bf-c88d-4255-87ef-7772c6d6b153": {
+      "call_id": "8baa85bf-c88d-4255-87ef-7772c6d6b153",
+      "timestamp": 1751368467.6472285,
+      "contact_name": "Unknown Person"
+    },
+    "da29eb6e-2bda-4378-932b-1fca4caa489d": {
+      "call_id": "da29eb6e-2bda-4378-932b-1fca4caa489d",
+      "timestamp": 1751368467.6475549,
+      "contact_name": null
+    },
+    "7dcd1fc2-ec9a-4080-bfbf-081252b92d0b": {
+      "call_id": "7dcd1fc2-ec9a-4080-bfbf-081252b92d0b",
+      "timestamp": 1751369096.7480376,
+      "contact_name": "Unknown Person"
+    },
+    "271f76d1-ff37-4f4d-8d96-1596f20523b0": {
+      "call_id": "271f76d1-ff37-4f4d-8d96-1596f20523b0",
+      "timestamp": 1751369096.7484565,
+      "contact_name": null
+    }
+  }
+}

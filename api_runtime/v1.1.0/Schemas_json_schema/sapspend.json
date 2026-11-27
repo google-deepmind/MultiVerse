@@ -1,0 +1,5198 @@
+[
+  {
+    "name": "cancel_booking",
+    "description": "Cancels an existing booking.\n\nThis function cancels an existing booking. By default, the OAuth consumer must be the booking owner.\nTravel Management Companies (TMCs) can cancel on behalf of users when registered with Sapspend\nand possessing appropriate admin roles (Web Services Administrator or Can Administer).\nBooking records can only be updated by their original source.",
+    "parameters_json_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "bookingSource": {
+          "description": "Unique supplier identifier configured during Sapspend application review. Must match the booking's Supplier Name exactly.",
+          "type": "string",
+          "title": "Bookingsource"
+        },
+        "confirmationNumber": {
+          "description": "Record locator (also known as confirmation number) of the booking to be canceled. This should be the booking's record_locator (e.g., \"FDZ0T5\", \"HSR97W\"), not a segment-level confirmation number (e.g., \"HAT0522289\").",
+          "type": "string",
+          "title": "Confirmationnumber"
+        },
+        "userid_value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Sapspend login ID of the booking owner (required only when canceling on behalf of another user). When provided, the function validates that the booking belongs to this user. If the booking does not belong to the specified user, a BookingNotFoundError is raised.",
+          "title": "Userid Value"
+        }
+      },
+      "required": [
+        "bookingSource",
+        "confirmationNumber"
+      ],
+      "title": "CancelBookingRequest",
+      "type": "object"
+    },
+    "response_json_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "success": {
+          "description": "Indicates if the cancellation was successful.",
+          "type": "boolean",
+          "title": "Success"
+        },
+        "message": {
+          "description": "Human-readable message about the cancellation.",
+          "type": "string",
+          "title": "Message"
+        },
+        "booking_id": {
+          "description": "Unique identifier of the cancelled booking.",
+          "type": "string",
+          "title": "Booking Id"
+        },
+        "booking_source": {
+          "description": "Supplier name of the cancelled booking.",
+          "type": "string",
+          "title": "Booking Source"
+        },
+        "confirmation_number": {
+          "description": "Confirmation number of the cancelled booking.",
+          "type": "string",
+          "title": "Confirmation Number"
+        },
+        "status": {
+          "description": "Current status of the booking (should be CANCELLED).",
+          "type": "string",
+          "title": "Status"
+        },
+        "cancelled_at": {
+          "description": "ISO timestamp of when the booking was cancelled.",
+          "type": "string",
+          "title": "Cancelled At"
+        }
+      },
+      "required": [
+        "success",
+        "message",
+        "booking_id",
+        "booking_source",
+        "confirmation_number",
+        "status",
+        "cancelled_at"
+      ],
+      "title": "CancelBookingResponse",
+      "type": "object"
+    }
+  },
+  {
+    "name": "create_or_update_booking",
+    "description": "Creates or updates a booking in Sapspend.\n\nThis function creates a new booking or updates an existing one. It requires\nBookingSource and RecordLocator to be provided within the 'booking' dictionary.\nIf an update operation results in a new confirmation number, any pre-existing\nbooking associated with the old confirmation number must be explicitly cancelled\nby the caller.",
+    "parameters_json_schema": {
+      "$defs": {
+        "BaggageInput": {
+          "description": "Input model for baggage information.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "count": {
+              "description": "Total number of baggage pieces (checked and carry-on combined) for the passenger or booking. This represents the complete baggage count including both free and paid baggage. Value must be 0 or greater. Used for baggage tracking and fee calculation.",
+              "type": "integer",
+              "default": 0,
+              "title": "Count"
+            },
+            "weight_kg": {
+              "description": "Total weight of all baggage in kilograms. Value must be 0 or greater.",
+              "type": "integer",
+              "default": 0,
+              "title": "Weight Kg"
+            },
+            "nonfree_count": {
+              "description": "Number of non-free (paid) baggage pieces beyond the free allowance. Value must be 0 or greater.",
+              "type": "integer",
+              "default": 0,
+              "title": "Nonfree Count"
+            }
+          },
+          "title": "BaggageInput"
+        },
+        "CreateOrUpdateBookingRequestBooking": {
+          "additionalProperties": false,
+          "properties": {
+            "BookingSource": {
+              "description": "The supplier's name.",
+              "type": "string",
+              "title": "Bookingsource"
+            },
+            "RecordLocator": {
+              "description": "Record locator for this booking (6+ alphanumeric characters).",
+              "type": "string",
+              "title": "Recordlocator"
+            },
+            "Delivery": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Booking delivery method.",
+              "title": "Delivery"
+            },
+            "FormOfPaymentName": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Name of the form of payment.",
+              "title": "Formofpaymentname"
+            },
+            "FormOfPaymentType": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Type of the form of payment.",
+              "title": "Formofpaymenttype"
+            },
+            "insurance": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Status of the insurance 'yes' or 'no'.",
+              "title": "Insurance"
+            },
+            "DateBookedLocal": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Booking creation date in local time (YYYY-MM-DDThh:mm:ss). If not provided.",
+              "title": "Datebookedlocal"
+            },
+            "Warnings": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Warnings associated with the booking.",
+              "title": "Warnings"
+            },
+            "Passengers": {
+              "description": "A list of passenger objects.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/InputPassenger"
+              },
+              "title": "Passengers"
+            },
+            "TicketMailingAddress": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Mailing address for tickets.",
+              "title": "Ticketmailingaddress"
+            },
+            "TicketPickupLocation": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Pickup location for tickets.",
+              "title": "Ticketpickuplocation"
+            },
+            "TicketPickupNumber": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Confirmation number for ticket pickup.",
+              "title": "Ticketpickupnumber"
+            },
+            "Segments": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/InputAllSegments"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Contains travel segments. Keys are segment types ('Car', 'Air', 'Hotel')."
+            }
+          },
+          "required": [
+            "BookingSource",
+            "RecordLocator",
+            "Passengers"
+          ],
+          "title": "CreateOrUpdateBookingRequestBooking",
+          "type": "object"
+        },
+        "InputAirSegment": {
+          "additionalProperties": false,
+          "properties": {
+            "Vendor": {
+              "description": "Airline code (e.g., 'AA', 'UA').",
+              "type": "string",
+              "title": "Vendor"
+            },
+            "VendorName": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Full name of the airline.",
+              "title": "Vendorname"
+            },
+            "Status": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "CONFIRMED",
+                    "WAITLISTED",
+                    "CANCELLED",
+                    "PENDING"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Booking status of the segment.",
+              "title": "Status"
+            },
+            "DepartureDateTimeLocal": {
+              "description": "Local departure date and time.",
+              "type": "string",
+              "title": "Departuredatetimelocal"
+            },
+            "ArrivalDateTimeLocal": {
+              "description": "Local arrival date and time.",
+              "type": "string",
+              "title": "Arrivaldatetimelocal"
+            },
+            "ConfirmationNumber": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Confirmation number for the flight.",
+              "title": "Confirmationnumber"
+            },
+            "DepartureAirport": {
+              "description": "Departure airport code.",
+              "type": "string",
+              "title": "Departureairport"
+            },
+            "ArrivalAirport": {
+              "description": "Arrival airport code.",
+              "type": "string",
+              "title": "Arrivalairport"
+            },
+            "FlightNumber": {
+              "description": "Flight number.",
+              "type": "string",
+              "title": "Flightnumber"
+            },
+            "AircraftType": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Type of aircraft.",
+              "title": "Aircrafttype"
+            },
+            "FareClass": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Fare class for the ticket(e.g., \"economy\", \"business\", \"first\", \"premium_economy\"). Fare classes are mapped as \"Y\" for \"economy\", \"J\" for \"business\", \"F\" for \"first\", and \"W\" for \"premium_economy\".",
+              "title": "Fareclass"
+            },
+            "TotalRate": {
+              "description": "Total cost of the flight.",
+              "type": "number",
+              "title": "Totalrate"
+            },
+            "Currency": {
+              "description": "Currency code for the airfare.",
+              "type": "string",
+              "title": "Currency"
+            },
+            "IsDirect": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": true,
+              "description": "Whether the flight is direct.",
+              "title": "Isdirect"
+            },
+            "Baggage": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/BaggageInput"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Baggage allowance (e.g., {'count': 2, 'weight_kg': 23, 'nonfree_count': 1})"
+            }
+          },
+          "required": [
+            "Vendor",
+            "DepartureDateTimeLocal",
+            "ArrivalDateTimeLocal",
+            "DepartureAirport",
+            "ArrivalAirport",
+            "FlightNumber",
+            "TotalRate",
+            "Currency"
+          ],
+          "title": "InputAirSegment",
+          "type": "object"
+        },
+        "InputAllSegments": {
+          "description": "Input model for all segment types.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "Car": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/$defs/InputCarSegment"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "List of car rental segments.",
+              "title": "Car"
+            },
+            "Air": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/$defs/InputAirSegment"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "List of air travel segments.",
+              "title": "Air"
+            },
+            "Hotel": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/$defs/InputHotelSegment"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "List of hotel stay segments.",
+              "title": "Hotel"
+            }
+          },
+          "title": "InputAllSegments"
+        },
+        "InputCarSegment": {
+          "additionalProperties": false,
+          "properties": {
+            "Vendor": {
+              "description": "Car rental company code (e.g., 'HZ', 'AV').",
+              "type": "string",
+              "title": "Vendor"
+            },
+            "VendorName": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Full name of the car rental company.",
+              "title": "Vendorname"
+            },
+            "Status": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "CONFIRMED",
+                    "WAITLISTED",
+                    "CANCELLED",
+                    "PENDING"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Booking status of the segment.",
+              "title": "Status"
+            },
+            "StartDateLocal": {
+              "description": "Start date of the car rental.",
+              "type": "string",
+              "title": "Startdatelocal"
+            },
+            "EndDateLocal": {
+              "description": "End date of the car rental.",
+              "type": "string",
+              "title": "Enddatelocal"
+            },
+            "ConfirmationNumber": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Confirmation number for the car rental.",
+              "title": "Confirmationnumber"
+            },
+            "StartLocation": {
+              "description": "Pickup location for the car.",
+              "type": "string",
+              "title": "Startlocation"
+            },
+            "EndLocation": {
+              "description": "Drop-off location for the car.",
+              "type": "string",
+              "title": "Endlocation"
+            },
+            "TotalRate": {
+              "description": "Total cost of the rental.",
+              "type": "number",
+              "title": "Totalrate"
+            },
+            "Currency": {
+              "description": "Currency code for the car rental rate.",
+              "type": "string",
+              "title": "Currency"
+            },
+            "CarType": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Type of car rented.",
+              "title": "Cartype"
+            }
+          },
+          "required": [
+            "Vendor",
+            "StartDateLocal",
+            "EndDateLocal",
+            "StartLocation",
+            "EndLocation",
+            "TotalRate",
+            "Currency"
+          ],
+          "title": "InputCarSegment",
+          "type": "object"
+        },
+        "InputHotelSegment": {
+          "additionalProperties": false,
+          "properties": {
+            "Vendor": {
+              "description": "Hotel chain code (e.g., 'MA', 'HI').",
+              "type": "string",
+              "title": "Vendor"
+            },
+            "VendorName": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Full name of the hotel.",
+              "title": "Vendorname"
+            },
+            "Status": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "CONFIRMED",
+                    "WAITLISTED",
+                    "CANCELLED",
+                    "PENDING"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Booking status of the segment.",
+              "title": "Status"
+            },
+            "CheckInDateLocal": {
+              "description": "Local check-in date.",
+              "type": "string",
+              "title": "Checkindatelocal"
+            },
+            "CheckOutDateLocal": {
+              "description": "Local check-out date.",
+              "type": "string",
+              "title": "Checkoutdatelocal"
+            },
+            "ConfirmationNumber": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Confirmation number for the hotel stay.",
+              "title": "Confirmationnumber"
+            },
+            "HotelName": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Name of the hotel.",
+              "title": "Hotelname"
+            },
+            "Location": {
+              "description": "Location of the hotel.",
+              "type": "string",
+              "title": "Location"
+            },
+            "RoomType": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Type of room booked.",
+              "title": "Roomtype"
+            },
+            "MealPlan": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Meal plan included.",
+              "title": "Mealplan"
+            },
+            "TotalRate": {
+              "description": "Total cost of the stay.",
+              "type": "number",
+              "title": "Totalrate"
+            },
+            "Currency": {
+              "description": "Currency code for the hotel rate.",
+              "type": "string",
+              "title": "Currency"
+            }
+          },
+          "required": [
+            "Vendor",
+            "CheckInDateLocal",
+            "CheckOutDateLocal",
+            "Location",
+            "TotalRate",
+            "Currency"
+          ],
+          "title": "InputHotelSegment",
+          "type": "object"
+        },
+        "InputPassenger": {
+          "additionalProperties": false,
+          "properties": {
+            "NameFirst": {
+              "description": "First name of passenger.",
+              "type": "string",
+              "title": "Namefirst"
+            },
+            "NameLast": {
+              "description": "Last name of passenger.",
+              "type": "string",
+              "title": "Namelast"
+            },
+            "TextName": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Full name as entered.",
+              "title": "Textname"
+            },
+            "FrequentTravelerProgram": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Frequent traveler program membership number or identifier.",
+              "title": "Frequenttravelerprogram"
+            }
+          },
+          "required": [
+            "NameFirst",
+            "NameLast"
+          ],
+          "title": "InputPassenger",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "booking": {
+          "$ref": "#/$defs/CreateOrUpdateBookingRequestBooking",
+          "description": "A dictionary containing the booking details."
+        },
+        "trip_id": {
+          "description": "Trip identifier from query parameter.",
+          "type": "string",
+          "title": "Trip Id"
+        }
+      },
+      "required": [
+        "booking",
+        "trip_id"
+      ],
+      "title": "CreateOrUpdateBookingRequest",
+      "type": "object"
+    },
+    "response_json_schema": {
+      "$defs": {
+        "BasePassengerIdentity": {
+          "description": "Passenger identification: ID, first name, and last name.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "passenger_id": {
+              "description": "Unique identifier for the passenger.",
+              "type": "string",
+              "title": "Passenger Id"
+            },
+            "first_name": {
+              "description": "First name of the passenger.",
+              "type": "string",
+              "title": "First Name"
+            },
+            "last_name": {
+              "description": "Last name of the passenger.",
+              "type": "string",
+              "title": "Last Name"
+            }
+          },
+          "required": [
+            "passenger_id",
+            "first_name",
+            "last_name"
+          ],
+          "title": "BasePassengerIdentity"
+        },
+        "CreateOrUpdateBookingResponseSegmentsItem": {
+          "additionalProperties": false,
+          "properties": {
+            "segment_id": {
+              "description": "Unique identifier for the segment within the system.",
+              "type": "string",
+              "title": "Segment Id"
+            },
+            "segment_type": {
+              "description": "Type of the segment (e.g., 'Air', 'Hotel', 'Car').",
+              "type": "string",
+              "title": "Segment Type"
+            },
+            "status": {
+              "description": "Confirmation status of the segment (e.g., 'CONFIRMED', 'WAITLISTED').",
+              "type": "string",
+              "title": "Status"
+            },
+            "confirmation_number": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Provider-specific confirmation number for the segment.",
+              "title": "Confirmation Number"
+            },
+            "details": {
+              "description": "Specific details for the segment type. Structure varies by segment type (Air, Car, Hotel).",
+              "type": "object",
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "additionalProperties": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "boolean"
+                        }
+                      ]
+                    },
+                    "type": "object"
+                  },
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "title": "Details"
+            }
+          },
+          "required": [
+            "segment_id",
+            "segment_type",
+            "status",
+            "details"
+          ],
+          "title": "CreateOrUpdateBookingResponseSegmentsItem",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "booking_id": {
+          "description": "The unique identifier for this booking within the system.",
+          "type": "string",
+          "title": "Booking Id"
+        },
+        "trip_id": {
+          "description": "The identifier of the trip this booking is associated with.",
+          "type": "string",
+          "title": "Trip Id"
+        },
+        "booking_source": {
+          "description": "The source from which the booking was made (e.g., 'GDS', 'API').",
+          "type": "string",
+          "title": "Booking Source"
+        },
+        "record_locator": {
+          "description": "The external record locator for the booking.",
+          "type": "string",
+          "title": "Record Locator"
+        },
+        "status": {
+          "description": "The current status of the booking (e.g., 'CONFIRMED', 'PENDING', 'UPDATED', 'CANCELLED').",
+          "type": "string",
+          "title": "Status"
+        },
+        "last_modified_timestamp": {
+          "description": "ISO 8601 timestamp indicating when the booking was last modified.",
+          "type": "string",
+          "title": "Last Modified Timestamp"
+        },
+        "segments": {
+          "description": "A list of segments included in this booking.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CreateOrUpdateBookingResponseSegmentsItem"
+          },
+          "title": "Segments"
+        },
+        "passengers": {
+          "description": "A list of passengers associated with this booking.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BasePassengerIdentity"
+          },
+          "title": "Passengers"
+        },
+        "insurance": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Status of the insurance 'yes' or 'no'.",
+          "title": "Insurance"
+        }
+      },
+      "required": [
+        "booking_id",
+        "trip_id",
+        "booking_source",
+        "record_locator",
+        "status",
+        "last_modified_timestamp",
+        "segments",
+        "passengers"
+      ],
+      "title": "CreateOrUpdateBookingResponse",
+      "type": "object"
+    }
+  },
+  {
+    "name": "create_or_update_trip",
+    "description": "Creates a new trip or updates an existing one based on the provided input.\n\nThis function serves as a central point for trip management. If an `ItinLocator`\n(trip ID) is provided and exists, the corresponding trip will be updated.\nIf an `ItinLocator` is provided but does not exist, a TripNotFoundError is raised.\nIf no `ItinLocator` is provided, a new trip will be created. The update process\nis destructive; it replaces all existing bookings on the trip with the new ones provided.",
+    "parameters_json_schema": {
+      "description": "Input model for create_or_update_trip function including user_id.",
+      "type": "object",
+      "$defs": {
+        "BaggageInput": {
+          "description": "Input model for baggage information.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "count": {
+              "description": "Total number of baggage pieces (checked and carry-on combined) for the passenger or booking. This represents the complete baggage count including both free and paid baggage. Value must be 0 or greater. Used for baggage tracking and fee calculation.",
+              "type": "integer",
+              "default": 0,
+              "title": "Count"
+            },
+            "weight_kg": {
+              "description": "Total weight of all baggage in kilograms. Value must be 0 or greater.",
+              "type": "integer",
+              "default": 0,
+              "title": "Weight Kg"
+            },
+            "nonfree_count": {
+              "description": "Number of non-free (paid) baggage pieces beyond the free allowance. Value must be 0 or greater.",
+              "type": "integer",
+              "default": 0,
+              "title": "Nonfree Count"
+            }
+          },
+          "title": "BaggageInput"
+        },
+        "BookingInput": {
+          "additionalProperties": false,
+          "properties": {
+            "BookingSource": {
+              "description": "The source from which the booking was made.",
+              "type": "string",
+              "title": "Bookingsource"
+            },
+            "RecordLocator": {
+              "description": "Record locator for the booking.",
+              "type": "string",
+              "title": "Recordlocator"
+            },
+            "Delivery": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Delivery method for the booking.",
+              "title": "Delivery"
+            },
+            "FormOfPaymentName": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Name of the payment method.",
+              "title": "Formofpaymentname"
+            },
+            "FormOfPaymentType": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Type of the payment method.",
+              "title": "Formofpaymenttype"
+            },
+            "insurance": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Insurance for the booking.",
+              "title": "Insurance"
+            },
+            "DateBookedLocal": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Date booked in local time (YYYY-MM-DDThh:mm:ss). If not provided.",
+              "title": "Datebookedlocal"
+            },
+            "Warnings": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "List of warnings.",
+              "title": "Warnings"
+            },
+            "Passengers": {
+              "description": "List of passengers.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/InputPassenger"
+              },
+              "title": "Passengers"
+            },
+            "TicketMailingAddress": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Mailing address for the ticket.",
+              "title": "Ticketmailingaddress"
+            },
+            "TicketPickupLocation": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Location for ticket pickup.",
+              "title": "Ticketpickuplocation"
+            },
+            "TicketPickupNumber": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Number for ticket pickup.",
+              "title": "Ticketpickupnumber"
+            },
+            "Segments": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/InputAllSegments"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "List of segments."
+            },
+            "ConfirmationNumber": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Confirmation number for the booking.",
+              "title": "Confirmationnumber"
+            },
+            "Status": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Status of the booking.",
+              "title": "Status"
+            }
+          },
+          "required": [
+            "BookingSource",
+            "RecordLocator",
+            "Passengers"
+          ],
+          "title": "BookingInput",
+          "type": "object"
+        },
+        "CreateOrUpdateTripInput": {
+          "description": "Input model for creating or updating a trip.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ItinLocator": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Unique identifier for the trip. If provided and exists, updates the trip; otherwise creates a new one.",
+              "title": "Itinlocator"
+            },
+            "TripName": {
+              "description": "Unique identifier for the trip. If provided and exists, updates the trip; otherwise creates a new one.",
+              "type": "string",
+              "title": "Tripname"
+            },
+            "StartDateLocal": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Start date of the trip in YYYY-MM-DD format.",
+              "title": "Startdatelocal"
+            },
+            "EndDateLocal": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "End date of the trip in YYYY-MM-DD format.",
+              "title": "Enddatelocal"
+            },
+            "Comments": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Comments for the itinerary. Maximum length: 512 characters.",
+              "title": "Comments"
+            },
+            "IsVirtualTrip": {
+              "description": "Whether this is a virtual trip.",
+              "type": "boolean",
+              "title": "Isvirtualtrip"
+            },
+            "IsGuestBooking": {
+              "description": "Whether this is a guest booking.",
+              "type": "boolean",
+              "title": "Isguestbooking"
+            },
+            "Bookings": {
+              "description": "List of bookings to be associated with the trip.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/BookingInput"
+              },
+              "title": "Bookings"
+            }
+          },
+          "required": [
+            "TripName",
+            "IsVirtualTrip",
+            "IsGuestBooking",
+            "Bookings"
+          ],
+          "title": "CreateOrUpdateTripInput"
+        },
+        "InputAirSegment": {
+          "additionalProperties": false,
+          "properties": {
+            "Vendor": {
+              "description": "Airline code (e.g., 'AA', 'UA').",
+              "type": "string",
+              "title": "Vendor"
+            },
+            "VendorName": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Full name of the airline.",
+              "title": "Vendorname"
+            },
+            "Status": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "CONFIRMED",
+                    "WAITLISTED",
+                    "CANCELLED",
+                    "PENDING"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Booking status of the segment.",
+              "title": "Status"
+            },
+            "DepartureDateTimeLocal": {
+              "description": "Local departure date and time.",
+              "type": "string",
+              "title": "Departuredatetimelocal"
+            },
+            "ArrivalDateTimeLocal": {
+              "description": "Local arrival date and time.",
+              "type": "string",
+              "title": "Arrivaldatetimelocal"
+            },
+            "ConfirmationNumber": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Confirmation number for the flight.",
+              "title": "Confirmationnumber"
+            },
+            "DepartureAirport": {
+              "description": "Departure airport code.",
+              "type": "string",
+              "title": "Departureairport"
+            },
+            "ArrivalAirport": {
+              "description": "Arrival airport code.",
+              "type": "string",
+              "title": "Arrivalairport"
+            },
+            "FlightNumber": {
+              "description": "Flight number.",
+              "type": "string",
+              "title": "Flightnumber"
+            },
+            "AircraftType": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Type of aircraft.",
+              "title": "Aircrafttype"
+            },
+            "FareClass": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Fare class for the ticket(e.g., \"economy\", \"business\", \"first\", \"premium_economy\"). Fare classes are mapped as \"Y\" for \"economy\", \"J\" for \"business\", \"F\" for \"first\", and \"W\" for \"premium_economy\".",
+              "title": "Fareclass"
+            },
+            "TotalRate": {
+              "description": "Total cost of the flight.",
+              "type": "number",
+              "title": "Totalrate"
+            },
+            "Currency": {
+              "description": "Currency code for the airfare.",
+              "type": "string",
+              "title": "Currency"
+            },
+            "IsDirect": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": true,
+              "description": "Whether the flight is direct.",
+              "title": "Isdirect"
+            },
+            "Baggage": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/BaggageInput"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Baggage allowance (e.g., {'count': 2, 'weight_kg': 23, 'nonfree_count': 1})"
+            }
+          },
+          "required": [
+            "Vendor",
+            "DepartureDateTimeLocal",
+            "ArrivalDateTimeLocal",
+            "DepartureAirport",
+            "ArrivalAirport",
+            "FlightNumber",
+            "TotalRate",
+            "Currency"
+          ],
+          "title": "InputAirSegment",
+          "type": "object"
+        },
+        "InputAllSegments": {
+          "description": "Input model for all segment types.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "Car": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/$defs/InputCarSegment"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "List of car rental segments.",
+              "title": "Car"
+            },
+            "Air": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/$defs/InputAirSegment"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "List of air travel segments.",
+              "title": "Air"
+            },
+            "Hotel": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/$defs/InputHotelSegment"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "List of hotel stay segments.",
+              "title": "Hotel"
+            }
+          },
+          "title": "InputAllSegments"
+        },
+        "InputCarSegment": {
+          "additionalProperties": false,
+          "properties": {
+            "Vendor": {
+              "description": "Car rental company code (e.g., 'HZ', 'AV').",
+              "type": "string",
+              "title": "Vendor"
+            },
+            "VendorName": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Full name of the car rental company.",
+              "title": "Vendorname"
+            },
+            "Status": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "CONFIRMED",
+                    "WAITLISTED",
+                    "CANCELLED",
+                    "PENDING"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Booking status of the segment.",
+              "title": "Status"
+            },
+            "StartDateLocal": {
+              "description": "Start date of the car rental.",
+              "type": "string",
+              "title": "Startdatelocal"
+            },
+            "EndDateLocal": {
+              "description": "End date of the car rental.",
+              "type": "string",
+              "title": "Enddatelocal"
+            },
+            "ConfirmationNumber": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Confirmation number for the car rental.",
+              "title": "Confirmationnumber"
+            },
+            "StartLocation": {
+              "description": "Pickup location for the car.",
+              "type": "string",
+              "title": "Startlocation"
+            },
+            "EndLocation": {
+              "description": "Drop-off location for the car.",
+              "type": "string",
+              "title": "Endlocation"
+            },
+            "TotalRate": {
+              "description": "Total cost of the rental.",
+              "type": "number",
+              "title": "Totalrate"
+            },
+            "Currency": {
+              "description": "Currency code for the car rental rate.",
+              "type": "string",
+              "title": "Currency"
+            },
+            "CarType": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Type of car rented.",
+              "title": "Cartype"
+            }
+          },
+          "required": [
+            "Vendor",
+            "StartDateLocal",
+            "EndDateLocal",
+            "StartLocation",
+            "EndLocation",
+            "TotalRate",
+            "Currency"
+          ],
+          "title": "InputCarSegment",
+          "type": "object"
+        },
+        "InputHotelSegment": {
+          "additionalProperties": false,
+          "properties": {
+            "Vendor": {
+              "description": "Hotel chain code (e.g., 'MA', 'HI').",
+              "type": "string",
+              "title": "Vendor"
+            },
+            "VendorName": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Full name of the hotel.",
+              "title": "Vendorname"
+            },
+            "Status": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "CONFIRMED",
+                    "WAITLISTED",
+                    "CANCELLED",
+                    "PENDING"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Booking status of the segment.",
+              "title": "Status"
+            },
+            "CheckInDateLocal": {
+              "description": "Local check-in date.",
+              "type": "string",
+              "title": "Checkindatelocal"
+            },
+            "CheckOutDateLocal": {
+              "description": "Local check-out date.",
+              "type": "string",
+              "title": "Checkoutdatelocal"
+            },
+            "ConfirmationNumber": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Confirmation number for the hotel stay.",
+              "title": "Confirmationnumber"
+            },
+            "HotelName": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Name of the hotel.",
+              "title": "Hotelname"
+            },
+            "Location": {
+              "description": "Location of the hotel.",
+              "type": "string",
+              "title": "Location"
+            },
+            "RoomType": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Type of room booked.",
+              "title": "Roomtype"
+            },
+            "MealPlan": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Meal plan included.",
+              "title": "Mealplan"
+            },
+            "TotalRate": {
+              "description": "Total cost of the stay.",
+              "type": "number",
+              "title": "Totalrate"
+            },
+            "Currency": {
+              "description": "Currency code for the hotel rate.",
+              "type": "string",
+              "title": "Currency"
+            }
+          },
+          "required": [
+            "Vendor",
+            "CheckInDateLocal",
+            "CheckOutDateLocal",
+            "Location",
+            "TotalRate",
+            "Currency"
+          ],
+          "title": "InputHotelSegment",
+          "type": "object"
+        },
+        "InputPassenger": {
+          "additionalProperties": false,
+          "properties": {
+            "NameFirst": {
+              "description": "First name of passenger.",
+              "type": "string",
+              "title": "Namefirst"
+            },
+            "NameLast": {
+              "description": "Last name of passenger.",
+              "type": "string",
+              "title": "Namelast"
+            },
+            "TextName": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Full name as entered.",
+              "title": "Textname"
+            },
+            "FrequentTravelerProgram": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Frequent traveler program membership number or identifier.",
+              "title": "Frequenttravelerprogram"
+            }
+          },
+          "required": [
+            "NameFirst",
+            "NameLast"
+          ],
+          "title": "InputPassenger",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "user_id": {
+          "description": "The unique identifier of the user performing the action.",
+          "type": "string",
+          "minLength": 1,
+          "title": "User Id"
+        },
+        "raw_trip_input": {
+          "$ref": "#/$defs/CreateOrUpdateTripInput",
+          "description": "A dictionary containing the trip details, which will be validated against the CreateOrUpdateTripInput model."
+        }
+      },
+      "required": [
+        "user_id",
+        "raw_trip_input"
+      ],
+      "title": "CreateOrUpdateTripRequest"
+    },
+    "response_json_schema": {
+      "description": "Response model for create_or_update_trip function.",
+      "type": "object",
+      "$defs": {
+        "BaseBaggage": {
+          "description": "Baggage information for a passenger or booking segment.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "count": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": 0,
+              "description": "Number of baggage pieces (checked and carry-on combined). Value must be 0 or greater.",
+              "title": "Count"
+            },
+            "weight_kg": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": 0,
+              "description": "Total weight of all baggage in kilograms. Value must be 0 or greater.",
+              "title": "Weight Kg"
+            },
+            "nonfree_count": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": 0,
+              "description": "Number of non-free (paid) baggage pieces beyond the free allowance. Value must be 0 or greater.",
+              "title": "Nonfree Count"
+            }
+          },
+          "title": "BaseBaggage"
+        },
+        "BookingPassengerResponse": {
+          "description": "Passenger information in a booking response.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name_first": {
+              "description": "Passenger's first name (given name) as it appears on travel documents.",
+              "type": "string",
+              "title": "Name First"
+            },
+            "name_last": {
+              "description": "Passenger's last name (family name/surname) as it appears on travel documents.",
+              "type": "string",
+              "title": "Name Last"
+            },
+            "dob": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Passenger's date of birth in YYYY-MM-DD format.",
+              "title": "Dob"
+            },
+            "frequent_traveler_program": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Frequent traveler program number.",
+              "title": "Frequent Traveler Program"
+            }
+          },
+          "required": [
+            "name_first",
+            "name_last"
+          ],
+          "title": "BookingPassengerResponse"
+        },
+        "BookingResponseItem": {
+          "description": "Response model for a booking in the trip response.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "RecordLocator": {
+              "description": "Booking record locator.",
+              "type": "string",
+              "title": "Recordlocator"
+            },
+            "BookingSource": {
+              "description": "Source of the booking.",
+              "type": "string",
+              "title": "Bookingsource"
+            },
+            "DateModifiedUtc": {
+              "description": "ISO timestamp of when the booking was last modified.",
+              "type": "string",
+              "title": "Datemodifiedutc"
+            },
+            "DateBookedLocal": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Booking creation date in local time (YYYY-MM-DDThh:mm:ss).",
+              "title": "Datebookedlocal"
+            },
+            "Passengers": {
+              "description": "List of passenger information.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/BookingPassengerResponse"
+              },
+              "title": "Passengers"
+            },
+            "Segments": {
+              "description": "List of travel segments. Can be Air, Car, or Hotel segments with their respective fields.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/TripSegmentResponse"
+              },
+              "title": "Segments"
+            }
+          },
+          "required": [
+            "RecordLocator",
+            "BookingSource",
+            "DateModifiedUtc",
+            "Passengers",
+            "Segments"
+          ],
+          "title": "BookingResponseItem"
+        },
+        "ClassAvailability": {
+          "description": "Model for seat availability by cabin class.\n\nRepresents the number of available seats for each cabin class on a specific flight\nand date. Used in both database storage (AirSegmentStorage.availability_data) and\nAPI responses (AirSegmentResponse.availability_data, FlightSegmentResponse.availability_data)\nto provide real-time seat availability information.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "basic_economy": {
+              "description": "Number of available seats in basic economy class. Basic economy is the most restrictive fare class with limited flexibility and amenities.",
+              "type": "integer",
+              "minimum": 0,
+              "title": "Basic Economy"
+            },
+            "economy": {
+              "description": "Number of available seats in standard economy class. Economy class provides standard seating and services.",
+              "type": "integer",
+              "minimum": 0,
+              "title": "Economy"
+            },
+            "business": {
+              "description": "Number of available seats in business class. Business class provides enhanced seating, services, and amenities compared to economy.",
+              "type": "integer",
+              "minimum": 0,
+              "title": "Business"
+            }
+          },
+          "required": [
+            "basic_economy",
+            "economy",
+            "business"
+          ],
+          "title": "ClassAvailability"
+        },
+        "ClassPricing": {
+          "description": "Model for pricing by cabin class.\n\nRepresents the current price for each cabin class on a specific flight and date.\nUsed in both database storage (AirSegmentStorage.pricing_data) and API responses\n(AirSegmentResponse.pricing_data, FlightSegmentResponse.pricing_data) to provide\ndynamic pricing information that may vary by date and availability.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "basic_economy": {
+              "description": "Price in the specified currency for a basic economy class seat. Basic economy is the most restrictive fare class with limited flexibility and amenities.",
+              "type": "number",
+              "minimum": 0,
+              "title": "Basic Economy"
+            },
+            "economy": {
+              "description": "Price in the specified currency for a standard economy class seat. Economy class provides standard seating and services.",
+              "type": "number",
+              "minimum": 0,
+              "title": "Economy"
+            },
+            "business": {
+              "description": "Price in the specified currency for a business class seat. Business class provides enhanced seating, services, and amenities compared to economy.",
+              "type": "number",
+              "minimum": 0,
+              "title": "Business"
+            }
+          },
+          "required": [
+            "basic_economy",
+            "economy",
+            "business"
+          ],
+          "title": "ClassPricing"
+        },
+        "FlightScheduleInfo": {
+          "description": "Model for flight schedule information for a specific date.\n\nRepresents scheduled and actual flight times for a specific date. Used in both\ndatabase storage (AirSegmentStorage) and API responses (AirSegmentResponse) to\ntrack flight schedule data indexed by date.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "actual_departure_time_est": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Actual estimated departure time in ISO 8601 format (YYYY-MM-DDTHH:MM:SS). May be None if the actual time is not yet available from the airline.",
+              "title": "Actual Departure Time Est"
+            },
+            "actual_arrival_time_est": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Actual estimated arrival time in ISO 8601 format (YYYY-MM-DDTHH:MM:SS). May be None if the actual time is not yet available from the airline.",
+              "title": "Actual Arrival Time Est"
+            },
+            "scheduled_departure_time_est": {
+              "description": "Scheduled departure time as a time-of-day string in 'HH:MM:SS' format with an optional '+N' day-rollover suffix, as published by the airline.",
+              "type": "string",
+              "pattern": "^([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:[+-]\\d+)?$",
+              "title": "Scheduled Departure Time Est"
+            },
+            "scheduled_arrival_time_est": {
+              "description": "Scheduled arrival time as a time-of-day string in 'HH:MM:SS' format with an optional '+N' day-rollover suffix, as published by the airline.",
+              "type": "string",
+              "pattern": "^([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:[+-]\\d+)?$",
+              "title": "Scheduled Arrival Time Est"
+            }
+          },
+          "required": [
+            "scheduled_departure_time_est",
+            "scheduled_arrival_time_est"
+          ],
+          "title": "FlightScheduleInfo"
+        },
+        "TripSegmentResponse": {
+          "description": "Segment model for trip responses, supporting Air, Car, and Hotel segment types.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "segment_id": {
+              "description": "Unique identifier for the segment.",
+              "type": "string",
+              "title": "Segment Id"
+            },
+            "type": {
+              "description": "Segment type: 'Air', 'Car', or 'Hotel'.",
+              "type": "string",
+              "enum": [
+                "Air",
+                "Car",
+                "Hotel"
+              ],
+              "title": "Type"
+            },
+            "status": {
+              "description": "Confirmation status of the segment.",
+              "type": "string",
+              "title": "Status"
+            },
+            "confirmation_number": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Provider confirmation number.",
+              "title": "Confirmation Number"
+            },
+            "start_date": {
+              "description": "Start date/time in ISO 8601 format.",
+              "type": "string",
+              "title": "Start Date"
+            },
+            "end_date": {
+              "description": "End date/time in ISO 8601 format.",
+              "type": "string",
+              "title": "End Date"
+            },
+            "vendor": {
+              "description": "Vendor of the segment.",
+              "type": "string",
+              "title": "Vendor"
+            },
+            "vendor_name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Vendor full name.",
+              "title": "Vendor Name"
+            },
+            "currency": {
+              "description": "Currency code (ISO 4217, 3-letter).",
+              "type": "string",
+              "pattern": "^[A-Z]{3}$",
+              "title": "Currency"
+            },
+            "total_rate": {
+              "description": "Total cost.",
+              "type": "number",
+              "minimum": 0,
+              "title": "Total Rate"
+            },
+            "departure_airport": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Departure airport code (Air segments only).",
+              "title": "Departure Airport"
+            },
+            "arrival_airport": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Arrival airport code (Air segments only).",
+              "title": "Arrival Airport"
+            },
+            "flight_number": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Flight number (Air segments only).",
+              "title": "Flight Number"
+            },
+            "aircraft_type": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Aircraft type (Air segments only).",
+              "title": "Aircraft Type"
+            },
+            "fare_class": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Fare class code (Air segments only).",
+              "title": "Fare Class"
+            },
+            "is_direct": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Whether the flight is direct (Air segments only).",
+              "title": "Is Direct"
+            },
+            "baggage": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/BaseBaggage"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Baggage allowance information (Air segments only)."
+            },
+            "scheduled_departure_time": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Scheduled departure time (HH:MM:SS, Air segments only).",
+              "title": "Scheduled Departure Time"
+            },
+            "scheduled_arrival_time": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Scheduled arrival time (HH:MM:SS, Air segments only).",
+              "title": "Scheduled Arrival Time"
+            },
+            "flight_schedule_data": {
+              "description": "Flight schedule data by date (Air segments only).",
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/$defs/FlightScheduleInfo"
+              },
+              "title": "Flight Schedule Data"
+            },
+            "availability_data": {
+              "description": "Seat availability data by date and cabin class (Air segments only).",
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/$defs/ClassAvailability"
+              },
+              "title": "Availability Data"
+            },
+            "pricing_data": {
+              "description": "Pricing data by date and cabin class (Air segments only).",
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/$defs/ClassPricing"
+              },
+              "title": "Pricing Data"
+            },
+            "operational_status": {
+              "description": "Flight operational status by date (Air segments only).",
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "title": "Operational Status"
+            },
+            "estimated_departure_times": {
+              "description": "Estimated departure times by date (Air segments only).",
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "title": "Estimated Departure Times"
+            },
+            "estimated_arrival_times": {
+              "description": "Estimated arrival times by date (Air segments only).",
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "title": "Estimated Arrival Times"
+            },
+            "pickup_location": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Pickup location code (Car segments only).",
+              "title": "Pickup Location"
+            },
+            "dropoff_location": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Drop-off location code (Car segments only).",
+              "title": "Dropoff Location"
+            },
+            "car_type": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Vehicle type (Car segments only).",
+              "title": "Car Type"
+            },
+            "location": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Hotel location (Hotel segments only).",
+              "title": "Location"
+            },
+            "hotel_name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Name of the hotel (Hotel segments only).",
+              "title": "Hotel Name"
+            },
+            "room_type": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Room category (Hotel segments only).",
+              "title": "Room Type"
+            },
+            "meal_plan": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Meal plan type (Hotel segments only).",
+              "title": "Meal Plan"
+            }
+          },
+          "required": [
+            "segment_id",
+            "type",
+            "status",
+            "start_date",
+            "end_date",
+            "vendor",
+            "currency",
+            "total_rate"
+          ],
+          "title": "TripSegmentResponse"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "TripId": {
+          "description": "Unique identifier for the trip.",
+          "type": "string",
+          "title": "Tripid"
+        },
+        "TripUri": {
+          "description": "URI path to access the trip via API.",
+          "type": "string",
+          "title": "Tripuri"
+        },
+        "TripName": {
+          "description": "Name of the trip.",
+          "type": "string",
+          "title": "Tripname"
+        },
+        "Comments": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Additional comments about the trip. May be None if not provided.",
+          "title": "Comments"
+        },
+        "StartDateLocal": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Start date of the trip in YYYY-MM-DD format. May be None if derived from segments.",
+          "title": "Startdatelocal"
+        },
+        "EndDateLocal": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "End date of the trip in YYYY-MM-DD format. May be None if derived from segments.",
+          "title": "Enddatelocal"
+        },
+        "DateModifiedUtc": {
+          "description": "ISO timestamp of when the trip was last modified.",
+          "type": "string",
+          "title": "Datemodifiedutc"
+        },
+        "Bookings": {
+          "description": "List of bookings associated with the trip.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BookingResponseItem"
+          },
+          "title": "Bookings"
+        }
+      },
+      "required": [
+        "TripId",
+        "TripUri",
+        "TripName",
+        "DateModifiedUtc",
+        "Bookings"
+      ],
+      "title": "CreateOrUpdateTripResponse"
+    }
+  },
+  {
+    "name": "get_location_by_id",
+    "description": "Retrieves details of a specific location by its ID or UUID.\n\nThis function retrieves details of a specific location by its ID or UUID.\nIt is used when the exact identifier of a Sapspend location is known.",
+    "parameters_json_schema": {
+      "description": "Pydantic model for validating the input arguments to the get_location_by_id function.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Required ID or UUID of the location.",
+          "type": "string",
+          "title": "Id"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "GetLocationByIdRequest"
+    },
+    "response_json_schema": {
+      "description": "Represents a location in the Sapspend system.",
+      "type": "object",
+      "$defs": {
+        "CustomField": {
+          "description": "Model for custom field objects used in locations.\n\nThis model represents a custom field with an identifier, name, and value.\nThe value can be a string, number (int/float), boolean, or None.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "field_id": {
+              "description": "Unique identifier for the custom field within the Sapspend system. This ID is used to reference the custom field definition and must match a custom field definition in the organization's configuration. Format is typically a string identifier (e.g., 'custom_field_1', 'location_category').",
+              "type": "string",
+              "minLength": 1,
+              "title": "Field Id"
+            },
+            "field_name": {
+              "description": "Display name or label for the custom field as it appears in the Sapspend user interface (e.g., 'Department', 'Cost Center', 'Project Code', 'Location Category'). This is the human-readable name that users see when viewing or entering custom field values.",
+              "type": "string",
+              "minLength": 1,
+              "title": "Field Name"
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Value stored in the custom field. The value can be of different types depending on the custom field definition: string (text values), integer (whole numbers), float (decimal numbers), boolean (true/false), or None (no value set). The type must match the custom field's defined type in the organization's configuration.",
+              "title": "Value"
+            }
+          },
+          "required": [
+            "field_id",
+            "field_name"
+          ],
+          "title": "CustomField"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Unique identifier (ID or UUID) for the location.",
+          "type": "string",
+          "title": "Id"
+        },
+        "name": {
+          "description": "The official name of the location.",
+          "type": "string",
+          "title": "Name"
+        },
+        "address_line1": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The primary street address line.",
+          "title": "Address Line1"
+        },
+        "address_line2": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Secondary street address line.",
+          "title": "Address Line2"
+        },
+        "city": {
+          "description": "The city where the location is situated.",
+          "type": "string",
+          "title": "City"
+        },
+        "state_province": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The state, province, or region.",
+          "title": "State Province"
+        },
+        "postal_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The postal or ZIP code.",
+          "title": "Postal Code"
+        },
+        "country_code": {
+          "description": "The two-letter ISO country code.",
+          "type": "string",
+          "pattern": "^[A-Z]{2}$",
+          "title": "Country Code"
+        },
+        "latitude": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Geographic latitude in decimal degrees.",
+          "title": "Latitude"
+        },
+        "longitude": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Geographic longitude in decimal degrees.",
+          "title": "Longitude"
+        },
+        "is_active": {
+          "description": "Whether the location is currently active.",
+          "type": "boolean",
+          "title": "Is Active"
+        },
+        "location_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Location type/category.",
+          "title": "Location Type"
+        },
+        "timezone": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "IANA timezone database name.",
+          "title": "Timezone"
+        },
+        "created_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "ISO 8601 creation timestamp.",
+          "title": "Created At"
+        },
+        "updated_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "ISO 8601 last updated timestamp.",
+          "title": "Updated At"
+        },
+        "custom_fields": {
+          "description": "Custom field objects.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CustomField"
+          },
+          "title": "Custom Fields"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "city",
+        "country_code",
+        "is_active"
+      ],
+      "title": "BaseLocation"
+    }
+  },
+  {
+    "name": "get_reservation_details",
+    "description": "Retrieves reservation details for a given record locator.\n\nThis function finds a booking by its record locator and\nreturns the booking data if found.",
+    "parameters_json_schema": {
+      "description": "Input model for retrieving reservation details.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "record_locator": {
+          "description": "The record locator of the booking.",
+          "type": "string",
+          "title": "Record Locator"
+        }
+      },
+      "required": [
+        "record_locator"
+      ],
+      "title": "GetReservationDetailsInput"
+    },
+    "response_json_schema": {
+      "description": "Response model for retrieving reservation details.",
+      "type": "object",
+      "$defs": {
+        "BasePassenger": {
+          "description": "Core passenger identity fields shared across booking and trip models.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name_first": {
+              "description": "Passenger's first name (given name) as it appears on travel documents.",
+              "type": "string",
+              "title": "Name First"
+            },
+            "name_last": {
+              "description": "Passenger's last name (family name/surname) as it appears on travel documents.",
+              "type": "string",
+              "title": "Name Last"
+            },
+            "dob": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Passenger's date of birth in YYYY-MM-DD format.",
+              "title": "Dob"
+            }
+          },
+          "required": [
+            "name_first",
+            "name_last"
+          ],
+          "title": "BasePassenger"
+        },
+        "PaymentTransaction": {
+          "description": "A single payment transaction including charges and refunds.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "payment_id": {
+              "description": "Identifier of the payment method used for this transaction.",
+              "type": "string",
+              "minLength": 1,
+              "title": "Payment Id"
+            },
+            "amount": {
+              "description": "Monetary amount in the booking's currency. Positive for charges, negative for refunds.",
+              "type": "number",
+              "title": "Amount"
+            },
+            "timestamp": {
+              "description": "ISO 8601 timestamp (YYYY-MM-DDTHH:MM:SSZ format) in UTC indicating when the payment transaction was processed.",
+              "type": "string",
+              "title": "Timestamp"
+            },
+            "type": {
+              "description": "Type or category of the payment transaction (e.g., 'booking', 'baggage', 'upgrade', 'flight_change', 'refund', 'cancellation').",
+              "type": "string",
+              "minLength": 1,
+              "title": "Type"
+            }
+          },
+          "required": [
+            "payment_id",
+            "amount",
+            "timestamp",
+            "type"
+          ],
+          "title": "PaymentTransaction"
+        },
+        "ReservationSegmentResponse": {
+          "description": "Flexible model for segment responses.",
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "scheduled_departure_time": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Scheduled departure time in 'HH:MM:SS' format. May be null if not available.",
+              "title": "Scheduled Departure Time"
+            },
+            "scheduled_arrival_time": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Scheduled arrival time in 'HH:MM:SS' format. May be null if not available.",
+              "title": "Scheduled Arrival Time"
+            },
+            "availability_data": {
+              "anyOf": [
+                {
+                  "additionalProperties": {
+                    "additionalProperties": {
+                      "anyOf": [
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
+                    },
+                    "type": "object"
+                  },
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Seat availability data keyed by date. Structure: {date_string: {fare_class: seat_count}}.",
+              "title": "Availability Data"
+            }
+          },
+          "title": "ReservationSegmentResponse"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "booking_source": {
+          "description": "The source of the booking (e.g., supplier name).",
+          "type": "string",
+          "title": "Booking Source"
+        },
+        "record_locator": {
+          "description": "The confirmation number / record locator for the booking.",
+          "type": "string",
+          "title": "Record Locator"
+        },
+        "delivery": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Booking delivery method.",
+          "title": "Delivery"
+        },
+        "form_of_payment_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Name of the form of payment.",
+          "title": "Form Of Payment Name"
+        },
+        "form_of_payment_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Type of the form of payment.",
+          "title": "Form Of Payment Type"
+        },
+        "insurance": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Status of the insurance 'yes' or 'no'.",
+          "title": "Insurance"
+        },
+        "date_booked_local": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Booking creation date in local time (YYYY-MM-DDThh:mm:ss).",
+          "title": "Date Booked Local"
+        },
+        "warnings": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Warnings associated with the booking.",
+          "title": "Warnings"
+        },
+        "booking_id": {
+          "description": "The unique ID of the booking.",
+          "type": "string",
+          "title": "Booking Id"
+        },
+        "trip_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The ID of the trip this booking belongs to.",
+          "title": "Trip Id"
+        },
+        "status": {
+          "description": "The current status of the booking (e.g., 'CONFIRMED').",
+          "type": "string",
+          "title": "Status"
+        },
+        "user_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The user name of the user this booking belongs to.",
+          "title": "User Id"
+        },
+        "passengers": {
+          "description": "A list of passenger details. Always present, even if empty.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BasePassenger"
+          },
+          "title": "Passengers"
+        },
+        "segments": {
+          "description": "A list of travel segments. Can be Air, Car, or Hotel segments with their respective fields.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReservationSegmentResponse"
+          },
+          "title": "Segments"
+        },
+        "last_modified": {
+          "description": "The ISO timestamp of the last modification.",
+          "type": "string",
+          "title": "Last Modified"
+        },
+        "payment_history": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/PaymentTransaction"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "A list of payment transactions for the booking.",
+          "title": "Payment History"
+        }
+      },
+      "required": [
+        "booking_source",
+        "record_locator",
+        "booking_id",
+        "status",
+        "passengers",
+        "segments",
+        "last_modified"
+      ],
+      "title": "GetReservationDetailsResponse"
+    }
+  },
+  {
+    "name": "get_trips_summary",
+    "description": "Retrieves trip summaries for a user or company.\n\nThis function retrieves trip summaries based on specified filter criteria.\nIt requires the ITINER scope for authorization. To access company-wide trip data\n(by setting `userid_value` to 'ALL'), the authenticated user must possess either\n'Web Services Administrator' or 'Can Administer' roles. All parameters for filtering\nare optional. It is important to note that this function is not recommended for\nextracting large volumes of historical data. For comprehensive company-wide data needs,\nusing Itinerary v4 is advised.",
+    "parameters_json_schema": {
+      "description": "Input model for getting trip summaries.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "start_date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "UTC start date for trips (YYYY-MM-DD). Default: today - 30 days.",
+          "title": "Start Date"
+        },
+        "end_date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "UTC end date for trips (YYYY-MM-DD). Default: today + 12 months.",
+          "title": "End Date"
+        },
+        "created_after_date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "UTC date for trips created on/after (YYYY-MM-DD).",
+          "title": "Created After Date"
+        },
+        "created_before_date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "UTC date for trips created on/before (YYYY-MM-DD).",
+          "title": "Created Before Date"
+        },
+        "last_modified_date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "UTC last modified date/time of trips (format: date-time).",
+          "title": "Last Modified Date"
+        },
+        "booking_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Filter by booking type. Possible values: 'Air', 'Car', 'Dining', 'Hotel', 'Parking', 'Rail', 'Ride'.",
+          "title": "Booking Type"
+        },
+        "userid_value": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "User's login ID or 'ALL' for company-wide access. Defaults to None (company-wide access).",
+          "title": "Userid Value"
+        },
+        "include_metadata": {
+          "description": "Include paging metadata in response.",
+          "type": "boolean",
+          "default": false,
+          "title": "Include Metadata"
+        },
+        "items_per_page": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Number of items per page (default: 200 if page provided).",
+          "title": "Items Per Page"
+        },
+        "include_virtual_trip": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "1 to include virtual trips. Possible values: 0, 1.",
+          "title": "Include Virtual Trip"
+        },
+        "include_canceled_trips": {
+          "description": "Include trips with Canceled status.",
+          "type": "boolean",
+          "default": false,
+          "title": "Include Canceled Trips"
+        },
+        "include_guest_bookings": {
+          "description": "Include guest bookings.",
+          "type": "boolean",
+          "default": false,
+          "title": "Include Guest Bookings"
+        },
+        "page_offset": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The trip_id of the last trip in the previous page. If provided, the response will start from the next trip after the one specified by page_offset.",
+          "title": "Page Offset"
+        }
+      },
+      "title": "GetTripSummariesInput"
+    },
+    "response_json_schema": {
+      "description": "Represents the response structure for the get_trip_summaries function.",
+      "type": "object",
+      "$defs": {
+        "PaginationMetadata": {
+          "description": "Represents pagination and other metadata for a list of results.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "total_count": {
+              "description": "Total number of trip summaries matching the filter criteria across all pages.",
+              "type": "integer",
+              "title": "Total Count"
+            },
+            "limit": {
+              "description": "The maximum number of items requested per page (corresponds to 'ItemsPerPage' input or default).",
+              "type": "integer",
+              "title": "Limit"
+            },
+            "offset_marker": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "A marker or token that can be used in a subsequent request to fetch the next page of results (cursor-based pagination). If null or absent, it indicates there are no more subsequent pages or pagination is not active for this request.",
+              "title": "Offset Marker"
+            }
+          },
+          "required": [
+            "total_count",
+            "limit"
+          ],
+          "title": "PaginationMetadata"
+        },
+        "TripStatus": {
+          "description": "Status values for trips.",
+          "type": "string",
+          "enum": [
+            "CONFIRMED",
+            "CANCELED",
+            "COMPLETED",
+            "PENDING_APPROVAL"
+          ],
+          "title": "TripStatus"
+        },
+        "TripSummary": {
+          "description": "Represents a summary of a trip.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "trip_id": {
+              "description": "Unique identifier for the trip.",
+              "type": "string",
+              "title": "Trip Id"
+            },
+            "trip_name": {
+              "description": "Name or title of the trip.",
+              "type": "string",
+              "title": "Trip Name"
+            },
+            "start_date": {
+              "description": "Start date of the trip in YYYY-MM-DD format.",
+              "type": "string",
+              "title": "Start Date"
+            },
+            "end_date": {
+              "description": "End date of the trip in YYYY-MM-DD format.",
+              "type": "string",
+              "title": "End Date"
+            },
+            "destination_summary": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Brief textual summary of the trip's main destination(s) (e.g., 'New York, NY').",
+              "title": "Destination Summary"
+            },
+            "status": {
+              "$ref": "#/$defs/TripStatus",
+              "description": "Current status of the trip (e.g., 'CONFIRMED', 'CANCELED', 'COMPLETED', 'PENDING_APPROVAL')."
+            },
+            "created_date": {
+              "description": "ISO 8601 timestamp indicating when the trip record was created (format: 'YYYY-MM-DDTHH:MM:SSZ').",
+              "type": "string",
+              "title": "Created Date"
+            },
+            "last_modified_date": {
+              "description": "ISO 8601 timestamp indicating when the trip record was last modified (format: 'YYYY-MM-DDTHH:MM:SSZ').",
+              "type": "string",
+              "title": "Last Modified Date"
+            },
+            "booking_type": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Primary type of booking associated with the trip (e.g., 'Air', 'Hotel', 'Car', 'Rail'). May be null if not applicable or determinable.",
+              "title": "Booking Type"
+            },
+            "is_virtual_trip": {
+              "description": "True if the trip is a virtual or placeholder entry, false otherwise.",
+              "type": "boolean",
+              "title": "Is Virtual Trip"
+            },
+            "is_canceled": {
+              "description": "True if the trip has been canceled, false otherwise.",
+              "type": "boolean",
+              "title": "Is Canceled"
+            },
+            "is_guest_booking": {
+              "description": "True if the trip is a guest booking, false otherwise.",
+              "type": "boolean",
+              "title": "Is Guest Booking"
+            }
+          },
+          "required": [
+            "trip_id",
+            "trip_name",
+            "start_date",
+            "end_date",
+            "status",
+            "created_date",
+            "last_modified_date",
+            "is_virtual_trip",
+            "is_canceled",
+            "is_guest_booking"
+          ],
+          "title": "TripSummary"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "summaries": {
+          "description": "The list of trip summary objects.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TripSummary"
+          },
+          "title": "Summaries"
+        },
+        "metadata": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PaginationMetadata"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Pagination and other metadata. This field is present if 'include_metadata' was requested as true and there are items to report on."
+        }
+      },
+      "required": [
+        "summaries"
+      ],
+      "title": "GetTripSummariesResponse"
+    }
+  },
+  {
+    "name": "get_user_details",
+    "description": "Retrieves user details and booking record locators for a given username.\n\nThis function searches for a user by their username and returns the\nuser's data along with their booking record locators, payment methods,\nand gift certificates if a match is found.",
+    "parameters_json_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "user_name": {
+          "description": "The username to search for.",
+          "type": "string",
+          "title": "User Name"
+        }
+      },
+      "required": [
+        "user_name"
+      ],
+      "title": "GetUserDetailsRequest",
+      "type": "object"
+    },
+    "response_json_schema": {
+      "description": "Response model for retrieving user details.",
+      "type": "object",
+      "$defs": {
+        "GetUserDetailsResponseCertificatesItem": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "description": "Certificate/notification ID.",
+              "type": "string",
+              "title": "Id"
+            },
+            "certificate_number": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Unique certificate number.",
+              "title": "Certificate Number"
+            },
+            "amount": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Certificate amount.",
+              "title": "Amount"
+            },
+            "currency": {
+              "description": "Currency code (e.g., \"USD\").",
+              "type": "string",
+              "title": "Currency"
+            },
+            "issued_date": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "ISO timestamp of when certificate was issued.",
+              "title": "Issued Date"
+            },
+            "type": {
+              "description": "\"refund_voucher\" or \"goodwill_gesture\".",
+              "type": "string",
+              "title": "Type"
+            }
+          },
+          "required": [
+            "id",
+            "currency",
+            "type"
+          ],
+          "title": "GetUserDetailsResponseCertificatesItem",
+          "type": "object"
+        },
+        "PaymentMethodStorage": {
+          "description": "Internal storage model for payment methods.\n\nRepresents a payment method in the Sapspend system. Payment methods can be\ncredit cards, gift cards, or certificates. This model stores the essential\ninformation needed to process payments for bookings and other transactions.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "description": "Unique identifier for the payment method within the Sapspend system. This ID is used to reference the payment method when making payments for bookings, upgrades, or other transactions. Format is typically a UUID or system-generated unique string.",
+              "type": "string",
+              "minLength": 1,
+              "title": "Id"
+            },
+            "source": {
+              "$ref": "#/$defs/PaymentSource",
+              "description": "Type or source of the payment method. Valid values: 'credit_card' (standard credit or debit card), 'gift_card' (prepaid gift card with stored value), 'certificate' (travel certificate or voucher with monetary value). This determines how the payment method is processed and what additional information is required."
+            },
+            "brand": {
+              "description": "Brand or type identifier for the payment method. For credit cards, this is the card network brand (e.g., 'Visa', 'Mastercard', 'American Express', 'Discover'). For gift cards or certificates, this may be the issuer or program name (e.g., 'Corporate Gift Card', 'Travel Certificate'). Used for display and processing purposes.",
+              "type": "string",
+              "minLength": 1,
+              "title": "Brand"
+            },
+            "last_four": {
+              "description": "Last four digits of the payment method identifier for display purposes. For credit cards, this is the last four digits of the card number (e.g., '1234' for card ending in ...1234). For gift cards or certificates, this may be the last four digits of the card or certificate number. Must be exactly 4 numeric digits. Used for user identification of the payment method without exposing full account details.",
+              "type": "string",
+              "maxLength": 4,
+              "minLength": 4,
+              "title": "Last Four"
+            },
+            "amount": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Stored monetary value for gift cards and certificates in the payment method's currency. This represents the remaining balance available on the gift card or certificate. For credit cards, this field is None as credit cards don't have a stored balance. Value must be 0 or greater. Used to track available funds for gift card/certificate payment methods.",
+              "title": "Amount"
+            }
+          },
+          "required": [
+            "id",
+            "source",
+            "brand",
+            "last_four"
+          ],
+          "title": "PaymentMethodStorage"
+        },
+        "PaymentSource": {
+          "description": "Valid payment sources.",
+          "type": "string",
+          "enum": [
+            "credit_card",
+            "gift_card",
+            "certificate"
+          ],
+          "title": "PaymentSource"
+        },
+        "SavedPassenger": {
+          "description": "Model for saved passenger profile.\n\nRepresents a passenger profile saved in a user's account for reuse when creating bookings.\nThis eliminates the need to re-enter passenger information for frequent travelers.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "first_name": {
+              "description": "First name (given name) of the saved passenger profile. This is the passenger's legal or preferred first name as it should appear on travel documents and bookings. Used when creating bookings to avoid re-entering passenger information.",
+              "type": "string",
+              "title": "First Name"
+            },
+            "last_name": {
+              "description": "Last name (family name/surname) of the saved passenger profile. This is the passenger's legal or preferred last name as it should appear on travel documents and bookings. Used when creating bookings to avoid re-entering passenger information.",
+              "type": "string",
+              "title": "Last Name"
+            },
+            "dob": {
+              "description": "Date of birth of the saved passenger in YYYY-MM-DD format (ISO 8601 date). This is required for certain types of travel (e.g., international flights, age-restricted services) and is used for passenger identification and travel document validation. Stored in the saved profile for reuse in bookings.",
+              "type": "string",
+              "title": "Dob"
+            }
+          },
+          "required": [
+            "first_name",
+            "last_name",
+            "dob"
+          ],
+          "title": "SavedPassenger"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Unique identifier for the user.",
+          "type": "string",
+          "title": "Id"
+        },
+        "user_name": {
+          "description": "Unique username for the user account.",
+          "type": "string",
+          "minLength": 1,
+          "title": "User Name"
+        },
+        "given_name": {
+          "description": "User's first name.",
+          "type": "string",
+          "minLength": 1,
+          "title": "Given Name"
+        },
+        "family_name": {
+          "description": "User's last name.",
+          "type": "string",
+          "minLength": 1,
+          "title": "Family Name"
+        },
+        "email": {
+          "description": "Primary email address for the user.",
+          "type": "string",
+          "minLength": 1,
+          "title": "Email"
+        },
+        "active": {
+          "description": "Whether the user account is active.",
+          "type": "boolean",
+          "title": "Active"
+        },
+        "dob": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "User's date of birth in YYYY-MM-DD format.",
+          "title": "Dob"
+        },
+        "membership": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "User's membership level or tier in loyalty programs (e.g., 'gold', 'silver', 'bronze', 'platinum').",
+          "title": "Membership"
+        },
+        "payment_methods": {
+          "description": "Dictionary of payment methods associated with this user, indexed by payment method ID.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/PaymentMethodStorage"
+          },
+          "title": "Payment Methods"
+        },
+        "saved_passengers": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/SavedPassenger"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "List of saved passenger profiles associated with this user.",
+          "title": "Saved Passengers"
+        },
+        "booking_locators": {
+          "description": "A list of booking record locators associated with the user's trips.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "Booking Locators"
+        },
+        "certificates": {
+          "description": "List of gift certificates.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GetUserDetailsResponseCertificatesItem"
+          },
+          "title": "Certificates"
+        }
+      },
+      "required": [
+        "id",
+        "user_name",
+        "given_name",
+        "family_name",
+        "email",
+        "active",
+        "booking_locators",
+        "certificates"
+      ],
+      "title": "GetUserDetailsResponse"
+    }
+  },
+  {
+    "name": "list_all_airports",
+    "description": "Retrieves a dictionary of all airports with their city.\n\nThis function iterates through the locations in the database, filters for those\nwith a location_type of 'airport', and returns them in a dictionary format.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "response_json_schema": {
+      "description": "Response model for list_all_airports function.\n\nThis model validates a dictionary where keys are airport names and values are city names.\nUses RootModel to handle dynamic airport keys while ensuring all values are strings.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "ListAllAirportsResponse"
+    }
+  },
+  {
+    "name": "list_locations",
+    "description": "Retrieves details of locations valid at the user's company with optional filtering parameters.\n\nThis function retrieves details of locations valid at the user's company.\nIt allows for finding Sapspend locations by various optional filter\nparameters such as name, city, country, country subdivision, or\nadministrative region.",
+    "parameters_json_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "offset": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The starting point of the next set of results after the specified limit.",
+          "title": "Offset"
+        },
+        "limit": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 25,
+          "description": "Number of records to return. Defaults to 25.",
+          "title": "Limit"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Common name associated with location (e.g., neighborhood, landmark, city).",
+          "title": "Name"
+        },
+        "city": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "City name of the location.",
+          "title": "City"
+        },
+        "countrySubdivision": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "ISO 3166-2 country subdivision code (e.g., US-WA).",
+          "title": "Countrysubdivision"
+        },
+        "country": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Z]{2}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "2-letter ISO 3166-1 country code (e.g., US).",
+          "title": "Country"
+        },
+        "administrativeRegion": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Administrative region (e.g., county).",
+          "title": "Administrativeregion"
+        }
+      },
+      "title": "ListLocationsRequest",
+      "type": "object"
+    },
+    "response_json_schema": {
+      "$defs": {
+        "ListLocationsResponseItemsItem": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "description": "Unique identifier for the location.",
+              "type": "string",
+              "title": "Id"
+            },
+            "name": {
+              "description": "Name of the location.",
+              "type": "string",
+              "title": "Name"
+            },
+            "address_line_1": {
+              "description": "First line of the street address.",
+              "type": "string",
+              "title": "Address Line 1"
+            },
+            "address_line_2": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Second line of the street address. Null if not provided or not applicable.",
+              "title": "Address Line 2"
+            },
+            "city": {
+              "description": "City where the location is situated.",
+              "type": "string",
+              "title": "City"
+            },
+            "country_subdivision_code": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Code for the state, province, or region (e.g., 'CA' for California, 'BY' for Bavaria). Null if not applicable.",
+              "title": "Country Subdivision Code"
+            },
+            "postal_code": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Postal or ZIP code for the location. Null if not applicable.",
+              "title": "Postal Code"
+            },
+            "country_code": {
+              "description": "ISO 3166-1 alpha-2 country code (e.g., 'US', 'DE').",
+              "type": "string",
+              "pattern": "^[A-Z]{2}$",
+              "title": "Country Code"
+            },
+            "country_subdivision_name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Name of the state, province, or region (e.g., 'California', 'Bavaria'). Null if not applicable.",
+              "title": "Country Subdivision Name"
+            },
+            "country_name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Full name of the country (e.g., 'United States', 'Germany'). Null if not applicable.",
+              "title": "Country Name"
+            },
+            "latitude": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Latitude of the location in decimal degrees. Null if not available.",
+              "title": "Latitude"
+            },
+            "longitude": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Longitude of the location in decimal degrees. Null if not available.",
+              "title": "Longitude"
+            },
+            "is_active": {
+              "description": "Indicates if the location is currently active and usable for transactions.",
+              "type": "boolean",
+              "title": "Is Active"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "address_line_1",
+            "city",
+            "country_code",
+            "is_active"
+          ],
+          "title": "ListLocationsResponseItemsItem",
+          "type": "object"
+        },
+        "ListLocationsResponsePageInfo": {
+          "additionalProperties": false,
+          "properties": {
+            "total_count": {
+              "description": "The total number of locations matching the filter criteria.",
+              "type": "integer",
+              "title": "Total Count"
+            },
+            "limit": {
+              "description": "The maximum number of items requested per page (echoes the input `limit` or server default).",
+              "type": "integer",
+              "title": "Limit"
+            },
+            "current_offset": {
+              "description": "The string offset or cursor that was used to retrieve the current page of results.",
+              "type": "string",
+              "title": "Current Offset"
+            },
+            "next_offset": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "The string offset or cursor to use to retrieve the next page of results. Null or omitted if this is the last page or if pagination is not applicable to the query result.",
+              "title": "Next Offset"
+            }
+          },
+          "required": [
+            "total_count",
+            "limit",
+            "current_offset"
+          ],
+          "title": "ListLocationsResponsePageInfo",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "description": "A list of location dictionaries matching the query.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ListLocationsResponseItemsItem"
+          },
+          "title": "Items"
+        },
+        "page_info": {
+          "$ref": "#/$defs/ListLocationsResponsePageInfo",
+          "description": "Pagination details for the list of locations."
+        }
+      },
+      "required": [
+        "items",
+        "page_info"
+      ],
+      "title": "ListLocationsResponse",
+      "type": "object"
+    }
+  },
+  {
+    "name": "search_direct_flight",
+    "description": "Searches for direct flights between two airports.\n\nThis function searches for direct (non-stop) flights in the Sapspend system\nbetween the specified departure and arrival airports on a specific date.",
+    "parameters_json_schema": {
+      "description": "Input model for searching direct or one-stop flights.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "departure_airport": {
+          "description": "Three-letter IATA airport code for departure (e.g., 'JFK', 'LAX').",
+          "type": "string",
+          "pattern": "^[A-Z]{3}$",
+          "title": "Departure Airport"
+        },
+        "arrival_airport": {
+          "description": "Three-letter IATA airport code for arrival (e.g., 'LAX', 'ORD').",
+          "type": "string",
+          "pattern": "^[A-Z]{3}$",
+          "title": "Arrival Airport"
+        },
+        "departure_date": {
+          "description": "Departure date filter in ISO format (YYYY-MM-DD). Only flights departing on this date will be returned.",
+          "type": "string",
+          "title": "Departure Date"
+        }
+      },
+      "required": [
+        "departure_airport",
+        "arrival_airport",
+        "departure_date"
+      ],
+      "title": "SearchDirectOrOneStopFlightInput"
+    },
+    "response_json_schema": {
+      "description": "Response model for a flight segment.",
+      "type": "object",
+      "$defs": {
+        "ClassAvailability": {
+          "description": "Model for seat availability by cabin class.\n\nRepresents the number of available seats for each cabin class on a specific flight\nand date. Used in both database storage (AirSegmentStorage.availability_data) and\nAPI responses (AirSegmentResponse.availability_data, FlightSegmentResponse.availability_data)\nto provide real-time seat availability information.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "basic_economy": {
+              "description": "Number of available seats in basic economy class. Basic economy is the most restrictive fare class with limited flexibility and amenities.",
+              "type": "integer",
+              "minimum": 0,
+              "title": "Basic Economy"
+            },
+            "economy": {
+              "description": "Number of available seats in standard economy class. Economy class provides standard seating and services.",
+              "type": "integer",
+              "minimum": 0,
+              "title": "Economy"
+            },
+            "business": {
+              "description": "Number of available seats in business class. Business class provides enhanced seating, services, and amenities compared to economy.",
+              "type": "integer",
+              "minimum": 0,
+              "title": "Business"
+            }
+          },
+          "required": [
+            "basic_economy",
+            "economy",
+            "business"
+          ],
+          "title": "ClassAvailability"
+        },
+        "ClassPricing": {
+          "description": "Model for pricing by cabin class.\n\nRepresents the current price for each cabin class on a specific flight and date.\nUsed in both database storage (AirSegmentStorage.pricing_data) and API responses\n(AirSegmentResponse.pricing_data, FlightSegmentResponse.pricing_data) to provide\ndynamic pricing information that may vary by date and availability.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "basic_economy": {
+              "description": "Price in the specified currency for a basic economy class seat. Basic economy is the most restrictive fare class with limited flexibility and amenities.",
+              "type": "number",
+              "minimum": 0,
+              "title": "Basic Economy"
+            },
+            "economy": {
+              "description": "Price in the specified currency for a standard economy class seat. Economy class provides standard seating and services.",
+              "type": "number",
+              "minimum": 0,
+              "title": "Economy"
+            },
+            "business": {
+              "description": "Price in the specified currency for a business class seat. Business class provides enhanced seating, services, and amenities compared to economy.",
+              "type": "number",
+              "minimum": 0,
+              "title": "Business"
+            }
+          },
+          "required": [
+            "basic_economy",
+            "economy",
+            "business"
+          ],
+          "title": "ClassPricing"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "description": "Segment type, always 'Air' for flight segments.",
+          "type": "string",
+          "default": "Air",
+          "title": "Type"
+        },
+        "start_date": {
+          "description": "Departure date and time in 'YYYY-MM-DD HH:MM:SS' format.",
+          "type": "string",
+          "title": "Start Date"
+        },
+        "end_date": {
+          "description": "Arrival date and time in 'YYYY-MM-DD HH:MM:SS' format.",
+          "type": "string",
+          "title": "End Date"
+        },
+        "vendor": {
+          "description": "Airline code (e.g., 'AA', 'UA').",
+          "type": "string",
+          "title": "Vendor"
+        },
+        "vendor_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Full airline name.",
+          "title": "Vendor Name"
+        },
+        "departure_airport": {
+          "description": "Departure airport code.",
+          "type": "string",
+          "title": "Departure Airport"
+        },
+        "arrival_airport": {
+          "description": "Arrival airport code.",
+          "type": "string",
+          "title": "Arrival Airport"
+        },
+        "flight_number": {
+          "description": "Flight number.",
+          "type": "string",
+          "title": "Flight Number"
+        },
+        "aircraft_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Aircraft model.",
+          "title": "Aircraft Type"
+        },
+        "is_direct": {
+          "description": "Whether the flight is direct (True) or connecting (False).",
+          "type": "boolean",
+          "title": "Is Direct"
+        },
+        "availability_data": {
+          "$ref": "#/$defs/ClassAvailability",
+          "description": "Seat availability data for the requested date, containing basic_economy, economy, and business seat counts."
+        },
+        "pricing_data": {
+          "$ref": "#/$defs/ClassPricing",
+          "description": "Pricing data for the requested date, containing basic_economy, economy, and business prices."
+        },
+        "operational_status": {
+          "description": "Flight operational status (e.g., 'available').",
+          "type": "string",
+          "title": "Operational Status"
+        }
+      },
+      "required": [
+        "start_date",
+        "end_date",
+        "vendor",
+        "departure_airport",
+        "arrival_airport",
+        "flight_number",
+        "is_direct",
+        "availability_data",
+        "pricing_data",
+        "operational_status"
+      ],
+      "title": "FlightSegmentResponse"
+    }
+  },
+  {
+    "name": "search_onestop_flight",
+    "description": "Searches for one-stop (connecting) flights between two airports.\n\nThis function searches for flights with connections in the Sapspend system\nbetween the specified departure and arrival airports on a specific date.\nIt returns individual flight segments that together form one-stop journeys,\nsimilar to how Tau bench data works. For example, when searching for JFK to SEA,\nit will return separate segments for JFK to ATL and ATL to SEA.",
+    "parameters_json_schema": {
+      "description": "Input model for searching direct or one-stop flights.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "departure_airport": {
+          "description": "Three-letter IATA airport code for departure (e.g., 'JFK', 'LAX').",
+          "type": "string",
+          "pattern": "^[A-Z]{3}$",
+          "title": "Departure Airport"
+        },
+        "arrival_airport": {
+          "description": "Three-letter IATA airport code for arrival (e.g., 'LAX', 'ORD').",
+          "type": "string",
+          "pattern": "^[A-Z]{3}$",
+          "title": "Arrival Airport"
+        },
+        "departure_date": {
+          "description": "Departure date filter in ISO format (YYYY-MM-DD). Only flights departing on this date will be returned.",
+          "type": "string",
+          "title": "Departure Date"
+        }
+      },
+      "required": [
+        "departure_airport",
+        "arrival_airport",
+        "departure_date"
+      ],
+      "title": "SearchDirectOrOneStopFlightInput"
+    },
+    "response_json_schema": {
+      "description": "Response model for a flight segment.",
+      "type": "object",
+      "$defs": {
+        "ClassAvailability": {
+          "description": "Model for seat availability by cabin class.\n\nRepresents the number of available seats for each cabin class on a specific flight\nand date. Used in both database storage (AirSegmentStorage.availability_data) and\nAPI responses (AirSegmentResponse.availability_data, FlightSegmentResponse.availability_data)\nto provide real-time seat availability information.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "basic_economy": {
+              "description": "Number of available seats in basic economy class. Basic economy is the most restrictive fare class with limited flexibility and amenities.",
+              "type": "integer",
+              "minimum": 0,
+              "title": "Basic Economy"
+            },
+            "economy": {
+              "description": "Number of available seats in standard economy class. Economy class provides standard seating and services.",
+              "type": "integer",
+              "minimum": 0,
+              "title": "Economy"
+            },
+            "business": {
+              "description": "Number of available seats in business class. Business class provides enhanced seating, services, and amenities compared to economy.",
+              "type": "integer",
+              "minimum": 0,
+              "title": "Business"
+            }
+          },
+          "required": [
+            "basic_economy",
+            "economy",
+            "business"
+          ],
+          "title": "ClassAvailability"
+        },
+        "ClassPricing": {
+          "description": "Model for pricing by cabin class.\n\nRepresents the current price for each cabin class on a specific flight and date.\nUsed in both database storage (AirSegmentStorage.pricing_data) and API responses\n(AirSegmentResponse.pricing_data, FlightSegmentResponse.pricing_data) to provide\ndynamic pricing information that may vary by date and availability.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "basic_economy": {
+              "description": "Price in the specified currency for a basic economy class seat. Basic economy is the most restrictive fare class with limited flexibility and amenities.",
+              "type": "number",
+              "minimum": 0,
+              "title": "Basic Economy"
+            },
+            "economy": {
+              "description": "Price in the specified currency for a standard economy class seat. Economy class provides standard seating and services.",
+              "type": "number",
+              "minimum": 0,
+              "title": "Economy"
+            },
+            "business": {
+              "description": "Price in the specified currency for a business class seat. Business class provides enhanced seating, services, and amenities compared to economy.",
+              "type": "number",
+              "minimum": 0,
+              "title": "Business"
+            }
+          },
+          "required": [
+            "basic_economy",
+            "economy",
+            "business"
+          ],
+          "title": "ClassPricing"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "description": "Segment type, always 'Air' for flight segments.",
+          "type": "string",
+          "default": "Air",
+          "title": "Type"
+        },
+        "start_date": {
+          "description": "Departure date and time in 'YYYY-MM-DD HH:MM:SS' format.",
+          "type": "string",
+          "title": "Start Date"
+        },
+        "end_date": {
+          "description": "Arrival date and time in 'YYYY-MM-DD HH:MM:SS' format.",
+          "type": "string",
+          "title": "End Date"
+        },
+        "vendor": {
+          "description": "Airline code (e.g., 'AA', 'UA').",
+          "type": "string",
+          "title": "Vendor"
+        },
+        "vendor_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Full airline name.",
+          "title": "Vendor Name"
+        },
+        "departure_airport": {
+          "description": "Departure airport code.",
+          "type": "string",
+          "title": "Departure Airport"
+        },
+        "arrival_airport": {
+          "description": "Arrival airport code.",
+          "type": "string",
+          "title": "Arrival Airport"
+        },
+        "flight_number": {
+          "description": "Flight number.",
+          "type": "string",
+          "title": "Flight Number"
+        },
+        "aircraft_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Aircraft model.",
+          "title": "Aircraft Type"
+        },
+        "is_direct": {
+          "description": "Whether the flight is direct (True) or connecting (False).",
+          "type": "boolean",
+          "title": "Is Direct"
+        },
+        "availability_data": {
+          "$ref": "#/$defs/ClassAvailability",
+          "description": "Seat availability data for the requested date, containing basic_economy, economy, and business seat counts."
+        },
+        "pricing_data": {
+          "$ref": "#/$defs/ClassPricing",
+          "description": "Pricing data for the requested date, containing basic_economy, economy, and business prices."
+        },
+        "operational_status": {
+          "description": "Flight operational status (e.g., 'available').",
+          "type": "string",
+          "title": "Operational Status"
+        }
+      },
+      "required": [
+        "start_date",
+        "end_date",
+        "vendor",
+        "departure_airport",
+        "arrival_airport",
+        "flight_number",
+        "is_direct",
+        "availability_data",
+        "pricing_data",
+        "operational_status"
+      ],
+      "title": "FlightSegmentResponse"
+    }
+  },
+  {
+    "name": "send_certificate",
+    "description": "Sends a certificate to a user using the notification infrastructure.\n\nThis function issues digital certificates to users for various business activities\nsuch as travel completion, expense approval, or training completion. Certificates\nare delivered via the existing notification system and stored as notifications\nwith certificate-specific context data.",
+    "parameters_json_schema": {
+      "description": "Request model for sending a certificate to a user.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "user_id": {
+          "description": "The unique identifier of the user to receive the certificate.",
+          "type": "string",
+          "title": "User Id"
+        },
+        "certificate_type": {
+          "description": "Type of certificate to issue.",
+          "type": "string",
+          "title": "Certificate Type"
+        },
+        "amount": {
+          "description": "Monetary amount associated with the certificate.",
+          "type": "number",
+          "title": "Amount"
+        },
+        "trip_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Trip identifier.",
+          "title": "Trip Id"
+        },
+        "currency": {
+          "description": "Currency code.",
+          "type": "string",
+          "default": "USD",
+          "title": "Currency"
+        }
+      },
+      "required": [
+        "user_id",
+        "certificate_type",
+        "amount"
+      ],
+      "title": "SendCertificateRequest"
+    },
+    "response_json_schema": {
+      "description": "Response model for the send_certificate function.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "message": {
+          "description": "Confirmation message about certificate delivery.",
+          "type": "string",
+          "title": "Message"
+        },
+        "notification_id": {
+          "description": "Unique identifier for the certificate notification.",
+          "type": "string",
+          "title": "Notification Id"
+        },
+        "certificate_number": {
+          "description": "Unique certificate number (format: CERT-XXXXXXXX).",
+          "type": "string",
+          "title": "Certificate Number"
+        },
+        "download_url": {
+          "description": "URL to access/download the certificate.",
+          "type": "string",
+          "title": "Download Url"
+        },
+        "issued_at": {
+          "description": "ISO 8601 timestamp when certificate was issued.",
+          "type": "string",
+          "title": "Issued At"
+        }
+      },
+      "required": [
+        "message",
+        "notification_id",
+        "certificate_number",
+        "download_url",
+        "issued_at"
+      ],
+      "title": "SendCertificateResponse"
+    }
+  },
+  {
+    "name": "transfer_to_human_agents",
+    "description": "Transfer the user to a human agent, with a summary of the user's issue.",
+    "parameters_json_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "summary": {
+          "description": "A summary of the user's issue.",
+          "type": "string",
+          "title": "Summary"
+        }
+      },
+      "required": [
+        "summary"
+      ],
+      "title": "TransferToHumanAgentsRequest",
+      "type": "object"
+    },
+    "response_json_schema": {
+      "description": "Response model for transfer_to_human_agents function.",
+      "type": "string",
+      "title": "TransferToHumanAgentsResponse"
+    }
+  },
+  {
+    "name": "update_reservation_baggages",
+    "description": "Updates baggage allowance for a booking with payment processing for additional bags.",
+    "parameters_json_schema": {
+      "description": "Model for update_reservation_baggages input.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "booking_source": {
+          "description": "The supplier's name that must match the booking",
+          "type": "string",
+          "title": "Booking Source"
+        },
+        "confirmation_number": {
+          "description": "Record locator for the booking",
+          "type": "string",
+          "title": "Confirmation Number"
+        },
+        "total_baggages": {
+          "description": "Total number of baggage items",
+          "type": "integer",
+          "title": "Total Baggages"
+        },
+        "nonfree_baggages": {
+          "description": "Number of non-free baggage items",
+          "type": "integer",
+          "title": "Nonfree Baggages"
+        },
+        "payment_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "ID of the payment method to use",
+          "title": "Payment Id"
+        }
+      },
+      "required": [
+        "booking_source",
+        "confirmation_number",
+        "total_baggages",
+        "nonfree_baggages"
+      ],
+      "title": "UpdateReservationBaggagesInput"
+    },
+    "response_json_schema": {
+      "description": "Model for update_reservation_baggages output.",
+      "type": "object",
+      "$defs": {
+        "BaggageDetail": {
+          "description": "Model for individual baggage details in the response.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "total_baggages": {
+              "description": "Total number of baggage items",
+              "type": "integer",
+              "title": "Total Baggages"
+            },
+            "nonfree_baggages": {
+              "description": "Number of non-free baggage items",
+              "type": "integer",
+              "title": "Nonfree Baggages"
+            }
+          },
+          "required": [
+            "total_baggages",
+            "nonfree_baggages"
+          ],
+          "title": "BaggageDetail"
+        },
+        "ProcessedPayment": {
+          "description": "Model for processed payment details in baggage update response.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "payment_id": {
+              "description": "Identifier of the payment method used for this transaction.",
+              "type": "string",
+              "minLength": 1,
+              "title": "Payment Id"
+            },
+            "amount": {
+              "description": "Amount charged for additional baggage",
+              "type": "number",
+              "minimum": 0,
+              "title": "Amount"
+            }
+          },
+          "required": [
+            "payment_id",
+            "amount"
+          ],
+          "title": "ProcessedPayment"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "booking_id": {
+          "description": "The unique identifier for this booking",
+          "type": "string",
+          "title": "Booking Id"
+        },
+        "booking_source": {
+          "description": "The source from which the booking was made",
+          "type": "string",
+          "title": "Booking Source"
+        },
+        "confirmation_number": {
+          "description": "The external record locator for the booking",
+          "type": "string",
+          "title": "Confirmation Number"
+        },
+        "status": {
+          "description": "The status of the update operation",
+          "type": "string",
+          "default": "SUCCESS",
+          "title": "Status"
+        },
+        "last_modified": {
+          "description": "ISO timestamp of last modification",
+          "type": "string",
+          "title": "Last Modified"
+        },
+        "payment": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProcessedPayment"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Payment details if price changed"
+        },
+        "baggage": {
+          "$ref": "#/$defs/BaggageDetail",
+          "description": "Updated baggage details"
+        }
+      },
+      "required": [
+        "booking_id",
+        "booking_source",
+        "confirmation_number",
+        "last_modified",
+        "baggage"
+      ],
+      "title": "UpdateReservationBaggagesOutput"
+    }
+  },
+  {
+    "name": "update_reservation_flights",
+    "description": "Updates flight details for a booking, handling multiple flight segments and payment processing.\n\nThe flights array is the complete Air itinerary after the update. Unchanged segments\nmust still be included; any Air segment omitted from the list is removed.\n\nNote: This function preserves existing baggage information on a segment-by-segment basis.\nFor flights that match existing flight numbers and dates, the original baggage information\nis preserved. For new flights, baggage information from the first original segment is used\nas a fallback. To modify baggage information, use the update_reservation_baggages function.",
+    "parameters_json_schema": {
+      "description": "Model for update_reservation_flights request.",
+      "type": "object",
+      "$defs": {
+        "FlightUpdate": {
+          "additionalProperties": false,
+          "properties": {
+            "flight_number": {
+              "description": "The flight number",
+              "type": "string",
+              "minLength": 1,
+              "title": "Flight Number"
+            },
+            "date": {
+              "description": "The date of the flight in ISO format",
+              "type": "string",
+              "minLength": 1,
+              "title": "Date"
+            },
+            "origin": {
+              "anyOf": [
+                {
+                  "maxLength": 3,
+                  "minLength": 3,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Origin airport code. Defaults to 'JFK' if not provided.",
+              "title": "Origin"
+            },
+            "destination": {
+              "anyOf": [
+                {
+                  "maxLength": 3,
+                  "minLength": 3,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Destination airport code. Defaults to 'LAX' if not provided.",
+              "title": "Destination"
+            },
+            "price": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "The price of the flight. If not provided, it will be calculated.",
+              "title": "Price"
+            }
+          },
+          "required": [
+            "flight_number",
+            "date"
+          ],
+          "title": "FlightUpdate",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "booking_source": {
+          "description": "The supplier's name that must match the booking.",
+          "type": "string",
+          "title": "Booking Source"
+        },
+        "confirmation_number": {
+          "description": "Record locator for the booking.",
+          "type": "string",
+          "title": "Confirmation Number"
+        },
+        "fare_class": {
+          "description": "Fare class for all flights",
+          "type": "string",
+          "title": "Fare Class"
+        },
+        "flights": {
+          "description": "Complete Air itinerary after the update. Unchanged flight segments must still be included; omitted Air segments are removed.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FlightUpdate"
+          },
+          "minItems": 1,
+          "title": "Flights"
+        },
+        "payment_id": {
+          "description": "ID of the payment method to use",
+          "type": "string",
+          "title": "Payment Id"
+        }
+      },
+      "required": [
+        "booking_source",
+        "confirmation_number",
+        "fare_class",
+        "flights",
+        "payment_id"
+      ],
+      "title": "FlightUpdateRequest"
+    },
+    "response_json_schema": {
+      "description": "Model for update_reservation_flights response.",
+      "type": "object",
+      "$defs": {
+        "BaseFlightUpdate": {
+          "description": "Common base for flight update (request and response detail) with shared fields and validation.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "flight_number": {
+              "description": "The flight number",
+              "type": "string",
+              "minLength": 1,
+              "title": "Flight Number"
+            },
+            "date": {
+              "description": "The date of the flight in ISO format",
+              "type": "string",
+              "minLength": 1,
+              "title": "Date"
+            },
+            "origin": {
+              "description": "The origin airport code",
+              "type": "string",
+              "maxLength": 3,
+              "minLength": 3,
+              "title": "Origin"
+            },
+            "destination": {
+              "description": "The destination airport code",
+              "type": "string",
+              "maxLength": 3,
+              "minLength": 3,
+              "title": "Destination"
+            },
+            "price": {
+              "description": "The price of the flight",
+              "type": "number",
+              "minimum": 0,
+              "title": "Price"
+            }
+          },
+          "required": [
+            "flight_number",
+            "date",
+            "origin",
+            "destination",
+            "price"
+          ],
+          "title": "BaseFlightUpdate"
+        },
+        "PaymentDetail": {
+          "description": "Model for payment details in flight update response.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "payment_id": {
+              "description": "Identifier of the payment method used for this transaction.",
+              "type": "string",
+              "minLength": 1,
+              "title": "Payment Id"
+            },
+            "amount": {
+              "description": "The amount of the price difference (always positive)",
+              "type": "number",
+              "minimum": 0,
+              "title": "Amount"
+            },
+            "type": {
+              "description": "The type of transaction: 'refund' for negative price differences, 'flight_change' for positive price differences",
+              "type": "string",
+              "enum": [
+                "refund",
+                "flight_change"
+              ],
+              "title": "Type"
+            }
+          },
+          "required": [
+            "payment_id",
+            "amount",
+            "type"
+          ],
+          "title": "PaymentDetail"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "booking_id": {
+          "description": "The unique identifier for this booking",
+          "type": "string",
+          "title": "Booking Id"
+        },
+        "booking_source": {
+          "description": "The source from which the booking was made",
+          "type": "string",
+          "title": "Booking Source"
+        },
+        "confirmation_number": {
+          "description": "The external record locator for the booking",
+          "type": "string",
+          "title": "Confirmation Number"
+        },
+        "status": {
+          "description": "The status of the update operation",
+          "type": "string",
+          "default": "SUCCESS",
+          "title": "Status"
+        },
+        "last_modified": {
+          "description": "ISO timestamp of last modification",
+          "type": "string",
+          "title": "Last Modified"
+        },
+        "payment": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PaymentDetail"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Payment details if there was a price difference"
+        },
+        "fare_class": {
+          "description": "The fare class for all flights",
+          "type": "string",
+          "title": "Fare Class"
+        },
+        "flights": {
+          "description": "Updated flight details",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BaseFlightUpdate"
+          },
+          "title": "Flights"
+        }
+      },
+      "required": [
+        "booking_id",
+        "booking_source",
+        "confirmation_number",
+        "last_modified",
+        "fare_class",
+        "flights"
+      ],
+      "title": "FlightUpdateResponse"
+    }
+  },
+  {
+    "name": "update_reservation_passengers",
+    "description": "Updates all passenger information in a booking.",
+    "parameters_json_schema": {
+      "description": "Model for update_reservation_passengers request.",
+      "type": "object",
+      "$defs": {
+        "PassengerType": {
+          "description": "Valid passenger types.",
+          "type": "string",
+          "enum": [
+            "ADT",
+            "CHD",
+            "INF"
+          ],
+          "title": "PassengerType"
+        },
+        "PassengerUpdate": {
+          "additionalProperties": false,
+          "properties": {
+            "name_first": {
+              "description": "Passenger's first name (given name) as it appears on travel documents.",
+              "type": "string",
+              "title": "Name First"
+            },
+            "name_last": {
+              "description": "Passenger's last name (family name/surname) as it appears on travel documents.",
+              "type": "string",
+              "title": "Name Last"
+            },
+            "dob": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Passenger's date of birth in YYYY-MM-DD format.",
+              "title": "Dob"
+            },
+            "text_name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Full name as entered",
+              "title": "Text Name"
+            },
+            "pax_type": {
+              "$ref": "#/$defs/PassengerType",
+              "default": "ADT",
+              "description": "Passenger type (ADT/CHD/INF)"
+            }
+          },
+          "required": [
+            "name_first",
+            "name_last"
+          ],
+          "title": "PassengerUpdate",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "booking_source": {
+          "description": "The supplier's name that must match the booking.",
+          "type": "string",
+          "title": "Booking Source"
+        },
+        "confirmation_number": {
+          "description": "Record locator for the booking.",
+          "type": "string",
+          "title": "Confirmation Number"
+        },
+        "passengers": {
+          "description": "List of passengers for the booking. The number of entries must equal the booking's current passenger count.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PassengerUpdate"
+          },
+          "title": "Passengers"
+        }
+      },
+      "required": [
+        "booking_source",
+        "confirmation_number",
+        "passengers"
+      ],
+      "title": "PassengerUpdateInput"
+    },
+    "response_json_schema": {
+      "description": "Model for update_reservation_passengers response.",
+      "type": "object",
+      "$defs": {
+        "PassengerType": {
+          "description": "Valid passenger types.",
+          "type": "string",
+          "enum": [
+            "ADT",
+            "CHD",
+            "INF"
+          ],
+          "title": "PassengerType"
+        },
+        "PassengerUpdateDetail": {
+          "description": "Model for updated passenger details.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "passenger_id": {
+              "description": "Unique identifier for the passenger.",
+              "type": "string",
+              "title": "Passenger Id"
+            },
+            "first_name": {
+              "description": "First name of the passenger.",
+              "type": "string",
+              "title": "First Name"
+            },
+            "last_name": {
+              "description": "Last name of the passenger.",
+              "type": "string",
+              "title": "Last Name"
+            },
+            "text_name": {
+              "description": "Full name as entered.",
+              "type": "string",
+              "title": "Text Name"
+            },
+            "pax_type": {
+              "$ref": "#/$defs/PassengerType",
+              "description": "Passenger type (ADT/CHD/INF)."
+            },
+            "dob": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Date of birth (YYYY-MM-DD).",
+              "title": "Dob"
+            }
+          },
+          "required": [
+            "passenger_id",
+            "first_name",
+            "last_name",
+            "text_name",
+            "pax_type"
+          ],
+          "title": "PassengerUpdateDetail"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "booking_source": {
+          "description": "The supplier's name that must match the booking.",
+          "type": "string",
+          "title": "Booking Source"
+        },
+        "confirmation_number": {
+          "description": "Record locator for the booking.",
+          "type": "string",
+          "title": "Confirmation Number"
+        },
+        "booking_id": {
+          "description": "The unique identifier for this booking",
+          "type": "string",
+          "title": "Booking Id"
+        },
+        "status": {
+          "description": "The status of the update operation",
+          "type": "string",
+          "title": "Status"
+        },
+        "last_modified": {
+          "description": "ISO timestamp of last modification",
+          "type": "string",
+          "title": "Last Modified"
+        },
+        "passengers": {
+          "description": "Updated passenger details",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PassengerUpdateDetail"
+          },
+          "title": "Passengers"
+        }
+      },
+      "required": [
+        "booking_source",
+        "confirmation_number",
+        "booking_id",
+        "status",
+        "last_modified",
+        "passengers"
+      ],
+      "title": "PassengerUpdateOutput"
+    }
+  }
+]

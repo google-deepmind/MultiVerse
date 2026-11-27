@@ -1,0 +1,100 @@
+# =============================================================================
+# Layer 6: Function-Signature Match - REQUIRED_MISMATCH Scenarios
+# =============================================================================
+#
+# Required/optional status differs between function and model.
+# =============================================================================
+
+scenarios:
+
+- id: l6_required_mismatch_func_required_model_optional
+  layer: 6
+  layer_name: function_signature
+  issue_type: REQUIRED_MISMATCH
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Function requires parameter but model makes it optional.
+    Model allows missing value but function call fails.
+  focus: |
+    Function requires 'target' but model has it as Optional.
+    Model validation passes but function call fails.
+  service: test_service
+  function_name: copy_resource
+  function_signature: |
+    def copy_resource(source: str, target: str) -> Dict[str, Any]:  # target required
+        ...
+  model_definition: |
+    class CopyResourceInput(BaseModel):
+        source: str
+        target: Optional[str] = None  # Optional in model
+  expected_result: fail
+  expected_issues:
+    - issue_type: REQUIRED_MISMATCH
+      parameter_name: target
+      message_contains: required
+
+- id: l6_required_mismatch_func_optional_model_required
+  layer: 6
+  layer_name: function_signature
+  issue_type: REQUIRED_MISMATCH
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Function has optional parameter but model requires it.
+    Model rejects valid function calls.
+  focus: |
+    Function's 'priority' is optional but model requires it.
+    Model validation is stricter than necessary.
+  service: test_service
+  function_name: create_task
+  function_signature: |
+    def create_task(title: str, priority: str = "normal") -> Dict[str, Any]:  # Optional
+        ...
+  model_definition: |
+    class CreateTaskInput(BaseModel):
+        title: str
+        priority: str  # Required in model (no default)
+  expected_result: fail
+  expected_issues:
+    - issue_type: REQUIRED_MISMATCH
+      parameter_name: priority
+      message_contains: required
+
+- id: l6_required_mismatch_multiple
+  layer: 6
+  layer_name: function_signature
+  issue_type: REQUIRED_MISMATCH
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Multiple required/optional mismatches.
+  service: test_service
+  function_name: process_data
+  function_signature: |
+    def process_data(
+        data: str,
+        format: str,                    # Required
+        validate: bool = True,          # Optional
+        compress: bool = False          # Optional
+    ) -> bytes:
+        ...
+  model_definition: |
+    class ProcessDataInput(BaseModel):
+        data: str
+        format: Optional[str] = None    # Optional (was required)
+        validate: bool                  # Required (was optional)
+        compress: bool                  # Required (was optional)
+  expected_result: fail
+  expected_issues:
+    - issue_type: REQUIRED_MISMATCH
+      parameter_name: format
+    - issue_type: REQUIRED_MISMATCH
+      parameter_name: validate
+    - issue_type: REQUIRED_MISMATCH
+      parameter_name: compress
+
+

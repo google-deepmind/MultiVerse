@@ -1,0 +1,41 @@
+# FC Validator Severity Configuration
+# ====================================
+#
+# Configure which validation issues are ERRORS vs WARNINGS.
+# - ERROR: Fails the CI/CD pipeline
+# - WARNING: Logged but does not fail the pipeline
+#
+# Layer 5 (Model-Spec Match) Issue Types:
+#   - missing_property: Property in model but not in spec
+#   - extra_property: Property in spec but not in model
+#   - type_mismatch: Types don't match
+#   - default_mismatch: Default values don't match
+#   - required_mismatch: Required status doesn't match
+#   - nullable_mismatch: Nullable status doesn't match
+#   - schema_error: Error processing schema
+#   - enum_mismatch: Enum values don't match
+#   - array_items_mismatch: Array items schema doesn't match
+#   - format_mismatch: Format constraints don't match or unsupported by Vertex AI
+#   - array_items_mismatch: Array items type mismatch
+
+# Layer 5: Model-Spec Match severity overrides
+# By default, all issues are ERRORS. List issue types to treat as WARNINGS.
+layer5_warnings:
+  # Output model mismatches are often less critical
+  output_model_issues:
+    - default_mismatch      # Output defaults are usually fine
+    - nullable_mismatch     # Output nullable differences are minor
+    - required_mismatch     # Output required differences (has default) are minor
+  
+  # These apply to both input and output models
+  all_model_issues:
+    - enum_mismatch         # Enum is a value constraint (like minLength/maxLength) - types still match
+    - format_mismatch       # Format constraints are non-critical validation hints
+    - type_mismatch         # Type compatibility issues (e.g., integer vs number) - improved messages for clarity
+    - array_items_mismatch  # Array items type compatibility issues
+
+# Future: Add severity config for other layers
+# layer1_warnings: []
+# layer2_warnings: []
+# layer4_warnings: []
+

@@ -1,0 +1,110 @@
+{
+  "blocked_tools": [
+    "delete_access_control_rule",
+    "get_access_control_rule",
+    "patch_access_control_rule",
+    "update_access_control_rule",
+    "get_calendar_and_event_colors",
+    "delete_calendar_list_entry",
+    "update_calendar_list_entry",
+    "import_event",
+    "stop_notification_channel",
+    "watch_access_control_rule_changes",
+    "watch_calendar_list_changes",
+    "watch_event_changes"
+  ],
+  "blocked_fields": {
+    "create_secondary_calendar": {
+      "fields": ["resource.conferenceProperties"]
+    },
+    "create_calendar_list_entry": {
+      "fields": ["resource.location"]
+    },
+    "patch_calendar_list_entry": {
+      "fields": ["resource.location"]
+    },
+    "create_event": {
+      "fields": ["resource.creator.id", "resource.organizer.id"]
+    },
+    "patch_event": {
+      "fields": ["resource.creator.id", "resource.organizer.id"]
+    }
+  },
+  "field_descriptions": {
+    "create_event": {
+      "calendarId": "Calendar ID. When \"primary\" is provided, it is automatically mapped to the actual primary calendar ID.",
+      "sendUpdates": "Who to send update notifications to: \"all\", \"externalOnly\", or \"none\".",
+      "resource.status": "Event status: 'confirmed', 'tentative', or 'cancelled'.",
+      "resource.start.date": "Start date (YYYY-MM-DD) for all-day events. date XOR dateTime",
+      "resource.start.dateTime": "Start dateTime in RFC 3339 (e.g. 2024-12-31T15:00:00Z, ...+05:30, or ...:00 with separate timeZone). Exactly one of date/dateTime per object; timeZone required only if dateTime has no offset",
+      "resource.start.timeZone": "IANA timezone of the start time (e.g. \"America/New_York\"). Required only when dateTime omits an offset",
+      "resource.end.date": "End date (YYYY-MM-DD) for all-day events. date XOR dateTime",
+      "resource.end.dateTime": "End dateTime in RFC 3339 (e.g. 2024-12-31T15:00:00Z, ...+05:30, or ...:00 with separate timeZone). Exactly one of date/dateTime per object; timeZone required only if dateTime has no offset",
+      "resource.end.timeZone": "IANA timezone of the end time (e.g. \"America/New_York\"). Required only when dateTime omits an offset",
+      "resource.recurrence": "RRULE/EXDATE lines (RFC 5545). Each list item is one RRULE:... or EXDATE:... string. RRULE keys: FREQ in {MINUTELY,HOURLY,DAILY,WEEKLY,MONTHLY,YEARLY} (required); INTERVAL (int, default 1); COUNT (int); UNTIL (UTC, must end with Z); BYDAY in {SU,MO,TU,WE,TH,FR,SA} (optionally prefixed by ordinal, e.g. 1SU, -1MO); BYMONTH 1-12; BYMONTHDAY 1-31; BYYEARDAY 1-366; BYWEEKNO 1-53; BYHOUR 0-23; BYMINUTE 0-59; BYSECOND 0-59; BYSETPOS 1-366 or -366..-1; WKST in {SU,MO,TU,WE,TH,FR,SA}. EXDATE formats: YYYYMMDDTHHMMSSZ (UTC), YYYYMMDDTHHMMSS (floating), or YYYYMMDD (all-day). Use one EXDATE entry per excluded date (no comma-separated lists). TZID not supported",
+      "resource.reminders.overrides": "Per-event reminders (max 5). When useDefault=false only these are used; when useDefault=true these are merged with the calendar's defaults.",
+      "resource.reminders.overrides.method": "The method of the reminder (email, popup, sms).",
+      "resource.reminders.overrides.minutes": "Minutes before the event to trigger the reminder."
+    },
+    "delete_event": {
+      "sendUpdates": "Who to send update notifications to: \"all\", \"externalOnly\", or \"none\"."
+    },
+    "get_event": {
+      "calendarId": "Calendar ID. Use 'primary' for the current user's primary calendar; otherwise an ID from calendarList.list.",
+      "maxAttendees": "Max attendees to return (>=1). When the event has more, only the self=true attendee is returned. Null returns all.",
+      "timeZone": "Response time zone in IANA format (e.g. \"America/New_York\"). Must be non-empty when set; null uses the calendar's time zone."
+    },
+    "list_event_instances": {
+      "calendarId": "Calendar ID.",
+      "maxResults": "Max events per page (max 2500).",
+      "originalStart": "The original start time of the instance in the result. Optional.",
+      "pageToken": "Token specifying which result page to return. Optional.",
+      "showDeleted": "Whether to include deleted instances.",
+      "timeMax": "Exclusive upper bound for event start (RFC 3339 with timezone offset)",
+      "timeMin": "Lower bound (exclusive) for an event's end time to filter by.\nOptional. The default is not to filter by end time. Must be an RFC3339 timestamp with mandatory time zone offset."
+    },
+    "list_events": {
+      "calendarId": "Calendar ID.",
+      "maxResults": "Max events to return (positive integer, max 2500).",
+      "orderBy": "The order of the events.\nMust be one of: \"startTime\", \"updated\".",
+      "pageToken": "Token specifying which result page to return.",
+      "q": "Full-text query matched against event summary, description, location, and attendee email/displayName.",
+      "singleEvents": "If true, expand recurring events into separate instances within the time range (modified instances show updated values, cancelled ones are excluded). If false, return the master event (with RRULE) plus any modified or cancelled instances (those carry recurringEventId pointing to the master, status='cancelled' for cancellations). When true, expansion is capped at ~730 days from now regardless of timeMax; BYMONTHDAY values that don't exist in a month are skipped (RFC 5545); EXDATE takes precedence over RDATE",
+      "timeMax": "Exclusive upper bound for event start (RFC 3339 with timezone offset). Events included only if event_start < timeMax. singleEvents=true: expansion still capped at ~730 days from now regardless of this value; singleEvents=false: recurring masters included if any instance starts < timeMax",
+      "timeMin": "Exclusive lower bound for event end (RFC 3339 with timezone offset). Events included only if event_end > timeMin (events ending exactly at timeMin are EXCLUDED). singleEvents=true returns only instances whose end > timeMin; singleEvents=false returns recurring masters when any instance's end > timeMin",
+      "timeZone": "Response time zone. If empty, the calendar's time zone is used."
+    },
+    "move_event": {
+      "sendUpdates": "Who to send update notifications to: \"all\", \"externalOnly\", or \"none\"."
+    },
+    "patch_event": {
+      "calendarId": "Calendar ID.",
+      "sendUpdates": "Who to send update notifications to: \"all\", \"externalOnly\", or \"none\".",
+      "resource": "Event fields to patch. Omitted: preserved; null: cleared; nested objects (start/end/reminders/extendedProperties): deep-merged; arrays (attendees/recurrence/attachments): replace entirely.",
+      "resource.start": "Event start (deep-merged with existing sub-fields). Null ignored (start is required).",
+      "resource.start.date": "The date of the start time in format YYYY-MM-DD. An event must have either date or dateTime field and cannot have both at the same time.",
+      "resource.start.dateTime": "Start dateTime in RFC 3339 (e.g. 2024-12-31T15:00:00Z, ...+05:30, or ...:00 with separate timeZone). Exactly one of date/dateTime per object; timeZone required only if dateTime has no offset",
+      "resource.start.timeZone": "IANA timezone of the start time (e.g. \"America/New_York\"). Required only when dateTime omits an offset",
+      "resource.end": "Event end (deep-merged with existing sub-fields). Null ignored (end is required).",
+      "resource.end.date": "The date of the end time in format YYYY-MM-DD. An event must have either date or dateTime field and cannot have both at the same time.",
+      "resource.end.dateTime": "End dateTime in RFC 3339 (e.g. 2024-12-31T15:00:00Z, ...+05:30, or ...:00 with separate timeZone). Exactly one of date/dateTime per object; timeZone required only if dateTime has no offset",
+      "resource.end.timeZone": "The time zone of the end time in IANA format (e.g., \"America/New_York\").",
+      "resource.recurrence": "RRULE/EXDATE lines (RFC 5545). Each list item is one RRULE:... or EXDATE:... string. RRULE keys: FREQ in {MINUTELY,HOURLY,DAILY,WEEKLY,MONTHLY,YEARLY} (required); INTERVAL (int, default 1); COUNT (int); UNTIL (UTC, must end with Z); BYDAY in {SU,MO,TU,WE,TH,FR,SA} (optionally prefixed by ordinal, e.g. 1SU, -1MO); BYMONTH 1-12; BYMONTHDAY 1-31; BYYEARDAY 1-366; BYWEEKNO 1-53; BYHOUR 0-23; BYMINUTE 0-59; BYSECOND 0-59; BYSETPOS 1-366 or -366..-1; WKST in {SU,MO,TU,WE,TH,FR,SA}. EXDATE formats: YYYYMMDDTHHMMSSZ (UTC), YYYYMMDDTHHMMSS (floating), or YYYYMMDD (all-day). Use one EXDATE entry per excluded date (no comma-separated lists). TZID not supported",
+      "resource.reminders": "Reminders (deep-merged). Null clears the whole object; null useDefault resets to true; null overrides resets to [].",
+      "resource.reminders.overrides.method": "The method of the reminder (email, popup, sms).",
+      "resource.reminders.overrides.minutes": "Minutes before the event to trigger the reminder.",
+      "resource.extendedProperties": "Extended properties (deep-merged). Null clears all; null private/shared removes that sub-section; null on a key deletes that key."
+    },
+    "update_event": {
+      "calendarId": "Calendar ID.",
+      "sendUpdates": "Who to send update notifications to: \"all\", \"externalOnly\", or \"none\".",
+      "resource.start.date": "The date of the start time in format YYYY-MM-DD. An event must have either date or dateTime field and cannot have both at the same time.",
+      "resource.start.dateTime": "Start dateTime in RFC 3339 (e.g. 2024-12-31T15:00:00Z, ...+05:30, or ...:00 with separate timeZone). Exactly one of date/dateTime per object; timeZone required only if dateTime has no offset",
+      "resource.start.timeZone": "IANA timezone of the start time (e.g. \"America/New_York\"). Required only when dateTime omits an offset",
+      "resource.end.date": "The date of the end time in format YYYY-MM-DD. An event must have either date or dateTime field and cannot have both at the same time.",
+      "resource.end.dateTime": "End dateTime in RFC 3339 (e.g. 2024-12-31T15:00:00Z, ...+05:30, or ...:00 with separate timeZone). Exactly one of date/dateTime per object; timeZone required only if dateTime has no offset",
+      "resource.end.timeZone": "IANA timezone of the end time (e.g. \"America/New_York\"). Required only when dateTime omits an offset",
+      "resource.recurrence": "RRULE/EXDATE lines (RFC 5545). Each list item is one RRULE:... or EXDATE:... string. RRULE keys: FREQ in {MINUTELY,HOURLY,DAILY,WEEKLY,MONTHLY,YEARLY} (required); INTERVAL (int, default 1); COUNT (int); UNTIL (UTC, must end with Z); BYDAY in {SU,MO,TU,WE,TH,FR,SA} (optionally prefixed by ordinal, e.g. 1SU, -1MO); BYMONTH 1-12; BYMONTHDAY 1-31; BYYEARDAY 1-366; BYWEEKNO 1-53; BYHOUR 0-23; BYMINUTE 0-59; BYSECOND 0-59; BYSETPOS 1-366 or -366..-1; WKST in {SU,MO,TU,WE,TH,FR,SA}. EXDATE formats: YYYYMMDDTHHMMSSZ (UTC), YYYYMMDDTHHMMSS (floating), or YYYYMMDD (all-day). Use one EXDATE entry per excluded date (no comma-separated lists). TZID not supported"
+    }
+  }
+}

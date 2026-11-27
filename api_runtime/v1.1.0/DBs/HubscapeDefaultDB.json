@@ -1,0 +1,1048 @@
+{
+    "transactional_emails": {
+        "601ecc6a-3518-468d-8b9b-2e70d4a1785c": {
+            "message": {
+                "to": "customer1@example.com",
+                "from": "support@example.com",
+                "subject": "Order Confirmation",
+                "htmlBody": "<p>Thank you for your order! Your order ID is 12345.</p>"
+            },
+            "customProperties": {
+                "order_id": 12345,
+                "priority": "high"
+            },
+            "status": "sent",
+            "email_id": "601ecc6a-3518-468d-8b9b-2e70d4a1785c"
+        },
+        "ad936a5d-5d54-4df7-a0f3-903293732094": {
+            "message": {
+                "to": "customer2@example.com",
+                "from": "support@example.com",
+                "subject": "Password Reset",
+                "htmlBody": "<p>Click <a href='https://example.com/reset'>here</a> to reset your password.</p>"
+            },
+            "customProperties": {
+                "security_code": "A1B2C3"
+            },
+            "status": "sent",
+            "email_id": "ad936a5d-5d54-4df7-a0f3-903293732094"
+        },
+        "15ee632c-cd20-4870-bea5-d92bf5ef56c2": {
+            "message": {
+                "to": "customer3@example.com",
+                "from": "billing@example.com",
+                "subject": "Invoice Payment Reminder",
+                "htmlBody": "<p>Your invoice #56789 is due. Please make the payment at your earliest convenience.</p>"
+            },
+            "customProperties": {
+                "invoice_id": 56789,
+                "due_date": "2025-03-20"
+            },
+            "status": "pending",
+            "email_id": "15ee632c-cd20-4870-bea5-d92bf5ef56c2"
+        },
+        "df58b2b1-8943-4d95-8e45-5b8f5946626a": {
+            "message": {
+                "to": "customer4@example.com",
+                "from": "support@example.com",
+                "subject": "Account Verification",
+                "htmlBody": "<p>Click <a href='https://example.com/verify'>here</a> to verify your account.</p>"
+            },
+            "customProperties": {
+                "verification_code": "XYZ123"
+            },
+            "status": "sent",
+            "email_id": "df58b2b1-8943-4d95-8e45-5b8f5946626a"
+        },
+        "6001aa6d-e8f0-4e14-9f58-dead66e4fa4b": {
+            "message": {
+                "to": "customer5@example.com",
+                "from": "support@example.com",
+                "subject": "Subscription Renewal Reminder",
+                "htmlBody": "<p>Your subscription will expire soon. Renew now to continue enjoying our services.</p>"
+            },
+            "customProperties": {
+                "subscription_id": "SUB789",
+                "renewal_date": "2025-04-01"
+            },
+            "status": "scheduled",
+            "email_id": "6001aa6d-e8f0-4e14-9f58-dead66e4fa4b"
+        }
+    },
+    "template_emails": {
+        "f8a1b2c3-d4e5-4f67-89ab-cdef01234567": {
+            "message": {
+                "to": [
+                    {
+                        "email": "recipient1@example.com",
+                        "name": "John Doe"
+                    },
+                    {
+                        "email": "recipient2@example.com",
+                        "name": "Jane Smith"
+                    }
+                ],
+                "from": {
+                    "email": "marketing@example.com",
+                    "name": "Marketing Team"
+                },
+                "subject": "Welcome to Our Newsletter!",
+                "htmlBody": "<html><body><h1>Welcome {{firstName}}!</h1><p>Thank you for subscribing to our newsletter.</p></body></html>",
+                "cc": [
+                    {
+                        "email": "manager@example.com",
+                        "name": "Sales Manager"
+                    }
+                ]
+            },
+            "customProperties": {
+                "firstName": "John",
+                "lastName": "Doe",
+                "subscription_type": "premium",
+                "campaign_id": "CAMP-2025-Q1"
+            },
+            "status": "sent",
+            "email_id": "f8a1b2c3-d4e5-4f67-89ab-cdef01234567",
+            "template_id": "tmpl_welcome_newsletter_v2"
+        }
+    },
+    "marketing_emails": {
+        "ccf9d6ad-dd24-42c3-8592-f5e2688b36b2": {
+            "name": "Exclusive Offer Inside!",
+            "subject": "Exclusive Offer Inside!",
+            "htmlBody": "<p>Get 20% off your next purchase. Limited time only!</p>",
+            "isTransactional": false,
+            "discount_code": "SAVE20",
+            "expiration": "2025-03-31",
+            "status": "scheduled"
+        },
+        "946b8a1e-3301-4084-aab8-b07551d28026": {
+            "name": "New Product Launch",
+            "subject": "New Product Launch",
+            "htmlBody": "<p>Check out our brand-new product line available from {launch_date}!</p>",
+            "isTransactional": false,
+            "launch_date": "2025-04-15",
+            "status": "sent"
+        },
+        "fd9645dd-ee78-4c1b-9b10-717fb403e61d": {
+            "name": "Spring Clearance Sale",
+            "subject": "Spring Clearance Sale",
+            "htmlBody": "<p>Enjoy up to 50% off on select items this weekend!</p>",
+            "isTransactional": false,
+            "sale_end_date": "2025-03-25",
+            "status": "scheduled"
+        },
+        "908194fe-160f-40af-aa3c-e22671d3c5aa": {
+            "name": "Loyalty Program Rewards",
+            "subject": "Loyalty Program Rewards",
+            "htmlBody": "<p>You've earned 500 reward points! Redeem them now for exclusive discounts.</p>",
+            "isTransactional": false,
+            "reward_points": 500,
+            "status": "sent"
+        },
+        "479cc597-6532-448d-b29b-90a02f1b4c50": {
+            "name": "Early Access: VIP Sale",
+            "subject": "Early Access: VIP Sale",
+            "htmlBody": "<p>As a valued customer, enjoy early access to our VIP sale before anyone else!</p>",
+            "isTransactional": false,
+            "access_code": "VIP2025",
+            "status": "scheduled"
+        }
+    },
+    "templates": {
+        "tmpl_welcome_newsletter_v2": {
+            "id": "tmpl_welcome_newsletter_v2",
+            "label": "Welcome Newsletter v2",
+            "category_id": 2,
+            "folder": null,
+            "template_type": 2,
+            "source": "<html><body><h1>Welcome {{firstName}}!</h1><p>Thank you for subscribing to our newsletter.</p></body></html>",
+            "path": null,
+            "created": "1743414779084",
+            "deleted_at": null,
+            "is_available_for_new_content": true,
+            "archived": false,
+            "versions": [
+                {
+                    "source": "<html><body><h1>Welcome {{firstName}}!</h1><p>Thank you for subscribing to our newsletter.</p></body></html>",
+                    "version_id": "1"
+                }
+            ]
+        },
+        "296483214": {
+            "id": "296483214",
+            "label": null,
+            "category_id": 2,
+            "folder": null,
+            "template_type": 2,
+            "source": "Hi {contact.firstname},\n\nFor a limited time, get 20% off Premium Package. Use code [Code] at checkout.",
+            "path": null,
+            "created": "1743414779084",
+            "deleted_at": null,
+            "is_available_for_new_content": true,
+            "archived": false,
+            "versions": [
+                {
+                    "source": "Hi {contact.firstname},\n\nFor a limited time, get 20% off Premium Package. Use code {Code} at checkout.",
+                    "version_id": "1"
+                }
+            ]
+        },
+        "389306772": {
+            "id": "389306772",
+            "label": null,
+            "category_id": 2,
+            "folder": null,
+            "template_type": 2,
+            "source": "Hi {contact.firstname},\n\nWe hope you enjoyed Annual Tech Summit. Here are some resources...",
+            "path": null,
+            "created": "1743414779084",
+            "deleted_at": null,
+            "is_available_for_new_content": true,
+            "archived": false,
+            "versions": [
+                {
+                    "source": "Hi {contact.firstname},\n\nWe hope you enjoyed Annual Tech Summit. Here are some resources...",
+                    "version_id": "1"
+                }
+            ]
+        },
+        "557399332": {
+            "id": "557399332",
+            "label": null,
+            "category_id": 2,
+            "folder": null,
+            "template_type": 2,
+            "source": "Hi {contact.firstname},\n\nThanks for signing up!  Here's how to get started...",
+            "path": null,
+            "created": "1743414779084",
+            "deleted_at": null,
+            "is_available_for_new_content": true,
+            "archived": false,
+            "versions": [
+                {
+                    "source": "Hi {contact.firstname},\n\nThanks for signing up!  Here's how to get started...",
+                    "version_id": "1"
+                }
+            ]
+        },
+        "841187772": {
+            "id": "841187772",
+            "label": null,
+            "category_id": 2,
+            "folder": null,
+            "template_type": 2,
+            "source": "Hi {contact.firstname},\n\nHere's what's new at Acme Corp this month...",
+            "path": null,
+            "created": "1743414779084",
+            "deleted_at": null,
+            "is_available_for_new_content": true,
+            "archived": false,
+            "versions": [
+                {
+                    "source": "Hi {contact.firstname},\n\nHere's what's new at Acme Corp this month...",
+                    "version_id": "1"
+                }
+            ]
+        },
+        "913816472": {
+            "id": "913816472",
+            "label": null,
+            "category_id": 2,
+            "folder": null,
+            "template_type": 2,
+            "source": "Hi {contact.firstname},\n\nJust a friendly reminder that Annual Tech Summit is happening on [Date] at [Time].  Here's the link to join: [Link]",
+            "path": null,
+            "created": "1743414779084",
+            "deleted_at": null,
+            "is_available_for_new_content": true,
+            "archived": false,
+            "versions": [
+                {
+                    "source": "Hi {contact.firstname},\n\nJust a friendly reminder that Annual Tech Summit is happening on [Date] at [Time].  Here's the link to join: [Link]",
+                    "version_id": "1"
+                }
+            ]
+        }
+    },
+    "contacts": {
+        "frank.anderson@gridwellmail.com": {
+            "contact_id": "cf9e6433-d272-4370-b30e-1b29d68f923b",
+            "first_name": "Frank",
+            "last_name": "Anderson",
+            "email": "frank.anderson@gridwellmail.com",
+            "phone_number": "+1-503-901-3228",
+            "job_title": "Business Analyst",
+            "company": "Oscorp",
+            "created_at": "2024-01-14T17:34:33",
+            "updated_at": "2024-06-24T05:19:38",
+            "lifecycle_stage": "opportunity",
+            "lead_status": "OPEN"
+        },
+        "charlie.davis@university.edu": {
+            "contact_id": "b9df0ed5-60ea-4773-8e95-72d2aca0513d",
+            "first_name": "Charlie",
+            "last_name": "Davis",
+            "email": "charlie.davis@university.edu",
+            "phone_number": "+1-648-105-9674",
+            "job_title": "Project Manager",
+            "company": "Stark Industries",
+            "created_at": "2024-07-29T18:05:31",
+            "updated_at": "2024-07-08T05:07:03",
+            "lifecycle_stage": "salesqualifiedlead",
+            "lead_status": "UNQUALIFIED"
+        },
+        "grace.anderson@yahoo.com": {
+            "contact_id": "462b28e2-dadb-4922-ba3e-5463653f9263",
+            "first_name": "Grace",
+            "last_name": "Anderson",
+            "email": "grace.anderson@yahoo.com",
+            "phone_number": "+1-608-110-2545",
+            "job_title": "Marketing Manager",
+            "company": "Acme Corp",
+            "created_at": "2024-01-16T05:09:51",
+            "updated_at": "2024-07-28T18:25:29",
+            "lifecycle_stage": "other",
+            "lead_status": "UNQUALIFIED"
+        },
+        "frank.miller@yahoo.com": {
+            "contact_id": "307f481c-6cbf-47fb-b77e-999e37222ed1",
+            "first_name": "Frank",
+            "last_name": "Miller",
+            "email": "frank.miller@yahoo.com",
+            "phone_number": "+1-663-945-4841",
+            "job_title": "Project Manager",
+            "company": "Oscorp",
+            "created_at": "2023-10-30T00:21:56",
+            "updated_at": "2024-08-21T19:44:29",
+            "lifecycle_stage": "opportunity",
+            "lead_status": "UNQUALIFIED"
+        },
+        "grace.brown@companyname.com": {
+            "contact_id": "54c46dcb-52b6-42ee-aa56-65bae09cec99",
+            "first_name": "Grace",
+            "last_name": "Brown",
+            "email": "grace.brown@companyname.com",
+            "phone_number": "+1-560-361-8777",
+            "job_title": "Marketing Manager",
+            "company": "Wayne Enterprises",
+            "created_at": "2023-06-02T11:17:47",
+            "updated_at": "2024-08-19T04:15:58",
+            "lifecycle_stage": "lead",
+            "lead_status": "BAD_TIMING"
+        }
+    },
+    "campaigns": {
+        "35110ef2-819b-40de-a972-1f4161e24649": {
+            "id": "35110ef2-819b-40de-a972-1f4161e24649",
+            "name": "Spring 2024 Promotion",
+            "slug": "spring-2024-promotion",
+            "description": "Spring 2024 Promotion",
+            "start_year": 2024,
+            "start_month": 1,
+            "start_day": 20,
+            "start_date": "2024-01-20T00:00:00",
+            "end_year": 2024,
+            "end_month": 11,
+            "end_day": 2,
+            "end_date": "2024-11-02T00:00:00",
+            "theme": "General",
+            "resource": "Spring 2024 Promotion",
+            "color_label": "COMPLETED",
+            "created_at": "2024-01-20T18:38:18",
+            "updated_at": "2024-01-20T18:38:18",
+            "is_archived": false
+        },
+        "c40971c3-7f78-45cc-8f2b-f62adfb0509b": {
+            "id": "c40971c3-7f78-45cc-8f2b-f62adfb0509b",
+            "name": "Summer Webinar Series",
+            "slug": "summer-webinar-series",
+            "description": "Summer Webinar Series",
+            "start_year": 2024,
+            "start_month": 9,
+            "start_day": 13,
+            "start_date": "2024-09-13T00:00:00",
+            "end_year": 2024,
+            "end_month": 10,
+            "end_day": 13,
+            "end_date": "2024-10-13T00:00:00",
+            "theme": "General",
+            "resource": "Summer Webinar Series",
+            "color_label": "IN_PROGRESS",
+            "created_at": "2024-09-13T18:59:28",
+            "updated_at": "2024-09-13T18:59:28",
+            "is_archived": false
+        },
+        "1c682485-30e7-47eb-822f-0c2625111d3e": {
+            "id": "1c682485-30e7-47eb-822f-0c2625111d3e",
+            "name": "Fall Product Launch",
+            "slug": "fall-product-launch",
+            "description": "Fall Product Launch",
+            "start_year": 2024,
+            "start_month": 5,
+            "start_day": 30,
+            "start_date": "2024-05-30T00:00:00",
+            "end_year": 2024,
+            "end_month": 10,
+            "end_day": 2,
+            "end_date": "2024-10-02T00:00:00",
+            "theme": "General",
+            "resource": "Fall Product Launch",
+            "color_label": "COMPLETED",
+            "created_at": "2024-05-30T05:27:46",
+            "updated_at": "2024-05-30T05:27:46",
+            "is_archived": false
+        },
+        "b1ba6c2d-8620-416a-aee7-a3347315311b": {
+            "id": "b1ba6c2d-8620-416a-aee7-a3347315311b",
+            "name": "Winter Holiday Sale",
+            "slug": "winter-holiday-sale",
+            "description": "Winter Holiday Sale",
+            "start_year": 2024,
+            "start_month": 5,
+            "start_day": 24,
+            "start_date": "2024-05-24T00:00:00",
+            "end_year": 2024,
+            "end_month": 11,
+            "end_day": 25,
+            "end_date": "2024-11-25T00:00:00",
+            "theme": "General",
+            "resource": "Winter Holiday Sale",
+            "color_label": "CANCELED",
+            "created_at": "2024-05-24T05:42:00",
+            "updated_at": "2024-05-24T05:42:00",
+            "is_archived": false
+        },
+        "aedf35ed-8c02-4973-92b4-3c7c1ee83ddb": {
+            "id": "aedf35ed-8c02-4973-92b4-3c7c1ee83ddb",
+            "name": "Year-End Customer Appreciation",
+            "slug": "year-end-customer-appreciation",
+            "description": "Year-End Customer Appreciation",
+            "start_year": 2024,
+            "start_month": 3,
+            "start_day": 23,
+            "start_date": "2024-03-23T00:00:00",
+            "end_year": 2024,
+            "end_month": 11,
+            "end_day": 16,
+            "end_date": "2024-11-16T00:00:00",
+            "theme": "General",
+            "resource": "Year-End Customer Appreciation",
+            "color_label": "PLANNED",
+            "created_at": "2024-03-23T20:52:17",
+            "updated_at": "2024-03-23T20:52:17",
+            "is_archived": false
+        }
+    },
+    "forms": {
+        "d3c547d5-d7ca-4a82-ac45-a82bcb3f4f32": {
+            "id": "d3c547d5-d7ca-4a82-ac45-a82bcb3f4f32",
+            "name": "Contact Us",
+            "submitText": "Submit Contact Us",
+            "fieldGroups": [
+                {
+                    "groupType": "default",
+                    "richTextType": "text",
+                    "richText": "",
+                    "fields": [
+                        {
+                            "fieldType": "single_line_text",
+                            "name": "first_name",
+                            "label": "First Name",
+                            "required": true,
+                            "placeholder": "Enter first name",
+                            "defaultValue": null,
+                            "options": null,
+                            "hidden": false
+                        },
+                        {
+                            "fieldType": "single_line_text",
+                            "name": "last_name",
+                            "label": "Last Name",
+                            "required": true,
+                            "placeholder": "Enter last name",
+                            "defaultValue": null,
+                            "options": null,
+                            "hidden": false
+                        },
+                        {
+                            "fieldType": "single_line_text",
+                            "name": "email",
+                            "label": "Email",
+                            "required": true,
+                            "placeholder": "Enter email",
+                            "defaultValue": null,
+                            "options": null,
+                            "hidden": false
+                        },
+                        {
+                            "fieldType": "single_line_text",
+                            "name": "phone_number",
+                            "label": "Phone Number",
+                            "required": true,
+                            "placeholder": "Enter phone number",
+                            "defaultValue": null,
+                            "options": null,
+                            "hidden": false
+                        },
+                        {
+                            "fieldType": "single_line_text",
+                            "name": "job_title",
+                            "label": "Job Title",
+                            "required": true,
+                            "placeholder": "Enter job title",
+                            "defaultValue": null,
+                            "options": null,
+                            "hidden": false
+                        },
+                        {
+                            "fieldType": "single_line_text",
+                            "name": "company",
+                            "label": "Company",
+                            "required": true,
+                            "placeholder": "Enter company",
+                            "defaultValue": null,
+                            "options": null,
+                            "hidden": false
+                        }
+                    ]
+                }
+            ],
+            "legalConsentOptions": null,
+            "createdAt": "2023-05-22T15:12:35",
+            "updatedAt": "2024-04-24T02:18:41"
+        },
+        "15eb73ca-66a1-4b03-ada0-d62c1aa8f751": {
+            "id": "15eb73ca-66a1-4b03-ada0-d62c1aa8f751",
+            "name": "Free Trial Signup",
+            "submitText": "Submit Free Trial Signup",
+            "fieldGroups": [
+                {
+                    "groupType": "default",
+                    "richTextType": "text",
+                    "richText": "",
+                    "fields": [
+                        {
+                            "fieldType": "single_line_text",
+                            "name": "first_name",
+                            "label": "First Name",
+                            "required": true,
+                            "placeholder": "Enter first name",
+                            "defaultValue": null,
+                            "options": null,
+                            "hidden": false
+                        },
+                        {
+                            "fieldType": "single_line_text",
+                            "name": "last_name",
+                            "label": "Last Name",
+                            "required": true,
+                            "placeholder": "Enter last name",
+                            "defaultValue": null,
+                            "options": null,
+                            "hidden": false
+                        },
+                        {
+                            "fieldType": "single_line_text",
+                            "name": "email",
+                            "label": "Email",
+                            "required": true,
+                            "placeholder": "Enter email",
+                            "defaultValue": null,
+                            "options": null,
+                            "hidden": false
+                        },
+                        {
+                            "fieldType": "single_line_text",
+                            "name": "company",
+                            "label": "Company",
+                            "required": true,
+                            "placeholder": "Enter company",
+                            "defaultValue": null,
+                            "options": null,
+                            "hidden": false
+                        }
+                    ]
+                }
+            ],
+            "legalConsentOptions": null,
+            "createdAt": "2023-05-02T09:52:12",
+            "updatedAt": "2024-01-27T14:42:27"
+        },
+        "9b2782a9-f3fd-4864-af04-1e41c953a030": {
+            "id": "9b2782a9-f3fd-4864-af04-1e41c953a030",
+            "name": "Webinar Registration",
+            "submitText": "Submit Webinar Registration",
+            "fieldGroups": [
+                {
+                    "groupType": "default",
+                    "richTextType": "text",
+                    "richText": "",
+                    "fields": [
+                        {
+                            "fieldType": "single_line_text",
+                            "name": "first_name",
+                            "label": "First Name",
+                            "required": true,
+                            "placeholder": "Enter first name",
+                            "defaultValue": null,
+                            "options": null,
+                            "hidden": false
+                        },
+                        {
+                            "fieldType": "single_line_text",
+                            "name": "last_name",
+                            "label": "Last Name",
+                            "required": true,
+                            "placeholder": "Enter last name",
+                            "defaultValue": null,
+                            "options": null,
+                            "hidden": false
+                        },
+                        {
+                            "fieldType": "single_line_text",
+                            "name": "email",
+                            "label": "Email",
+                            "required": true,
+                            "placeholder": "Enter email",
+                            "defaultValue": null,
+                            "options": null,
+                            "hidden": false
+                        },
+                        {
+                            "fieldType": "single_line_text",
+                            "name": "job_title",
+                            "label": "Job Title",
+                            "required": true,
+                            "placeholder": "Enter job title",
+                            "defaultValue": null,
+                            "options": null,
+                            "hidden": false
+                        }
+                    ]
+                }
+            ],
+            "legalConsentOptions": null,
+            "createdAt": "2024-09-18T09:03:09",
+            "updatedAt": "2024-01-23T04:29:22"
+        },
+        "8b95155e-6c51-4ddb-aa17-1eb5e9423b07": {
+            "id": "8b95155e-6c51-4ddb-aa17-1eb5e9423b07",
+            "name": "Newsletter Subscription",
+            "submitText": "Submit Newsletter Subscription",
+            "fieldGroups": [
+                {
+                    "groupType": "default",
+                    "richTextType": "text",
+                    "richText": "",
+                    "fields": [
+                        {
+                            "fieldType": "single_line_text",
+                            "name": "email",
+                            "label": "Email",
+                            "required": true,
+                            "placeholder": "Enter email",
+                            "defaultValue": null,
+                            "options": null,
+                            "hidden": false
+                        }
+                    ]
+                }
+            ],
+            "legalConsentOptions": null,
+            "createdAt": "2023-12-07T19:46:41",
+            "updatedAt": "2024-10-21T12:38:02"
+        },
+        "fb4d6ac4-763c-4037-9cae-83d0ff89dc33": {
+            "id": "fb4d6ac4-763c-4037-9cae-83d0ff89dc33",
+            "name": "Demo Request",
+            "submitText": "Submit Demo Request",
+            "fieldGroups": [
+                {
+                    "groupType": "default",
+                    "richTextType": "text",
+                    "richText": "",
+                    "fields": [
+                        {
+                            "fieldType": "single_line_text",
+                            "name": "first_name",
+                            "label": "First Name",
+                            "required": true,
+                            "placeholder": "Enter first name",
+                            "defaultValue": null,
+                            "options": null,
+                            "hidden": false
+                        },
+                        {
+                            "fieldType": "single_line_text",
+                            "name": "last_name",
+                            "label": "Last Name",
+                            "required": true,
+                            "placeholder": "Enter last name",
+                            "defaultValue": null,
+                            "options": null,
+                            "hidden": false
+                        },
+                        {
+                            "fieldType": "single_line_text",
+                            "name": "email",
+                            "label": "Email",
+                            "required": true,
+                            "placeholder": "Enter email",
+                            "defaultValue": null,
+                            "options": null,
+                            "hidden": false
+                        },
+                        {
+                            "fieldType": "single_line_text",
+                            "name": "phone_number",
+                            "label": "Phone Number",
+                            "required": true,
+                            "placeholder": "Enter phone number",
+                            "defaultValue": null,
+                            "options": null,
+                            "hidden": false
+                        },
+                        {
+                            "fieldType": "single_line_text",
+                            "name": "company",
+                            "label": "Company",
+                            "required": true,
+                            "placeholder": "Enter company",
+                            "defaultValue": null,
+                            "options": null,
+                            "hidden": false
+                        },
+                        {
+                            "fieldType": "single_line_text",
+                            "name": "message",
+                            "label": "Message",
+                            "required": true,
+                            "placeholder": "Enter message",
+                            "defaultValue": null,
+                            "options": null,
+                            "hidden": false
+                        }
+                    ]
+                }
+            ],
+            "legalConsentOptions": null,
+            "createdAt": "2024-06-11T05:01:27",
+            "updatedAt": "2024-10-19T06:38:21"
+        }
+    },
+    "marketing_events": {
+        "gads-456-7890": {
+            "customProperties": [
+                {
+                    "sourceId": "src-123",
+                    "selectedByUser": true,
+                    "sourceLabel": "User Input",
+                    "source": "CRM_UI",
+                    "updatedByUserId": 12345,
+                    "persistenceTimestamp": 1672531200000,
+                    "sourceMetadata": "base64encoded==",
+                    "dataSensitivity": "none",
+                    "unit": "count",
+                    "requestId": "req-abc",
+                    "isEncrypted": false,
+                    "name": "location",
+                    "useTimestampAsPersistenceTimestamp": true,
+                    "value": "Online",
+                    "selectedByUserTimestamp": 1672531200000,
+                    "timestamp": 1672531200000,
+                    "isLargeValue": false,
+                    "sourceUpstreamDeployable": "app-service",
+                    "sourceVid": [
+                        1,
+                        2,
+                        3
+                    ]
+                }
+            ],
+            "endDateTime": "2024-04-09T11:48:26",
+            "eventDescription": "Join us for Mobile World Congress to learn about Trade Show topics.",
+            "eventName": "CES 2024",
+            "eventOrganizer": "Acme Corp",
+            "eventType": "Trade Show",
+            "eventUrl": "https://example.com/events/2",
+            "externalAccountId": "123-456-7890",
+            "externalEventId": "gads-456-7890",
+            "startDateTime": "2024-02-03T20:21:10",
+            "attendees": {},
+            "id": "3cab4b43-bdfb-4656-90f0-1b6ebf5086c8",
+            "registrants": 0,
+            "eventCancelled": false,
+            "eventCompleted": false,
+            "noShows": 0,
+            "cancellations": 0,
+            "objectId": "3cab4b43-bdfb-4656-90f0-1b6ebf5086c8",
+            "createdAt": "2024-01-01T10:00:00Z",
+            "updatedAt": "2024-01-01T10:00:00Z"
+        },
+        "sf-0015g00000XyzAbCdE": {
+            "customProperties": [
+                {
+                    "sourceId": "src-123",
+                    "selectedByUser": true,
+                    "sourceLabel": "User Input",
+                    "source": "CRM_UI",
+                    "updatedByUserId": 12345,
+                    "persistenceTimestamp": 1672531200000,
+                    "sourceMetadata": "base64encoded==",
+                    "dataSensitivity": "none",
+                    "unit": "count",
+                    "requestId": "req-abc",
+                    "isEncrypted": false,
+                    "name": "location",
+                    "useTimestampAsPersistenceTimestamp": true,
+                    "value": "Online",
+                    "selectedByUserTimestamp": 1672531200000,
+                    "timestamp": 1672531200000,
+                    "isLargeValue": false,
+                    "sourceUpstreamDeployable": "app-service",
+                    "sourceVid": [
+                        1,
+                        2,
+                        3
+                    ]
+                }
+            ],
+            "endDateTime": "2024-02-28T18:26:57",
+            "eventDescription": "Join us for Web Development with React to learn about Online Course topics.",
+            "eventName": "Web Development with React",
+            "eventOrganizer": "Acme Corp",
+            "eventType": "Online Course",
+            "eventUrl": "https://example.com/events/5",
+            "externalAccountId": "0015g00000XyzAbCdE",
+            "externalEventId": "sf-0015g00000XyzAbCdE",
+            "startDateTime": "2024-02-23T13:13:03",
+            "attendees": {},
+            "id": "7a412b89-5dfe-4a40-9168-4af43aa1df3d",
+            "registrants": 0,
+            "eventCancelled": false,
+            "eventCompleted": false,
+            "noShows": 0,
+            "cancellations": 0,
+            "objectId": "7a412b89-5dfe-4a40-9168-4af43aa1df3d",
+            "createdAt": "2024-01-01T10:00:00Z",
+            "updatedAt": "2024-01-01T10:00:00Z"
+        },
+        "fb-9876543210": {
+            "customProperties": [
+                {
+                    "sourceId": "src-123",
+                    "selectedByUser": true,
+                    "sourceLabel": "User Input",
+                    "source": "CRM_UI",
+                    "updatedByUserId": 12345,
+                    "persistenceTimestamp": 1672531200000,
+                    "sourceMetadata": "base64encoded==",
+                    "dataSensitivity": "none",
+                    "unit": "count",
+                    "requestId": "req-abc",
+                    "isEncrypted": false,
+                    "name": "location",
+                    "useTimestampAsPersistenceTimestamp": true,
+                    "value": "Online",
+                    "selectedByUserTimestamp": 1672531200000,
+                    "timestamp": 1672531200000,
+                    "isLargeValue": false,
+                    "sourceUpstreamDeployable": "app-service",
+                    "sourceVid": [
+                        1,
+                        2,
+                        3
+                    ]
+                }
+            ],
+            "endDateTime": "2024-04-03T05:23:01",
+            "eventDescription": "Join us for Content Creation Masterclass to learn about Workshop topics.",
+            "eventName": "Gridwell Analytics Workshop",
+            "eventOrganizer": "Acme Corp",
+            "eventType": "Workshop",
+            "eventUrl": "https://example.com/events/3",
+            "externalAccountId": "act_9876543210",
+            "externalEventId": "fb-9876543210",
+            "startDateTime": "2024-04-14T09:29:35",
+            "attendees": {},
+            "id": "06b8bca3-2e7f-40e7-9c98-c5a60498d84b",
+            "registrants": 0,
+            "eventCancelled": false,
+            "eventCompleted": false,
+            "noShows": 0,
+            "cancellations": 0,
+            "objectId": "06b8bca3-2e7f-40e7-9c98-c5a60498d84b",
+            "createdAt": "2024-01-01T10:00:00Z",
+            "updatedAt": "2024-01-01T10:00:00Z"
+        },
+        "twtr-445566": {
+            "customProperties": [
+                {
+                    "sourceId": "src-123",
+                    "selectedByUser": true,
+                    "sourceLabel": "User Input",
+                    "source": "CRM_UI",
+                    "updatedByUserId": 12345,
+                    "persistenceTimestamp": 1672531200000,
+                    "sourceMetadata": "base64encoded==",
+                    "dataSensitivity": "none",
+                    "unit": "count",
+                    "requestId": "req-abc",
+                    "isEncrypted": false,
+                    "name": "location",
+                    "useTimestampAsPersistenceTimestamp": true,
+                    "value": "Online",
+                    "selectedByUserTimestamp": 1672531200000,
+                    "timestamp": 1672531200000,
+                    "isLargeValue": false,
+                    "sourceUpstreamDeployable": "app-service",
+                    "sourceVid": [
+                        1,
+                        2,
+                        3
+                    ]
+                }
+            ],
+            "endDateTime": "2024-08-12T12:38:51",
+            "eventDescription": "Join us for Cloud Computing World Forum to learn about Conference topics.",
+            "eventName": "Digital Transformation Summit",
+            "eventOrganizer": "Acme Corp",
+            "eventType": "Conference",
+            "eventUrl": "https://example.com/events/4",
+            "externalAccountId": "445566",
+            "externalEventId": "twtr-445566",
+            "startDateTime": "2024-10-08T07:42:46",
+            "attendees": {},
+            "id": "64a7488c-406c-4d3c-93e8-043671900570",
+            "registrants": 0,
+            "eventCancelled": false,
+            "eventCompleted": false,
+            "noShows": 0,
+            "cancellations": 0,
+            "objectId": "64a7488c-406c-4d3c-93e8-043671900570",
+            "createdAt": "2024-01-01T10:00:00Z",
+            "updatedAt": "2024-01-01T10:00:00Z"
+        },
+        "custom-ACCT-2024-XYZ789": {
+            "customProperties": [
+                {
+                    "sourceId": "src-123",
+                    "selectedByUser": true,
+                    "sourceLabel": "User Input",
+                    "source": "CRM_UI",
+                    "updatedByUserId": 12345,
+                    "persistenceTimestamp": 1672531200000,
+                    "sourceMetadata": "base64encoded==",
+                    "dataSensitivity": "none",
+                    "unit": "count",
+                    "requestId": "req-abc",
+                    "isEncrypted": false,
+                    "name": "location",
+                    "useTimestampAsPersistenceTimestamp": true,
+                    "value": "Online",
+                    "selectedByUserTimestamp": 1672531200000,
+                    "timestamp": 1672531200000,
+                    "isLargeValue": false,
+                    "sourceUpstreamDeployable": "app-service",
+                    "sourceVid": [
+                        1,
+                        2,
+                        3
+                    ]
+                }
+            ],
+            "endDateTime": "2024-10-15T20:08:12",
+            "eventDescription": "Join us for AI & Machine Learning Symposium to learn about AI trends.",
+            "eventName": "AI & Machine Learning Symposium",
+            "eventOrganizer": "Acme Corp",
+            "eventType": "Symposium",
+            "eventUrl": "https://example.com/events/6",
+            "externalAccountId": "ACCT-2024-XYZ789",
+            "externalEventId": "custom-ACCT-2024-XYZ789",
+            "startDateTime": "2024-11-20T15:00:00",
+            "attendees": {},
+            "id": "6244e90e-c32e-443d-91cb-5968e9f83a6c",
+            "registrants": 0,
+            "eventCancelled": false,
+            "eventCompleted": false,
+            "noShows": 0,
+            "cancellations": 0,
+            "objectId": "6244e90e-c32e-443d-91cb-5968e9f83a6c",
+            "createdAt": "2024-11-01T10:00:00Z",
+            "updatedAt": "2024-11-01T10:00:00Z"
+        }
+    },
+    "subscription_definitions": [
+        {
+            "subscription_id": "e422b3e1-e014-4a83-a4f0-e77894c9c608",
+            "name": "Newsletter",
+            "description": "Receive Daily updates about Newsletter.",
+            "frequency": "Daily",
+            "active": true
+        },
+        {
+            "subscription_id": "35dd4e8d-c209-4f4c-b0b2-1af31dfa5a3c",
+            "name": "Product Updates",
+            "description": "Receive Weekly updates about Product Updates.",
+            "frequency": "Weekly",
+            "active": true
+        },
+        {
+            "subscription_id": "6ab03171-9bf8-4f6e-9997-0fbf3732bcc5",
+            "name": "Blog Updates",
+            "description": "Receive Monthly updates about Blog Updates.",
+            "frequency": "Monthly",
+            "active": true
+        },
+        {
+            "subscription_id": "1cb3fb2f-9b6e-44ee-a2da-6d01c5a00661",
+            "name": "Event Notifications",
+            "description": "Receive Quarterly updates about Event Notifications.",
+            "frequency": "Quarterly",
+            "active": true
+        },
+        {
+            "subscription_id": "80df1992-9649-4312-9d63-5b2226d1a6a0",
+            "name": "Promotional Offers",
+            "description": "Receive Daily updates about Promotional Offers.",
+            "frequency": "Daily",
+            "active": true
+        }
+    ],
+    "subscriptions": {
+        "35dd4e8d-c209-4f4c-b0b2-1af31dfa5a3c": {
+            "id": "35dd4e8d-c209-4f4c-b0b2-1af31dfa5a3c",
+            "endpoint": null,
+            "subscriptionDetails": {
+                "contact_id": "cf9e6433-d272-4370-b30e-1b29d68f923b",
+                "subscription_id": "35dd4e8d-c209-4f4c-b0b2-1af31dfa5a3c",
+                "registration_date": "2024-03-08T21:47:41",
+                "status": "No-show"
+            },
+            "active": true
+        },
+        "e422b3e1-e014-4a83-a4f0-e77894c9c608": {
+            "id": "e422b3e1-e014-4a83-a4f0-e77894c9c608",
+            "endpoint": null,
+            "subscriptionDetails": {
+                "contact_id": "54c46dcb-52b6-42ee-aa56-65bae09cec99",
+                "subscription_id": "e422b3e1-e014-4a83-a4f0-e77894c9c608",
+                "subscribed": true,
+                "opt_in_date": null
+            },
+            "active": true
+        },
+        "6ab03171-9bf8-4f6e-9997-0fbf3732bcc5": {
+            "id": "6ab03171-9bf8-4f6e-9997-0fbf3732bcc5",
+            "endpoint": null,
+            "subscriptionDetails": {
+                "contact_id": "462b28e2-dadb-4922-ba3e-5463653f9263",
+                "subscription_id": "6ab03171-9bf8-4f6e-9997-0fbf3732bcc5",
+                "subscribed": false,
+                "opt_in_date": "2024-01-20T21:10:54"
+            },
+            "active": true
+        }
+    }
+}

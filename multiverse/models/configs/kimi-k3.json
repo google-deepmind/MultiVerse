@@ -1,0 +1,39 @@
+{
+  "alias": "kimi_k3",
+  "name": "moonshotai/kimi-k3",
+  "provider": "openrouter",
+  "whole_toolset_discovery": true,
+  "openrouter_provider_pin": [
+    "moonshotai"
+  ],
+  "capabilities": {
+    "context_window": 1048576,
+    "max_output_tokens": 65535,
+    "supports_thinking": true,
+    "supports_sampling": true,
+    "input_modalities": [
+      "text",
+      "image",
+      "video"
+    ],
+    "attachment": true,
+    "thinking_efforts": [
+      "low",
+      "medium",
+      "high"
+    ]
+  },
+  "generation": {
+    "thinking_level": "high"
+  },
+  "pricing": {
+    "input": 3,
+    "output": 15,
+    "cache_read": 0.3
+  },
+  "metadata": {
+    "display_name": "Kimi K3",
+    "family": "kimi-k3",
+    "release_date": "2026-07-16"
+  }
+}

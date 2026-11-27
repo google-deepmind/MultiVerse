@@ -1,0 +1,599 @@
+{
+  "name": "patch_message",
+  "description": "Updates an existing Chat message (partial update via updateMask). If allowMissing is true and the message is not found, creates a new message with a client-assigned id.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "description": "Required. Resource name of the message to update. Format: spaces/{space}/messages/{message}. For client-assigned IDs use: spaces/{space}/messages/client-{custom_id}",
+        "minLength": 1,
+        "pattern": "^spaces/[^/]+/messages/[^/]+$",
+        "type": "string",
+        "nullable": false
+      },
+      "updateMask": {
+        "description": "Required. Comma-separated list of fields to update. Valid values: 'text', 'attachment', or '*' for all supported fields",
+        "minLength": 1,
+        "type": "string",
+        "nullable": false
+      },
+      "allowMissing": {
+        "type": "boolean",
+        "description": "Optional. If True and message not found, creates a new message (requires client-assigned ID starting with 'client-'). Defaults to False.",
+        "nullable": true,
+        "default": false
+      },
+      "message": {
+        "description": "Model for patch_message message parameter - accepts a partial message for updates.\n\nAll fields are optional. Fields set to None will clear existing values.\nOnly fields specified in updateMask will be applied.",
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Optional. Plain-text body of the message.",
+            "nullable": true,
+            "default": null
+          },
+          "attachment": {
+            "type": "array",
+            "items": {
+              "description": "Input model for a message attachment.",
+              "type": "object",
+              "properties": {
+                "name": {
+                  "pattern": "^(spaces/[^/]+/attachments/[^/]+|spaces/[^/]+/messages/[^/]+/attachments/[^/]+)$",
+                  "type": "string",
+                  "description": "Optional. Resource name of the attachment, in the form `spaces/{space}/attachments/{attachment}` or `spaces/{space}/messages/{message}/attachments/{attachment}`.",
+                  "nullable": true,
+                  "default": null
+                },
+                "contentName": {
+                  "description": "Output only. The original file name for the content, not the full path.",
+                  "default": "",
+                  "maxLength": 255,
+                  "type": "string",
+                  "nullable": false
+                },
+                "contentType": {
+                  "description": "Output only. The content type (MIME type) of the file.",
+                  "default": "",
+                  "type": "string",
+                  "nullable": false
+                },
+                "attachmentDataRef": {
+                  "description": "A reference to the attachment data.",
+                  "type": "object",
+                  "properties": {
+                    "resourceName": {
+                      "type": "string",
+                      "description": "Optional. The resource name of the attachment data. This field is used with the media API to download the attachment data.",
+                      "nullable": true,
+                      "default": null
+                    },
+                    "attachmentUploadToken": {
+                      "type": "string",
+                      "description": "Optional. Opaque token containing a reference to an uploaded attachment. Treated by clients as an opaque string and used to create or update Chat messages with attachments.",
+                      "nullable": true,
+                      "default": null
+                    }
+                  },
+                  "required": [],
+                  "nullable": true,
+                  "default": null
+                }
+              },
+              "required": [],
+              "nullable": false
+            },
+            "description": "User-uploaded attachments. Set to None or empty list to clear.",
+            "nullable": true,
+            "default": null
+          }
+        },
+        "required": [],
+        "nullable": true,
+        "default": null
+      }
+    },
+    "required": [
+      "name",
+      "updateMask"
+    ]
+  },
+  "response": {
+    "description": "Message returned by update/patch: same as ``Message`` but the listed fields are omitted from serialization.",
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "description": "Optional. Plain-text body of the message. The first link to an image, video, or web page generates a preview chip. You can also @mention a GridwellChat user, or everyone in the space. To learn about creating text messages, see Send a message.",
+        "nullable": true,
+        "default": null
+      },
+      "name": {
+        "description": "Identifier. Resource name of the message. Format: `spaces/{space}/messages/{message}` Where `{space}` is the ID of the space where the message is posted and `{message}` is a system-assigned ID for the message. For example, `spaces/AAAAAAAAAAA/messages/BBBBBBBBBBB.BBBBBBBBBBB`. If you set a custom ID when you create a message, you can use this ID to specify the message in a request by replacing `{message}` with the value from the `clientAssignedMessageId` field. For example, `spaces/AAAAAAAAAAA/messages/client-custom-name`. For details, see Name a message.",
+        "pattern": "^spaces/[^/]+/messages/[^/]+$",
+        "type": "string",
+        "nullable": false
+      },
+      "createTime": {
+        "format": "date-time",
+        "type": "string",
+        "description": "Optional. Immutable. For spaces created in Chat, the time at which the message was created. This field is output only, except when used in import mode spaces. For import mode spaces, set this field to the historical timestamp at which the message was created in the source in order to preserve the original creation time.",
+        "nullable": true,
+        "default": null
+      },
+      "lastUpdateTime": {
+        "format": "date-time",
+        "type": "string",
+        "description": "Output only. The time at which the message was last edited by a user. If the message has never been edited, this field is empty.",
+        "nullable": true,
+        "default": null
+      },
+      "fallbackText": {
+        "type": "string",
+        "description": "Optional. A plain-text description of the message's cards, used when the actual cards can't be displayed—for example, mobile notifications.",
+        "nullable": true,
+        "default": null
+      },
+      "argumentText": {
+        "type": "string",
+        "description": "Output only. Plain-text body of the message with all Chat app mentions stripped out.",
+        "nullable": true,
+        "default": null
+      },
+      "requestId": {
+        "type": "string",
+        "description": "Optional. A unique identifier for the message. This identifier is used to ensure that the message is not processed multiple times. If you set a custom ID when you create a message, you can use this ID to specify the message in a request by replacing `{message}` with the value from the `clientAssignedMessageId` field. For example, `spaces/AAAAAAAAAAA/messages/client-custom-name`. For details, see Name a message.",
+        "nullable": true,
+        "default": null
+      },
+      "sender": {
+        "description": "A user in GridwellChat. When returned as an output from a request, if your Chat app authenticates as a user, the output for a `User` resource only populates the user's `name` and `type`.",
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "Resource name for a GridwellChat user. Format: `users/{user}`. `users/app` can be used as an alias for the calling app bot user. For human users, `{user}` is the same user identifier as: - the `id` for the Person in the People API. For example, `users/123456789` in Chat API represents the same person as the `123456789` Person profile ID in People API. - the `id` for a user in the Admin SDK Directory API. Only the canonical resource name (for example `users/123456789`) will be returned from the API.",
+            "pattern": "^users/[^/]+$",
+            "type": "string",
+            "nullable": false
+          },
+          "type": {
+            "type": "string",
+            "description": "User type.",
+            "nullable": true,
+            "default": null
+          },
+          "displayName": {
+            "minLength": 1,
+            "type": "string",
+            "description": "Output only. The user's display name.",
+            "nullable": true,
+            "default": null
+          },
+          "domainId": {
+            "type": "string",
+            "description": "Unique identifier of the user's Gridwell Workspace domain.",
+            "nullable": true,
+            "default": null
+          },
+          "isAnonymous": {
+            "type": "boolean",
+            "description": "Output only. When `true`, the user is deleted or their profile is not visible.",
+            "nullable": true,
+            "default": false
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "nullable": true,
+        "default": null
+      },
+      "deleteTime": {
+        "format": "date-time",
+        "type": "string",
+        "description": "Output only. The time at which the message was deleted in GridwellChat. If the message is never deleted, this field is empty.",
+        "nullable": true,
+        "default": null
+      },
+      "formattedText": {
+        "type": "string",
+        "description": "Output only. Contains the message `text` with markups added to communicate formatting. This field might not capture all formatting visible in the UI, but includes the following: * Markup syntax for bold, italic, strikethrough, monospace, monospace block, and bulleted list. * User mentions using the format ``. * Custom hyperlinks using the format `<{url}|{rendered_text}>` where the first string is the URL and the second is the rendered text—for example, ``. * Custom emoji using the format `:{emoji_name}:`—for example, `:smile:`. This doesn't apply to Unicode emoji, such as `U+1F600` for a grinning face emoji. * Bullet list items using asterisks (`*`)—for example, `* item`. For more information, see View text formatting sent in a message",
+        "nullable": true,
+        "default": null
+      },
+      "thread": {
+        "description": "A thread in a GridwellChat space. If you specify a thread when creating a message, you can set the `messageReplyOption` field to determine what happens if no matching thread is found.",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Identifier. Resource name of the thread. Example: `spaces/{space}/threads/{thread}`",
+            "nullable": true,
+            "default": null
+          },
+          "threadKey": {
+            "type": "string",
+            "description": "Optional. Input for creating or updating a thread. Otherwise, output only. ID for the thread. Supports up to 4000 characters. This ID is unique to the Chat app that sets it. For example, if multiple Chat apps create a message using the same thread key, the messages are posted in different threads. To reply in a thread created by a person or another Chat app, specify the thread `name` field instead.",
+            "nullable": true,
+            "default": null
+          }
+        },
+        "required": [],
+        "nullable": true,
+        "default": null
+      },
+      "space": {
+        "description": "A reference to a space where a message was sent.",
+        "type": "object",
+        "properties": {
+          "name": {
+            "pattern": "^spaces/[^/]+$",
+            "type": "string",
+            "description": "The unique name of the space.",
+            "nullable": true,
+            "default": null
+          },
+          "type": {
+            "type": "string",
+            "description": "This field is no longer used. Use `spaceType` instead.",
+            "nullable": true,
+            "default": null
+          },
+          "spaceType": {
+            "description": "The type of space. Required when creating or updating a space. Output only for other usage.",
+            "enum": [
+              "SPACE_TYPE_UNSPECIFIED",
+              "SPACE",
+              "GROUP_CHAT",
+              "DIRECT_MESSAGE"
+            ],
+            "type": "string",
+            "nullable": true,
+            "default": null
+          }
+        },
+        "required": [],
+        "nullable": true,
+        "default": null
+      },
+      "slashCommand": {
+        "description": "Metadata about a slash command in GridwellChat.",
+        "type": "object",
+        "properties": {
+          "commandId": {
+            "description": "The ID of the slash command.",
+            "type": "string",
+            "nullable": false
+          }
+        },
+        "required": [
+          "commandId"
+        ],
+        "nullable": true,
+        "default": null
+      },
+      "attachment": {
+        "type": "array",
+        "items": {
+          "description": "An attachment in GridwellChat.",
+          "type": "object",
+          "properties": {
+            "name": {
+              "pattern": "^(spaces/[^/]+/attachments/[^/]+|spaces/[^/]+/messages/[^/]+/attachments/[^/]+)$",
+              "type": "string",
+              "description": "Optional. Resource name of the attachment, in the form `spaces/{space}/messages/{message}/attachments/{attachment}`.",
+              "nullable": true,
+              "default": null
+            },
+            "contentName": {
+              "description": "Output only. The original file name for the content, not the full path.",
+              "default": "",
+              "maxLength": 255,
+              "type": "string",
+              "nullable": false
+            },
+            "contentType": {
+              "description": "Output only. The content type (MIME type) of the file.",
+              "default": "",
+              "type": "string",
+              "nullable": false
+            },
+            "attachmentDataRef": {
+              "description": "A reference to the attachment data.",
+              "type": "object",
+              "properties": {
+                "resourceName": {
+                  "type": "string",
+                  "description": "Optional. The resource name of the attachment data. This field is used with the media API to download the attachment data.",
+                  "nullable": true,
+                  "default": null
+                },
+                "attachmentUploadToken": {
+                  "type": "string",
+                  "description": "Optional. Opaque token containing a reference to an uploaded attachment. Treated by clients as an opaque string and used to create or update Chat messages with attachments.",
+                  "nullable": true,
+                  "default": null
+                }
+              },
+              "required": [],
+              "nullable": true,
+              "default": null
+            },
+            "driveDataRef": {
+              "description": "A reference to a GridwellDrive file (attachment / link).",
+              "type": "object",
+              "properties": {
+                "driveFileId": {
+                  "description": "The ID for the drive file. Use with the Drive API.",
+                  "type": "string",
+                  "nullable": false
+                }
+              },
+              "required": [
+                "driveFileId"
+              ],
+              "nullable": true,
+              "default": null
+            },
+            "thumbnailUri": {
+              "description": "Output only. The thumbnail URL which should be used to preview the attachment to a human user. Chat apps shouldn't use this URL to download attachment content.",
+              "default": "",
+              "type": "string",
+              "nullable": false
+            },
+            "downloadUri": {
+              "description": "Output only. The download URL which should be used to allow a human user to download the attachment. Chat apps shouldn't use this URL to download attachment content.",
+              "default": "",
+              "type": "string",
+              "nullable": false
+            },
+            "source": {
+              "description": "Output only. The source of the attachment.",
+              "type": "string",
+              "nullable": true,
+              "enum": [
+                "UPLOADED_CONTENT",
+                "DRIVE_FILE"
+              ]
+            }
+          },
+          "required": [],
+          "nullable": false
+        },
+        "description": "Optional. User-uploaded attachment.",
+        "nullable": true
+      },
+      "matchedUrl": {
+        "description": "A matched URL in a Chat message. Chat apps can preview matched URLs. For more information, see Preview links.",
+        "type": "object",
+        "properties": {
+          "url": {
+            "description": "Output only. The URL that was matched.",
+            "type": "string",
+            "nullable": false
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "nullable": true,
+        "default": null
+      },
+      "threadReply": {
+        "type": "boolean",
+        "description": "Output only. When `true`, the message is a response in a reply thread. When `false`, the message is visible in the space's top-level conversation as either the first message of a thread or a message with no threaded replies. If the space doesn't support reply in threads, this field is always `false`.",
+        "nullable": true,
+        "default": null
+      },
+      "clientAssignedMessageId": {
+        "type": "string",
+        "description": "Optional. A custom ID for the message. You can use field to identify a message, or to get, delete, or update a message. To set a custom ID, specify the `messageId` field when you create the message. For details, see Name a message.",
+        "nullable": true,
+        "default": null
+      },
+      "emojiReactionSummaries": {
+        "description": "Output only. The list of emoji reaction summaries on the message.",
+        "type": "array",
+        "items": {
+          "description": "The number of people who reacted to a message with a specific emoji.",
+          "type": "object",
+          "properties": {
+            "emoji": {
+              "description": "An emoji that is used as a reaction to a message.",
+              "type": "object",
+              "properties": {
+                "unicode": {
+                  "type": "string",
+                  "description": "Optional. A basic emoji represented by a unicode string.",
+                  "nullable": true,
+                  "default": null
+                },
+                "customEmoji": {
+                  "description": "Represents a custom emoji.",
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "description": "Identifier. The resource name of the custom emoji, assigned by the server. Format: `customEmojis/{customEmoji}`",
+                      "type": "string",
+                      "nullable": false
+                    },
+                    "uid": {
+                      "description": "Output only. Unique key for the custom emoji resource.",
+                      "type": "string",
+                      "nullable": false
+                    },
+                    "emojiName": {
+                      "type": "string",
+                      "description": "Optional. Immutable. User-provided name for the custom emoji, which is unique within the organization.",
+                      "nullable": true,
+                      "default": null
+                    },
+                    "temporaryImageUri": {
+                      "type": "string",
+                      "description": "Output only. A temporary image URL for the custom emoji, valid for at least 10 minutes.",
+                      "nullable": true,
+                      "default": null
+                    },
+                    "payload": {
+                      "description": "Payload data for the custom emoji.",
+                      "type": "object",
+                      "properties": {
+                        "fileContent": {
+                          "description": "Required. Input only. The image used for the custom emoji. The payload must be under 256 KB and the dimension of the image must be square and between 64 and 500 pixels. The restrictions are subject to change.",
+                          "type": "string",
+                          "nullable": false
+                        },
+                        "filename": {
+                          "description": "Required. Input only. The image file name. Supported file extensions: `.png`, `.jpg`, `.gif`.",
+                          "type": "string",
+                          "nullable": false
+                        }
+                      },
+                      "required": [
+                        "fileContent",
+                        "filename"
+                      ],
+                      "nullable": true,
+                      "default": null
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "uid"
+                  ],
+                  "nullable": true,
+                  "default": null
+                }
+              },
+              "required": [],
+              "nullable": true,
+              "default": null
+            },
+            "reactionCount": {
+              "type": "integer",
+              "description": "Output only. The total number of reactions using the associated emoji.",
+              "nullable": true,
+              "default": null
+            }
+          },
+          "required": [],
+          "nullable": false
+        },
+        "nullable": false
+      },
+      "privateMessageViewer": {
+        "description": "A user in GridwellChat. When returned as an output from a request, if your Chat app authenticates as a user, the output for a `User` resource only populates the user's `name` and `type`.",
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "Resource name for a GridwellChat user. Format: `users/{user}`. `users/app` can be used as an alias for the calling app bot user. For human users, `{user}` is the same user identifier as: - the `id` for the Person in the People API. For example, `users/123456789` in Chat API represents the same person as the `123456789` Person profile ID in People API. - the `id` for a user in the Admin SDK Directory API. Only the canonical resource name (for example `users/123456789`) will be returned from the API.",
+            "pattern": "^users/[^/]+$",
+            "type": "string",
+            "nullable": false
+          },
+          "type": {
+            "type": "string",
+            "description": "User type.",
+            "nullable": true,
+            "default": null
+          },
+          "displayName": {
+            "minLength": 1,
+            "type": "string",
+            "description": "Output only. The user's display name.",
+            "nullable": true,
+            "default": null
+          },
+          "domainId": {
+            "type": "string",
+            "description": "Unique identifier of the user's Gridwell Workspace domain.",
+            "nullable": true,
+            "default": null
+          },
+          "isAnonymous": {
+            "type": "boolean",
+            "description": "Output only. When `true`, the user is deleted or their profile is not visible.",
+            "nullable": true,
+            "default": false
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "nullable": true,
+        "default": null
+      },
+      "deletionMetadata": {
+        "description": "Information about a deleted message. A message is deleted when `delete_time` is set.",
+        "type": "object",
+        "properties": {
+          "deletionType": {
+            "type": "string",
+            "description": "Indicates who deleted the message.",
+            "nullable": true,
+            "default": null,
+            "enum": [
+              "ADMIN",
+              "APP_MESSAGE_EXPIRY",
+              "CREATOR",
+              "CREATOR_VIA_APP",
+              "DELETION_TYPE_UNSPECIFIED",
+              "SPACE_MEMBER",
+              "SPACE_OWNER",
+              "SPACE_OWNER_VIA_APP"
+            ]
+          }
+        },
+        "required": [],
+        "nullable": true,
+        "default": null
+      },
+      "quotedMessageMetadata": {
+        "description": "Information about a message that another message quotes. When you create a message, you can quote messages within the same thread, or quote a root message to create a new root message. However, you can't quote a message reply from a different thread. When you update a message, you can't add or replace the `quotedMessageMetadata` field, but you can remove it. For example usage, see Quote another message.",
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "Required. Resource name of the message that is quoted. Format: `spaces/{space}/messages/{message}`",
+            "type": "string",
+            "nullable": false
+          },
+          "lastUpdateTime": {
+            "description": "Required. The timestamp when the quoted message was created or when the quoted message was last updated. If the message was edited, use this field, `last_update_time`. If the message was never edited, use `create_time`. If `last_update_time` doesn't match the latest version of the quoted message, the request fails.",
+            "format": "date-time",
+            "type": "string",
+            "nullable": false
+          }
+        },
+        "required": [
+          "name",
+          "lastUpdateTime"
+        ],
+        "nullable": true,
+        "default": null
+      },
+      "attachedGifs": {
+        "description": "Output only. GIF images that are attached to the message.",
+        "type": "array",
+        "items": {
+          "description": "A GIF image that's specified by a URL.",
+          "type": "object",
+          "properties": {
+            "uri": {
+              "description": "Output only. The URL that hosts the GIF image.",
+              "default": "",
+              "type": "string",
+              "nullable": false
+            }
+          },
+          "required": [],
+          "nullable": false
+        },
+        "nullable": false
+      }
+    },
+    "required": [
+      "name"
+    ]
+  }
+}

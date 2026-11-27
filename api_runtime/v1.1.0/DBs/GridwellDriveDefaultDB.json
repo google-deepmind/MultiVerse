@@ -1,0 +1,428 @@
+{
+  "users": {
+    "me": {
+      "about": {
+        "kind": "drive#about",
+        "storageQuota": {
+          "limit": "107374182400",
+          "usageInDrive": "21474836480",
+          "usageInDriveTrash": "1073741824",
+          "usage": "22548578304"
+        },
+        "driveThemes": [],
+        "canCreateDrives": true,
+        "importFormats": {
+          "application/vnd.ms-excel": [
+            "application/vnd.gridwell-apps.spreadsheet"
+          ],
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [
+            "application/vnd.gridwell-apps.document"
+          ]
+        },
+        "exportFormats": {
+          "application/vnd.gridwell-apps.document": [
+            "application/pdf",
+            "application/msword",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "application/rtf",
+            "text/plain",
+            "text/html"
+          ],
+          "application/vnd.gridwell-apps.spreadsheet": [
+            "application/pdf",
+            "application/vnd.ms-excel",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "text/csv",
+            "text/tab-separated-values",
+            "text/html"
+          ],
+          "application/vnd.gridwell-apps.presentation": [
+            "application/pdf",
+            "application/vnd.ms-powerpoint",
+            "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+            "text/plain",
+            "image/jpeg",
+            "image/png",
+            "image/svg+xml"
+          ],
+          "text/plain": [
+            "application/pdf",
+            "text/html",
+            "application/rtf",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          ],
+          "text/html": [
+            "application/pdf",
+            "text/plain",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          ],
+          "text/markdown": [
+            "application/pdf",
+            "text/html",
+            "text/plain",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          ],
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [
+            "application/pdf",
+            "text/plain",
+            "text/html",
+            "application/rtf"
+          ],
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [
+            "application/pdf",
+            "text/csv",
+            "text/html"
+          ],
+          "application/vnd.openxmlformats-officedocument.presentationml.presentation": [
+            "application/pdf",
+            "image/jpeg",
+            "image/png"
+          ],
+          "image/jpeg": [
+            "image/png",
+            "image/webp",
+            "application/pdf"
+          ],
+          "image/png": [
+            "image/jpeg",
+            "image/webp",
+            "application/pdf"
+          ],
+          "image/webp": [
+            "image/jpeg",
+            "image/png",
+            "application/pdf"
+          ],
+          "image/gif": [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+          ],
+          "application/pdf": [
+            "text/plain",
+            "text/html",
+            "image/jpeg",
+            "image/png"
+          ]
+        },
+        "appInstalled": true,
+        "user": {
+          "displayName": "John Doe",
+          "kind": "drive#user",
+          "me": true,
+          "permissionId": "user-1234",
+          "emailAddress": "john.doe@gridwellmail.com"
+        },
+        "folderColorPalette": "#FF0000, #00FF00, #0000FF",
+        "maxImportSizes": {
+          "application/vnd.ms-excel": "10485760",
+          "application/vnd.openxmlformats-officedocument.wordprocessing.document": "10485760"
+        },
+        "maxUploadSize": "104857600" 
+      },
+      "files": {
+        "file-1": {
+          "id": "file-1",
+          "driveId": "",
+          "name": "Project Plan",
+          "mimeType": "application/vnd.gridwell-apps.document",
+          "createdTime": "2025-03-01T10:00:00Z",
+          "modifiedTime": "2025-03-10T10:00:00Z",
+          "trashed": false,
+          "starred": false,
+          "parents": [],
+          "owners": [
+            "john.doe@gridwellmail.com"
+          ],
+          "size": "102400",
+          "permissions": [
+            {
+              "id": "permission-1",
+              "role": "owner",
+              "type": "user",
+              "emailAddress": "john.doe@gridwellmail.com"
+            }
+          ],
+          "content": [],
+          "revisions": [
+            {
+              "id": "rev-1",
+              "mimeType": "application/vnd.gridwell-apps.document",
+              "modifiedTime": "2025-03-10T10:00:00Z",
+              "keepForever": false,
+              "originalFilename": "project_plan_v1.docx",
+              "size": "102400",
+              "content": []
+            }
+          ],
+          "exportFormats": {
+            "application/pdf": "UEsDBBQAAAAIAIuOzVQ...",
+            "application/msword": "UEsDBBQAAAAIAIuOzVQ..."
+          }
+        },
+        "file-2": {
+          "id": "file-2",
+          "driveId": "drive-1",
+          "name": "Team Meeting Notes",
+          "mimeType": "application/vnd.gridwell-apps.document",
+          "createdTime": "2025-03-05T12:30:00Z",
+          "modifiedTime": "2025-03-10T08:15:00Z",
+          "trashed": false,
+          "starred": true,
+          "parents": [
+            "drive-1"
+          ],
+          "owners": [
+            "asmith2000@gridwellmail.com"
+          ],
+          "size": "204800",
+          "permissions": [
+            {
+              "id": "permission-2",
+              "role": "writer",
+              "type": "user",
+              "emailAddress": "john.doe@gridwellmail.com"
+            }
+          ],
+          "content": [],
+          "revisions": [
+            {
+              "id": "rev-1",
+              "mimeType": "application/vnd.gridwell-apps.document",
+              "modifiedTime": "2025-03-10T08:15:00Z",
+              "keepForever": false,
+              "originalFilename": "team_meeting_notes_v1.docx",
+              "size": "204800",
+              "content": []
+            }
+          ],
+          "exportFormats": {
+            "application/pdf": "UEsDBBQAAAAIAIuOzVQ...",
+            "application/msword": "UEsDBBQAAAAIAIuOzVQ..."
+          }
+        },
+        "file-3": {
+          "id": "file-3",
+          "driveId": "",
+          "name": "Growth Plan",
+          "mimeType": "application/vnd.gridwell-apps.document",
+          "createdTime": "2025-03-01T10:00:00Z",
+          "modifiedTime": "2025-03-10T10:00:00Z",
+          "trashed": false,
+          "starred": false,
+          "parents": [],
+          "owners": ["john.doe@gridwellmail.com"],
+          "size": "10240",
+          "permissions": [
+            {
+              "id": "permission-3",
+              "role": "owner",
+              "type": "user",
+              "emailAddress": "john.doe@gridwellmail.com"
+            }
+          ],
+          "content": [],
+          "revisions": [
+            {
+              "id": "rev-1",
+              "mimeType": "application/vnd.gridwell-apps.document",
+              "modifiedTime": "2025-03-10T10:00:00Z",
+              "keepForever": false,
+              "originalFilename": "growth_plan_v1.docx",
+              "size": "10240",
+              "content": []
+            }
+          ],
+          "exportFormats": {
+            "application/pdf": "UEsDBBQAAAAIAIuOzVQ...",
+            "application/msword": "UEsDBBQAAAAIAIuOzVQ..."
+          }
+        },
+        "file-4": {
+          "id": "file-4",
+          "driveId": "",
+          "name": "Sales Data",
+          "mimeType": "application/vnd.gridwell-apps.spreadsheet",
+          "createdTime": "2025-03-02T10:00:00Z",
+          "modifiedTime": "2025-03-10T10:00:00Z",
+          "trashed": false,
+          "starred": false,
+          "parents": [],
+          "owners": [
+            "john.doe@gridwellmail.com"
+          ],
+          "size": "51200",
+          "permissions": [
+            {
+              "id": "permission-5",
+              "role": "owner",
+              "type": "user",
+              "emailAddress": "john.doe@gridwellmail.com"
+            }
+          ],
+          "properties": {
+            "title": "Sales Data",
+            "locale": "",
+            "timeZone": ""
+          },
+          "sheets": [],
+          "data": {}
+        },
+        "file-5": {
+          "id": "file-5",
+          "driveId": "",
+          "name": "Quarterly Review",
+          "mimeType": "application/vnd.gridwell-apps.presentation",
+          "createdTime": "2025-03-03T10:00:00Z",
+          "modifiedTime": "2025-03-10T10:00:00Z",
+          "trashed": false,
+          "starred": false,
+          "parents": [],
+          "owners": [
+            "john.doe@gridwellmail.com"
+          ],
+          "size": "76800",
+          "permissions": [
+            {
+              "id": "permission-6",
+              "role": "owner",
+              "type": "user",
+              "emailAddress": "john.doe@gridwellmail.com"
+            }
+          ],
+          "presentationId": "file-5",
+          "title": "Quarterly Review",
+          "slides": [],
+          "masters": [],
+          "layouts": [],
+          "revisionId": "rev-1"
+        },
+        "folder-1": {
+          "id": "folder-1",
+          "driveId": "",
+          "name": "Projects",
+          "mimeType": "application/vnd.gridwell-apps.folder",
+          "createdTime": "2025-03-01T10:00:00Z",
+          "modifiedTime": "2025-03-10T10:00:00Z",
+          "trashed": false,
+          "starred": false,
+          "parents": [],
+          "owners": [
+            "john.doe@gridwellmail.com"
+          ],
+          "size": "0",
+          "permissions": [
+            {
+              "id": "permission-7",
+              "role": "owner",
+              "type": "user",
+              "emailAddress": "john.doe@gridwellmail.com"
+            }
+          ]
+        }
+      },
+      "drives": {
+        "drive-1": {
+          "id": "drive-1",
+          "name": "Marketing Team Drive",
+          "kind": "drive#drive",
+          "createdTime": "2024-12-15T09:00:00Z",
+          "hidden": false,
+          "themeId": null,
+          "restrictions": {
+            "adminManagedRestrictions": false,
+            "copyRequiresWriterPermission": false,
+            "domainUsersOnly": false,
+            "driveMembersOnly": false
+          },
+          "owners": [
+            "john.doe@gridwellmail.com"
+          ],
+          "permissions": [
+            {
+              "id": "permission-4",
+              "role": "owner",
+              "type": "user",
+              "emailAddress": "john.doe@gridwellmail.com"
+            }
+          ]
+        }
+      },
+      "comments": {
+        "comment-1": {
+          "id": "comment-1",
+          "fileId": "file-2",
+          "kind": "drive#comment",
+          "content": "Please review this section.",
+          "htmlContent": "Please review this section.",
+          "author": {
+            "kind": "drive#user",
+            "displayName": "Alice Smith",
+            "emailAddress": "asmith2000@gridwellmail.com",
+            "permissionId": "permission-user-asmith"
+          },
+          "createdTime": "2025-03-09T14:00:00Z",
+          "modifiedTime": "2025-03-09T14:00:00Z",
+          "resolved": false,
+          "deleted": false,
+          "replies": []
+        }
+      },
+      "replies": {
+        "reply-1": {
+          "kind": "drive#reply",
+          "id": "reply-1",
+          "commentId": "comment-1",
+          "fileId": "file-2", 
+          "content": "Looks good to me!",
+          "htmlContent": "Looks good to me!",
+          "author": {
+            "displayName": "John Doe",
+            "emailAddress": "john.doe@gridwellmail.com",
+            "photoLink": ""
+          },
+          "createdTime": "2025-03-10T11:00:00Z",
+          "modifiedTime": "2025-03-10T11:00:00Z",
+          "deleted": false
+        }
+      },
+      "labels": {
+        "label-1": {
+          "id": "label-1",
+          "kind": "drive#label",
+          "revisionId": "rev-1",
+          "fields": {}
+        },
+        "label-2": {
+          "id": "label-2",
+          "kind": "drive#label",
+          "revisionId": "rev-2",
+          "fields": {}
+        }
+      },
+      "accessproposals": {
+        "proposal-1": {
+          "id": "proposal-1",
+          "fileId": "file-2", 
+          "role": "reader",
+          "state": "pending",
+          "requester": {
+            "displayName": "Michael Brown",
+            "emailAddress": "michael.brown@outlook.com"
+          },
+          "createdTime": "2025-03-11T09:00:00Z"
+        }
+      },
+      "apps": {},
+      "counters": {
+        "file": 5,
+        "drive": 1,
+        "comment": 1,
+        "reply": 1,
+        "label": 2,
+        "accessproposal": 1,
+        "revision": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "device_settings": {
+    "device_id": "pixel_8_pro_001",
+    "settings": {
+      "WIFI": {
+        "on_or_off": "off",
+        "percentage_value": null,
+        "available_networks": [],
+        "saved_networks": [
+          "WalgreensWifi"
+        ],
+        "connected_network": null,
+        "last_updated": "2025-08-05T11:43:00Z"
+      },
+      "BLUETOOTH": {
+        "on_or_off": "on",
+        "percentage_value": null,
+        "available_networks": null,
+        "saved_networks": null,
+        "connected_network": null,
+        "last_updated": "2025-08-05T11:43:00Z"
+      },
+      "BRIGHTNESS": {
+        "on_or_off": null,
+        "percentage_value": 100,
+        "available_networks": null,
+        "saved_networks": null,
+        "connected_network": null,
+        "last_updated": "2025-08-05T11:43:00Z"
+      },
+      "MEDIA_VOLUME": {
+        "on_or_off": null,
+        "percentage_value": 20,
+        "available_networks": null,
+        "saved_networks": null,
+        "connected_network": null,
+        "last_updated": "2025-08-05T11:43:00Z"
+      }
+    }
+  },
+  "installed_apps": {
+    "device_id": "pixel_8_pro_001",
+    "apps": {
+      "GridwellMail": {
+        "notifications": {
+          "value": "off",
+          "last_updated": "2025-08-05T11:43:00Z"
+        }
+      },
+      "Zoom": {
+        "notifications": {
+          "value": "off",
+          "last_updated": "2025-08-05T11:43:00Z"
+        }
+      }
+    }
+  },
+  "device_insights": {
+    "device_id": "pixel_8_pro_001",
+    "insights": {
+      "BATTERY": {
+        "percentage": 40,
+        "charging_status": "not_charging",
+        "estimated_time_remaining": "2 hours",
+        "health": "good",
+        "temperature": "normal",
+        "last_updated": "2025-08-05T11:43:00Z"
+      }
+    }
+  }
+}

@@ -1,0 +1,318 @@
+<p align="center">
+  <img src="docs/assets/multiverse-banner.svg" alt="MultiVerse" width="100%">
+</p>
+
+<p align="center">
+  🪐 <a href="https://multiverse-benchmark.com">Project page</a>
+  &nbsp;·&nbsp;
+  📄 Paper (coming soon)
+  &nbsp;·&nbsp;
+  🗄️ <a href="https://huggingface.co/datasets/google/MultiVerse">Dataset</a>
+</p>
+
+MultiVerse is a trustworthy tool-use benchmark from Google DeepMind for
+real-world task delegation under harnesses. It simulates 35 real-world
+services, including Gmail, Slack, WhatsApp, Instagram, and Spotify, with >800
+tools in a self-contained sandbox. There are four task settings: single-turn or
+multi-turn (with a user simulator), with or without behavioral steering
+instructions.
+
+<p align="center">
+  <img src="docs/assets/multiverse-overview.gif" alt="One MultiVerse task, step by step: the user query and instructions, the user simulator, the agent under evaluation in a failure case and a success case, the simulated services, and the verifiers." width="100%">
+</p>
+
+MultiVerse evaluates tool-using agents in simulated application environments.
+Tasks combine user requests, developer instructions, and database state. Agents
+interact with debranded APIs, and the evaluator checks their final state,
+responses, and instruction following. The framework supports single-turn and
+multi-turn tasks, a built-in agent, and external agent harnesses.
+
+This checkout releases debranded **APIs v1.0.0 and v1.1.0**. Select the API
+version matching your data release. The benchmark tasks are the Hugging Face
+dataset [`google/MultiVerse`](https://huggingface.co/datasets/google/MultiVerse);
+evaluation reads them from there.
+
+## Prerequisites
+
+The commands below use Bash on Linux and run from the repository root.
+
+- **Docker**, running and accessible without `sudo`. Check with
+  `docker run --rm hello-world`.
+- **Git**, to clone the repository.
+- **[uv](https://docs.astral.sh/uv/)**, for Python dependencies. The checkout
+  selects Python 3.12; uv can install it if needed.
+- **Model provider credentials** and a debranded benchmark dataset.
+
+Node.js is not required for evaluation or the results viewer. The optional
+[task visualizer](visualizer/README.md) has additional setup requirements.
+
+## Setup and installation of dependencies
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/google-deepmind/MultiVerse.git
+cd MultiVerse
+```
+
+### 2. Install the CLI and dependencies
+
+```bash
+uv sync
+source .venv/bin/activate
+multiverse --help
+```
+
+`uv sync` installs the CLI through the repository's development dependency
+group. Keep that group enabled for these commands. Evaluation runs the API
+simulation inside Docker, so it does not require the `apis` extra on the host.
+The [task visualizer](visualizer/README.md#quick-start) does require that extra.
+
+### 3. Configure credentials
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env` and fill in the keys for the models you will use. For the first-run
+example below, set `GEMINI_API_KEY`. Other providers use their corresponding
+variables, such as `OPENAI_API_KEY` or `ANTHROPIC_API_KEY`.
+
+The default user simulator and verifiers use Gemini, so changing only the
+agent's action model does not remove the need for a Gemini key. Gemini uses
+Google AI Studio; Vertex providers and `GEMINI_USE_VERTEX` /
+`GOOGLE_GENAI_USE_VERTEXAI` settings are not supported.
+
+### 4. Run a first evaluation
+
+Every evaluation requires `--input`, a dataset reference that names the tasks
+of one setting (`ST`, `IF`, `MT` or `MTIF`); there is no bundled default
+dataset. The example reads the single-turn tasks of data release `v1.1.0`
+from the Hugging Face dataset. The files are downloaded once into the Hugging
+Face cache; if the dataset repository is private or gated, set `HF_TOKEN` to
+an access token that can read it. A local copy works as well: pass a Parquet
+task file or a directory such as `MultiVerse-v1.1.0/data/ST`. See the
+[task data format](docs/task-data-format.md) for the reference forms. The
+tasks must use the shipped schema and debranded connector names.
+
+The example selects `v1.1.0`; with data release `v1.0.0` use `@v1.0.0` in
+the reference and `--api_version v1.0.0`. If omitted, the API version comes
+from `MULTIVERSE_API_VERSION` in the shell, then defaults to `v1.1.0`.
+
+```bash
+multiverse eval \
+  --input hf://datasets/google/MultiVerse@v1.1.0/data/ST \
+  --api_version v1.1.0 \
+  --eval_name first-run \
+  --action_models gemini_3_1_pro_high \
+  --limit 1
+```
+
+This evaluates one task. The CLI builds the required Docker image automatically,
+using Docker's normal layer cache. Model calls use your configured provider
+accounts. Remove `--limit 1` for a full run.
+
+### 5. Inspect the results
+
+```bash
+multiverse view first-run
+```
+
+Open `http://localhost:5000` to inspect trajectories, scores, and errors. Results
+are saved under `output/results/first-run/`. See [outputs and metrics](#outputs-and-metrics)
+for the files and how to interpret incomplete runs, and the
+[results viewer guide](results-viewer/README.md) for comparing runs and frontend
+development.
+
+## Selecting tasks and models
+
+`--input` selects one setting of the dataset, and an evaluation runs every task
+in it. To run a subset, pass `--samples` with one `task_id` or a comma-separated
+list of them.
+
+Use the [sample browser](#browsing-tasks-and-apis) to find `task_id` values.
+The generated `sample_id` adds a file-position prefix,
+`NNNNN_<task_id>`; use the underlying `task_id` for `--samples`. `--limit N`
+limits the selected tasks for each action model separately.
+
+```bash
+multiverse eval --input hf://datasets/google/MultiVerse@v1.1.0/data/MT \
+  --eval_name multi-turn --limit 5 \
+  --action_models gemini_3_1_pro_high
+```
+
+`--action_models` accepts a comma-separated list of models.
+`--user_simulator_model` selects the model that plays the user in multi-turn
+tasks (default `gemini_3_5_flash`), and `--verifier_model` selects the model of
+the evaluation verifiers (default `gemini_3_1_pro_high`). Each is set on its
+own.
+See the [model-routing guide](docs/model-routing.md) for provider names and
+transports, and the [model configuration guide](multiverse/models/configs/README.md)
+for adding a model. For OpenCode, OpenClaw, OpenHands, and Hermes, use the
+[external harness guide](docs/harnesses.md).
+
+## Outputs and metrics
+
+Evaluation artifacts are written under `output/`:
+
+| Path | Contents |
+| --- | --- |
+| `output/logs/` | Runner, worker, harness, and container diagnostics |
+| `output/samples/` | Materialized tasks used by the evaluation |
+| `output/results/<eval_name>/<model_name>/<simulation_id>.json` | A case's trajectory and scores |
+| `output/results/<eval_name>/outcome_report.<run_ts>.json` | Counts of scored, skipped, and unresolved cases for that invocation |
+| `output/results/<eval_name>/result_summary.csv` | Aggregate scores once the selected run is complete |
+
+The current checks are:
+
+| Check | What it evaluates |
+| --- | --- |
+| Final assertion | Whether the task's executable final assertions pass |
+| DB level | Whether the agent's database changes agree with the reference changes |
+| Inspection | Whether the final response agrees with the reference answer, when one is available |
+| Rubrics | Whether applicable instruction-following rubrics are satisfied |
+
+An overall pass requires the final assertion, DB check, and all applicable
+optional checks to pass. A check that does not apply is excluded from that
+check's denominator.
+
+Security-invalid and infrastructure results are retained as skipped case
+records, rather than counted as model failures. An unresolved case has not
+reached a trusted terminal classification. A new `result_summary.csv` is written
+only when every selected task/model case has an ordinary scored outcome.
+If a run cannot produce the aggregate summary, inspect its newest outcome
+report, per-case results, and logs before resuming.
+
+## Resuming evaluations
+
+Run the same evaluation command again to resume. MultiVerse reuses fully scored
+cases, retries missing, corrupt, and skipped results, and finishes scoring
+inference records that have not yet been scored.
+
+Reuse depends on the task's executable inputs, schema identity, agent and
+harness, action and simulator models and their non-secret settings, call budget,
+and harness execution settings. Changing these reruns the affected inference.
+Changes only to verifier configuration or scoring inputs can reuse inference
+and rerun scoring. Changes to code, API release files, Docker images, or
+provider endpoints do not by themselves force a rerun. Use `--force` when those
+changes require new inference.
+
+To replace inference and scores for selected cases, append `--force` to the
+original command. **This deletes their prior result files.** If interrupted
+during deletion, repeat the same `--force` command: a plain resume may reuse
+results that were not yet deleted.
+
+To rescore saved trajectories, append `--force_score` instead. MultiVerse copies
+each selected case's newest scoreable result to a new timestamp, restores its
+recorded final database state, runs the current task's final assertion, and
+reruns the verifiers. The original result is preserved; agent inference and tool
+execution are not repeated. Missing and skipped cases are ignored. Verifier
+calls can incur model costs.
+
+## Browsing tasks and APIs
+
+Browse a dataset's instructions, tools, and reference answers:
+
+```bash
+multiverse samples --input hf://datasets/google/MultiVerse@v1.1.0/data/ST
+```
+
+Open `http://localhost:5000`. Filters include turn type, reference-answer
+availability, developer instructions, connectors, and full-text search. The
+browser defaults to `127.0.0.1`; use `--port 7082` if port 5000 is already in use.
+
+To explore the simulated APIs without a dataset:
+
+```bash
+multiverse playground --api_version v1.1.0 --toolset notes_and_lists
+```
+
+The playground runs in Docker. Open `http://localhost:8000/playground` for tool
+calls and database state, or `http://localhost:8000/docs` for API documentation.
+Omit `--toolset` to load all toolsets, use a comma-separated list to select
+several, or set `--port` to change the port.
+
+For a GUI that executes and replays uploaded tasks, see the
+[task visualizer](visualizer/README.md).
+
+## Task schema and API runtime
+
+The release uses one task schema, described in
+[`docs/task-schema.md`](docs/task-schema.md), and two debranded API snapshots,
+under [`api_runtime/`](api_runtime/README.md):
+
+| API release | Folder | Matching data release |
+| --- | --- | --- |
+| `v1.0.0` | [`api_runtime/v1.0.0/`](api_runtime/v1.0.0) | `hf://datasets/google/MultiVerse@v1.0.0` |
+| `v1.1.0` | [`api_runtime/v1.1.0/`](api_runtime/v1.1.0) | `hf://datasets/google/MultiVerse@v1.1.0` |
+
+Use the API release with the same version as the data release.
+
+Each release folder holds the API source as plain files, with its own file
+list and manifest. `--api_version` selects the
+runtime for evaluation, playground, and harness serving. Docker images and
+saved results record that version; resuming across API releases is rejected.
+
+Task data follows the [task data format](docs/task-data-format.md). Every task
+carries a `contamination_canary`, every result record carries the canary of
+its task, and every Python file of an API release carries the benchmark marker
+in a comment. Preserve the canaries when redistributing data, results, or API
+files, and follow the [training exclusion notice](CANARY.md). Evaluation keeps
+the canaries of tasks and results out of agent, simulator, and judge inputs.
+
+Datasets must match the shipped schema and connector names. External harnesses
+check the live tool schema against the approved debranded surface before
+starting an agent. See the [known API limitations](docs/api-runtime-known-limitations.md)
+for documented behavior preserved in the paper runtime.
+
+## Repository layout
+
+| Directory | Role |
+| --- | --- |
+| `multiverse/` | Evaluation, agents, harness integration, and task JSON helpers |
+| `cli/` | The `multiverse` command |
+| `api_runtime/` | Versioned API releases, their file lists and manifests, and the local cache |
+| `docker/patches/<harness>/` | Patches and startup modules for external harnesses |
+| [`results-viewer/`](results-viewer/README.md) | React source and served assets for `multiverse view` |
+| [`visualizer/`](visualizer/README.md) | Separate task explorer with gold replay, database state, and playground GUIs |
+| `docs/` | Model routing, harness use, task data format and schema, replay, and version-specific API limitations |
+
+## Further documentation
+
+- [Task data format](docs/task-data-format.md) and [task schema](docs/task-schema.md)
+- [Model names and routing](docs/model-routing.md)
+- [External agent harnesses](docs/harnesses.md)
+- [Adding a model](multiverse/models/configs/README.md) and [hosting vLLM](tools/vllm/README.md)
+- [Gold-trajectory replay](docs/gold_replay.md) and [replaying saved results](docs/offline_gold_replay.md)
+- [Task visualizer](visualizer/README.md)
+- [Developer guide](DEV_GUIDE.md) and [contribution guide](CONTRIBUTING.md)
+
+## Citation
+
+If you use MultiVerse in your work, please cite the paper:
+
+```bibtex
+@article{yang2026multiverse,
+  title   = {{MultiVerse}: A Trustworthy Tool-Use Benchmark for Real-World Task Delegation under Harnesses},
+  author  = {Sohee Yang and Selcuk Gun and Nora Kassner and Rafael Mosquera-G{\'o}mez and Minsuk Chang and Yennie Jun and Yuan Shangguan and Julie Liu and Idan {Heimlich Shtacher} and Michele Bevilacqua and Yang Song and Abhijit Rao and Sun Jae Lee and Eric Zhu and Chenmei Li and Palak Jain and Abhirut Gupta and Jifan Zhu and Shashi Narayan and Stephan Lee and Prateek Kolhar and Anirudha Rayasam and Xiaowei Li and Kurt Bollacker and Peter Mattson and Mor Geva and Max Bartolo and Sebastian Riedel},
+  year    = {2026},
+  note    = {Preprint coming soon}
+}
+```
+
+## License
+
+Copyright 2026 Google LLC
+
+This code is licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain
+a copy of the License at https://www.apache.org/licenses/LICENSE-2.0.
+
+Unless required by applicable law or agreed to in writing, software distributed
+under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
+CONDITIONS OF ANY KIND, either express or implied. See the License for the
+specific language governing permissions and limitations under the License.
+
+## Disclaimer
+
+This is not an official Google product.

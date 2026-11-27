@@ -1,0 +1,1784 @@
+[
+  {
+    "name": "create_reminder",
+    "description": "Creates a new reminder. Cannot create reminders in the past.\n\nThis function validates all input parameters, creates a reminder with the specified\ndetails, and stores it in the database. It supports both one-time and recurring reminders.\n\nRecurrence Validation Rules:\n    - To create a recurring reminder, BOTH repeat_every_n > 0 AND repeat_interval_unit are required (must be used together)\n    - Recurring reminders MUST have a start_date OR time_of_day (if only time_of_day is provided, start_date is auto-calculated)\n    - Recurrence fields (end_date, days_of_week, weeks_of_month, days_of_month, occurrence_count) require repeat_every_n > 0\n    - WEEK interval: days_of_week is optional (defaults to start_date's weekday if not provided); days_of_month and weeks_of_month are forbidden\n    - MONTH interval has two patterns (cannot be mixed):\n        - Pattern A: days_of_month only (e.g., \"1st and 15th of each month\")\n        - Pattern B: weeks_of_month + days_of_week (e.g., \"first Monday of each month\")\n    - end_date and occurrence_count are mutually exclusive (choose one to end recurrence)",
+    "parameters_json_schema": {
+      "description": "Pydantic model for validating create reminder input parameters.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "description": "The title of the reminder. A brief summary of what to be reminded about (for example: \"Buy groceries\", \"Team meeting\", \"Call dentist\"). This field is required.",
+          "type": "string",
+          "title": "Title"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional detailed description or notes for the reminder. Provides additional context beyond the title.",
+          "title": "Description"
+        },
+        "start_date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Scheduled date in YYYY-MM-DD format. Must be current date or future. If start_date is provided without time_of_day, the reminder is treated as a date-only reminder (no specific time).",
+          "title": "Start Date"
+        },
+        "time_of_day": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Scheduled time in hh:mm:ss format. If start_date is not provided with time_of_day, the reminder will be scheduled for the next instance of that time (today if the time is in the future, tomorrow if the time has already passed today). If start_date is provided without time_of_day, the reminder is treated as a date-only reminder.",
+          "title": "Time Of Day"
+        },
+        "am_pm_or_unknown": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "AM/PM indicator or UNKNOWN. If not provided and time_of_day is provided, defaults to 'UNKNOWN' (24-hour format). If time_of_day is not provided, this field is set to None.",
+          "title": "Am Pm Or Unknown"
+        },
+        "timezone": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "UTC",
+          "description": "IANA timezone for reminder-local scheduling semantics (for example, 'America/New_York'). Defaults to 'UTC'. None also defaults to 'UTC'.",
+          "title": "Timezone"
+        },
+        "end_date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "End date for recurring reminders",
+          "title": "End Date"
+        },
+        "repeat_every_n": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 0,
+          "description": "Number of repeat intervals",
+          "title": "Repeat Every N"
+        },
+        "repeat_interval_unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Unit of repeat intervals. Accepts values in any case (e.g., 'minute', 'MINUTE', 'Minute')",
+          "title": "Repeat Interval Unit"
+        },
+        "days_of_week": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Days of week for recurring reminders. Accepts values in any case (e.g., 'monday', 'MONDAY', 'Monday')",
+          "title": "Days Of Week"
+        },
+        "weeks_of_month": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Weeks of month for recurring reminders. Accepts numeric strings '1'-'5' or word forms ('FIRST', 'SECOND', etc.)",
+          "title": "Weeks Of Month"
+        },
+        "days_of_month": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Days of month for recurring reminders. Accepts both 'DAY_5' format and plain numbers like '5'",
+          "title": "Days Of Month"
+        },
+        "occurrence_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Number of times reminder should recur",
+          "title": "Occurrence Count"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "title": "CreateReminderInput"
+    },
+    "response_json_schema": {
+      "description": "Response for create_reminder and modify_reminder: message, reminders, and undo ids.",
+      "type": "object",
+      "$defs": {
+        "ReminderObject": {
+          "description": "Pydantic model for a reminder object in responses.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "description": "Unique reminder identifier",
+              "type": "string",
+              "title": "Id"
+            },
+            "title": {
+              "description": "Reminder title",
+              "type": "string",
+              "title": "Title"
+            },
+            "description": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Reminder description",
+              "title": "Description"
+            },
+            "start_date": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Scheduled date in YYYY-MM-DD format",
+              "title": "Start Date"
+            },
+            "time_of_day": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Scheduled time in hh:mm:ss format",
+              "title": "Time Of Day"
+            },
+            "am_pm_or_unknown": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "AM/PM indicator or UNKNOWN",
+              "title": "Am Pm Or Unknown"
+            },
+            "timezone": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "IANA timezone for the reminder",
+              "title": "Timezone"
+            },
+            "end_date": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "End date for recurring reminders in YYYY-MM-DD format",
+              "title": "End Date"
+            },
+            "repeat_every_n": {
+              "description": "Number of repeat intervals",
+              "type": "integer",
+              "default": 0,
+              "title": "Repeat Every N"
+            },
+            "repeat_interval_unit": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Unit of repeat intervals",
+              "title": "Repeat Interval Unit"
+            },
+            "days_of_week": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Days of week for recurrence",
+              "title": "Days Of Week"
+            },
+            "weeks_of_month": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Weeks of month for recurrence",
+              "title": "Weeks Of Month"
+            },
+            "days_of_month": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Days of month for recurrence",
+              "title": "Days Of Month"
+            },
+            "occurrence_count": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Number of occurrences",
+              "title": "Occurrence Count"
+            },
+            "completed": {
+              "description": "Whether reminder is completed",
+              "type": "boolean",
+              "default": false,
+              "title": "Completed"
+            },
+            "deleted": {
+              "description": "Whether reminder is deleted",
+              "type": "boolean",
+              "default": false,
+              "title": "Deleted"
+            },
+            "created_at": {
+              "description": "Creation timestamp",
+              "type": "string",
+              "title": "Created At"
+            },
+            "updated_at": {
+              "description": "Last update timestamp",
+              "type": "string",
+              "title": "Updated At"
+            },
+            "schedule": {
+              "description": "Human-readable schedule string",
+              "type": "string",
+              "title": "Schedule"
+            },
+            "uri": {
+              "description": "Reminder URI",
+              "type": "string",
+              "title": "Uri"
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "created_at",
+            "updated_at",
+            "schedule",
+            "uri"
+          ],
+          "title": "ReminderObject"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "message": {
+          "description": "Status message for the operation or query result.",
+          "type": "string",
+          "title": "Message"
+        },
+        "reminders": {
+          "description": "Reminder records returned (may be empty).",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReminderObject"
+          },
+          "title": "Reminders"
+        },
+        "undo_operation_ids": {
+          "description": "Operation IDs for undo functionality",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "Undo Operation Ids"
+        }
+      },
+      "required": [
+        "message",
+        "reminders",
+        "undo_operation_ids"
+      ],
+      "title": "ReminderResponse"
+    }
+  },
+  {
+    "name": "get_reminders",
+    "description": "Searching and retrieving reminders from the database.\n\nThis function searches for reminders based on various criteria including keyword search,\ndate/time ranges, and completion/recurring status filters.",
+    "parameters_json_schema": {
+      "description": "Pydantic model for search and filter criteria when listing or selecting reminders.\n\nUsed as the input for get_reminders and as retrieval_query when modifying or showing\nmatching reminders.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "query": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Query string for searching reminders",
+          "title": "Query"
+        },
+        "from_date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Start date filter in YYYY-MM-DD format",
+          "title": "From Date"
+        },
+        "from_time_of_day": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Start time filter in 24-hour hh:mm:ss format (e.g., '14:30:00' for 2:30 PM)",
+          "title": "From Time Of Day"
+        },
+        "to_date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "End date filter in YYYY-MM-DD format",
+          "title": "To Date"
+        },
+        "to_time_of_day": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "End time filter in 24-hour hh:mm:ss format (e.g., '18:00:00' for 6:00 PM)",
+          "title": "To Time Of Day"
+        },
+        "include_completed": {
+          "description": "Whether to include completed reminders",
+          "type": "boolean",
+          "default": false,
+          "title": "Include Completed"
+        },
+        "is_recurring": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Whether to filter for recurring reminders. If True, returns only recurring reminders. If False, returns only non-recurring reminders. If not provided, returns all reminders.",
+          "title": "Is Recurring"
+        },
+        "include_deleted": {
+          "description": "Whether to include deleted reminders",
+          "type": "boolean",
+          "default": false,
+          "title": "Include Deleted"
+        }
+      },
+      "title": "ReminderSearchQuery"
+    },
+    "response_json_schema": {
+      "description": "Pydantic model for a status message together with zero or more reminders in canonical form.\n\nThe reminders list may be empty; each element is a ReminderObject instance.",
+      "type": "object",
+      "$defs": {
+        "ReminderObject": {
+          "description": "Pydantic model for a reminder object in responses.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "description": "Unique reminder identifier",
+              "type": "string",
+              "title": "Id"
+            },
+            "title": {
+              "description": "Reminder title",
+              "type": "string",
+              "title": "Title"
+            },
+            "description": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Reminder description",
+              "title": "Description"
+            },
+            "start_date": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Scheduled date in YYYY-MM-DD format",
+              "title": "Start Date"
+            },
+            "time_of_day": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Scheduled time in hh:mm:ss format",
+              "title": "Time Of Day"
+            },
+            "am_pm_or_unknown": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "AM/PM indicator or UNKNOWN",
+              "title": "Am Pm Or Unknown"
+            },
+            "timezone": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "IANA timezone for the reminder",
+              "title": "Timezone"
+            },
+            "end_date": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "End date for recurring reminders in YYYY-MM-DD format",
+              "title": "End Date"
+            },
+            "repeat_every_n": {
+              "description": "Number of repeat intervals",
+              "type": "integer",
+              "default": 0,
+              "title": "Repeat Every N"
+            },
+            "repeat_interval_unit": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Unit of repeat intervals",
+              "title": "Repeat Interval Unit"
+            },
+            "days_of_week": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Days of week for recurrence",
+              "title": "Days Of Week"
+            },
+            "weeks_of_month": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Weeks of month for recurrence",
+              "title": "Weeks Of Month"
+            },
+            "days_of_month": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Days of month for recurrence",
+              "title": "Days Of Month"
+            },
+            "occurrence_count": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Number of occurrences",
+              "title": "Occurrence Count"
+            },
+            "completed": {
+              "description": "Whether reminder is completed",
+              "type": "boolean",
+              "default": false,
+              "title": "Completed"
+            },
+            "deleted": {
+              "description": "Whether reminder is deleted",
+              "type": "boolean",
+              "default": false,
+              "title": "Deleted"
+            },
+            "created_at": {
+              "description": "Creation timestamp",
+              "type": "string",
+              "title": "Created At"
+            },
+            "updated_at": {
+              "description": "Last update timestamp",
+              "type": "string",
+              "title": "Updated At"
+            },
+            "schedule": {
+              "description": "Human-readable schedule string",
+              "type": "string",
+              "title": "Schedule"
+            },
+            "uri": {
+              "description": "Reminder URI",
+              "type": "string",
+              "title": "Uri"
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "created_at",
+            "updated_at",
+            "schedule",
+            "uri"
+          ],
+          "title": "ReminderObject"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "message": {
+          "description": "Status message for the operation or query result.",
+          "type": "string",
+          "title": "Message"
+        },
+        "reminders": {
+          "description": "Reminder records returned (may be empty).",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReminderObject"
+          },
+          "title": "Reminders"
+        }
+      },
+      "required": [
+        "message",
+        "reminders"
+      ],
+      "title": "RemindersListResponse"
+    }
+  },
+  {
+    "name": "modify_reminder",
+    "description": "Search for reminders and modify them. Exactly one of reminder_ids or retrieval_query must be provided, not both.\n\nThis function finds reminders by ID or query, applies modifications, validates the final state,\nand tracks the operation for undo functionality.\n\nSentinel Values (indicate \"not provided\" - keeps existing value):\n    - title: \"\" (empty string, cannot be None - required field)\n    - Other string fields: \"\" (empty string)\n    - repeat_every_n: -1 (sentinel)\n    - occurrence_count: -1 (sentinel)\n    - List fields: [] (empty list)\n    - Bool fields: None\n\nTo explicitly clear/set to None:\n    - title: Cannot be None (required field)\n    - Other string fields: pass None to clear\n    - repeat_every_n: pass 0 to disable recurrence\n    - repeat_interval_unit: pass None to clear\n    - occurrence_count: pass None to clear\n    - List fields: pass None to clear\n\nDate/Time Modification Rules:\n    Past Reminders (entirely in the past - no future occurrences):\n        - Determined by: non-recurring with start_date/time in past, OR recurring where\n        end_date/time or all occurrence_count occurrences have passed\n        - Can modify: title, description, completed, deleted\n        - Cannot modify: temporal/scheduling fields (dates, times, recurrence) - immutable for historical records (raises InvalidTimeError)\n\n    Active/Future Reminders (start_date/time in future, OR recurring with future occurrences):\n        - All fields can be modified, subject to these rules:\n        - If changing time for a reminder scheduled TODAY and the new time has already passed,\n        the date automatically moves to TOMORROW (ensures reminder stays in the future)\n        - Cannot set start_date to a past date (raises InvalidTimeError)\n        - end_date must be on or after start_date (raises ValidationError if violated)\n\nRecurrence Validation Rules (applied to final reminder state after modification):\n    - To create a recurring reminder, BOTH repeat_every_n > 0 AND repeat_interval_unit are required (must be used together)\n    - Recurring reminders MUST have a start_date (required to establish when the recurrence begins)\n    - Recurrence fields (end_date, days_of_week, weeks_of_month, days_of_month, occurrence_count) require repeat_every_n > 0\n    - WEEK interval: days_of_week is optional; days_of_month and weeks_of_month are forbidden\n    - MONTH interval has two patterns (cannot be mixed):\n        - Pattern A: days_of_month only (e.g., \"1st and 15th of each month\")\n        - Pattern B: weeks_of_month + days_of_week (e.g., \"first Monday of each month\")\n    - end_date and occurrence_count are mutually exclusive",
+    "parameters_json_schema": {
+      "description": "Pydantic model for validating modify reminder input parameters.\n\nSentinel values (indicate \"not provided\" - keeps existing value):\n- title: \"\" (empty string, cannot be None)\n- Other string fields: \"\" (empty string)\n- repeat_every_n: -1 (cannot be None)\n- occurrence_count: -1\n- List fields: [] (empty list)\n- Bool fields: None\n\nTo explicitly clear/set fields:\n- title: Cannot be None (required field)\n- Other string fields: pass None to clear\n- repeat_every_n: pass 0 to disable recurrence\n- occurrence_count: pass None to clear\n- repeat_interval_unit: pass None to clear\n- List fields: pass None to clear\n- Bool fields: pass True or False to set",
+      "type": "object",
+      "$defs": {
+        "ReminderSearchQuery": {
+          "description": "Pydantic model for search and filter criteria when listing or selecting reminders.\n\nUsed as the input for get_reminders and as retrieval_query when modifying or showing\nmatching reminders.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "query": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Query string for searching reminders",
+              "title": "Query"
+            },
+            "from_date": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Start date filter in YYYY-MM-DD format",
+              "title": "From Date"
+            },
+            "from_time_of_day": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Start time filter in 24-hour hh:mm:ss format (e.g., '14:30:00' for 2:30 PM)",
+              "title": "From Time Of Day"
+            },
+            "to_date": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "End date filter in YYYY-MM-DD format",
+              "title": "To Date"
+            },
+            "to_time_of_day": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "End time filter in 24-hour hh:mm:ss format (e.g., '18:00:00' for 6:00 PM)",
+              "title": "To Time Of Day"
+            },
+            "include_completed": {
+              "description": "Whether to include completed reminders",
+              "type": "boolean",
+              "default": false,
+              "title": "Include Completed"
+            },
+            "is_recurring": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Whether to filter for recurring reminders. If True, returns only recurring reminders. If False, returns only non-recurring reminders. If not provided, returns all reminders.",
+              "title": "Is Recurring"
+            },
+            "include_deleted": {
+              "description": "Whether to include deleted reminders",
+              "type": "boolean",
+              "default": false,
+              "title": "Include Deleted"
+            }
+          },
+          "title": "ReminderSearchQuery"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "reminder_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Specific reminder IDs to modify",
+          "title": "Reminder Ids"
+        },
+        "retrieval_query": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReminderSearchQuery"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Query to find reminders to modify"
+        },
+        "title": {
+          "description": "The new title or name for the reminder. A brief summary of what to be reminded about (for example: \"Buy groceries\", \"Team meeting\", \"Call dentist\"). Empty string (default) means not provided (keep existing). Cannot be None (title is required in create_reminder).",
+          "type": "string",
+          "default": "",
+          "title": "Title"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "",
+          "description": "The new detailed description or notes for the reminder. Provides additional context beyond the title. Empty string means not provided (keep existing). None or null clears the field.",
+          "title": "Description"
+        },
+        "start_date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "",
+          "description": "New start date in YYYY-MM-DD format. Empty string means not provided (keep existing). None or null clears the field.",
+          "title": "Start Date"
+        },
+        "time_of_day": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "",
+          "description": "New time in hh:mm:ss format. Empty string means not provided (keep existing). None or null clears the field.",
+          "title": "Time Of Day"
+        },
+        "am_pm_or_unknown": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "",
+          "description": "New AM/PM indicator. If not provided (empty string), preserves the existing reminder's am_pm_or_unknown value. When set to 'UNKNOWN', the time will be interpreted as 24-hour format. None or null clears AM/PM only when the resulting reminder has no time_of_day; if a time_of_day remains, it defaults to UNKNOWN (same rule as create_reminder).",
+          "title": "Am Pm Or Unknown"
+        },
+        "timezone": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "",
+          "description": "New IANA timezone. Empty string means not provided (keep existing). None or null clears the field.",
+          "title": "Timezone"
+        },
+        "end_date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "",
+          "description": "New end date for recurring reminders. Empty string means not provided (keep existing). None or null clears the field.",
+          "title": "End Date"
+        },
+        "repeat_every_n": {
+          "description": "New repeat interval number. -1 means not provided (keep existing). 0 means disable recurrence. Must be non-negative (>= 0) if provided.",
+          "type": "integer",
+          "default": -1,
+          "minimum": -1,
+          "title": "Repeat Every N"
+        },
+        "repeat_interval_unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "",
+          "description": "New repeat interval unit. Accepts values in any case (e.g., 'minute', 'MINUTE', 'Minute'). Empty string means not provided (keep existing). None or null clears the field.",
+          "title": "Repeat Interval Unit"
+        },
+        "days_of_week": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": [],
+          "description": "New days of week for recurrence. Accepts values in any case (e.g., 'monday', 'MONDAY', 'Monday'). Empty list [] (default) means not provided (keep existing). None clears the field. Populated list updates the field.",
+          "title": "Days Of Week"
+        },
+        "weeks_of_month": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": [],
+          "description": "New weeks of month for recurrence. Accepts numeric strings '1'-'5' or word forms ('FIRST', 'SECOND', etc.). Empty list [] (default) means not provided (keep existing). None clears the field. Populated list updates the field.",
+          "title": "Weeks Of Month"
+        },
+        "days_of_month": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": [],
+          "description": "New days of month for recurrence. Accepts both 'DAY_5' format and plain numbers like '5'. Empty list [] (default) means not provided (keep existing). None clears the field. Populated list updates the field.",
+          "title": "Days Of Month"
+        },
+        "occurrence_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": -1,
+          "description": "New occurrence count. -1 means not provided (keep existing). None or null clears the field.",
+          "title": "Occurrence Count"
+        },
+        "completed": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Mark reminders as completed",
+          "title": "Completed"
+        },
+        "deleted": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Mark reminders as deleted",
+          "title": "Deleted"
+        },
+        "is_bulk_mutation": {
+          "description": "Whether this is a bulk operation",
+          "type": "boolean",
+          "default": true,
+          "title": "Is Bulk Mutation"
+        }
+      },
+      "title": "ModifyReminderInput"
+    },
+    "response_json_schema": {
+      "description": "Response for create_reminder and modify_reminder: message, reminders, and undo ids.",
+      "type": "object",
+      "$defs": {
+        "ReminderObject": {
+          "description": "Pydantic model for a reminder object in responses.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "description": "Unique reminder identifier",
+              "type": "string",
+              "title": "Id"
+            },
+            "title": {
+              "description": "Reminder title",
+              "type": "string",
+              "title": "Title"
+            },
+            "description": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Reminder description",
+              "title": "Description"
+            },
+            "start_date": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Scheduled date in YYYY-MM-DD format",
+              "title": "Start Date"
+            },
+            "time_of_day": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Scheduled time in hh:mm:ss format",
+              "title": "Time Of Day"
+            },
+            "am_pm_or_unknown": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "AM/PM indicator or UNKNOWN",
+              "title": "Am Pm Or Unknown"
+            },
+            "timezone": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "IANA timezone for the reminder",
+              "title": "Timezone"
+            },
+            "end_date": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "End date for recurring reminders in YYYY-MM-DD format",
+              "title": "End Date"
+            },
+            "repeat_every_n": {
+              "description": "Number of repeat intervals",
+              "type": "integer",
+              "default": 0,
+              "title": "Repeat Every N"
+            },
+            "repeat_interval_unit": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Unit of repeat intervals",
+              "title": "Repeat Interval Unit"
+            },
+            "days_of_week": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Days of week for recurrence",
+              "title": "Days Of Week"
+            },
+            "weeks_of_month": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Weeks of month for recurrence",
+              "title": "Weeks Of Month"
+            },
+            "days_of_month": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Days of month for recurrence",
+              "title": "Days Of Month"
+            },
+            "occurrence_count": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Number of occurrences",
+              "title": "Occurrence Count"
+            },
+            "completed": {
+              "description": "Whether reminder is completed",
+              "type": "boolean",
+              "default": false,
+              "title": "Completed"
+            },
+            "deleted": {
+              "description": "Whether reminder is deleted",
+              "type": "boolean",
+              "default": false,
+              "title": "Deleted"
+            },
+            "created_at": {
+              "description": "Creation timestamp",
+              "type": "string",
+              "title": "Created At"
+            },
+            "updated_at": {
+              "description": "Last update timestamp",
+              "type": "string",
+              "title": "Updated At"
+            },
+            "schedule": {
+              "description": "Human-readable schedule string",
+              "type": "string",
+              "title": "Schedule"
+            },
+            "uri": {
+              "description": "Reminder URI",
+              "type": "string",
+              "title": "Uri"
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "created_at",
+            "updated_at",
+            "schedule",
+            "uri"
+          ],
+          "title": "ReminderObject"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "message": {
+          "description": "Status message for the operation or query result.",
+          "type": "string",
+          "title": "Message"
+        },
+        "reminders": {
+          "description": "Reminder records returned (may be empty).",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReminderObject"
+          },
+          "title": "Reminders"
+        },
+        "undo_operation_ids": {
+          "description": "Operation IDs for undo functionality",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "Undo Operation Ids"
+        }
+      },
+      "required": [
+        "message",
+        "reminders",
+        "undo_operation_ids"
+      ],
+      "title": "ReminderResponse"
+    }
+  },
+  {
+    "name": "show_matching_reminders",
+    "description": "Search for and show matching reminders to the user.\n\nWhen using reminder_ids, deleted reminders are included. When using retrieval_query,\ndeleted reminders are excluded by default unless include_deleted=True.\n\nExactly one of reminder_ids or retrieval_query must be provided, not both.",
+    "parameters_json_schema": {
+      "description": "Select reminders by explicit IDs or by ReminderSearchQuery (exactly one required).\n\nUsed for modify_reminder and show_matching_reminders inputs.",
+      "type": "object",
+      "$defs": {
+        "ReminderSearchQuery": {
+          "description": "Pydantic model for search and filter criteria when listing or selecting reminders.\n\nUsed as the input for get_reminders and as retrieval_query when modifying or showing\nmatching reminders.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "query": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Query string for searching reminders",
+              "title": "Query"
+            },
+            "from_date": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Start date filter in YYYY-MM-DD format",
+              "title": "From Date"
+            },
+            "from_time_of_day": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Start time filter in 24-hour hh:mm:ss format (e.g., '14:30:00' for 2:30 PM)",
+              "title": "From Time Of Day"
+            },
+            "to_date": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "End date filter in YYYY-MM-DD format",
+              "title": "To Date"
+            },
+            "to_time_of_day": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "End time filter in 24-hour hh:mm:ss format (e.g., '18:00:00' for 6:00 PM)",
+              "title": "To Time Of Day"
+            },
+            "include_completed": {
+              "description": "Whether to include completed reminders",
+              "type": "boolean",
+              "default": false,
+              "title": "Include Completed"
+            },
+            "is_recurring": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Whether to filter for recurring reminders. If True, returns only recurring reminders. If False, returns only non-recurring reminders. If not provided, returns all reminders.",
+              "title": "Is Recurring"
+            },
+            "include_deleted": {
+              "description": "Whether to include deleted reminders",
+              "type": "boolean",
+              "default": false,
+              "title": "Include Deleted"
+            }
+          },
+          "title": "ReminderSearchQuery"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "reminder_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Specific reminder IDs. Soft-deleted reminders are included when resolving by ID. Cannot be used together with retrieval_query.",
+          "title": "Reminder Ids"
+        },
+        "retrieval_query": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReminderSearchQuery"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Search query to find reminders. Soft-deleted reminders are excluded by default unless include_deleted=True. Cannot be used together with reminder_ids."
+        }
+      },
+      "title": "ReminderSelectionBase"
+    },
+    "response_json_schema": {
+      "description": "Pydantic model for a status message together with zero or more reminders in canonical form.\n\nThe reminders list may be empty; each element is a ReminderObject instance.",
+      "type": "object",
+      "$defs": {
+        "ReminderObject": {
+          "description": "Pydantic model for a reminder object in responses.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "description": "Unique reminder identifier",
+              "type": "string",
+              "title": "Id"
+            },
+            "title": {
+              "description": "Reminder title",
+              "type": "string",
+              "title": "Title"
+            },
+            "description": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Reminder description",
+              "title": "Description"
+            },
+            "start_date": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Scheduled date in YYYY-MM-DD format",
+              "title": "Start Date"
+            },
+            "time_of_day": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Scheduled time in hh:mm:ss format",
+              "title": "Time Of Day"
+            },
+            "am_pm_or_unknown": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "AM/PM indicator or UNKNOWN",
+              "title": "Am Pm Or Unknown"
+            },
+            "timezone": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "IANA timezone for the reminder",
+              "title": "Timezone"
+            },
+            "end_date": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "End date for recurring reminders in YYYY-MM-DD format",
+              "title": "End Date"
+            },
+            "repeat_every_n": {
+              "description": "Number of repeat intervals",
+              "type": "integer",
+              "default": 0,
+              "title": "Repeat Every N"
+            },
+            "repeat_interval_unit": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Unit of repeat intervals",
+              "title": "Repeat Interval Unit"
+            },
+            "days_of_week": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Days of week for recurrence",
+              "title": "Days Of Week"
+            },
+            "weeks_of_month": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Weeks of month for recurrence",
+              "title": "Weeks Of Month"
+            },
+            "days_of_month": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Days of month for recurrence",
+              "title": "Days Of Month"
+            },
+            "occurrence_count": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Number of occurrences",
+              "title": "Occurrence Count"
+            },
+            "completed": {
+              "description": "Whether reminder is completed",
+              "type": "boolean",
+              "default": false,
+              "title": "Completed"
+            },
+            "deleted": {
+              "description": "Whether reminder is deleted",
+              "type": "boolean",
+              "default": false,
+              "title": "Deleted"
+            },
+            "created_at": {
+              "description": "Creation timestamp",
+              "type": "string",
+              "title": "Created At"
+            },
+            "updated_at": {
+              "description": "Last update timestamp",
+              "type": "string",
+              "title": "Updated At"
+            },
+            "schedule": {
+              "description": "Human-readable schedule string",
+              "type": "string",
+              "title": "Schedule"
+            },
+            "uri": {
+              "description": "Reminder URI",
+              "type": "string",
+              "title": "Uri"
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "created_at",
+            "updated_at",
+            "schedule",
+            "uri"
+          ],
+          "title": "ReminderObject"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "message": {
+          "description": "Status message for the operation or query result.",
+          "type": "string",
+          "title": "Message"
+        },
+        "reminders": {
+          "description": "Reminder records returned (may be empty).",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReminderObject"
+          },
+          "title": "Reminders"
+        }
+      },
+      "required": [
+        "message",
+        "reminders"
+      ],
+      "title": "RemindersListResponse"
+    }
+  },
+  {
+    "name": "undo",
+    "description": "Revert all reminder operations from the last turn of conversation.\n\nThis function automatically identifies and undoes all operations from the most recent turn.\nCan be called multiple times to undo previous turns in stack order (most recent first).\nNo operation IDs are needed - it will undo everything from the last action.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "response_json_schema": {
+      "description": "Pydantic model for undo response.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "message": {
+          "description": "Status message indicating success or failure of undo operations",
+          "type": "string",
+          "title": "Message"
+        }
+      },
+      "required": [
+        "message"
+      ],
+      "title": "UndoResponse"
+    }
+  }
+]

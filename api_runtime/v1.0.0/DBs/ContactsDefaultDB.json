@@ -1,0 +1,364 @@
+{
+    "myContacts": {
+        "people/c1a2b3c4-d5e6-f7a8-b9c0-d1e2f3a4b5c6": {
+            "resourceName": "people/c1a2b3c4-d5e6-f7a8-b9c0-d1e2f3a4b5c6",
+            "etag": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6",
+            "names": [
+                {
+                    "givenName": "John",
+                    "familyName": "Doe"
+                }
+            ],
+            "emailAddresses": [
+                {
+                    "value": "john.doe@example.com",
+                    "type": "home",
+                    "primary": true
+                }
+            ],
+            "phoneNumbers": [
+                {
+                    "value": "+14155552671",
+                    "type": "mobile",
+                    "primary": true
+                },
+                {
+                    "value": "+14155552672",
+                    "type": "work",
+                    "primary": false
+                }
+            ],
+            "organizations": [
+                {
+                    "name": "Gridwell",
+                    "title": "Software Engineer",
+                    "department": null,
+                    "primary": false
+                }
+            ]
+        },
+        "people/19876543210@s.whatsup.net": {
+            "resourceName": "people/19876543210@s.whatsup.net",
+            "etag": "b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7",
+            "names": [
+                {
+                    "givenName": "Jane",
+                    "familyName": "Doe"
+                }
+            ],
+            "emailAddresses": [],
+            "phoneNumbers": [
+                {
+                    "value": "+19876543210",
+                    "type": "mobile",
+                    "primary": true
+                }
+            ],
+            "organizations": [],
+            "whatsup": {
+                "jid": "19876543210@s.whatsup.net",
+                "name_in_address_book": "Jane Doe",
+                "profile_name": "Jane D.",
+                "phone_number": "+19876543210",
+                "is_whatsup_user": true
+            }
+        },
+        "people/15554443333@s.whatsup.net": {
+            "resourceName": "people/15554443333@s.whatsup.net",
+            "etag": "c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8",
+            "names": [
+                {
+                    "givenName": "Project",
+                    "familyName": "Team"
+                }
+            ],
+            "emailAddresses": [],
+            "phoneNumbers": [
+                {
+                    "value": "+14155552674",
+                    "type": "mobile",
+                    "primary": false
+                }
+            ],
+            "organizations": [],
+            "whatsup": {
+                "jid": "15554443333@s.whatsup.net",
+                "name_in_address_book": "Project Team",
+                "profile_name": "Team Updates",
+                "phone_number": "+15554443333",
+                "is_whatsup_user": true
+            }
+        },
+        "people/c3a4b5c6-d7e8-f9a0-b1c2-d3e4f5a6b7c8": {
+            "resourceName": "people/c3a4b5c6-d7e8-f9a0-b1c2-d3e4f5a6b7c8",
+            "etag": "d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9",
+            "names": [
+                {
+                    "givenName": "Michael",
+                    "familyName": "Rodriguez"
+                }
+            ],
+            "emailAddresses": [
+                {
+                    "value": "michael.rodriguez@techcorp.com",
+                    "type": "work",
+                    "primary": true
+                },
+                {
+                    "value": "mike.rodriguez@gridwellmail.com",
+                    "type": "home",
+                    "primary": false
+                }
+            ],
+            "phoneNumbers": [
+                {
+                    "value": "+14155550123",
+                    "type": "mobile",
+                    "primary": true
+                },
+                {
+                    "value": "+14155550124",
+                    "type": "work",
+                    "primary": false
+                }
+            ],
+            "organizations": [
+                {
+                    "name": "TechCorp Solutions",
+                    "title": "Senior Software Engineer",
+                    "department": "Engineering",
+                    "primary": true
+                }
+            ],
+            "phone": {
+                "contact_id": "c3a4b5c6-d7e8-f9a0-b1c2-d3e4f5a6b7c8",
+                "contact_name": "Michael Rodriguez",
+                "recipient_type": "CONTACT",
+                "contact_photo_url": null,
+                "contact_endpoints": [
+                    {
+                        "endpoint_type": "PHONE_NUMBER",
+                        "endpoint_value": "+14155550123",
+                        "endpoint_label": "mobile"
+                    },
+                    {
+                        "endpoint_type": "PHONE_NUMBER",
+                        "endpoint_value": "+14155550124",
+                        "endpoint_label": "work"
+                    }
+                ]
+            }
+        },
+        "people/c1a2b3c4-d5e6-f7a8-b9c0-d1e2f3a4b5c9": {
+            "resourceName": "people/c1a2b3c4-d5e6-f7a8-b9c0-d1e2f3a4b5c9",
+            "etag": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6",
+            "names": [
+                {
+                    "givenName": "Richard",
+                    "familyName": "Doe"
+                }
+            ],
+            "emailAddresses": [],
+            "phoneNumbers": [
+                {
+                    "value": "+14155552675",
+                    "type": "mobile",
+                    "primary": true
+                }
+            ],
+            "organizations": [],
+            "phone": {
+                "contact_id": "contact_1",
+                "contact_name": "Richard Doe",
+                "contact_photo_url": null,
+                "contact_endpoints": [
+                    {
+                        "endpoint_type": "PHONE_NUMBER",
+                        "endpoint_value": "+14155552675",
+                        "endpoint_label": "mobile"
+                    }
+                ]
+            }
+        },
+        "people/c9d0e1f2-a3b4-c5d6-e7f8-a9b0c1d2e3f4": {
+            "resourceName": "people/c9d0e1f2-a3b4-c5d6-e7f8-a9b0c1d2e3f4",
+            "etag": "e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0",
+            "names": [
+                {
+                    "givenName": "Jane",
+                    "familyName": "Smith"
+                }
+            ],
+            "emailAddresses": [],
+            "phoneNumbers": [
+                {
+                    "value": "+14155552676",
+                    "type": "work",
+                    "primary": true
+                }
+            ],
+            "organizations": [],
+            "phone": {
+                "contact_id": "c9d0e1f2-a3b4-c5d6-e7f8-a9b0c1d2e3f4",
+                "contact_name": "Jane Smith",
+                "contact_photo_url": "https://example.com/jane_photo.jpg",
+                "contact_endpoints": [
+                    {
+                        "endpoint_type": "PHONE_NUMBER",
+                        "endpoint_value": "+14155552676",
+                        "endpoint_label": "work"
+                    }
+                ]
+            }
+        },
+        "people/c7d8e9f0-a1b2-c3d4-e5f6-a7b8c9d0e1f2": {
+            "resourceName": "people/c7d8e9f0-a1b2-c3d4-e5f6-a7b8c9d0e1f2",
+            "etag": "f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1",
+            "names": [
+                {
+                    "givenName": "Robert",
+                    "familyName": "Johnson"
+                }
+            ],
+            "emailAddresses": [],
+            "phoneNumbers": [
+                {
+                    "value": "+14155552677",
+                    "type": "mobile",
+                    "primary": true
+                },
+                {
+                    "value": "+14155552678",
+                    "type": "home"
+                }
+            ],
+            "organizations": [],
+            "phone": {
+                "contact_id": "c7d8e9f0-a1b2-c3d4-e5f6-a7b8c9d0e1f2",
+                "contact_name": "Robert Johnson",
+                "contact_photo_url": null,
+                "contact_endpoints": [
+                    {
+                        "endpoint_type": "PHONE_NUMBER",
+                        "endpoint_value": "+14155552677",
+                        "endpoint_label": "mobile"
+                    },
+                    {
+                        "endpoint_type": "PHONE_NUMBER",
+                        "endpoint_value": "+14155552678",
+                        "endpoint_label": "home"
+                    }
+                ]
+            }
+        },
+        "people/c9d0e1f2-a3b4-c5d6-e7f8-a9b0c1d2e3f8": {
+            "resourceName": "people/c9d0e1f2-a3b4-c5d6-e7f8-a9b0c1d2e3f8",
+            "etag": "a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2",
+            "names": [
+                {
+                    "givenName": "Emily",
+                    "familyName": "Davis"
+                }
+            ],
+            "emailAddresses": [],
+            "phoneNumbers": [
+                {
+                    "value": "+14155552679",
+                    "type": "mobile",
+                    "primary": true
+                }
+            ],
+            "organizations": [],
+            "phone": {
+                "contact_id": "c9d0e1f2-a3b4-c5d6-e7f8-a9b0c1d2e3f8",
+                "contact_name": "Emily Davis",
+                "contact_photo_url": "https://example.com/emily_photo.jpg",
+                "contact_endpoints": [
+                    {
+                        "endpoint_type": "PHONE_NUMBER",
+                        "endpoint_value": "+14155552679",
+                        "endpoint_label": "mobile"
+                    }
+                ]
+            }
+        }
+    },
+    "otherContacts": {
+        "otherContacts/c09876543210987654": {
+            "resourceName": "otherContacts/c09876543210987654",
+            "etag": "e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0",
+            "names": [
+                {
+                    "givenName": "Jane",
+                    "familyName": "Smith"
+                }
+            ],
+            "emailAddresses": [
+                {
+                    "value": "jane.smith@example.com",
+                    "type": "work",
+                    "primary": true
+                }
+            ],
+            "phoneNumbers": [],
+            "organizations": [],
+            "isWorkspaceUser": false
+        }
+    },
+    "directory": {
+        "people/d11223344556677889": {
+            "resourceName": "people/d11223344556677889",
+            "etag": "f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1",
+            "names": [
+                {
+                    "givenName": "Alex",
+                    "familyName": "Chen"
+                }
+            ],
+            "emailAddresses": [
+                {
+                    "value": "alex.chen@yourcompany.com",
+                    "type": null,
+                    "primary": true
+                }
+            ],
+            "phoneNumbers": [],
+            "organizations": [
+                {
+                    "name": "YourCompany",
+                    "title": "Product Manager",
+                    "department": "Product",
+                    "primary": true
+                }
+            ],
+            "isWorkspaceUser": true
+        },
+        "people/d98765432101234567": {
+            "resourceName": "people/d98765432101234567",
+            "etag": "a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2",
+            "names": [
+                {
+                    "givenName": "Maria",
+                    "familyName": "Garcia"
+                }
+            ],
+            "emailAddresses": [
+                {
+                    "value": "maria.garcia@yourcompany.com",
+                    "type": null,
+                    "primary": true
+                }
+            ],
+            "phoneNumbers": [],
+            "organizations": [
+                {
+                    "name": "YourCompany",
+                    "title": "Lead Engineer",
+                    "department": "Engineering",
+                    "primary": true
+                }
+            ],
+            "isWorkspaceUser": true
+        }
+    }
+}

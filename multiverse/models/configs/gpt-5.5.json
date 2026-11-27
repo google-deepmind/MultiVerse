@@ -1,0 +1,69 @@
+{
+  "alias": "gpt_5_5",
+  "name": "gpt-5.5",
+  "provider": "openai",
+  "whole_toolset_discovery": true,
+  "capabilities": {
+    "context_window": 1050000,
+    "max_output_tokens": 128000,
+    "supports_thinking": true,
+    "supports_sampling": false,
+    "input_modalities": [
+      "text",
+      "image",
+      "pdf"
+    ],
+    "attachment": true,
+    "thinking_efforts": [
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+    ]
+  },
+  "generation": {
+    "thinking_level": "high"
+  },
+  "pricing": {
+    "input": 5,
+    "output": 30,
+    "cache_read": 0.5,
+    "cache_write": 0,
+    "context_tiers": {
+      "200000": {
+        "input": 10,
+        "output": 45,
+        "cache_read": 1
+      }
+    },
+    "modes": {
+      "fast": {
+        "input": 12.5,
+        "output": 75,
+        "cache_read": 1.25
+      }
+    }
+  },
+  "metadata": {
+    "display_name": "GPT-5.5",
+    "family": "gpt",
+    "release_date": "2026-04-23"
+  },
+  "advanced": {
+    "opencode": {
+      "catalog": {
+        "experimental": {
+          "modes": {
+            "fast": {
+              "provider": {
+                "body": {
+                  "service_tier": "priority"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

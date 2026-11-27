@@ -1,0 +1,173 @@
+# =============================================================================
+# Layer 4: FC Checkers - Input Constraint Validation
+# =============================================================================
+
+scenarios:
+
+- id: l4_input_constraint_min_violation
+  layer: 4
+  layer_name: fc_checkers
+  category: input_validation
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Verify that minimum constraint is enforced.
+  focus: |
+    Value below minimum should fail validation.
+  service: test_service
+  function_name: set_age
+  schema_snippet:
+    parameters:
+      properties:
+        age:
+          type: integer
+          description: User age
+          minimum: 0
+          maximum: 150
+      required:
+        - age
+  test_input:
+    age: -5
+  expected_behavior: validation_error
+  expected_error_contains: minimum
+
+- id: l4_input_constraint_max_violation
+  layer: 4
+  layer_name: fc_checkers
+  category: input_validation
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Verify that maximum constraint is enforced.
+  focus: |
+    Value above maximum should fail validation.
+  service: test_service
+  function_name: set_age
+  schema_snippet:
+    parameters:
+      properties:
+        age:
+          type: integer
+          description: User age
+          minimum: 0
+          maximum: 150
+      required:
+        - age
+  test_input:
+    age: 200
+  expected_behavior: validation_error
+  expected_error_contains: maximum
+
+- id: l4_input_constraint_minlength_violation
+  layer: 4
+  layer_name: fc_checkers
+  category: input_validation
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    Verify that minLength constraint is enforced.
+  focus: |
+    String shorter than minLength should fail.
+  service: test_service
+  function_name: set_username
+  schema_snippet:
+    parameters:
+      properties:
+        username:
+          type: string
+          description: Username
+          minLength: 3
+          maxLength: 50
+      required:
+        - username
+  test_input:
+    username: "ab"
+  expected_behavior: validation_error
+  expected_error_contains: length
+
+- id: l4_input_constraint_maxlength_violation
+  layer: 4
+  layer_name: fc_checkers
+  category: input_validation
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    Verify that maxLength constraint is enforced.
+  service: test_service
+  function_name: set_title
+  schema_snippet:
+    parameters:
+      properties:
+        title:
+          type: string
+          description: Title
+          maxLength: 10
+      required:
+        - title
+  test_input:
+    title: "This title is way too long"
+  expected_behavior: validation_error
+  expected_error_contains: length
+
+- id: l4_input_constraint_enum_violation
+  layer: 4
+  layer_name: fc_checkers
+  category: input_validation
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Verify that enum constraint is enforced.
+  focus: |
+    Value not in enum should fail.
+  service: test_service
+  function_name: set_status
+  schema_snippet:
+    parameters:
+      properties:
+        status:
+          type: string
+          description: Status value
+          enum:
+            - active
+            - inactive
+            - pending
+      required:
+        - status
+  test_input:
+    status: "invalid_status"
+  expected_behavior: validation_error
+  expected_error_contains: enum
+
+- id: l4_input_constraint_pattern_violation
+  layer: 4
+  layer_name: fc_checkers
+  category: input_validation
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    Verify that pattern constraint is enforced.
+  focus: |
+    String not matching pattern should fail.
+  service: test_service
+  function_name: validate_email
+  schema_snippet:
+    parameters:
+      properties:
+        email:
+          type: string
+          description: Email address
+          pattern: "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$"
+      required:
+        - email
+  test_input:
+    email: "not-an-email"
+  expected_behavior: validation_error
+  expected_error_contains: pattern
+
+

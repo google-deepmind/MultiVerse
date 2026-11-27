@@ -1,0 +1,160 @@
+{
+  "device_settings": {
+    "device_id": "gridwell_pixel_9_a",
+    "settings": {
+      "WIFI": {
+        "on_or_off": "off",
+        "available_networks": [],
+        "saved_networks": [],
+        "connected_network": null,
+        "last_updated": "2025-07-01T17:40:39.585255Z"
+      },
+      "BLUETOOTH": {
+        "on_or_off": "on",
+        "last_updated": "2025-07-01T17:40:39.585993Z"
+      },
+      "BRIGHTNESS": {
+        "percentage_value": 50,
+        "last_updated": "2025-07-01T17:40:39.623012Z"
+      },
+      "VOLUME": {
+        "percentage_value": 65,
+        "last_updated": "2025-07-01T17:40:39.623897Z"
+      },
+      "MEDIA_VOLUME": {
+        "percentage_value": 60,
+        "last_updated": "2025-07-01T17:40:39.623369Z"
+      },
+      "RING_VOLUME": {
+        "percentage_value": 80,
+        "last_updated": "2025-07-01T17:40:39.623723Z"
+      },
+      "ALARM_VOLUME": {
+        "percentage_value": 50,
+        "last_updated": "2025-07-01T17:40:39.623012Z"
+      },
+      "BATTERY": {
+        "percentage_value": 85,
+        "last_updated": "2025-05-15T10:35:00Z"
+      },
+      "AIRPLANE_MODE": {
+        "on_or_off": "off",
+        "last_updated": "2025-05-15T06:00:00Z"
+      },
+      "DO_NOT_DISTURB": {
+        "on_or_off": "off",
+        "last_updated": "2025-05-15T09:00:00Z"
+      },
+      "NIGHT_MODE": {
+        "on_or_off": "on",
+        "last_updated": "2025-05-15T10:10:00Z"
+      },
+      "CALL_VOLUME": {
+        "percentage_value": 70,
+        "last_updated": "2025-07-01T17:40:39.623188Z"
+      },
+      "NOTIFICATION_VOLUME": {
+        "percentage_value": 40,
+        "last_updated": "2025-07-01T17:40:39.623541Z"
+      }
+    }
+  },
+  "installed_apps": {
+    "device_id": "gridwell_pixel_9_a",
+    "apps": {
+      "Messages": {
+        "notifications": {
+          "value": "on",
+          "last_updated": "2025-07-01T17:40:39.585255Z"
+        }
+      },
+      "Mail": {
+        "notifications": {
+          "value": "on",
+          "last_updated": "2025-07-01T17:40:39.585255Z"
+        }
+      },
+      "Calendar": {
+        "notifications": {
+          "value": "on",
+          "last_updated": "2025-07-01T17:40:39.585255Z"
+        }
+      },
+      "Photos": {
+        "notifications": {
+          "value": "off",
+          "last_updated": "2025-07-01T17:40:39.585255Z"
+        }
+      },
+      "Settings": {
+        "notifications": {
+          "value": "off",
+          "last_updated": "2025-07-01T17:40:39.585255Z"
+        }
+      },
+      "Safari": {
+        "notifications": {
+          "value": "off",
+          "last_updated": "2025-07-01T17:40:39.585255Z"
+        }
+      },
+      "Camera": {
+        "notifications": {
+          "value": "off",
+          "last_updated": "2025-07-01T17:40:39.585255Z"
+        }
+      },
+      "Maps": {
+        "notifications": {
+          "value": "on",
+          "last_updated": "2025-07-01T17:40:39.585255Z"
+        }
+      },
+      "Weather": {
+        "notifications": {
+          "value": "on",
+          "last_updated": "2025-07-01T17:40:39.585255Z"
+        }
+      },
+      "App Store": {
+        "notifications": {
+          "value": "off",
+          "last_updated": "2025-07-01T17:40:39.585255Z"
+        }
+      }
+    }
+  },
+  "device_insights": {
+    "device_id": "gridwell_pixel_9_a",
+    "insights": {
+      "BATTERY": {
+        "percentage": 85,
+        "charging_status": "not_charging",
+        "estimated_time_remaining": "8 hours",
+        "health": "good",
+        "temperature": "normal",
+        "last_updated": "2025-05-15T10:35:00Z"
+      },
+      "STORAGE": {
+        "total_gb": 256,
+        "used_gb": 180,
+        "available_gb": 76,
+        "usage_breakdown": {
+          "photos": 45,
+          "apps": 85,
+          "system": 30,
+          "other": 20
+        },
+        "last_updated": "2025-05-15T10:30:00Z"
+      },
+      "UNCATEGORIZED": {
+        "network_signal": "excellent",
+        "wifi_strength": 95,
+        "cellular_signal": 4,
+        "memory_usage": 65,
+        "cpu_usage": 12,
+        "last_updated": "2025-05-15T10:32:00Z"
+      }
+    }
+  }
+}

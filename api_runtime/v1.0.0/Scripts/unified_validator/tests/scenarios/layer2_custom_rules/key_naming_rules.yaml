@@ -1,0 +1,122 @@
+# =============================================================================
+# Layer 2: Custom Rules - Key & Naming Rules (FC004)
+# =============================================================================
+
+scenarios:
+
+- id: l2_fc004_property_key_with_hyphen
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC004
+  rule_name: alphanumeric_keys
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC004: Property keys must only contain alphanumeric characters and underscores.
+    Keys like 'user-id' with hyphens break Python compatibility.
+  focus: |
+    Tests that property names with hyphens are rejected.
+  schema:
+    name: get_user
+    description: Get user by ID
+    parameters:
+      type: object
+      properties:
+        user-id:
+          type: string
+          description: The user identifier
+      required:
+        - user-id
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC004
+      message_contains: contains invalid characters
+
+- id: l2_fc004_property_key_with_dot
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC004
+  rule_name: alphanumeric_keys
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC004: Property keys cannot contain dots.
+  focus: |
+    Tests property name 'email.address' with embedded dot.
+  schema:
+    name: update_email
+    description: Update user email
+    parameters:
+      type: object
+      properties:
+        email.address:
+          type: string
+          description: The email address
+      required:
+        - email.address
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC004
+      message_contains: contains invalid characters
+
+- id: l2_fc004_property_key_with_space
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC004
+  rule_name: alphanumeric_keys
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC004: Property keys cannot contain spaces.
+  schema:
+    name: set_value
+    description: Set a value
+    parameters:
+      type: object
+      properties:
+        "my value":
+          type: string
+          description: The value
+      required:
+        - "my value"
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC004
+      message_contains: contains invalid characters
+
+- id: l2_fc004_nested_property_key_invalid
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC004
+  rule_name: alphanumeric_keys
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC004: Nested property keys must also follow naming rules.
+  schema:
+    name: create_order
+    description: Create order
+    parameters:
+      type: object
+      properties:
+        order:
+          type: object
+          description: Order details
+          properties:
+            item-name:
+              type: string
+              description: Item name with hyphen in key
+          required:
+            - item-name
+      required:
+        - order
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC004
+      message_contains: contains invalid characters
+
+

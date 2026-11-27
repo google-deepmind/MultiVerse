@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "adaptive_only_claude_prefixes": [
+    "claude-adaptive-policy-probe"
+  ],
+  "trusted_openrouter_reasoning_models": [
+    "vendor/reasoning-policy-probe"
+  ],
+  "no_sampling_google_models": [
+    "gemini-3-flash-policy-probe"
+  ],
+  "model_contracts": {}
+}

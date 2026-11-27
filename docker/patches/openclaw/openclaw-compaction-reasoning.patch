@@ -1,0 +1,304 @@
+diff --git a/package.json b/package.json
+index 17744ea558..e82b9749ef 100644
+--- a/package.json
++++ b/package.json
+@@ -1655,7 +1655,8 @@
+     },
+     "patchedDependencies": {
+       "@whiskeysockets/baileys@7.0.0-rc.9": "patches/@whiskeysockets__baileys@7.0.0-rc.9.patch",
+-      "@mariozechner/pi-ai@0.67.68": "patches/@mariozechner__pi-ai@0.67.68.patch"
++      "@mariozechner/pi-ai@0.67.68": "patches/@mariozechner__pi-ai@0.67.68.patch",
++      "@mariozechner/pi-coding-agent@0.67.68": "patches/@mariozechner__pi-coding-agent@0.67.68.patch"
+     }
+   }
+ }
+diff --git a/patches/@mariozechner__pi-coding-agent@0.67.68.patch b/patches/@mariozechner__pi-coding-agent@0.67.68.patch
+new file mode 100644
+index 0000000000..b12635910d
+--- /dev/null
++++ b/patches/@mariozechner__pi-coding-agent@0.67.68.patch
+@@ -0,0 +1,16 @@
++diff --git a/dist/core/compaction/compaction.js b/dist/core/compaction/compaction.js
++index 9b6848122e93dc2ee2ac4d7ca30a8fefadead4b0..8cf6fe143b09e3ded7596f8d2f554832240419d9 100644
++--- a/dist/core/compaction/compaction.js
+++++ b/dist/core/compaction/compaction.js
++@@ -601,7 +601,10 @@ async function generateTurnPrefixSummary(messages, model, reserveTokens, apiKey,
++             timestamp: Date.now(),
++         },
++     ];
++-    const response = await completeSimple(model, { systemPrompt: SUMMARIZATION_SYSTEM_PROMPT, messages: summarizationMessages }, { maxTokens, signal, apiKey, headers });
+++    const completionOptions = model.reasoning
+++        ? { maxTokens, signal, apiKey, headers, reasoning: "high" }
+++        : { maxTokens, signal, apiKey, headers };
+++    const response = await completeSimple(model, { systemPrompt: SUMMARIZATION_SYSTEM_PROMPT, messages: summarizationMessages }, completionOptions);
++     if (response.stopReason === "error") {
++         throw new Error(`Turn prefix summarization failed: ${response.errorMessage || "Unknown error"}`);
++     }
+diff --git a/pnpm-lock.yaml b/pnpm-lock.yaml
+index 059ec2f38d..cde81cbb54 100644
+--- a/pnpm-lock.yaml
++++ b/pnpm-lock.yaml
+@@ -33,6 +33,9 @@ patchedDependencies:
+   '@mariozechner/pi-ai@0.67.68':
+     hash: 05108cb91afdd6116397e7e825457b3434fe825a6e7a13bb6663d732c12500bb
+     path: patches/@mariozechner__pi-ai@0.67.68.patch
++  '@mariozechner/pi-coding-agent@0.67.68':
++    hash: 340f0c10b6838702fbee2b0ab941b3aef2ed4539e7e5573e340638e78b366330
++    path: patches/@mariozechner__pi-coding-agent@0.67.68.patch
+   '@whiskeysockets/baileys@7.0.0-rc.9':
+     hash: 23ec8efe1484afa57c51b96955ba331d1467521a8e676a18c2690da7e70a6201
+     path: patches/@whiskeysockets__baileys@7.0.0-rc.9.patch
+@@ -64,7 +67,7 @@ importers:
+         version: 0.67.68(patch_hash=05108cb91afdd6116397e7e825457b3434fe825a6e7a13bb6663d732c12500bb)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+       '@mariozechner/pi-coding-agent':
+         specifier: 0.67.68
+-        version: 0.67.68(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++        version: 0.67.68(patch_hash=340f0c10b6838702fbee2b0ab941b3aef2ed4539e7e5573e340638e78b366330)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+       '@mariozechner/pi-tui':
+         specifier: 0.67.68
+         version: 0.67.68
+@@ -380,7 +383,7 @@ importers:
+     dependencies:
+       '@mariozechner/pi-coding-agent':
+         specifier: 0.67.68
+-        version: 0.67.68(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++        version: 0.67.68(patch_hash=340f0c10b6838702fbee2b0ab941b3aef2ed4539e7e5573e340638e78b366330)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+       ws:
+         specifier: ^8.20.0
+         version: 8.20.0
+@@ -9681,7 +9684,7 @@ snapshots:
+       - ws
+       - zod
+ 
+-  '@mariozechner/pi-coding-agent@0.67.68(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)':
++  '@mariozechner/pi-coding-agent@0.67.68(patch_hash=340f0c10b6838702fbee2b0ab941b3aef2ed4539e7e5573e340638e78b366330)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)':
+     dependencies:
+       '@mariozechner/jiti': 2.6.5
+       '@mariozechner/pi-agent-core': 0.67.68(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+diff --git a/src/agents/pi-embedded-runner/compact.hooks.test.ts b/src/agents/pi-embedded-runner/compact.hooks.test.ts
+index 263c131f8d..a7db8ab356 100644
+--- a/src/agents/pi-embedded-runner/compact.hooks.test.ts
++++ b/src/agents/pi-embedded-runner/compact.hooks.test.ts
+@@ -267,6 +267,32 @@ describe("compactEmbeddedPiSessionDirect hooks", () => {
+     );
+   });
+ 
++  it("promotes only runner-declared compaction reasoning capability", () => {
++    const incapable = {
++      provider: "openrouter",
++      id: "example/model",
++      api: "openai-completions",
++      reasoning: false,
++      contextWindow: 1234,
++    } as never;
++    const capable = { ...incapable, reasoning: true } as never;
++
++    expect(compactTesting.applyMultiVerseCompactionReasoningCapability(incapable, undefined)).toBe(
++      incapable,
++    );
++    expect(compactTesting.applyMultiVerseCompactionReasoningCapability(incapable, "0")).toBe(
++      incapable,
++    );
++    expect(compactTesting.applyMultiVerseCompactionReasoningCapability(incapable, "true")).toBe(
++      incapable,
++    );
++    expect(compactTesting.applyMultiVerseCompactionReasoningCapability(capable, "1")).toBe(capable);
++    expect(compactTesting.applyMultiVerseCompactionReasoningCapability(incapable, "1")).toEqual({
++      ...incapable,
++      reasoning: true,
++    });
++  });
++
+   it("preserves full sender identity when building compaction tools", async () => {
+     await compactEmbeddedPiSessionDirect({
+       sessionId: "session-1",
+diff --git a/src/agents/pi-embedded-runner/compact.ts b/src/agents/pi-embedded-runner/compact.ts
+index 39948d6711..38d20c3ff4 100644
+--- a/src/agents/pi-embedded-runner/compact.ts
++++ b/src/agents/pi-embedded-runner/compact.ts
+@@ -70,8 +70,8 @@ import {
+   consumeCompactionSafeguardCancelReason,
+   setCompactionSafeguardCancelReason,
+ } from "../pi-hooks/compaction-safeguard-runtime.js";
+-import { applyPiCompactionSettingsFromConfig } from "../pi-settings.js";
+ import { createPreparedEmbeddedPiSettingsManager } from "../pi-project-settings.js";
++import { applyPiCompactionSettingsFromConfig } from "../pi-settings.js";
+ import { createOpenClawCodingTools } from "../pi-tools.js";
+ import { wrapStreamFnTextTransforms } from "../plugin-text-transforms.js";
+ import { registerProviderStreamForModel } from "../provider-stream.js";
+@@ -155,6 +155,19 @@ function createCompactionDiagId(): string {
+   return `cmp-${Date.now().toString(36)}-${generateSecureToken(4)}`;
+ }
+ 
++const MULTIVERSE_COMPACTION_REASONING_CAPABLE_ENV =
++  "MULTIVERSE_OPENCLAW_COMPACTION_REASONING_CAPABLE";
++
++function applyMultiVerseCompactionReasoningCapability(
++  model: ProviderRuntimeModel,
++  capability = process.env[MULTIVERSE_COMPACTION_REASONING_CAPABLE_ENV],
++): ProviderRuntimeModel {
++  if (capability !== "1" || model.reasoning) {
++    return model;
++  }
++  return { ...model, reasoning: true };
++}
++
+ function prepareCompactionSessionAgent(params: {
+   session: { agent: { streamFn?: unknown } };
+   providerStreamFn: unknown;
+@@ -482,18 +495,20 @@ export async function compactEmbeddedPiSessionDirect(
+       modelContextWindow: runtimeModelWithContext.contextWindow,
+       defaultTokens: DEFAULT_CONTEXT_TOKENS,
+     });
+-    const effectiveModel = applyAuthHeaderOverride(
+-      applyLocalNoAuthHeaderOverride(
+-        ctxInfo.tokens < (runtimeModelWithContext.contextWindow ?? Infinity)
+-          ? { ...runtimeModelWithContext, contextWindow: ctxInfo.tokens }
+-          : runtimeModelWithContext,
+-        apiKeyInfo,
++    const effectiveModel = applyMultiVerseCompactionReasoningCapability(
++      applyAuthHeaderOverride(
++        applyLocalNoAuthHeaderOverride(
++          ctxInfo.tokens < (runtimeModelWithContext.contextWindow ?? Infinity)
++            ? { ...runtimeModelWithContext, contextWindow: ctxInfo.tokens }
++            : runtimeModelWithContext,
++          apiKeyInfo,
++        ),
++        // Skip header injection when runtime auth exchange produced a
++        // different credential — the SDK reads the exchanged token from
++        // authStorage automatically.
++        hasRuntimeAuthExchange ? null : apiKeyInfo,
++        params.config,
+       ),
+-      // Skip header injection when runtime auth exchange produced a
+-      // different credential — the SDK reads the exchanged token from
+-      // authStorage automatically.
+-      hasRuntimeAuthExchange ? null : apiKeyInfo,
+-      params.config,
+     );
+ 
+     const runAbortController = new AbortController();
+@@ -1228,6 +1243,7 @@ export const __testing = {
+   estimateTokensAfterCompaction,
+   buildBeforeCompactionHookMetrics,
+   hardenManualCompactionBoundary,
++  applyMultiVerseCompactionReasoningCapability,
+   resolveCompactionProviderStream,
+   prepareCompactionSessionAgent,
+   runBeforeCompactionHooks,
+diff --git a/src/agents/pi-embedded-runner/compaction-reasoning.test.ts b/src/agents/pi-embedded-runner/compaction-reasoning.test.ts
+new file mode 100644
+index 0000000000..443661110a
+--- /dev/null
++++ b/src/agents/pi-embedded-runner/compaction-reasoning.test.ts
+@@ -0,0 +1,110 @@
++import type { AgentMessage } from "@mariozechner/pi-agent-core";
++import type { Model } from "@mariozechner/pi-ai";
++import { compact, type CompactionPreparation } from "@mariozechner/pi-coding-agent";
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
++
++const fetchMock = vi.fn();
++
++const message: AgentMessage = {
++  role: "user",
++  content: "Summarize this turn.",
++  timestamp: 1,
++};
++
++function makePreparation(): CompactionPreparation {
++  return {
++    firstKeptEntryId: "kept-entry",
++    messagesToSummarize: [message],
++    turnPrefixMessages: [message],
++    isSplitTurn: true,
++    tokensBefore: 100,
++    fileOps: {
++      read: new Set(),
++      written: new Set(),
++      edited: new Set(),
++    },
++    settings: {
++      enabled: true,
++      reserveTokens: 1000,
++      keepRecentTokens: 100,
++    },
++  };
++}
++
++function makeModel(reasoning: boolean): Model<"openai-completions"> {
++  return {
++    id: "openai/gpt-oss-120b",
++    name: "GPT-OSS 120B",
++    api: "openai-completions",
++    provider: "openrouter",
++    baseUrl: "https://openrouter.ai/api/v1",
++    reasoning,
++    input: ["text"],
++    contextWindow: 131_072,
++    maxTokens: 8192,
++    cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
++  };
++}
++
++describe("pinned compaction reasoning contract", () => {
++  beforeEach(() => {
++    fetchMock.mockReset();
++    fetchMock.mockImplementation(async () => {
++      const chunks = [
++        {
++          id: "test",
++          object: "chat.completion.chunk",
++          created: 1,
++          model: "openai/gpt-oss-120b",
++          choices: [
++            {
++              index: 0,
++              delta: { role: "assistant", content: "summary" },
++              finish_reason: null,
++            },
++          ],
++        },
++        {
++          id: "test",
++          object: "chat.completion.chunk",
++          created: 1,
++          model: "openai/gpt-oss-120b",
++          choices: [{ index: 0, delta: {}, finish_reason: "stop" }],
++        },
++      ];
++      const body = `${chunks.map((chunk) => `data: ${JSON.stringify(chunk)}\n\n`).join("")}data: [DONE]\n\n`;
++      return new Response(body, {
++        status: 200,
++        headers: { "content-type": "text/event-stream" },
++      });
++    });
++    vi.stubGlobal("fetch", fetchMock);
++  });
++
++  afterEach(() => {
++    vi.unstubAllGlobals();
++  });
++
++  it("enables reasoning for both history and split-turn summaries", async () => {
++    await compact(makePreparation(), makeModel(true), "test-key");
++
++    expect(fetchMock).toHaveBeenCalledTimes(2);
++    const payloads = fetchMock.mock.calls.map((call) =>
++      JSON.parse(String((call[1] as RequestInit).body)),
++    );
++    expect(payloads.map((payload) => payload.reasoning)).toEqual([
++      { effort: "high" },
++      { effort: "high" },
++    ]);
++  });
++
++  it("does not enable reasoning for a non-reasoning model", async () => {
++    await compact(makePreparation(), makeModel(false), "test-key");
++
++    expect(fetchMock).toHaveBeenCalledTimes(2);
++    for (const call of fetchMock.mock.calls) {
++      const payload = JSON.parse(String((call[1] as RequestInit).body));
++      expect(payload).not.toHaveProperty("reasoning");
++    }
++  });
++});

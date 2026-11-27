@@ -1,0 +1,1157 @@
+# =============================================================================
+# Layer 5: Model-Spec Match - ADDITIONAL_PROPERTIES Scenarios
+# =============================================================================
+#
+# Tests for additionalProperties configuration mismatches between spec and model.
+#
+# In this codebase, additionalProperties is used as a DICTIONARY (schema) to
+# represent Dict[str, SomethingModel] patterns:
+#
+# Model Pattern:
+#   field: Dict[str, SomethingModel]
+#
+# Spec Pattern:
+#   "field": {
+#     "type": "object",
+#     "additionalProperties": {
+#       "type": "object",
+#       "properties": { ... keys from SomethingModel ... }
+#     }
+#   }
+#
+# The validator compares the structure inside additionalProperties against
+# the model's Dict value type.
+#
+# NOTE: Boolean additionalProperties (true/false) is NOT used in this codebase
+# and is intentionally NOT validated. All tests here focus on dictionary
+# additionalProperties patterns.
+# =============================================================================
+
+scenarios:
+
+# =============================================================================
+# TYPE MISMATCH IN additionalProperties
+# Dict[str, ModelA] vs additionalProperties with different types
+# =============================================================================
+
+- id: l5_addl_props_type_mismatch_int_vs_string
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: TYPE_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    Model has Dict[str, Model] where Model.value is int.
+    Spec's additionalProperties has value as string.
+  focus: |
+    Pattern: Type mismatch inside additionalProperties schema
+    
+    Model: Dict[str, ItemModel] where ItemModel.value: int
+    Spec: additionalProperties.properties.value: string
+    
+    This is a type mismatch at items[*].value path.
+  service: test_service
+  function_name: set_items
+  model_type: input
+  model_definition: |
+    class ItemModel(BaseModel):
+        name: str
+        value: int  # Model says integer
+    
+    class SetItemsInput(BaseModel):
+        items: Dict[str, ItemModel]
+  spec_schema:
+    name: set_items
+    description: Set items with string values
+    parameters:
+      type: object
+      properties:
+        items:
+          type: object
+          additionalProperties:
+            type: object
+            properties:
+              name:
+                type: string
+              value:
+                type: string  # Spec says string - MISMATCH!
+            required:
+              - name
+              - value
+      required:
+        - items
+  expected_result: fail
+  expected_issues:
+    - issue_type: TYPE_MISMATCH
+      property_path: items[*].value
+      model_value: "['integer']"
+      spec_value: "['string']"
+
+- id: l5_addl_props_type_mismatch_object_vs_string
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: TYPE_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    Model has Dict[str, NestedModel] (object values).
+    Spec's additionalProperties expects string values.
+  focus: |
+    Pattern: Object vs primitive type mismatch
+    
+    Model: Dict[str, ConfigModel] where ConfigModel is an object
+    Spec: additionalProperties: { type: string }
+    
+    Complete structural mismatch.
+  service: test_service
+  function_name: set_configs
+  model_type: input
+  model_definition: |
+    class ConfigModel(BaseModel):
+        key: str
+        enabled: bool
+    
+    class SetConfigsInput(BaseModel):
+        configs: Dict[str, ConfigModel]  # Object values
+  spec_schema:
+    name: set_configs
+    description: Set configurations
+    parameters:
+      type: object
+      properties:
+        configs:
+          type: object
+          additionalProperties:
+            type: string  # Spec expects string values!
+      required:
+        - configs
+  expected_result: fail
+  expected_issues:
+    - issue_type: TYPE_MISMATCH
+      property_path: configs[*]
+      model_value: "['object']"
+      spec_value: "['string']"
+
+- id: l5_addl_props_type_mismatch_string_vs_object
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: TYPE_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    Model has Dict[str, str] (string values).
+    Spec's additionalProperties expects object values.
+  focus: |
+    Pattern: Primitive vs object type mismatch
+    
+    Model: Dict[str, str]
+    Spec: additionalProperties: { type: object, properties: {...} }
+    
+    Model is too simple for spec's requirements.
+  service: test_service
+  function_name: set_attributes
+  model_type: input
+  model_definition: |
+    class SetAttributesInput(BaseModel):
+        attributes: Dict[str, str]  # Simple string values
+  spec_schema:
+    name: set_attributes
+    description: Set attributes with structured values
+    parameters:
+      type: object
+      properties:
+        attributes:
+          type: object
+          additionalProperties:
+            type: object  # Spec expects objects!
+            properties:
+              value:
+                type: string
+              unit:
+                type: string
+            required:
+              - value
+      required:
+        - attributes
+  expected_result: fail
+  expected_issues:
+    - issue_type: TYPE_MISMATCH
+      property_path: attributes[*]
+      model_value: "['string']"
+      spec_value: "['object']"
+
+- id: l5_addl_props_type_mismatch_array_vs_string
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: TYPE_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    Model has Dict[str, List[str]] (array values).
+    Spec's additionalProperties expects string values.
+  focus: |
+    Pattern: Array vs primitive type mismatch
+    
+    Model: Dict[str, List[str]]
+    Spec: additionalProperties: { type: string }
+  service: test_service
+  function_name: set_categories
+  model_type: input
+  model_definition: |
+    class SetCategoriesInput(BaseModel):
+        categories: Dict[str, List[str]]  # Array values
+  spec_schema:
+    name: set_categories
+    description: Set category mappings
+    parameters:
+      type: object
+      properties:
+        categories:
+          type: object
+          additionalProperties:
+            type: string  # Spec expects string!
+      required:
+        - categories
+  expected_result: fail
+  expected_issues:
+    - issue_type: TYPE_MISMATCH
+      property_path: categories[*]
+      model_value: "['array']"
+      spec_value: "['string']"
+
+# =============================================================================
+# MISSING PROPERTY IN additionalProperties
+# Dict[str, ModelA] where ModelA is missing fields from spec
+# =============================================================================
+
+- id: l5_addl_props_missing_property_single
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: MISSING_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    Model's Dict value type is missing a property defined in spec.
+  focus: |
+    Pattern: Missing property in additionalProperties schema
+    
+    Model: Dict[str, ItemModel] where ItemModel has name, value
+    Spec: additionalProperties has name, value, description
+    
+    Model is missing 'description' field.
+  service: test_service
+  function_name: create_items
+  model_type: input
+  model_definition: |
+    class ItemModel(BaseModel):
+        name: str
+        value: int
+        # MISSING: description
+    
+    class CreateItemsInput(BaseModel):
+        items: Dict[str, ItemModel]
+  spec_schema:
+    name: create_items
+    description: Create items
+    parameters:
+      type: object
+      properties:
+        items:
+          type: object
+          additionalProperties:
+            type: object
+            properties:
+              name:
+                type: string
+              value:
+                type: integer
+              description:
+                type: string  # Model is missing this!
+            required:
+              - name
+              - value
+      required:
+        - items
+  expected_result: fail
+  expected_issues:
+    - issue_type: MISSING_PROPERTY
+      property_path: items[*].description
+
+- id: l5_addl_props_missing_property_multiple
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: MISSING_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    Model's Dict value type is missing multiple properties.
+  focus: |
+    Pattern: Multiple missing properties in additionalProperties
+    
+    Model: Dict[str, MetricModel] with name only
+    Spec: additionalProperties has name, value, unit, timestamp
+    
+    Model is missing value, unit, timestamp.
+  service: test_service
+  function_name: record_metrics
+  model_type: input
+  model_definition: |
+    class MetricModel(BaseModel):
+        name: str
+        # MISSING: value, unit, timestamp
+    
+    class RecordMetricsInput(BaseModel):
+        metrics: Dict[str, MetricModel]
+  spec_schema:
+    name: record_metrics
+    description: Record metrics
+    parameters:
+      type: object
+      properties:
+        metrics:
+          type: object
+          additionalProperties:
+            type: object
+            properties:
+              name:
+                type: string
+              value:
+                type: number
+              unit:
+                type: string
+              timestamp:
+                type: string
+            required:
+              - name
+              - value
+      required:
+        - metrics
+  expected_result: fail
+  expected_issues:
+    - issue_type: MISSING_PROPERTY
+      property_path: metrics[*].value
+    - issue_type: MISSING_PROPERTY
+      property_path: metrics[*].unit
+    - issue_type: MISSING_PROPERTY
+      property_path: metrics[*].timestamp
+
+- id: l5_addl_props_missing_nested_property
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: MISSING_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Model's Dict value type has nested object missing properties.
+  focus: |
+    Pattern: Missing property in nested object within additionalProperties
+    
+    Model: Dict[str, ConfigModel] where ConfigModel.settings is incomplete
+    Spec: additionalProperties.settings has timeout, retries, buffer_size
+    
+    Model's settings is missing buffer_size.
+  service: test_service
+  function_name: set_configs
+  model_type: input
+  model_definition: |
+    class SettingsModel(BaseModel):
+        timeout: int
+        retries: int
+        # MISSING: buffer_size
+    
+    class ConfigModel(BaseModel):
+        name: str
+        settings: SettingsModel
+    
+    class SetConfigsInput(BaseModel):
+        configs: Dict[str, ConfigModel]
+  spec_schema:
+    name: set_configs
+    description: Set configurations
+    parameters:
+      type: object
+      properties:
+        configs:
+          type: object
+          additionalProperties:
+            type: object
+            properties:
+              name:
+                type: string
+              settings:
+                type: object
+                properties:
+                  timeout:
+                    type: integer
+                  retries:
+                    type: integer
+                  buffer_size:
+                    type: integer  # Model is missing this!
+                required:
+                  - timeout
+            required:
+              - name
+              - settings
+      required:
+        - configs
+  expected_result: fail
+  expected_issues:
+    - issue_type: MISSING_PROPERTY
+      property_path: configs[*].settings.buffer_size
+
+# =============================================================================
+# EXTRA PROPERTY IN additionalProperties
+# Dict[str, ModelA] where ModelA has extra fields not in spec
+# =============================================================================
+
+- id: l5_addl_props_extra_property_single
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: EXTRA_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    Model's Dict value type has an extra property not in spec.
+  focus: |
+    Pattern: Extra property in additionalProperties schema
+    
+    Model: Dict[str, ItemModel] where ItemModel has name, value, extra_field
+    Spec: additionalProperties has only name, value
+    
+    Model has extra 'extra_field' not in spec.
+  service: test_service
+  function_name: update_items
+  model_type: input
+  model_definition: |
+    class ItemModel(BaseModel):
+        name: str
+        value: int
+        extra_field: str  # EXTRA: not in spec
+    
+    class UpdateItemsInput(BaseModel):
+        items: Dict[str, ItemModel]
+  spec_schema:
+    name: update_items
+    description: Update items
+    parameters:
+      type: object
+      properties:
+        items:
+          type: object
+          additionalProperties:
+            type: object
+            properties:
+              name:
+                type: string
+              value:
+                type: integer
+              # No extra_field!
+            required:
+              - name
+      required:
+        - items
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: items[*].extra_field
+
+- id: l5_addl_props_extra_property_nested
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: EXTRA_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Model's Dict value type has extra property in nested object.
+  focus: |
+    Pattern: Extra property in nested object within additionalProperties
+    
+    Model: Dict[str, ConfigModel] where ConfigModel.options has debug_mode
+    Spec: additionalProperties.options doesn't have debug_mode
+  service: test_service
+  function_name: configure_services
+  model_type: input
+  model_definition: |
+    class OptionsModel(BaseModel):
+        enabled: bool
+        priority: int
+        debug_mode: bool  # EXTRA: not in spec
+    
+    class ConfigModel(BaseModel):
+        name: str
+        options: OptionsModel
+    
+    class ConfigureServicesInput(BaseModel):
+        services: Dict[str, ConfigModel]
+  spec_schema:
+    name: configure_services
+    description: Configure services
+    parameters:
+      type: object
+      properties:
+        services:
+          type: object
+          additionalProperties:
+            type: object
+            properties:
+              name:
+                type: string
+              options:
+                type: object
+                properties:
+                  enabled:
+                    type: boolean
+                  priority:
+                    type: integer
+                  # No debug_mode!
+                required:
+                  - enabled
+            required:
+              - name
+              - options
+      required:
+        - services
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: services[*].options.debug_mode
+
+# =============================================================================
+# REQUIRED MISMATCH IN additionalProperties
+# =============================================================================
+
+- id: l5_addl_props_required_mismatch
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: REQUIRED_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    Model's Dict value type has required field that spec marks optional.
+  focus: |
+    Pattern: Required mismatch in additionalProperties schema
+    
+    Model: Dict[str, ItemModel] where ItemModel.description is required
+    Spec: additionalProperties has description as optional
+    
+    Model is stricter than spec.
+  service: test_service
+  function_name: create_entries
+  model_type: input
+  model_definition: |
+    class EntryModel(BaseModel):
+        name: str
+        description: str  # Required in model
+    
+    class CreateEntriesInput(BaseModel):
+        entries: Dict[str, EntryModel]
+  spec_schema:
+    name: create_entries
+    description: Create entries
+    parameters:
+      type: object
+      properties:
+        entries:
+          type: object
+          additionalProperties:
+            type: object
+            properties:
+              name:
+                type: string
+              description:
+                type: string
+            required:
+              - name
+              # description is NOT required in spec
+      required:
+        - entries
+  expected_result: fail
+  expected_issues:
+    - issue_type: REQUIRED_MISMATCH
+      property_path: entries[*]
+
+# =============================================================================
+# NESTED additionalProperties (Dict[str, Dict[str, Model]])
+# =============================================================================
+
+- id: l5_addl_props_nested_dict
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: TYPE_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Model has nested Dict pattern: Dict[str, Dict[str, ValueModel]].
+    Spec's nested additionalProperties has type mismatch.
+  focus: |
+    Pattern: Nested additionalProperties (Dict of Dict)
+    
+    Model: Dict[str, Dict[str, ValueModel]] where ValueModel.count is int
+    Spec: Nested additionalProperties has count as string
+    
+    Type mismatch at deeply nested level.
+  service: test_service
+  function_name: set_matrix
+  model_type: input
+  model_definition: |
+    class ValueModel(BaseModel):
+        count: int  # Model says int
+        label: str
+    
+    class SetMatrixInput(BaseModel):
+        matrix: Dict[str, Dict[str, ValueModel]]
+  spec_schema:
+    name: set_matrix
+    description: Set matrix data
+    parameters:
+      type: object
+      properties:
+        matrix:
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties:
+              type: object
+              properties:
+                count:
+                  type: string  # Spec says string - MISMATCH!
+                label:
+                  type: string
+              required:
+                - count
+      required:
+        - matrix
+  expected_result: fail
+  expected_issues:
+    - issue_type: TYPE_MISMATCH
+      property_path: matrix[*][*].count
+
+# =============================================================================
+# additionalProperties WITH ARRAY ITEMS
+# Dict[str, List[Model]]
+# =============================================================================
+
+- id: l5_addl_props_array_items_type_mismatch
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: TYPE_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Model has Dict[str, List[ItemModel]] pattern.
+    Spec's additionalProperties array items have type mismatch.
+  focus: |
+    Pattern: Array items within additionalProperties
+    
+    Model: Dict[str, List[ItemModel]] where ItemModel.quantity is int
+    Spec: additionalProperties.items has quantity as string
+  service: test_service
+  function_name: set_inventories
+  model_type: input
+  model_definition: |
+    class ItemModel(BaseModel):
+        sku: str
+        quantity: int  # Model says int
+    
+    class SetInventoriesInput(BaseModel):
+        inventories: Dict[str, List[ItemModel]]
+  spec_schema:
+    name: set_inventories
+    description: Set inventory data
+    parameters:
+      type: object
+      properties:
+        inventories:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: object
+              properties:
+                sku:
+                  type: string
+                quantity:
+                  type: string  # Spec says string - MISMATCH!
+              required:
+                - sku
+      required:
+        - inventories
+  expected_result: fail
+  expected_issues:
+    - issue_type: TYPE_MISMATCH
+      property_path: inventories[*][].quantity
+
+- id: l5_addl_props_array_items_missing_property
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: MISSING_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Model has Dict[str, List[ItemModel]] where ItemModel is missing a field.
+  focus: |
+    Pattern: Missing property in array items within additionalProperties
+    
+    Model: Dict[str, List[EventModel]] where EventModel is missing timestamp
+    Spec: additionalProperties.items has event_type, data, timestamp
+  service: test_service
+  function_name: log_events
+  model_type: input
+  model_definition: |
+    class EventModel(BaseModel):
+        event_type: str
+        data: str
+        # MISSING: timestamp
+    
+    class LogEventsInput(BaseModel):
+        event_streams: Dict[str, List[EventModel]]
+  spec_schema:
+    name: log_events
+    description: Log events by stream
+    parameters:
+      type: object
+      properties:
+        event_streams:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: object
+              properties:
+                event_type:
+                  type: string
+                data:
+                  type: string
+                timestamp:
+                  type: string  # Model is missing this!
+              required:
+                - event_type
+      required:
+        - event_streams
+  expected_result: fail
+  expected_issues:
+    - issue_type: MISSING_PROPERTY
+      property_path: event_streams[*][].timestamp
+
+# =============================================================================
+# POSITIVE CASES - Correct Matches
+# =============================================================================
+
+- id: l5_addl_props_positive_simple_match
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: null
+  severity: null
+  test_type: positive
+  is_included: true
+  confidence: 100
+  description: |
+    Model Dict[str, Model] exactly matches spec additionalProperties.
+  focus: |
+    Pattern: Perfect match
+    
+    Model: Dict[str, ItemModel] with name: str, value: int
+    Spec: additionalProperties with name: string, value: integer
+  service: test_service
+  function_name: set_items
+  model_type: input
+  model_definition: |
+    class ItemModel(BaseModel):
+        name: str
+        value: int
+    
+    class SetItemsInput(BaseModel):
+        items: Dict[str, ItemModel]
+  spec_schema:
+    name: set_items
+    description: Set items
+    parameters:
+      type: object
+      properties:
+        items:
+          type: object
+          additionalProperties:
+            type: object
+            properties:
+              name:
+                type: string
+              value:
+                type: integer
+            required:
+              - name
+              - value
+      required:
+        - items
+  expected_result: pass
+  expected_issues: []
+
+- id: l5_addl_props_positive_primitive_dict
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: null
+  severity: null
+  test_type: positive
+  is_included: true
+  confidence: 100
+  description: |
+    Model Dict[str, str] matches spec additionalProperties: { type: string }.
+  focus: |
+    Pattern: Primitive Dict match
+    
+    Model: Dict[str, str]
+    Spec: additionalProperties: { type: string }
+  service: test_service
+  function_name: set_labels
+  model_type: input
+  model_definition: |
+    class SetLabelsInput(BaseModel):
+        resource_id: str
+        labels: Dict[str, str]
+  spec_schema:
+    name: set_labels
+    description: Set resource labels
+    parameters:
+      type: object
+      properties:
+        resource_id:
+          type: string
+        labels:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+        - resource_id
+        - labels
+  expected_result: pass
+  expected_issues: []
+
+- id: l5_addl_props_positive_nested_dict
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: null
+  severity: null
+  test_type: positive
+  is_included: true
+  confidence: 100
+  description: |
+    Model Dict[str, Dict[str, int]] matches nested additionalProperties.
+  focus: |
+    Pattern: Nested Dict match
+    
+    Model: Dict[str, Dict[str, int]]
+    Spec: additionalProperties: { additionalProperties: { type: integer } }
+  service: test_service
+  function_name: set_matrix
+  model_type: input
+  model_definition: |
+    class SetMatrixInput(BaseModel):
+        matrix: Dict[str, Dict[str, int]]
+  spec_schema:
+    name: set_matrix
+    description: Set matrix values
+    parameters:
+      type: object
+      properties:
+        matrix:
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties:
+              type: integer
+      required:
+        - matrix
+  expected_result: pass
+  expected_issues: []
+
+- id: l5_addl_props_positive_complex_nested
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: null
+  severity: null
+  test_type: positive
+  is_included: true
+  confidence: 100
+  description: |
+    Complex nested Dict[str, Model] with nested objects matches spec.
+  focus: |
+    Pattern: Complex nested structure match
+    
+    Model: Dict[str, ConfigModel] where ConfigModel has nested SettingsModel
+    Spec: Matching nested structure in additionalProperties
+  service: test_service
+  function_name: configure_services
+  model_type: input
+  model_definition: |
+    class SettingsModel(BaseModel):
+        timeout: int
+        retries: int
+    
+    class ConfigModel(BaseModel):
+        name: str
+        enabled: bool
+        settings: SettingsModel
+    
+    class ConfigureServicesInput(BaseModel):
+        services: Dict[str, ConfigModel]
+  spec_schema:
+    name: configure_services
+    description: Configure services
+    parameters:
+      type: object
+      properties:
+        services:
+          type: object
+          additionalProperties:
+            type: object
+            properties:
+              name:
+                type: string
+              enabled:
+                type: boolean
+              settings:
+                type: object
+                properties:
+                  timeout:
+                    type: integer
+                  retries:
+                    type: integer
+                required:
+                  - timeout
+                  - retries
+            required:
+              - name
+              - enabled
+              - settings
+      required:
+        - services
+  expected_result: pass
+  expected_issues: []
+
+- id: l5_addl_props_positive_array_items
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: null
+  severity: null
+  test_type: positive
+  is_included: true
+  confidence: 100
+  description: |
+    Model Dict[str, List[Model]] matches spec additionalProperties with array items.
+  focus: |
+    Pattern: Dict with array items match
+    
+    Model: Dict[str, List[ItemModel]]
+    Spec: additionalProperties: { type: array, items: {...} }
+  service: test_service
+  function_name: set_inventories
+  model_type: input
+  model_definition: |
+    class ItemModel(BaseModel):
+        sku: str
+        quantity: int
+    
+    class SetInventoriesInput(BaseModel):
+        inventories: Dict[str, List[ItemModel]]
+  spec_schema:
+    name: set_inventories
+    description: Set inventory data
+    parameters:
+      type: object
+      properties:
+        inventories:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: object
+              properties:
+                sku:
+                  type: string
+                quantity:
+                  type: integer
+              required:
+                - sku
+                - quantity
+      required:
+        - inventories
+  expected_result: pass
+  expected_issues: []
+
+# =============================================================================
+# REAL-WORLD PATTERNS FROM CODEBASE
+# =============================================================================
+
+- id: l5_addl_props_gridwell_drive_export_formats
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: null
+  severity: null
+  test_type: positive
+  is_included: true
+  confidence: 100
+  description: |
+    Pattern from gridwell_drive/Files.py: export_formats Dict[str, str]
+  focus: |
+    Real pattern: GridwellDrive export formats
+    
+    Model: Dict[str, str] for MIME type -> content mapping
+    Spec: additionalProperties: { type: string }
+  service: gridwell_drive
+  function_name: get_file
+  model_type: output
+  model_definition: |
+    class GetFileOutput(BaseModel):
+        id: str
+        name: str
+        export_formats: Optional[Dict[str, str]] = None
+  spec_schema:
+    name: get_file
+    description: Get file with export formats
+    response:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        export_formats:
+          type: object
+          nullable: true
+          additionalProperties:
+            type: string
+      required:
+        - id
+        - name
+  expected_result: pass
+  expected_issues: []
+
+- id: l5_addl_props_calendar_colors
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: null
+  severity: null
+  test_type: positive
+  is_included: true
+  confidence: 100
+  description: |
+    Pattern from gridwell_calendar/ColorsResource.py: color mappings
+  focus: |
+    Real pattern: GridwellCalendar color definitions
+    
+    Model: Dict[str, ColorModel] for color ID -> color definition
+    Spec: additionalProperties with color object schema
+  service: gridwell_calendar
+  function_name: get_colors
+  model_type: output
+  model_definition: |
+    class ColorDefinition(BaseModel):
+        background: str
+        foreground: str
+    
+    class GetColorsOutput(BaseModel):
+        calendar: Dict[str, ColorDefinition]
+        event: Dict[str, ColorDefinition]
+  spec_schema:
+    name: get_colors
+    description: Get color definitions
+    response:
+      type: object
+      properties:
+        calendar:
+          type: object
+          additionalProperties:
+            type: object
+            properties:
+              background:
+                type: string
+              foreground:
+                type: string
+            required:
+              - background
+              - foreground
+        event:
+          type: object
+          additionalProperties:
+            type: object
+            properties:
+              background:
+                type: string
+              foreground:
+                type: string
+            required:
+              - background
+              - foreground
+      required:
+        - calendar
+        - event
+  expected_result: pass
+  expected_issues: []
+
+- id: l5_addl_props_sapspend_availability
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: TYPE_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Pattern from sapspend/bookings.py: availability data with nested additionalProperties.
+    Tests deeply nested Dict[str, Dict[str, int]] pattern.
+  focus: |
+    Real pattern: Sapspend availability data
+    
+    Model: Dict[str, Dict[str, int]] for date -> fare_class -> seat_count
+    Spec: Nested additionalProperties with anyOf for number types
+    
+    Testing that model int matches spec's integer/number anyOf.
+  service: sapspend
+  function_name: get_availability
+  model_type: output
+  model_definition: |
+    class GetAvailabilityOutput(BaseModel):
+        availability_data: Dict[str, Dict[str, int]]  # date -> fare_class -> seats
+  spec_schema:
+    name: get_availability
+    description: Get seat availability
+    response:
+      type: object
+      properties:
+        availability_data:
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties:
+              type: string  # MISMATCH: should be integer/number
+      required:
+        - availability_data
+  expected_result: fail
+  expected_issues:
+    - issue_type: TYPE_MISMATCH
+      property_path: availability_data[*][*]

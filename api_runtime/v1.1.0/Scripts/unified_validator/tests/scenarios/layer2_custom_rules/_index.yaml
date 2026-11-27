@@ -1,0 +1,82 @@
+# =============================================================================
+# Layer 2: Custom Stricter Rules - Index Configuration
+# =============================================================================
+#
+# Layer 2 contains 42+ custom validation rules (FC001-FC042) that enforce
+# quality standards beyond what GenAI Pydantic validation checks.
+# =============================================================================
+
+layer_config:
+  layer: 2
+  layer_name: custom_rules
+  description: |
+    Custom validation rules for function calling schema quality.
+    These rules enforce best practices and catch common issues.
+  
+  # Rule categories and codes
+  rule_categories:
+    function_level:
+      rules: [FC001, FC002, FC003]
+      description: Function declaration validation
+      file: function_level_rules.yaml
+    
+    key_naming:
+      rules: [FC004]
+      description: Property key naming validation
+      file: key_naming_rules.yaml
+    
+    type_validation:
+      rules: [FC005, FC006]
+      description: Type field and value validation
+      file: type_validation_rules.yaml
+    
+    description:
+      rules: [FC008, FC016]
+      description: Description requirements
+      file: description_rules.yaml
+    
+    anyof:
+      rules: [FC009, FC010, FC011]
+      description: anyOf structure validation
+      file: anyof_rules.yaml
+    
+    structure:
+      rules: [FC012, FC014, FC015, FC018, FC019]
+      description: Object/array structure validation
+      file: structure_rules.yaml
+    
+    enum:
+      rules: [FC020, FC021]
+      description: Enum constraint validation
+      file: enum_rules.yaml
+    
+    constraint:
+      rules: [FC022, FC023, FC024, FC025, FC026, FC027, FC038, FC040, FC041]
+      description: Constraint logic validation
+      file: constraint_rules.yaml
+    
+    format:
+      rules: [FC028]
+      description: Format value validation
+      file: format_rules.yaml
+    
+    any_type:
+      rules: [FC042]
+      description: Any type usage detection
+      file: any_type_rules.yaml
+
+  # Files in this layer
+  scenario_files:
+    - function_level_rules.yaml   # FC001-FC003
+    - key_naming_rules.yaml       # FC004
+    - type_validation_rules.yaml  # FC005-FC006
+    - description_rules.yaml      # FC008
+    - anyof_rules.yaml            # FC009-FC011
+    - structure_rules.yaml        # FC012-FC019
+    - enum_rules.yaml             # FC020-FC021
+    - constraint_rules.yaml       # FC022-FC027, FC038, FC040-FC041
+    - format_rules.yaml           # FC028
+    - any_type_rules.yaml         # FC042
+    - positive_cases.yaml         # Valid schemas
+
+

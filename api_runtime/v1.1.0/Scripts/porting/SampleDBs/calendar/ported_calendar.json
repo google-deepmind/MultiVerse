@@ -1,0 +1,149 @@
+{
+  "calendars": {
+    "cal-1": {
+      "id": "cal-1",
+      "summary": "Work",
+      "description": "Work-related events and meetings.",
+      "timeZone": "Atlantic/Reykjavik",
+      "primary": true
+    },
+    "cal-2": {
+      "id": "cal-2",
+      "summary": "Personal",
+      "description": "Personal events and reminders.",
+      "timeZone": "Atlantic/Reykjavik",
+      "primary": false
+    }
+  },
+  "calendar_list": {
+    "cal-1": {
+      "id": "cal-1",
+      "summary": "Work",
+      "description": "Work-related events and meetings.",
+      "timeZone": "Atlantic/Reykjavik",
+      "primary": true
+    },
+    "cal-2": {
+      "id": "cal-2",
+      "summary": "Personal",
+      "description": "Personal events and reminders.",
+      "timeZone": "Atlantic/Reykjavik",
+      "primary": false
+    }
+  },
+  "acl_rules": {
+    "rule-1": {
+      "ruleId": "rule-1",
+      "calendarId": "cal-1",
+      "scope": {
+        "type": "user",
+        "value": "c.sinclair@gridwellmail.com"
+      },
+      "role": "owner"
+    },
+    "rule-2": {
+      "ruleId": "rule-2",
+      "calendarId": "cal-2",
+      "scope": {
+        "type": "user",
+        "value": "c.sinclair@gridwellmail.com"
+      },
+      "role": "owner"
+    },
+    "rule-3": {
+      "ruleId": "rule-3",
+      "calendarId": "cal-1",
+      "scope": {
+        "type": "user",
+        "value": "patricia.huff@tech.com"
+      },
+      "role": "writer"
+    }
+  },
+  "channels": {},
+  "colors": {},
+  "events": {
+    "cal-2:event-1": {
+      "id": "event-1",
+      "summary": "Move-In",
+      "description": "Moving into the new house.",
+      "start": {
+        "dateTime": "2024-03-30T00:00:00Z"
+      },
+      "end": {
+        "dateTime": "2024-03-30T23:59:59Z"
+      },
+      "attendees": [
+        {
+          "email": "c.sinclair@gridwellmail.com",
+          "displayName": "Charlie Sinclair",
+          "organizer": true,
+          "self": true,
+          "responseStatus": "accepted"
+        },
+        {
+          "email": "marcushwellman@gridwellmail.com",
+          "displayName": "Marcus Wellman",
+          "organizer": null,
+          "self": null,
+          "responseStatus": "accepted"
+        }
+      ],
+      "recurrence": null
+    },
+    "cal-2:event-2": {
+      "id": "event-2",
+      "summary": "Work",
+      "description": null,
+      "start": {
+        "dateTime": "2024-04-01T09:00:00Z"
+      },
+      "end": {
+        "dateTime": "2024-04-01T17:00:00Z"
+      },
+      "attendees": null,
+      "recurrence": "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR"
+    },
+    "cal-1:event-3": {
+      "id": "event-3",
+      "summary": "All Team Meeting",
+      "description": null,
+      "start": {
+        "dateTime": "2024-04-12T09:30:00Z"
+      },
+      "end": {
+        "dateTime": "2024-04-12T10:30:00Z"
+      },
+      "attendees": [
+        {
+          "email": "c.sinclair@gridwellmail.com",
+          "displayName": "Charlie Sinclair",
+          "organizer": true,
+          "self": true,
+          "responseStatus": "accepted"
+        },
+        {
+          "email": "patricia.huff@tech.com",
+          "displayName": "Patricia Huff",
+          "organizer": null,
+          "self": null,
+          "responseStatus": "needsAction"
+        }
+      ],
+      "recurrence": null
+    },
+    "cal-2:event-4": {
+      "id": "event-4",
+      "summary": "Pay Bills",
+      "description": null,
+      "start": {
+        "dateTime": "2024-05-01T00:00:00Z"
+      },
+      "end": {
+        "dateTime": "2024-05-01T23:59:59Z"
+      },
+      "attendees": null,
+      "recurrence": null
+    }
+  }
+}

@@ -1,0 +1,150 @@
+{
+  "contact-1": {
+    "resourceName": "contact-1",
+    "names": [
+      {
+        "givenName": "Julie",
+        "familyName": "Smith"
+      }
+    ],
+    "emailAddresses": [
+      {
+        "value": "julie.smith@gridwellmail.com",
+        "type": "personal",
+        "primary": true
+      }
+    ],
+    "phoneNumbers": [
+      {
+        "value": "+44 7581 562215",
+        "type": "mobile",
+        "primary": true
+      },
+      {
+        "value": "0044 20 7946 0958",
+        "type": "home"
+      }
+    ],
+    "notes": "Wife"
+  },
+  "contact-2": {
+    "resourceName": "contact-2",
+    "names": [
+      {
+        "givenName": "Poppy",
+        "familyName": "Smith"
+      }
+    ],
+    "emailAddresses": [
+      {
+        "value": "poppy.smith@gridwellmail.com",
+        "type": "personal",
+        "primary": true
+      }
+    ],
+    "phoneNumbers": [
+      {
+        "value": "(07489) 951-753",
+        "type": "mobile",
+        "primary": true
+      },
+      {
+        "value": "+1-202-555-0176",
+        "type": "work"
+      }
+    ],
+    "notes": "Daughter"
+  },
+  "contact-3": {
+    "resourceName": "contact-3",
+    "names": [
+      {
+        "givenName": "Cooper Tyres"
+      }
+    ],
+    "phoneNumbers": [
+      {
+        "value": "+91 98765 43210",
+        "type": "mobile",
+        "primary": true
+      },
+      {
+        "value": "0091-44-2652-1234",
+        "type": "work"
+      }
+    ],
+    "notes": "mobile tyre fitting service."
+  },
+  "contact-4": {
+    "resourceName": "contact-4",
+    "names": [
+      {
+        "givenName": "Dance school"
+      }
+    ],
+    "emailAddresses": [
+      {
+        "value": "office@danceschool.com",
+        "type": "work",
+        "primary": true
+      }
+    ],
+    "phoneNumbers": [
+      {
+        "value": "+61-2-9374-4000",
+        "type": "work",
+        "primary": true
+      }
+    ],
+    "notes": "Poppy's dance school"
+  },
+  "contact-5": {
+    "resourceName": "contact-5",
+    "names": [
+      {
+        "givenName": "Drama school"
+      }
+    ],
+    "emailAddresses": [
+      {
+        "value": "office@dramaschool.com",
+        "type": "work",
+        "primary": true
+      }
+    ],
+    "phoneNumbers": [
+      {
+        "value": "011-49-30-901820",
+        "type": "work"
+      }
+    ],
+    "notes": "Poppy's drama school"
+  },
+  "contact-6": {
+    "resourceName": "contact-6",
+    "names": [
+      {
+        "givenName": "Jimmy",
+        "familyName": "Russel"
+      }
+    ],
+    "emailAddresses": [
+      {
+        "value": "jimmy.russel@gridwellmail.com",
+        "type": "personal",
+        "primary": true
+      }
+    ],
+    "phoneNumbers": [
+      {
+        "value": "+33 1 23 45 67 89",
+        "type": "mobile"
+      },
+      {
+        "value": "0033-4-76-12-34-56",
+        "type": "home"
+      }
+    ],
+    "notes": "Importer of vehicles from the US."
+  }
+}

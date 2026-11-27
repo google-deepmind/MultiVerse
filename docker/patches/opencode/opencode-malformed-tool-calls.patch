@@ -1,0 +1,104 @@
+diff --git a/packages/opencode/src/session/processor.ts b/packages/opencode/src/session/processor.ts
+index 68f7a91..27c863b 100644
+--- a/packages/opencode/src/session/processor.ts
++++ b/packages/opencode/src/session/processor.ts
+@@ -66,6 +66,7 @@ export interface Interface {
+ export function terminalFinishError(
+   finishReason: string,
+   error: MessageV2.Assistant["error"],
++  hasToolCalls = false,
+ ): MessageV2.Assistant["error"] {
+   // One-shot: the record was written while this call's raw response streamed
+   // through, so consume it here whether or not it is attached, keeping stale
+@@ -73,16 +74,16 @@ export function terminalFinishError(
+   const record = (globalThis as any).__multiverseRawFinish
+   ;(globalThis as any).__multiverseRawFinish = undefined
+   if (error || (finishReason !== "error" && finishReason !== "unknown")) return error
+-  let suffix = ""
+-  if (
++  const fresh =
+     record &&
+     typeof record.reason === "string" &&
+     /^[A-Za-z_]{1,64}$/.test(record.reason) &&
+     typeof record.at === "number" &&
+     Date.now() - record.at <= 120_000
+-  ) {
+-    suffix = ` [multiverse_raw_finish reason=${record.reason}]`
+-  }
++  // MultiVerse: a malformed reply that still carries valid tool calls
++  // proceeds as tool use, as in every harness.
++  if (fresh && hasToolCalls && record.reason === "MALFORMED_FUNCTION_CALL") return error
++  const suffix = fresh ? ` [multiverse_raw_finish reason=${record.reason}]` : ""
+   return {
+     name: "UnknownError",
+     data: {
+@@ -91,6 +92,13 @@ export function terminalFinishError(
+   }
+ }
+ 
++// MultiVerse: an error finish left without an error is a malformed reply whose
++// tool calls proceed, so it is persisted as a tool-calls step.
++export function persistedFinish(finishReason: string, error: MessageV2.Assistant["error"]) {
++  if (!error && (finishReason === "error" || finishReason === "unknown")) return "tool-calls"
++  return finishReason
++}
++
+ type ToolCall = {
+   partID: MessageV2.ToolPart["id"]
+   messageID: MessageV2.ToolPart["messageID"]
+@@ -550,8 +558,12 @@ export const layer: Layer.Layer<
+                 })
+               }
+             }
+-            ctx.assistantMessage.finish = value.finishReason
+-            ctx.assistantMessage.error = terminalFinishError(value.finishReason, ctx.assistantMessage.error)
++            ctx.assistantMessage.error = terminalFinishError(
++              value.finishReason,
++              ctx.assistantMessage.error,
++              MessageV2.parts(ctx.assistantMessage.id).some((part) => part.type === "tool"),
++            )
++            ctx.assistantMessage.finish = persistedFinish(value.finishReason, ctx.assistantMessage.error)
+             ctx.assistantMessage.cost += usage.cost
+             ctx.assistantMessage.tokens = usage.tokens
+             yield* session.updatePart({
+diff --git a/packages/opencode/test/session/processor-effect.test.ts b/packages/opencode/test/session/processor-effect.test.ts
+index 580d015..d10e49d 100644
+--- a/packages/opencode/test/session/processor-effect.test.ts
++++ b/packages/opencode/test/session/processor-effect.test.ts
+@@ -436,6 +436,36 @@ it.live("session.processor attaches one-shot raw finish evidence to synthesized
+   }),
+ )
+ 
++it.live("session.processor lets raw finish evidence of a malformed reply with tool calls proceed", () =>
++  Effect.sync(() => {
++    const set = (reason: string) => ((globalThis as any).__multiverseRawFinish = { reason, at: Date.now() })
++
++    // Valid tool calls in a malformed reply run as tool use.
++    set("MALFORMED_FUNCTION_CALL")
++    expect(SessionProcessor.terminalFinishError("error", undefined, true)).toBeUndefined()
++    expect(SessionProcessor.persistedFinish("error", undefined)).toBe("tool-calls")
++
++    // Without tool calls, or for another raw reason, the step stays a terminal error.
++    set("MALFORMED_FUNCTION_CALL")
++    expect(SessionProcessor.terminalFinishError("error", undefined, false)?.data.message).toContain(
++      "[multiverse_raw_finish reason=MALFORMED_FUNCTION_CALL]",
++    )
++    set("SAFETY")
++    expect(SessionProcessor.terminalFinishError("error", undefined, true)?.data.message).toContain(
++      "[multiverse_raw_finish reason=SAFETY]",
++    )
++    expect(SessionProcessor.terminalFinishError("error", undefined, true)).toEqual({
++      name: "UnknownError",
++      data: { message: "Provider stream ended with finish reason error without error details" },
++    })
++
++    // A step with an error, or with an ordinary finish, keeps its finish.
++    const error = SessionProcessor.terminalFinishError("error", undefined, false)
++    expect(SessionProcessor.persistedFinish("error", error)).toBe("error")
++    expect(SessionProcessor.persistedFinish("stop", undefined)).toBe("stop")
++  }),
++)
++
+ it.live("session.processor retains evidence for terminal error finish reasons", () =>
+   Effect.sync(() => {
+     for (const finishReason of ["error", "unknown"]) {

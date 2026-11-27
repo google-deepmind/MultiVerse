@@ -1,0 +1,363 @@
+{
+    "blocked_fields": {
+      "add_remote_file": {
+        "fields": [
+          "indexable_file_contents"
+        ]
+      },
+      "complete_reminder": {
+        "fields": [
+          "complete_ts"
+        ]
+      },
+      "get_external_upload_url": {
+        "fields": [
+          "alt_txt",
+          "snippet_type"
+        ]
+      },
+      "list_scheduled_messages": {
+        "fields": [
+          "team_id"
+        ]
+      },
+      "post_chat_message": {
+        "fields": [
+          "blocks",
+          "icon_url",
+          "link_names",
+          "markdown_text",
+          "mrkdwn",
+          "parse",
+          "reply_broadcast",
+          "unfurl_links",
+          "unfurl_media"
+        ]
+      },
+      "post_ephemeral_message": {
+        "fields": [
+          "attachments",
+          "blocks",
+          "icon_emoji",
+          "icon_url",
+          "link_names",
+          "markdown_text",
+          "parse",
+          "text",
+          "thread_ts",
+          "user",
+          "username"
+        ]
+      },
+      "schedule_chat_message": {
+        "fields": [
+          "as_user",
+          "attachments",
+          "blocks",
+          "link_names",
+          "markdown_text",
+          "metadata",
+          "parse",
+          "reply_broadcast",
+          "thread_ts",
+          "unfurl_links",
+          "unfurl_media"
+        ]
+      },
+      "set_user_profile": {
+        "fields": [
+          "profile.pronouns",
+          "profile.skype",
+          "profile.start_date"
+        ]
+      },
+      "update_chat_message": {
+        "fields": [
+          "attachments",
+          "blocks",
+          "file_ids",
+          "link_names",
+          "markdown_text",
+          "parse",
+          "reply_broadcast"
+        ]
+      },
+      "upload_file": {
+        "fields": [
+          "content"
+        ]
+      }
+    },
+    "field_descriptions": {
+      "add_reaction_to_message": {
+        "channel_id": "Existing channel ID.",
+        "message_ts": "Message timestamp (Unix seconds with up to 6 decimals).",
+        "name": "Reaction (emoji) name."
+      },
+      "add_reminder": {
+        "channel_id": "Channel ID to remind in.",
+        "text": "The content of the reminder.",
+        "ts": "When this reminder should fire (Unix seconds as a string, e.g. '1678886400'). Max 5 years in the future."
+      },
+      "add_remote_file": {
+        "external_id": "A unique identifier for the file in the external system.",
+        "external_url": "The URL where the file can be accessed.",
+        "filetype": "The type/extension of the file (e.g., \"pdf\", \"docx\").",
+        "indexable_file_contents": "Text content that can be indexed for search.",
+        "title": "The display title for the file in Slick."
+      },
+      "archive_conversation": {
+        "channel": "ID of an existing conversation to archive."
+      },
+      "complete_reminder": {
+        "complete_ts": "Completion timestamp (Unix seconds as a string).",
+        "reminder_id": "The ID of the reminder."
+      },
+      "create_channel": {
+        "team_id": "Encoded team id. Can be null or a string."
+      },
+      "create_user_group": {
+        "description": "Description of the User Group.",
+        "handle": "A mention handle for the User Group.",
+        "name": "Name of the User Group.",
+        "team_id": "ID of the team the User Group belongs to."
+      },
+      "delete_chat_message": {
+        "channel": "The channel ID containing the message to delete."
+      },
+      "delete_file": {
+        "file_id": "ID of the file to delete."
+      },
+      "delete_reminder": {
+        "reminder_id": "The ID of the reminder."
+      },
+      "disable_user_group": {
+        "date_delete": "Timestamp when deleted.",
+        "usergroup_id": "The ID of the User Group to disable."
+      },
+      "enable_user_group": {
+        "usergroup_id": "The encoded ID of the User Group to enable."
+      },
+      "finish_external_file_upload": {
+        "channel_id": "Channel ID where the file will be shared.",
+        "files.id": "ID of the file to finalize.",
+        "files.title": "New title for the file.",
+        "initial_comment": "Initial comment for the file.",
+        "thread_ts": "Parent message timestamp. When provided along with channel_id, the file is shared as a reply to that thread."
+      },
+      "get_conversation_history": {
+        "channel": "Existing conversation ID.",
+        "cursor": "Pagination cursor from previous page's response_metadata.next_cursor. Base64-encoded 'ts:{timestamp}'. Defaults to start.",
+        "include_all_metadata": "Return all metadata fields on each message (attachments, blocks, thread info).",
+        "inclusive": "Include messages whose timestamp exactly equals oldest/latest.",
+        "latest": "Upper-bound message timestamp, Unix seconds with up to 6 decimals. Defaults to now.",
+        "limit": "Maximum items per page (1-999).",
+        "oldest": "Lower-bound message timestamp, Unix seconds with up to 6 decimals (e.g. '1688683055.556679'). Defaults to epoch."
+      },
+      "get_conversation_members": {
+        "channel": "ID of an existing conversation.",
+        "cursor": "Pagination cursor from previous page's response_metadata.next_cursor. Base64-encoded 'user:{user_id}'. Defaults to start."
+      },
+      "get_conversation_replies": {
+        "channel": "Existing conversation ID.",
+        "cursor": "Pagination cursor from previous page's response_metadata.next_cursor. Base64-encoded 'ts:{timestamp}'. Defaults to start.",
+        "include_all_metadata": "Return all metadata fields on each message (attachments, blocks, thread info).",
+        "inclusive": "Include messages whose timestamp exactly equals oldest/latest.",
+        "latest": "Upper-bound message timestamp, Unix seconds with up to 6 decimals. Defaults to now.",
+        "limit": "Maximum items per page (1-999).",
+        "oldest": "Lower-bound message timestamp, Unix seconds with up to 6 decimals (e.g. '1688683055.556679'). Defaults to epoch."
+      },
+      "get_external_upload_url": {
+        "alt_txt": "Accessibility description (e.g. for screen readers). Max 1000 chars.",
+        "filename": "The name of the file to be uploaded.",
+        "snippet_type": "The specific type of snippet, which can be used to influence how the file is displayed."
+      },
+      "get_file_info": {
+        "cursor": "Pagination cursor for file comments: stringified non-negative integer (start index).",
+        "file_id": "ID of the file to retrieve (e.g. 'F1234567890').",
+        "limit": "Maximum items per page (1-999)."
+      },
+      "get_message_reactions": {
+        "channel_id": "Channel ID containing the message.",
+        "message_ts": "Message timestamp (Unix seconds with up to 6 decimals)."
+      },
+      "get_reminder_info": {
+        "reminder_id": "The ID of the reminder."
+      },
+      "get_user_info": {
+        "user_id": "User ID to get info on."
+      },
+      "get_user_presence": {
+        "user_id": "User ID (e.g. 'U123'). Defaults to current user when omitted or empty."
+      },
+      "invite_admin_user": {
+        "channel_ids": "Comma-separated channel IDs to add the new user to.",
+        "real_name": "Full name. Defaults to the email's local part if omitted.",
+        "team_id": "ID of the team to invite the user to."
+      },
+      "invite_to_conversation": {
+        "channel": "The ID of an existing conversation to invite users to.",
+        "users": "A comma separated list of user IDs."
+      },
+      "join_conversation": {
+        "channel": "ID of an existing conversation to join."
+      },
+      "kick_from_conversation": {
+        "channel": "ID of an existing conversation to remove user from."
+      },
+      "leave_conversation": {
+        "channel": "ID of conversation to leave (e.g., 'C1234567890')."
+      },
+      "list_channels": {
+        "cursor": "Pagination cursor from previous page's response_metadata.next_cursor. Defaults to start.",
+        "exclude_archived": "Exclude archived channels.",
+        "limit": "Maximum items per page (1-999).",
+        "team_id": "Encoded team ID to filter by.",
+        "types": "Comma-separated channel types. Values: 'public_channel' (default), 'private_channel', 'mpim', 'im'. Case-sensitive."
+      },
+      "list_files": {
+        "channel_id": "Channel ID to filter files by.",
+        "count": "Maximum items per page.",
+        "cursor": "Pagination cursor from previous page's response_metadata.next_cursor. Defaults to start.",
+        "ts_from": "Lower-bound upload timestamp (Unix seconds).",
+        "ts_to": "Upper-bound upload timestamp (Unix seconds).",
+        "types": "Comma-separated list of file types to filter by (e.g., \"pdf,docx,jpg\").",
+        "user_id": "User ID to filter files by."
+      },
+      "list_scheduled_messages": {
+        "channel": "Channel ID to filter scheduled messages by.",
+        "cursor": "Pagination cursor from previous page's response_metadata.next_cursor. Defaults to start.",
+        "latest": "Upper-bound message timestamp, Unix seconds with up to 6 decimals. Defaults to now.",
+        "limit": "Maximum items per page (1-999).",
+        "oldest": "Lower-bound message timestamp, Unix seconds with up to 6 decimals (e.g. '1688683055.556679'). Defaults to epoch.",
+        "team_id": "Encoded team ID to filter scheduled messages by."
+      },
+      "list_user_conversations": {
+        "cursor": "Pagination cursor from previous page's response_metadata.next_cursor. Defaults to start.",
+        "exclude_archived": "Exclude archived channels.",
+        "limit": "Maximum items per page (1-999).",
+        "types": "Comma-separated channel types. Values: 'public_channel' (default), 'private_channel', 'mpim', 'im'. Case-sensitive."
+      },
+      "list_user_group_members": {
+        "include_disabled": "Whether to include disabled users.",
+        "usergroup_id": "User group ID to list members from."
+      },
+      "list_user_groups": {
+        "include_count": "Include the number of users in each User Group.",
+        "include_disabled": "Include disabled User Groups.",
+        "include_users": "Include the list of user IDs in each User Group.",
+        "team_id": "Team ID to filter by. None for all teams."
+      },
+      "list_user_reactions": {
+        "cursor": "Pagination cursor from previous page's response_metadata.next_cursor. Defaults to start."
+      },
+      "list_users": {
+        "cursor": "Pagination cursor in base64 format 'user:{user_id}'.",
+        "limit": "Maximum number of items to return (1-1000).",
+        "team_id": "Team ID to filter users by."
+      },
+      "lookup_user_by_email": {
+        "email": "An email address belonging to a user."
+      },
+      "open_conversation": {
+        "channel": "Existing conversation ID to resume. Use this OR `users`, not both.",
+        "users": "Comma-separated user IDs (>=1 besides the current user). Use this OR `channel`, not both."
+      },
+      "post_chat_message": {
+        "as_user": "Post as user (legacy).",
+        "channel": "Existing channel ID or channel name (e.g., C1234567890 or #general). Channel IDs are recommended as they remain constant.",
+        "icon_emoji": "Emoji to use as the icon.",
+        "metadata": "JSON object with `event_type` and `event_payload` fields.",
+        "text": "Message text.",
+        "thread_ts": "Parent message timestamp to reply in a thread.",
+        "ts": "Message timestamp.",
+        "username": "Bot username."
+      },
+      "post_ephemeral_message": {
+        "as_user": "Pass true to post as the authed user. When true, username/icon_emoji/icon_url are ignored.",
+        "icon_emoji": "Emoji to use as the icon (ignored if as_user=true).",
+        "text": "Message text. At least one of text, blocks, or attachments must be provided.",
+        "thread_ts": "Provide another message's ts value to post this message in a thread.",
+        "username": "Set your bot's or your user name."
+      },
+      "remove_reaction_from_message": {
+        "channel_id": "ID of the channel.",
+        "message_ts": "Message timestamp (Unix seconds with up to 6 decimals).",
+        "name": "Reaction (emoji) name.",
+        "user_id": "User ID."
+      },
+      "remove_remote_file": {
+        "external_id": "Creator-defined GUID supplied when the remote file was added via add_remote_file.",
+        "file": "Slick-generated file ID to remove (e.g., F1234567890)."
+      },
+      "rename_conversation": {
+        "channel": "ID of an existing conversation to rename.",
+        "name": "New name for conversation."
+      },
+      "schedule_chat_message": {
+        "text": "Message text."
+      },
+      "search_all_content": {
+        "query": "The search query string. The structure is a space-separated string of terms and filters. **Text Matching Behavior:** - For messages: Default is AND logic (all terms must be present). Use OR keyword to change to OR logic. - For files: Always uses OR logic (any term match in name or title). - Text matching is case-insensitive for both messages and files. **Filters applicable to both messages and files:** - `in:#<channel_name>` - Restricts search to a specific channel by name (e.g., `in:#general`). - `from:@<username>` - Restricts search to content from a specific user (e.g., `from:@alice`). - `has:star` - Narrows search to items that have been starred. - `before:YYYY-MM-DD` - Filters for content created before a specific date (exclusive). - `after:YYYY[-MM[-DD]]` - Filters for content created after a specific date (inclusive). Supports YYYY, YYYY-MM, or YYYY-MM-DD. - `during:YYYY[-MM[-DD]]` - Filters for content on a specific date/period. Supports YYYY, YYYY-MM, or YYYY-MM-DD. **Filters applicable to messages only:** - `has:link` - Narrows to messages containing a URL. - `has:reaction` - Narrows to messages with reactions. - `-<word>` - Excludes messages with the word. - `<prefix>*`, `*<suffix>`, `<prefix>*<suffix>` - Wildcard support for partial matching. Multiple wildcards can be used (e.g., `start* end*`) with AND logic by default. - `OR` operator - Changes logic to match any term or wildcard instead of all terms. **Filters applicable to files only:** - `type:<file_type>` or `filetype:<file_type>` - Narrows to a specific file type (e.g., `type:pdf`). - `filename:<name>` - Search for files containing text in filename or title. - `is:pinned` - Narrows to files that have been pinned. - `is:saved` - Narrows to files that have been saved."
+      },
+      "search_files": {
+        "query": "The search query. Must be a non-empty string that cannot contain only whitespace. The structure is a space-separated string of terms and filters. Supported filters for files are: `in:#<channel_name>`: Restricts the search to a specific channel by name (e.g., `in:#general`). `from:@<username>`: Restricts the search to files uploaded by a specific user (e.g., `from:@alice`). `type:<file_type>` or `filetype:<file_type>`: Narrows search to a specific file type. Supports both exact extensions (e.g., 'pdf', 'docx', 'png') and category names. Categories include: 'docs'/'documents' (doc, docx, odt, rtf, txt), 'images'/'photos' (jpg, jpeg, png, gif, etc.), 'pdfs' (pdf), 'spreadsheets' (xls, xlsx, csv), 'presentations' (ppt, pptx), 'videos' (mp4, avi, mov, etc.), 'audio' (mp3, wav, etc.), 'snippets'/'code' (py, js, java, etc.), 'zips'/'archives' (zip, rar, 7z, etc.). `filename:<name>`: Search for files containing the specified text in filename or title. `after:<date>`: Restricts to files uploaded after a specific date (YYYY-MM-DD format). `before:<date>`: Restricts to files uploaded before a specific date (YYYY-MM-DD format). `during:<date>`: Restricts to files uploaded during a specific time period. Supports YYYY for year, YYYY-MM for month, or YYYY-MM-DD for specific date. `has:star`: Narrows search to files that have been starred. `is:pinned`: Narrows search to files that have been pinned. `is:saved`: Narrows search to files that have been saved. Note: Exclusion (`-<word>`) and wildcards (`*`) are not applicable to file searches. Text terms are matched against the file's name and title. If multiple text terms are provided, a match occurs if any term is found (OR logic)."
+      },
+      "search_messages": {
+        "query": "The search query. The structure is a space-separated string of terms and filters. Text matching is case-insensitive. Supported filters are: - `from:@<username>`: Restricts the search to messages from a specific user (e.g., `from:@alice`). - `in:#<channel_name>`: Restricts the search to a specific channel by name (e.g., `in:#general`). User must be a member of the specified channel. - `has:link`: Narrows search to messages containing a URL (http://, https://, ftp://, www., or domain patterns). - `has:reaction`: Narrows search to messages that have a reaction. - `has:star`: Narrows search to messages that have been starred. - `before:YYYY[-MM[-DD]]`: Filters for messages sent before a specific date (exclusive). Supports YYYY, YYYY-MM, or YYYY-MM-DD formats. - `after:YYYY[-MM[-DD]]`: Filters for messages sent after a specific date (inclusive). Supports YYYY, YYYY-MM, or YYYY-MM-DD formats. - `during:YYYY[-MM[-DD]]`: Filters for messages on a specific date/period. Supports YYYY, YYYY-MM, or YYYY-MM-DD formats. - `-<word>`: Excludes messages containing the specified word (whole-word matching, e.g., `-test` excludes \"test\" but not \"testing\"). - `<prefix>*`: Wildcard for prefix matching (e.g., `test*` matches test, testing, tester). Supports special characters (e.g., `http*` matches \"http://example.com\"). - `*<suffix>`: Wildcard for suffix matching (e.g., `*ing` matches testing, running). - `<prefix>*<suffix>`: Wildcard for middle matching (e.g., `te*ing` matches testing, texting). - Multiple wildcards/asterisks supported (e.g., `te*st*ing`, `*a*b*c*`). - Multiple wildcards can be used in a single query (e.g., `start* end*`). By default, all wildcards must match (AND logic). Use `OR` between wildcards for OR logic (e.g., `start* OR end*`). - `OR`: When used between text terms or wildcards (e.g., \"hello OR world\" or \"hello OR test*\"), the logic changes to match messages containing any of the terms or patterns. Default is AND logic."
+      },
+      "send_me_message": {
+        "text": "The content of the me message to be posted."
+      },
+      "set_conversation_purpose": {
+        "channel": "Existing channel ID to set the description of.",
+        "purpose": "The description of the channel."
+      },
+      "set_conversation_topic": {
+        "channel": "Existing channel ID to set the topic of."
+      },
+      "set_user_photo": {
+        "crop_w": "The width of the crop box. Must be non-negative.",
+        "crop_x": "The x-coordinate for the top-left corner of the crop. Must be non-negative.",
+        "crop_y": "The y-coordinate for the top-left corner of the crop. Must be non-negative."
+      },
+      "set_user_profile": {
+        "profile": "User profile fields to update (all optional): display_name, real_name, first_name, last_name, email (must contain '@'), phone (digits/spaces/hyphens/'+' only), title, team, status_emoji, status_text, status_expiration (Unix timestamp; 0 = never).",
+        "user_id": "User ID to update. Admin-only on paid teams."
+      },
+      "share_file": {
+        "file_id": "The ID of the file to share."
+      },
+      "update_chat_message": {
+        "as_user": "Update the message as the authed user.",
+        "channel": "Channel ID containing the message.",
+        "file_ids": "Array of new file IDs that will be sent with this message.",
+        "text": "The updated message text.",
+        "ts": "Timestamp of the message to update."
+      },
+      "update_user_group": {
+        "channel_ids": "Channel ID.",
+        "date_update": "Unix timestamp for the update.",
+        "description": "A short description of the User Group.",
+        "handle": "A mention handle. Must be unique across active usergroups.",
+        "name": "A string that follows our guidance for User Group names. Must be non-empty.",
+        "usergroup_id": "The encoded ID of the User Group to update."
+      },
+      "update_user_group_members": {
+        "date_update": "Timestamp for the update.",
+        "include_count": "Include the number of users in the User Group in the response.",
+        "usergroup": "The encoded ID of the User Group to update.",
+        "users": "Comma-separated user IDs that replace the entire member list."
+      },
+      "upload_file": {
+        "channels": "Comma-separated channel IDs/names to share the file in.",
+        "content": "Inline text content for the file. Mutually exclusive with file_path.",
+        "file_path": "Path to a local file to upload (text or binary; binary auto-base64). Required for binary files.",
+        "filename": "Filename. Inferred from file_path when omitted.",
+        "filetype": "File-type identifier (e.g. 'pdf', 'txt'). Auto-detected from filename/path if omitted.",
+        "initial_comment": "Initial comment to add with the file.",
+        "thread_ts": "Timestamp of parent message to reply to in a thread.",
+        "title": "Display title for the file."
+      }
+    }
+  }

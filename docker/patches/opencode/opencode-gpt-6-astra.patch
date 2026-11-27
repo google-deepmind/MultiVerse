@@ -1,0 +1,22 @@
+diff --git a/packages/opencode/src/provider/transform.ts b/packages/opencode/src/provider/transform.ts
+index 09e2846..9f8fbe6 100644
+--- a/packages/opencode/src/provider/transform.ts
++++ b/packages/opencode/src/provider/transform.ts
+@@ -596,6 +596,8 @@ function gpt5ChatReasoningEfforts(apiId: string) {
+ // to strongest.
+ function openaiReasoningEfforts(apiId: string, releaseDate: string) {
+   const id = apiId.toLowerCase()
++  const mvEfforts = mvModelPolicy(id)?.thinkingEfforts
++  if (mvEfforts) return mvEfforts
+   if (id.includes("deep-research")) return ["medium"]
+   const chatEfforts = gpt5ChatReasoningEfforts(id)
+   if (chatEfforts) return chatEfforts
+@@ -1215,6 +1217,8 @@ export function options(input: {
+ }
+ 
+ export function smallOptions(model: Provider.Model) {
++  const mvSmall = mvModelPolicy(model.api.id)?.smallOptions
++  if (mvSmall) return mvSmall
+   if (
+     model.providerID === "openai" ||
+     model.api.npm === "@ai-sdk/openai" ||

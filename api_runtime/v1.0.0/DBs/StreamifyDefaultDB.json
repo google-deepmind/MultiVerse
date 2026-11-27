@@ -1,0 +1,2787 @@
+{
+  "albums": {
+    "4kBp5iVByDSAUc0lb78jCZ": {
+      "id": "4kBp5iVByDSAUc0lb78jCZ",
+      "name": "Test Album",
+      "type": "album",
+      "uri": "streamify:album:4kBp5iVByDSAUc0lb78jCZ",
+      "href": "https://api.streamify.com/v1/albums/4kBp5iVByDSAUc0lb78jCZ",
+      "external_urls": {
+        "streamify": "https://open.streamify.com/album/4kBp5iVByDSAUc0lb78jCZ"
+      },
+      "artists": [
+        {
+          "id": "W0e71GNltAWtwmOaMZcm1J",
+          "name": "Test Artist"
+        }
+      ],
+      "album_type": "album",
+      "total_tracks": 2,
+      "available_markets": [
+        "US",
+        "CA"
+      ],
+      "release_date": "2023-01-01",
+      "release_date_precision": "day",
+      "images": [],
+      "popularity": 50,
+      "copyrights": [
+        {
+          "text": "\u00a9 2023 Test Label",
+          "type": "C"
+        },
+        {
+          "text": "\u2117 2023 Test Label",
+          "type": "P"
+        }
+      ],
+      "external_ids": {
+        "isrc": "USRC12345678"
+      },
+      "label": "Test Label",
+      "restrictions": {},
+      "genres": []
+    },
+    "gJIfNlJdPASNffy7UY2V6D": {
+      "id": "gJIfNlJdPASNffy7UY2V6D",
+      "name": "Second Test Album",
+      "type": "album",
+      "uri": "streamify:album:gJIfNlJdPASNffy7UY2V6D",
+      "href": "https://api.streamify.com/v1/albums/gJIfNlJdPASNffy7UY2V6D",
+      "external_urls": {
+        "streamify": "https://open.streamify.com/album/gJIfNlJdPASNffy7UY2V6D"
+      },
+      "artists": [
+        {
+          "id": "W0e71GNltAWtwmOaMZcm1J",
+          "name": "Test Artist"
+        }
+      ],
+      "album_type": "album",
+      "total_tracks": 8,
+      "available_markets": [
+        "US",
+        "CA"
+      ],
+      "release_date": "2023-02-01",
+      "release_date_precision": "day",
+      "images": [],
+      "popularity": 40,
+      "copyrights": [
+        {
+          "text": "\u00a9 2023 Test Label",
+          "type": "C"
+        },
+        {
+          "text": "\u2117 2023 Test Label",
+          "type": "P"
+        }
+      ],
+      "external_ids": {
+        "isrc": "USRC87654321"
+      },
+      "label": "Test Label",
+      "restrictions": {},
+      "genres": []
+    },
+    "5V17F52VsJ3ZDIF1iYxe6D": {
+      "id": "5V17F52VsJ3ZDIF1iYxe6D",
+      "name": "Greatest Hits",
+      "type": "album",
+      "uri": "streamify:album:5V17F52VsJ3ZDIF1iYxe6D",
+      "href": "https://api.streamify.com/v1/albums/5V17F52VsJ3ZDIF1iYxe6D",
+      "external_urls": {
+        "streamify": "https://open.streamify.com/album/5V17F52VsJ3ZDIF1iYxe6D"
+      },
+      "artists": [
+        {
+          "id": "DqJ4SeZM7iQuxSkKOdQvTB",
+          "name": "Popular Band"
+        }
+      ],
+      "album_type": "compilation",
+      "total_tracks": 15,
+      "available_markets": [
+        "US",
+        "CA",
+        "UK",
+        "DE"
+      ],
+      "release_date": "2023-03-15",
+      "release_date_precision": "day",
+      "images": [],
+      "popularity": 85,
+      "copyrights": [
+        {
+          "text": "\u00a9 2023 Popular Records",
+          "type": "C"
+        },
+        {
+          "text": "\u2117 2023 Popular Records",
+          "type": "P"
+        }
+      ],
+      "external_ids": {
+        "isrc": "USRC11111111"
+      },
+      "label": "Popular Records",
+      "restrictions": {},
+      "genres": []
+    },
+    "Wq2j7XTVn5SEzuPNLkeMsT": {
+      "id": "Wq2j7XTVn5SEzuPNLkeMsT",
+      "name": "Fresh Start",
+      "type": "album",
+      "uri": "streamify:album:Wq2j7XTVn5SEzuPNLkeMsT",
+      "href": "https://api.streamify.com/v1/albums/Wq2j7XTVn5SEzuPNLkeMsT",
+      "external_urls": {
+        "streamify": "https://open.streamify.com/album/Wq2j7XTVn5SEzuPNLkeMsT"
+      },
+      "artists": [
+        {
+          "id": "SuH6qRaVTBzA7atfOOP9nY",
+          "name": "New Artist"
+        }
+      ],
+      "album_type": "album",
+      "total_tracks": 12,
+      "available_markets": [
+        "US",
+        "CA",
+        "UK"
+      ],
+      "release_date": "2024-01-15",
+      "release_date_precision": "day",
+      "images": [],
+      "popularity": 75,
+      "copyrights": [
+        {
+          "text": "\u00a9 2024 New Records",
+          "type": "C"
+        },
+        {
+          "text": "\u2117 2024 New Records",
+          "type": "P"
+        }
+      ],
+      "external_ids": {
+        "isrc": "USRC22222222"
+      },
+      "label": "New Records",
+      "restrictions": {},
+      "genres": []
+    },
+    "DaeqwsaDukOVC1vDvx94HS": {
+      "id": "DaeqwsaDukOVC1vDvx94HS",
+      "name": "Electric Dreams",
+      "type": "album",
+      "uri": "streamify:album:DaeqwsaDukOVC1vDvx94HS",
+      "href": "https://api.streamify.com/v1/albums/DaeqwsaDukOVC1vDvx94HS",
+      "external_urls": {
+        "streamify": "https://open.streamify.com/album/DaeqwsaDukOVC1vDvx94HS"
+      },
+      "artists": [
+        {
+          "id": "S0lrRWvnXQZrLkUZkrQ2pT",
+          "name": "Electronic Band"
+        }
+      ],
+      "album_type": "album",
+      "total_tracks": 8,
+      "available_markets": [
+        "US",
+        "CA",
+        "UK",
+        "DE"
+      ],
+      "release_date": "2024-01-14",
+      "release_date_precision": "day",
+      "images": [],
+      "popularity": 65,
+      "copyrights": [
+        {
+          "text": "\u00a9 2024 Electronic Records",
+          "type": "C"
+        },
+        {
+          "text": "\u2117 2024 Electronic Records",
+          "type": "P"
+        }
+      ],
+      "external_ids": {
+        "isrc": "USRC33333333"
+      },
+      "label": "Electronic Records",
+      "restrictions": {},
+      "genres": []
+    },
+    "bpAdxZijhf0VO18OBz8vWp": {
+      "id": "bpAdxZijhf0VO18OBz8vWp",
+      "name": "British Invasion",
+      "type": "album",
+      "uri": "streamify:album:bpAdxZijhf0VO18OBz8vWp",
+      "href": "https://api.streamify.com/v1/albums/bpAdxZijhf0VO18OBz8vWp",
+      "external_urls": {
+        "streamify": "https://open.streamify.com/album/bpAdxZijhf0VO18OBz8vWp"
+      },
+      "artists": [
+        {
+          "id": "iBIucXeHyCXlVQea8F3aPG",
+          "name": "UK Artist"
+        }
+      ],
+      "album_type": "album",
+      "total_tracks": 10,
+      "available_markets": [
+        "UK",
+        "IE"
+      ],
+      "release_date": "2024-01-15",
+      "release_date_precision": "day",
+      "images": [],
+      "popularity": 70,
+      "copyrights": [
+        {
+          "text": "\u00a9 2024 UK Records",
+          "type": "C"
+        },
+        {
+          "text": "\u2117 2024 UK Records",
+          "type": "P"
+        }
+      ],
+      "external_ids": {
+        "isrc": "GBRC44444444"
+      },
+      "label": "UK Records",
+      "restrictions": {},
+      "genres": []
+    }
+  },
+  "artists": {
+    "W0e71GNltAWtwmOaMZcm1J": {
+      "id": "W0e71GNltAWtwmOaMZcm1J",
+      "name": "Test Artist",
+      "type": "artist",
+      "uri": "streamify:artist:W0e71GNltAWtwmOaMZcm1J",
+      "href": "https://api.streamify.com/v1/artists/W0e71GNltAWtwmOaMZcm1J",
+      "external_urls": {
+        "streamify": "https://open.streamify.com/artist/W0e71GNltAWtwmOaMZcm1J"
+      },
+      "genres": [
+        "pop"
+      ],
+      "popularity": 70,
+      "images": [],
+      "followers": {
+        "href": null,
+        "total": 1000
+      }
+    },
+    "DqJ4SeZM7iQuxSkKOdQvTB": {
+      "id": "DqJ4SeZM7iQuxSkKOdQvTB",
+      "name": "Popular Band",
+      "type": "artist",
+      "uri": "streamify:artist:DqJ4SeZM7iQuxSkKOdQvTB",
+      "href": "https://api.streamify.com/v1/artists/DqJ4SeZM7iQuxSkKOdQvTB",
+      "external_urls": {
+        "streamify": "https://open.streamify.com/artist/DqJ4SeZM7iQuxSkKOdQvTB"
+      },
+      "genres": [
+        "rock",
+        "alternative"
+      ],
+      "popularity": 90,
+      "images": [],
+      "followers": {
+        "href": null,
+        "total": 50000
+      }
+    },
+    "y82ZzcqBIAnXg3vFWFfr12": {
+      "id": "y82ZzcqBIAnXg3vFWFfr12",
+      "name": "Jazz Ensemble",
+      "type": "artist",
+      "uri": "streamify:artist:y82ZzcqBIAnXg3vFWFfr12",
+      "href": "https://api.streamify.com/v1/artists/y82ZzcqBIAnXg3vFWFfr12",
+      "external_urls": {
+        "streamify": "https://open.streamify.com/artist/y82ZzcqBIAnXg3vFWFfr12"
+      },
+      "genres": [
+        "jazz",
+        "instrumental"
+      ],
+      "popularity": 45,
+      "images": [],
+      "followers": {
+        "href": null,
+        "total": 2500
+      }
+    },
+    "SuH6qRaVTBzA7atfOOP9nY": {
+      "id": "SuH6qRaVTBzA7atfOOP9nY",
+      "name": "New Artist",
+      "type": "artist",
+      "uri": "streamify:artist:SuH6qRaVTBzA7atfOOP9nY",
+      "href": "https://api.streamify.com/v1/artists/SuH6qRaVTBzA7atfOOP9nY",
+      "external_urls": {
+        "streamify": "https://open.streamify.com/artist/SuH6qRaVTBzA7atfOOP9nY"
+      },
+      "genres": [
+        "pop",
+        "indie"
+      ],
+      "popularity": 60,
+      "images": [],
+      "followers": {
+        "href": null,
+        "total": 5000
+      }
+    },
+    "S0lrRWvnXQZrLkUZkrQ2pT": {
+      "id": "S0lrRWvnXQZrLkUZkrQ2pT",
+      "name": "Electronic Band",
+      "type": "artist",
+      "uri": "streamify:artist:S0lrRWvnXQZrLkUZkrQ2pT",
+      "href": "https://api.streamify.com/v1/artists/S0lrRWvnXQZrLkUZkrQ2pT",
+      "external_urls": {
+        "streamify": "https://open.streamify.com/artist/S0lrRWvnXQZrLkUZkrQ2pT"
+      },
+      "genres": [
+        "electronic",
+        "dance"
+      ],
+      "popularity": 55,
+      "images": [],
+      "followers": {
+        "href": null,
+        "total": 8000
+      }
+    },
+    "iBIucXeHyCXlVQea8F3aPG": {
+      "id": "iBIucXeHyCXlVQea8F3aPG",
+      "name": "UK Artist",
+      "type": "artist",
+      "uri": "streamify:artist:iBIucXeHyCXlVQea8F3aPG",
+      "href": "https://api.streamify.com/v1/artists/iBIucXeHyCXlVQea8F3aPG",
+      "external_urls": {
+        "streamify": "https://open.streamify.com/artist/iBIucXeHyCXlVQea8F3aPG"
+      },
+      "genres": [
+        "rock",
+        "britpop"
+      ],
+      "popularity": 70,
+      "images": [],
+      "followers": {
+        "href": null,
+        "total": 12000
+      }
+    }
+  },
+  "tracks": {
+    "WSB9PMCMqpdEBFpMrMfS3h": {
+      "id": "WSB9PMCMqpdEBFpMrMfS3h",
+      "name": "Test Track",
+      "type": "track",
+      "uri": "streamify:track:WSB9PMCMqpdEBFpMrMfS3h",
+      "href": "https://api.streamify.com/v1/tracks/WSB9PMCMqpdEBFpMrMfS3h",
+      "external_urls": {
+        "streamify": "https://open.streamify.com/track/WSB9PMCMqpdEBFpMrMfS3h"
+      },
+      "artists": [
+        {
+          "id": "W0e71GNltAWtwmOaMZcm1J",
+          "name": "Test Artist"
+        }
+      ],
+      "album": {
+        "id": "4kBp5iVByDSAUc0lb78jCZ",
+        "name": "Test Album",
+        "uri": "streamify:album:4kBp5iVByDSAUc0lb78jCZ",
+        "href": "https://api.streamify.com/v1/albums/4kBp5iVByDSAUc0lb78jCZ",
+        "external_urls": {
+          "streamify": "https://open.streamify.com/album/4kBp5iVByDSAUc0lb78jCZ"
+        },
+        "type": "album"
+      },
+      "duration_ms": 180000,
+      "explicit": false,
+      "track_number": 1,
+      "disc_number": 1,
+      "available_markets": [
+        "US",
+        "CA"
+      ],
+      "popularity": 60,
+      "is_local": false,
+      "is_playable": true,
+      "external_ids": {},
+      "linked_from": null,
+      "restrictions": {},
+      "preview_url": null
+    },
+    "u2q7XZcxZpFNq2yIBhXZ6h": {
+      "id": "u2q7XZcxZpFNq2yIBhXZ6h",
+      "name": "Rock Anthem",
+      "type": "track",
+      "uri": "streamify:track:u2q7XZcxZpFNq2yIBhXZ6h",
+      "href": "https://api.streamify.com/v1/tracks/u2q7XZcxZpFNq2yIBhXZ6h",
+      "external_urls": {
+        "streamify": "https://open.streamify.com/track/u2q7XZcxZpFNq2yIBhXZ6h"
+      },
+      "artists": [
+        {
+          "id": "DqJ4SeZM7iQuxSkKOdQvTB",
+          "name": "Popular Band"
+        }
+      ],
+      "album": {
+        "id": "5V17F52VsJ3ZDIF1iYxe6D",
+        "name": "Greatest Hits",
+        "uri": "streamify:album:5V17F52VsJ3ZDIF1iYxe6D",
+        "href": "https://api.streamify.com/v1/albums/5V17F52VsJ3ZDIF1iYxe6D",
+        "external_urls": {
+          "streamify": "https://open.streamify.com/album/5V17F52VsJ3ZDIF1iYxe6D"
+        },
+        "type": "album"
+      },
+      "duration_ms": 240000,
+      "explicit": true,
+      "track_number": 3,
+      "disc_number": 1,
+      "available_markets": [
+        "US",
+        "CA",
+        "UK",
+        "DE"
+      ],
+      "popularity": 85,
+      "is_local": false,
+      "is_playable": true,
+      "external_ids": {},
+      "linked_from": null,
+      "restrictions": {},
+      "preview_url": null
+    },
+    "DJbi8Hrp1lRArkkAu7zFjN": {
+      "id": "DJbi8Hrp1lRArkkAu7zFjN",
+      "name": "Jazz Improvisation",
+      "type": "track",
+      "uri": "streamify:track:DJbi8Hrp1lRArkkAu7zFjN",
+      "href": "https://api.streamify.com/v1/tracks/DJbi8Hrp1lRArkkAu7zFjN",
+      "external_urls": {
+        "streamify": "https://open.streamify.com/track/DJbi8Hrp1lRArkkAu7zFjN"
+      },
+      "artists": [
+        {
+          "id": "y82ZzcqBIAnXg3vFWFfr12",
+          "name": "Jazz Ensemble"
+        }
+      ],
+      "album": {
+        "id": "4kBp5iVByDSAUc0lb78jCZ",
+        "name": "Test Album",
+        "uri": "streamify:album:4kBp5iVByDSAUc0lb78jCZ",
+        "href": "https://api.streamify.com/v1/albums/4kBp5iVByDSAUc0lb78jCZ",
+        "external_urls": {
+          "streamify": "https://open.streamify.com/album/4kBp5iVByDSAUc0lb78jCZ"
+        },
+        "type": "album"
+      },
+      "duration_ms": 300000,
+      "explicit": false,
+      "track_number": 5,
+      "disc_number": 1,
+      "available_markets": [
+        "US",
+        "CA"
+      ],
+      "popularity": 35,
+      "is_local": false,
+      "is_playable": true,
+      "external_ids": {},
+      "linked_from": null,
+      "restrictions": {},
+      "preview_url": null
+    }
+  },
+  "playlists": {
+    "QDyH69WryQ7dPRXVOFmy2V": {
+      "id": "QDyH69WryQ7dPRXVOFmy2V",
+      "name": "Test Playlist",
+      "type": "playlist",
+      "uri": "streamify:playlist:QDyH69WryQ7dPRXVOFmy2V",
+      "href": "https://api.streamify.com/v1/playlists/QDyH69WryQ7dPRXVOFmy2V",
+      "external_urls": {
+        "streamify": "https://open.streamify.com/playlist/QDyH69WryQ7dPRXVOFmy2V"
+      },
+      "owner": {
+        "id": "smuqPNFPXrJKcEt943KrY8",
+        "display_name": "Test User"
+      },
+      "public": true,
+      "collaborative": false,
+      "description": "A test playlist",
+      "images": [],
+      "tracks": {
+        "total": 5
+      },
+      "followers": {
+        "total": 100
+      },
+      "snapshot_id": "snapshot_123"
+    },
+    "UgsCJJwpTgHzXvFg3QW3yQ": {
+      "id": "UgsCJJwpTgHzXvFg3QW3yQ",
+      "name": "Workout Mix",
+      "type": "playlist",
+      "uri": "streamify:playlist:UgsCJJwpTgHzXvFg3QW3yQ",
+      "href": "https://api.streamify.com/v1/playlists/UgsCJJwpTgHzXvFg3QW3yQ",
+      "external_urls": {
+        "streamify": "https://open.streamify.com/playlist/UgsCJJwpTgHzXvFg3QW3yQ"
+      },
+      "owner": {
+        "id": "smuqPNFPXrJKcEt943KrY8",
+        "display_name": "Test User"
+      },
+      "public": true,
+      "collaborative": false,
+      "description": "High energy tracks for workouts",
+      "images": [],
+      "tracks": {
+        "total": 12
+      },
+      "followers": {
+        "total": 250
+      },
+      "snapshot_id": "snapshot_456"
+    },
+    "cjoX8A5Ga4IcxeS1ed2n3r": {
+      "id": "cjoX8A5Ga4IcxeS1ed2n3r",
+      "name": "Chill Vibes",
+      "type": "playlist",
+      "uri": "streamify:playlist:cjoX8A5Ga4IcxeS1ed2n3r",
+      "href": "https://api.streamify.com/v1/playlists/cjoX8A5Ga4IcxeS1ed2n3r",
+      "external_urls": {
+        "streamify": "https://open.streamify.com/playlist/cjoX8A5Ga4IcxeS1ed2n3r"
+      },
+      "owner": {
+        "id": "SLvTb0e3Rp3oLJ8YXl0dC5",
+        "display_name": "Another User"
+      },
+      "public": false,
+      "collaborative": true,
+      "description": "Relaxing music for unwinding",
+      "images": [],
+      "tracks": {
+        "total": 8
+      },
+      "followers": {
+        "total": 75
+      },
+      "snapshot_id": "snapshot_789"
+    }
+  },
+  "playlist_tracks": {
+    "QDyH69WryQ7dPRXVOFmy2V": [
+      {
+        "added_at": "2023-01-01T00:00:00Z",
+        "added_by": {
+          "id": "smuqPNFPXrJKcEt943KrY8",
+          "display_name": "Test User",
+          "external_urls": {
+            "streamify": "https://open.streamify.com/user/smuqPNFPXrJKcEt943KrY8"
+          },
+          "href": "https://api.streamify.com/v1/users/smuqPNFPXrJKcEt943KrY8",
+          "type": "user",
+          "uri": "streamify:user:smuqPNFPXrJKcEt943KrY8"
+        },
+        "is_local": false,
+        "track": {
+          "id": "WSB9PMCMqpdEBFpMrMfS3h",
+          "name": "Test Track",
+          "type": "track",
+          "uri": "streamify:track:WSB9PMCMqpdEBFpMrMfS3h",
+          "href": "https://api.streamify.com/v1/tracks/WSB9PMCMqpdEBFpMrMfS3h",
+          "external_urls": {
+            "streamify": "https://open.streamify.com/track/WSB9PMCMqpdEBFpMrMfS3h"
+          },
+          "artists": [
+            {
+              "id": "W0e71GNltAWtwmOaMZcm1J",
+              "name": "Test Artist"
+            }
+          ],
+          "album": {
+            "id": "4kBp5iVByDSAUc0lb78jCZ",
+            "name": "Test Album",
+            "album_type": "album",
+            "total_tracks": 2,
+            "available_markets": [
+              "US",
+              "CA"
+            ],
+            "external_urls": {
+              "streamify": "https://open.streamify.com/album/4kBp5iVByDSAUc0lb78jCZ"
+            },
+            "href": "https://api.streamify.com/v1/albums/4kBp5iVByDSAUc0lb78jCZ",
+            "images": [],
+            "release_date": "2023-01-01",
+            "release_date_precision": "day",
+            "restrictions": {},
+            "type": "album",
+            "uri": "streamify:album:4kBp5iVByDSAUc0lb78jCZ"
+          },
+          "duration_ms": 180000,
+          "explicit": false,
+          "track_number": 1,
+          "disc_number": 1,
+          "available_markets": [
+            "US",
+            "CA"
+          ],
+          "popularity": 60,
+          "is_local": false,
+          "is_playable": true,
+          "external_ids": {
+            "isrc": "USRC12345678"
+          },
+          "linked_from": null,
+          "restrictions": {
+            "reason": "market"
+          },
+          "preview_url": "https://p.stcdn.co/mp3-preview/WSB9PMCMqpdEBFpMrMfS3h"
+        }
+      },
+      {
+        "added_at": "2023-01-02T00:00:00Z",
+        "added_by": {
+          "id": "smuqPNFPXrJKcEt943KrY8",
+          "display_name": "Test User",
+          "external_urls": {
+            "streamify": "https://open.streamify.com/user/smuqPNFPXrJKcEt943KrY8"
+          },
+          "href": "https://api.streamify.com/v1/users/smuqPNFPXrJKcEt943KrY8",
+          "type": "user",
+          "uri": "streamify:user:smuqPNFPXrJKcEt943KrY8"
+        },
+        "is_local": false,
+        "track": {
+          "id": "u2q7XZcxZpFNq2yIBhXZ6h",
+          "name": "Rock Anthem",
+          "type": "track",
+          "uri": "streamify:track:u2q7XZcxZpFNq2yIBhXZ6h",
+          "href": "https://api.streamify.com/v1/tracks/u2q7XZcxZpFNq2yIBhXZ6h",
+          "external_urls": {
+            "streamify": "https://open.streamify.com/track/u2q7XZcxZpFNq2yIBhXZ6h"
+          },
+          "artists": [
+            {
+              "id": "DqJ4SeZM7iQuxSkKOdQvTB",
+              "name": "Popular Band"
+            }
+          ],
+          "album": {
+            "id": "5V17F52VsJ3ZDIF1iYxe6D",
+            "name": "Greatest Hits",
+            "album_type": "compilation",
+            "total_tracks": 15,
+            "available_markets": [
+              "US",
+              "CA",
+              "UK",
+              "DE"
+            ],
+            "external_urls": {
+              "streamify": "https://open.streamify.com/album/5V17F52VsJ3ZDIF1iYxe6D"
+            },
+            "href": "https://api.streamify.com/v1/albums/5V17F52VsJ3ZDIF1iYxe6D",
+            "images": [],
+            "release_date": "2023-03-15",
+            "release_date_precision": "day",
+            "restrictions": {},
+            "type": "album",
+            "uri": "streamify:album:5V17F52VsJ3ZDIF1iYxe6D"
+          },
+          "duration_ms": 240000,
+          "explicit": true,
+          "track_number": 3,
+          "disc_number": 1,
+          "available_markets": [
+            "US",
+            "CA",
+            "UK",
+            "DE"
+          ],
+          "popularity": 85,
+          "is_local": false,
+          "is_playable": true,
+          "external_ids": {
+            "isrc": "USRC87654321"
+          },
+          "linked_from": null,
+          "restrictions": {
+            "reason": "product"
+          },
+          "preview_url": "https://p.stcdn.co/mp3-preview/u2q7XZcxZpFNq2yIBhXZ6h"
+        }
+      }
+    ],
+    "UgsCJJwpTgHzXvFg3QW3yQ": [
+      {
+        "added_at": "2023-01-01T00:00:00Z",
+        "added_by": {
+          "id": "smuqPNFPXrJKcEt943KrY8",
+          "display_name": "Test User",
+          "external_urls": {
+            "streamify": "https://open.streamify.com/user/smuqPNFPXrJKcEt943KrY8"
+          },
+          "href": "https://api.streamify.com/v1/users/smuqPNFPXrJKcEt943KrY8",
+          "type": "user",
+          "uri": "streamify:user:smuqPNFPXrJKcEt943KrY8"
+        },
+        "is_local": false,
+        "track": {
+          "id": "u2q7XZcxZpFNq2yIBhXZ6h",
+          "name": "Rock Anthem",
+          "type": "track",
+          "uri": "streamify:track:u2q7XZcxZpFNq2yIBhXZ6h",
+          "href": "https://api.streamify.com/v1/tracks/u2q7XZcxZpFNq2yIBhXZ6h",
+          "external_urls": {
+            "streamify": "https://open.streamify.com/track/u2q7XZcxZpFNq2yIBhXZ6h"
+          },
+          "artists": [
+            {
+              "id": "DqJ4SeZM7iQuxSkKOdQvTB",
+              "name": "Popular Band"
+            }
+          ],
+          "album": {
+            "id": "5V17F52VsJ3ZDIF1iYxe6D",
+            "name": "Greatest Hits",
+            "album_type": "compilation",
+            "total_tracks": 15,
+            "available_markets": [
+              "US",
+              "CA",
+              "UK",
+              "DE"
+            ],
+            "external_urls": {
+              "streamify": "https://open.streamify.com/album/5V17F52VsJ3ZDIF1iYxe6D"
+            },
+            "href": "https://api.streamify.com/v1/albums/5V17F52VsJ3ZDIF1iYxe6D",
+            "images": [],
+            "release_date": "2023-03-15",
+            "release_date_precision": "day",
+            "restrictions": {},
+            "type": "album",
+            "uri": "streamify:album:5V17F52VsJ3ZDIF1iYxe6D"
+          },
+          "duration_ms": 240000,
+          "explicit": true,
+          "track_number": 3,
+          "disc_number": 1,
+          "available_markets": [
+            "US",
+            "CA",
+            "UK",
+            "DE"
+          ],
+          "popularity": 85,
+          "is_local": false,
+          "is_playable": true,
+          "external_ids": {
+            "isrc": "USRC87654321"
+          },
+          "linked_from": null,
+          "restrictions": {
+            "reason": "product"
+          },
+          "preview_url": "https://p.stcdn.co/mp3-preview/u2q7XZcxZpFNq2yIBhXZ6h"
+        }
+      }
+    ]
+  },
+  "users": {
+    "smuqPNFPXrJKcEt943KrY8": {
+      "id": "smuqPNFPXrJKcEt943KrY8",
+      "display_name": "Test User",
+      "type": "user",
+      "uri": "streamify:user:smuqPNFPXrJKcEt943KrY8",
+      "href": "https://api.streamify.com/v1/users/smuqPNFPXrJKcEt943KrY8",
+      "external_urls": {
+        "streamify": "https://open.streamify.com/user/smuqPNFPXrJKcEt943KrY8"
+      },
+      "followers": {
+        "href": null,
+        "total": 50
+      },
+      "images": [],
+      "country": "US",
+      "email": "test@example.com",
+      "product": "premium",
+      "explicit_content": {
+        "filter_enabled": false,
+        "filter_locked": false
+      }
+    },
+    "SLvTb0e3Rp3oLJ8YXl0dC5": {
+      "id": "SLvTb0e3Rp3oLJ8YXl0dC5",
+      "display_name": "Another User",
+      "type": "user",
+      "uri": "streamify:user:SLvTb0e3Rp3oLJ8YXl0dC5",
+      "href": "https://api.streamify.com/v1/users/SLvTb0e3Rp3oLJ8YXl0dC5",
+      "external_urls": {
+        "streamify": "https://open.streamify.com/user/SLvTb0e3Rp3oLJ8YXl0dC5"
+      },
+      "followers": {
+        "href": null,
+        "total": 25
+      },
+      "images": [],
+      "country": "CA",
+      "email": "another@example.com",
+      "product": "free",
+      "explicit_content": {
+        "filter_enabled": true,
+        "filter_locked": false
+      }
+    }
+  },
+  "categories": {
+    "0ZUBhfQhoczohmoxWGZpxj": {
+      "id": "0ZUBhfQhoczohmoxWGZpxj",
+      "name": "Test Category",
+      "type": "category",
+      "uri": "streamify:category:0ZUBhfQhoczohmoxWGZpxj",
+      "href": "https://api.streamify.com/v1/categories/0ZUBhfQhoczohmoxWGZpxj",
+      "external_urls": {
+        "streamify": "https://open.streamify.com/categories/0ZUBhfQhoczohmoxWGZpxj"
+      },
+      "icons": []
+    },
+    "Mora0MAirzOLgW875YAWag": {
+      "id": "Mora0MAirzOLgW875YAWag",
+      "name": "Workout",
+      "type": "category",
+      "uri": "streamify:category:Mora0MAirzOLgW875YAWag",
+      "href": "https://api.streamify.com/v1/categories/Mora0MAirzOLgW875YAWag",
+      "external_urls": {
+        "streamify": "https://open.streamify.com/categories/Mora0MAirzOLgW875YAWag"
+      },
+      "icons": []
+    },
+    "rpANHFcDd60ucpmZSigMbQ": {
+      "id": "rpANHFcDd60ucpmZSigMbQ",
+      "name": "Chill",
+      "type": "category",
+      "uri": "streamify:category:rpANHFcDd60ucpmZSigMbQ",
+      "href": "https://api.streamify.com/v1/categories/rpANHFcDd60ucpmZSigMbQ",
+      "external_urls": {
+        "streamify": "https://open.streamify.com/categories/rpANHFcDd60ucpmZSigMbQ"
+      },
+      "icons": []
+    }
+  },
+  "genres": [
+    "acoustic",
+    "afrobeat",
+    "alt-rock",
+    "alternative",
+    "ambient",
+    "rock",
+    "jazz",
+    "pop",
+    "electronic",
+    "hip-hop"
+  ],
+  "top_artists": {
+    "smuqPNFPXrJKcEt943KrY8": {
+      "short_term": {
+        "artists": [
+          {
+            "id": "SuH6qRaVTBzA7atfOOP9nY",
+            "name": "New Artist",
+            "genres": [
+              "pop",
+              "indie"
+            ],
+            "popularity": 60,
+            "images": [],
+            "followers": {
+              "total": 5000
+            }
+          },
+          {
+            "id": "S0lrRWvnXQZrLkUZkrQ2pT",
+            "name": "Electronic Band",
+            "genres": [
+              "electronic",
+              "dance"
+            ],
+            "popularity": 55,
+            "images": [],
+            "followers": {
+              "total": 8000
+            }
+          }
+        ]
+      },
+      "medium_term": {
+        "artists": [
+          {
+            "id": "W0e71GNltAWtwmOaMZcm1J",
+            "name": "Test Artist",
+            "genres": [
+              "pop"
+            ],
+            "popularity": 70,
+            "images": [],
+            "followers": {
+              "total": 1000
+            }
+          },
+          {
+            "id": "DqJ4SeZM7iQuxSkKOdQvTB",
+            "name": "Popular Band",
+            "genres": [
+              "rock",
+              "alternative"
+            ],
+            "popularity": 90,
+            "images": [],
+            "followers": {
+              "total": 50000
+            }
+          }
+        ]
+      },
+      "long_term": {
+        "artists": [
+          {
+            "id": "DqJ4SeZM7iQuxSkKOdQvTB",
+            "name": "Popular Band",
+            "genres": [
+              "rock",
+              "alternative"
+            ],
+            "popularity": 90,
+            "images": [],
+            "followers": {
+              "total": 50000
+            }
+          },
+          {
+            "id": "y82ZzcqBIAnXg3vFWFfr12",
+            "name": "Jazz Ensemble",
+            "genres": [
+              "jazz",
+              "instrumental"
+            ],
+            "popularity": 45,
+            "images": [],
+            "followers": {
+              "total": 2500
+            }
+          }
+        ]
+      }
+    }
+  },
+  "top_tracks": {
+    "smuqPNFPXrJKcEt943KrY8": {
+      "short_term": {
+        "tracks": [
+          {
+            "id": "u2q7XZcxZpFNq2yIBhXZ6h",
+            "name": "Rock Anthem",
+            "artists": [
+              {
+                "id": "DqJ4SeZM7iQuxSkKOdQvTB",
+                "name": "Popular Band"
+              }
+            ],
+            "album": {
+              "id": "5V17F52VsJ3ZDIF1iYxe6D",
+              "name": "Greatest Hits"
+            },
+            "duration_ms": 240000,
+            "explicit": true,
+            "track_number": 3,
+            "disc_number": 1,
+            "available_markets": [
+              "US",
+              "CA",
+              "UK",
+              "DE"
+            ],
+            "popularity": 85
+          }
+        ]
+      },
+      "medium_term": {
+        "tracks": [
+          {
+            "id": "WSB9PMCMqpdEBFpMrMfS3h",
+            "name": "Test Track",
+            "artists": [
+              {
+                "id": "W0e71GNltAWtwmOaMZcm1J",
+                "name": "Test Artist"
+              }
+            ],
+            "album": {
+              "id": "4kBp5iVByDSAUc0lb78jCZ",
+              "name": "Test Album"
+            },
+            "duration_ms": 180000,
+            "explicit": false,
+            "track_number": 1,
+            "disc_number": 1,
+            "available_markets": [
+              "US",
+              "CA"
+            ],
+            "popularity": 60
+          },
+          {
+            "id": "u2q7XZcxZpFNq2yIBhXZ6h",
+            "name": "Rock Anthem",
+            "artists": [
+              {
+                "id": "DqJ4SeZM7iQuxSkKOdQvTB",
+                "name": "Popular Band"
+              }
+            ],
+            "album": {
+              "id": "5V17F52VsJ3ZDIF1iYxe6D",
+              "name": "Greatest Hits"
+            },
+            "duration_ms": 240000,
+            "explicit": true,
+            "track_number": 3,
+            "disc_number": 1,
+            "available_markets": [
+              "US",
+              "CA",
+              "UK",
+              "DE"
+            ],
+            "popularity": 85
+          }
+        ]
+      },
+      "long_term": {
+        "tracks": [
+          {
+            "id": "DJbi8Hrp1lRArkkAu7zFjN",
+            "name": "Jazz Improvisation",
+            "artists": [
+              {
+                "id": "y82ZzcqBIAnXg3vFWFfr12",
+                "name": "Jazz Ensemble"
+              }
+            ],
+            "album": {
+              "id": "4kBp5iVByDSAUc0lb78jCZ",
+              "name": "Test Album"
+            },
+            "duration_ms": 300000,
+            "explicit": false,
+            "track_number": 5,
+            "disc_number": 1,
+            "available_markets": [
+              "US",
+              "CA"
+            ],
+            "popularity": 35
+          },
+          {
+            "id": "u2q7XZcxZpFNq2yIBhXZ6h",
+            "name": "Rock Anthem",
+            "artists": [
+              {
+                "id": "DqJ4SeZM7iQuxSkKOdQvTB",
+                "name": "Popular Band"
+              }
+            ],
+            "album": {
+              "id": "5V17F52VsJ3ZDIF1iYxe6D",
+              "name": "Greatest Hits"
+            },
+            "duration_ms": 240000,
+            "explicit": true,
+            "track_number": 3,
+            "disc_number": 1,
+            "available_markets": [
+              "US",
+              "CA",
+              "UK",
+              "DE"
+            ],
+            "popularity": 85
+          }
+        ]
+      }
+    }
+  },
+  "saved_albums": {
+    "smuqPNFPXrJKcEt943KrY8": [
+      "4kBp5iVByDSAUc0lb78jCZ",
+      "4kBp5iVByDSAUc0lb78jCZ"
+    ]
+  },
+  "followed_artists": {
+    "smuqPNFPXrJKcEt943KrY8": [
+      "W0e71GNltAWtwmOaMZcm1J"
+    ]
+  },
+  "followed_playlists": {
+    "smuqPNFPXrJKcEt943KrY8": {
+      "QDyH69WryQ7dPRXVOFmy2V": {
+        "public": true,
+        "followed_at": "2023-01-01T00:00:00Z"
+      },
+      "UgsCJJwpTgHzXvFg3QW3yQ": {
+        "public": true,
+        "followed_at": "2023-01-02T00:00:00Z"
+      }
+    }
+  },
+  "followed_users": {
+    "smuqPNFPXrJKcEt943KrY8": [
+      "SLvTb0e3Rp3oLJ8YXl0dC5"
+    ]
+  },
+  "saved_tracks": {
+    "smuqPNFPXrJKcEt943KrY8": [
+      "WSB9PMCMqpdEBFpMrMfS3h",
+      "u2q7XZcxZpFNq2yIBhXZ6h"
+    ]
+  },
+  "saved_shows": {
+    "smuqPNFPXrJKcEt943KrY8": [
+      "rIXYSewNRnkAGFfGVpvE5e",
+      "8zzZq68YytBjgExkk0iPb9"
+    ]
+  },
+  "saved_episodes": {
+    "smuqPNFPXrJKcEt943KrY8": [
+      "6xYt8hztD8Mo9QUM7jTNVw",
+      "06ombx1xrgtf9SSoryOjsT"
+    ]
+  },
+  "shows": {
+    "rIXYSewNRnkAGFfGVpvE5e": {
+      "id": "rIXYSewNRnkAGFfGVpvE5e",
+      "name": "Test Show",
+      "type": "show",
+      "uri": "streamify:show:rIXYSewNRnkAGFfGVpvE5e",
+      "href": "https://api.streamify.com/v1/shows/rIXYSewNRnkAGFfGVpvE5e",
+      "external_urls": {
+        "streamify": "https://open.streamify.com/show/rIXYSewNRnkAGFfGVpvE5e"
+      },
+      "publisher": "Test Publisher",
+      "description": "A test show",
+      "html_description": "<p>A test show</p>",
+      "explicit": false,
+      "available_markets": [
+        "US",
+        "CA"
+      ],
+      "copyrights": [],
+      "is_externally_hosted": false,
+      "languages": [
+        "en"
+      ],
+      "media_type": "audio",
+      "total_episodes": 1,
+      "episodes": [
+        "6xYt8hztD8Mo9QUM7jTNVw"
+      ],
+      "images": []
+    },
+    "8zzZq68YytBjgExkk0iPb9": {
+      "id": "8zzZq68YytBjgExkk0iPb9",
+      "name": "Tech Podcast",
+      "type": "show",
+      "uri": "streamify:show:8zzZq68YytBjgExkk0iPb9",
+      "href": "https://api.streamify.com/v1/shows/8zzZq68YytBjgExkk0iPb9",
+      "external_urls": {
+        "streamify": "https://open.streamify.com/show/8zzZq68YytBjgExkk0iPb9"
+      },
+      "publisher": "Tech Media",
+      "description": "Weekly tech news and discussions",
+      "html_description": "<p>Weekly tech news and discussions</p>",
+      "explicit": false,
+      "available_markets": [
+        "US",
+        "CA"
+      ],
+      "copyrights": [],
+      "is_externally_hosted": false,
+      "languages": [
+        "en"
+      ],
+      "media_type": "audio",
+      "total_episodes": 2,
+      "episodes": [
+        "06ombx1xrgtf9SSoryOjsT",
+        "L0LX6RbNeHrv1CyOGLiURW"
+      ],
+      "images": []
+    }
+  },
+  "episodes": {
+    "6xYt8hztD8Mo9QUM7jTNVw": {
+      "id": "6xYt8hztD8Mo9QUM7jTNVw",
+      "name": "Test Episode",
+      "type": "episode",
+      "uri": "streamify:episode:6xYt8hztD8Mo9QUM7jTNVw",
+      "href": "https://api.streamify.com/v1/episodes/6xYt8hztD8Mo9QUM7jTNVw",
+      "external_urls": {
+        "streamify": "https://open.streamify.com/episode/6xYt8hztD8Mo9QUM7jTNVw"
+      },
+      "show": {
+        "id": "rIXYSewNRnkAGFfGVpvE5e",
+        "name": "Test Show",
+        "type": "show"
+      },
+      "description": "A test episode",
+      "html_description": "<p>A test episode</p>",
+      "duration_ms": 3600000,
+      "release_date": "2023-01-01",
+      "release_date_precision": "day",
+      "explicit": false,
+      "images": [],
+      "is_externally_hosted": false,
+      "is_playable": true,
+      "language": "en",
+      "languages": [
+        "en"
+      ],
+      "audio_preview_url": "https://p.stcdn.co/mp3-preview/6xYt8hztD8Mo9QUM7jTNVw",
+      "resume_point": {
+        "fully_played": false,
+        "resume_position_ms": 0
+      },
+      "restrictions": {}
+    },
+    "06ombx1xrgtf9SSoryOjsT": {
+      "id": "06ombx1xrgtf9SSoryOjsT",
+      "name": "AI Revolution",
+      "type": "episode",
+      "uri": "streamify:episode:06ombx1xrgtf9SSoryOjsT",
+      "href": "https://api.streamify.com/v1/episodes/06ombx1xrgtf9SSoryOjsT",
+      "external_urls": {
+        "streamify": "https://open.streamify.com/episode/06ombx1xrgtf9SSoryOjsT"
+      },
+      "show": {
+        "id": "8zzZq68YytBjgExkk0iPb9",
+        "name": "Tech Podcast",
+        "type": "show"
+      },
+      "description": "Discussion about AI advancements",
+      "html_description": "<p>Discussion about AI advancements</p>",
+      "duration_ms": 4200000,
+      "release_date": "2023-02-15",
+      "release_date_precision": "day",
+      "explicit": false,
+      "images": [],
+      "is_externally_hosted": false,
+      "is_playable": true,
+      "language": "en",
+      "languages": [
+        "en"
+      ],
+      "audio_preview_url": "https://p.stcdn.co/mp3-preview/06ombx1xrgtf9SSoryOjsT",
+      "resume_point": {
+        "fully_played": false,
+        "resume_position_ms": 0
+      },
+      "restrictions": {}
+    },
+    "L0LX6RbNeHrv1CyOGLiURW": {
+      "id": "L0LX6RbNeHrv1CyOGLiURW",
+      "name": "Future of Web Development",
+      "type": "episode",
+      "uri": "streamify:episode:L0LX6RbNeHrv1CyOGLiURW",
+      "href": "https://api.streamify.com/v1/episodes/L0LX6RbNeHrv1CyOGLiURW",
+      "external_urls": {
+        "streamify": "https://open.streamify.com/episode/L0LX6RbNeHrv1CyOGLiURW"
+      },
+      "show": {
+        "id": "8zzZq68YytBjgExkk0iPb9",
+        "name": "Tech Podcast",
+        "type": "show"
+      },
+      "description": "Exploring modern web development trends",
+      "html_description": "<p>Exploring modern web development trends</p>",
+      "duration_ms": 3800000,
+      "release_date": "2023-03-01",
+      "release_date_precision": "day",
+      "explicit": false,
+      "images": [],
+      "is_externally_hosted": false,
+      "is_playable": true,
+      "language": "en",
+      "languages": [
+        "en"
+      ],
+      "audio_preview_url": "https://p.stcdn.co/mp3-preview/L0LX6RbNeHrv1CyOGLiURW",
+      "resume_point": {
+        "fully_played": false,
+        "resume_position_ms": 0
+      },
+      "restrictions": {}
+    }
+  },
+  "audiobooks": {
+    "FYeGi0jEs6Kw4V0Udq9Sll": {
+      "id": "FYeGi0jEs6Kw4V0Udq9Sll",
+      "name": "Test Audiobook",
+      "type": "audiobook",
+      "uri": "streamify:audiobook:FYeGi0jEs6Kw4V0Udq9Sll",
+      "href": "https://api.streamify.com/v1/audiobooks/FYeGi0jEs6Kw4V0Udq9Sll",
+      "external_urls": {
+        "streamify": "https://open.streamify.com/audiobook/FYeGi0jEs6Kw4V0Udq9Sll"
+      },
+      "authors": [
+        "Author 1"
+      ],
+      "narrators": [
+        "Narrator 1"
+      ],
+      "chapters": [
+        "LDio2K9kHsmVRMe9IqGT37",
+        "fNv9xjndxOTL53BTshcQj6"
+      ],
+      "description": "A fascinating audiobook about technology",
+      "duration_ms": 7200000,
+      "language": "en",
+      "explicit": false,
+      "images": [],
+      "total_chapters": 2,
+      "available_markets": [
+        "US",
+        "CA",
+        "UK"
+      ],
+      "copyrights": [
+        {
+          "text": "\u00a9 2023 Test Publisher",
+          "type": "C"
+        }
+      ],
+      "html_description": "<p>A fascinating audiobook about technology</p>",
+      "edition": "Unabridged",
+      "media_type": "audio",
+      "publisher": "Test Publisher"
+    },
+    "bT1QYjRCHTCEvm1Dp96q8a": {
+      "id": "bT1QYjRCHTCEvm1Dp96q8a",
+      "name": "The Great Adventure",
+      "type": "audiobook",
+      "uri": "streamify:audiobook:bT1QYjRCHTCEvm1Dp96q8a",
+      "href": "https://api.streamify.com/v1/audiobooks/bT1QYjRCHTCEvm1Dp96q8a",
+      "external_urls": {
+        "streamify": "https://open.streamify.com/audiobook/bT1QYjRCHTCEvm1Dp96q8a"
+      },
+      "authors": [
+        "Author 2",
+        "Author 3"
+      ],
+      "narrators": [
+        "Narrator 2"
+      ],
+      "chapters": [
+        "uZkNGTWJCab0V6TaVlu7Cn",
+        "EQmW1kfok5IM6s61jnoFJi"
+      ],
+      "description": "An epic adventure story",
+      "duration_ms": 8400000,
+      "language": "en",
+      "explicit": false,
+      "images": [],
+      "total_chapters": 2,
+      "available_markets": [
+        "US",
+        "CA",
+        "UK"
+      ],
+      "copyrights": [
+        {
+          "text": "\u00a9 2023 Adventure Books",
+          "type": "C"
+        }
+      ],
+      "html_description": "<p>An epic adventure story</p>",
+      "edition": "Unabridged",
+      "media_type": "audio",
+      "publisher": "Adventure Books"
+    }
+  },
+  "chapters": {
+    "LDio2K9kHsmVRMe9IqGT37": {
+      "id": "LDio2K9kHsmVRMe9IqGT37",
+      "name": "Chapter 1: Introduction",
+      "type": "chapter",
+      "uri": "streamify:chapter:LDio2K9kHsmVRMe9IqGT37",
+      "href": "https://api.streamify.com/v1/chapters/LDio2K9kHsmVRMe9IqGT37",
+      "external_urls": {
+        "streamify": "https://open.streamify.com/chapter/LDio2K9kHsmVRMe9IqGT37"
+      },
+      "duration_ms": 1800000,
+      "description": "The beginning of our story",
+      "html_description": "<p>The beginning of our story</p>",
+      "audio_preview_url": "https://p.stcdn.co/mp3-preview/LDio2K9kHsmVRMe9IqGT37",
+      "images": [],
+      "languages": [
+        "en"
+      ],
+      "available_markets": [
+        "US",
+        "CA"
+      ],
+      "chapter_number": 1,
+      "explicit": false,
+      "is_playable": true,
+      "release_date": "2023-01-01",
+      "release_date_precision": "day",
+      "resume_point": {
+        "fully_played": false,
+        "resume_position_ms": 0
+      },
+      "restrictions": {},
+      "audiobook": {
+        "id": "FYeGi0jEs6Kw4V0Udq9Sll",
+        "name": "Test Audiobook",
+        "type": "audiobook",
+        "uri": "streamify:audiobook:FYeGi0jEs6Kw4V0Udq9Sll",
+        "href": "https://api.streamify.com/v1/audiobooks/FYeGi0jEs6Kw4V0Udq9Sll",
+        "external_urls": {
+          "streamify": "https://open.streamify.com/audiobook/FYeGi0jEs6Kw4V0Udq9Sll"
+        },
+        "authors": [
+          {
+            "name": "Author 1"
+          }
+        ],
+        "available_markets": [
+          "US",
+          "CA"
+        ],
+        "copyrights": [
+          {
+            "text": "\u00a9 2023 Test Publisher",
+            "type": "C"
+          }
+        ],
+        "description": "A fascinating audiobook about technology",
+        "html_description": "<p>A fascinating audiobook about technology</p>",
+        "edition": "Unabridged",
+        "explicit": false,
+        "images": [],
+        "languages": [
+          "en"
+        ],
+        "media_type": "audio",
+        "narrators": [
+          {
+            "name": "Narrator 1"
+          }
+        ],
+        "publisher": "Test Publisher",
+        "total_chapters": 2
+      }
+    },
+    "fNv9xjndxOTL53BTshcQj6": {
+      "id": "fNv9xjndxOTL53BTshcQj6",
+      "name": "Chapter 2: The Journey Begins",
+      "type": "chapter",
+      "uri": "streamify:chapter:fNv9xjndxOTL53BTshcQj6",
+      "href": "https://api.streamify.com/v1/chapters/fNv9xjndxOTL53BTshcQj6",
+      "external_urls": {
+        "streamify": "https://open.streamify.com/chapter/fNv9xjndxOTL53BTshcQj6"
+      },
+      "duration_ms": 2400000,
+      "description": "Our hero sets out on an adventure",
+      "html_description": "<p>Our hero sets out on an adventure</p>",
+      "audio_preview_url": "https://p.stcdn.co/mp3-preview/fNv9xjndxOTL53BTshcQj6",
+      "images": [],
+      "languages": [
+        "en"
+      ],
+      "available_markets": [
+        "US",
+        "CA"
+      ],
+      "chapter_number": 2,
+      "explicit": false,
+      "is_playable": true,
+      "release_date": "2023-01-01",
+      "release_date_precision": "day",
+      "resume_point": {
+        "fully_played": false,
+        "resume_position_ms": 0
+      },
+      "restrictions": {},
+      "audiobook": {
+        "id": "FYeGi0jEs6Kw4V0Udq9Sll",
+        "name": "Test Audiobook"
+      }
+    },
+    "uZkNGTWJCab0V6TaVlu7Cn": {
+      "id": "uZkNGTWJCab0V6TaVlu7Cn",
+      "name": "Chapter 1: Setting the Scene",
+      "type": "chapter",
+      "uri": "streamify:chapter:uZkNGTWJCab0V6TaVlu7Cn",
+      "href": "https://api.streamify.com/v1/chapters/uZkNGTWJCab0V6TaVlu7Cn",
+      "external_urls": {
+        "streamify": "https://open.streamify.com/chapter/uZkNGTWJCab0V6TaVlu7Cn"
+      },
+      "duration_ms": 2000000,
+      "description": "Introduction to the adventure",
+      "html_description": "<p>Introduction to the adventure</p>",
+      "audio_preview_url": "https://p.stcdn.co/mp3-preview/uZkNGTWJCab0V6TaVlu7Cn",
+      "images": [],
+      "languages": [
+        "en"
+      ],
+      "available_markets": [
+        "US",
+        "CA"
+      ],
+      "chapter_number": 1,
+      "explicit": false,
+      "is_playable": true,
+      "release_date": "2023-01-01",
+      "release_date_precision": "day",
+      "resume_point": {
+        "fully_played": false,
+        "resume_position_ms": 0
+      },
+      "restrictions": {},
+      "audiobook": {
+        "id": "bT1QYjRCHTCEvm1Dp96q8a",
+        "name": "The Great Adventure"
+      }
+    },
+    "EQmW1kfok5IM6s61jnoFJi": {
+      "id": "EQmW1kfok5IM6s61jnoFJi",
+      "name": "Chapter 2: First Challenge",
+      "type": "chapter",
+      "uri": "streamify:chapter:EQmW1kfok5IM6s61jnoFJi",
+      "href": "https://api.streamify.com/v1/chapters/EQmW1kfok5IM6s61jnoFJi",
+      "external_urls": {
+        "streamify": "https://open.streamify.com/chapter/EQmW1kfok5IM6s61jnoFJi"
+      },
+      "duration_ms": 2200000,
+      "description": "The first obstacle appears",
+      "html_description": "<p>The first obstacle appears</p>",
+      "audio_preview_url": "https://p.stcdn.co/mp3-preview/EQmW1kfok5IM6s61jnoFJi",
+      "images": [],
+      "languages": [
+        "en"
+      ],
+      "available_markets": [
+        "US",
+        "CA"
+      ],
+      "chapter_number": 2,
+      "explicit": false,
+      "is_playable": true,
+      "release_date": "2023-01-01",
+      "release_date_precision": "day",
+      "resume_point": {
+        "fully_played": false,
+        "resume_position_ms": 0
+      },
+      "restrictions": {},
+      "audiobook": {
+        "id": "bT1QYjRCHTCEvm1Dp96q8a",
+        "name": "The Great Adventure"
+      }
+    }
+  },
+  "saved_audiobooks": {
+    "smuqPNFPXrJKcEt943KrY8": [
+      "FYeGi0jEs6Kw4V0Udq9Sll"
+    ]
+  },
+  "user_playlists": {
+    "smuqPNFPXrJKcEt943KrY8": [
+      "QDyH69WryQ7dPRXVOFmy2V",
+      "UgsCJJwpTgHzXvFg3QW3yQ"
+    ],
+    "SLvTb0e3Rp3oLJ8YXl0dC5": [
+      "cjoX8A5Ga4IcxeS1ed2n3r"
+    ]
+  },
+  "user_recently_played": {
+    "smuqPNFPXrJKcEt943KrY8": [
+      {
+        "track": "WSB9PMCMqpdEBFpMrMfS3h",
+        "played_at": "2023-12-01T10:00:00Z"
+      },
+      {
+        "track": "u2q7XZcxZpFNq2yIBhXZ6h",
+        "played_at": "2023-12-01T09:30:00Z"
+      },
+      {
+        "track": "DJbi8Hrp1lRArkkAu7zFjN",
+        "played_at": "2023-12-01T09:00:00Z"
+      }
+    ]
+  },
+  "user_queue": {
+    "smuqPNFPXrJKcEt943KrY8": {
+      "currently_playing": {
+        "id": "WSB9PMCMqpdEBFpMrMfS3h",
+        "name": "Test Track",
+        "type": "track",
+        "uri": "streamify:track:WSB9PMCMqpdEBFpMrMfS3h",
+        "href": "https://api.streamify.com/v1/tracks/WSB9PMCMqpdEBFpMrMfS3h",
+        "external_urls": {
+          "streamify": "https://open.streamify.com/track/WSB9PMCMqpdEBFpMrMfS3h"
+        },
+        "artists": [
+          {
+            "id": "W0e71GNltAWtwmOaMZcm1J",
+            "name": "Test Artist"
+          }
+        ],
+        "album": {
+          "id": "4kBp5iVByDSAUc0lb78jCZ",
+          "name": "Test Album"
+        },
+        "duration_ms": 180000,
+        "explicit": false,
+        "track_number": 1,
+        "disc_number": 1,
+        "available_markets": [
+          "US",
+          "CA"
+        ],
+        "popularity": 60,
+        "is_local": false,
+        "is_playable": true,
+        "external_ids": {
+          "isrc": "USRC12345678"
+        },
+        "linked_from": null,
+        "restrictions": {
+          "reason": "market"
+        },
+        "preview_url": "https://p.stcdn.co/mp3-preview/WSB9PMCMqpdEBFpMrMfS3h"
+      },
+      "queue": [
+        {
+          "id": "u2q7XZcxZpFNq2yIBhXZ6h",
+          "name": "Rock Anthem",
+          "type": "track",
+          "uri": "streamify:track:u2q7XZcxZpFNq2yIBhXZ6h",
+          "href": "https://api.streamify.com/v1/tracks/u2q7XZcxZpFNq2yIBhXZ6h",
+          "external_urls": {
+            "streamify": "https://open.streamify.com/track/u2q7XZcxZpFNq2yIBhXZ6h"
+          },
+          "artists": [
+            {
+              "id": "DqJ4SeZM7iQuxSkKOdQvTB",
+              "name": "Popular Band"
+            }
+          ],
+          "album": {
+            "id": "5V17F52VsJ3ZDIF1iYxe6D",
+            "name": "Greatest Hits"
+          },
+          "duration_ms": 240000,
+          "explicit": true,
+          "track_number": 3,
+          "disc_number": 1,
+          "available_markets": [
+            "US",
+            "CA",
+            "UK",
+            "DE"
+          ],
+          "popularity": 85,
+          "is_local": false,
+          "is_playable": true,
+          "external_ids": {
+            "isrc": "USRC87654321"
+          },
+          "linked_from": null,
+          "restrictions": {
+            "reason": "product"
+          },
+          "preview_url": "https://p.stcdn.co/mp3-preview/u2q7XZcxZpFNq2yIBhXZ6h"
+        },
+        {
+          "id": "DJbi8Hrp1lRArkkAu7zFjN",
+          "name": "Jazz Improvisation",
+          "type": "track",
+          "uri": "streamify:track:DJbi8Hrp1lRArkkAu7zFjN",
+          "href": "https://api.streamify.com/v1/tracks/DJbi8Hrp1lRArkkAu7zFjN",
+          "external_urls": {
+            "streamify": "https://open.streamify.com/track/DJbi8Hrp1lRArkkAu7zFjN"
+          },
+          "artists": [
+            {
+              "id": "y82ZzcqBIAnXg3vFWFfr12",
+              "name": "Jazz Ensemble"
+            }
+          ],
+          "album": {
+            "id": "4kBp5iVByDSAUc0lb78jCZ",
+            "name": "Test Album"
+          },
+          "duration_ms": 300000,
+          "explicit": false,
+          "track_number": 5,
+          "disc_number": 1,
+          "available_markets": [
+            "US",
+            "CA"
+          ],
+          "popularity": 35,
+          "is_local": false,
+          "is_playable": true,
+          "external_ids": {
+            "isrc": "USRC11111111"
+          },
+          "linked_from": null,
+          "restrictions": {
+            "reason": "explicit"
+          },
+          "preview_url": "https://p.stcdn.co/mp3-preview/DJbi8Hrp1lRArkkAu7zFjN"
+        }
+      ]
+    }
+  },
+  "user_devices": {
+    "smuqPNFPXrJKcEt943KrY8": [
+      {
+        "id": "device_123",
+        "name": "Test Device",
+        "type": "computer",
+        "is_active": true,
+        "is_private_session": false,
+        "is_restricted": false,
+        "volume_percent": 50,
+        "supports_volume": true
+      },
+      {
+        "id": "device_456",
+        "name": "Mobile Phone",
+        "type": "smartphone",
+        "is_active": false,
+        "is_private_session": false,
+        "is_restricted": false,
+        "volume_percent": 75,
+        "supports_volume": true
+      },
+      {
+        "id": "device_789",
+        "name": "Smart Speaker",
+        "type": "speaker",
+        "is_active": false,
+        "is_private_session": false,
+        "is_restricted": false,
+        "volume_percent": 60,
+        "supports_volume": true
+      }
+    ]
+  },
+  "playback_state": {
+    "smuqPNFPXrJKcEt943KrY8": {
+      "device": {
+        "id": "device_123",
+        "is_active": true,
+        "is_private_session": false,
+        "is_restricted": false,
+        "name": "Test Device",
+        "type": "computer",
+        "volume_percent": 50,
+        "supports_volume": true
+      },
+      "shuffle_state": false,
+      "repeat_state": "off",
+      "is_playing": true,
+      "progress_ms": 45000,
+      "item": {
+        "id": "WSB9PMCMqpdEBFpMrMfS3h",
+        "name": "Test Track",
+        "type": "track",
+        "uri": "streamify:track:WSB9PMCMqpdEBFpMrMfS3h",
+        "href": "https://api.streamify.com/v1/tracks/WSB9PMCMqpdEBFpMrMfS3h",
+        "external_urls": {
+          "streamify": "https://open.streamify.com/track/WSB9PMCMqpdEBFpMrMfS3h"
+        },
+        "artists": [
+          {
+            "id": "W0e71GNltAWtwmOaMZcm1J",
+            "name": "Test Artist"
+          }
+        ],
+        "album": {
+          "id": "4kBp5iVByDSAUc0lb78jCZ",
+          "name": "Test Album"
+        },
+        "duration_ms": 180000,
+        "explicit": false,
+        "track_number": 1,
+        "disc_number": 1,
+        "available_markets": [
+          "US",
+          "CA"
+        ],
+        "popularity": 60,
+        "is_local": false,
+        "is_playable": true,
+        "external_ids": {
+          "isrc": "USRC12345678"
+        },
+        "linked_from": null,
+        "restrictions": {
+          "reason": "market"
+        },
+        "preview_url": "https://p.stcdn.co/mp3-preview/WSB9PMCMqpdEBFpMrMfS3h"
+      },
+      "currently_playing_type": "track",
+      "actions": {
+        "disallows": {
+          "resuming": false,
+          "interrupting_playback": false,
+          "pausing": false,
+          "seeking": false,
+          "skipping_next": false,
+          "skipping_prev": false,
+          "toggling_repeat_context": false,
+          "toggling_shuffle": false,
+          "toggling_repeat_track": false,
+          "transferring_playback": false
+        }
+      }
+    }
+  },
+  "currently_playing": {
+    "smuqPNFPXrJKcEt943KrY8": {
+      "timestamp": 1640995200000,
+      "context": {
+        "type": "playlist",
+        "href": "https://api.streamify.com/v1/playlists/QDyH69WryQ7dPRXVOFmy2V",
+        "external_urls": {
+          "streamify": "https://open.streamify.com/playlist/QDyH69WryQ7dPRXVOFmy2V"
+        },
+        "uri": "streamify:playlist:QDyH69WryQ7dPRXVOFmy2V"
+      },
+      "progress_ms": 45000,
+      "item": {
+        "id": "WSB9PMCMqpdEBFpMrMfS3h",
+        "name": "Test Track",
+        "type": "track",
+        "uri": "streamify:track:WSB9PMCMqpdEBFpMrMfS3h",
+        "href": "https://api.streamify.com/v1/tracks/WSB9PMCMqpdEBFpMrMfS3h",
+        "external_urls": {
+          "streamify": "https://open.streamify.com/track/WSB9PMCMqpdEBFpMrMfS3h"
+        },
+        "artists": [
+          {
+            "id": "W0e71GNltAWtwmOaMZcm1J",
+            "name": "Test Artist"
+          }
+        ],
+        "album": {
+          "id": "4kBp5iVByDSAUc0lb78jCZ",
+          "name": "Test Album"
+        },
+        "duration_ms": 180000,
+        "explicit": false,
+        "track_number": 1,
+        "disc_number": 1,
+        "available_markets": [
+          "US",
+          "CA"
+        ],
+        "popularity": 60,
+        "is_local": false,
+        "is_playable": true,
+        "external_ids": {
+          "isrc": "USRC12345678"
+        },
+        "linked_from": null,
+        "restrictions": {
+          "reason": "market"
+        },
+        "preview_url": "https://p.stcdn.co/mp3-preview/WSB9PMCMqpdEBFpMrMfS3h"
+      },
+      "currently_playing_type": "track",
+      "actions": {
+        "disallows": {
+          "resuming": false
+        }
+      },
+      "is_playing": true,
+      "device": {
+        "id": "device_123",
+        "is_active": true,
+        "is_private_session": false,
+        "is_restricted": false,
+        "name": "Test Device",
+        "type": "computer",
+        "volume_percent": 50,
+        "supports_volume": true
+      },
+      "repeat_state": "off",
+      "shuffle_state": false
+    }
+  },
+  "playlist_images": {
+    "QDyH69WryQ7dPRXVOFmy2V": [
+      {
+        "url": "https://i.stcdn.co/image/ab67616d0000b273c5649add07ed3720be9d5526",
+        "height": 300,
+        "width": 300
+      }
+    ],
+    "UgsCJJwpTgHzXvFg3QW3yQ": [
+      {
+        "url": "https://i.stcdn.co/image/ab67616d0000b273c5649add07ed3720be9d5527",
+        "height": 300,
+        "width": 300
+      }
+    ]
+  },
+  "playlist_cover_images": {
+    "QDyH69WryQ7dPRXVOFmy2V": [
+      {
+        "url": "https://i.stcdn.co/image/ab67616d0000b273c5649add07ed3720be9d5526",
+        "height": 300,
+        "width": 300
+      }
+    ]
+  },
+  "audio_features": {
+    "WSB9PMCMqpdEBFpMrMfS3h": {
+      "id": "WSB9PMCMqpdEBFpMrMfS3h",
+      "acousticness": 0.3,
+      "analysis_url": "https://api.streamify.com/v1/audio-analysis/WSB9PMCMqpdEBFpMrMfS3h",
+      "danceability": 0.7,
+      "duration_ms": 180000,
+      "energy": 0.8,
+      "instrumentalness": 0.1,
+      "key": 5,
+      "liveness": 0.2,
+      "loudness": -8.5,
+      "mode": 1,
+      "speechiness": 0.05,
+      "tempo": 120.5,
+      "time_signature": 4,
+      "track_href": "https://api.streamify.com/v1/tracks/WSB9PMCMqpdEBFpMrMfS3h",
+      "type": "audio_features",
+      "uri": "streamify:track:WSB9PMCMqpdEBFpMrMfS3h",
+      "valence": 0.6
+    },
+    "u2q7XZcxZpFNq2yIBhXZ6h": {
+      "id": "u2q7XZcxZpFNq2yIBhXZ6h",
+      "acousticness": 0.1,
+      "analysis_url": "https://api.streamify.com/v1/audio-analysis/u2q7XZcxZpFNq2yIBhXZ6h",
+      "danceability": 0.9,
+      "duration_ms": 240000,
+      "energy": 0.95,
+      "instrumentalness": 0.05,
+      "key": 0,
+      "liveness": 0.3,
+      "loudness": -6.2,
+      "mode": 1,
+      "speechiness": 0.08,
+      "tempo": 140.0,
+      "time_signature": 4,
+      "track_href": "https://api.streamify.com/v1/tracks/u2q7XZcxZpFNq2yIBhXZ6h",
+      "type": "audio_features",
+      "uri": "streamify:track:u2q7XZcxZpFNq2yIBhXZ6h",
+      "valence": 0.8
+    },
+    "DJbi8Hrp1lRArkkAu7zFjN": {
+      "id": "DJbi8Hrp1lRArkkAu7zFjN",
+      "acousticness": 0.8,
+      "analysis_url": "https://api.streamify.com/v1/audio-analysis/DJbi8Hrp1lRArkkAu7zFjN",
+      "danceability": 0.3,
+      "duration_ms": 300000,
+      "energy": 0.4,
+      "instrumentalness": 0.9,
+      "key": 7,
+      "liveness": 0.1,
+      "loudness": -12.0,
+      "mode": 0,
+      "speechiness": 0.02,
+      "tempo": 85.5,
+      "time_signature": 4,
+      "track_href": "https://api.streamify.com/v1/tracks/DJbi8Hrp1lRArkkAu7zFjN",
+      "type": "audio_features",
+      "uri": "streamify:track:DJbi8Hrp1lRArkkAu7zFjN",
+      "valence": 0.3
+    }
+  },
+  "featured_playlists": [
+    "QDyH69WryQ7dPRXVOFmy2V",
+    "UgsCJJwpTgHzXvFg3QW3yQ"
+  ],
+  "recommendations": {
+    "smuqPNFPXrJKcEt943KrY8": [
+      "u2q7XZcxZpFNq2yIBhXZ6h",
+      "DJbi8Hrp1lRArkkAu7zFjN"
+    ]
+  },
+  "category_playlists": {
+    "0ZUBhfQhoczohmoxWGZpxj": [
+      "QDyH69WryQ7dPRXVOFmy2V"
+    ],
+    "Mora0MAirzOLgW875YAWag": [
+      "UgsCJJwpTgHzXvFg3QW3yQ"
+    ],
+    "rpANHFcDd60ucpmZSigMbQ": [
+      "cjoX8A5Ga4IcxeS1ed2n3r"
+    ]
+  },
+  "related_artists": {
+    "W0e71GNltAWtwmOaMZcm1J": [
+      "DqJ4SeZM7iQuxSkKOdQvTB",
+      "y82ZzcqBIAnXg3vFWFfr12"
+    ],
+    "DqJ4SeZM7iQuxSkKOdQvTB": [
+      "W0e71GNltAWtwmOaMZcm1J",
+      "y82ZzcqBIAnXg3vFWFfr12"
+    ],
+    "y82ZzcqBIAnXg3vFWFfr12": [
+      "W0e71GNltAWtwmOaMZcm1J",
+      "DqJ4SeZM7iQuxSkKOdQvTB"
+    ]
+  },
+  "user_settings": {
+    "smuqPNFPXrJKcEt943KrY8": {
+      "explicit_content": true,
+      "theme": "dark"
+    },
+    "SLvTb0e3Rp3oLJ8YXl0dC5": {
+      "explicit_content": false,
+      "theme": "light"
+    }
+  },
+  "user_subscriptions": {
+    "smuqPNFPXrJKcEt943KrY8": [
+      "premium"
+    ],
+    "SLvTb0e3Rp3oLJ8YXl0dC5": [
+      "free"
+    ]
+  },
+  "user_explicit_content_settings": {
+    "smuqPNFPXrJKcEt943KrY8": {
+      "filter_enabled": false
+    },
+    "SLvTb0e3Rp3oLJ8YXl0dC5": {
+      "filter_enabled": true
+    }
+  },
+  "markets": [
+    "US",
+    "CA",
+    "UK",
+    "DE",
+    "FR",
+    "JP",
+    "AU",
+    "BR",
+    "MX",
+    "IT",
+    "ES",
+    "NL",
+    "SE",
+    "NO",
+    "DK",
+    "FI",
+    "CH",
+    "AT",
+    "BE",
+    "IE",
+    "NZ",
+    "PT",
+    "PL",
+    "CZ",
+    "HU",
+    "RO",
+    "BG",
+    "HR",
+    "SI",
+    "SK",
+    "EE",
+    "LV",
+    "LT",
+    "LU",
+    "MT",
+    "CY",
+    "GR",
+    "TR",
+    "IS",
+    "LI",
+    "MC",
+    "AD",
+    "SM",
+    "VA",
+    "MT",
+    "CY",
+    "GR",
+    "TR",
+    "IS",
+    "LI",
+    "MC",
+    "AD",
+    "SM",
+    "VA"
+  ],
+  "playlist_followers": {
+    "QDyH69WryQ7dPRXVOFmy2V": [
+      "smuqPNFPXrJKcEt943KrY8",
+      "SLvTb0e3Rp3oLJ8YXl0dC5"
+    ],
+    "UgsCJJwpTgHzXvFg3QW3yQ": [
+      "smuqPNFPXrJKcEt943KrY8"
+    ],
+    "cjoX8A5Ga4IcxeS1ed2n3r": [
+      "SLvTb0e3Rp3oLJ8YXl0dC5"
+    ]
+  },
+  "audio_analysis": {
+    "WSB9PMCMqpdEBFpMrMfS3h": {
+      "meta": {
+        "analyzer_version": "4.0.0",
+        "platform": "linux",
+        "detailed_status": "OK",
+        "status_code": 200,
+        "timestamp": 1495197600,
+        "analysis_time": 6.93939,
+        "input_process": "libvorbis"
+      },
+      "track": {
+        "num_samples": 4585515,
+        "duration": 180.0,
+        "sample_md5": "",
+        "offset_seconds": 0,
+        "window_seconds": 0,
+        "analysis_sample_rate": 22050,
+        "analysis_channels": 1,
+        "end_of_fade_in": 0.0,
+        "start_of_fade_out": 175.0,
+        "loudness": -8.5,
+        "tempo": 120.5,
+        "tempo_confidence": 0.8,
+        "time_signature": 4,
+        "time_signature_confidence": 0.8,
+        "key": 5,
+        "key_confidence": 0.6,
+        "mode": 1,
+        "mode_confidence": 0.7
+      },
+      "segments": [
+        {
+          "start": 0.0,
+          "duration": 0.5,
+          "confidence": 0.8,
+          "loudness_start": -20.0,
+          "loudness_max_time": 0.2,
+          "loudness_max": -10.0,
+          "loudness_end": -15.0,
+          "pitches": [
+            0.5,
+            0.3,
+            0.2,
+            0.1,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "timbre": [
+            0.1,
+            0.2,
+            0.3,
+            0.4,
+            0.5,
+            0.6,
+            0.7,
+            0.8,
+            0.9,
+            1.0,
+            1.1,
+            1.2
+          ]
+        }
+      ],
+      "sections": [
+        {
+          "start": 0.0,
+          "duration": 30.0,
+          "confidence": 0.8,
+          "loudness": -8.5,
+          "tempo": 120.5,
+          "tempo_confidence": 0.8,
+          "key": 5,
+          "key_confidence": 0.6,
+          "mode": 1,
+          "mode_confidence": 0.7,
+          "time_signature": 4,
+          "time_signature_confidence": 0.8
+        }
+      ]
+    },
+    "u2q7XZcxZpFNq2yIBhXZ6h": {
+      "meta": {
+        "analyzer_version": "4.0.0",
+        "platform": "linux",
+        "detailed_status": "OK",
+        "status_code": 200,
+        "timestamp": 1495197600,
+        "analysis_time": 7.23456,
+        "input_process": "libvorbis"
+      },
+      "track": {
+        "num_samples": 6115515,
+        "duration": 240.0,
+        "sample_md5": "",
+        "offset_seconds": 0,
+        "window_seconds": 0,
+        "analysis_sample_rate": 22050,
+        "analysis_channels": 1,
+        "end_of_fade_in": 0.0,
+        "start_of_fade_out": 235.0,
+        "loudness": -6.2,
+        "tempo": 140.0,
+        "tempo_confidence": 0.9,
+        "time_signature": 4,
+        "time_signature_confidence": 0.9,
+        "key": 0,
+        "key_confidence": 0.7,
+        "mode": 1,
+        "mode_confidence": 0.8
+      },
+      "segments": [
+        {
+          "start": 0.0,
+          "duration": 0.5,
+          "confidence": 0.9,
+          "loudness_start": -18.0,
+          "loudness_max_time": 0.2,
+          "loudness_max": -8.0,
+          "loudness_end": -12.0,
+          "pitches": [
+            0.6,
+            0.4,
+            0.3,
+            0.2,
+            0.1,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "timbre": [
+            0.2,
+            0.3,
+            0.4,
+            0.5,
+            0.6,
+            0.7,
+            0.8,
+            0.9,
+            1.0,
+            1.1,
+            1.2,
+            1.3
+          ]
+        }
+      ],
+      "sections": [
+        {
+          "start": 0.0,
+          "duration": 40.0,
+          "confidence": 0.9,
+          "loudness": -6.2,
+          "tempo": 140.0,
+          "tempo_confidence": 0.9,
+          "key": 0,
+          "key_confidence": 0.7,
+          "mode": 1,
+          "mode_confidence": 0.8,
+          "time_signature": 4,
+          "time_signature_confidence": 0.9
+        }
+      ]
+    },
+    "DJbi8Hrp1lRArkkAu7zFjN": {
+      "meta": {
+        "analyzer_version": "4.0.0",
+        "platform": "linux",
+        "detailed_status": "OK",
+        "status_code": 200,
+        "timestamp": 1495197600,
+        "analysis_time": 8.12345,
+        "input_process": "libvorbis"
+      },
+      "track": {
+        "num_samples": 7645515,
+        "duration": 300.0,
+        "sample_md5": "",
+        "offset_seconds": 0,
+        "window_seconds": 0,
+        "analysis_sample_rate": 22050,
+        "analysis_channels": 1,
+        "end_of_fade_in": 0.0,
+        "start_of_fade_out": 295.0,
+        "loudness": -12.0,
+        "tempo": 85.5,
+        "tempo_confidence": 0.7,
+        "time_signature": 4,
+        "time_signature_confidence": 0.7,
+        "key": 7,
+        "key_confidence": 0.5,
+        "mode": 0,
+        "mode_confidence": 0.6
+      },
+      "segments": [
+        {
+          "start": 0.0,
+          "duration": 0.5,
+          "confidence": 0.7,
+          "loudness_start": -25.0,
+          "loudness_max_time": 0.2,
+          "loudness_max": -15.0,
+          "loudness_end": -20.0,
+          "pitches": [
+            0.3,
+            0.2,
+            0.1,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "timbre": [
+            0.0,
+            0.1,
+            0.2,
+            0.3,
+            0.4,
+            0.5,
+            0.6,
+            0.7,
+            0.8,
+            0.9,
+            1.0,
+            1.1
+          ]
+        }
+      ],
+      "sections": [
+        {
+          "start": 0.0,
+          "duration": 50.0,
+          "confidence": 0.7,
+          "loudness": -12.0,
+          "tempo": 85.5,
+          "tempo_confidence": 0.7,
+          "key": 7,
+          "key_confidence": 0.5,
+          "mode": 0,
+          "mode_confidence": 0.6,
+          "time_signature": 4,
+          "time_signature_confidence": 0.7
+        }
+      ]
+    }
+  },
+  "recommendation_seeds": {
+    "genres": [
+      "acoustic",
+      "afrobeat",
+      "alt-rock",
+      "alternative",
+      "ambient",
+      "rock",
+      "jazz",
+      "pop",
+      "electronic",
+      "hip-hop"
+    ],
+    "artists": [
+      "W0e71GNltAWtwmOaMZcm1J",
+      "DqJ4SeZM7iQuxSkKOdQvTB",
+      "y82ZzcqBIAnXg3vFWFfr12"
+    ],
+    "tracks": [
+      "WSB9PMCMqpdEBFpMrMfS3h",
+      "u2q7XZcxZpFNq2yIBhXZ6h",
+      "DJbi8Hrp1lRArkkAu7zFjN"
+    ]
+  },
+  "enhanced_episodes": {
+    "6xYt8hztD8Mo9QUM7jTNVw": {
+      "id": "6xYt8hztD8Mo9QUM7jTNVw",
+      "name": "Test Episode",
+      "show": {
+        "id": "rIXYSewNRnkAGFfGVpvE5e",
+        "name": "Test Show"
+      },
+      "description": "A test episode",
+      "duration_ms": 3600000,
+      "release_date": "2023-01-01",
+      "language": "en",
+      "resume_point": {
+        "fully_played": false,
+        "resume_position_ms": 1800000
+      },
+      "explicit": false,
+      "images": [],
+      "external_urls": {
+        "streamify": "https://open.streamify.com/episode/6xYt8hztD8Mo9QUM7jTNVw"
+      },
+      "href": "https://api.streamify.com/v1/episodes/6xYt8hztD8Mo9QUM7jTNVw",
+      "uri": "streamify:episode:6xYt8hztD8Mo9QUM7jTNVw"
+    },
+    "06ombx1xrgtf9SSoryOjsT": {
+      "id": "06ombx1xrgtf9SSoryOjsT",
+      "name": "AI Revolution",
+      "show": {
+        "id": "8zzZq68YytBjgExkk0iPb9",
+        "name": "Tech Podcast"
+      },
+      "description": "Discussion about AI advancements",
+      "duration_ms": 4200000,
+      "release_date": "2023-02-15",
+      "language": "en",
+      "resume_point": {
+        "fully_played": true,
+        "resume_position_ms": 4200000
+      },
+      "explicit": false,
+      "images": [],
+      "external_urls": {
+        "streamify": "https://open.streamify.com/episode/06ombx1xrgtf9SSoryOjsT"
+      },
+      "href": "https://api.streamify.com/v1/episodes/06ombx1xrgtf9SSoryOjsT",
+      "uri": "streamify:episode:06ombx1xrgtf9SSoryOjsT"
+    },
+    "L0LX6RbNeHrv1CyOGLiURW": {
+      "id": "L0LX6RbNeHrv1CyOGLiURW",
+      "name": "Future of Web Development",
+      "show": {
+        "id": "8zzZq68YytBjgExkk0iPb9",
+        "name": "Tech Podcast"
+      },
+      "description": "Exploring modern web development trends",
+      "duration_ms": 3800000,
+      "release_date": "2023-03-01",
+      "language": "en",
+      "resume_point": {
+        "fully_played": false,
+        "resume_position_ms": 1900000
+      },
+      "explicit": false,
+      "images": [],
+      "external_urls": {
+        "streamify": "https://open.streamify.com/episode/L0LX6RbNeHrv1CyOGLiURW"
+      },
+      "href": "https://api.streamify.com/v1/episodes/L0LX6RbNeHrv1CyOGLiURW",
+      "uri": "streamify:episode:L0LX6RbNeHrv1CyOGLiURW"
+    }
+  },
+  "enhanced_audiobooks": {
+    "FYeGi0jEs6Kw4V0Udq9Sll": {
+      "id": "FYeGi0jEs6Kw4V0Udq9Sll",
+      "name": "Test Audiobook",
+      "authors": [
+        "Author 1"
+      ],
+      "narrators": [
+        "Narrator 1"
+      ],
+      "chapters": [
+        "LDio2K9kHsmVRMe9IqGT37",
+        "fNv9xjndxOTL53BTshcQj6"
+      ],
+      "description": "A fascinating audiobook about technology",
+      "duration_ms": 7200000,
+      "language": "en",
+      "explicit": false,
+      "images": [],
+      "external_urls": {
+        "streamify": "https://open.streamify.com/audiobook/FYeGi0jEs6Kw4V0Udq9Sll"
+      },
+      "href": "https://api.streamify.com/v1/audiobooks/FYeGi0jEs6Kw4V0Udq9Sll",
+      "uri": "streamify:audiobook:FYeGi0jEs6Kw4V0Udq9Sll",
+      "total_chapters": 2
+    },
+    "bT1QYjRCHTCEvm1Dp96q8a": {
+      "id": "bT1QYjRCHTCEvm1Dp96q8a",
+      "name": "The Great Adventure",
+      "authors": [
+        "Author 2",
+        "Author 3"
+      ],
+      "narrators": [
+        "Narrator 2"
+      ],
+      "chapters": [
+        "uZkNGTWJCab0V6TaVlu7Cn",
+        "EQmW1kfok5IM6s61jnoFJi"
+      ],
+      "description": "An epic adventure story",
+      "duration_ms": 8400000,
+      "language": "en",
+      "explicit": false,
+      "images": [],
+      "external_urls": {
+        "streamify": "https://open.streamify.com/audiobook/bT1QYjRCHTCEvm1Dp96q8a"
+      },
+      "href": "https://api.streamify.com/v1/audiobooks/bT1QYjRCHTCEvm1Dp96q8a",
+      "uri": "streamify:audiobook:bT1QYjRCHTCEvm1Dp96q8a",
+      "total_chapters": 2
+    }
+  },
+  "enhanced_chapters": {
+    "LDio2K9kHsmVRMe9IqGT37": {
+      "id": "LDio2K9kHsmVRMe9IqGT37",
+      "name": "Chapter 1: Introduction",
+      "duration_ms": 1800000,
+      "description": "The beginning of our story",
+      "audio_preview_url": "https://p.stcdn.co/mp3-preview/LDio2K9kHsmVRMe9IqGT37",
+      "images": [],
+      "external_urls": {
+        "streamify": "https://open.streamify.com/chapter/LDio2K9kHsmVRMe9IqGT37"
+      },
+      "href": "https://api.streamify.com/v1/chapters/LDio2K9kHsmVRMe9IqGT37",
+      "uri": "streamify:chapter:LDio2K9kHsmVRMe9IqGT37",
+      "languages": [
+        "en"
+      ]
+    },
+    "fNv9xjndxOTL53BTshcQj6": {
+      "id": "fNv9xjndxOTL53BTshcQj6",
+      "name": "Chapter 2: The Journey Begins",
+      "duration_ms": 2400000,
+      "description": "Our hero sets out on an adventure",
+      "audio_preview_url": "https://p.stcdn.co/mp3-preview/fNv9xjndxOTL53BTshcQj6",
+      "images": [],
+      "external_urls": {
+        "streamify": "https://open.streamify.com/chapter/fNv9xjndxOTL53BTshcQj6"
+      },
+      "href": "https://api.streamify.com/v1/chapters/fNv9xjndxOTL53BTshcQj6",
+      "uri": "streamify:chapter:fNv9xjndxOTL53BTshcQj6",
+      "languages": [
+        "en"
+      ]
+    },
+    "uZkNGTWJCab0V6TaVlu7Cn": {
+      "id": "uZkNGTWJCab0V6TaVlu7Cn",
+      "name": "Chapter 1: Setting the Scene",
+      "duration_ms": 2000000,
+      "description": "Introduction to the adventure",
+      "audio_preview_url": "https://p.stcdn.co/mp3-preview/uZkNGTWJCab0V6TaVlu7Cn",
+      "images": [],
+      "external_urls": {
+        "streamify": "https://open.streamify.com/chapter/uZkNGTWJCab0V6TaVlu7Cn"
+      },
+      "href": "https://api.streamify.com/v1/chapters/uZkNGTWJCab0V6TaVlu7Cn",
+      "uri": "streamify:chapter:uZkNGTWJCab0V6TaVlu7Cn",
+      "languages": [
+        "en"
+      ]
+    },
+    "EQmW1kfok5IM6s61jnoFJi": {
+      "id": "EQmW1kfok5IM6s61jnoFJi",
+      "name": "Chapter 2: First Challenge",
+      "duration_ms": 2200000,
+      "description": "The first obstacle appears",
+      "audio_preview_url": "https://p.stcdn.co/mp3-preview/EQmW1kfok5IM6s61jnoFJi",
+      "images": [],
+      "external_urls": {
+        "streamify": "https://open.streamify.com/chapter/EQmW1kfok5IM6s61jnoFJi"
+      },
+      "href": "https://api.streamify.com/v1/chapters/EQmW1kfok5IM6s61jnoFJi",
+      "uri": "streamify:chapter:EQmW1kfok5IM6s61jnoFJi",
+      "languages": [
+        "en"
+      ]
+    }
+  },
+  "enhanced_playlist_tracks": {
+    "QDyH69WryQ7dPRXVOFmy2V": [
+      {
+        "added_at": "2023-01-01T00:00:00Z",
+        "added_by": {
+          "id": "smuqPNFPXrJKcEt943KrY8",
+          "display_name": "Test User"
+        },
+        "is_local": false,
+        "track": {
+          "id": "WSB9PMCMqpdEBFpMrMfS3h",
+          "name": "Test Track",
+          "artists": [
+            {
+              "id": "W0e71GNltAWtwmOaMZcm1J",
+              "name": "Test Artist"
+            }
+          ],
+          "album": {
+            "id": "4kBp5iVByDSAUc0lb78jCZ",
+            "name": "Test Album"
+          },
+          "duration_ms": 180000,
+          "explicit": false,
+          "track_number": 1,
+          "disc_number": 1,
+          "available_markets": [
+            "US",
+            "CA"
+          ],
+          "popularity": 60
+        }
+      },
+      {
+        "added_at": "2023-01-02T00:00:00Z",
+        "added_by": {
+          "id": "smuqPNFPXrJKcEt943KrY8",
+          "display_name": "Test User"
+        },
+        "is_local": false,
+        "track": {
+          "id": "u2q7XZcxZpFNq2yIBhXZ6h",
+          "name": "Rock Anthem",
+          "artists": [
+            {
+              "id": "DqJ4SeZM7iQuxSkKOdQvTB",
+              "name": "Popular Band"
+            }
+          ],
+          "album": {
+            "id": "5V17F52VsJ3ZDIF1iYxe6D",
+            "name": "Greatest Hits"
+          },
+          "duration_ms": 240000,
+          "explicit": true,
+          "track_number": 3,
+          "disc_number": 1,
+          "available_markets": [
+            "US",
+            "CA",
+            "UK",
+            "DE"
+          ],
+          "popularity": 85
+        }
+      }
+    ],
+    "UgsCJJwpTgHzXvFg3QW3yQ": [
+      {
+        "added_at": "2023-01-01T00:00:00Z",
+        "added_by": {
+          "id": "smuqPNFPXrJKcEt943KrY8",
+          "display_name": "Test User"
+        },
+        "is_local": false,
+        "track": {
+          "id": "u2q7XZcxZpFNq2yIBhXZ6h",
+          "name": "Rock Anthem",
+          "artists": [
+            {
+              "id": "DqJ4SeZM7iQuxSkKOdQvTB",
+              "name": "Popular Band"
+            }
+          ],
+          "album": {
+            "id": "5V17F52VsJ3ZDIF1iYxe6D",
+            "name": "Greatest Hits"
+          },
+          "duration_ms": 240000,
+          "explicit": true,
+          "track_number": 3,
+          "disc_number": 1,
+          "available_markets": [
+            "US",
+            "CA",
+            "UK",
+            "DE"
+          ],
+          "popularity": 85
+        }
+      }
+    ]
+  },
+  "enhanced_devices": {
+    "smuqPNFPXrJKcEt943KrY8": [
+      {
+        "id": "device_123",
+        "name": "Test Device",
+        "type": "computer",
+        "is_active": true,
+        "is_private_session": false,
+        "is_restricted": false,
+        "volume_percent": 50,
+        "capabilities": {
+          "can_play": true,
+          "can_pause": true,
+          "can_seek": true,
+          "can_control_volume": true
+        }
+      },
+      {
+        "id": "device_456",
+        "name": "Mobile Phone",
+        "type": "smartphone",
+        "is_active": false,
+        "is_private_session": false,
+        "is_restricted": false,
+        "volume_percent": 75,
+        "capabilities": {
+          "can_play": true,
+          "can_pause": true,
+          "can_seek": true,
+          "can_control_volume": true
+        }
+      },
+      {
+        "id": "device_789",
+        "name": "Smart Speaker",
+        "type": "speaker",
+        "is_active": false,
+        "is_private_session": false,
+        "is_restricted": false,
+        "volume_percent": 60,
+        "capabilities": {
+          "can_play": true,
+          "can_pause": true,
+          "can_seek": false,
+          "can_control_volume": true
+        }
+      }
+    ]
+  },
+  "current_user": {
+    "id": "smuqPNFPXrJKcEt943KrY8"
+  }
+}

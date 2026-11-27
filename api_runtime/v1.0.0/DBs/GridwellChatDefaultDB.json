@@ -1,0 +1,293 @@
+{
+  "current_user": "users/USER123",
+  "media": [
+    {
+      "resourceName": ""
+    }
+  ],
+  "User": [
+    { "name": "users/1", "displayName": "User 1", "domainId": "users", "type": "HUMAN", "isAnonymous": false },
+    { "name": "users/2", "displayName": "User 2", "domainId": "users", "type": "HUMAN", "isAnonymous": false },
+    { "name": "users/USER123", "displayName": "Current User", "domainId": "users", "type": "HUMAN", "isAnonymous": false }
+  ],
+  "Space": [
+    {
+      "name": "spaces/1",
+      "displayName": "Fun Event",
+      "spaceType": "SPACE",
+      "type": "SPACE",
+      "threaded": false,
+      "customer": "customers/my_customer",
+      "createTime": "2021-01-01T12:00:00Z",
+      "lastActiveTime": "2021-01-01T12:00:00Z",
+      "externalUserAllowed": true,
+      "spaceHistoryState": "HISTORY_ON",
+      "spaceThreadingState": "THREADED_MESSAGES"
+    }
+  ],
+  "Message": [
+    {
+      "name": "spaces/1/messages/1",
+      "sender": {
+        "name": "users/1",
+        "displayName": "User 1",
+        "domainId": "users",
+        "type": "HUMAN",
+        "isAnonymous": false
+      },
+      "createTime": "2021-01-01T12:00:00Z",
+      "lastUpdateTime": null,
+      "deleteTime": null,
+      "text": "Hello from User 1 in Space 1",
+      "formattedText": "Hello from User 1 in Space 1",
+      "cardsV2": [],
+      "annotations": [],
+      "thread": {
+        "name": "spaces/1/threads/1",
+        "threadKey": ""
+      },
+      "space": {
+        "name": "spaces/1",
+        "type": "ROOM",
+        "spaceType": "SPACE"
+      },
+      "fallbackText": "",
+      "argumentText": "",
+      "slashCommand": null,
+      "attachment": [
+        {
+          "name": "spaces/1/messages/1/attachments/1",
+          "contentName": "agenda.pdf",
+          "contentType": "application/pdf",
+          "attachmentDataRef": {},
+          "driveDataRef": {
+            "driveFileId": "FILE_ID"
+          },
+          "thumbnailUri": "",
+          "downloadUri": "",
+          "source": "UPLOADED_CONTENT"
+        }
+      ],
+      "matchedUrl": null,
+      "threadReply": false,
+      "clientAssignedMessageId": "",
+      "emojiReactionSummaries": [],
+      "privateMessageViewer": null,
+      "deletionMetadata": null,
+      "quotedMessageMetadata": null,
+      "attachedGifs": [],
+      "accessoryWidgets": []
+    }
+  ],
+  "Membership": [
+    {
+      "name": "spaces/1/members/1",
+      "state": "JOINED",
+      "role": "ROLE_MEMBER",
+      "member": {
+        "name": "users/1",
+        "displayName": "User 1",
+        "domainId": "users",
+        "type": "HUMAN",
+        "isAnonymous": false
+      },
+      "createTime": "2021-01-01T12:00:00Z",
+      "deleteTime": null
+    }, {
+      "name": "spaces/1/members/developers",
+      "state": "JOINED",
+      "role": "ROLE_MEMBER",
+      "groupMember": {
+        "name": "groups/developers"
+      },
+      "createTime": "2021-01-01T12:00:00Z",
+      "deleteTime": null
+    }
+  ],
+  "Reaction": [
+    {
+      "name": "spaces/1/messages/1/reactions/1",
+      "user": {
+        "name": "users/2",
+        "displayName": "User 2",
+        "domainId": "users",
+        "type": "HUMAN",
+        "isAnonymous": false
+      },
+      "emoji": {
+        "unicode": "👍"
+      }
+    }
+  ],
+  "SpaceNotificationSetting": [
+    {
+      "name": "users/1/spaces/1/spaceNotificationSetting",
+      "notificationSetting": "ALL",
+      "muteSetting": "UNMUTED"
+    }
+  ],
+  "SpaceReadState": [
+    {
+      "name": "users/1/spaces/1/spaceReadState",
+      "lastReadTime": "2021-01-01T12:00:00Z"
+    }
+  ],
+  "ThreadReadState": [
+    {
+      "name": "users/1/spaces/1/threads/1/threadReadState",
+      "lastReadTime": "2021-01-01T12:00:00Z"
+    }
+  ],
+  "SpaceEvent": [
+    {
+      "name": "spaces/1/spaceEvents/1",
+      "eventTime": "2021-01-01T12:01:00Z",
+      "eventType": "gridwell.workspace.chat.message.v1.created",
+      "messageCreatedEventData": {
+        "message": {
+          "name": "spaces/1/messages/1",
+          "text": "Hello from User 1 in Space 1"
+        }
+      },
+      "messageUpdatedEventData": {
+        "message": {
+          "name": "spaces/1/messages/1",
+          "text": "Hello from User 1 in Space 1"
+        }
+      },
+      "messageDeletedEventData": {
+        "message": {
+          "name": "spaces/1/messages/1",
+          "text": "Hello from User 1 in Space 1"
+        }
+      },
+      "messageBatchUpdatedEventData": null,
+      "messageBatchDeletedEventData": null,
+      "spaceUpdatedEventData": {
+        "space": {
+          "name": "spaces/1",
+          "displayName": "Fun Event",
+          "spaceType": "SPACE",
+          "type": "",
+          "threaded": false,
+          "customer": "customers/my_customer",
+          "createTime": "2021-01-01T12:00:00Z",
+          "lastActiveTime": "2021-01-01T12:00:00Z",
+          "externalUserAllowed": true,
+          "spaceHistoryState": "HISTORY_ON",
+          "spaceThreadingState": "THREADED_MESSAGES"
+        }
+      },
+      "spaceBatchUpdatedEventData": null,
+      "membershipCreatedEventData": {
+        "membership": {
+          "name": "spaces/1/members/1",
+          "state": "JOINED",
+          "role": "ROLE_MEMBER",
+          "member": {
+            "name": "users/1",
+            "displayName": "User 1",
+            "domainId": "users",
+            "type": "HUMAN",
+            "isAnonymous": false
+          },
+          "groupMember": {
+            "name": "groups/developers"
+          },
+          "createTime": "2021-01-01T12:00:00Z",
+          "deleteTime": null
+        }
+      },
+      "membershipUpdatedEventData": {
+        "membership": {
+          "name": "spaces/1/members/1",
+          "state": "JOINED",
+          "role": "ROLE_MEMBER",
+          "member": {
+            "name": "users/1",
+            "displayName": "User 1",
+            "domainId": "users",
+            "type": "HUMAN",
+            "isAnonymous": false
+          },
+          "groupMember": {
+            "name": "groups/developers"
+          },
+          "createTime": "2021-01-01T12:00:00Z",
+          "deleteTime": null
+        }
+      },
+      "membershipDeletedEventData": {
+        "membership": {
+          "name": "spaces/1/members/1",
+          "state": "JOINED",
+          "role": "ROLE_MEMBER",
+          "member": {
+            "name": "users/1",
+            "displayName": "User 1",
+            "domainId": "users",
+            "type": "HUMAN",
+            "isAnonymous": false
+          },
+          "groupMember": {
+            "name": "groups/developers"
+          },
+          "createTime": "2021-01-01T12:00:00Z",
+          "deleteTime": null
+        }
+      },
+      "membershipBatchCreatedEventData": null,
+      "membershipBatchUpdatedEventData": null,
+      "membershipBatchDeletedEventData": null,
+      "reactionCreatedEventData": {
+        "reaction": {
+          "name": "spaces/1/messages/1/reactions/1",
+          "user": {
+            "name": "users/2",
+            "displayName": "User 2",
+            "domainId": "users",
+            "type": "HUMAN",
+            "isAnonymous": false
+          },
+          "emoji": {
+            "unicode": "👍"
+          }
+        }
+      },
+      "reactionDeletedEventData": {
+        "reaction": {
+          "name": "spaces/1/messages/1/reactions/1",
+          "user": {
+            "name": "users/2",
+            "displayName": "User 2",
+            "domainId": "users",
+            "type": "HUMAN",
+            "isAnonymous": false
+          },
+          "emoji": {
+            "unicode": "👍"
+          }
+        }
+      },
+      "reactionBatchCreatedEventData": null,
+      "reactionBatchDeletedEventData": null
+    }
+  ],
+  "Attachment": [
+    {
+      "name": "spaces/1/messages/1/attachments/1",
+      "contentName": "agenda.pdf",
+      "contentType": "application/pdf",
+      "thumbnailUri": "",
+      "attachmentDataRef": {
+        "resourceName": "spaces/1/messages/1/attachments/1/attachmentDataRef",
+        "attachmentUploadToken": "ATTACHMENT_UPLOAD_TOKEN"
+      },
+      "driveDataRef": {
+        "driveFileId": "FILE_ID"
+      },
+      "downloadUri": "",
+      "source": "UPLOADED_CONTENT"
+    }
+  ]
+}

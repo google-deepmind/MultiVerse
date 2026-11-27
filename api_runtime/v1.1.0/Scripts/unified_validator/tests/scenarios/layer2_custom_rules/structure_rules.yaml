@@ -1,0 +1,219 @@
+# =============================================================================
+# Layer 2: Custom Rules - Structure Rules (FC012-FC019)
+# =============================================================================
+
+scenarios:
+
+- id: l2_fc012_object_without_properties
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC012
+  rule_name: object_structure
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC012: Object types must have 'properties' or 'additionalProperties' field.
+  focus: |
+    Tests that object type without properties definition is rejected.
+  schema:
+    name: get_data
+    description: Get data object
+    parameters:
+      type: object
+      properties:
+        data:
+          type: object
+          description: The data object
+      required:
+        - data
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC012
+      message_contains: must have 'properties'
+
+- id: l2_fc012_object_without_required
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC012
+  rule_name: object_structure
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC012: Object with properties must have 'required' array.
+    Even if nothing is required, use empty array [].
+  focus: |
+    Tests that object with properties but no required array is rejected.
+  schema:
+    name: create_item
+    description: Create an item
+    parameters:
+      type: object
+      properties:
+        item:
+          type: object
+          description: Item details
+          properties:
+            name:
+              type: string
+              description: Item name
+      required:
+        - item
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC012
+      message_contains: must have 'required' array
+
+- id: l2_fc014_array_without_items
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC014
+  rule_name: array_structure
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC014: Array types must have 'items' field defining element type.
+  focus: |
+    Tests that array without items definition is rejected.
+  schema:
+    name: process_items
+    description: Process a list of items
+    parameters:
+      type: object
+      properties:
+        items:
+          type: array
+          description: List of items to process
+      required:
+        - items
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC014
+      message_contains: must have 'items' field
+
+- id: l2_fc015_primitive_with_properties
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC015
+  rule_name: primitive_structure
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC015: Primitive types cannot have structural fields like 'properties'.
+    String, integer, number, boolean are primitive types.
+  focus: |
+    Tests that string type with properties field is rejected.
+  schema:
+    name: get_name
+    description: Get a name
+    parameters:
+      type: object
+      properties:
+        name:
+          type: string
+          description: The name
+          properties:
+            first:
+              type: string
+      required:
+        - name
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC015
+      message_contains: must not have 'properties' field
+
+- id: l2_fc015_primitive_with_items
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC015
+  rule_name: primitive_structure
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC015: Primitive types cannot have 'items' field.
+  schema:
+    name: get_value
+    description: Get a value
+    parameters:
+      type: object
+      properties:
+        value:
+          type: string
+          description: The value
+          items:
+            type: string
+      required:
+        - value
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC015
+      message_contains: must not have 'items' field
+
+- id: l2_fc018_duplicate_required_fields
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC018
+  rule_name: no_duplicate_required
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC018: Required array must not have duplicate values.
+  focus: |
+    Tests that duplicate entries in required array are rejected.
+  schema:
+    name: create_user
+    description: Create a user
+    parameters:
+      type: object
+      properties:
+        name:
+          type: string
+          description: User name
+        email:
+          type: string
+          description: User email
+      required:
+        - name
+        - email
+        - name
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC018
+      message_contains: has duplicates
+
+- id: l2_fc019_required_field_not_in_properties
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC019
+  rule_name: required_fields_exist
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC019: Required fields must exist in properties.
+    Cannot require a field that isn't defined.
+  focus: |
+    Tests that requiring non-existent field is rejected.
+  schema:
+    name: create_item
+    description: Create an item
+    parameters:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Item name
+      required:
+        - name
+        - nonexistent_field
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC019
+      message_contains: not found in properties
+
+

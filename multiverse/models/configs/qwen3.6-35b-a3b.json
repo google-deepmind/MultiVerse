@@ -1,0 +1,38 @@
+{
+  "alias": "qwen_3_6_35b",
+  "name": "qwen/qwen3.6-35b-a3b",
+  "provider": "openrouter",
+  "openrouter_provider_pin": [
+    "deepinfra"
+  ],
+  "capabilities": {
+    "context_window": 256000,
+    "max_output_tokens": 65536,
+    "supports_thinking": true,
+    "supports_sampling": true,
+    "input_modalities": [
+      "text",
+      "image",
+      "video"
+    ],
+    "attachment": true,
+    "thinking_efforts": [
+      "low",
+      "medium",
+      "high"
+    ]
+  },
+  "generation": {
+    "thinking_level": "high"
+  },
+  "pricing": {
+    "input": 0.15,
+    "output": 1,
+    "cache_read": 0.05
+  },
+  "metadata": {
+    "display_name": "Qwen3.6 35B-A3B",
+    "family": "qwen",
+    "release_date": "2026-04-17"
+  }
+}

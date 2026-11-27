@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        (function () {
+            function applyTheme(theme) {
+                document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark';
+            }
+            try { applyTheme(localStorage.getItem('multiverse_theme')); } catch (_) {}
+            window.addEventListener('storage', function (event) {
+                if (event.key === 'multiverse_theme' || event.key === null) applyTheme(event.newValue);
+            });
+        })();
+    </script>
+    <title>3-way DB Diff - {{ sample_id }}</title>
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" sizes="any">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon-32.png') }}" sizes="32x32">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.min.css">
+    <style>
+        :root {
+            --diff-initial-bg: #3f343b;
+            --diff-golden-bg: #3b3934;
+            --diff-actual-bg: #303943;
+            --diff-border: #454857;
+            --diff-muted: #b2b5c6;
+        }
+        body {
+            background: #20212b;
+            color: #f0eff6;
+            padding: 1rem 2rem;
+            font-size: 0.9em;
+        }
+        .diff-header {
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid #454857;
+        }
+        .diff-header h3 { margin-bottom: 0.25rem; color: #f0eff6; }
+        .diff-header .meta { font-size: 0.85em; color: #b2b5c6; }
+        .legend { margin: 0.5rem 0 1rem 0; font-size: 0.8em; color: #b2b5c6; }
+        .tag {
+            display: inline-block;
+            padding: 0.1rem 0.4rem;
+            border-radius: 3px;
+            font-weight: bold;
+            color: #20212b;
+        }
+        .legend .tag { margin-right: 0.4rem; }
+        .tag-match       { background: #303d38; color: #b5cbbd; }
+        .tag-diverged    { background: #3f343b; color: #d4bac2; }
+        .tag-agent-only  { background: #303943; color: #b9c8dc; }
+        .tag-golden-only { background: #3b3934; color: #d1c5b1; }
+        .warn {
+            background: #323440;
+            border-left: 3px solid #b4a78f;
+            padding: 0.5rem 0.75rem;
+            margin-bottom: 1rem;
+            color: #d1c5b1;
+            font-size: 0.85em;
+        }
+
+        table.diff-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.78em;
+        }
+        table.diff-table col.path-col  { width: 18%; }
+        table.diff-table col.tag-col   { width: 8%;  }
+        table.diff-table col.state-col { width: 24.66%; }
+        table.diff-table th {
+            background: #323440;
+            color: #f0eff6;
+            padding: 0.4rem 0.6rem;
+            text-align: left;
+            border-bottom: 2px solid #454857;
+            position: sticky;
+            top: 0;
+        }
+
+        /* Path block boundary: heavier border on the first line of each block. */
+        table.diff-table tr.block-start td {
+            border-top: 2px solid #454857;
+        }
+
+        td.path-cell, td.tag-cell {
+            padding: 0.4rem 0.6rem;
+            border-right: 1px solid #454857;
+            background: #292a36;
+            vertical-align: top;
+        }
+        td.path-cell { color: #f0eff6; font-weight: bold; word-break: break-word; }
+        td.tag-cell  { text-align: center; }
+
+        td.line-cell {
+            padding: 0.05rem 0.5rem;
+            white-space: pre-wrap;
+            word-break: break-word;
+            border-right: 1px solid #454857;
+            color: #f0eff6;
+            vertical-align: top;
+        }
+        td.line-cell.cell-empty { background: #292a36; }
+        td.line-cell.cell-common { color: #b2b5c6; }
+        td.line-cell.col-a.cell-accent { background: var(--diff-initial-bg); color: #d4bac2; }
+        td.line-cell.col-b.cell-accent { background: var(--diff-golden-bg); color: #d1c5b1; }
+        td.line-cell.col-c.cell-accent { background: var(--diff-actual-bg); color: #b9c8dc; }
+
+        td.absent-cell {
+            padding: 0.4rem 0.6rem;
+            background: #292a36;
+            color: #b2b5c6;
+            font-style: italic;
+            border-right: 1px solid #454857;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .empty {
+            color: #b2b5c6;
+            font-style: italic;
+            margin-top: 1rem;
+        }
+        [data-theme="light"] {
+            color-scheme: light;
+            --diff-initial-bg: #f2e9ec;
+            --diff-golden-bg: #f2eee7;
+            --diff-actual-bg: #e9edf3;
+            --diff-border: #d9d9e3;
+            --diff-muted: #676777;
+        }
+        [data-theme="light"] body { background: #f7f7fb; color: #30303d; }
+        [data-theme="light"] .diff-header { border-color: #d9d9e3; }
+        [data-theme="light"] .diff-header h3 { color: #30303d; }
+        [data-theme="light"] .diff-header .meta,
+        [data-theme="light"] .legend,
+        [data-theme="light"] .empty { color: #676777; }
+        [data-theme="light"] .tag { color: #30303d; }
+        [data-theme="light"] .tag-match { background: #eaf0ec; }
+        [data-theme="light"] .tag-diverged { background: #f2e9ec; }
+        [data-theme="light"] .tag-agent-only { background: #e9edf3; }
+        [data-theme="light"] .tag-golden-only { background: #f2eee7; }
+        [data-theme="light"] .warn { background: #f0eff5; color: #676777; border-color: #c5b99f; }
+        [data-theme="light"] table.diff-table th {
+            background: #f0eff5;
+            color: #30303d;
+            border-color: #d9d9e3;
+        }
+        [data-theme="light"] table.diff-table tr.block-start td { border-top-color: #d9d9e3; }
+        [data-theme="light"] td.path-cell,
+        [data-theme="light"] td.tag-cell { background: #f7f7fb; border-color: #d9d9e3; }
+        [data-theme="light"] td.path-cell { color: #30303d; }
+        [data-theme="light"] td.line-cell { background: #fff; color: #30303d; border-color: #d9d9e3; }
+        [data-theme="light"] td.line-cell.cell-common { color: #676777; }
+        [data-theme="light"] td.line-cell.cell-empty { background: #f7f7fb; }
+        [data-theme="light"] td.line-cell.col-a.cell-accent { background: var(--diff-initial-bg); color: #805d69; }
+        [data-theme="light"] td.line-cell.col-b.cell-accent { background: var(--diff-golden-bg); color: #75664f; }
+        [data-theme="light"] td.line-cell.col-c.cell-accent { background: var(--diff-actual-bg); color: #526781; }
+        [data-theme="light"] td.absent-cell { background: #f7f7fb; color: #676777; border-color: #d9d9e3; }
+    </style>
+</head>
+<body>
+    <div class="diff-header">
+        <h3>3-way DB Diff</h3>
+        <div class="meta">
+            Sample: <strong>{{ sample_id }}</strong> | Model: <strong>{{ model }}</strong>
+        </div>
+    </div>
+
+    {% if not has_gold_diff %}
+    <div class="warn">
+        No <code>gold_diff</code> recorded for this sample &mdash; golden column will fall back to the initial state.
+    </div>
+    {% elif not has_gold_final %}
+    <div class="warn">
+        <code>gold_final</code> is not recorded for this sample.
+        Re-run the evaluator to populate it.
+    </div>
+    {% endif %}
+
+    <div class="legend">
+        <span class="tag tag-match">match</span>agent matches golden &nbsp;
+        <span class="tag tag-diverged">diverged</span>agent &amp; golden disagree &nbsp;
+        <span class="tag tag-agent-only">agent-only</span>agent touched a path golden didn't &nbsp;
+        <span class="tag tag-golden-only">golden-only</span>golden expected a change agent missed
+        <br>
+        <span style="display:inline-block;width:0.8em;height:0.8em;background:var(--diff-initial-bg);border:1px solid var(--diff-border);vertical-align:middle"></span> initial-only line &nbsp;
+        <span style="display:inline-block;width:0.8em;height:0.8em;background:var(--diff-golden-bg);border:1px solid var(--diff-border);vertical-align:middle"></span> golden-only line &nbsp;
+        <span style="display:inline-block;width:0.8em;height:0.8em;background:var(--diff-actual-bg);border:1px solid var(--diff-border);vertical-align:middle"></span> actual-only line &nbsp;
+        <span style="color:var(--diff-muted)">muted text</span> = identical across all present sides
+    </div>
+
+    {% if rows %}
+    <table class="diff-table">
+        <colgroup>
+            <col class="path-col">
+            <col class="tag-col">
+            <col class="state-col">
+            <col class="state-col">
+            <col class="state-col">
+        </colgroup>
+        <thead>
+            <tr>
+                <th>Path</th>
+                <th>Status</th>
+                <th>Initial</th>
+                <th>Golden</th>
+                <th>Actual</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in rows %}
+                {% for line in r.aligned %}
+                    <tr {% if loop.first %}class="block-start"{% endif %}>
+                        {% if loop.first %}
+                            <td class="path-cell" rowspan="{{ r.span }}">{{ r.path }}</td>
+                            <td class="tag-cell"  rowspan="{{ r.span }}"><span class="tag tag-{{ r.category }}">{{ r.category }}</span></td>
+                        {% endif %}
+                        {% if r.absent_a %}
+                            {% if loop.first %}<td class="absent-cell" rowspan="{{ r.span }}">&lt;absent&gt;</td>{% endif %}
+                        {% else %}
+                            <td class="line-cell col-a cell-{{ line.cell_a }}">{{ line.a if line.a is not none else '' }}</td>
+                        {% endif %}
+                        {% if r.absent_b %}
+                            {% if loop.first %}<td class="absent-cell" rowspan="{{ r.span }}">&lt;absent&gt;</td>{% endif %}
+                        {% else %}
+                            <td class="line-cell col-b cell-{{ line.cell_b }}">{{ line.b if line.b is not none else '' }}</td>
+                        {% endif %}
+                        {% if r.absent_c %}
+                            {% if loop.first %}<td class="absent-cell" rowspan="{{ r.span }}">&lt;absent&gt;</td>{% endif %}
+                        {% else %}
+                            <td class="line-cell col-c cell-{{ line.cell_c }}">{{ line.c if line.c is not none else '' }}</td>
+                        {% endif %}
+                    </tr>
+                {% endfor %}
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="empty">No paths differ between initial, golden, or actual.</p>
+    {% endif %}
+</body>
+</html>

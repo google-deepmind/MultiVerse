@@ -1,0 +1,227 @@
+{
+  "mutation_name": "m01",
+  "functions": [
+    {
+      "original_name": "list_workflows",
+      "new_name": "fetch_repository_workflows",
+      "args": [
+        {
+          "original_name": "owner",
+          "new_name": "repository_owner_login"
+        },
+        {
+          "original_name": "repo",
+          "new_name": "repository_name"
+        },
+        {
+          "original_name": "page",
+          "new_name": "pagination_page_number"
+        },
+        {
+          "original_name": "per_page",
+          "new_name": "results_per_page_count"
+        }
+      ]
+    },
+    {
+      "original_name": "get_workflow",
+      "new_name": "retrieve_workflow_details",
+      "args": [
+        {
+          "original_name": "owner",
+          "new_name": "repo_account_holder"
+        },
+        {
+          "original_name": "repo",
+          "new_name": "target_repository_name"
+        },
+        {
+          "original_name": "workflow_id",
+          "new_name": "workflow_identifier"
+        }
+      ]
+    },
+    {
+      "original_name": "get_workflow_usage",
+      "new_name": "fetch_workflow_billing_stats",
+      "args": [
+        {
+          "original_name": "owner",
+          "new_name": "githut_organization_or_user"
+        },
+        {
+          "original_name": "repo",
+          "new_name": "source_repository_slug"
+        },
+        {
+          "original_name": "workflow_id",
+          "new_name": "target_workflow_id_or_filename"
+        }
+      ]
+    },
+    {
+      "original_name": "list_workflow_runs",
+      "new_name": "search_workflow_run_history",
+      "args": [
+        {
+          "original_name": "owner",
+          "new_name": "repository_owner_name"
+        },
+        {
+          "original_name": "repo",
+          "new_name": "repository_slug"
+        },
+        {
+          "original_name": "workflow_id",
+          "new_name": "filter_by_workflow_id"
+        },
+        {
+          "original_name": "actor",
+          "new_name": "filter_by_initiating_actor"
+        },
+        {
+          "original_name": "branch",
+          "new_name": "filter_by_git_branch"
+        },
+        {
+          "original_name": "event",
+          "new_name": "filter_by_trigger_event"
+        },
+        {
+          "original_name": "status",
+          "new_name": "filter_by_run_status"
+        },
+        {
+          "original_name": "created",
+          "new_name": "filter_by_creation_date_range"
+        },
+        {
+          "original_name": "exclude_pull_requests",
+          "new_name": "omit_pull_request_runs"
+        },
+        {
+          "original_name": "check_suite_id",
+          "new_name": "filter_by_check_suite_identifier"
+        },
+        {
+          "original_name": "page",
+          "new_name": "current_page_index"
+        },
+        {
+          "original_name": "per_page",
+          "new_name": "page_size_limit"
+        }
+      ]
+    },
+    {
+      "original_name": "get_workflow_run",
+      "new_name": "retrieve_workflow_execution_details",
+      "args": [
+        {
+          "original_name": "owner",
+          "new_name": "account_owner_login"
+        },
+        {
+          "original_name": "repo",
+          "new_name": "repo_identifier"
+        },
+        {
+          "original_name": "run_id",
+          "new_name": "workflow_run_unique_id"
+        }
+      ]
+    },
+    {
+      "original_name": "get_workflow_run_jobs",
+      "new_name": "list_jobs_for_workflow_execution",
+      "args": [
+        {
+          "original_name": "owner",
+          "new_name": "repository_holding_account"
+        },
+        {
+          "original_name": "repo",
+          "new_name": "repository_context_name"
+        },
+        {
+          "original_name": "run_id",
+          "new_name": "target_run_identifier"
+        },
+        {
+          "original_name": "filter",
+          "new_name": "job_filter_option"
+        },
+        {
+          "original_name": "page",
+          "new_name": "jobs_page_number"
+        },
+        {
+          "original_name": "per_page",
+          "new_name": "jobs_per_page_count"
+        }
+      ]
+    },
+    {
+      "original_name": "trigger_workflow",
+      "new_name": "initiate_workflow_dispatch",
+      "args": [
+        {
+          "original_name": "owner",
+          "new_name": "target_repository_owner"
+        },
+        {
+          "original_name": "repo",
+          "new_name": "target_repository_slug"
+        },
+        {
+          "original_name": "workflow_id",
+          "new_name": "workflow_to_trigger_id"
+        },
+        {
+          "original_name": "ref",
+          "new_name": "git_reference_branch_or_tag"
+        },
+        {
+          "original_name": "inputs",
+          "new_name": "workflow_input_parameters"
+        }
+      ]
+    },
+    {
+      "original_name": "cancel_workflow_run",
+      "new_name": "abort_workflow_execution",
+      "args": [
+        {
+          "original_name": "owner",
+          "new_name": "repo_owner_account_name"
+        },
+        {
+          "original_name": "repo",
+          "new_name": "repo_name_for_cancellation"
+        },
+        {
+          "original_name": "run_id",
+          "new_name": "run_identifier_to_cancel"
+        }
+      ]
+    },
+    {
+      "original_name": "rerun_workflow",
+      "new_name": "re_execute_workflow_run",
+      "args": [
+        {
+          "original_name": "owner",
+          "new_name": "githut_account_holder"
+        },
+        {
+          "original_name": "repo",
+          "new_name": "repository_for_rerun"
+        },
+        {
+          "original_name": "run_id",
+          "new_name": "original_run_id_for_rerun"
+        }
+      ]
+    }
+  ]
+}

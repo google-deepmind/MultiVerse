@@ -1,0 +1,179 @@
+# =============================================================================
+# Layer 1: GenAI Pydantic - Valid Schemas (Positive Cases)
+# =============================================================================
+
+scenarios:
+
+- id: l1_valid_basic_function
+  layer: 1
+  layer_name: genai_pydantic
+  rule_id: GENAI001
+  test_type: positive
+  is_included: true
+  description: |
+    A basic well-formed function declaration with all required fields.
+    This should pass Layer 1 validation completely.
+  schema:
+    name: send_email
+    description: Sends an email to the specified recipient
+    parameters:
+      type: object
+      properties:
+        recipient:
+          type: string
+          description: The email address of the recipient
+        subject:
+          type: string
+          description: The subject line of the email
+        body:
+          type: string
+          description: The body content of the email
+      required:
+        - recipient
+        - subject
+  expected_result: pass
+  expected_errors: []
+
+- id: l1_valid_nested_object
+  layer: 1
+  layer_name: genai_pydantic
+  rule_id: GENAI001
+  test_type: positive
+  is_included: true
+  description: |
+    A function with nested object parameters.
+    Validates that GenAI accepts properly structured nested objects.
+  schema:
+    name: create_contact
+    description: Creates a new contact with address information
+    parameters:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Full name of the contact
+        address:
+          type: object
+          description: Physical address of the contact
+          properties:
+            street:
+              type: string
+              description: Street address
+            city:
+              type: string
+              description: City name
+            country:
+              type: string
+              description: Country name
+          required:
+            - street
+            - city
+      required:
+        - name
+  expected_result: pass
+  expected_errors: []
+
+- id: l1_valid_array_parameter
+  layer: 1
+  layer_name: genai_pydantic
+  rule_id: GENAI001
+  test_type: positive
+  is_included: true
+  description: |
+    A function with array parameters.
+    Validates proper array/items structure.
+  schema:
+    name: process_items
+    description: Process a list of items
+    parameters:
+      type: object
+      properties:
+        items:
+          type: array
+          description: List of items to process
+          items:
+            type: string
+            description: Item identifier
+      required:
+        - items
+  expected_result: pass
+  expected_errors: []
+
+- id: l1_valid_anyof_union
+  layer: 1
+  layer_name: genai_pydantic
+  rule_id: GENAI001
+  test_type: positive
+  is_included: true
+  description: |
+    A function using anyOf for union types.
+    GenAI supports anyOf for flexible inputs.
+  schema:
+    name: set_value
+    description: Set a value that can be string or number
+    parameters:
+      type: object
+      properties:
+        value:
+          anyOf:
+            - type: string
+              description: String value
+            - type: number
+              description: Numeric value
+          description: The value to set
+      required:
+        - value
+  expected_result: pass
+  expected_errors: []
+
+- id: l1_valid_nullable_property
+  layer: 1
+  layer_name: genai_pydantic
+  rule_id: GENAI001
+  test_type: positive
+  is_included: true
+  description: |
+    A function with nullable property.
+    GenAI supports nullable: true.
+  schema:
+    name: update_profile
+    description: Update user profile
+    parameters:
+      type: object
+      properties:
+        bio:
+          type: string
+          description: User biography
+          nullable: true
+      required: []
+  expected_result: pass
+  expected_errors: []
+
+- id: l1_valid_enum_property
+  layer: 1
+  layer_name: genai_pydantic
+  rule_id: GENAI001
+  test_type: positive
+  is_included: true
+  description: |
+    A function with enum constraint.
+    GenAI supports enum values.
+  schema:
+    name: set_priority
+    description: Set task priority
+    parameters:
+      type: object
+      properties:
+        priority:
+          type: string
+          description: Priority level
+          enum:
+            - low
+            - medium
+            - high
+      required:
+        - priority
+  expected_result: pass
+  expected_errors: []
+
+

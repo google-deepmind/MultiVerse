@@ -1,0 +1,219 @@
+# =============================================================================
+# Layer 2: Custom Rules - Function-Level Rules (FC001-FC003)
+# =============================================================================
+
+scenarios:
+
+- id: l2_fc001_invalid_function_name_with_hyphen
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC001
+  rule_name: function_name_format
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC001: Function names must only contain alphanumeric characters and underscores.
+    Hyphens and special characters are not allowed.
+  focus: |
+    Tests that function names with hyphens are rejected.
+    Name 'send-email' contains hyphen which violates FC001.
+  schema:
+    name: send-email
+    description: Sends an email
+    parameters:
+      type: object
+      properties:
+        to:
+          type: string
+          description: Recipient email
+      required:
+        - to
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC001
+      message_contains: contains invalid characters
+
+- id: l2_fc001_invalid_function_name_with_dot
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC001
+  rule_name: function_name_format
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC001: Function names cannot contain dots.
+  focus: |
+    Tests function name 'user.create' with embedded dot.
+  schema:
+    name: user.create
+    description: Creates a user
+    parameters:
+      type: object
+      properties:
+        username:
+          type: string
+          description: Username
+      required:
+        - username
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC001
+      message_contains: contains invalid characters
+
+- id: l2_fc001_invalid_function_name_with_space
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC001
+  rule_name: function_name_format
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC001: Function names cannot contain spaces.
+  schema:
+    name: send email
+    description: Sends an email
+    parameters:
+      type: object
+      properties:
+        to:
+          type: string
+          description: Recipient
+      required:
+        - to
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC001
+      message_contains: contains invalid characters
+
+- id: l2_fc002_missing_function_description
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC002
+  rule_name: function_description_required
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC002: Every function must have a non-empty description.
+    LLMs rely heavily on descriptions to understand function purpose.
+  focus: |
+    Tests that functions without descriptions are rejected.
+  schema:
+    name: get_status
+    parameters:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Resource ID
+      required:
+        - id
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC002
+      message_contains: must have a non-empty description
+
+- id: l2_fc002_empty_function_description
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC002
+  rule_name: function_description_required
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC002: Empty string descriptions are not acceptable.
+  focus: |
+    Tests that empty description strings are rejected.
+  schema:
+    name: get_status
+    description: ""
+    parameters:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Resource ID
+      required:
+        - id
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC002
+      message_contains: must have a non-empty description
+
+- id: l2_fc002_whitespace_only_description
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC002
+  rule_name: function_description_required
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC002: Whitespace-only descriptions are not acceptable.
+  schema:
+    name: get_status
+    description: "   "
+    parameters:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Resource ID
+      required:
+        - id
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC002
+      message_contains: must have a non-empty description
+
+- id: l2_fc003_parameters_wrong_type
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC003
+  rule_name: parameters_must_be_object
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC003: Parameters type must be 'object', not array or primitive.
+  focus: |
+    Tests that parameters with type 'array' are rejected.
+  schema:
+    name: process_list
+    description: Process a list of items
+    parameters:
+      type: array
+      items:
+        type: string
+        description: An item
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC003
+      message_contains: Parameters type must be 'object'
+
+- id: l2_fc003_parameters_string_type
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC003
+  rule_name: parameters_must_be_object
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC003: Parameters cannot be primitive type.
+  schema:
+    name: process_string
+    description: Process a string
+    parameters:
+      type: string
+      description: Input string
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC003
+      message_contains: Parameters type must be 'object'
+
+

@@ -1,0 +1,292 @@
+diff --git a/packages/opencode/src/mcp/index.ts b/packages/opencode/src/mcp/index.ts
+index ed74c64..1bde64c 100644
+--- a/packages/opencode/src/mcp/index.ts
++++ b/packages/opencode/src/mcp/index.ts
+@@ -33,6 +33,7 @@ import { ChildProcess, ChildProcessSpawner } from "effect/unstable/process"
+ import { CrossSpawnSpawner } from "@opencode-ai/core/cross-spawn-spawner"
+ import { zod as effectZod } from "@opencode-ai/core/effect-zod"
+ import { withStatics } from "@opencode-ai/core/schema"
++import { MultiVerseMCPTransportError } from "./multiverse-transport-error"
+ 
+ const log = Log.create({ service: "mcp" })
+ const DEFAULT_TIMEOUT = 30_000
+@@ -177,17 +178,21 @@ function convertMcpTool(mcpTool: MCPToolDef, client: MCPClient, timeout?: number
+     description: mcpTool.description ?? "",
+     inputSchema: jsonSchema(schema),
+     execute: async (args: unknown) => {
+-      return client.callTool(
+-        {
+-          name: mcpTool.name,
+-          arguments: (args || {}) as Record<string, unknown>,
+-        },
+-        CallToolResultSchema,
+-        {
+-          resetTimeoutOnProgress: true,
+-          timeout,
+-        },
+-      )
++      try {
++        return await client.callTool(
++          {
++            name: mcpTool.name,
++            arguments: (args || {}) as Record<string, unknown>,
++          },
++          CallToolResultSchema,
++          {
++            resetTimeoutOnProgress: true,
++            timeout,
++          },
++        )
++      } catch (error) {
++        throw new MultiVerseMCPTransportError(error)
++      }
+     },
+   })
+ }
+diff --git a/packages/opencode/src/mcp/multiverse-transport-error.ts b/packages/opencode/src/mcp/multiverse-transport-error.ts
+new file mode 100644
+index 0000000..ae2b2fe
+--- /dev/null
++++ b/packages/opencode/src/mcp/multiverse-transport-error.ts
+@@ -0,0 +1,107 @@
++const marker = Symbol("multiverse.mcp.transport.failure")
++
++type TransportCategory = "aborted" | "connection" | "protocol" | "timeout" | "unknown"
++
++export type MultiVerseMCPTransportDiagnostic = {
++  version: 2
++  outcome: "rejected"
++  category: TransportCategory
++  cause?: string
++  code?: string
++  status?: number
++}
++
++const safeToken = (value: unknown) => {
++  if (typeof value !== "string" && typeof value !== "number") return
++  const token = String(value)
++  return /^[A-Za-z0-9_.:/@+-]{1,160}$/.test(token) ? token : undefined
++}
++
++const causeName = (input: unknown) => {
++  if (input instanceof Error) return safeToken(input.name)
++  if (typeof input !== "object" || input === null || !("name" in input)) return
++  return safeToken(input.name)
++}
++
++const errorCode = (input: unknown) => {
++  if (typeof input !== "object" || input === null || !("code" in input)) return
++  return safeToken(input.code)
++}
++
++const httpStatus = (input: unknown) => {
++  if (typeof input !== "object" || input === null) return
++  const value = "status" in input ? input.status : "statusCode" in input ? input.statusCode : undefined
++  return typeof value === "number" && Number.isInteger(value) && value >= 100 && value <= 599 ? value : undefined
++}
++
++const classify = (name: string | undefined, code: string | undefined): TransportCategory => {
++  const normalizedName = name?.toLowerCase()
++  const normalizedCode = code?.toUpperCase()
++  if (normalizedName === "aborterror" || normalizedCode === "ABORT_ERR") return "aborted"
++  if (
++    normalizedName?.includes("timeout") ||
++    normalizedCode === "ETIMEDOUT" ||
++    normalizedCode === "UND_ERR_CONNECT_TIMEOUT" ||
++    normalizedCode === "UND_ERR_HEADERS_TIMEOUT" ||
++    normalizedCode === "-32001"
++  )
++    return "timeout"
++  if (
++    normalizedCode === "ECONNREFUSED" ||
++    normalizedCode === "ECONNRESET" ||
++    normalizedCode === "EPIPE" ||
++    normalizedCode === "ENETUNREACH" ||
++    normalizedCode === "EHOSTUNREACH" ||
++    normalizedCode === "UND_ERR_SOCKET"
++  )
++    return "connection"
++  if (normalizedName === "mcperror" || (code !== undefined && /^-?\d+$/.test(code))) return "protocol"
++  return "unknown"
++}
++
++const inspectCause = (input: unknown) => {
++  const seen = new Set<object>()
++  let current = input
++  for (let depth = 0; depth < 8; depth++) {
++    if (typeof current !== "object" || current === null || seen.has(current)) break
++    seen.add(current)
++    if (!(current instanceof MultiVerseMCPTransportError)) {
++      const cause = causeName(current)
++      const code = errorCode(current)
++      const status = httpStatus(current)
++      return { category: classify(cause, code), cause, code, status }
++    }
++    current = "cause" in current ? current.cause : undefined
++  }
++  return { category: "unknown" as const }
++}
++
++export class MultiVerseMCPTransportError extends Error {
++  readonly [marker] = true
++
++  constructor(cause: unknown) {
++    super("MCP transport request failed", { cause })
++    this.name = "MultiVerseMCPTransportError"
++  }
++}
++
++export function multiVerseMCPTransportDiagnostic(input: unknown): MultiVerseMCPTransportDiagnostic | undefined {
++  const seen = new Set<object>()
++  let current = input
++  for (let depth = 0; depth < 8; depth++) {
++    if (current instanceof MultiVerseMCPTransportError && current[marker] === true) {
++      const detail = inspectCause(current)
++      return {
++        version: 2,
++        outcome: "rejected",
++        category: detail.category,
++        ...(detail.cause ? { cause: detail.cause } : {}),
++        ...(detail.code ? { code: detail.code } : {}),
++        ...(detail.status ? { status: detail.status } : {}),
++      }
++    }
++    if (typeof current !== "object" || current === null || seen.has(current)) return
++    seen.add(current)
++    current = "cause" in current ? current.cause : undefined
++  }
++}
+diff --git a/packages/opencode/src/session/processor.ts b/packages/opencode/src/session/processor.ts
+index 579c4cc..1c6bc89 100644
+--- a/packages/opencode/src/session/processor.ts
++++ b/packages/opencode/src/session/processor.ts
+@@ -24,6 +24,7 @@ import { isRecord } from "@/util/record"
+ import { SyncEvent } from "@/sync"
+ import { SessionEvent } from "@/v2/session-event"
+ import { Modelv2 } from "@/v2/model"
++import { multiVerseMCPTransportDiagnostic } from "@/mcp/multiverse-transport-error"
+ import * as DateTime from "effect/DateTime"
+ import { Flag } from "@opencode-ai/core/flag/flag"
+ 
+@@ -207,12 +208,16 @@ export const layer: Layer.Layer<
+       const failToolCall = Effect.fn("SessionProcessor.failToolCall")(function* (toolCallID: string, error: unknown) {
+         const match = yield* readToolCall(toolCallID)
+         if (!match || match.part.state.status !== "running") return false
++        const transportDiagnostic = multiVerseMCPTransportDiagnostic(error)
+         yield* session.updatePart({
+           ...match.part,
+           state: {
+             status: "error",
+             input: match.part.state.input,
+             error: errorMessage(error),
++            ...(transportDiagnostic
++              ? { metadata: { multiverseMcpTransport: transportDiagnostic } }
++              : {}),
+             time: { start: match.part.state.time.start, end: Date.now() },
+           },
+         })
+diff --git a/packages/opencode/test/mcp/multiverse-transport-error.test.ts b/packages/opencode/test/mcp/multiverse-transport-error.test.ts
+new file mode 100644
+index 0000000..a070a09
+--- /dev/null
++++ b/packages/opencode/test/mcp/multiverse-transport-error.test.ts
+@@ -0,0 +1,26 @@
++import { describe, expect, test } from "bun:test"
++import {
++  MultiVerseMCPTransportError,
++  multiVerseMCPTransportDiagnostic,
++} from "../../src/mcp/multiverse-transport-error"
++
++describe("MultiVerse MCP transport diagnostics", () => {
++  test.each([
++    [Object.assign(new Error("private"), { name: "TimeoutError" }), "timeout", "TimeoutError", undefined],
++    [Object.assign(new Error("private"), { code: "ECONNRESET" }), "connection", "Error", "ECONNRESET"],
++    [Object.assign(new Error("private"), { name: "McpError", code: -32603 }), "protocol", "McpError", "-32603"],
++    [new Error("private"), "unknown", "Error", undefined],
++  ])("classifies rejected callTool causes without retaining messages", (cause, category, name, code) => {
++    expect(multiVerseMCPTransportDiagnostic(new MultiVerseMCPTransportError(cause))).toEqual({
++      version: 2,
++      outcome: "rejected",
++      category,
++      cause: name,
++      ...(code ? { code } : {}),
++    })
++  })
++
++  test("ignores errors that did not cross the callTool rejection boundary", () => {
++    expect(multiVerseMCPTransportDiagnostic(new Error("ordinary tool error"))).toBeUndefined()
++  })
++})
+diff --git a/packages/opencode/test/session/processor-effect.test.ts b/packages/opencode/test/session/processor-effect.test.ts
+index 56ff102..c9edec7 100644
+--- a/packages/opencode/test/session/processor-effect.test.ts
++++ b/packages/opencode/test/session/processor-effect.test.ts
+@@ -27,0 +28,3 @@ import { SyncEvent } from "@/sync"
++import { tool } from "ai"
++import z from "zod"
++import { MultiVerseMCPTransportError } from "@/mcp/multiverse-transport-error"
+@@ -185,0 +189,64 @@ const boot = Effect.fn("test.boot")(function* () {
++it.live("session.processor persists MultiVerse MCP transport diagnostics", () =>
++  provideTmpdirServer(
++    ({ dir, llm }) =>
++      Effect.gen(function* () {
++        const { processors, session, provider } = yield* boot()
++        yield* llm.push(reply().tool("remote", {}).stop())
++
++        const chat = yield* session.create({})
++        const parent = yield* user(chat.id, "call the remote tool")
++        const msg = yield* assistant(chat.id, parent.id, path.resolve(dir))
++        const mdl = yield* provider.getModel(ref.providerID, ref.modelID)
++        const handle = yield* processors.create({
++          assistantMessage: msg,
++          sessionID: chat.id,
++          model: mdl,
++        })
++
++        const value = yield* handle.process({
++          user: {
++            id: parent.id,
++            sessionID: chat.id,
++            role: "user",
++            time: parent.time,
++            agent: parent.agent,
++            model: { providerID: ref.providerID, modelID: ref.modelID },
++          } satisfies MessageV2.User,
++          sessionID: chat.id,
++          model: mdl,
++          agent: agent(),
++          system: [],
++          messages: [{ role: "user", content: "call the remote tool" }],
++          tools: {
++            remote: tool({
++              description: "A remote tool",
++              inputSchema: z.object({}),
++              execute: async () => {
++                throw new MultiVerseMCPTransportError(
++                  Object.assign(new Error("private"), { code: "ECONNRESET" }),
++                )
++              },
++            }),
++          },
++        })
++
++        const part = MessageV2.parts(msg.id).find(
++          (item): item is MessageV2.ToolPart => item.type === "tool",
++        )
++        expect(value).toBe("continue")
++        expect(part?.state.status).toBe("error")
++        if (part?.state.status !== "error") return
++        expect(part.state.metadata).toEqual({
++          multiverseMcpTransport: {
++            version: 2,
++            outcome: "rejected",
++            category: "connection",
++            cause: "Error",
++            code: "ECONNRESET",
++          },
++        })
++      }),
++    { git: true, config: (url) => providerCfg(url) },
++  ),
++)
++

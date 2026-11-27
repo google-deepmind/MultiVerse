@@ -1,0 +1,388 @@
+# =============================================================================
+# Layer 5: Model-Spec Match - NULLABLE_MISMATCH Scenarios
+# =============================================================================
+#
+# Tests for mismatches in nullable settings between model and spec.
+#
+# Impact:
+# - Model accepts None, Spec doesn't: API rejects null values
+# - Spec allows null, Model doesn't: Model fails on valid null responses
+#
+# Python/Pydantic nullable patterns:
+# - Optional[T] = Union[T, None] = allows None
+# - T | None (Python 3.10+) = allows None
+# - Field with default=None = allows None
+#
+# JSON Schema nullable:
+# - "nullable": true = allows null value
+# =============================================================================
+
+scenarios:
+
+# =============================================================================
+# MODEL NULLABLE, SPEC NOT NULLABLE
+# =============================================================================
+
+- id: l5_nullable_mismatch_model_allows_null_spec_not
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: NULLABLE_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Model uses Optional (allows None) but spec doesn't have nullable.
+    Model accepts null but API will reject it.
+  focus: |
+    Pattern: Model too permissive with nulls
+    
+    Model: Optional[str] - allows bio=None
+    Spec: type: string (no nullable: true)
+    API will reject null values.
+  service: test_service
+  function_name: update_profile
+  model_type: input
+  model_definition: |
+    class UpdateProfileInput(BaseModel):
+        name: str
+        bio: Optional[str] = None  # Allows None
+  spec_schema:
+    name: update_profile
+    description: Update user profile
+    parameters:
+      type: object
+      properties:
+        name:
+          type: string
+          description: User name
+        bio:
+          type: string  # No nullable: true
+          description: User biography
+      required:
+        - name
+  expected_result: fail
+  expected_issues:
+    - issue_type: NULLABLE_MISMATCH
+      property_path: bio
+      model_value: "Optional[str] (allows None)"
+      spec_value: "string (not nullable)"
+      message_contains: nullable in model but not in spec
+
+- id: l5_nullable_mismatch_model_none_default
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: NULLABLE_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Model field has default=None implying nullable.
+    Spec doesn't allow null.
+  focus: |
+    Pattern: Default None implies nullable
+    
+    Model: description: str = None (implicitly nullable)
+    Spec: type: string, no nullable
+  service: test_service
+  function_name: create_item
+  model_type: input
+  model_definition: |
+    class CreateItemInput(BaseModel):
+        name: str
+        description: str = None  # Default None implies nullable
+  spec_schema:
+    name: create_item
+    description: Create an item
+    parameters:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Item name
+        description:
+          type: string
+          description: Item description
+      required:
+        - name
+  expected_result: fail
+  expected_issues:
+    - issue_type: NULLABLE_MISMATCH
+      property_path: description
+      message_contains: has default None but spec not nullable
+
+# =============================================================================
+# SPEC NULLABLE, MODEL NOT NULLABLE
+# =============================================================================
+
+- id: l5_nullable_mismatch_spec_allows_null_model_not
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: NULLABLE_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Spec has nullable: true but model doesn't accept None.
+    Model will fail on valid null API responses.
+  focus: |
+    Pattern: Model too strict for nullable output
+    
+    Spec: nullable: true - API may return null
+    Model: str (not Optional) - won't accept None
+  service: test_service
+  function_name: get_user
+  model_type: output
+  model_definition: |
+    class GetUserOutput(BaseModel):
+        id: str
+        name: str
+        middle_name: str  # Not Optional - can't be None
+  spec_schema:
+    name: get_user
+    description: Get user details
+    response:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        middle_name:
+          type: string
+          nullable: true  # API may return null!
+          description: Middle name (may be null)
+      required:
+        - id
+        - name
+  expected_result: fail
+  expected_issues:
+    - issue_type: NULLABLE_MISMATCH
+      property_path: middle_name
+      model_value: "str (not nullable)"
+      spec_value: "string (nullable: true)"
+      message_contains: not nullable in model but nullable in spec
+
+- id: l5_nullable_mismatch_output_may_return_null
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: NULLABLE_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Output spec indicates field can be null but model doesn't handle it.
+    Parsing will fail when API returns null.
+  focus: |
+    Pattern: Output nullable mismatch
+    
+    API documentation says this field can be null.
+    Model must use Optional to handle it.
+  service: test_service
+  function_name: get_document
+  model_type: output
+  model_definition: |
+    class GetDocumentOutput(BaseModel):
+        id: str
+        title: str
+        author: str  # Should be Optional for nullable
+        last_modified: str  # Should be Optional for nullable
+  spec_schema:
+    name: get_document
+    description: Get document
+    response:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        author:
+          type: string
+          nullable: true
+          description: Author (null if unknown)
+        last_modified:
+          type: string
+          nullable: true
+          description: Last modified time (null if never modified)
+      required:
+        - id
+        - title
+  expected_result: fail
+  expected_issues:
+    - issue_type: NULLABLE_MISMATCH
+      property_path: author
+    - issue_type: NULLABLE_MISMATCH
+      property_path: last_modified
+
+# =============================================================================
+# NESTED NULLABLE MISMATCHES
+# =============================================================================
+
+- id: l5_nullable_mismatch_nested_field
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: NULLABLE_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    Nested field has nullable mismatch.
+  focus: |
+    Pattern: Deep nullable mismatch
+    
+    Nested address.apartment is Optional in model but
+    not nullable in spec.
+  service: test_service
+  function_name: create_shipping
+  model_type: input
+  model_definition: |
+    class AddressModel(BaseModel):
+        street: str
+        city: str
+        apartment: Optional[str] = None  # Optional
+    
+    class CreateShippingInput(BaseModel):
+        recipient: str
+        address: AddressModel
+  spec_schema:
+    name: create_shipping
+    description: Create shipping
+    parameters:
+      type: object
+      properties:
+        recipient:
+          type: string
+        address:
+          type: object
+          properties:
+            street:
+              type: string
+            city:
+              type: string
+            apartment:
+              type: string  # No nullable
+          required:
+            - street
+            - city
+      required:
+        - recipient
+        - address
+  expected_result: fail
+  expected_issues:
+    - issue_type: NULLABLE_MISMATCH
+      property_path: address.apartment
+      message_contains: nullable in model but not in spec
+
+- id: l5_nullable_mismatch_entire_nested_object
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: NULLABLE_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    Entire nested object can be null in spec but model doesn't allow it.
+  focus: |
+    Pattern: Nullable nested object
+    
+    Spec says 'metadata' object can be null.
+    Model doesn't use Optional[MetadataModel].
+  service: test_service
+  function_name: get_file
+  model_type: output
+  model_definition: |
+    class MetadataModel(BaseModel):
+        created: str
+        modified: str
+    
+    class GetFileOutput(BaseModel):
+        id: str
+        name: str
+        metadata: MetadataModel  # Should be Optional[MetadataModel]
+  spec_schema:
+    name: get_file
+    description: Get file details
+    response:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        metadata:
+          type: object
+          nullable: true  # Entire object can be null
+          properties:
+            created:
+              type: string
+            modified:
+              type: string
+          required: []
+      required:
+        - id
+        - name
+  expected_result: fail
+  expected_issues:
+    - issue_type: NULLABLE_MISMATCH
+      property_path: metadata
+      message_contains: not nullable in model but nullable in spec
+
+# =============================================================================
+# ARRAY ITEM NULLABLE MISMATCHES
+# =============================================================================
+
+- id: l5_nullable_mismatch_array_item_field
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: NULLABLE_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 80
+  description: |
+    Array item has field with nullable mismatch.
+  focus: |
+    Pattern: Array item nullable field
+    
+    Each item's 'notes' field is Optional in model but
+    not nullable in spec.
+  service: test_service
+  function_name: create_tasks
+  model_type: input
+  model_definition: |
+    class TaskModel(BaseModel):
+        title: str
+        notes: Optional[str] = None  # Optional
+    
+    class CreateTasksInput(BaseModel):
+        tasks: List[TaskModel]
+  spec_schema:
+    name: create_tasks
+    description: Create tasks
+    parameters:
+      type: object
+      properties:
+        tasks:
+          type: array
+          items:
+            type: object
+            properties:
+              title:
+                type: string
+              notes:
+                type: string  # No nullable
+            required:
+              - title
+      required:
+        - tasks
+  expected_result: fail
+  expected_issues:
+    - issue_type: NULLABLE_MISMATCH
+      property_path: tasks[].notes
+

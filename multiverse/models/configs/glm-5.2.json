@@ -1,0 +1,45 @@
+{
+  "alias": "glm_5_2",
+  "name": "z-ai/glm-5.2",
+  "provider": "openrouter",
+  "whole_toolset_discovery": true,
+  "openrouter_provider_pin": [
+    "z-ai"
+  ],
+  "capabilities": {
+    "context_window": 1000000,
+    "max_output_tokens": 131072,
+    "supports_thinking": true,
+    "supports_sampling": true,
+    "input_modalities": [
+      "text"
+    ],
+    "thinking_efforts": [
+      "low",
+      "medium",
+      "high"
+    ]
+  },
+  "generation": {
+    "thinking_level": "high"
+  },
+  "pricing": {
+    "input": 2.31,
+    "output": 7.26,
+    "cache_read": 0.462
+  },
+  "metadata": {
+    "display_name": "GLM-5.2",
+    "family": "glm",
+    "release_date": "2026-06-13"
+  },
+  "advanced": {
+    "opencode": {
+      "catalog": {
+        "interleaved": {
+          "field": "reasoning_content"
+        }
+      }
+    }
+  }
+}

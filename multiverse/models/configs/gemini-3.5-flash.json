@@ -1,0 +1,39 @@
+{
+  "alias": "gemini_3_5_flash",
+  "name": "gemini-3.5-flash",
+  "provider": "google",
+  "whole_toolset_discovery": true,
+  "capabilities": {
+    "context_window": 1048576,
+    "max_output_tokens": 65536,
+    "supports_thinking": true,
+    "supports_sampling": true,
+    "input_modalities": [
+      "text",
+      "image",
+      "video",
+      "audio",
+      "pdf"
+    ],
+    "attachment": true,
+    "thinking_efforts": [
+      "low",
+      "medium",
+      "high"
+    ]
+  },
+  "generation": {
+    "thinking_level": "high"
+  },
+  "pricing": {
+    "input": 1.5,
+    "output": 9,
+    "cache_read": 0.15,
+    "cache_write": 0
+  },
+  "metadata": {
+    "display_name": "Gemini 3.5 Flash",
+    "family": "gemini-flash",
+    "release_date": "2026-05-19"
+  }
+}

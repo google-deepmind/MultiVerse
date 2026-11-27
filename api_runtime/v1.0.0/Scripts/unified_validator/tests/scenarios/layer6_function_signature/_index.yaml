@@ -1,0 +1,66 @@
+# =============================================================================
+# Layer 6: Function-Signature Match - Index Configuration
+# =============================================================================
+#
+# Compares Python function signatures with their corresponding Pydantic
+# input models to detect mismatches.
+#
+# Chain: Function Signature ↔ Pydantic Model ↔ JSON Schema Spec
+# Layer 6 validates the first link, Layer 5 validates the second.
+# =============================================================================
+
+layer_config:
+  layer: 6
+  layer_name: function_signature
+  description: |
+    Compares Python function signatures with Pydantic input models.
+    Ensures the function can actually receive the data the model accepts.
+  
+  # Issue types
+  issue_types:
+    MISSING_PARAMETER:
+      severity: warning
+      description: Parameter in model but not in function signature
+      impact: Model accepts data that function cannot process
+    
+    EXTRA_PARAMETER:
+      severity: warning
+      description: Parameter in function signature but not in model
+      impact: Function expects data that model doesn't validate
+    
+    TYPE_MISMATCH:
+      severity: error
+      description: Types don't match between signature and model
+      impact: Type coercion or validation failures at runtime
+    
+    DEFAULT_MISMATCH:
+      severity: warning
+      description: Default values don't match
+      impact: Inconsistent behavior depending on where default is applied
+    
+    REQUIRED_MISMATCH:
+      severity: error
+      description: Required/optional status doesn't match
+      impact: Model may allow missing values function requires (or vice versa)
+    
+    MODEL_LOAD_ERROR:
+      severity: error
+      description: Error loading the Pydantic model
+      impact: Cannot perform validation
+    
+    SIGNATURE_ERROR:
+      severity: error
+      description: Error getting function signature
+      impact: Cannot perform validation
+
+  # Files in this layer
+  scenario_files:
+    - missing_parameter.yaml     # Parameter in model but not in signature
+    - extra_parameter.yaml       # Parameter in signature but not in model
+    - type_mismatch.yaml         # Type mismatches
+    - default_mismatch.yaml      # Default value mismatches
+    - required_mismatch.yaml     # Required/optional status mismatches
+    - edge_cases.yaml            # Special cases (kwargs, self, etc.)
+    - positive_cases.yaml        # Valid alignments
+
+

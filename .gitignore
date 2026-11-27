@@ -1,0 +1,26 @@
+.coverage
+.DS_Store
+._*
+/metrics.log
+/api_runtime/metrics.log
+.env
+.venv/
+.multiverse-venv-sync.lock
+.multiverse-venv-sync.stamp
+build/
+dist/
+# The visualizer ships its small playground frontend inside the debranded runtime
+# bundle. These generated files are required at runtime and are checked by CI.
+!visualizer/bundles/*/gui/frontend/dist/
+!visualizer/bundles/*/gui/frontend/dist/**
+*.egg-info/
+__pycache__/
+output/
+node_modules/
+APIs_*
+APIs/*
+Schemas/*
+DBs/*
+logs/*
+# Local model overrides; shared declarations belong in multiverse/models/configs.
+/models.json

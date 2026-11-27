@@ -1,0 +1,335 @@
+diff --git a/patches/@mariozechner__pi-coding-agent@0.67.68.patch b/patches/@mariozechner__pi-coding-agent@0.67.68.patch
+index b126359..057ca80 100644
+--- a/patches/@mariozechner__pi-coding-agent@0.67.68.patch
++++ b/patches/@mariozechner__pi-coding-agent@0.67.68.patch
+@@ -1,8 +1,29 @@
+ diff --git a/dist/core/compaction/compaction.js b/dist/core/compaction/compaction.js
+-index 9b6848122e93dc2ee2ac4d7ca30a8fefadead4b0..8cf6fe143b09e3ded7596f8d2f554832240419d9 100644
++index 9b6848122e93dc2ee2ac4d7ca30a8fefadead4b0..b107893ff33367a3a37f7a294413b95d26eacc7c 100644
+ --- a/dist/core/compaction/compaction.js
+ +++ b/dist/core/compaction/compaction.js
+-@@ -601,7 +601,10 @@ async function generateTurnPrefixSummary(messages, model, reserveTokens, apiKey,
++@@ -8,6 +8,12 @@ import { completeSimple } from "@mariozechner/pi-ai";
++ import { convertToLlm, createBranchSummaryMessage, createCompactionSummaryMessage, createCustomMessage, } from "../messages.js";
++ import { buildSessionContext } from "../session-manager.js";
++ import { computeFileLists, createFileOps, extractFileOpsFromMessage, formatFileOperations, SUMMARIZATION_SYSTEM_PROMPT, serializeConversation, } from "./utils.js";
+++const MULTIVERSE_COMPACTION_MODEL_CALL_HOOK = Symbol.for("io.multiverse.openclaw.compaction-model-call");
+++function recordCompactionModelCall() {
+++    const hook = globalThis[MULTIVERSE_COMPACTION_MODEL_CALL_HOOK];
+++    if (typeof hook === "function")
+++        hook();
+++}
++ /**
++  * Extract file operations from messages and previous compaction entries.
++  */
++@@ -456,6 +462,7 @@ export async function generateSummary(currentMessages, model, reserveTokens, api
++     const completionOptions = model.reasoning
++         ? { maxTokens, signal, apiKey, headers, reasoning: "high" }
++         : { maxTokens, signal, apiKey, headers };
+++    recordCompactionModelCall();
++     const response = await completeSimple(model, { systemPrompt: SUMMARIZATION_SYSTEM_PROMPT, messages: summarizationMessages }, completionOptions);
++     if (response.stopReason === "error") {
++         throw new Error(`Summarization failed: ${response.errorMessage || "Unknown error"}`);
++@@ -601,7 +608,11 @@ async function generateTurnPrefixSummary(messages, model, reserveTokens, apiKey,
+              timestamp: Date.now(),
+          },
+      ];
+@@ -10,6 +31,7 @@ index 9b6848122e93dc2ee2ac4d7ca30a8fefadead4b0..8cf6fe143b09e3ded7596f8d2f554832
+ +    const completionOptions = model.reasoning
+ +        ? { maxTokens, signal, apiKey, headers, reasoning: "high" }
+ +        : { maxTokens, signal, apiKey, headers };
+++    recordCompactionModelCall();
+ +    const response = await completeSimple(model, { systemPrompt: SUMMARIZATION_SYSTEM_PROMPT, messages: summarizationMessages }, completionOptions);
+      if (response.stopReason === "error") {
+          throw new Error(`Turn prefix summarization failed: ${response.errorMessage || "Unknown error"}`);
+diff --git a/pnpm-lock.yaml b/pnpm-lock.yaml
+index cde81cb..eb0205d 100644
+--- a/pnpm-lock.yaml
++++ b/pnpm-lock.yaml
+@@ -34,7 +34,7 @@ patchedDependencies:
+     hash: 05108cb91afdd6116397e7e825457b3434fe825a6e7a13bb6663d732c12500bb
+     path: patches/@mariozechner__pi-ai@0.67.68.patch
+   '@mariozechner/pi-coding-agent@0.67.68':
+-    hash: 340f0c10b6838702fbee2b0ab941b3aef2ed4539e7e5573e340638e78b366330
++    hash: e377bfa7acd7f2b1d2d1aff5b7ed569006589685f02a5071f2f63ad3a0e18969
+     path: patches/@mariozechner__pi-coding-agent@0.67.68.patch
+   '@whiskeysockets/baileys@7.0.0-rc.9':
+     hash: 23ec8efe1484afa57c51b96955ba331d1467521a8e676a18c2690da7e70a6201
+@@ -67,7 +67,7 @@ importers:
+         version: 0.67.68(patch_hash=05108cb91afdd6116397e7e825457b3434fe825a6e7a13bb6663d732c12500bb)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+       '@mariozechner/pi-coding-agent':
+         specifier: 0.67.68
+-        version: 0.67.68(patch_hash=340f0c10b6838702fbee2b0ab941b3aef2ed4539e7e5573e340638e78b366330)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++        version: 0.67.68(patch_hash=e377bfa7acd7f2b1d2d1aff5b7ed569006589685f02a5071f2f63ad3a0e18969)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+       '@mariozechner/pi-tui':
+         specifier: 0.67.68
+         version: 0.67.68
+@@ -383,7 +383,7 @@ importers:
+     dependencies:
+       '@mariozechner/pi-coding-agent':
+         specifier: 0.67.68
+-        version: 0.67.68(patch_hash=340f0c10b6838702fbee2b0ab941b3aef2ed4539e7e5573e340638e78b366330)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++        version: 0.67.68(patch_hash=e377bfa7acd7f2b1d2d1aff5b7ed569006589685f02a5071f2f63ad3a0e18969)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+       ws:
+         specifier: ^8.20.0
+         version: 8.20.0
+@@ -9684,7 +9684,7 @@ snapshots:
+       - ws
+       - zod
+ 
+-  '@mariozechner/pi-coding-agent@0.67.68(patch_hash=340f0c10b6838702fbee2b0ab941b3aef2ed4539e7e5573e340638e78b366330)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)':
++  '@mariozechner/pi-coding-agent@0.67.68(patch_hash=e377bfa7acd7f2b1d2d1aff5b7ed569006589685f02a5071f2f63ad3a0e18969)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)':
+     dependencies:
+       '@mariozechner/jiti': 2.6.5
+       '@mariozechner/pi-agent-core': 0.67.68(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+diff --git a/src/agents/budget-state.ts b/src/agents/budget-state.ts
+index c01202b..75665e5 100644
+--- a/src/agents/budget-state.ts
++++ b/src/agents/budget-state.ts
+@@ -1,10 +1,12 @@
+-// Process-wide token-usage running total and in-flight AbortController
+-// registry. Used by the multiverse-patch token-budget watchdog: the harness polls
++// Process-wide token/call running totals and in-flight AbortController
++// registry. Used by the multiverse-patch model-budget watchdog: the harness polls
+ // GET /budget/usage on the gateway, and POSTs /budget/abort when the
+-// cumulative tokens exceed the per-sample budget. The in-process subscriber
+-// (pi-embedded-subscribe.recordAssistantUsage) adds usage as each LLM call
+-// completes; openai-http registers its per-request AbortController so the
+-// abort endpoint can cancel any in-flight chat completion cleanly.
++// cumulative budget is exceeded. Ordinary action calls remain observable in
++// the native assistant transcript. Compaction calls do not, so the pinned
++// pi-coding-agent dependency invokes the process-local hook registered below
++// immediately before each compaction model request. openai-http registers its
++// per-request AbortController so the abort endpoint can cancel any in-flight
++// chat completion cleanly.
+ 
+ type UsageDelta = {
+   input?: number;
+@@ -20,6 +22,7 @@ const runningTotal = {
+   cacheRead: 0,
+   cacheWrite: 0,
+   total: 0,
++  compactionModelCalls: 0,
+ };
+ 
+ const activeAborts = new Set<AbortController>();
+@@ -43,10 +46,30 @@ export function getBudgetSnapshot(): {
+   cacheRead: number;
+   cacheWrite: number;
+   total: number;
++  compactionModelCalls: number;
+ } {
+   return { ...runningTotal };
+ }
+ 
++export function recordCompactionModelCall(): void {
++  runningTotal.compactionModelCalls += 1;
++}
++
++// The dependency cannot import an application-private module without making
++// its package depend on OpenClaw's source layout. A symbol-keyed process-local
++// callback keeps that boundary one-way and collision-resistant. It carries no
++// model-controlled data: the dependency calls it at its two fixed request
++// sites and the gateway owns the counter.
++const compactionModelCallHook = Symbol.for(
++  "io.multiverse.openclaw.compaction-model-call",
++);
++Object.defineProperty(globalThis, compactionModelCallHook, {
++  value: recordCompactionModelCall,
++  configurable: false,
++  enumerable: false,
++  writable: false,
++});
++
+ export function registerBudgetAbort(ac: AbortController): void {
+   activeAborts.add(ac);
+ }
+diff --git a/src/agents/pi-embedded-runner/compaction-reasoning.test.ts b/src/agents/pi-embedded-runner/compaction-reasoning.test.ts
+index 4436611..7eac83a 100644
+--- a/src/agents/pi-embedded-runner/compaction-reasoning.test.ts
++++ b/src/agents/pi-embedded-runner/compaction-reasoning.test.ts
+@@ -2,6 +2,7 @@ import type { AgentMessage } from "@mariozechner/pi-agent-core";
+ import type { Model } from "@mariozechner/pi-ai";
+ import { compact, type CompactionPreparation } from "@mariozechner/pi-coding-agent";
+ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
++import { getBudgetSnapshot } from "../budget-state.js";
+ 
+ const fetchMock = vi.fn();
+ 
+@@ -11,7 +12,9 @@ const message: AgentMessage = {
+   timestamp: 1,
+ };
+ 
+-function makePreparation(): CompactionPreparation {
++function makePreparation(
++  overrides: Partial<CompactionPreparation> = {},
++): CompactionPreparation {
+   return {
+     firstKeptEntryId: "kept-entry",
+     messagesToSummarize: [message],
+@@ -28,9 +31,18 @@ function makePreparation(): CompactionPreparation {
+       reserveTokens: 1000,
+       keepRecentTokens: 100,
+     },
++    ...overrides,
+   };
+ }
+ 
++async function compactionCallDelta(
++  preparation: CompactionPreparation,
++): Promise<number> {
++  const before = getBudgetSnapshot().compactionModelCalls;
++  await compact(preparation, makeModel(true), "test-key");
++  return getBudgetSnapshot().compactionModelCalls - before;
++}
++
+ function makeModel(reasoning: boolean): Model<"openai-completions"> {
+   return {
+     id: "openai/gpt-oss-120b",
+@@ -86,9 +98,10 @@ describe("pinned compaction reasoning contract", () => {
+   });
+ 
+   it("enables reasoning for both history and split-turn summaries", async () => {
+-    await compact(makePreparation(), makeModel(true), "test-key");
++    const calls = await compactionCallDelta(makePreparation());
+ 
+     expect(fetchMock).toHaveBeenCalledTimes(2);
++    expect(calls).toBe(2);
+     const payloads = fetchMock.mock.calls.map((call) =>
+       JSON.parse(String((call[1] as RequestInit).body)),
+     );
+@@ -107,4 +120,31 @@ describe("pinned compaction reasoning contract", () => {
+       expect(payload).not.toHaveProperty("reasoning");
+     }
+   });
++
++  it("counts one request for a non-split compaction", async () => {
++    const calls = await compactionCallDelta(
++      makePreparation({ isSplitTurn: false, turnPrefixMessages: [] }),
++    );
++
++    expect(fetchMock).toHaveBeenCalledTimes(1);
++    expect(calls).toBe(1);
++  });
++
++  it("counts one request for a split turn without prior history", async () => {
++    const calls = await compactionCallDelta(
++      makePreparation({ messagesToSummarize: [] }),
++    );
++
++    expect(fetchMock).toHaveBeenCalledTimes(1);
++    expect(calls).toBe(1);
++  });
++
++  it("counts every request when a compaction is attempted again", async () => {
++    const before = getBudgetSnapshot().compactionModelCalls;
++    await compact(makePreparation(), makeModel(true), "test-key");
++    await compact(makePreparation(), makeModel(true), "test-key");
++
++    expect(fetchMock).toHaveBeenCalledTimes(4);
++    expect(getBudgetSnapshot().compactionModelCalls - before).toBe(4);
++  });
+ });
+diff --git a/src/gateway/openai-http.ts b/src/gateway/openai-http.ts
+index 41e7f6f..ce94ee6 100644
+--- a/src/gateway/openai-http.ts
++++ b/src/gateway/openai-http.ts
+@@ -1,6 +1,10 @@
+ import { randomUUID } from "node:crypto";
+ import type { IncomingMessage, ServerResponse } from "node:http";
+-import { registerBudgetAbort, unregisterBudgetAbort } from "../agents/budget-state.js";
++import {
++  getBudgetSnapshot,
++  registerBudgetAbort,
++  unregisterBudgetAbort,
++} from "../agents/budget-state.js";
+ import type { ImageContent } from "../agents/command/types.js";
+ import { isFailoverError } from "../agents/failover-error.js";
+ import { isFallbackSummaryError } from "../agents/model-fallback.js";
+@@ -750,7 +754,11 @@ function sendMultiVerseTerminalOnlyResponse(params: {
+   runId: string;
+   model: string;
+   terminal: MultiVerseTerminalV1;
++  compactionModelCallsBefore: number;
+ }): void {
++  const compactionModelCalls = resolveCompactionModelCallDelta(
++    params.compactionModelCallsBefore,
++  );
+   sendJson(params.res, 200, {
+     id: params.runId,
+     object: "chat.completion",
+@@ -761,11 +769,20 @@ function sendMultiVerseTerminalOnlyResponse(params: {
+       prompt_tokens: 0,
+       completion_tokens: 0,
+       total_tokens: 0,
++      compaction_model_calls: compactionModelCalls,
+     },
+     openclaw_terminal: params.terminal,
+   });
+ }
+ 
++function resolveCompactionModelCallDelta(before: number): number {
++  const after = getBudgetSnapshot().compactionModelCalls;
++  if (after < before) {
++    throw new Error("MultiVerse compaction model-call counter regressed");
++  }
++  return after - before;
++}
++
+ type AgentUsageMeta = {
+   input?: number;
+   output?: number;
+@@ -905,6 +922,7 @@ export async function handleOpenAiHttpRequest(
+   const runId = `chatcmpl_${randomUUID()}`;
+   const deps = createDefaultDeps();
+   const abortController = new AbortController();
++  const compactionModelCallsBefore = getBudgetSnapshot().compactionModelCalls;
+   // multiverse-patch: expose this in-flight call to POST /budget/abort. Removed
+   // again in the finally blocks below so the registry never holds stale
+   // controllers.
+@@ -939,6 +957,7 @@ export async function handleOpenAiHttpRequest(
+               abortController.signal.reason,
+               requestedMultiVerseSessionId,
+             ),
++            compactionModelCallsBefore,
+           });
+           return true;
+         }
+@@ -957,6 +976,9 @@ export async function handleOpenAiHttpRequest(
+       const usage = resolveChatCompletionUsage(result);
+ 
+       if (multiVerseTerminalRequested && requestedMultiVerseSessionId) {
++        const compactionModelCalls = resolveCompactionModelCallDelta(
++          compactionModelCallsBefore,
++        );
+         const terminal = resolveMultiVerseTerminal(result, requestedMultiVerseSessionId);
+         const trustedContent = resolveNonErrorAgentResponseText(result);
+         sendJson(res, 200, {
+@@ -976,7 +998,10 @@ export async function handleOpenAiHttpRequest(
+                     : "stop",
+             },
+           ],
+-          usage,
++          usage: {
++            ...usage,
++            compaction_model_calls: compactionModelCalls,
++          },
+           openclaw_terminal: terminal,
+         });
+         return true;
+@@ -1007,6 +1032,7 @@ export async function handleOpenAiHttpRequest(
+               abortController.signal.reason,
+               requestedMultiVerseSessionId,
+             ),
++            compactionModelCallsBefore,
+           });
+           return true;
+         }
+@@ -1023,6 +1049,7 @@ export async function handleOpenAiHttpRequest(
+           runId,
+           model,
+           terminal: resolveMultiVerseThrownTerminal(err, requestedMultiVerseSessionId),
++          compactionModelCallsBefore,
+         });
+         return true;
+       }

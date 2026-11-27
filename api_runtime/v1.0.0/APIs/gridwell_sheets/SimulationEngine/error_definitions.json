@@ -1,0 +1,272 @@
+{
+    "gridwell_sheets.Spreadsheets.SpreadsheetValues.get": [
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellSheets service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The spreadsheet values retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of read operations allowed. Please try again later."
+        },
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - The GridwellSheets service encountered an unexpected error while retrieving spreadsheet values."
+        }
+    ],
+    "gridwell_sheets.Spreadsheets.SpreadsheetValues.update": [
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellSheets service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The spreadsheet values update request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of write operations allowed. Please try again later."
+        },
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - The GridwellSheets service encountered an unexpected error while updating spreadsheet values."
+        }
+    ],
+    "gridwell_sheets.Spreadsheets.SpreadsheetValues.append": [
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellSheets service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The spreadsheet values append request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of append operations allowed. Please try again later."
+        },
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - The GridwellSheets service encountered an unexpected error while appending spreadsheet values."
+        }
+    ],
+    "gridwell_sheets.Spreadsheets.SpreadsheetValues.clear": [
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellSheets service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The spreadsheet values clear request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of clear operations allowed. Please try again later."
+        },
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - The GridwellSheets service encountered an unexpected error while clearing spreadsheet values."
+        }
+    ],
+    "gridwell_sheets.Spreadsheets.SpreadsheetValues.batchGet": [
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellSheets service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The batch get request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of batch operations allowed. Please try again later."
+        },
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - The GridwellSheets service encountered an unexpected error while performing batch get operations."
+        }
+    ],
+    "gridwell_sheets.Spreadsheets.SpreadsheetValues.batchUpdate": [
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellSheets service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The batch update request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of batch operations allowed. Please try again later."
+        },
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - The GridwellSheets service encountered an unexpected error while performing batch update operations."
+        }
+    ],
+    "gridwell_sheets.Spreadsheets.SpreadsheetValues.batchClear": [
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellSheets service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The batch clear request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of batch operations allowed. Please try again later."
+        },
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - The GridwellSheets service encountered an unexpected error while performing batch clear operations."
+        }
+    ],
+    "gridwell_sheets.Spreadsheets.SpreadsheetValues.batchGetByDataFilter": [
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellSheets service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The batch get by data filter request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of batch operations allowed. Please try again later."
+        },
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - The GridwellSheets service encountered an unexpected error while performing batch get by data filter operations."
+        }
+    ],
+    "gridwell_sheets.Spreadsheets.SpreadsheetValues.batchUpdateByDataFilter": [
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellSheets service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The batch update by data filter request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of batch operations allowed. Please try again later."
+        },
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - The GridwellSheets service encountered an unexpected error while performing batch update by data filter operations."
+        }
+    ],
+    "gridwell_sheets.Spreadsheets.SpreadsheetValues.batchClearByDataFilter": [
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellSheets service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The batch clear by data filter request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of batch operations allowed. Please try again later."
+        },
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - The GridwellSheets service encountered an unexpected error while performing batch clear by data filter operations."
+        }
+    ],
+    "gridwell_sheets.Spreadsheets.create": [
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellSheets service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The spreadsheet creation request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 403: Resource limit exceeded - You have reached the maximum number of spreadsheets allowed in your workspace. Please delete some spreadsheets or upgrade your plan."
+        },
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - The GridwellSheets service encountered an unexpected error while creating a new spreadsheet."
+        }
+    ],
+    "gridwell_sheets.Spreadsheets.get": [
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellSheets service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The spreadsheet retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of read operations allowed. Please try again later."
+        },
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - The GridwellSheets service encountered an unexpected error while retrieving the spreadsheet."
+        }
+    ],
+    "gridwell_sheets.Spreadsheets.getByDataFilter": [
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellSheets service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The spreadsheet retrieval by data filter request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of read operations allowed. Please try again later."
+        },
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - The GridwellSheets service encountered an unexpected error while retrieving the spreadsheet with data filter."
+        }
+    ],
+    "gridwell_sheets.Spreadsheets.batchUpdate": [
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellSheets service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The batch update request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of batch operations allowed. Please try again later."
+        },
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - The GridwellSheets service encountered an unexpected error while performing batch update operations."
+        }
+    ],
+    "gridwell_sheets.Spreadsheets.Sheets.copyTo": [
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellSheets service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The sheet copy request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 403: Resource limit exceeded - You have reached the maximum number of sheets allowed in your spreadsheet. Please delete some sheets or upgrade your plan."
+        },
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - The GridwellSheets service encountered an unexpected error while copying the sheet."
+        }
+    ]
+} 

@@ -1,0 +1,14 @@
+{
+  "alias": "vllm_qwen3_1_7b_e2e",
+  "name": "qwen3-1.7b-e2e",
+  "provider": "vllm",
+  "capabilities": {
+    "context_window": 65536,
+    "max_output_tokens": 1024,
+    "supports_thinking": false,
+    "supports_sampling": true
+  },
+  "generation": {
+    "default_temperature": 0.0
+  }
+}

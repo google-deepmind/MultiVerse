@@ -1,0 +1,135 @@
+{
+  "profile": {
+    "emailAddress": "dean.marlow@gridwellmail.com",
+    "messagesTotal": 6,
+    "threadsTotal": 2
+  },
+  "messages": {
+    "msg-1": {
+      "id": "msg-1",
+      "threadId": "thread-1",
+      "sender": "harley.green@gridwellmail.com",
+      "recipients": [
+        "dean.marlow@gridwellmail.com"
+      ],
+      "subject": "Computer",
+      "body": "Hi Dean, I'm interested in getting a computer built for my son. Could you give me some information on how to proceed? Thanks, Harley",
+      "date": "2024-11-28T11:18:00",
+      "timeZone": "Europe/London",
+      "isRead": true,
+      "labelIds": [
+        "INBOX",
+        "Build requests"
+      ]
+    },
+    "msg-2": {
+      "id": "msg-2",
+      "threadId": "thread-1",
+      "sender": "dean.marlow@gridwellmail.com",
+      "recipients": [
+        "harley.green@gridwellmail.com"
+      ],
+      "subject": "Re: Computer",
+      "body": "Hi Harley, Thanks for getting in touch. I can certainly help with that. Are you looking for a custom build, or would you like to choose one of the standard systems from my website? Best, Dean",
+      "date": "2024-11-28T11:25:00",
+      "timeZone": "Europe/London",
+      "isRead": false,
+      "labelIds": [
+        "SENT",
+        "Build requests"
+      ]
+    },
+    "msg-3": {
+      "id": "msg-3",
+      "threadId": "thread-1",
+      "sender": "harley.green@gridwellmail.com",
+      "recipients": [
+        "dean.marlow@gridwellmail.com"
+      ],
+      "subject": "Re: Computer",
+      "body": "Hi Dean, Gaming Build B looks perfect. Thanks, Harley",
+      "date": "2024-11-28T11:40:00",
+      "timeZone": "Europe/London",
+      "isRead": true,
+      "labelIds": [
+        "INBOX",
+        "Build requests"
+      ]
+    },
+    "msg-4": {
+      "id": "msg-4",
+      "threadId": "thread-1",
+      "sender": "dean.marlow@gridwellmail.com",
+      "recipients": [
+        "harley.green@gridwellmail.com"
+      ],
+      "subject": "Re: Computer",
+      "body": "Great choice, Harley. Please find the order form and specification details. Here is the payment link for the 25% deposit, with the balance due on completion. Let me know if you have any questions. Best, Dean",
+      "date": "2024-11-28T11:55:00",
+      "timeZone": "Europe/London",
+      "isRead": false,
+      "labelIds": [
+        "SENT",
+        "Build requests"
+      ]
+    },
+    "msg-5": {
+      "id": "msg-5",
+      "threadId": "thread-2",
+      "sender": "skyler.lewis@gridwellmail.com",
+      "recipients": [
+        "dean.marlow@gridwellmail.com"
+      ],
+      "subject": "Homework PC",
+      "body": "Hi Dean, I'd like to order the Homework Build D PC for my daughter. Can you let me know the next steps? Thanks, Skyler",
+      "date": "2024-11-29T11:52:00",
+      "timeZone": "Europe/London",
+      "isRead": false,
+      "labelIds": [
+        "INBOX",
+        "UNREAD",
+        "Build requests"
+      ]
+    },
+    "msg-6": {
+      "id": "msg-6",
+      "threadId": "thread-2",
+      "sender": "dean.marlow@gridwellmail.com",
+      "recipients": [
+        "skyler.lewis@gridwellmail.com"
+      ],
+      "subject": "Re: Homework PC",
+      "body": "Hi Skyler, Absolutely. Please find the order form and specification details for the Homework Build D. Here is the payment link for the 25% deposit, with the balance due on completion. Best, Dean",
+      "date": "2024-11-29T12:05:00",
+      "timeZone": "Europe/London",
+      "isRead": false,
+      "labelIds": [
+        "SENT",
+        "Build requests"
+      ]
+    }
+  },
+  "threads": {
+    "thread-1": {
+      "id": "thread-1",
+      "messageIds": [
+        "msg-1",
+        "msg-2",
+        "msg-3",
+        "msg-4"
+      ]
+    },
+    "thread-2": {
+      "id": "thread-2",
+      "messageIds": [
+        "msg-5",
+        "msg-6"
+      ]
+    }
+  },
+  "labels": [
+    "Build requests",
+    "Holiday",
+    "Events"
+  ]
+}

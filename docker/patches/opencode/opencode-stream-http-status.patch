@@ -1,0 +1,46 @@
+diff --git a/packages/opencode/src/provider/error.ts b/packages/opencode/src/provider/error.ts
+index 7363b5c..cd09bbf 100644
+--- a/packages/opencode/src/provider/error.ts
++++ b/packages/opencode/src/provider/error.ts
+@@ -113,0 +114 @@ export type ParsedStreamError =
++      statusCode?: number
+@@ -117,0 +119,10 @@ export type ParsedStreamError =
++function streamStatusCode(input: unknown) {
++  const value = typeof input === "string" && /^\d{3}$/.test(input) ? Number(input) : input
++  if (typeof value !== "number" || !Number.isInteger(value) || value < 100 || value > 599) return
++  return value
++}
++
++function isRetryableStatusCode(statusCode: number) {
++  return statusCode === 408 || statusCode === 409 || statusCode === 429 || statusCode >= 500
++}
++
+@@ -124 +135,12 @@ export function parseStreamError(input: unknown): ParsedStreamError | undefined
+-  if (body.type !== "error") return
++  const wrapped = body.type === "error" ? json(body.error) : undefined
++  if (!wrapped) {
++    const statusCode = streamStatusCode(body.code)
++    if (statusCode === undefined || typeof body.message !== "string") return
++    return {
++      type: "api_error",
++      message: body.message,
++      statusCode,
++      isRetryable: isRetryableStatusCode(statusCode),
++      responseBody,
++    }
++  }
+@@ -126 +148 @@ export function parseStreamError(input: unknown): ParsedStreamError | undefined
+-  switch (body?.error?.code) {
++  switch (wrapped.code) {
+@@ -150 +172 @@ export function parseStreamError(input: unknown): ParsedStreamError | undefined
+-        message: typeof body?.error?.message === "string" ? body?.error?.message : "Invalid prompt.",
++        message: typeof wrapped.message === "string" ? wrapped.message : "Invalid prompt.",
+@@ -158 +180 @@ export function parseStreamError(input: unknown): ParsedStreamError | undefined
+-        message: typeof body?.error?.message === "string" ? body?.error?.message : "Server error.",
++        message: typeof wrapped.message === "string" ? wrapped.message : "Server error.",
+diff --git a/packages/opencode/src/session/message-v2.ts b/packages/opencode/src/session/message-v2.ts
+index 3eb6f07..2ea79b2 100644
+--- a/packages/opencode/src/session/message-v2.ts
++++ b/packages/opencode/src/session/message-v2.ts
+@@ -1240,0 +1241 @@ export function fromError(
++              ...(parsed.statusCode === undefined ? {} : { statusCode: parsed.statusCode }),

@@ -1,0 +1,72 @@
+# FC Validator Schema Whitelist Configuration
+# ============================================
+#
+# Use this file to whitelist specific schema patterns that are valid exceptions
+# to validation rules. This is different from exclusions.yaml which excludes
+# entire services or functions.
+#
+# Schema whitelists allow specific patterns to pass validation when they are
+# intentionally designed that way (e.g., empty objects that represent markers).
+#
+# Two-tier whitelist system:
+#   - layer2_whitelist: Patterns whitelisted for Layer 2 (Custom Rules) validation
+#   - layer5_whitelist: Patterns whitelisted for Layer 5 (Model-Spec Match) validation
+#
+# Pattern matching supports:
+#   - service: The service name (e.g., gridwell_chat)
+#   - property_name: The property name to whitelist (e.g., divider)
+#   - rule_ids: List of rule IDs to whitelist (e.g., [FC042])
+#   - reason: Documentation of why this is whitelisted
+
+# =============================================================================
+# LAYER 2: Custom Rules Whitelist
+# =============================================================================
+#
+# Whitelist specific schema patterns from Layer 2 validation rules.
+# Use this when a pattern is intentionally designed and should not be flagged.
+
+layer2_whitelist:
+  # GridwellChat divider object - intentionally empty
+  # The divider widget in GridwellChat Cards is designed to be an empty object.
+  # It represents a horizontal line separator and has no configurable properties.
+  # Example: "divider": { } - displays a horizontal line divider between widgets
+  - service: gridwell_chat
+    property_name: divider
+    rule_ids:
+      - FC042  # any_type_usage - empty object is intentional, not Dict[str, Any]
+    reason: >
+      The 'divider' object in GridwellChat Cards is intentionally empty.
+      It represents a visual separator widget that requires no configuration.
+      Per GridwellChat API spec: "divider": { } displays a horizontal line divider.
+
+# =============================================================================
+# LAYER 5: Model-Spec Match Whitelist
+# =============================================================================
+#
+# Whitelist specific patterns from Layer 5 model-spec comparison.
+# Use this when model and spec intentionally differ for valid reasons.
+
+layer5_whitelist:
+  # GridwellChat divider object - empty object with no properties to compare
+  - service: gridwell_chat
+    property_name: divider
+    issue_types:
+      - missing_property  # No properties expected in divider
+      - extra_property    # No additional properties should be flagged
+    reason: >
+      The 'divider' object is intentionally empty in both model and spec.
+      It represents a visual separator with no configurable properties.
+
+# =============================================================================
+# PATTERN-BASED WHITELIST (Advanced)
+# =============================================================================
+#
+# For more complex patterns that need path-based matching.
+# Uses json_path patterns with wildcards.
+
+# pattern_whitelist:
+#   - pattern: "*.properties.divider"
+#     service: gridwell_chat
+#     rule_ids: [FC042]
+#     reason: "Divider objects are intentionally empty"
+

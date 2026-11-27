@@ -1,0 +1,604 @@
+{
+      "blocked_fields": {
+        "add_address": {
+          "fields": [
+            "address.company",
+            "address.country_name",
+            "address.customer_id",
+            "address.default",
+            "address.id",
+            "address.latitude",
+            "address.longitude",
+            "address.name",
+            "address.phone"
+          ]
+        },
+        "cancel_order": {
+          "fields": [
+            "refund.refund_line_items.id",
+            "refund.refund_line_items.line_item",
+            "refund.refund_line_items.line_item.admin_graphql_api_id",
+            "refund.refund_line_items.line_item.discount_allocations",
+            "refund.refund_line_items.line_item.discount_allocations.amount",
+            "refund.refund_line_items.line_item.discount_allocations.amount_set",
+            "refund.refund_line_items.line_item.discount_allocations.amount_set.presentment_money",
+            "refund.refund_line_items.line_item.discount_allocations.amount_set.presentment_money.amount",
+            "refund.refund_line_items.line_item.discount_allocations.amount_set.presentment_money.currency_code",
+            "refund.refund_line_items.line_item.discount_allocations.amount_set.shop_money",
+            "refund.refund_line_items.line_item.discount_allocations.amount_set.shop_money.amount",
+            "refund.refund_line_items.line_item.discount_allocations.amount_set.shop_money.currency_code",
+            "refund.refund_line_items.line_item.discount_allocations.discount_application_index",
+            "refund.refund_line_items.line_item.duties",
+            "refund.refund_line_items.line_item.duties.country_code_of_origin",
+            "refund.refund_line_items.line_item.duties.duty_id",
+            "refund.refund_line_items.line_item.duties.harmonized_system_code",
+            "refund.refund_line_items.line_item.duties.presentment_money",
+            "refund.refund_line_items.line_item.duties.presentment_money.amount",
+            "refund.refund_line_items.line_item.duties.presentment_money.currency_code",
+            "refund.refund_line_items.line_item.duties.shop_money",
+            "refund.refund_line_items.line_item.duties.shop_money.amount",
+            "refund.refund_line_items.line_item.duties.shop_money.currency_code",
+            "refund.refund_line_items.line_item.fulfillable_quantity",
+            "refund.refund_line_items.line_item.fulfillment_service",
+            "refund.refund_line_items.line_item.fulfillment_status",
+            "refund.refund_line_items.line_item.gift_card",
+            "refund.refund_line_items.line_item.grams",
+            "refund.refund_line_items.line_item.id",
+            "refund.refund_line_items.line_item.line_price",
+            "refund.refund_line_items.line_item.name",
+            "refund.refund_line_items.line_item.origin_location",
+            "refund.refund_line_items.line_item.price",
+            "refund.refund_line_items.line_item.price_set",
+            "refund.refund_line_items.line_item.price_set.presentment_money",
+            "refund.refund_line_items.line_item.price_set.presentment_money.amount",
+            "refund.refund_line_items.line_item.price_set.presentment_money.currency_code",
+            "refund.refund_line_items.line_item.price_set.shop_money",
+            "refund.refund_line_items.line_item.price_set.shop_money.amount",
+            "refund.refund_line_items.line_item.price_set.shop_money.currency_code",
+            "refund.refund_line_items.line_item.product_exists",
+            "refund.refund_line_items.line_item.product_id",
+            "refund.refund_line_items.line_item.properties",
+            "refund.refund_line_items.line_item.properties.key",
+            "refund.refund_line_items.line_item.properties.name",
+            "refund.refund_line_items.line_item.properties.value",
+            "refund.refund_line_items.line_item.properties.value_type",
+            "refund.refund_line_items.line_item.quantity",
+            "refund.refund_line_items.line_item.requires_shipping",
+            "refund.refund_line_items.line_item.sku",
+            "refund.refund_line_items.line_item.tax_lines",
+            "refund.refund_line_items.line_item.tax_lines.channel_liable",
+            "refund.refund_line_items.line_item.tax_lines.price",
+            "refund.refund_line_items.line_item.tax_lines.price_set",
+            "refund.refund_line_items.line_item.tax_lines.price_set.presentment_money",
+            "refund.refund_line_items.line_item.tax_lines.price_set.presentment_money.amount",
+            "refund.refund_line_items.line_item.tax_lines.price_set.presentment_money.currency_code",
+            "refund.refund_line_items.line_item.tax_lines.price_set.shop_money",
+            "refund.refund_line_items.line_item.tax_lines.price_set.shop_money.amount",
+            "refund.refund_line_items.line_item.tax_lines.price_set.shop_money.currency_code",
+            "refund.refund_line_items.line_item.tax_lines.rate",
+            "refund.refund_line_items.line_item.tax_lines.title",
+            "refund.refund_line_items.line_item.taxable",
+            "refund.refund_line_items.line_item.title",
+            "refund.refund_line_items.line_item.total_discount",
+            "refund.refund_line_items.line_item.total_discount_set",
+            "refund.refund_line_items.line_item.total_discount_set.presentment_money",
+            "refund.refund_line_items.line_item.total_discount_set.presentment_money.amount",
+            "refund.refund_line_items.line_item.total_discount_set.presentment_money.currency_code",
+            "refund.refund_line_items.line_item.total_discount_set.shop_money",
+            "refund.refund_line_items.line_item.total_discount_set.shop_money.amount",
+            "refund.refund_line_items.line_item.total_discount_set.shop_money.currency_code",
+            "refund.refund_line_items.line_item.variant_id",
+            "refund.refund_line_items.line_item.variant_inventory_management",
+            "refund.refund_line_items.line_item.variant_title",
+            "refund.refund_line_items.line_item.vendor",
+            "refund.refund_line_items.location_id",
+            "refund.refund_line_items.price",
+            "refund.refund_line_items.subtotal_set",
+            "refund.refund_line_items.subtotal_set.presentment_money",
+            "refund.refund_line_items.subtotal_set.presentment_money.amount",
+            "refund.refund_line_items.subtotal_set.presentment_money.currency_code",
+            "refund.refund_line_items.subtotal_set.shop_money",
+            "refund.refund_line_items.subtotal_set.shop_money.amount",
+            "refund.refund_line_items.subtotal_set.shop_money.currency_code",
+            "refund.refund_line_items.total_tax",
+            "refund.refund_line_items.total_tax_set",
+            "refund.refund_line_items.total_tax_set.presentment_money",
+            "refund.refund_line_items.total_tax_set.presentment_money.amount",
+            "refund.refund_line_items.total_tax_set.presentment_money.currency_code",
+            "refund.refund_line_items.total_tax_set.shop_money",
+            "refund.refund_line_items.total_tax_set.shop_money.amount",
+            "refund.refund_line_items.total_tax_set.shop_money.currency_code",
+            "refund.shipping.amount"
+          ]
+        },
+        "count_orders": {
+          "fields": [
+            "financial_status",
+            "updated_at_max",
+            "updated_at_min"
+          ]
+        },
+        "create_an_order_transaction": {
+          "fields": [
+            "transaction.authorization",
+            "transaction.payment_details",
+            "transaction.payment_details.avs_result_code",
+            "transaction.payment_details.card_token",
+            "transaction.payment_details.credit_card_bin",
+            "transaction.payment_details.credit_card_company",
+            "transaction.payment_details.credit_card_number",
+            "transaction.payment_details.cvv_result_code",
+            "transaction.source_name",
+            "transaction.test"
+          ]
+        },
+        "create_draft_order": {
+          "fields": [
+            "draft_order.billing_address.address2",
+            "draft_order.billing_address.company",
+            "draft_order.billing_address.country_name",
+            "draft_order.billing_address.customer_id",
+            "draft_order.billing_address.default",
+            "draft_order.billing_address.id",
+            "draft_order.billing_address.latitude",
+            "draft_order.billing_address.longitude",
+            "draft_order.billing_address.name",
+            "draft_order.line_items.applied_discount",
+            "draft_order.line_items.applied_discount.description",
+            "draft_order.line_items.applied_discount.title",
+            "draft_order.line_items.applied_discount.value",
+            "draft_order.line_items.applied_discount.value_type",
+            "draft_order.line_items.custom_attributes",
+            "draft_order.line_items.custom_attributes.key",
+            "draft_order.line_items.custom_attributes.name",
+            "draft_order.line_items.custom_attributes.value",
+            "draft_order.line_items.custom_attributes.value_type",
+            "draft_order.line_items.grams",
+            "draft_order.line_items.requires_shipping",
+            "draft_order.line_items.sku",
+            "draft_order.line_items.taxable",
+            "draft_order.shipping_address.address2",
+            "draft_order.shipping_address.company",
+            "draft_order.shipping_address.country_name",
+            "draft_order.shipping_address.customer_id",
+            "draft_order.shipping_address.default",
+            "draft_order.shipping_address.id",
+            "draft_order.shipping_address.latitude",
+            "draft_order.shipping_address.longitude",
+            "draft_order.shipping_address.name",
+            "draft_order.tax_exempt"
+          ]
+        },
+        "create_exchange": {
+          "fields": [
+            "exchange_note",
+            "exchange_reason",
+            "new_line_items.title",
+            "restock_returned_items",
+            "return_line_items.exchange_reason_note"
+          ]
+        },
+        "create_order": {
+          "fields": [
+            "order.billing_address.company",
+            "order.billing_address.default",
+            "order.billing_address.latitude",
+            "order.billing_address.longitude",
+            "order.billing_address.name",
+            "order.customer.tags",
+            "order.line_items.fulfillment_status",
+            "order.line_items.gift_card",
+            "order.line_items.grams",
+            "order.line_items.line_price",
+            "order.line_items.total_discount",
+            "order.shipping_address.default",
+            "order.shipping_address.latitude",
+            "order.shipping_address.longitude",
+            "order.shipping_address.name",
+            "order.shipping_lines.source",
+            "order.tax_lines.channel_liable",
+            "order.tax_lines.price_set",
+            "order.tax_lines.price_set.presentment_money",
+            "order.tax_lines.price_set.presentment_money.amount",
+            "order.tax_lines.price_set.presentment_money.currency_code",
+            "order.tax_lines.price_set.shop_money",
+            "order.tax_lines.price_set.shop_money.amount",
+            "order.tax_lines.price_set.shop_money.currency_code",
+            "order.transactions.created_at"
+          ]
+        },
+        "get_customer_orders": {
+          "fields": [
+            "created_at_max",
+            "created_at_min",
+            "limit"
+          ]
+        },
+        "get_draft_order_by_id": {
+          "fields": [
+            "fields"
+          ]
+        },
+        "get_product_by_id": {
+          "fields": [
+            "fields"
+          ]
+        },
+        "list_addresses": {
+          "fields": [
+            "limit"
+          ]
+        },
+        "list_customers": {
+          "fields": [
+            "created_at_max",
+            "ids",
+            "updated_at_max",
+            "updated_at_min"
+          ]
+        },
+        "list_draft_orders": {
+          "fields": [
+            "fields",
+            "ids"
+          ]
+        },
+        "list_orders": {
+          "fields": [
+            "attribution_app_id",
+            "processed_at_max",
+            "processed_at_min",
+            "updated_at_max"
+          ]
+        },
+        "list_products": {
+          "fields": [
+            "collection_id",
+            "created_at_min",
+            "handle",
+            "presentment_currencies",
+            "published_at_max",
+            "published_at_min"
+          ]
+        },
+        "modify_pending_order_address": {
+          "fields": [
+            "shipping_address.country_name",
+            "shipping_address.customer_id",
+            "shipping_address.default",
+            "shipping_address.id",
+            "shipping_address.latitude",
+            "shipping_address.longitude",
+            "shipping_address.name"
+          ]
+        },
+        "modify_pending_order_payment": {
+          "fields": [
+            "transactions.admin_graphql_api_id",
+            "transactions.created_at",
+            "transactions.currency_exchange_adjustment",
+            "transactions.currency_exchange_adjustment.adjustment",
+            "transactions.currency_exchange_adjustment.currency",
+            "transactions.currency_exchange_adjustment.final_amount",
+            "transactions.currency_exchange_adjustment.id",
+            "transactions.currency_exchange_adjustment.original_amount",
+            "transactions.receipt.card_last_four",
+            "transactions.receipt.card_type",
+            "transactions.receipt.error_code",
+            "transactions.receipt.source_name",
+            "transactions.receipt.transaction_id"
+          ]
+        },
+        "search_products": {
+          "fields": [
+            "created_at_max",
+            "created_at_min",
+            "published_scope",
+            "updated_at_max",
+            "updated_at_min",
+            "variant_query"
+          ]
+        },
+        "update_address": {
+          "fields": [
+            "address.company",
+            "address.country_name",
+            "address.customer_id",
+            "address.default",
+            "address.id",
+            "address.latitude",
+            "address.longitude",
+            "address.name"
+          ]
+        },
+        "update_draft_order": {
+          "fields": [
+            "draft_order.applied_discount.description",
+            "draft_order.billing_address",
+            "draft_order.billing_address.address1",
+            "draft_order.billing_address.address2",
+            "draft_order.billing_address.city",
+            "draft_order.billing_address.company",
+            "draft_order.billing_address.country",
+            "draft_order.billing_address.country_code",
+            "draft_order.billing_address.country_name",
+            "draft_order.billing_address.customer_id",
+            "draft_order.billing_address.default",
+            "draft_order.billing_address.first_name",
+            "draft_order.billing_address.id",
+            "draft_order.billing_address.last_name",
+            "draft_order.billing_address.latitude",
+            "draft_order.billing_address.longitude",
+            "draft_order.billing_address.name",
+            "draft_order.billing_address.phone",
+            "draft_order.billing_address.province",
+            "draft_order.billing_address.province_code",
+            "draft_order.billing_address.zip",
+            "draft_order.customer",
+            "draft_order.customer.email",
+            "draft_order.customer.first_name",
+            "draft_order.customer.id",
+            "draft_order.customer.last_name",
+            "draft_order.customer.phone",
+            "draft_order.customer.tags",
+            "draft_order.customer_id",
+            "draft_order.email",
+            "draft_order.line_items.applied_discount",
+            "draft_order.line_items.applied_discount.description",
+            "draft_order.line_items.applied_discount.title",
+            "draft_order.line_items.applied_discount.value",
+            "draft_order.line_items.applied_discount.value_type",
+            "draft_order.line_items.custom_attributes",
+            "draft_order.line_items.custom_attributes.key",
+            "draft_order.line_items.custom_attributes.name",
+            "draft_order.line_items.custom_attributes.value",
+            "draft_order.line_items.custom_attributes.value_type",
+            "draft_order.note",
+            "draft_order.shipping_address",
+            "draft_order.shipping_address.address1",
+            "draft_order.shipping_address.address2",
+            "draft_order.shipping_address.city",
+            "draft_order.shipping_address.company",
+            "draft_order.shipping_address.country",
+            "draft_order.shipping_address.country_code",
+            "draft_order.shipping_address.country_name",
+            "draft_order.shipping_address.customer_id",
+            "draft_order.shipping_address.default",
+            "draft_order.shipping_address.first_name",
+            "draft_order.shipping_address.id",
+            "draft_order.shipping_address.last_name",
+            "draft_order.shipping_address.latitude",
+            "draft_order.shipping_address.longitude",
+            "draft_order.shipping_address.name",
+            "draft_order.shipping_address.phone",
+            "draft_order.shipping_address.province",
+            "draft_order.shipping_address.province_code",
+            "draft_order.shipping_address.zip",
+            "draft_order.shipping_line",
+            "draft_order.shipping_line.price",
+            "draft_order.shipping_line.title",
+            "draft_order.tags",
+            "draft_order.tax_exempt"
+          ]
+        }
+      },
+      "field_descriptions": {
+        "list_products": {
+          "fields": "Comma-separated field names to include in each product.",
+          "limit": "Page size, 1-250.",
+          "product_type": "Filter by product type; case-insensitive.",
+          "created_at_max": "Return products created at or before ISO 8601 date.",
+          "ids": "List of product IDs to retrieve."
+        },
+        "get_customer_orders": {
+          "customer_id": "Customer ID whose orders to list.",
+          "financial_status": "Filter by payment status.",
+          "fields": "Order fields to include in each result."
+        },
+        "search_customers": {
+          "order": "Sort spec 'field DIRECTION' (e.g. 'last_name ASC').",
+          "limit": "Page size, 1-250.",
+          "fields": "Customer fields to include; dot-notation for nested."
+        },
+        "create_order": {
+          "order": "Order payload.",
+          "order.currency": "ISO 4217 currency code (e.g. USD).",
+          "order.customer.id": "Existing customer ID; reuses stored data when set.",
+          "order.customer": "Order customer.",
+          "order.email": "Customer email when customer object is missing or lacks one.",
+          "order.line_items": "Order line items.",
+          "order.line_items.product_id": "Product ID. Uses first variant if variant_id omitted.",
+          "order.line_items.variant_id": "Variant ID. Required when product_id is omitted.",
+          "order.line_items.price": "Per-unit price as decimal string; uses variant price if omitted.",
+          "order.line_items.taxable": "Whether the line item is taxable.",
+          "order.line_items.requires_shipping": "Whether the item requires shipping.",
+          "order.line_items.total_discount_amount": "Total line discount (not per-unit) as decimal string.",
+          "order.discount_codes": "Discount codes to apply.",
+          "order.tax_lines": "Tax lines for the order.",
+          "order.tax_lines.rate": "Decimal tax rate (e.g. 0.05).",
+          "order.tax_lines.title": "Tax line title (e.g. 'GST').",
+          "order.tax_lines.price": "Tax amount.",
+          "order.tags": "Comma-separated tags.",
+          "order.shipping_lines": "Shipping lines for the order.",
+          "order.transactions": "Order payment transactions.",
+          "order.transactions.gateway": "Payment gateway.",
+          "order.transactions.currency": "Transaction currency (ISO 4217).",
+          "order.send_fulfillment_receipt": "Send shipping confirmation email.",
+          "order.send_receipt": "Send order confirmation email.",
+          "order.financial_status": "Order financial status filter.",
+          "order.billing_address.customer_id": "Customer ID owning this address.",
+          "order.billing_address.first_name": "Customer's first name.",
+          "order.billing_address.last_name": "Customer's last name.",
+          "order.billing_address.city": "Customer's city.",
+          "order.billing_address.country": "Customer's country.",
+          "order.billing_address.zip": "Customer's postal/ZIP code.",
+          "order.billing_address.province": "Customer's province.",
+          "order.billing_address.province_code": "Customer's province two-letter code.",
+          "order.shipping_address.customer_id": "Customer ID owning this address.",
+          "order.shipping_address.first_name": "Customer's first name.",
+          "order.shipping_address.last_name": "Customer's last name.",
+          "order.shipping_address.city": "Customer's city.",
+          "order.shipping_address.country": "Customer's country.",
+          "order.shipping_address.zip": "Customer's postal/ZIP code.",
+          "order.shipping_address.province": "Customer's province.",
+          "order.shipping_address.province_code": "Customer's province two-letter code."
+        },
+        "create_draft_order": {
+          "draft_order.line_items": "Line items for the draft order.",
+          "draft_order.line_items.variant_id": "Existing variant ID; product details auto-loaded when set.",
+          "draft_order.line_items.product_id": "Parent product ID; used with custom line items.",
+          "draft_order.line_items.title": "Display name for custom line items; required when variant_id is omitted.",
+          "draft_order.line_items.quantity": "Positive integer quantity.",
+          "draft_order.customer.id": "Existing customer ID.",
+          "draft_order.customer": "Draft order customer.",
+          "draft_order.customer.tags": "Comma-separated customer tags.",
+          "draft_order.applied_discount": "Order-level discount.",
+          "draft_order.applied_discount.value_type": "Discount value type.",
+          "draft_order.applied_discount.value": "Discount value.",
+          "draft_order.shipping_line.title": "Shipping method name (e.g. 'Standard').",
+          "draft_order.shipping_line": "Shipping line.",
+          "draft_order.shipping_address": "Shipping address (all fields optional).",
+          "draft_order.billing_address": "Billing address (all fields optional).",
+          "draft_order.shipping_address.first_name": "Customer's first name.",
+          "draft_order.shipping_address.last_name": "Customer's last name.",
+          "draft_order.shipping_address.city": "Customer's city.",
+          "draft_order.shipping_address.country": "Customer's country.",
+          "draft_order.shipping_address.zip": "Customer's postal/ZIP code.",
+          "draft_order.shipping_address.province": "Customer's province.",
+          "draft_order.shipping_address.province_code": "Customer's province two-letter code.",
+          "draft_order.billing_address.first_name": "Customer's first name.",
+          "draft_order.billing_address.last_name": "Customer's last name.",
+          "draft_order.billing_address.city": "Customer's city.",
+          "draft_order.billing_address.country": "Customer's country.",
+          "draft_order.billing_address.zip": "Customer's postal/ZIP code.",
+          "draft_order.billing_address.province": "Customer's province.",
+          "draft_order.billing_address.province_code": "Customer's province two-letter code."
+        },
+        "update_draft_order": {
+          "draft_order": "Draft order patch.",
+          "draft_order.line_items": "Line items (each needs product_id and variant_id).",
+          "draft_order.line_items.product_id": "Parent product ID. Required for updates.",
+          "draft_order.line_items.variant_id": "Variant ID. Required for updates.",
+          "draft_order.line_items.quantity": "Positive integer quantity.",
+          "draft_order_id": "Draft order ID to update.",
+          "draft_order.applied_discount": "Order-level discount.",
+          "draft_order.applied_discount.value_type": "Discount value type."
+        },
+        "create_an_order_transaction": {
+          "order_id": "Order ID for the transaction.",
+          "transaction": "Transaction payload.",
+          "transaction.gateway": "Payment gateway (e.g. 'manual'). Optional for capture/void with parent_id.",
+          "transaction.currency": "ISO 4217 currency.",
+          "transaction.amount": "Positive decimal amount.",
+          "transaction.target_payment_method_id": "Target payment method ID for cross-method refunds.",
+          "transaction.parent_id": "Parent transaction ID to capture or void."
+        },
+        "modify_pending_order_payment": {
+          "transactions": "Payment transactions to add or update.",
+          "transactions.receipt": "Gateway receipt details (for inputs and outputs)."
+        },
+        "modify_pending_order_items": {
+          "line_items": "Line-item modifications for the order."
+        },
+        "modify_pending_order_address": {
+          "shipping_address": "Shipping address patch.",
+          "shipping_address.province_code": "Customer's province two-letter code.",
+          "shipping_address.country": "Customer's country.",
+          "shipping_address.zip": "Customer's postal/ZIP code."
+        },
+        "create_exchange": {
+          "return_line_items": "Items being returned in the exchange.",
+          "return_line_items.fulfillment_line_item_id": "ID of the original order line item to exchange.",
+          "new_line_items": "Replacement items in the exchange.",
+          "new_line_items.price": "Custom item price as decimal string."
+        },
+        "create_return": {
+          "return_line_items": "Items to return."
+        },
+        "list_orders": {
+          "limit": "Page size, 1-250.",
+          "fields": "Comma-separated order fields.",
+          "ids": "List of order IDs to retrieve.",
+          "name": "Filter by order name (e.g. '#1001').",
+          "financial_status": "Financial status filter.",
+          "fulfillment_status": "Fulfillment status filter.",
+          "updated_at_min": "Orders updated at or after ISO 8601 date.",
+          "created_at_max": "Orders created at or before ISO 8601 date.",
+          "created_at_min": "Orders created at or after ISO 8601 date."
+        },
+        "search_products": {
+          "tags": "Tags products must ALL have (case-insensitive).",
+          "fields": "Product fields to include; non-empty if provided.",
+          "limit": "Page size, 1-250.",
+          "sort_by": "Field to sort by.",
+          "sort_order": "Sort direction."
+        },
+        "list_customers": {
+          "limit": "Page size, 1-250.",
+          "created_at_min": "Customers created at or after ISO 8601 timestamp.",
+          "fields": "Customer fields to include."
+        },
+        "list_draft_orders": {
+          "limit": "Page size, 1-250.",
+          "updated_at_min": "Updated at or after ISO 8601 timestamp.",
+          "updated_at_max": "Updated at or before ISO 8601 timestamp."
+        },
+        "list_addresses": {
+          "customer_id": "Customer ID whose addresses to retrieve."
+        },
+        "add_address": {
+          "customer_id": "Customer ID to add the address to.",
+          "address": "Address payload.",
+          "address.first_name": "Customer's first name.",
+          "address.last_name": "Customer's last name.",
+          "address.province": "Customer's province.",
+          "address.province_code": "Customer's province two-letter code."
+        },
+        "update_address": {
+          "customer_id": "Customer ID owning the address.",
+          "address_id": "Address ID to update.",
+          "address": "Partial address patch.",
+          "address.first_name": "Customer's first name.",
+          "address.last_name": "Customer's last name.",
+          "address.city": "Customer's city.",
+          "address.province": "Customer's province.",
+          "address.province_code": "Customer's province two-letter code."
+        },
+        "cancel_order": {
+          "amount": "Refund amount as decimal string; superseded by refund object.",
+          "currency": "Refund currency; required when amount is set.",
+          "restock": "Restock all items; overridden by per-line settings.",
+          "refund": "Detailed refund object.",
+          "refund.currency": "Refund currency.",
+          "refund.shipping": "Shipping refund details.",
+          "refund.transactions": "Refund transactions.",
+          "refund.refund_line_items.line_item_id": "ID of the line item being refunded.",
+          "refund.refund_line_items.subtotal": "Pre-tax subtotal for this refund line."
+        },
+        "get_customer_by_id": {
+          "customer_id": "Customer ID.",
+          "fields": "Customer fields to include; dot-notation supported."
+        },
+        "get_order_by_id": {
+          "order_id": "Order ID. Path parameter.",
+          "fields": "Order fields to include; empty = all."
+        },
+        "close_order": {
+          "order_id": "Order ID. Path parameter."
+        },
+        "count_orders": {
+          "created_at_max": "Orders created at or before ISO 8601 date.",
+          "created_at_min": "Orders created at or after ISO 8601 date.",
+          "fulfillment_status": "Fulfillment status filter."
+        },
+        "get_draft_order_by_id": {
+          "draft_order_id": "Draft order ID."
+        },
+        "get_product_by_id": {
+          "product_id": "Product ID. Path parameter."
+        },
+        "transfer_to_human_agents": {
+          "summary": "Concise summary of the issue for the human agent."
+        }
+      }
+}

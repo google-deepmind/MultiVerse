@@ -1,0 +1,177 @@
+# =============================================================================
+# Layer 2: Custom Rules - Type Validation Rules (FC005-FC006)
+# =============================================================================
+
+scenarios:
+
+- id: l2_fc005_missing_type_field
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC005
+  rule_name: type_field_presence
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC005: Every schema node must declare its type.
+    Missing type fields cause LLM to guess data types.
+  focus: |
+    Tests that nodes without 'type' field are rejected.
+  schema:
+    name: get_data
+    description: Get some data
+    parameters:
+      type: object
+      properties:
+        value:
+          description: A value without type
+      required:
+        - value
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC005
+      message_contains: must have a 'type' field
+
+- id: l2_fc005_missing_type_in_nested
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC005
+  rule_name: type_field_presence
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC005: Nested properties also require type field.
+  schema:
+    name: create_order
+    description: Create order
+    parameters:
+      type: object
+      properties:
+        item:
+          type: object
+          description: Item details
+          properties:
+            name:
+              description: Missing type
+          required: []
+      required:
+        - item
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC005
+      message_contains: must have a 'type' field
+
+- id: l2_fc006_invalid_type_value
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC006
+  rule_name: valid_type_values
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC006: Type values must be valid JSON Schema types.
+    Invalid types like 'text' or 'int' are not allowed.
+  focus: |
+    Tests that invalid type 'text' is rejected.
+    Valid types are: string, integer, number, boolean, array, object.
+  schema:
+    name: set_text
+    description: Set text value
+    parameters:
+      type: object
+      properties:
+        content:
+          type: text
+          description: Text content
+      required:
+        - content
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC006
+      message_contains: Invalid type
+
+- id: l2_fc006_invalid_type_int
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC006
+  rule_name: valid_type_values
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC006: Type 'int' is not valid, use 'integer'.
+  schema:
+    name: set_count
+    description: Set count
+    parameters:
+      type: object
+      properties:
+        count:
+          type: int
+          description: Count value
+      required:
+        - count
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC006
+      message_contains: Invalid type
+
+- id: l2_fc006_invalid_type_float
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC006
+  rule_name: valid_type_values
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC006: Type 'float' is not valid, use 'number'.
+  schema:
+    name: set_price
+    description: Set price
+    parameters:
+      type: object
+      properties:
+        price:
+          type: float
+          description: Price value
+      required:
+        - price
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC006
+      message_contains: Invalid type
+
+- id: l2_fc006_type_array_not_supported
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC006
+  rule_name: valid_type_values
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC006: Type arrays like ["string", "null"] are not supported by GenAI.
+    Use 'nullable: true' property instead.
+  focus: |
+    Tests that type arrays are rejected with proper guidance.
+  schema:
+    name: get_optional_value
+    description: Get a value that might be null
+    parameters:
+      type: object
+      properties:
+        value:
+          type:
+            - string
+            - "null"
+          description: Optional string value
+      required: []
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC006
+      message_contains: Type arrays are not supported
+
+

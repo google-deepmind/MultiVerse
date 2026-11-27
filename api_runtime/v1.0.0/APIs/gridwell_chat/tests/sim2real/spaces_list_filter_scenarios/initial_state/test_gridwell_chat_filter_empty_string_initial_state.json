@@ -1,0 +1,91 @@
+{
+  "Space": [
+    {
+      "name": "spaces/AAQAHpwIK_o",
+      "type": "ROOM",
+      "displayName": "API Testing",
+      "spaceThreadingState": "THREADED_MESSAGES",
+      "spaceType": "SPACE",
+      "spaceHistoryState": "HISTORY_ON",
+      "createTime": "2025-12-15T02:03:07.651713Z",
+      "lastActiveTime": "2025-12-15T02:05:26.858559Z",
+      "membershipCount": {
+        "joinedDirectHumanUserCount": 2
+      },
+      "customer": "customers/C03ff6hrh",
+      "spaceUri": "https://chat.gridwell.com/room/AAQAHpwIK_o?cls=11"
+    },
+    {
+      "name": "spaces/AAQAIM9uW8A",
+      "type": "ROOM",
+      "displayName": "Chit Chat",
+      "spaceThreadingState": "THREADED_MESSAGES",
+      "spaceType": "SPACE",
+      "spaceHistoryState": "HISTORY_ON",
+      "createTime": "2025-12-15T01:34:35.576412Z",
+      "lastActiveTime": "2025-12-15T01:59:28.429135Z",
+      "membershipCount": {
+        "joinedDirectHumanUserCount": 2
+      },
+      "customer": "customers/C03ff6hrh",
+      "spaceUri": "https://chat.gridwell.com/room/AAQAIM9uW8A?cls=11"
+    },
+    {
+      "name": "spaces/7DT9NiAAAAE",
+      "type": "DM",
+      "singleUserBotDm": true,
+      "spaceThreadingState": "THREADED_MESSAGES",
+      "spaceType": "DIRECT_MESSAGE",
+      "spaceHistoryState": "HISTORY_ON",
+      "lastActiveTime": "2025-12-15T00:17:15.964959Z",
+      "membershipCount": {
+        "joinedDirectHumanUserCount": 1
+      },
+      "spaceUri": "https://chat.gridwell.com/dm/7DT9NiAAAAE?cls=11"
+    }
+  ],
+  "Membership": [
+    {
+      "name": "spaces/AAQAHpwIK_o/members/users/USER123",
+      "state": "JOINED",
+      "role": "ROLE_MEMBER",
+      "member": {
+        "name": "users/USER123",
+        "displayName": "Test User",
+        "domainId": "users",
+        "type": "HUMAN",
+        "isAnonymous": false
+      },
+      "createTime": "2021-01-01T12:00:00Z",
+      "deleteTime": null
+    },
+    {
+      "name": "spaces/AAQAIM9uW8A/members/users/USER123",
+      "state": "JOINED",
+      "role": "ROLE_MEMBER",
+      "member": {
+        "name": "users/USER123",
+        "displayName": "Test User",
+        "domainId": "users",
+        "type": "HUMAN",
+        "isAnonymous": false
+      },
+      "createTime": "2021-01-01T12:00:00Z",
+      "deleteTime": null
+    },
+    {
+      "name": "spaces/7DT9NiAAAAE/members/users/USER123",
+      "state": "JOINED",
+      "role": "ROLE_MEMBER",
+      "member": {
+        "name": "users/USER123",
+        "displayName": "Test User",
+        "domainId": "users",
+        "type": "HUMAN",
+        "isAnonymous": false
+      },
+      "createTime": "2021-01-01T12:00:00Z",
+      "deleteTime": null
+    }
+  ]
+}

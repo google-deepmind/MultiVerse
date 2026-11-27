@@ -1,0 +1,364 @@
+[
+  {
+    "name": "play",
+    "description": "Search for songs, artists, albums, playlists or podcasts on a media provider.\n\nSearches for media content based on the provided query and intent type and returns a list of playable media items.\nAlso updates the recently_played list with the first result and timestamp in ISO 8601 format (\"2023-01-01T10:00:00Z\").",
+    "parameters_json_schema": {
+      "description": "Input model for the play endpoint.\n\nValidates the parameters required to initiate media playback including\nthe search query, content intent type, and optional filtering.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "query": {
+          "description": "The search query or content identifier. Must be a non-empty string. Can be an artist name, song title, album name, playlist name, or podcast title. Examples: 'Beatles', 'Bohemian Rhapsody', 'Top Hits 2023'.",
+          "type": "string",
+          "minLength": 1,
+          "title": "Query"
+        },
+        "intent_type": {
+          "description": "Specifies what type of content the user intends to play or search for. Determines how the query is interpreted and what results are prioritized. Options: 'ALBUM' for music albums, 'ARTIST' for artist discographies, 'GENERIC_MUSIC' for any music content, 'GENERIC_PODCAST' for podcast content, 'GENERIC_MUSIC_NEW' for new music releases, 'GENERIC_SOMETHING_ELSE' for unspecified content, 'LIKED_SONGS' for user's liked tracks, 'PERSONAL_PLAYLIST' for user's personal playlists, 'PODCAST_EPISODE' for specific podcast episodes, 'PODCAST_SHOW' for podcast series, 'PUBLIC_PLAYLIST' for publicly shared playlists, 'TRACK' for specific songs.",
+          "type": "string",
+          "enum": [
+            "ALBUM",
+            "ARTIST",
+            "GENERIC_MUSIC",
+            "GENERIC_PODCAST",
+            "GENERIC_MUSIC_NEW",
+            "GENERIC_SOMETHING_ELSE",
+            "LIKED_SONGS",
+            "PERSONAL_PLAYLIST",
+            "PODCAST_EPISODE",
+            "PODCAST_SHOW",
+            "PUBLIC_PLAYLIST",
+            "TRACK"
+          ],
+          "title": "Intent Type"
+        },
+        "filtering_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "ALBUM",
+                "PLAYLIST",
+                "TRACK"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional filter to narrow results to a specific content type. Applied after the initial search based on intent_type. Options: 'ALBUM' to show only albums, 'PLAYLIST' to show only playlists, 'TRACK' to show only individual tracks. When None, no additional filtering is applied.",
+          "title": "Filtering Type"
+        }
+      },
+      "required": [
+        "query",
+        "intent_type"
+      ],
+      "title": "PlayInput"
+    },
+    "response_json_schema": {
+      "description": "A single media item in the play response.\n\nRepresents one playable item with its URI, metadata, and provider information.",
+      "type": "object",
+      "$defs": {
+        "MediaItemMetadata": {
+          "description": "Metadata describing a media item returned from play or search operations.\n\nContains display information about the media item including title,\ncontainer (album/show), artist, and content classification.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "entity_title": {
+              "anyOf": [
+                {
+                  "maxLength": 500,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "The display title of the media entity (e.g., song title, podcast episode name, playlist name). Used as the primary identifier shown to users.",
+              "title": "Entity Title"
+            },
+            "container_title": {
+              "anyOf": [
+                {
+                  "maxLength": 500,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "The title of the container holding this entity (e.g., album name for tracks, podcast show name for episodes). None for top-level entities like artists or playlists.",
+              "title": "Container Title"
+            },
+            "description": {
+              "anyOf": [
+                {
+                  "maxLength": 2000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "A brief description or summary of the media item. May include episode summaries, album descriptions, or artist biographies.",
+              "title": "Description"
+            },
+            "artist_name": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "The name of the performing artist, band, or podcast host associated with this media item.",
+              "title": "Artist Name"
+            },
+            "content_type": {
+              "description": "The category of this media item. One of: 'TRACK' for songs, 'ALBUM' for music albums, 'ARTIST' for performers, 'PLAYLIST' for track collections, 'PODCAST_EPISODE' for podcast episodes, 'PODCAST_SHOW' for podcast series.",
+              "type": "string",
+              "title": "Content Type"
+            }
+          },
+          "required": [
+            "content_type"
+          ],
+          "title": "MediaItemMetadata"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "uri": {
+          "description": "Unique resource identifier for the media item in the format 'provider:content_type:id' (e.g., 'streamify:track:abc123'). Used by the media player to locate and stream the content.",
+          "type": "string",
+          "minLength": 1,
+          "title": "Uri"
+        },
+        "media_item_metadata": {
+          "$ref": "#/$defs/MediaItemMetadata",
+          "description": "Descriptive metadata about the media item including title, artist, and content type information for display purposes."
+        },
+        "provider": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The streaming service or content source that hosts this media item (e.g., 'streamify', 'youtube_music', 'apple_music').",
+          "title": "Provider"
+        },
+        "action_card_content_passthrough": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Opaque data passed through to action cards for handling user interactions. Typically contains the URI for playback actions.",
+          "title": "Action Card Content Passthrough"
+        }
+      },
+      "required": [
+        "uri",
+        "media_item_metadata"
+      ],
+      "title": "PlayResponseItem"
+    }
+  },
+  {
+    "name": "search",
+    "description": "Search for songs, artists, albums, playlists or podcasts on a media provider.\n\nSearches for media content based on the provided query and intent type.\nReturns a list of matching media items with their metadata and provider information.",
+    "parameters_json_schema": {
+      "description": "Input model for the search endpoint.\n\nValidates the parameters required to search for media content.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "query": {
+          "description": "The search query or content identifier. Must be a non-empty string. Can be an artist name, song title, album name, playlist name, or podcast title. Examples: 'Beatles', 'Bohemian Rhapsody', 'Top Hits 2023'.",
+          "type": "string",
+          "minLength": 1,
+          "title": "Query"
+        },
+        "intent_type": {
+          "description": "Specifies what type of content the user intends to play or search for. Determines how the query is interpreted and what results are prioritized. Options: 'ALBUM' for music albums, 'ARTIST' for artist discographies, 'GENERIC_MUSIC' for any music content, 'GENERIC_PODCAST' for podcast content, 'GENERIC_MUSIC_NEW' for new music releases, 'GENERIC_SOMETHING_ELSE' for unspecified content, 'LIKED_SONGS' for user's liked tracks, 'PERSONAL_PLAYLIST' for user's personal playlists, 'PODCAST_EPISODE' for specific podcast episodes, 'PODCAST_SHOW' for podcast series, 'PUBLIC_PLAYLIST' for publicly shared playlists, 'TRACK' for specific songs.",
+          "type": "string",
+          "enum": [
+            "ALBUM",
+            "ARTIST",
+            "GENERIC_MUSIC",
+            "GENERIC_PODCAST",
+            "GENERIC_MUSIC_NEW",
+            "GENERIC_SOMETHING_ELSE",
+            "LIKED_SONGS",
+            "PERSONAL_PLAYLIST",
+            "PODCAST_EPISODE",
+            "PODCAST_SHOW",
+            "PUBLIC_PLAYLIST",
+            "TRACK"
+          ],
+          "title": "Intent Type"
+        },
+        "filtering_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "ALBUM",
+                "PLAYLIST",
+                "TRACK"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional filter to narrow results to a specific content type. Applied after the initial search based on intent_type. Options: 'ALBUM' to show only albums, 'PLAYLIST' to show only playlists, 'TRACK' to show only individual tracks. When None, no additional filtering is applied.",
+          "title": "Filtering Type"
+        }
+      },
+      "required": [
+        "query",
+        "intent_type"
+      ],
+      "title": "SearchInput"
+    },
+    "response_json_schema": {
+      "description": "A single media item in the search response.\n\nIdentical structure to PlayResponseItem for consistency.",
+      "type": "object",
+      "$defs": {
+        "MediaItemMetadata": {
+          "description": "Metadata describing a media item returned from play or search operations.\n\nContains display information about the media item including title,\ncontainer (album/show), artist, and content classification.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "entity_title": {
+              "anyOf": [
+                {
+                  "maxLength": 500,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "The display title of the media entity (e.g., song title, podcast episode name, playlist name). Used as the primary identifier shown to users.",
+              "title": "Entity Title"
+            },
+            "container_title": {
+              "anyOf": [
+                {
+                  "maxLength": 500,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "The title of the container holding this entity (e.g., album name for tracks, podcast show name for episodes). None for top-level entities like artists or playlists.",
+              "title": "Container Title"
+            },
+            "description": {
+              "anyOf": [
+                {
+                  "maxLength": 2000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "A brief description or summary of the media item. May include episode summaries, album descriptions, or artist biographies.",
+              "title": "Description"
+            },
+            "artist_name": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "The name of the performing artist, band, or podcast host associated with this media item.",
+              "title": "Artist Name"
+            },
+            "content_type": {
+              "description": "The category of this media item. One of: 'TRACK' for songs, 'ALBUM' for music albums, 'ARTIST' for performers, 'PLAYLIST' for track collections, 'PODCAST_EPISODE' for podcast episodes, 'PODCAST_SHOW' for podcast series.",
+              "type": "string",
+              "title": "Content Type"
+            }
+          },
+          "required": [
+            "content_type"
+          ],
+          "title": "MediaItemMetadata"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "uri": {
+          "description": "Unique resource identifier for the media item in the format 'provider:content_type:id' (e.g., 'streamify:track:abc123'). Used by the media player to locate and stream the content.",
+          "type": "string",
+          "minLength": 1,
+          "title": "Uri"
+        },
+        "media_item_metadata": {
+          "$ref": "#/$defs/MediaItemMetadata",
+          "description": "Descriptive metadata about the media item including title, artist, and content type information for display purposes."
+        },
+        "provider": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The streaming service or content source that hosts this media item (e.g., 'streamify', 'youtube_music', 'apple_music').",
+          "title": "Provider"
+        },
+        "action_card_content_passthrough": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Opaque data passed through to action cards for handling user interactions. Typically contains the URI for playback actions.",
+          "title": "Action Card Content Passthrough"
+        }
+      },
+      "required": [
+        "uri",
+        "media_item_metadata"
+      ],
+      "title": "SearchResponseItem"
+    }
+  }
+]

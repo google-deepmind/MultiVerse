@@ -1,0 +1,46 @@
+# FC Validator Exclusions Configuration
+# =====================================
+#
+# Use this file to exclude services or specific functions from validation.
+# Exclusions apply to ALL validation layers (1-6).
+#
+# Two-tier exclusion system:
+#   - always_exclude: Services excluded on ALL PRs (non-core services)
+#   - main_only_exclude: Services excluded only when PR targets 'main' branch
+#
+# The validator checks the PR target branch and applies appropriate exclusions.
+#
+# CORE SERVICES (35 services - NOT excluded):
+#   docfluence, gridwell_mail, gridwell_chat, notes_and_lists, slick, gridwell_drive, zenhelp,
+#   githut_actions, device_actions, generic_reminders, messages, gridwell_docs,
+#   clock, phone, linkedup, contacts, device_setting, strope, zira, shopster,
+#   gridwell_sheets, cliptok, photogram, sapspend, hubscape, whatsup, gridwell_meet,
+#   streamify, githut, salespower, gridwell_slides, notifications, gridwell_calendar,
+#   generic_media, media_control
+
+# Services ALWAYS excluded from validation (all PRs, all branches)
+# These are non-core services that should not be validated
+always_exclude:
+  # Utilities and templates (not real services)
+  - common_utils
+  
+  # Non-core services
+  - authentication
+
+# Services excluded ONLY when PR targets 'main' branch
+# Use for core services under active development that shouldn't block main merges
+main_only_exclude: []
+
+# Specific functions to exclude per service (ALWAYS excluded)
+# excluded_functions:
+#   gridwell_mail:
+#     - deprecated_legacy_send
+#   slick:
+#     - old_api_v1_call
+
+# Functions excluded ONLY when PR targets 'main' branch
+# main_only_excluded_functions:
+#   gridwell_mail:
+#     - experimental_feature
+#   calendar:
+#     - beta_sync

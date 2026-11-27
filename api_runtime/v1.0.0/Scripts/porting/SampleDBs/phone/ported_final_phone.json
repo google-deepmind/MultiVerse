@@ -1,0 +1,57 @@
+{
+  "contacts": {},
+  "businesses": {},
+  "special_contacts": {},
+  "call_history": {
+    "call-1": {
+      "call_id": "call-1",
+      "timestamp": 1756175700.0,
+      "phone_number": "+19012355687",
+      "recipient_name": "Robert Brown",
+      "recipient_photo_url": null,
+      "on_speakerphone": false,
+      "status": "completed"
+    },
+    "call-2": {
+      "call_id": "call-2",
+      "timestamp": 1756870200.0,
+      "phone_number": "+19012355687",
+      "recipient_name": "Robert Brown",
+      "recipient_photo_url": null,
+      "on_speakerphone": false,
+      "status": "completed"
+    },
+    "call-3": {
+      "call_id": "call-3",
+      "timestamp": 1756528200.0,
+      "phone_number": "+19014218756",
+      "recipient_name": "Viola Roman",
+      "recipient_photo_url": null,
+      "on_speakerphone": false,
+      "status": "completed"
+    },
+    "call-4": {
+      "call_id": "call-4",
+      "timestamp": 1756871580.0,
+      "phone_number": "+19014218756",
+      "recipient_name": "Viola Roman",
+      "recipient_photo_url": null,
+      "on_speakerphone": false,
+      "status": "completed"
+    },
+    "call-5": {
+      "call_id": "call-5",
+      "timestamp": 1756782900.0,
+      "phone_number": "+19012355687",
+      "recipient_name": "Robert Brown",
+      "recipient_photo_url": null,
+      "on_speakerphone": false,
+      "status": "completed"
+    }
+  },
+  "prepared_calls": {},
+  "recipient_choices": {},
+  "not_found_records": {},
+  "actions": [],
+  "users": {}
+}

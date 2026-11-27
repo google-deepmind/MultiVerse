@@ -1,0 +1,4710 @@
+{
+  "products": {
+    "8518157566040": {
+      "id": 8518157566040,
+      "title": "Burton Custom Freestyle 151",
+      "body_html": "<strong>Good snowboard!</strong>",
+      "vendor": "Burton",
+      "product_type": "Snowboard",
+      "created_at": "2025-11-06T21:54:27-05:00",
+      "handle": "burton-custom-freestyle-151",
+      "updated_at": "2025-11-07T05:12:47-05:00",
+      "published_at": "2025-11-06T21:54:27-05:00",
+      "template_suffix": null,
+      "published_scope": "global",
+      "tags": "",
+      "status": "active",
+      "admin_graphql_api_id": "gid://shopster/Product/8518157566040",
+      "variants": [
+        {
+          "id": 43352252285016,
+          "product_id": 8518157566040,
+          "title": "First",
+          "price": "10.00",
+          "position": 1,
+          "inventory_policy": "deny",
+          "compare_at_price": null,
+          "option1": "First",
+          "option2": null,
+          "option3": null,
+          "created_at": "2025-11-06T21:54:27-05:00",
+          "updated_at": "2025-11-06T21:54:27-05:00",
+          "taxable": true,
+          "barcode": null,
+          "fulfillment_service": "manual",
+          "grams": 0,
+          "inventory_management": null,
+          "requires_shipping": true,
+          "sku": "123",
+          "weight": 0.0,
+          "weight_unit": "lb",
+          "inventory_item_id": 45445523144792,
+          "inventory_quantity": 0,
+          "old_inventory_quantity": 0,
+          "admin_graphql_api_id": "gid://shopster/ProductVariant/43352252285016",
+          "image_id": null
+        },
+        {
+          "id": 43352252317784,
+          "product_id": 8518157566040,
+          "title": "Second",
+          "price": "20.00",
+          "position": 2,
+          "inventory_policy": "deny",
+          "compare_at_price": null,
+          "option1": "Second",
+          "option2": null,
+          "option3": null,
+          "created_at": "2025-11-06T21:54:27-05:00",
+          "updated_at": "2025-11-06T21:54:27-05:00",
+          "taxable": true,
+          "barcode": null,
+          "fulfillment_service": "manual",
+          "grams": 0,
+          "inventory_management": null,
+          "requires_shipping": true,
+          "sku": "123",
+          "weight": 0.0,
+          "weight_unit": "lb",
+          "inventory_item_id": 45445523177560,
+          "inventory_quantity": 0,
+          "old_inventory_quantity": 0,
+          "admin_graphql_api_id": "gid://shopster/ProductVariant/43352252317784",
+          "image_id": null
+        }
+      ],
+      "options": [
+        {
+          "id": 11295842009176,
+          "product_id": 8518157566040,
+          "name": "Title",
+          "position": 1,
+          "values": [
+            "First",
+            "Second"
+          ]
+        }
+      ],
+      "images": [],
+      "image": null
+    },
+    "8518159106136": {
+      "id": 8518159106136,
+      "title": "Burton Custom Freestyle 151",
+      "body_html": "<strong>Good snowboard!</strong>",
+      "vendor": "Burton",
+      "product_type": "Snowboard",
+      "created_at": "2025-11-06T21:55:36-05:00",
+      "handle": "burton-custom-freestyle-152",
+      "updated_at": "2025-11-07T15:51:54-05:00",
+      "published_at": "2025-11-06T21:55:36-05:00",
+      "template_suffix": null,
+      "published_scope": "global",
+      "tags": "",
+      "status": "active",
+      "admin_graphql_api_id": "gid://shopster/Product/8518159106136",
+      "variants": [
+        {
+          "id": 43352254578776,
+          "product_id": 8518159106136,
+          "title": "First",
+          "price": "10.00",
+          "position": 1,
+          "inventory_policy": "deny",
+          "compare_at_price": null,
+          "option1": "First",
+          "option2": null,
+          "option3": null,
+          "created_at": "2025-11-06T21:55:36-05:00",
+          "updated_at": "2025-11-06T21:55:36-05:00",
+          "taxable": true,
+          "barcode": null,
+          "fulfillment_service": "manual",
+          "grams": 0,
+          "inventory_management": null,
+          "requires_shipping": true,
+          "sku": "123",
+          "weight": 0.0,
+          "weight_unit": "lb",
+          "inventory_item_id": 45445525438552,
+          "inventory_quantity": 0,
+          "old_inventory_quantity": 0,
+          "admin_graphql_api_id": "gid://shopster/ProductVariant/43352254578776",
+          "image_id": null
+        },
+        {
+          "id": 43352254611544,
+          "product_id": 8518159106136,
+          "title": "Second",
+          "price": "20.00",
+          "position": 2,
+          "inventory_policy": "deny",
+          "compare_at_price": null,
+          "option1": "Second",
+          "option2": null,
+          "option3": null,
+          "created_at": "2025-11-06T21:55:36-05:00",
+          "updated_at": "2025-11-06T21:55:36-05:00",
+          "taxable": true,
+          "barcode": null,
+          "fulfillment_service": "manual",
+          "grams": 0,
+          "inventory_management": null,
+          "requires_shipping": true,
+          "sku": "123",
+          "weight": 0.0,
+          "weight_unit": "lb",
+          "inventory_item_id": 45445525471320,
+          "inventory_quantity": 0,
+          "old_inventory_quantity": 0,
+          "admin_graphql_api_id": "gid://shopster/ProductVariant/43352254611544",
+          "image_id": null
+        }
+      ],
+      "options": [
+        {
+          "id": 11295844008024,
+          "product_id": 8518159106136,
+          "name": "Title",
+          "position": 1,
+          "values": [
+            "First",
+            "Second"
+          ]
+        }
+      ],
+      "images": [],
+      "image": null
+    },
+    "8517887361112": {
+      "id": 8517887361112,
+      "title": "Test Product",
+      "body_html": "<strong>Good snowboard!</strong>",
+      "vendor": "Burton",
+      "product_type": "Snowboard",
+      "created_at": "2025-11-06T15:04:00-05:00",
+      "handle": "test-product",
+      "updated_at": "2025-11-07T04:34:06-05:00",
+      "published_at": "2025-11-06T15:04:00-05:00",
+      "template_suffix": null,
+      "published_scope": "global",
+      "tags": "",
+      "status": "active",
+      "admin_graphql_api_id": "gid://shopster/Product/8517887361112",
+      "variants": [
+        {
+          "id": 43350951985240,
+          "product_id": 8517887361112,
+          "title": "Default Title",
+          "price": "0.00",
+          "position": 1,
+          "inventory_policy": "deny",
+          "compare_at_price": null,
+          "option1": "Default Title",
+          "option2": null,
+          "option3": null,
+          "created_at": "2025-11-06T15:04:00-05:00",
+          "updated_at": "2025-11-06T15:04:00-05:00",
+          "taxable": true,
+          "barcode": null,
+          "fulfillment_service": "manual",
+          "grams": 0,
+          "inventory_management": null,
+          "requires_shipping": true,
+          "sku": null,
+          "weight": 0.0,
+          "weight_unit": "lb",
+          "inventory_item_id": 45444206067800,
+          "inventory_quantity": 0,
+          "old_inventory_quantity": 0,
+          "admin_graphql_api_id": "gid://shopster/ProductVariant/43350951985240",
+          "image_id": null
+        }
+      ],
+      "options": [
+        {
+          "id": 11295510298712,
+          "product_id": 8517887361112,
+          "name": "Title",
+          "position": 1,
+          "values": [
+            "Default Title"
+          ]
+        }
+      ],
+      "images": [],
+      "image": null
+    },
+    "8517898207320": {
+      "id": 8517898207320,
+      "title": "Test Product",
+      "body_html": "<strong>Test Product Body</strong>",
+      "vendor": "Test Vendor",
+      "product_type": "Test",
+      "created_at": "2025-11-06T16:28:42-05:00",
+      "handle": "test-product-1",
+      "updated_at": "2025-11-06T21:26:57-05:00",
+      "published_at": "2025-11-06T16:28:42-05:00",
+      "template_suffix": null,
+      "published_scope": "global",
+      "tags": "",
+      "status": "active",
+      "admin_graphql_api_id": "gid://shopster/Product/8517898207320",
+      "variants": [
+        {
+          "id": 43351037935704,
+          "product_id": 8517898207320,
+          "title": "Default Title",
+          "price": "20.00",
+          "position": 1,
+          "inventory_policy": "deny",
+          "compare_at_price": null,
+          "option1": "Default Title",
+          "option2": null,
+          "option3": null,
+          "created_at": "2025-11-06T16:28:43-05:00",
+          "updated_at": "2025-11-06T16:29:01-05:00",
+          "taxable": true,
+          "barcode": null,
+          "fulfillment_service": "manual",
+          "grams": 0,
+          "inventory_management": null,
+          "requires_shipping": true,
+          "sku": null,
+          "weight": 0.0,
+          "weight_unit": "lb",
+          "inventory_item_id": 45444298932312,
+          "inventory_quantity": 100,
+          "old_inventory_quantity": 100,
+          "admin_graphql_api_id": "gid://shopster/ProductVariant/43351037935704",
+          "image_id": null
+        }
+      ],
+      "options": [
+        {
+          "id": 11295525371992,
+          "product_id": 8517898207320,
+          "name": "Title",
+          "position": 1,
+          "values": [
+            "Default Title"
+          ]
+        }
+      ],
+      "images": [],
+      "image": null
+    }
+  },
+  "orders": {
+    "6294406103128": {
+      "id": 6294406103128,
+      "admin_graphql_api_id": "gid://shopster/Order/6294406103128",
+      "app_id": 292836933633,
+      "browser_ip": null,
+      "buyer_accepts_marketing": false,
+      "cancel_reason": null,
+      "cancelled_at": null,
+      "cart_token": null,
+      "checkout_id": null,
+      "checkout_token": null,
+      "client_details": null,
+      "closed_at": null,
+      "confirmation_number": "AL86QWJI5",
+      "confirmed": true,
+      "created_at": "2025-11-06T21:55:41-05:00",
+      "currency": "USD",
+      "current_subtotal_price": "10.00",
+      "current_subtotal_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "current_total_additional_fees_set": null,
+      "current_total_discounts": "0.00",
+      "current_total_discounts_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "current_total_duties_set": null,
+      "current_total_price": "10.00",
+      "current_total_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "current_total_tax": "0.00",
+      "current_total_tax_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "customer_locale": null,
+      "device_id": null,
+      "discount_codes": [],
+      "duties_included": false,
+      "estimated_taxes": false,
+      "financial_status": "paid",
+      "fulfillment_status": null,
+      "landing_site": null,
+      "landing_site_ref": null,
+      "location_id": null,
+      "merchant_business_entity_id": "26567049304",
+      "merchant_of_record_app_id": null,
+      "name": "#1013",
+      "note": null,
+      "note_attributes": [],
+      "number": 13,
+      "order_number": 1013,
+      "original_total_additional_fees_set": null,
+      "original_total_duties_set": null,
+      "payment_gateway_names": [],
+      "po_number": null,
+      "presentment_currency": "USD",
+      "processed_at": "2025-11-06T21:55:41-05:00",
+      "reference": null,
+      "referring_site": null,
+      "source_identifier": null,
+      "source_name": "292836933633",
+      "source_url": null,
+      "subtotal_price": "10.00",
+      "subtotal_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "tags": "",
+      "tax_exempt": false,
+      "tax_lines": [],
+      "taxes_included": false,
+      "test": false,
+      "token": "31ffa0a7061434a3e254481fa4264d2d",
+      "total_cash_rounding_payment_adjustment_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_cash_rounding_refund_adjustment_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_discounts": "0.00",
+      "total_discounts_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_line_items_price": "10.00",
+      "total_line_items_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_outstanding": "10.00",
+      "total_price": "10.00",
+      "total_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_shipping_price_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_tax": "0.00",
+      "total_tax_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_tip_received": "0.00",
+      "total_weight": 0,
+      "updated_at": "2025-11-06T21:56:42-05:00",
+      "user_id": null,
+      "billing_address": null,
+      "customer": null,
+      "discount_applications": [],
+      "fulfillments": [],
+      "line_items": [
+        {
+          "id": 14942880366680,
+          "admin_graphql_api_id": "gid://shopster/LineItem/14942880366680",
+          "attributed_staffs": [],
+          "current_quantity": 1,
+          "fulfillable_quantity": 1,
+          "fulfillment_service": "manual",
+          "fulfillment_status": null,
+          "gift_card": false,
+          "grams": 0,
+          "name": "Burton Custom Freestyle 151 - First",
+          "price": "10.00",
+          "price_set": {
+            "shop_money": {
+              "amount": "10.00",
+              "currency_code": "USD"
+            },
+            "presentment_money": {
+              "amount": "10.00",
+              "currency_code": "USD"
+            }
+          },
+          "product_exists": true,
+          "product_id": 8518159106136,
+          "properties": [],
+          "quantity": 1,
+          "requires_shipping": true,
+          "sku": "123",
+          "taxable": true,
+          "title": "Burton Custom Freestyle 151",
+          "total_discount": "0.00",
+          "total_discount_set": {
+            "shop_money": {
+              "amount": "0.00",
+              "currency_code": "USD"
+            },
+            "presentment_money": {
+              "amount": "0.00",
+              "currency_code": "USD"
+            }
+          },
+          "variant_id": 43352254578776,
+          "variant_inventory_management": null,
+          "variant_title": "First",
+          "vendor": "Burton",
+          "tax_lines": [],
+          "duties": [],
+          "discount_allocations": []
+        }
+      ],
+      "payment_terms": null,
+      "refunds": [],
+      "shipping_address": null,
+      "shipping_lines": []
+    },
+    "6294404726872": {
+      "id": 6294404726872,
+      "admin_graphql_api_id": "gid://shopster/Order/6294404726872",
+      "app_id": 292836933633,
+      "browser_ip": null,
+      "buyer_accepts_marketing": false,
+      "cancel_reason": null,
+      "cancelled_at": null,
+      "cart_token": null,
+      "checkout_id": null,
+      "checkout_token": null,
+      "client_details": null,
+      "closed_at": null,
+      "confirmation_number": "T25W5ZXKK",
+      "confirmed": true,
+      "created_at": "2025-11-06T21:54:32-05:00",
+      "currency": "USD",
+      "current_subtotal_price": "10.00",
+      "current_subtotal_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "current_total_additional_fees_set": null,
+      "current_total_discounts": "0.00",
+      "current_total_discounts_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "current_total_duties_set": null,
+      "current_total_price": "10.00",
+      "current_total_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "current_total_tax": "0.00",
+      "current_total_tax_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "customer_locale": null,
+      "device_id": null,
+      "discount_codes": [],
+      "duties_included": false,
+      "estimated_taxes": false,
+      "financial_status": "paid",
+      "fulfillment_status": null,
+      "landing_site": null,
+      "landing_site_ref": null,
+      "location_id": null,
+      "merchant_business_entity_id": "26567049304",
+      "merchant_of_record_app_id": null,
+      "name": "#1012",
+      "note": null,
+      "note_attributes": [],
+      "number": 12,
+      "order_number": 1012,
+      "original_total_additional_fees_set": null,
+      "original_total_duties_set": null,
+      "payment_gateway_names": [],
+      "po_number": null,
+      "presentment_currency": "USD",
+      "processed_at": "2025-11-06T21:54:32-05:00",
+      "reference": null,
+      "referring_site": null,
+      "source_identifier": null,
+      "source_name": "292836933633",
+      "source_url": null,
+      "subtotal_price": "10.00",
+      "subtotal_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "tags": "",
+      "tax_exempt": false,
+      "tax_lines": [],
+      "taxes_included": false,
+      "test": false,
+      "token": "106337873c0526214bf9380de6b4bc9f",
+      "total_cash_rounding_payment_adjustment_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_cash_rounding_refund_adjustment_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_discounts": "0.00",
+      "total_discounts_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_line_items_price": "10.00",
+      "total_line_items_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_outstanding": "10.00",
+      "total_price": "10.00",
+      "total_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_shipping_price_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_tax": "0.00",
+      "total_tax_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_tip_received": "0.00",
+      "total_weight": 0,
+      "updated_at": "2025-11-06T21:55:33-05:00",
+      "user_id": null,
+      "billing_address": null,
+      "customer": null,
+      "discount_applications": [],
+      "fulfillments": [],
+      "line_items": [
+        {
+          "id": 14942877646936,
+          "admin_graphql_api_id": "gid://shopster/LineItem/14942877646936",
+          "attributed_staffs": [],
+          "current_quantity": 1,
+          "fulfillable_quantity": 1,
+          "fulfillment_service": "manual",
+          "fulfillment_status": null,
+          "gift_card": false,
+          "grams": 0,
+          "name": "Burton Custom Freestyle 151 - First",
+          "price": "10.00",
+          "price_set": {
+            "shop_money": {
+              "amount": "10.00",
+              "currency_code": "USD"
+            },
+            "presentment_money": {
+              "amount": "10.00",
+              "currency_code": "USD"
+            }
+          },
+          "product_exists": true,
+          "product_id": 8518157566040,
+          "properties": [],
+          "quantity": 1,
+          "requires_shipping": true,
+          "sku": "123",
+          "taxable": true,
+          "title": "Burton Custom Freestyle 151",
+          "total_discount": "0.00",
+          "total_discount_set": {
+            "shop_money": {
+              "amount": "0.00",
+              "currency_code": "USD"
+            },
+            "presentment_money": {
+              "amount": "0.00",
+              "currency_code": "USD"
+            }
+          },
+          "variant_id": 43352252285016,
+          "variant_inventory_management": null,
+          "variant_title": "First",
+          "vendor": "Burton",
+          "tax_lines": [],
+          "duties": [],
+          "discount_allocations": []
+        }
+      ],
+      "payment_terms": null,
+      "refunds": [],
+      "shipping_address": null,
+      "shipping_lines": []
+    },
+    "6293938143320": {
+      "id": 6293938143320,
+      "admin_graphql_api_id": "gid://shopster/Order/6293938143320",
+      "app_id": 292836933633,
+      "browser_ip": null,
+      "buyer_accepts_marketing": false,
+      "cancel_reason": "other",
+      "cancelled_at": "2025-11-06T15:31:19-05:00",
+      "cart_token": null,
+      "checkout_id": null,
+      "checkout_token": null,
+      "client_details": null,
+      "closed_at": null,
+      "confirmation_number": "3DX5YKG5A",
+      "confirmed": true,
+      "created_at": "2025-11-06T15:30:53-05:00",
+      "currency": "USD",
+      "current_subtotal_price": "74.99",
+      "current_subtotal_price_set": {
+        "shop_money": {
+          "amount": "74.99",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "74.99",
+          "currency_code": "USD"
+        }
+      },
+      "current_total_additional_fees_set": null,
+      "current_total_discounts": "0.00",
+      "current_total_discounts_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "current_total_duties_set": null,
+      "current_total_price": "74.99",
+      "current_total_price_set": {
+        "shop_money": {
+          "amount": "74.99",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "74.99",
+          "currency_code": "USD"
+        }
+      },
+      "current_total_tax": "0.00",
+      "current_total_tax_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "customer_locale": null,
+      "device_id": null,
+      "discount_codes": [],
+      "duties_included": false,
+      "estimated_taxes": false,
+      "financial_status": "paid",
+      "fulfillment_status": null,
+      "landing_site": null,
+      "landing_site_ref": null,
+      "location_id": null,
+      "merchant_business_entity_id": "26567049304",
+      "merchant_of_record_app_id": null,
+      "name": "#1011",
+      "note": null,
+      "note_attributes": [],
+      "number": 11,
+      "order_number": 1011,
+      "original_total_additional_fees_set": null,
+      "original_total_duties_set": null,
+      "payment_gateway_names": [],
+      "po_number": null,
+      "presentment_currency": "USD",
+      "processed_at": "2025-11-06T15:30:53-05:00",
+      "reference": null,
+      "referring_site": null,
+      "source_identifier": null,
+      "source_name": "292836933633",
+      "source_url": null,
+      "subtotal_price": "74.99",
+      "subtotal_price_set": {
+        "shop_money": {
+          "amount": "74.99",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "74.99",
+          "currency_code": "USD"
+        }
+      },
+      "tags": "",
+      "tax_exempt": false,
+      "tax_lines": [],
+      "taxes_included": false,
+      "test": false,
+      "token": "6f623f3038d9b99587b33b5569afa3b2",
+      "total_cash_rounding_payment_adjustment_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_cash_rounding_refund_adjustment_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_discounts": "0.00",
+      "total_discounts_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_line_items_price": "74.99",
+      "total_line_items_price_set": {
+        "shop_money": {
+          "amount": "74.99",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "74.99",
+          "currency_code": "USD"
+        }
+      },
+      "total_outstanding": "74.99",
+      "total_price": "74.99",
+      "total_price_set": {
+        "shop_money": {
+          "amount": "74.99",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "74.99",
+          "currency_code": "USD"
+        }
+      },
+      "total_shipping_price_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_tax": "0.00",
+      "total_tax_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_tip_received": "0.00",
+      "total_weight": 0,
+      "updated_at": "2025-11-06T15:31:54-05:00",
+      "user_id": null,
+      "billing_address": null,
+      "customer": {
+        "id": 8514150989912,
+        "created_at": "2025-11-06T15:30:42-05:00",
+        "updated_at": "2025-11-06T15:30:53-05:00",
+        "state": "disabled",
+        "note": null,
+        "verified_email": true,
+        "multipass_identifier": null,
+        "tax_exempt": false,
+        "email_marketing_consent": {
+          "state": "not_subscribed",
+          "opt_in_level": "single_opt_in",
+          "consent_updated_at": null
+        },
+        "sms_marketing_consent": null,
+        "tags": "",
+        "currency": "USD",
+        "tax_exemptions": [],
+        "admin_graphql_api_id": "gid://shopster/Customer/8514150989912"
+      },
+      "discount_applications": [],
+      "fulfillments": [],
+      "line_items": [
+        {
+          "id": 14941879042136,
+          "admin_graphql_api_id": "gid://shopster/LineItem/14941879042136",
+          "attributed_staffs": [],
+          "current_quantity": 1,
+          "fulfillable_quantity": 1,
+          "fulfillment_service": "manual",
+          "fulfillment_status": null,
+          "gift_card": false,
+          "grams": 0,
+          "name": "Big Brown Bear Boots",
+          "price": "74.99",
+          "price_set": {
+            "shop_money": {
+              "amount": "74.99",
+              "currency_code": "USD"
+            },
+            "presentment_money": {
+              "amount": "74.99",
+              "currency_code": "USD"
+            }
+          },
+          "product_exists": false,
+          "product_id": null,
+          "properties": [],
+          "quantity": 1,
+          "requires_shipping": true,
+          "sku": null,
+          "taxable": true,
+          "title": "Big Brown Bear Boots",
+          "total_discount": "0.00",
+          "total_discount_set": {
+            "shop_money": {
+              "amount": "0.00",
+              "currency_code": "USD"
+            },
+            "presentment_money": {
+              "amount": "0.00",
+              "currency_code": "USD"
+            }
+          },
+          "variant_id": null,
+          "variant_inventory_management": null,
+          "variant_title": null,
+          "vendor": null,
+          "tax_lines": [],
+          "duties": [],
+          "discount_allocations": []
+        }
+      ],
+      "payment_terms": null,
+      "refunds": [],
+      "shipping_address": null,
+      "shipping_lines": []
+    },
+    "6293935063128": {
+      "id": 6293935063128,
+      "admin_graphql_api_id": "gid://shopster/Order/6293935063128",
+      "app_id": 292836933633,
+      "browser_ip": null,
+      "buyer_accepts_marketing": true,
+      "cancel_reason": "other",
+      "cancelled_at": "2025-11-06T15:29:37-05:00",
+      "cart_token": null,
+      "checkout_id": null,
+      "checkout_token": null,
+      "client_details": null,
+      "closed_at": "2025-11-06T15:30:03-05:00",
+      "confirmation_number": "G6JRTR8IL",
+      "confirmed": true,
+      "created_at": "2025-11-06T15:28:41-05:00",
+      "currency": "USD",
+      "current_subtotal_price": "10.00",
+      "current_subtotal_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "current_total_additional_fees_set": null,
+      "current_total_discounts": "0.00",
+      "current_total_discounts_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "current_total_duties_set": null,
+      "current_total_price": "10.00",
+      "current_total_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "current_total_tax": "0.00",
+      "current_total_tax_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "customer_locale": null,
+      "device_id": null,
+      "discount_codes": [],
+      "duties_included": false,
+      "estimated_taxes": false,
+      "financial_status": "paid",
+      "fulfillment_status": null,
+      "landing_site": null,
+      "landing_site_ref": null,
+      "location_id": null,
+      "merchant_business_entity_id": "26567049304",
+      "merchant_of_record_app_id": null,
+      "name": "#1010",
+      "note": null,
+      "note_attributes": [],
+      "number": 10,
+      "order_number": 1010,
+      "original_total_additional_fees_set": null,
+      "original_total_duties_set": null,
+      "payment_gateway_names": [],
+      "po_number": null,
+      "presentment_currency": "USD",
+      "processed_at": "2025-11-06T15:28:41-05:00",
+      "reference": null,
+      "referring_site": null,
+      "source_identifier": null,
+      "source_name": "292836933633",
+      "source_url": null,
+      "subtotal_price": "10.00",
+      "subtotal_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "tags": "",
+      "tax_exempt": false,
+      "tax_lines": [],
+      "taxes_included": false,
+      "test": false,
+      "token": "8bb132e7ec68561f7c66ead042a2981e",
+      "total_cash_rounding_payment_adjustment_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_cash_rounding_refund_adjustment_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_discounts": "0.00",
+      "total_discounts_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_line_items_price": "10.00",
+      "total_line_items_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_outstanding": "10.00",
+      "total_price": "10.00",
+      "total_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_shipping_price_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_tax": "0.00",
+      "total_tax_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_tip_received": "0.00",
+      "total_weight": 0,
+      "updated_at": "2025-11-06T15:30:03-05:00",
+      "user_id": null,
+      "billing_address": null,
+      "customer": {
+        "id": 8514143486040,
+        "created_at": "2025-11-06T15:28:29-05:00",
+        "updated_at": "2025-11-06T15:28:54-05:00",
+        "state": "disabled",
+        "note": null,
+        "verified_email": true,
+        "multipass_identifier": null,
+        "tax_exempt": false,
+        "email_marketing_consent": {
+          "state": "unsubscribed",
+          "opt_in_level": "single_opt_in",
+          "consent_updated_at": "2025-11-06T15:28:54-05:00"
+        },
+        "sms_marketing_consent": null,
+        "tags": "test",
+        "currency": "USD",
+        "tax_exemptions": [],
+        "admin_graphql_api_id": "gid://shopster/Customer/8514143486040"
+      },
+      "discount_applications": [],
+      "fulfillments": [],
+      "line_items": [
+        {
+          "id": 14941872554072,
+          "admin_graphql_api_id": "gid://shopster/LineItem/14941872554072",
+          "attributed_staffs": [],
+          "current_quantity": 1,
+          "fulfillable_quantity": 1,
+          "fulfillment_service": "manual",
+          "fulfillment_status": null,
+          "gift_card": false,
+          "grams": 100,
+          "name": "Big Brown Bear",
+          "price": "10.00",
+          "price_set": {
+            "shop_money": {
+              "amount": "10.00",
+              "currency_code": "USD"
+            },
+            "presentment_money": {
+              "amount": "10.00",
+              "currency_code": "USD"
+            }
+          },
+          "product_exists": false,
+          "product_id": null,
+          "properties": [],
+          "quantity": 1,
+          "requires_shipping": true,
+          "sku": null,
+          "taxable": true,
+          "title": "Big Brown Bear",
+          "total_discount": "0.00",
+          "total_discount_set": {
+            "shop_money": {
+              "amount": "0.00",
+              "currency_code": "USD"
+            },
+            "presentment_money": {
+              "amount": "0.00",
+              "currency_code": "USD"
+            }
+          },
+          "variant_id": null,
+          "variant_inventory_management": null,
+          "variant_title": null,
+          "vendor": null,
+          "tax_lines": [],
+          "duties": [],
+          "discount_allocations": []
+        }
+      ],
+      "payment_terms": null,
+      "refunds": [],
+      "shipping_address": null,
+      "shipping_lines": []
+    },
+    "6293930508376": {
+      "id": 6293930508376,
+      "admin_graphql_api_id": "gid://shopster/Order/6293930508376",
+      "app_id": 292836933633,
+      "browser_ip": null,
+      "buyer_accepts_marketing": false,
+      "cancel_reason": "other",
+      "cancelled_at": "2025-11-06T15:26:03-05:00",
+      "cart_token": null,
+      "checkout_id": null,
+      "checkout_token": null,
+      "client_details": null,
+      "closed_at": "2025-11-06T15:25:41-05:00",
+      "confirmation_number": "54KDUAP9C",
+      "confirmed": true,
+      "created_at": "2025-11-06T15:25:18-05:00",
+      "currency": "USD",
+      "current_subtotal_price": "10.00",
+      "current_subtotal_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "current_total_additional_fees_set": null,
+      "current_total_discounts": "0.00",
+      "current_total_discounts_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "current_total_duties_set": null,
+      "current_total_price": "10.00",
+      "current_total_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "current_total_tax": "0.00",
+      "current_total_tax_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "customer_locale": null,
+      "device_id": null,
+      "discount_codes": [],
+      "duties_included": false,
+      "estimated_taxes": false,
+      "financial_status": "paid",
+      "fulfillment_status": null,
+      "landing_site": null,
+      "landing_site_ref": null,
+      "location_id": null,
+      "merchant_business_entity_id": "26567049304",
+      "merchant_of_record_app_id": null,
+      "name": "#1009",
+      "note": null,
+      "note_attributes": [],
+      "number": 9,
+      "order_number": 1009,
+      "original_total_additional_fees_set": null,
+      "original_total_duties_set": null,
+      "payment_gateway_names": [],
+      "po_number": null,
+      "presentment_currency": "USD",
+      "processed_at": "2025-11-06T15:25:18-05:00",
+      "reference": null,
+      "referring_site": null,
+      "source_identifier": null,
+      "source_name": "292836933633",
+      "source_url": null,
+      "subtotal_price": "10.00",
+      "subtotal_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "tags": "",
+      "tax_exempt": false,
+      "tax_lines": [],
+      "taxes_included": false,
+      "test": false,
+      "token": "9a39028a2a2c266e22fdfb92871e6890",
+      "total_cash_rounding_payment_adjustment_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_cash_rounding_refund_adjustment_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_discounts": "0.00",
+      "total_discounts_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_line_items_price": "10.00",
+      "total_line_items_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_outstanding": "10.00",
+      "total_price": "10.00",
+      "total_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_shipping_price_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_tax": "0.00",
+      "total_tax_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_tip_received": "0.00",
+      "total_weight": 0,
+      "updated_at": "2025-11-06T15:26:19-05:00",
+      "user_id": null,
+      "billing_address": null,
+      "customer": {
+        "id": 8506558480472,
+        "created_at": "2025-11-02T14:49:31-05:00",
+        "updated_at": "2025-11-06T15:25:19-05:00",
+        "state": "disabled",
+        "note": null,
+        "verified_email": true,
+        "multipass_identifier": null,
+        "tax_exempt": false,
+        "email_marketing_consent": {
+          "state": "not_subscribed",
+          "opt_in_level": "single_opt_in",
+          "consent_updated_at": null
+        },
+        "sms_marketing_consent": null,
+        "tags": "",
+        "currency": "USD",
+        "tax_exemptions": [],
+        "admin_graphql_api_id": "gid://shopster/Customer/8506558480472"
+      },
+      "discount_applications": [],
+      "fulfillments": [],
+      "line_items": [
+        {
+          "id": 14941862395992,
+          "admin_graphql_api_id": "gid://shopster/LineItem/14941862395992",
+          "attributed_staffs": [],
+          "current_quantity": 1,
+          "fulfillable_quantity": 1,
+          "fulfillment_service": "manual",
+          "fulfillment_status": null,
+          "gift_card": false,
+          "grams": 200,
+          "name": "Big Brown Bear",
+          "price": "10.00",
+          "price_set": {
+            "shop_money": {
+              "amount": "10.00",
+              "currency_code": "USD"
+            },
+            "presentment_money": {
+              "amount": "10.00",
+              "currency_code": "USD"
+            }
+          },
+          "product_exists": false,
+          "product_id": null,
+          "properties": [],
+          "quantity": 1,
+          "requires_shipping": true,
+          "sku": null,
+          "taxable": true,
+          "title": "Big Brown Bear",
+          "total_discount": "0.00",
+          "total_discount_set": {
+            "shop_money": {
+              "amount": "0.00",
+              "currency_code": "USD"
+            },
+            "presentment_money": {
+              "amount": "0.00",
+              "currency_code": "USD"
+            }
+          },
+          "variant_id": null,
+          "variant_inventory_management": null,
+          "variant_title": null,
+          "vendor": null,
+          "tax_lines": [],
+          "duties": [],
+          "discount_allocations": []
+        }
+      ],
+      "payment_terms": null,
+      "refunds": [],
+      "shipping_address": null,
+      "shipping_lines": []
+    },
+    "6293926543448": {
+      "id": 6293926543448,
+      "admin_graphql_api_id": "gid://shopster/Order/6293926543448",
+      "app_id": 292836933633,
+      "browser_ip": null,
+      "buyer_accepts_marketing": false,
+      "cancel_reason": "other",
+      "cancelled_at": "2025-11-06T15:23:03-05:00",
+      "cart_token": null,
+      "checkout_id": null,
+      "checkout_token": null,
+      "client_details": null,
+      "closed_at": null,
+      "confirmation_number": "0GGMLJ5TX",
+      "confirmed": true,
+      "created_at": "2025-11-06T15:22:46-05:00",
+      "currency": "USD",
+      "current_subtotal_price": "10.00",
+      "current_subtotal_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "current_total_additional_fees_set": null,
+      "current_total_discounts": "0.00",
+      "current_total_discounts_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "current_total_duties_set": null,
+      "current_total_price": "10.00",
+      "current_total_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "current_total_tax": "0.00",
+      "current_total_tax_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "customer_locale": null,
+      "device_id": null,
+      "discount_codes": [],
+      "duties_included": false,
+      "estimated_taxes": false,
+      "financial_status": "paid",
+      "fulfillment_status": null,
+      "landing_site": null,
+      "landing_site_ref": null,
+      "location_id": null,
+      "merchant_business_entity_id": "26567049304",
+      "merchant_of_record_app_id": null,
+      "name": "#1008",
+      "note": null,
+      "note_attributes": [],
+      "number": 8,
+      "order_number": 1008,
+      "original_total_additional_fees_set": null,
+      "original_total_duties_set": null,
+      "payment_gateway_names": [],
+      "po_number": null,
+      "presentment_currency": "USD",
+      "processed_at": "2025-11-06T15:22:46-05:00",
+      "reference": null,
+      "referring_site": null,
+      "source_identifier": null,
+      "source_name": "292836933633",
+      "source_url": null,
+      "subtotal_price": "10.00",
+      "subtotal_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "tags": "",
+      "tax_exempt": false,
+      "tax_lines": [],
+      "taxes_included": false,
+      "test": false,
+      "token": "9f29a050588e37d3cf21923be92179cc",
+      "total_cash_rounding_payment_adjustment_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_cash_rounding_refund_adjustment_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_discounts": "0.00",
+      "total_discounts_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_line_items_price": "10.00",
+      "total_line_items_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_outstanding": "10.00",
+      "total_price": "10.00",
+      "total_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_shipping_price_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_tax": "0.00",
+      "total_tax_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_tip_received": "0.00",
+      "total_weight": 0,
+      "updated_at": "2025-11-06T15:23:47-05:00",
+      "user_id": null,
+      "billing_address": null,
+      "customer": {
+        "id": 8514116190296,
+        "created_at": "2025-11-06T15:09:47-05:00",
+        "updated_at": "2025-11-06T15:22:46-05:00",
+        "state": "disabled",
+        "note": null,
+        "verified_email": true,
+        "multipass_identifier": null,
+        "tax_exempt": false,
+        "email_marketing_consent": {
+          "state": "not_subscribed",
+          "opt_in_level": "single_opt_in",
+          "consent_updated_at": null
+        },
+        "sms_marketing_consent": null,
+        "tags": "",
+        "currency": "USD",
+        "tax_exemptions": [],
+        "admin_graphql_api_id": "gid://shopster/Customer/8514116190296"
+      },
+      "discount_applications": [],
+      "fulfillments": [],
+      "line_items": [
+        {
+          "id": 14941854597208,
+          "admin_graphql_api_id": "gid://shopster/LineItem/14941854597208",
+          "attributed_staffs": [],
+          "current_quantity": 1,
+          "fulfillable_quantity": 1,
+          "fulfillment_service": "manual",
+          "fulfillment_status": null,
+          "gift_card": false,
+          "grams": 200,
+          "name": "Big Brown Bear",
+          "price": "10.00",
+          "price_set": {
+            "shop_money": {
+              "amount": "10.00",
+              "currency_code": "USD"
+            },
+            "presentment_money": {
+              "amount": "10.00",
+              "currency_code": "USD"
+            }
+          },
+          "product_exists": false,
+          "product_id": null,
+          "properties": [],
+          "quantity": 1,
+          "requires_shipping": true,
+          "sku": null,
+          "taxable": true,
+          "title": "Big Brown Bear",
+          "total_discount": "0.00",
+          "total_discount_set": {
+            "shop_money": {
+              "amount": "0.00",
+              "currency_code": "USD"
+            },
+            "presentment_money": {
+              "amount": "0.00",
+              "currency_code": "USD"
+            }
+          },
+          "variant_id": null,
+          "variant_inventory_management": null,
+          "variant_title": null,
+          "vendor": null,
+          "tax_lines": [],
+          "duties": [],
+          "discount_allocations": []
+        }
+      ],
+      "payment_terms": null,
+      "refunds": [],
+      "shipping_address": null,
+      "shipping_lines": []
+    },
+    "6293908455512": {
+      "id": 6293908455512,
+      "admin_graphql_api_id": "gid://shopster/Order/6293908455512",
+      "app_id": 292836933633,
+      "browser_ip": null,
+      "buyer_accepts_marketing": false,
+      "cancel_reason": null,
+      "cancelled_at": null,
+      "cart_token": null,
+      "checkout_id": null,
+      "checkout_token": null,
+      "client_details": null,
+      "closed_at": null,
+      "confirmation_number": "AFC471HTZ",
+      "confirmed": true,
+      "created_at": "2025-11-06T15:08:52-05:00",
+      "currency": "USD",
+      "current_subtotal_price": "10.00",
+      "current_subtotal_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "current_total_additional_fees_set": null,
+      "current_total_discounts": "0.00",
+      "current_total_discounts_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "current_total_duties_set": null,
+      "current_total_price": "10.00",
+      "current_total_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "current_total_tax": "0.00",
+      "current_total_tax_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "customer_locale": null,
+      "device_id": null,
+      "discount_codes": [],
+      "duties_included": false,
+      "estimated_taxes": false,
+      "financial_status": "paid",
+      "fulfillment_status": null,
+      "landing_site": null,
+      "landing_site_ref": null,
+      "location_id": null,
+      "merchant_business_entity_id": "26567049304",
+      "merchant_of_record_app_id": null,
+      "name": "#1007",
+      "note": "This is a test order.",
+      "note_attributes": [],
+      "number": 7,
+      "order_number": 1007,
+      "original_total_additional_fees_set": null,
+      "original_total_duties_set": null,
+      "payment_gateway_names": [],
+      "po_number": null,
+      "presentment_currency": "USD",
+      "processed_at": "2025-11-06T15:08:52-05:00",
+      "reference": null,
+      "referring_site": null,
+      "source_identifier": null,
+      "source_name": "292836933633",
+      "source_url": null,
+      "subtotal_price": "10.00",
+      "subtotal_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "tags": "order, test",
+      "tax_exempt": false,
+      "tax_lines": [],
+      "taxes_included": false,
+      "test": false,
+      "token": "014cba9d569245ca106454ecc4dd765f",
+      "total_cash_rounding_payment_adjustment_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_cash_rounding_refund_adjustment_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_discounts": "0.00",
+      "total_discounts_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_line_items_price": "10.00",
+      "total_line_items_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_outstanding": "10.00",
+      "total_price": "10.00",
+      "total_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_shipping_price_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_tax": "0.00",
+      "total_tax_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_tip_received": "0.00",
+      "total_weight": 0,
+      "updated_at": "2025-11-06T15:09:52-05:00",
+      "user_id": null,
+      "billing_address": null,
+      "customer": {
+        "id": 8506558480472,
+        "created_at": "2025-11-02T14:49:31-05:00",
+        "updated_at": "2025-11-06T15:25:19-05:00",
+        "state": "disabled",
+        "note": null,
+        "verified_email": true,
+        "multipass_identifier": null,
+        "tax_exempt": false,
+        "email_marketing_consent": {
+          "state": "not_subscribed",
+          "opt_in_level": "single_opt_in",
+          "consent_updated_at": null
+        },
+        "sms_marketing_consent": null,
+        "tags": "",
+        "currency": "USD",
+        "tax_exemptions": [],
+        "admin_graphql_api_id": "gid://shopster/Customer/8506558480472"
+      },
+      "discount_applications": [],
+      "fulfillments": [],
+      "line_items": [
+        {
+          "id": 14941814915160,
+          "admin_graphql_api_id": "gid://shopster/LineItem/14941814915160",
+          "attributed_staffs": [],
+          "current_quantity": 1,
+          "fulfillable_quantity": 1,
+          "fulfillment_service": "manual",
+          "fulfillment_status": null,
+          "gift_card": false,
+          "grams": 200,
+          "name": "Big Brown Bear",
+          "price": "10.00",
+          "price_set": {
+            "shop_money": {
+              "amount": "10.00",
+              "currency_code": "USD"
+            },
+            "presentment_money": {
+              "amount": "10.00",
+              "currency_code": "USD"
+            }
+          },
+          "product_exists": false,
+          "product_id": null,
+          "properties": [],
+          "quantity": 1,
+          "requires_shipping": true,
+          "sku": null,
+          "taxable": true,
+          "title": "Big Brown Bear",
+          "total_discount": "0.00",
+          "total_discount_set": {
+            "shop_money": {
+              "amount": "0.00",
+              "currency_code": "USD"
+            },
+            "presentment_money": {
+              "amount": "0.00",
+              "currency_code": "USD"
+            }
+          },
+          "variant_id": null,
+          "variant_inventory_management": null,
+          "variant_title": null,
+          "vendor": null,
+          "tax_lines": [],
+          "duties": [],
+          "discount_allocations": []
+        }
+      ],
+      "payment_terms": null,
+      "refunds": [],
+      "shipping_address": null,
+      "shipping_lines": []
+    },
+    "6293903507544": {
+      "id": 6293903507544,
+      "admin_graphql_api_id": "gid://shopster/Order/6293903507544",
+      "app_id": 292836933633,
+      "browser_ip": null,
+      "buyer_accepts_marketing": false,
+      "cancel_reason": "other",
+      "cancelled_at": "2025-11-06T15:05:17-05:00",
+      "cart_token": null,
+      "checkout_id": null,
+      "checkout_token": null,
+      "client_details": null,
+      "closed_at": "2025-11-06T15:05:26-05:00",
+      "confirmation_number": "NEHGXXGVQ",
+      "confirmed": true,
+      "created_at": "2025-11-06T15:05:02-05:00",
+      "currency": "USD",
+      "current_subtotal_price": "10.00",
+      "current_subtotal_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "current_total_additional_fees_set": null,
+      "current_total_discounts": "0.00",
+      "current_total_discounts_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "current_total_duties_set": null,
+      "current_total_price": "10.00",
+      "current_total_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "current_total_tax": "0.00",
+      "current_total_tax_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "customer_locale": null,
+      "device_id": null,
+      "discount_codes": [],
+      "duties_included": false,
+      "estimated_taxes": false,
+      "financial_status": "paid",
+      "fulfillment_status": null,
+      "landing_site": null,
+      "landing_site_ref": null,
+      "location_id": null,
+      "merchant_business_entity_id": "26567049304",
+      "merchant_of_record_app_id": null,
+      "name": "#1006",
+      "note": null,
+      "note_attributes": [],
+      "number": 6,
+      "order_number": 1006,
+      "original_total_additional_fees_set": null,
+      "original_total_duties_set": null,
+      "payment_gateway_names": [],
+      "po_number": null,
+      "presentment_currency": "USD",
+      "processed_at": "2025-11-06T15:05:02-05:00",
+      "reference": null,
+      "referring_site": null,
+      "source_identifier": null,
+      "source_name": "292836933633",
+      "source_url": null,
+      "subtotal_price": "10.00",
+      "subtotal_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "tags": "",
+      "tax_exempt": false,
+      "tax_lines": [],
+      "taxes_included": false,
+      "test": false,
+      "token": "15f36c1e4a570238ee7de4a2ad5ec358",
+      "total_cash_rounding_payment_adjustment_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_cash_rounding_refund_adjustment_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_discounts": "0.00",
+      "total_discounts_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_line_items_price": "10.00",
+      "total_line_items_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_outstanding": "10.00",
+      "total_price": "10.00",
+      "total_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_shipping_price_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_tax": "0.00",
+      "total_tax_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_tip_received": "0.00",
+      "total_weight": 0,
+      "updated_at": "2025-11-06T15:06:03-05:00",
+      "user_id": null,
+      "billing_address": null,
+      "customer": null,
+      "discount_applications": [],
+      "fulfillments": [],
+      "line_items": [
+        {
+          "id": 14941803446360,
+          "admin_graphql_api_id": "gid://shopster/LineItem/14941803446360",
+          "attributed_staffs": [],
+          "current_quantity": 1,
+          "fulfillable_quantity": 1,
+          "fulfillment_service": "manual",
+          "fulfillment_status": null,
+          "gift_card": false,
+          "grams": 200,
+          "name": "Big Brown Bear",
+          "price": "10.00",
+          "price_set": {
+            "shop_money": {
+              "amount": "10.00",
+              "currency_code": "USD"
+            },
+            "presentment_money": {
+              "amount": "10.00",
+              "currency_code": "USD"
+            }
+          },
+          "product_exists": false,
+          "product_id": null,
+          "properties": [],
+          "quantity": 1,
+          "requires_shipping": true,
+          "sku": null,
+          "taxable": true,
+          "title": "Big Brown Bear",
+          "total_discount": "0.00",
+          "total_discount_set": {
+            "shop_money": {
+              "amount": "0.00",
+              "currency_code": "USD"
+            },
+            "presentment_money": {
+              "amount": "0.00",
+              "currency_code": "USD"
+            }
+          },
+          "variant_id": null,
+          "variant_inventory_management": null,
+          "variant_title": null,
+          "vendor": null,
+          "tax_lines": [],
+          "duties": [],
+          "discount_allocations": []
+        }
+      ],
+      "payment_terms": null,
+      "refunds": [],
+      "shipping_address": null,
+      "shipping_lines": []
+    },
+    "6293902458968": {
+      "id": 6293902458968,
+      "admin_graphql_api_id": "gid://shopster/Order/6293902458968",
+      "app_id": 292836933633,
+      "browser_ip": null,
+      "buyer_accepts_marketing": false,
+      "cancel_reason": null,
+      "cancelled_at": null,
+      "cart_token": null,
+      "checkout_id": null,
+      "checkout_token": null,
+      "client_details": null,
+      "closed_at": null,
+      "confirmation_number": "NIH1CJH39",
+      "confirmed": true,
+      "created_at": "2025-11-06T15:04:17-05:00",
+      "currency": "USD",
+      "current_subtotal_price": "10.00",
+      "current_subtotal_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "current_total_additional_fees_set": null,
+      "current_total_discounts": "0.00",
+      "current_total_discounts_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "current_total_duties_set": null,
+      "current_total_price": "10.00",
+      "current_total_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "current_total_tax": "0.00",
+      "current_total_tax_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "customer_locale": null,
+      "device_id": null,
+      "discount_codes": [],
+      "duties_included": false,
+      "estimated_taxes": false,
+      "financial_status": "paid",
+      "fulfillment_status": null,
+      "landing_site": null,
+      "landing_site_ref": null,
+      "location_id": null,
+      "merchant_business_entity_id": "26567049304",
+      "merchant_of_record_app_id": null,
+      "name": "#1005",
+      "note": null,
+      "note_attributes": [],
+      "number": 5,
+      "order_number": 1005,
+      "original_total_additional_fees_set": null,
+      "original_total_duties_set": null,
+      "payment_gateway_names": [],
+      "po_number": null,
+      "presentment_currency": "USD",
+      "processed_at": "2025-11-06T15:04:17-05:00",
+      "reference": null,
+      "referring_site": null,
+      "source_identifier": null,
+      "source_name": "292836933633",
+      "source_url": null,
+      "subtotal_price": "10.00",
+      "subtotal_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "tags": "",
+      "tax_exempt": false,
+      "tax_lines": [],
+      "taxes_included": false,
+      "test": false,
+      "token": "fa6dbf241ae68919f14d449f89814734",
+      "total_cash_rounding_payment_adjustment_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_cash_rounding_refund_adjustment_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_discounts": "0.00",
+      "total_discounts_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_line_items_price": "10.00",
+      "total_line_items_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_outstanding": "10.00",
+      "total_price": "10.00",
+      "total_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_shipping_price_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_tax": "0.00",
+      "total_tax_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_tip_received": "0.00",
+      "total_weight": 0,
+      "updated_at": "2025-11-06T15:05:18-05:00",
+      "user_id": null,
+      "billing_address": null,
+      "customer": null,
+      "discount_applications": [],
+      "fulfillments": [],
+      "line_items": [
+        {
+          "id": 14941801644120,
+          "admin_graphql_api_id": "gid://shopster/LineItem/14941801644120",
+          "attributed_staffs": [],
+          "current_quantity": 1,
+          "fulfillable_quantity": 1,
+          "fulfillment_service": "manual",
+          "fulfillment_status": null,
+          "gift_card": false,
+          "grams": 100,
+          "name": "Big Brown Bear",
+          "price": "10.00",
+          "price_set": {
+            "shop_money": {
+              "amount": "10.00",
+              "currency_code": "USD"
+            },
+            "presentment_money": {
+              "amount": "10.00",
+              "currency_code": "USD"
+            }
+          },
+          "product_exists": false,
+          "product_id": null,
+          "properties": [],
+          "quantity": 1,
+          "requires_shipping": true,
+          "sku": null,
+          "taxable": true,
+          "title": "Big Brown Bear",
+          "total_discount": "0.00",
+          "total_discount_set": {
+            "shop_money": {
+              "amount": "0.00",
+              "currency_code": "USD"
+            },
+            "presentment_money": {
+              "amount": "0.00",
+              "currency_code": "USD"
+            }
+          },
+          "variant_id": null,
+          "variant_inventory_management": null,
+          "variant_title": null,
+          "vendor": null,
+          "tax_lines": [],
+          "duties": [],
+          "discount_allocations": []
+        }
+      ],
+      "payment_terms": null,
+      "refunds": [],
+      "shipping_address": null,
+      "shipping_lines": []
+    },
+    "6288438558808": {
+      "id": 6288438558808,
+      "admin_graphql_api_id": "gid://shopster/Order/6288438558808",
+      "app_id": 292836933633,
+      "browser_ip": null,
+      "buyer_accepts_marketing": false,
+      "cancel_reason": "other",
+      "cancelled_at": "2025-11-02T14:53:05-05:00",
+      "cart_token": null,
+      "checkout_id": null,
+      "checkout_token": null,
+      "client_details": null,
+      "closed_at": "2025-11-02T14:52:56-05:00",
+      "confirmation_number": "8EZD69XFD",
+      "confirmed": true,
+      "created_at": "2025-11-02T14:52:36-05:00",
+      "currency": "USD",
+      "current_subtotal_price": "10.00",
+      "current_subtotal_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "current_total_additional_fees_set": null,
+      "current_total_discounts": "0.00",
+      "current_total_discounts_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "current_total_duties_set": null,
+      "current_total_price": "10.00",
+      "current_total_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "current_total_tax": "0.00",
+      "current_total_tax_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "customer_locale": null,
+      "device_id": null,
+      "discount_codes": [],
+      "duties_included": false,
+      "estimated_taxes": false,
+      "financial_status": "paid",
+      "fulfillment_status": null,
+      "landing_site": null,
+      "landing_site_ref": null,
+      "location_id": null,
+      "merchant_business_entity_id": "26567049304",
+      "merchant_of_record_app_id": null,
+      "name": "#1004",
+      "note": null,
+      "note_attributes": [],
+      "number": 4,
+      "order_number": 1004,
+      "original_total_additional_fees_set": null,
+      "original_total_duties_set": null,
+      "payment_gateway_names": [],
+      "po_number": null,
+      "presentment_currency": "USD",
+      "processed_at": "2025-11-02T14:52:36-05:00",
+      "reference": null,
+      "referring_site": null,
+      "source_identifier": null,
+      "source_name": "292836933633",
+      "source_url": null,
+      "subtotal_price": "10.00",
+      "subtotal_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "tags": "",
+      "tax_exempt": false,
+      "tax_lines": [],
+      "taxes_included": false,
+      "test": false,
+      "token": "cd33fe71b2f68aa8aea6da060c31d7df",
+      "total_cash_rounding_payment_adjustment_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_cash_rounding_refund_adjustment_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_discounts": "0.00",
+      "total_discounts_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_line_items_price": "10.00",
+      "total_line_items_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_outstanding": "10.00",
+      "total_price": "10.00",
+      "total_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_shipping_price_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_tax": "0.00",
+      "total_tax_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_tip_received": "0.00",
+      "total_weight": 0,
+      "updated_at": "2025-11-02T14:53:37-05:00",
+      "user_id": null,
+      "billing_address": null,
+      "customer": null,
+      "discount_applications": [],
+      "fulfillments": [],
+      "line_items": [
+        {
+          "id": 14930908807256,
+          "admin_graphql_api_id": "gid://shopster/LineItem/14930908807256",
+          "attributed_staffs": [],
+          "current_quantity": 1,
+          "fulfillable_quantity": 1,
+          "fulfillment_service": "manual",
+          "fulfillment_status": null,
+          "gift_card": false,
+          "grams": 200,
+          "name": "Big Brown Bear",
+          "price": "10.00",
+          "price_set": {
+            "shop_money": {
+              "amount": "10.00",
+              "currency_code": "USD"
+            },
+            "presentment_money": {
+              "amount": "10.00",
+              "currency_code": "USD"
+            }
+          },
+          "product_exists": false,
+          "product_id": null,
+          "properties": [],
+          "quantity": 1,
+          "requires_shipping": true,
+          "sku": null,
+          "taxable": true,
+          "title": "Big Brown Bear",
+          "total_discount": "0.00",
+          "total_discount_set": {
+            "shop_money": {
+              "amount": "0.00",
+              "currency_code": "USD"
+            },
+            "presentment_money": {
+              "amount": "0.00",
+              "currency_code": "USD"
+            }
+          },
+          "variant_id": null,
+          "variant_inventory_management": null,
+          "variant_title": null,
+          "vendor": null,
+          "tax_lines": [],
+          "duties": [],
+          "discount_allocations": []
+        }
+      ],
+      "payment_terms": null,
+      "refunds": [],
+      "shipping_address": null,
+      "shipping_lines": []
+    },
+    "6288435740760": {
+      "id": 6288435740760,
+      "admin_graphql_api_id": "gid://shopster/Order/6288435740760",
+      "app_id": 292836933633,
+      "browser_ip": null,
+      "buyer_accepts_marketing": false,
+      "cancel_reason": "other",
+      "cancelled_at": "2025-11-02T14:50:13-05:00",
+      "cart_token": null,
+      "checkout_id": null,
+      "checkout_token": null,
+      "client_details": null,
+      "closed_at": null,
+      "confirmation_number": "4GJHCJ069",
+      "confirmed": true,
+      "created_at": "2025-11-02T14:49:52-05:00",
+      "currency": "USD",
+      "current_subtotal_price": "10.00",
+      "current_subtotal_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "current_total_additional_fees_set": null,
+      "current_total_discounts": "0.00",
+      "current_total_discounts_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "current_total_duties_set": null,
+      "current_total_price": "10.00",
+      "current_total_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "current_total_tax": "0.00",
+      "current_total_tax_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "customer_locale": null,
+      "device_id": null,
+      "discount_codes": [],
+      "duties_included": false,
+      "estimated_taxes": false,
+      "financial_status": "paid",
+      "fulfillment_status": null,
+      "landing_site": null,
+      "landing_site_ref": null,
+      "location_id": null,
+      "merchant_business_entity_id": "26567049304",
+      "merchant_of_record_app_id": null,
+      "name": "#1003",
+      "note": null,
+      "note_attributes": [],
+      "number": 3,
+      "order_number": 1003,
+      "original_total_additional_fees_set": null,
+      "original_total_duties_set": null,
+      "payment_gateway_names": [],
+      "po_number": null,
+      "presentment_currency": "USD",
+      "processed_at": "2025-11-02T14:49:52-05:00",
+      "reference": null,
+      "referring_site": null,
+      "source_identifier": null,
+      "source_name": "292836933633",
+      "source_url": null,
+      "subtotal_price": "10.00",
+      "subtotal_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "tags": "",
+      "tax_exempt": false,
+      "tax_lines": [],
+      "taxes_included": false,
+      "test": false,
+      "token": "e980442b23c5f964ef426bb799bade73",
+      "total_cash_rounding_payment_adjustment_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_cash_rounding_refund_adjustment_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_discounts": "0.00",
+      "total_discounts_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_line_items_price": "10.00",
+      "total_line_items_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_outstanding": "10.00",
+      "total_price": "10.00",
+      "total_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_shipping_price_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_tax": "0.00",
+      "total_tax_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_tip_received": "0.00",
+      "total_weight": 0,
+      "updated_at": "2025-11-02T14:50:53-05:00",
+      "user_id": null,
+      "billing_address": null,
+      "customer": {
+        "id": 8506558480472,
+        "created_at": "2025-11-02T14:49:31-05:00",
+        "updated_at": "2025-11-06T15:25:19-05:00",
+        "state": "disabled",
+        "note": null,
+        "verified_email": true,
+        "multipass_identifier": null,
+        "tax_exempt": false,
+        "email_marketing_consent": {
+          "state": "not_subscribed",
+          "opt_in_level": "single_opt_in",
+          "consent_updated_at": null
+        },
+        "sms_marketing_consent": null,
+        "tags": "",
+        "currency": "USD",
+        "tax_exemptions": [],
+        "admin_graphql_api_id": "gid://shopster/Customer/8506558480472"
+      },
+      "discount_applications": [],
+      "fulfillments": [],
+      "line_items": [
+        {
+          "id": 14930902909016,
+          "admin_graphql_api_id": "gid://shopster/LineItem/14930902909016",
+          "attributed_staffs": [],
+          "current_quantity": 1,
+          "fulfillable_quantity": 1,
+          "fulfillment_service": "manual",
+          "fulfillment_status": null,
+          "gift_card": false,
+          "grams": 0,
+          "name": "Big Brown Bear",
+          "price": "10.00",
+          "price_set": {
+            "shop_money": {
+              "amount": "10.00",
+              "currency_code": "USD"
+            },
+            "presentment_money": {
+              "amount": "10.00",
+              "currency_code": "USD"
+            }
+          },
+          "product_exists": false,
+          "product_id": null,
+          "properties": [],
+          "quantity": 1,
+          "requires_shipping": true,
+          "sku": null,
+          "taxable": true,
+          "title": "Big Brown Bear",
+          "total_discount": "0.00",
+          "total_discount_set": {
+            "shop_money": {
+              "amount": "0.00",
+              "currency_code": "USD"
+            },
+            "presentment_money": {
+              "amount": "0.00",
+              "currency_code": "USD"
+            }
+          },
+          "variant_id": null,
+          "variant_inventory_management": null,
+          "variant_title": null,
+          "vendor": null,
+          "tax_lines": [],
+          "duties": [],
+          "discount_allocations": []
+        }
+      ],
+      "payment_terms": null,
+      "refunds": [],
+      "shipping_address": null,
+      "shipping_lines": []
+    },
+    "6288434430040": {
+      "id": 6288434430040,
+      "admin_graphql_api_id": "gid://shopster/Order/6288434430040",
+      "app_id": 292836933633,
+      "browser_ip": null,
+      "buyer_accepts_marketing": false,
+      "cancel_reason": "other",
+      "cancelled_at": "2025-11-02T14:53:08-05:00",
+      "cart_token": null,
+      "checkout_id": null,
+      "checkout_token": null,
+      "client_details": null,
+      "closed_at": null,
+      "confirmation_number": "ETV6ZI54T",
+      "confirmed": true,
+      "created_at": "2025-11-02T14:48:46-05:00",
+      "currency": "USD",
+      "current_subtotal_price": "10.00",
+      "current_subtotal_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "current_total_additional_fees_set": null,
+      "current_total_discounts": "0.00",
+      "current_total_discounts_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "current_total_duties_set": null,
+      "current_total_price": "10.00",
+      "current_total_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "current_total_tax": "0.00",
+      "current_total_tax_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "customer_locale": null,
+      "device_id": null,
+      "discount_codes": [],
+      "duties_included": false,
+      "estimated_taxes": false,
+      "financial_status": "paid",
+      "fulfillment_status": null,
+      "landing_site": null,
+      "landing_site_ref": null,
+      "location_id": null,
+      "merchant_business_entity_id": "26567049304",
+      "merchant_of_record_app_id": null,
+      "name": "#1002",
+      "note": "This is a test order.",
+      "note_attributes": [],
+      "number": 2,
+      "order_number": 1002,
+      "original_total_additional_fees_set": null,
+      "original_total_duties_set": null,
+      "payment_gateway_names": [],
+      "po_number": null,
+      "presentment_currency": "USD",
+      "processed_at": "2025-11-02T14:48:46-05:00",
+      "reference": null,
+      "referring_site": null,
+      "source_identifier": null,
+      "source_name": "292836933633",
+      "source_url": null,
+      "subtotal_price": "10.00",
+      "subtotal_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "tags": "",
+      "tax_exempt": false,
+      "tax_lines": [],
+      "taxes_included": false,
+      "test": false,
+      "token": "1511f3b48a463be50ba239873dbd49c4",
+      "total_cash_rounding_payment_adjustment_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_cash_rounding_refund_adjustment_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_discounts": "0.00",
+      "total_discounts_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_line_items_price": "10.00",
+      "total_line_items_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_outstanding": "10.00",
+      "total_price": "10.00",
+      "total_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_shipping_price_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_tax": "0.00",
+      "total_tax_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_tip_received": "0.00",
+      "total_weight": 0,
+      "updated_at": "2025-11-02T14:53:08-05:00",
+      "user_id": null,
+      "billing_address": {
+        "province": "Ontario",
+        "country": "Canada",
+        "country_code": "CA",
+        "province_code": "ON"
+      },
+      "customer": {
+        "id": 8506557136984,
+        "created_at": "2025-11-02T14:48:46-05:00",
+        "updated_at": "2025-11-02T14:48:46-05:00",
+        "state": "disabled",
+        "note": null,
+        "verified_email": true,
+        "multipass_identifier": null,
+        "tax_exempt": false,
+        "email_marketing_consent": null,
+        "sms_marketing_consent": null,
+        "tags": "",
+        "currency": "USD",
+        "tax_exemptions": [],
+        "admin_graphql_api_id": "gid://shopster/Customer/8506557136984",
+        "default_address": {
+          "id": 9732066771032,
+          "customer_id": 8506557136984,
+          "company": null,
+          "province": "Ontario",
+          "country": "Canada",
+          "province_code": "ON",
+          "country_code": "CA",
+          "country_name": "Canada",
+          "default": true
+        }
+      },
+      "discount_applications": [],
+      "fulfillments": [],
+      "line_items": [
+        {
+          "id": 14930900549720,
+          "admin_graphql_api_id": "gid://shopster/LineItem/14930900549720",
+          "attributed_staffs": [],
+          "current_quantity": 1,
+          "fulfillable_quantity": 1,
+          "fulfillment_service": "manual",
+          "fulfillment_status": null,
+          "gift_card": false,
+          "grams": 0,
+          "name": "Big Brown Bear",
+          "price": "10.00",
+          "price_set": {
+            "shop_money": {
+              "amount": "10.00",
+              "currency_code": "USD"
+            },
+            "presentment_money": {
+              "amount": "10.00",
+              "currency_code": "USD"
+            }
+          },
+          "product_exists": false,
+          "product_id": null,
+          "properties": [],
+          "quantity": 1,
+          "requires_shipping": true,
+          "sku": null,
+          "taxable": true,
+          "title": "Big Brown Bear",
+          "total_discount": "0.00",
+          "total_discount_set": {
+            "shop_money": {
+              "amount": "0.00",
+              "currency_code": "USD"
+            },
+            "presentment_money": {
+              "amount": "0.00",
+              "currency_code": "USD"
+            }
+          },
+          "variant_id": null,
+          "variant_inventory_management": null,
+          "variant_title": null,
+          "vendor": null,
+          "tax_lines": [],
+          "duties": [],
+          "discount_allocations": []
+        }
+      ],
+      "payment_terms": null,
+      "refunds": [],
+      "shipping_address": {
+        "province": "Ontario",
+        "country": "Canada",
+        "country_code": "CA",
+        "province_code": "ON"
+      },
+      "shipping_lines": []
+    },
+    "6288430563416": {
+      "id": 6288430563416,
+      "admin_graphql_api_id": "gid://shopster/Order/6288430563416",
+      "app_id": 292836933633,
+      "browser_ip": null,
+      "buyer_accepts_marketing": false,
+      "cancel_reason": "other",
+      "cancelled_at": "2025-11-02T14:45:28-05:00",
+      "cart_token": null,
+      "checkout_id": null,
+      "checkout_token": null,
+      "client_details": null,
+      "closed_at": "2025-11-02T14:45:34-05:00",
+      "confirmation_number": "KCRQAUVP6",
+      "confirmed": true,
+      "created_at": "2025-11-02T14:45:19-05:00",
+      "currency": "USD",
+      "current_subtotal_price": "10.00",
+      "current_subtotal_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "current_total_additional_fees_set": null,
+      "current_total_discounts": "0.00",
+      "current_total_discounts_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "current_total_duties_set": null,
+      "current_total_price": "10.00",
+      "current_total_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "current_total_tax": "0.00",
+      "current_total_tax_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "customer_locale": null,
+      "device_id": null,
+      "discount_codes": [],
+      "duties_included": false,
+      "estimated_taxes": false,
+      "financial_status": "paid",
+      "fulfillment_status": null,
+      "landing_site": null,
+      "landing_site_ref": null,
+      "location_id": null,
+      "merchant_business_entity_id": "26567049304",
+      "merchant_of_record_app_id": null,
+      "name": "#1001",
+      "note": null,
+      "note_attributes": [],
+      "number": 1,
+      "order_number": 1001,
+      "original_total_additional_fees_set": null,
+      "original_total_duties_set": null,
+      "payment_gateway_names": [],
+      "po_number": null,
+      "presentment_currency": "USD",
+      "processed_at": "2025-11-02T14:45:19-05:00",
+      "reference": null,
+      "referring_site": null,
+      "source_identifier": null,
+      "source_name": "292836933633",
+      "source_url": null,
+      "subtotal_price": "10.00",
+      "subtotal_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "tags": "",
+      "tax_exempt": false,
+      "tax_lines": [],
+      "taxes_included": false,
+      "test": false,
+      "token": "01e074d2fa1c1f3f54b713c6057064bb",
+      "total_cash_rounding_payment_adjustment_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_cash_rounding_refund_adjustment_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_discounts": "0.00",
+      "total_discounts_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_line_items_price": "10.00",
+      "total_line_items_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_outstanding": "10.00",
+      "total_price": "10.00",
+      "total_price_set": {
+        "shop_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "10.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_shipping_price_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_tax": "0.00",
+      "total_tax_set": {
+        "shop_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        },
+        "presentment_money": {
+          "amount": "0.00",
+          "currency_code": "USD"
+        }
+      },
+      "total_tip_received": "0.00",
+      "total_weight": 0,
+      "updated_at": "2025-11-02T14:46:20-05:00",
+      "user_id": null,
+      "billing_address": null,
+      "customer": null,
+      "discount_applications": [],
+      "fulfillments": [],
+      "line_items": [
+        {
+          "id": 14930892324952,
+          "admin_graphql_api_id": "gid://shopster/LineItem/14930892324952",
+          "attributed_staffs": [],
+          "current_quantity": 1,
+          "fulfillable_quantity": 1,
+          "fulfillment_service": "manual",
+          "fulfillment_status": null,
+          "gift_card": false,
+          "grams": 0,
+          "name": "Burton Custom Freestyle 151 - First",
+          "price": "10.00",
+          "price_set": {
+            "shop_money": {
+              "amount": "10.00",
+              "currency_code": "USD"
+            },
+            "presentment_money": {
+              "amount": "10.00",
+              "currency_code": "USD"
+            }
+          },
+          "product_exists": false,
+          "product_id": null,
+          "properties": [],
+          "quantity": 1,
+          "requires_shipping": true,
+          "sku": "123",
+          "taxable": true,
+          "title": "Burton Custom Freestyle 151",
+          "total_discount": "0.00",
+          "total_discount_set": {
+            "shop_money": {
+              "amount": "0.00",
+              "currency_code": "USD"
+            },
+            "presentment_money": {
+              "amount": "0.00",
+              "currency_code": "USD"
+            }
+          },
+          "variant_id": null,
+          "variant_inventory_management": null,
+          "variant_title": "First",
+          "vendor": "Burton",
+          "tax_lines": [],
+          "duties": [],
+          "discount_allocations": []
+        }
+      ],
+      "payment_terms": null,
+      "refunds": [],
+      "shipping_address": null,
+      "shipping_lines": []
+    }
+  },
+  "customers": {
+    "8754888114264": {
+      "id": 8754888114264,
+      "created_at": "2025-12-21T22:45:15-05:00",
+      "updated_at": "2025-12-21T22:45:15-05:00",
+      "orders_count": 0,
+      "state": "disabled",
+      "total_spent": "0.00",
+      "last_order_id": null,
+      "note": null,
+      "verified_email": true,
+      "multipass_identifier": null,
+      "tax_exempt": false,
+      "tags": "",
+      "last_order_name": null,
+      "currency": "USD",
+      "addresses": [],
+      "tax_exemptions": [],
+      "email_marketing_consent": {
+        "state": "not_subscribed",
+        "opt_in_level": "single_opt_in",
+        "consent_updated_at": null
+      },
+      "sms_marketing_consent": null,
+      "admin_graphql_api_id": "gid://shopster/Customer/8754888114264"
+    },
+    "8754887458904": {
+      "id": 8754887458904,
+      "created_at": "2025-12-21T22:44:56-05:00",
+      "updated_at": "2025-12-21T22:44:56-05:00",
+      "orders_count": 0,
+      "state": "disabled",
+      "total_spent": "0.00",
+      "last_order_id": null,
+      "note": null,
+      "verified_email": true,
+      "multipass_identifier": null,
+      "tax_exempt": false,
+      "tags": "",
+      "last_order_name": null,
+      "currency": "USD",
+      "addresses": [],
+      "tax_exemptions": [],
+      "email_marketing_consent": {
+        "state": "not_subscribed",
+        "opt_in_level": "single_opt_in",
+        "consent_updated_at": null
+      },
+      "sms_marketing_consent": null,
+      "admin_graphql_api_id": "gid://shopster/Customer/8754887458904"
+    },
+    "8517678956632": {
+      "id": 8517678956632,
+      "created_at": "2025-11-08T09:47:34-05:00",
+      "updated_at": "2025-11-08T09:47:34-05:00",
+      "orders_count": 0,
+      "state": "disabled",
+      "total_spent": "0.00",
+      "last_order_id": null,
+      "note": null,
+      "verified_email": true,
+      "multipass_identifier": null,
+      "tax_exempt": false,
+      "tags": "",
+      "last_order_name": null,
+      "currency": "USD",
+      "addresses": [],
+      "tax_exemptions": [],
+      "email_marketing_consent": {
+        "state": "not_subscribed",
+        "opt_in_level": "single_opt_in",
+        "consent_updated_at": null
+      },
+      "sms_marketing_consent": null,
+      "admin_graphql_api_id": "gid://shopster/Customer/8517678956632"
+    },
+    "8517678792792": {
+      "id": 8517678792792,
+      "created_at": "2025-11-08T09:47:29-05:00",
+      "updated_at": "2025-11-08T09:47:29-05:00",
+      "orders_count": 0,
+      "state": "disabled",
+      "total_spent": "0.00",
+      "last_order_id": null,
+      "note": null,
+      "verified_email": true,
+      "multipass_identifier": null,
+      "tax_exempt": false,
+      "tags": "",
+      "last_order_name": null,
+      "currency": "USD",
+      "addresses": [],
+      "tax_exemptions": [],
+      "email_marketing_consent": {
+        "state": "not_subscribed",
+        "opt_in_level": "single_opt_in",
+        "consent_updated_at": null
+      },
+      "sms_marketing_consent": null,
+      "admin_graphql_api_id": "gid://shopster/Customer/8517678792792"
+    },
+    "8514150989912": {
+      "id": 8514150989912,
+      "created_at": "2025-11-06T15:30:42-05:00",
+      "updated_at": "2025-11-06T15:30:53-05:00",
+      "orders_count": 1,
+      "state": "disabled",
+      "total_spent": "74.99",
+      "last_order_id": 6293938143320,
+      "note": null,
+      "verified_email": true,
+      "multipass_identifier": null,
+      "tax_exempt": false,
+      "tags": "",
+      "last_order_name": "#1011",
+      "currency": "USD",
+      "addresses": [],
+      "tax_exemptions": [],
+      "email_marketing_consent": {
+        "state": "not_subscribed",
+        "opt_in_level": "single_opt_in",
+        "consent_updated_at": null
+      },
+      "sms_marketing_consent": null,
+      "admin_graphql_api_id": "gid://shopster/Customer/8514150989912"
+    },
+    "8514143486040": {
+      "id": 8514143486040,
+      "created_at": "2025-11-06T15:28:29-05:00",
+      "updated_at": "2025-11-06T15:28:54-05:00",
+      "orders_count": 1,
+      "state": "disabled",
+      "total_spent": "10.00",
+      "last_order_id": 6293935063128,
+      "note": null,
+      "verified_email": true,
+      "multipass_identifier": null,
+      "tax_exempt": false,
+      "tags": "test",
+      "last_order_name": "#1010",
+      "currency": "USD",
+      "addresses": [],
+      "tax_exemptions": [],
+      "email_marketing_consent": {
+        "state": "unsubscribed",
+        "opt_in_level": "single_opt_in",
+        "consent_updated_at": "2025-11-06T15:28:54-05:00"
+      },
+      "sms_marketing_consent": null,
+      "admin_graphql_api_id": "gid://shopster/Customer/8514143486040"
+    },
+    "8514116190296": {
+      "id": 8514116190296,
+      "created_at": "2025-11-06T15:09:47-05:00",
+      "updated_at": "2025-11-06T15:22:46-05:00",
+      "orders_count": 1,
+      "state": "disabled",
+      "total_spent": "10.00",
+      "last_order_id": 6293926543448,
+      "note": null,
+      "verified_email": true,
+      "multipass_identifier": null,
+      "tax_exempt": false,
+      "tags": "",
+      "last_order_name": "#1008",
+      "currency": "USD",
+      "addresses": [],
+      "tax_exemptions": [],
+      "email_marketing_consent": {
+        "state": "not_subscribed",
+        "opt_in_level": "single_opt_in",
+        "consent_updated_at": null
+      },
+      "sms_marketing_consent": null,
+      "admin_graphql_api_id": "gid://shopster/Customer/8514116190296"
+    },
+    "8506558480472": {
+      "id": 8506558480472,
+      "created_at": "2025-11-02T14:49:31-05:00",
+      "updated_at": "2025-11-06T15:25:19-05:00",
+      "orders_count": 3,
+      "state": "disabled",
+      "total_spent": "30.00",
+      "last_order_id": 6293930508376,
+      "note": null,
+      "verified_email": true,
+      "multipass_identifier": null,
+      "tax_exempt": false,
+      "tags": "",
+      "last_order_name": "#1009",
+      "currency": "USD",
+      "addresses": [],
+      "tax_exemptions": [],
+      "email_marketing_consent": {
+        "state": "not_subscribed",
+        "opt_in_level": "single_opt_in",
+        "consent_updated_at": null
+      },
+      "sms_marketing_consent": null,
+      "admin_graphql_api_id": "gid://shopster/Customer/8506558480472"
+    },
+    "8506557136984": {
+      "id": 8506557136984,
+      "created_at": "2025-11-02T14:48:46-05:00",
+      "updated_at": "2025-11-02T14:48:46-05:00",
+      "orders_count": 1,
+      "state": "disabled",
+      "total_spent": "10.00",
+      "last_order_id": 6288434430040,
+      "note": null,
+      "verified_email": true,
+      "multipass_identifier": null,
+      "tax_exempt": false,
+      "tags": "",
+      "last_order_name": "#1002",
+      "currency": "USD",
+      "addresses": [
+        {
+          "id": 9732066771032,
+          "customer_id": 8506557136984,
+          "company": null,
+          "province": "Ontario",
+          "country": "Canada",
+          "province_code": "ON",
+          "country_code": "CA",
+          "country_name": "Canada",
+          "default": true
+        }
+      ],
+      "tax_exemptions": [],
+      "email_marketing_consent": null,
+      "sms_marketing_consent": null,
+      "admin_graphql_api_id": "gid://shopster/Customer/8506557136984",
+      "default_address": {
+        "id": 9732066771032,
+        "customer_id": 8506557136984,
+        "company": null,
+        "province": "Ontario",
+        "country": "Canada",
+        "province_code": "ON",
+        "country_code": "CA",
+        "country_name": "Canada",
+        "default": true
+      }
+    }
+  },
+  "draft_orders": {
+    "994387460184": {
+      "id": 994387460184,
+      "note": "This is a test note.",
+      "taxes_included": false,
+      "currency": "USD",
+      "invoice_sent_at": null,
+      "created_at": "2025-11-02T14:47:20-05:00",
+      "updated_at": "2025-11-02T14:47:36-05:00",
+      "tax_exempt": false,
+      "completed_at": null,
+      "name": "#D11",
+      "allow_discount_codes_in_checkout?": false,
+      "b2b?": false,
+      "status": "open",
+      "line_items": [
+        {
+          "id": 57681049190488,
+          "variant_id": null,
+          "product_id": null,
+          "title": "Test Product",
+          "variant_title": null,
+          "sku": null,
+          "vendor": null,
+          "quantity": 1,
+          "requires_shipping": false,
+          "taxable": true,
+          "gift_card": false,
+          "fulfillment_service": "manual",
+          "grams": 0,
+          "tax_lines": [],
+          "applied_discount": null,
+          "name": "Test Product",
+          "properties": [],
+          "custom": true,
+          "price": "10.00",
+          "admin_graphql_api_id": "gid://shopster/DraftOrderLineItem/57681049190488"
+        }
+      ],
+      "api_client_id": 292836933633,
+      "shipping_address": null,
+      "billing_address": null,
+      "invoice_url": "https://zendo-test-dev.myshopster.com/68732158040/invoices/a0e2521dada59debeb36912b3a8aca1f",
+      "created_on_api_version_handle": "2025-01",
+      "applied_discount": null,
+      "order_id": null,
+      "shipping_line": null,
+      "tax_lines": [],
+      "tags": "",
+      "note_attributes": [],
+      "total_price": "10.00",
+      "subtotal_price": "10.00",
+      "total_tax": "0.00",
+      "payment_terms": null,
+      "admin_graphql_api_id": "gid://shopster/DraftOrder/994387460184"
+    },
+    "994387656792": {
+      "id": 994387656792,
+      "note": "This is a test note.",
+      "taxes_included": false,
+      "currency": "USD",
+      "invoice_sent_at": null,
+      "created_at": "2025-11-02T14:51:11-05:00",
+      "updated_at": "2025-11-02T14:51:26-05:00",
+      "tax_exempt": false,
+      "completed_at": null,
+      "name": "#D12",
+      "allow_discount_codes_in_checkout?": false,
+      "b2b?": false,
+      "status": "open",
+      "line_items": [
+        {
+          "id": 57681049583704,
+          "variant_id": null,
+          "product_id": null,
+          "title": "custom item",
+          "variant_title": null,
+          "sku": null,
+          "vendor": null,
+          "quantity": 1,
+          "requires_shipping": false,
+          "taxable": true,
+          "gift_card": false,
+          "fulfillment_service": "manual",
+          "grams": 0,
+          "tax_lines": [],
+          "applied_discount": null,
+          "name": "custom item",
+          "properties": [],
+          "custom": true,
+          "price": "10.00",
+          "admin_graphql_api_id": "gid://shopster/DraftOrderLineItem/57681049583704"
+        }
+      ],
+      "api_client_id": 292836933633,
+      "shipping_address": {
+        "province": "Ontario",
+        "country": "Canada",
+        "country_code": "CA",
+        "province_code": "ON"
+      },
+      "billing_address": null,
+      "invoice_url": "https://zendo-test-dev.myshopster.com/68732158040/invoices/d0019d4e4398422e1d9dfaef2cca67cb",
+      "created_on_api_version_handle": "2025-01",
+      "applied_discount": null,
+      "order_id": null,
+      "shipping_line": null,
+      "tax_lines": [],
+      "tags": "",
+      "note_attributes": [],
+      "total_price": "10.00",
+      "subtotal_price": "10.00",
+      "total_tax": "0.00",
+      "payment_terms": null,
+      "admin_graphql_api_id": "gid://shopster/DraftOrder/994387656792"
+    },
+    "994387820632": {
+      "id": 994387820632,
+      "note": "This is an updated note.",
+      "taxes_included": false,
+      "currency": "USD",
+      "invoice_sent_at": null,
+      "created_at": "2025-11-02T14:53:26-05:00",
+      "updated_at": "2025-11-02T14:53:40-05:00",
+      "tax_exempt": false,
+      "completed_at": null,
+      "name": "#D13",
+      "allow_discount_codes_in_checkout?": false,
+      "b2b?": false,
+      "status": "open",
+      "line_items": [
+        {
+          "id": 57681049813080,
+          "variant_id": 43337641918552,
+          "product_id": 8512519045208,
+          "title": "Test Product",
+          "variant_title": null,
+          "sku": "TEST-SKU",
+          "vendor": "Test Vendor",
+          "quantity": 1,
+          "requires_shipping": true,
+          "taxable": true,
+          "gift_card": false,
+          "fulfillment_service": "manual",
+          "grams": 0,
+          "tax_lines": [],
+          "applied_discount": null,
+          "name": "Test Product",
+          "properties": [],
+          "custom": false,
+          "price": "10.00",
+          "admin_graphql_api_id": "gid://shopster/DraftOrderLineItem/57681049813080"
+        }
+      ],
+      "api_client_id": 292836933633,
+      "shipping_address": null,
+      "billing_address": null,
+      "invoice_url": "https://zendo-test-dev.myshopster.com/68732158040/invoices/4e5f8257c9566cbaae69495700c0b695",
+      "created_on_api_version_handle": "2025-01",
+      "applied_discount": null,
+      "order_id": null,
+      "shipping_line": null,
+      "tax_lines": [],
+      "tags": "",
+      "note_attributes": [],
+      "total_price": "10.00",
+      "subtotal_price": "10.00",
+      "total_tax": "0.00",
+      "payment_terms": null,
+      "admin_graphql_api_id": "gid://shopster/DraftOrder/994387820632"
+    },
+    "994947825752": {
+      "id": 994947825752,
+      "note": "This is a test note.",
+      "taxes_included": false,
+      "currency": "USD",
+      "invoice_sent_at": null,
+      "created_at": "2025-11-06T15:07:34-05:00",
+      "updated_at": "2025-11-06T15:07:46-05:00",
+      "tax_exempt": false,
+      "completed_at": null,
+      "name": "#D14",
+      "allow_discount_codes_in_checkout?": false,
+      "b2b?": false,
+      "status": "open",
+      "line_items": [
+        {
+          "id": 57683437846616,
+          "variant_id": 43350951985240,
+          "product_id": 8517887361112,
+          "title": "Test Product",
+          "variant_title": null,
+          "sku": "",
+          "vendor": "Burton",
+          "quantity": 1,
+          "requires_shipping": true,
+          "taxable": true,
+          "gift_card": false,
+          "fulfillment_service": "manual",
+          "grams": 0,
+          "tax_lines": [],
+          "applied_discount": null,
+          "name": "Test Product",
+          "properties": [],
+          "custom": false,
+          "price": "0.00",
+          "admin_graphql_api_id": "gid://shopster/DraftOrderLineItem/57683437846616"
+        }
+      ],
+      "api_client_id": 292836933633,
+      "shipping_address": null,
+      "billing_address": null,
+      "invoice_url": "https://zendo-test-dev.myshopster.com/68732158040/invoices/8520e2768c3356130be2e1cd000c1c3d",
+      "created_on_api_version_handle": "2025-01",
+      "applied_discount": null,
+      "order_id": null,
+      "shipping_line": null,
+      "tax_lines": [],
+      "tags": "",
+      "note_attributes": [],
+      "total_price": "0.00",
+      "subtotal_price": "0.00",
+      "total_tax": "0.00",
+      "payment_terms": null,
+      "admin_graphql_api_id": "gid://shopster/DraftOrder/994947825752"
+    },
+    "994950381656": {
+      "id": 994950381656,
+      "note": "This is a test note.",
+      "taxes_included": false,
+      "currency": "USD",
+      "invoice_sent_at": null,
+      "created_at": "2025-11-06T15:23:57-05:00",
+      "updated_at": "2025-11-06T15:24:14-05:00",
+      "tax_exempt": false,
+      "completed_at": null,
+      "name": "#D15",
+      "allow_discount_codes_in_checkout?": false,
+      "b2b?": false,
+      "status": "open",
+      "line_items": [
+        {
+          "id": 57683450658904,
+          "variant_id": null,
+          "product_id": null,
+          "title": "Test Product",
+          "variant_title": null,
+          "sku": null,
+          "vendor": null,
+          "quantity": 1,
+          "requires_shipping": false,
+          "taxable": true,
+          "gift_card": false,
+          "fulfillment_service": "manual",
+          "grams": 0,
+          "tax_lines": [],
+          "applied_discount": null,
+          "name": "Test Product",
+          "properties": [],
+          "custom": true,
+          "price": "10.00",
+          "admin_graphql_api_id": "gid://shopster/DraftOrderLineItem/57683450658904"
+        }
+      ],
+      "api_client_id": 292836933633,
+      "shipping_address": null,
+      "billing_address": null,
+      "invoice_url": "https://zendo-test-dev.myshopster.com/68732158040/invoices/c31986112b0162aafae8bb8f7f2bcf82",
+      "created_on_api_version_handle": "2025-01",
+      "applied_discount": null,
+      "order_id": null,
+      "shipping_line": null,
+      "tax_lines": [],
+      "tags": "",
+      "note_attributes": [],
+      "total_price": "10.00",
+      "subtotal_price": "10.00",
+      "total_tax": "0.00",
+      "payment_terms": null,
+      "admin_graphql_api_id": "gid://shopster/DraftOrder/994950381656"
+    },
+    "994951004248": {
+      "id": 994951004248,
+      "note": "This is a test note.",
+      "taxes_included": false,
+      "currency": "USD",
+      "invoice_sent_at": null,
+      "created_at": "2025-11-06T15:26:59-05:00",
+      "updated_at": "2025-11-06T15:27:43-05:00",
+      "tax_exempt": false,
+      "completed_at": null,
+      "name": "#D16",
+      "allow_discount_codes_in_checkout?": false,
+      "b2b?": false,
+      "status": "open",
+      "line_items": [
+        {
+          "id": 57683451838552,
+          "variant_id": 43350992257112,
+          "product_id": 8517890670680,
+          "title": "Burton Custom Freestyle 151",
+          "variant_title": "First",
+          "sku": "123",
+          "vendor": "Burton",
+          "quantity": 1,
+          "requires_shipping": true,
+          "taxable": true,
+          "gift_card": false,
+          "fulfillment_service": "manual",
+          "grams": 0,
+          "tax_lines": [],
+          "applied_discount": null,
+          "name": "Burton Custom Freestyle 151 - First",
+          "properties": [],
+          "custom": false,
+          "price": "10.00",
+          "admin_graphql_api_id": "gid://shopster/DraftOrderLineItem/57683451838552"
+        }
+      ],
+      "api_client_id": 292836933633,
+      "shipping_address": null,
+      "billing_address": null,
+      "invoice_url": "https://zendo-test-dev.myshopster.com/68732158040/invoices/6424e9e1e50be4805d1a5ef7dbd876af",
+      "created_on_api_version_handle": "2025-01",
+      "applied_discount": null,
+      "order_id": null,
+      "shipping_line": null,
+      "tax_lines": [],
+      "tags": "",
+      "note_attributes": [],
+      "total_price": "10.00",
+      "subtotal_price": "10.00",
+      "total_tax": "0.00",
+      "payment_terms": null,
+      "admin_graphql_api_id": "gid://shopster/DraftOrder/994951004248"
+    },
+    "994958213208": {
+      "id": 994958213208,
+      "note": "This is a test note.",
+      "taxes_included": false,
+      "currency": "USD",
+      "invoice_sent_at": null,
+      "created_at": "2025-11-06T16:30:14-05:00",
+      "updated_at": "2025-11-06T16:30:27-05:00",
+      "tax_exempt": false,
+      "completed_at": null,
+      "name": "#D17",
+      "allow_discount_codes_in_checkout?": false,
+      "b2b?": false,
+      "status": "open",
+      "line_items": [
+        {
+          "id": 57683473498200,
+          "variant_id": 43350951985240,
+          "product_id": 8517887361112,
+          "title": "Test Product",
+          "variant_title": null,
+          "sku": "",
+          "vendor": "Burton",
+          "quantity": 1,
+          "requires_shipping": true,
+          "taxable": true,
+          "gift_card": false,
+          "fulfillment_service": "manual",
+          "grams": 0,
+          "tax_lines": [],
+          "applied_discount": null,
+          "name": "Test Product",
+          "properties": [],
+          "custom": false,
+          "price": "0.00",
+          "admin_graphql_api_id": "gid://shopster/DraftOrderLineItem/57683473498200"
+        }
+      ],
+      "api_client_id": 292836933633,
+      "shipping_address": null,
+      "billing_address": null,
+      "invoice_url": "https://zendo-test-dev.myshopster.com/68732158040/invoices/e9da8d60ccc4a852268d8ef437b10e1a",
+      "created_on_api_version_handle": "2025-01",
+      "applied_discount": null,
+      "order_id": null,
+      "shipping_line": null,
+      "tax_lines": [],
+      "tags": "",
+      "note_attributes": [],
+      "total_price": "0.00",
+      "subtotal_price": "0.00",
+      "total_tax": "0.00",
+      "payment_terms": null,
+      "admin_graphql_api_id": "gid://shopster/DraftOrder/994958213208",
+      "customer": {
+        "id": 8514150989912,
+        "created_at": "2025-11-06T15:30:42-05:00",
+        "updated_at": "2025-11-06T15:30:53-05:00",
+        "orders_count": 1,
+        "state": "disabled",
+        "total_spent": "74.99",
+        "last_order_id": 6293938143320,
+        "note": null,
+        "verified_email": true,
+        "multipass_identifier": null,
+        "tax_exempt": false,
+        "tags": "",
+        "last_order_name": "#1011",
+        "currency": "USD",
+        "tax_exemptions": [],
+        "email_marketing_consent": {
+          "state": "not_subscribed",
+          "opt_in_level": "single_opt_in",
+          "consent_updated_at": null
+        },
+        "sms_marketing_consent": null,
+        "admin_graphql_api_id": "gid://shopster/Customer/8514150989912"
+      }
+    },
+    "994958245976": {
+      "id": 994958245976,
+      "note": "This is an updated note.",
+      "taxes_included": false,
+      "currency": "USD",
+      "invoice_sent_at": null,
+      "created_at": "2025-11-06T16:30:44-05:00",
+      "updated_at": "2025-11-06T16:31:13-05:00",
+      "tax_exempt": false,
+      "completed_at": null,
+      "name": "#D18",
+      "allow_discount_codes_in_checkout?": false,
+      "b2b?": false,
+      "status": "open",
+      "line_items": [
+        {
+          "id": 57683473727576,
+          "variant_id": null,
+          "product_id": null,
+          "title": "Custom Tee",
+          "variant_title": null,
+          "sku": null,
+          "vendor": null,
+          "quantity": 3,
+          "requires_shipping": false,
+          "taxable": true,
+          "gift_card": false,
+          "fulfillment_service": "manual",
+          "grams": 0,
+          "tax_lines": [],
+          "applied_discount": null,
+          "name": "Custom Tee",
+          "properties": [],
+          "custom": true,
+          "price": "20.00",
+          "admin_graphql_api_id": "gid://shopster/DraftOrderLineItem/57683473727576"
+        },
+        {
+          "id": 57683473760344,
+          "variant_id": null,
+          "product_id": null,
+          "title": "Custom Mug",
+          "variant_title": null,
+          "sku": null,
+          "vendor": null,
+          "quantity": 2,
+          "requires_shipping": false,
+          "taxable": true,
+          "gift_card": false,
+          "fulfillment_service": "manual",
+          "grams": 0,
+          "tax_lines": [],
+          "applied_discount": null,
+          "name": "Custom Mug",
+          "properties": [],
+          "custom": true,
+          "price": "15.00",
+          "admin_graphql_api_id": "gid://shopster/DraftOrderLineItem/57683473760344"
+        }
+      ],
+      "api_client_id": 292836933633,
+      "shipping_address": null,
+      "billing_address": null,
+      "invoice_url": "https://zendo-test-dev.myshopster.com/68732158040/invoices/4f80c94a3d5e17b6d990aa794721d1d6",
+      "created_on_api_version_handle": "2025-01",
+      "applied_discount": null,
+      "order_id": null,
+      "shipping_line": null,
+      "tax_lines": [],
+      "tags": "",
+      "note_attributes": [],
+      "total_price": "90.00",
+      "subtotal_price": "90.00",
+      "total_tax": "0.00",
+      "payment_terms": null,
+      "admin_graphql_api_id": "gid://shopster/DraftOrder/994958245976"
+    },
+    "995163111512": {
+      "id": 995163111512,
+      "note": null,
+      "taxes_included": false,
+      "currency": "USD",
+      "invoice_sent_at": null,
+      "created_at": "2025-11-08T09:51:23-05:00",
+      "updated_at": "2025-11-08T09:51:23-05:00",
+      "tax_exempt": false,
+      "completed_at": null,
+      "name": "#D19",
+      "allow_discount_codes_in_checkout?": false,
+      "b2b?": false,
+      "status": "open",
+      "line_items": [
+        {
+          "id": 57684181254232,
+          "variant_id": null,
+          "product_id": null,
+          "title": "Custom Product",
+          "variant_title": null,
+          "sku": null,
+          "vendor": null,
+          "quantity": 1,
+          "requires_shipping": false,
+          "taxable": true,
+          "gift_card": false,
+          "fulfillment_service": "manual",
+          "grams": 0,
+          "tax_lines": [],
+          "applied_discount": null,
+          "name": "Custom Product",
+          "properties": [],
+          "custom": true,
+          "price": "10.00",
+          "admin_graphql_api_id": "gid://shopster/DraftOrderLineItem/57684181254232"
+        }
+      ],
+      "api_client_id": 292836933633,
+      "shipping_address": null,
+      "billing_address": null,
+      "invoice_url": "https://zendo-test-dev.myshopster.com/68732158040/invoices/f44f640eaf13ad492249f94a005d4bbd",
+      "created_on_api_version_handle": "2025-01",
+      "applied_discount": null,
+      "order_id": null,
+      "shipping_line": null,
+      "tax_lines": [],
+      "tags": "",
+      "note_attributes": [],
+      "total_price": "10.00",
+      "subtotal_price": "10.00",
+      "total_tax": "0.00",
+      "payment_terms": null,
+      "admin_graphql_api_id": "gid://shopster/DraftOrder/995163111512"
+    },
+    "995163144280": {
+      "id": 995163144280,
+      "note": "This is a test note.",
+      "taxes_included": false,
+      "currency": "USD",
+      "invoice_sent_at": null,
+      "created_at": "2025-11-08T09:51:45-05:00",
+      "updated_at": "2025-11-08T09:52:09-05:00",
+      "tax_exempt": false,
+      "completed_at": null,
+      "name": "#D20",
+      "allow_discount_codes_in_checkout?": false,
+      "b2b?": false,
+      "status": "open",
+      "line_items": [
+        {
+          "id": 57684181287000,
+          "variant_id": null,
+          "product_id": null,
+          "title": "Custom Tee",
+          "variant_title": null,
+          "sku": null,
+          "vendor": null,
+          "quantity": 1,
+          "requires_shipping": false,
+          "taxable": true,
+          "gift_card": false,
+          "fulfillment_service": "manual",
+          "grams": 0,
+          "tax_lines": [],
+          "applied_discount": null,
+          "name": "Custom Tee",
+          "properties": [],
+          "custom": true,
+          "price": "20.00",
+          "admin_graphql_api_id": "gid://shopster/DraftOrderLineItem/57684181287000"
+        }
+      ],
+      "api_client_id": 292836933633,
+      "shipping_address": null,
+      "billing_address": null,
+      "invoice_url": "https://zendo-test-dev.myshopster.com/68732158040/invoices/aee559a0ef477e343e5203e95006afd4",
+      "created_on_api_version_handle": "2025-01",
+      "applied_discount": null,
+      "order_id": null,
+      "shipping_line": null,
+      "tax_lines": [],
+      "tags": "",
+      "note_attributes": [],
+      "total_price": "20.00",
+      "subtotal_price": "20.00",
+      "total_tax": "0.00",
+      "payment_terms": null,
+      "admin_graphql_api_id": "gid://shopster/DraftOrder/995163144280"
+    },
+    "995163209816": {
+      "id": 995163209816,
+      "note": null,
+      "taxes_included": false,
+      "currency": "USD",
+      "invoice_sent_at": null,
+      "created_at": "2025-11-08T09:52:23-05:00",
+      "updated_at": "2025-11-08T09:52:35-05:00",
+      "tax_exempt": false,
+      "completed_at": null,
+      "name": "#D21",
+      "allow_discount_codes_in_checkout?": false,
+      "b2b?": false,
+      "status": "open",
+      "line_items": [
+        {
+          "id": 57684181385304,
+          "variant_id": null,
+          "product_id": null,
+          "title": "Test Product",
+          "variant_title": null,
+          "sku": null,
+          "vendor": null,
+          "quantity": 1,
+          "requires_shipping": false,
+          "taxable": true,
+          "gift_card": false,
+          "fulfillment_service": "manual",
+          "grams": 0,
+          "tax_lines": [],
+          "applied_discount": null,
+          "name": "Test Product",
+          "properties": [],
+          "custom": true,
+          "price": "10.00",
+          "admin_graphql_api_id": "gid://shopster/DraftOrderLineItem/57684181385304"
+        }
+      ],
+      "api_client_id": 292836933633,
+      "shipping_address": {
+        "province": "California",
+        "country": "United States",
+        "country_code": "US",
+        "province_code": "CA"
+      },
+      "billing_address": {
+        "province": "California",
+        "country": "United States",
+        "country_code": "US",
+        "province_code": "CA"
+      },
+      "invoice_url": "https://zendo-test-dev.myshopster.com/68732158040/invoices/0e0d26d7afeef1da0d1f5453e4afe55a",
+      "created_on_api_version_handle": "2025-01",
+      "applied_discount": null,
+      "order_id": null,
+      "shipping_line": null,
+      "tax_lines": [],
+      "tags": "",
+      "note_attributes": [],
+      "total_price": "10.00",
+      "subtotal_price": "10.00",
+      "total_tax": "0.00",
+      "payment_terms": null,
+      "admin_graphql_api_id": "gid://shopster/DraftOrder/995163209816"
+    },
+    "995163308120": {
+      "id": 995163308120,
+      "note": null,
+      "taxes_included": false,
+      "currency": "USD",
+      "invoice_sent_at": null,
+      "created_at": "2025-11-08T09:53:03-05:00",
+      "updated_at": "2025-11-08T09:53:03-05:00",
+      "tax_exempt": false,
+      "completed_at": null,
+      "name": "#D22",
+      "allow_discount_codes_in_checkout?": false,
+      "b2b?": false,
+      "status": "open",
+      "line_items": [
+        {
+          "id": 57684181483608,
+          "variant_id": null,
+          "product_id": null,
+          "title": "Custom Tee",
+          "variant_title": null,
+          "sku": null,
+          "vendor": null,
+          "quantity": 1,
+          "requires_shipping": false,
+          "taxable": true,
+          "gift_card": false,
+          "fulfillment_service": "manual",
+          "grams": 0,
+          "tax_lines": [],
+          "applied_discount": null,
+          "name": "Custom Tee",
+          "properties": [],
+          "custom": true,
+          "price": "20.00",
+          "admin_graphql_api_id": "gid://shopster/DraftOrderLineItem/57684181483608"
+        }
+      ],
+      "api_client_id": 292836933633,
+      "shipping_address": null,
+      "billing_address": null,
+      "invoice_url": "https://zendo-test-dev.myshopster.com/68732158040/invoices/7658092a44fc3374c57e308879c1807a",
+      "created_on_api_version_handle": "2025-01",
+      "applied_discount": {
+        "description": "10% off",
+        "value": "10.0",
+        "title": "SUMMERSALE",
+        "amount": "2.00",
+        "value_type": "percentage"
+      },
+      "order_id": null,
+      "shipping_line": null,
+      "tax_lines": [],
+      "tags": "",
+      "note_attributes": [],
+      "total_price": "18.00",
+      "subtotal_price": "18.00",
+      "total_tax": "0.00",
+      "payment_terms": null,
+      "admin_graphql_api_id": "gid://shopster/DraftOrder/995163308120"
+    },
+    "995163340888": {
+      "id": 995163340888,
+      "note": null,
+      "taxes_included": false,
+      "currency": "USD",
+      "invoice_sent_at": null,
+      "created_at": "2025-11-08T09:53:29-05:00",
+      "updated_at": "2025-11-08T09:53:29-05:00",
+      "tax_exempt": false,
+      "completed_at": null,
+      "name": "#D23",
+      "allow_discount_codes_in_checkout?": false,
+      "b2b?": false,
+      "status": "open",
+      "line_items": [
+        {
+          "id": 57684181516376,
+          "variant_id": null,
+          "product_id": null,
+          "title": "Test Item",
+          "variant_title": null,
+          "sku": null,
+          "vendor": null,
+          "quantity": 1,
+          "requires_shipping": false,
+          "taxable": true,
+          "gift_card": false,
+          "fulfillment_service": "manual",
+          "grams": 0,
+          "tax_lines": [],
+          "applied_discount": null,
+          "name": "Test Item",
+          "properties": [],
+          "custom": true,
+          "price": "10.00",
+          "admin_graphql_api_id": "gid://shopster/DraftOrderLineItem/57684181516376"
+        }
+      ],
+      "api_client_id": 292836933633,
+      "shipping_address": {
+        "province": "California",
+        "country": "United States",
+        "country_code": "US",
+        "province_code": "CA"
+      },
+      "billing_address": {
+        "province": "New York",
+        "country": "United States",
+        "country_code": "US",
+        "province_code": "NY"
+      },
+      "invoice_url": "https://zendo-test-dev.myshopster.com/68732158040/invoices/4b6010131b82a36628376ae82fe51027",
+      "created_on_api_version_handle": "2025-01",
+      "applied_discount": null,
+      "order_id": null,
+      "shipping_line": null,
+      "tax_lines": [],
+      "tags": "",
+      "note_attributes": [],
+      "total_price": "10.00",
+      "subtotal_price": "10.00",
+      "total_tax": "0.00",
+      "payment_terms": null,
+      "admin_graphql_api_id": "gid://shopster/DraftOrder/995163340888"
+    }
+  },
+  "addresses": {},
+  "line_items": {},
+  "variants": {},
+  "counters": {
+    "product": 4,
+    "order": 13,
+    "customer": 9,
+    "draft_order": 13
+  }
+}

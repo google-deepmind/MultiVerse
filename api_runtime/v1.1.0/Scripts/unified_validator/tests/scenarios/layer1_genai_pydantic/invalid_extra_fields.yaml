@@ -1,0 +1,96 @@
+# =============================================================================
+# Layer 1: GenAI Pydantic - Invalid Extra Fields
+# =============================================================================
+#
+# GenAI Pydantic models use extra='forbid', meaning any unknown fields
+# at any level will be rejected.
+# =============================================================================
+
+scenarios:
+
+- id: l1_invalid_extra_field_at_function_level
+  layer: 1
+  layer_name: genai_pydantic
+  rule_id: GENAI001
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    GenAI Pydantic models use extra='forbid', meaning any unknown fields
+    at the function declaration level will be rejected.
+  focus: |
+    Tests that GenAI rejects schemas with unexpected fields at function level.
+    The 'invalid_custom_field' should trigger GENAI001: Extra inputs not permitted.
+  schema:
+    name: test_function
+    description: A test function
+    invalid_custom_field: some_value
+    parameters:
+      type: object
+      properties:
+        param1:
+          type: string
+          description: A test parameter
+      required: []
+  expected_result: fail
+  expected_errors:
+    - rule_id: GENAI001
+      message_contains: Extra inputs are not permitted
+
+- id: l1_invalid_extra_field_in_property
+  layer: 1
+  layer_name: genai_pydantic
+  rule_id: GENAI001
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    Extra fields in property definitions are rejected.
+  focus: |
+    Property has 'customAttribute' which is not a valid JSON Schema keyword.
+  schema:
+    name: test_function
+    description: A test function
+    parameters:
+      type: object
+      properties:
+        param1:
+          type: string
+          description: A test parameter
+          customAttribute: invalid
+      required: []
+  expected_result: fail
+  expected_errors:
+    - rule_id: GENAI001
+      message_contains: Extra inputs are not permitted
+
+- id: l1_invalid_extra_field_in_items
+  layer: 1
+  layer_name: genai_pydantic
+  rule_id: GENAI001
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    Extra fields in array items definition are rejected.
+  schema:
+    name: process_items
+    description: Process items
+    parameters:
+      type: object
+      properties:
+        items:
+          type: array
+          description: Items
+          items:
+            type: string
+            description: Item
+            extraField: invalid
+      required:
+        - items
+  expected_result: fail
+  expected_errors:
+    - rule_id: GENAI001
+      message_contains: Extra inputs are not permitted
+
+

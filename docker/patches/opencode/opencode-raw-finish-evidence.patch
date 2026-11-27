@@ -1,0 +1,165 @@
+diff --git a/packages/opencode/src/provider/provider.ts b/packages/opencode/src/provider/provider.ts
+index c27b69b..06d6842 100644
+--- a/packages/opencode/src/provider/provider.ts
++++ b/packages/opencode/src/provider/provider.ts
+@@ -38,6 +38,52 @@ function shouldUseCopilotResponsesApi(modelID: string): boolean {
+   return Number(match[1]) >= 5 && !modelID.startsWith("gpt-5-mini")
+ }
+ 
++// MultiVerse raw-finish evidence: the AI SDK collapses abnormal Google finish
++// reasons (e.g. MALFORMED_FUNCTION_CALL) to a bare mapped "error" before the
++// session processor sees them. Scan the raw response stream as it passes
++// through and record the last abnormal raw finishReason so the processor can
++// attach it to the terminal error it synthesizes for the same call. Recording
++// happens while the chunk is forwarded, so it is ordered strictly before the
++// SDK finishes consuming the stream.
++const MULTIVERSE_RAW_FINISH_HOSTS = ["generativelanguage.googleapis.com"]
++const MULTIVERSE_RAW_FINISH_PATTERN = /"finishReason"\s*:\s*"([A-Za-z_]{1,64})"/g
++
++export function multiverseScanRawFinish(res: Response, url: string): Response {
++  try {
++    if (!res.body) return res
++    if (!MULTIVERSE_RAW_FINISH_HOSTS.some((host) => url.includes(host))) return res
++    let carry = ""
++    const decoder = new TextDecoder()
++    const scan = new TransformStream<Uint8Array, Uint8Array>({
++      transform(chunk, ctrl) {
++        ctrl.enqueue(chunk)
++        try {
++          carry = (carry + decoder.decode(chunk, { stream: true })).slice(-16384)
++          MULTIVERSE_RAW_FINISH_PATTERN.lastIndex = 0
++          let match
++          while ((match = MULTIVERSE_RAW_FINISH_PATTERN.exec(carry)) !== null) {
++            const reason = match[1]
++            const consumed = match.index + match[0].length
++            if (reason !== "STOP") {
++              ;(globalThis as any).__multiverseRawFinish = { reason, at: Date.now() }
++              console.error("[multiverse-raw-finish] " + JSON.stringify({ url, reason }))
++            }
++            carry = carry.slice(consumed)
++            MULTIVERSE_RAW_FINISH_PATTERN.lastIndex = 0
++          }
++        } catch {}
++      },
++    })
++    return new Response(res.body.pipeThrough(scan), {
++      headers: new Headers(res.headers),
++      status: res.status,
++      statusText: res.statusText,
++    })
++  } catch {
++    return res
++  }
++}
++
+ function wrapSSE(res: Response, ms: number, ctl: AbortController) {
+   if (typeof ms !== "number" || ms <= 0) return res
+   if (!res.body) return res
+@@ -1512,11 +1558,15 @@ const layer: Layer.Layer<
+             }
+           }
+ 
+-          const res = await fetchFn(input, {
++          const rawRes = await fetchFn(input, {
+             ...opts,
+             // @ts-ignore see here: https://github.com/oven-sh/bun/issues/16682
+             timeout: false,
+           })
++          const res = multiverseScanRawFinish(
++            rawRes,
++            String(typeof input === "object" && input !== null && "url" in input ? (input as any).url : input),
++          )
+ 
+           if (!chunkAbortCtl) return res
+           return wrapSSE(res, chunkTimeout, chunkAbortCtl)
+diff --git a/packages/opencode/src/session/processor.ts b/packages/opencode/src/session/processor.ts
+index 553a07c..68f7a91 100644
+--- a/packages/opencode/src/session/processor.ts
++++ b/packages/opencode/src/session/processor.ts
+@@ -67,11 +67,26 @@ export function terminalFinishError(
+   finishReason: string,
+   error: MessageV2.Assistant["error"],
+ ): MessageV2.Assistant["error"] {
++  // One-shot: the record was written while this call's raw response streamed
++  // through, so consume it here whether or not it is attached, keeping stale
++  // evidence from leaking into a later call's terminal error.
++  const record = (globalThis as any).__multiverseRawFinish
++  ;(globalThis as any).__multiverseRawFinish = undefined
+   if (error || (finishReason !== "error" && finishReason !== "unknown")) return error
++  let suffix = ""
++  if (
++    record &&
++    typeof record.reason === "string" &&
++    /^[A-Za-z_]{1,64}$/.test(record.reason) &&
++    typeof record.at === "number" &&
++    Date.now() - record.at <= 120_000
++  ) {
++    suffix = ` [multiverse_raw_finish reason=${record.reason}]`
++  }
+   return {
+     name: "UnknownError",
+     data: {
+-      message: `Provider stream ended with finish reason ${finishReason} without error details`,
++      message: `Provider stream ended with finish reason ${finishReason} without error details${suffix}`,
+     },
+   }
+ }
+diff --git a/packages/opencode/test/session/processor-effect.test.ts b/packages/opencode/test/session/processor-effect.test.ts
+index 13c64e5..580d015 100644
+--- a/packages/opencode/test/session/processor-effect.test.ts
++++ b/packages/opencode/test/session/processor-effect.test.ts
+@@ -388,6 +388,54 @@ it.live("session.processor effect tests preserve text start time", () =>
+   ),
+ )
+ 
++it.live("session.processor attaches one-shot raw finish evidence to synthesized terminal errors", () =>
++  Effect.sync(() => {
++    ;(globalThis as any).__multiverseRawFinish = { reason: "MALFORMED_FUNCTION_CALL", at: Date.now() }
++    expect(SessionProcessor.terminalFinishError("error", undefined)).toEqual({
++      name: "UnknownError",
++      data: {
++        message:
++          "Provider stream ended with finish reason error without error details [multiverse_raw_finish reason=MALFORMED_FUNCTION_CALL]",
++      },
++    })
++
++    expect(SessionProcessor.terminalFinishError("error", undefined)).toEqual({
++      name: "UnknownError",
++      data: { message: "Provider stream ended with finish reason error without error details" },
++    })
++
++    ;(globalThis as any).__multiverseRawFinish = { reason: "MALFORMED_FUNCTION_CALL", at: Date.now() - 600_000 }
++    expect(SessionProcessor.terminalFinishError("error", undefined)).toEqual({
++      name: "UnknownError",
++      data: { message: "Provider stream ended with finish reason error without error details" },
++    })
++
++    ;(globalThis as any).__multiverseRawFinish = { reason: "bad reason!", at: Date.now() }
++    expect(SessionProcessor.terminalFinishError("error", undefined)).toEqual({
++      name: "UnknownError",
++      data: { message: "Provider stream ended with finish reason error without error details" },
++    })
++
++    ;(globalThis as any).__multiverseRawFinish = { reason: "MALFORMED_FUNCTION_CALL", at: Date.now() }
++    expect(SessionProcessor.terminalFinishError("stop", undefined)).toBeUndefined()
++    expect(SessionProcessor.terminalFinishError("error", undefined)).toEqual({
++      name: "UnknownError",
++      data: { message: "Provider stream ended with finish reason error without error details" },
++    })
++
++    const existing: MessageV2.Assistant["error"] = {
++      name: "UnknownError",
++      data: { message: "original evidence" },
++    }
++    ;(globalThis as any).__multiverseRawFinish = { reason: "MALFORMED_FUNCTION_CALL", at: Date.now() }
++    expect(SessionProcessor.terminalFinishError("error", existing)).toBe(existing)
++    expect(SessionProcessor.terminalFinishError("error", undefined)).toEqual({
++      name: "UnknownError",
++      data: { message: "Provider stream ended with finish reason error without error details" },
++    })
++  }),
++)
++
+ it.live("session.processor retains evidence for terminal error finish reasons", () =>
+   Effect.sync(() => {
+     for (const finishReason of ["error", "unknown"]) {

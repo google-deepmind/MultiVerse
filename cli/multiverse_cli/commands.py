@@ -1,0 +1,1169 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+"""Commands of the multiverse command-line interface."""
+
+import importlib.util
+import json
+import os
+from pathlib import Path
+import shlex
+import signal
+import subprocess
+import sys
+import tempfile
+
+import click
+from dotenv import dotenv_values
+from multiverse_cli.release import DEFAULT_API_VERSION
+from multiverse_cli.release import DEFAULT_USER_SIMULATOR_MODEL
+from multiverse_cli.release import DEFAULT_VERIFIER_MODEL
+from multiverse_cli.release import normalize_api_version
+from multiverse_cli.route_policy import is_vertex_provider
+from multiverse_cli.runtime import APPROVED_TOOL_VERSION
+from multiverse_cli.runtime import build_docker_image as _build_docker_image
+from multiverse_cli.runtime import check_uv_installed
+from multiverse_cli.runtime import INPUT_HELP as _INPUT_HELP
+from multiverse_cli.runtime import inspect_docker_image_id as _inspect_docker_image_id
+from multiverse_cli.runtime import normalize_input_reference as _normalize_input_reference
+from multiverse_cli.runtime import preflight_samples_or_exit as _preflight_samples_or_exit
+from multiverse_cli.runtime import require_docker_image_id as _require_docker_image_id
+from multiverse_cli.runtime import require_explicit_input as _require_explicit_input
+from multiverse_cli.runtime import resolve_api_source_root
+from multiverse_cli.runtime import resolve_content_tar
+from multiverse_cli.runtime import resolve_docker_image_id as _resolve_docker_image_id
+from multiverse_cli.runtime import sync_host_environment as _sync_host_environment
+from multiverse_cli.runtime import validate_input_reference as _validate_input_reference
+
+
+def _api_version_option(function):
+  def parse_version(ctx, param, value):
+    try:
+      return normalize_api_version(value)
+    except ValueError as error:
+      raise click.BadParameter(str(error)) from error
+
+  return click.option(
+      "--api_version",
+      default=DEFAULT_API_VERSION,
+      envvar="MULTIVERSE_API_VERSION",
+      callback=parse_version,
+      show_default=True,
+      help="API release matching the dataset: v1.0.0 or v1.1.0.",
+  )(function)
+
+
+_UNSUPPORTED_VLLM_PREFIXES = frozenset({"local_vllm", "hosted_vllm"})
+# Vertex AI routing is not supported. A selector set to anything other than an
+# empty or false value is rejected. Every name in the configuration set is
+# unset before the runner starts and is rejected when a models.json record
+# names it as its key or base variable.
+_VERTEX_SELECTOR_NAMES = (
+    "GEMINI_USE_VERTEX",
+    "GOOGLE_GENAI_USE_VERTEXAI",
+    "ANTHROPIC_VERTEX_USE_GCP_METADATA",
+)
+_VERTEX_CONFIG_NAMES = frozenset({
+    *_VERTEX_SELECTOR_NAMES,
+    "ANTHROPIC_VERTEX_PROJECT_ID",
+    "CLOUD_ML_REGION",
+    "GCLOUD_PROJECT",
+    "GOOGLE_CLOUD_API_KEY",
+    "GOOGLE_APPLICATION_CREDENTIALS",
+    "GOOGLE_CLOUD_LOCATION",
+    "GOOGLE_CLOUD_PROJECT",
+    "GOOGLE_CLOUD_PROJECT_ID",
+    "GOOGLE_VERTEX_LOCATION",
+    "GOOGLE_VERTEX_PROJECT",
+    "VERTEXAI_API_BASE",
+    "VERTEXAI_CREDENTIALS",
+    "VERTEXAI_LOCATION",
+    "VERTEXAI_PROJECT",
+    "VERTEX_API_BASE",
+    "VERTEX_CREDENTIALS",
+    "VERTEX_LOCATION",
+    "VERTEX_PROJECT",
+    "DEFAULT_VERTEXAI_LOCATION",
+    "DEFAULT_VERTEXAI_PROJECT",
+})
+_FALSE_ENV_VALUES = frozenset({"", "0", "false", "no", "off"})
+_LAUNCHER_WATCHDOG_FD_ENV = "MULTIVERSE_LAUNCHER_WATCHDOG_FD"
+_RUNTIME_BUILD_ATTESTATION_FD_ENV = "MULTIVERSE_RUNTIME_BUILD_ATTESTATION_FD"
+_MAX_RUNTIME_BUILD_ATTESTATION_BYTES = 4096
+
+
+class _LauncherTerminationSignal(BaseException):
+  """A non-SIGINT launcher signal that must be forwarded to the runner."""
+
+  def __init__(self, signum: int):
+    super().__init__(signum)
+    self.signum = signum
+
+
+def _run_evaluation_process(
+    command, *, env, runtime_build_attestation=None
+) -> tuple[int, int | None]:
+  """Run the benchmark child without letting the launcher kill its cleanup.
+
+  The runner owns a separate process group. The launcher forwards the first
+  SIGINT, SIGTERM, or SIGHUP to that group exactly once, then ignores repeated
+  signals while cleanup finishes. A watchdog pipe is inherited by the runner;
+  parent death closes its write end and makes the runner interrupt itself, so
+  detaching signal ownership cannot create a live orphan.
+  """
+  attestation_payload = None
+  if runtime_build_attestation is not None:
+    attestation_payload = json.dumps(
+        runtime_build_attestation,
+        ensure_ascii=True,
+        separators=(",", ":"),
+        sort_keys=True,
+    ).encode("ascii")
+    if not attestation_payload or (
+        len(attestation_payload) > _MAX_RUNTIME_BUILD_ATTESTATION_BYTES
+    ):
+      raise RuntimeError("runtime build attestation is too large")
+  watchdog_read_fd = -1
+  watchdog_write_fd = -1
+  attestation_read_fd = -1
+  attestation_write_fd = -1
+  prior_handlers = {}
+  requested_signal = None
+  wake_wait = False
+
+  def request_termination(signum, _frame):
+    nonlocal requested_signal
+    if requested_signal is not None:
+      return
+    requested_signal = signum
+    # During Popen setup, only latch the request. Returning lets Popen finish
+    # and gives us a concrete process group to forward to and wait for. Once
+    # setup is complete, raising is safe because the whole forward/wait state
+    # machine below catches this private wake-up exception.
+    if wake_wait:
+      raise _LauncherTerminationSignal(signum)
+
+  process = None
+  try:
+    # Install non-interactive termination handlers before starting the child.
+    # If a signal lands anywhere in setup, the finally block still closes both
+    # watchdog descriptors; a successfully-started child will therefore see
+    # EOF and enter its own cooperative cleanup path.
+    for signum in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+      prior_handlers[signum] = signal.getsignal(signum)
+      signal.signal(signum, request_termination)
+
+    watchdog_read_fd, watchdog_write_fd = os.pipe()
+    if attestation_payload is not None:
+      attestation_read_fd, attestation_write_fd = os.pipe()
+      written = 0
+      while written < len(attestation_payload):
+        count = os.write(attestation_write_fd, attestation_payload[written:])
+        if count <= 0:
+          raise OSError("runtime build attestation pipe write made no progress")
+        written += count
+      os.close(attestation_write_fd)
+      attestation_write_fd = -1
+
+    child_env = dict(os.environ if env is None else env)
+    child_env[_LAUNCHER_WATCHDOG_FD_ENV] = str(watchdog_read_fd)
+    inherited_descriptors = [watchdog_read_fd]
+    if attestation_read_fd >= 0:
+      child_env[_RUNTIME_BUILD_ATTESTATION_FD_ENV] = str(attestation_read_fd)
+      inherited_descriptors.append(attestation_read_fd)
+    process = subprocess.Popen(
+        command,
+        env=child_env,
+        start_new_session=True,
+        pass_fds=tuple(inherited_descriptors),
+    )
+    os.close(watchdog_read_fd)
+    watchdog_read_fd = -1
+    if attestation_read_fd >= 0:
+      os.close(attestation_read_fd)
+      attestation_read_fd = -1
+
+    forwarded = False
+    while True:
+      try:
+        wake_wait = True
+        if requested_signal is not None and not forwarded:
+          forwarded = True
+          if process.poll() is None:
+            try:
+              os.killpg(process.pid, requested_signal)
+            except ProcessLookupError:
+              pass
+        return_code = process.wait()
+        # The child has completed cleanup. Keep latching a first late signal,
+        # but stop raising the private wake-up exception while descriptors and
+        # prior handlers are restored below. The return happens only after
+        # finally so such a signal still determines the public exit status.
+        wake_wait = False
+        break
+      except _LauncherTerminationSignal:
+        # The handler already latched the first signal. Re-enter the protected
+        # state machine to forward it once, then wait through all repeats.
+        continue
+  finally:
+    for descriptor in (
+        watchdog_read_fd,
+        watchdog_write_fd,
+        attestation_read_fd,
+        attestation_write_fd,
+    ):
+      if descriptor >= 0:
+        try:
+          os.close(descriptor)
+        except OSError:
+          pass
+    for signum, prior_handler in prior_handlers.items():
+      signal.signal(signum, prior_handler)
+  return return_code, requested_signal
+
+
+def _reject_vertex_cli_raw_reference(model_name):
+  parts = [part.strip().lower() for part in str(model_name).split("/")]
+  first = parts[0] if parts else ""
+  # A bare string is a model name or models.json alias. Only slash-delimited
+  # provider/resource components are route selectors; configured aliases are
+  # resolved and checked immediately below.
+  is_vertex = len(parts) > 1 and (
+      first == "projects" or is_vertex_provider(first)
+  )
+  if len(parts) == 1:
+    is_vertex = is_vertex_provider(first)
+  if first == "litellm" and len(parts) > 1:
+    inner = parts[1]
+    is_vertex = is_vertex or inner == "projects" or is_vertex_provider(inner)
+    if inner in {"google", "gemini"} and len(parts) > 2:
+      is_vertex = is_vertex or parts[2] == "projects"
+  elif first in {"google", "gemini"} and len(parts) > 1:
+    is_vertex = is_vertex or parts[1] == "projects"
+  if is_vertex:
+    raise click.UsageError(
+        f"{model_name!r}: Vertex AI routing is unsupported; use a public"
+        " Gemini model reference with GEMINI_API_KEY"
+    )
+
+
+def _reject_vertex_cli_model_reference(model_name):
+  """Reject raw or models.json-resolved Vertex routes before image builds."""
+  _reject_vertex_cli_raw_reference(model_name)
+
+  models_path = os.path.join(os.getcwd(), "models.json")
+  try:
+    with open(models_path, encoding="utf-8") as stream:
+      configured_models = json.load(stream)
+  except FileNotFoundError:
+    return
+  except (OSError, ValueError) as error:
+    raise click.UsageError(f"cannot validate {models_path}: {error}") from error
+  configured = configured_models.get(str(model_name))
+  if not isinstance(configured, dict):
+    return
+  for configured_ref in (
+      configured.get("provider"),
+      configured.get("name"),
+      configured.get("litellm_model_name"),
+  ):
+    if configured_ref:
+      _reject_vertex_cli_raw_reference(str(configured_ref))
+  provider = configured.get("provider")
+  name = configured.get("name")
+  if provider and is_vertex_provider(provider):
+    raise click.UsageError(
+        f"{model_name!r} selects unsupported Vertex AI routing through"
+        f" provider {provider!r}"
+    )
+  if provider and name:
+    _reject_vertex_cli_raw_reference(f"{provider}/{name}")
+  for field_name in ("api_key_env", "api_base_env"):
+    setting_name = configured.get(field_name)
+    normalized_setting_name = (
+        setting_name.strip() if isinstance(setting_name, str) else setting_name
+    )
+    if (
+        isinstance(normalized_setting_name, str)
+        and normalized_setting_name in _VERTEX_CONFIG_NAMES
+    ):
+      raise click.UsageError(
+          f"{model_name!r} configures"
+          f" {field_name}={normalized_setting_name!r}: Vertex AI routing is"
+          " unsupported"
+      )
+
+
+def _env_assignment(path, setting_name):
+  try:
+    values = dotenv_values(path)
+  except FileNotFoundError:
+    return False, None
+  except OSError as error:
+    raise click.UsageError(f"cannot validate {path}: {error}") from error
+  if setting_name not in values:
+    return False, None
+  value = values.get(setting_name)
+  return True, None if value is None else str(value)
+
+
+def _reject_vertex_cli_environment():
+  """Reject Vertex AI selectors, reading the env file before the process.
+
+  Vertex AI routing is not supported. A selector variable that holds anything
+  other than an empty or false value is a usage error. The env file value
+  takes precedence over the process environment, as it does for the runner.
+  """
+  env_file = os.environ.get("MULTIVERSE_ENV_FILE") or os.path.join(
+      os.getcwd(), ".env"
+  )
+  try:
+    for setting_name in _VERTEX_SELECTOR_NAMES:
+      found, file_value = _env_assignment(env_file, setting_name)
+      value = file_value if found else os.environ.get(setting_name)
+      if str(value or "").strip().lower() not in _FALSE_ENV_VALUES:
+        raise click.UsageError(
+            f"{setting_name} requests unsupported Vertex AI routing; Gemini"
+            " uses AI Studio with GEMINI_API_KEY"
+        )
+  finally:
+    # The CLI launches the runner in this process environment. Once the
+    # file-over-process policy is decided, unset every Vertex AI selector and
+    # ADC input so the child cannot inherit an SDK route to Vertex AI.
+    for setting_name in _VERTEX_CONFIG_NAMES:
+      os.environ.pop(setting_name, None)
+
+
+def _load_model_documents(checkout: Path):
+  """Load the dependency-free model document reader from ``checkout``.
+
+  The reader lives in the core package; loading it by path keeps the CLI free
+  of ``multiverse`` package imports.
+  """
+  path = checkout / "multiverse/models/model_documents.py"
+  if not path.is_file():
+    raise click.UsageError(
+        "run multiverse from a MultiVerse source checkout (missing"
+        f" {path.relative_to(checkout)})"
+    )
+  spec = importlib.util.spec_from_file_location(
+      "_multiverse_model_documents", path
+  )
+  module = importlib.util.module_from_spec(spec)
+  spec.loader.exec_module(module)
+  return module
+
+
+def _validate_vllm_cli_selection(model_names, profile):
+  """Validate model syntax using only dependency-free document decoding."""
+  _reject_vertex_cli_environment()
+  checkout = Path(__file__).resolve().parents[2]
+  documents = _load_model_documents(checkout)
+  aliases = set()
+  for path in documents.model_document_paths(
+      checkout / "multiverse/models/configs"
+  ):
+    try:
+      record = documents.read_model_document(path)
+      if record.get("provider") == "vllm":
+        aliases.add(record["alias"])
+        aliases.update(record.get("variants", {}))
+    except (OSError, ValueError, TypeError, KeyError) as error:
+      raise click.UsageError(f"{path}: {error}") from error
+  generic_refs = []
+  for model_name in model_names:
+    _reject_vertex_cli_model_reference(model_name)
+    parts = str(model_name).split("/")
+    provider = parts[0].lower()
+    if provider in _UNSUPPORTED_VLLM_PREFIXES or (
+        provider == "litellm"
+        and len(parts) > 1
+        and parts[1].lower() in _UNSUPPORTED_VLLM_PREFIXES
+    ):
+      raise click.UsageError(
+          f"{model_name!r} uses an unsupported vLLM prefix; use"
+          " 'vllm/<model> --vllm_profile local|hosted'"
+      )
+    if provider == "litellm" and len(parts) > 1 and parts[1].lower() == "vllm":
+      raise click.UsageError(
+          "vLLM cannot be selected through LiteLLM notation; use"
+          " 'vllm/<model> --vllm_profile local|hosted'"
+      )
+    if provider == "vllm":
+      served_name = "/".join(parts[1:])
+      if len(parts) < 2 or not any(
+          character != "/" and not character.isspace()
+          for character in served_name
+      ):
+        raise click.UsageError("vLLM model references must be 'vllm/<model>'")
+      generic_refs.append(model_name)
+    elif model_name in aliases:
+      generic_refs.append(model_name)
+  if generic_refs and profile is None:
+    raise click.UsageError(
+        "vllm/<model> requires --vllm_profile local or --vllm_profile hosted"
+    )
+  if profile is not None and not generic_refs:
+    raise click.UsageError(
+        "--vllm_profile requires at least one vllm/<model> reference"
+    )
+  return profile
+
+
+@click.group()
+def cli():
+  """MultiVerse CLI for running evaluations."""
+  pass
+
+
+@cli.command()
+@click.option(
+    "--eval_name",
+    default=None,
+    help=(
+        "Name for the evaluation run. If omitted, an auto-generated name is"
+        " used: YYMMDD-{dataset}-{models}-{harness}[-{flags}]."
+    ),
+)
+@click.option(
+    "--action_models",
+    required=True,
+    help=(
+        "Comma-separated action models to evaluate: model aliases such as"
+        " 'gpt_5_6_sol', or provider/model references such as"
+        " 'openai/gpt-5.6-sol'."
+    ),
+)
+@click.option(
+    "--vllm_profile",
+    type=click.Choice(["local", "hosted"], case_sensitive=False),
+    default=None,
+    help=(
+        "Routing/trust profile for every vllm/<model> reference in this run."
+        " Required when any action, user simulator, or verifier model uses"
+        " vllm/."
+    ),
+)
+@click.option(
+    "--user_simulator_model",
+    default=DEFAULT_USER_SIMULATOR_MODEL,
+    show_default=True,
+    help="The model that plays the user in multi-turn tasks.",
+)
+@click.option(
+    "--verifier_model",
+    default=DEFAULT_VERIFIER_MODEL,
+    show_default=True,
+    help=(
+        "The model for the evaluation verifiers (database, rubric, and"
+        " inspection)."
+    ),
+)
+@click.option(
+    "--force",
+    is_flag=True,
+    help=(
+        "Force re-run of inference AND scoring for every sample."
+        " DESTRUCTIVE: deletes all existing result files for the targeted"
+        " samples up front. If interrupted, rerun the same --force command;"
+        " a plain rerun may reuse targeted old results that survived the"
+        " interrupted wipe."
+    ),
+)
+@click.option(
+    "--force_score",
+    is_flag=True,
+    help=(
+        "Copy each sample's newest result to a new timestamped result, run"
+        " the current final assertion against its recorded final database"
+        " state, and rerun the verifiers. Does not rerun inference or modify"
+        " the original result."
+    ),
+)
+@click.option(
+    "--retry_budgeted",
+    is_flag=True,
+    help=(
+        "Also re-run samples whose latest result terminated on the"
+        " model-call budget instead of keeping their scored failure."
+    ),
+)
+@click.option(
+    "--limit",
+    type=int,
+    default=None,
+    help="Limit the number of samples to evaluate (default: no limit).",
+)
+@click.option(
+    "--samples",
+    type=str,
+    default=None,
+    help=(
+        "Comma-separated task IDs to evaluate (the task_id values of the"
+        " dataset). Default: every task in --input."
+    ),
+)
+@click.option(
+    "--harness",
+    type=click.Choice(["opencode", "openclaw", "openhands", "hermes"]),
+    default=None,
+    help=(
+        "External agent harness that runs the action model in place of the"
+        " built-in agent. Its lifecycle is managed automatically."
+    ),
+)
+@click.option(
+    "--developer_instruction_placement",
+    "developer_instruction_placement",
+    type=click.Choice(["system", "user"]),
+    default=None,
+    help=(
+        "Where a task's developer instructions go, for every agent type:"
+        " 'system' (default) puts them in the system prompt, which for a"
+        " harness run is the harness's own system prompt channel, and 'user'"
+        " concatenates them onto the first user turn."
+    ),
+)
+@click.option(
+    "--input",
+    "input_path",
+    callback=_validate_input_reference,
+    default=None,
+    help=f"Dataset to evaluate (required). {_INPUT_HELP}",
+)
+@click.option(
+    "--no_sync",
+    is_flag=True,
+    help="Skip host dependency synchronization for this launch.",
+)
+@click.option(
+    "--hermes_self_improving",
+    is_flag=True,
+    help=(
+        "Hermes only: enable `skill_manage` so the agent can save procedural"
+        " memory between samples. Default OFF — the vanilla baseline is the"
+        " fair comparator against OpenCode/OpenClaw/OpenHands."
+    ),
+)
+@click.option(
+    "--hermes_curator_cadence",
+    type=str,
+    default=None,
+    help=(
+        "Hermes only: when --hermes_self_improving is set, run the curator"
+        " at this cadence. One of: off | per_eval | per_n_samples=N."
+        " Defaults: off when --hermes_self_improving is absent; per_eval"
+        " when present. Native idle-trigger stays disabled in both cases."
+    ),
+)
+@click.option(
+    "--hermes_persistent_skills",
+    type=click.Path(file_okay=False, resolve_path=True),
+    default=None,
+    help=(
+        "Hermes only: bind-mount this host directory as the per-worker"
+        " skills root so saved skills survive across evals (enables pass@k"
+        " style experiments). Default (when --hermes_self_improving is set):"
+        " the eval's results dir (<results>/<eval_name>/hermes_skills)."
+    ),
+)
+@_api_version_option
+def eval(
+    eval_name,
+    action_models,
+    vllm_profile,
+    user_simulator_model,
+    verifier_model,
+    force,
+    force_score,
+    retry_budgeted,
+    limit,
+    samples,
+    harness,
+    developer_instruction_placement,
+    input_path,
+    no_sync,
+    hermes_self_improving,
+    hermes_curator_cadence,
+    hermes_persistent_skills,
+    api_version=DEFAULT_API_VERSION,
+):
+  """Run a new evaluation."""
+  if force and force_score:
+    raise click.UsageError("--force and --force_score are mutually exclusive")
+  _require_explicit_input(input_path)
+  models_list = [model.strip() for model in action_models.split(",")]
+  vllm_profile = _validate_vllm_cli_selection(
+      [*models_list, user_simulator_model, verifier_model], vllm_profile
+  )
+  if not no_sync:
+    check_uv_installed()
+
+  # A harness run uses the harness agent; any other run, the built-in agent.
+  agent = "harness_agent" if harness else "llm_agent"
+
+  content_tar = resolve_content_tar(api_version=api_version)
+
+  # Preflight --samples before the (slow) Docker build, using the same
+  # side-effect-free resolver the runner uses, so a typo fails in seconds
+  # instead of building an image and then "succeeding" with zero tasks.
+  _preflight_samples_or_exit(samples, input_path)
+
+  click.echo(f"### Building Docker image (content: {content_tar})... ###")
+  try:
+    eval_image_id = _build_docker_image([
+        "-f",
+        "docker/eval.Dockerfile",
+        "-t",
+        "multiverse-eval",
+        "--build-arg",
+        f"APP_UID={os.getuid()}",
+        "--build-arg",
+        f"APP_GID={os.getgid()}",
+        "--build-arg",
+        f"CONTENT_TAR={content_tar}",
+        "--build-arg",
+        f"API_VERSION={api_version}",
+        ".",
+    ])
+  except (OSError, RuntimeError, subprocess.CalledProcessError) as e:
+    click.echo(f"Error building Docker image: {e}", err=True)
+    sys.exit(1)
+
+  # Build harness Docker image if needed
+  harness_image_id = None
+  if harness:
+    click.echo("### Building Harness Docker image... ###")
+    try:
+      harness_image_id = _build_docker_image([
+          "-f",
+          "docker/harness.Dockerfile",
+          "-t",
+          "multiverse-harness",
+          "--build-arg",
+          f"APP_GID={os.getgid()}",
+          "--build-arg",
+          f"CONTENT_TAR={content_tar}",
+          "--build-arg",
+          f"API_VERSION={api_version}",
+          ".",
+      ])
+    except (OSError, RuntimeError, subprocess.CalledProcessError) as e:
+      click.echo(f"Error building Harness Docker image: {e}", err=True)
+      sys.exit(1)
+
+  # The benchmark carries a narrow OpenCode source patch that preserves
+  # structured HTTP status from unwrapped stream errors. Build that pinned
+  # runtime eagerly unless the caller explicitly owns OPENCODE_IMAGE.
+  opencode_image_id = None
+  opencode_image_built = False
+  if harness == "opencode":
+    click.echo("### Resolving OpenCode Docker image... ###")
+    try:
+      configured_opencode_image = os.environ.get("OPENCODE_IMAGE")
+      if configured_opencode_image:
+        opencode_image_id = _resolve_docker_image_id(configured_opencode_image)
+      else:
+        opencode_image_id = _build_docker_image([
+            "-f",
+            "docker/opencode.Dockerfile",
+            "-t",
+            "multiverse-opencode:dev",
+            "docker",
+        ])
+        opencode_image_built = True
+    except (OSError, RuntimeError, subprocess.CalledProcessError) as e:
+      click.echo(f"Error resolving OpenCode Docker image: {e}", err=True)
+      sys.exit(1)
+
+  # Hermes is also built locally so bridge and source patches cannot drift
+  # from the repository. Skip the build when $HERMES_IMAGE pins a prebuilt
+  # tag; in that case the caller owns the image lifecycle.
+  hermes_image_id = None
+  hermes_image_built = False
+  if harness == "hermes":
+    click.echo("### Resolving Hermes Docker image... ###")
+    try:
+      configured_hermes_image = os.environ.get("HERMES_IMAGE")
+      if configured_hermes_image:
+        hermes_image_id = _resolve_docker_image_id(configured_hermes_image)
+      else:
+        hermes_image_id = _build_docker_image([
+            "-f",
+            "docker/hermes.Dockerfile",
+            "-t",
+            "multiverse-hermes",
+            ".",
+        ])
+        hermes_image_built = True
+    except (OSError, RuntimeError, subprocess.CalledProcessError) as e:
+      click.echo(f"Error resolving Hermes Docker image: {e}", err=True)
+      sys.exit(1)
+
+  if no_sync:
+    click.echo("### Skipping host dependency synchronization. ###")
+  else:
+    click.echo("### Checking host dependencies... ###")
+    try:
+      synchronized = _sync_host_environment()
+      if synchronized:
+        click.echo("### Synchronized host dependencies with uv. ###")
+      else:
+        click.echo("### Host dependencies are already synchronized. ###")
+      click.echo("Using the locked task-schema runtime")
+    except (OSError, RuntimeError, subprocess.CalledProcessError) as e:
+      click.echo(f"Error syncing dependencies: {e}", err=True)
+      sys.exit(1)
+
+  # Use sys.executable to run with the current Python interpreter (from activated venv)
+  command = [
+      sys.executable,
+      "-m",
+      "multiverse.benchmark.runner",
+      "--image_name",
+      eval_image_id,
+      "--api_version",
+      api_version,
+  ]
+  # Only forward --eval_name when given; the benchmark runner generates one.
+  if eval_name:
+    command.extend(["--eval_name", eval_name])
+  command += [
+      "--agent",
+      agent,
+      "--user_simulator_model",
+      user_simulator_model,
+      "--action_models",
+      *models_list,
+  ]
+
+  if vllm_profile:
+    command.extend(["--vllm_profile", vllm_profile])
+
+  command.extend(["--verifier_model", verifier_model])
+
+  if force:
+    command.append("--force")
+
+  if force_score:
+    command.append("--force_score")
+
+  if retry_budgeted:
+    command.append("--retry_budgeted")
+
+  if limit is not None:
+    command.extend(["--limit", str(limit)])
+
+  if samples is not None:
+    command.extend(["--samples", samples])
+
+  if harness:
+    command.extend(["--harness", harness])
+
+  if input_path:
+    command.extend(["--input", _normalize_input_reference(input_path)])
+
+  if hermes_self_improving:
+    command.append("--hermes_self_improving")
+  if hermes_curator_cadence:
+    command.extend(["--hermes_curator_cadence", hermes_curator_cadence])
+  if hermes_persistent_skills:
+    command.extend(["--hermes_persistent_skills", hermes_persistent_skills])
+
+  click.echo(f"### Running evaluation: {' '.join(command)} ###")
+  # Pass the user-facing `multiverse eval ...` invocation to the benchmark runner so it can
+  # record the friendly, re-runnable form in run_metadata.json.
+  run_env = {
+      **os.environ,
+      "MULTIVERSE_EVAL_COMMAND": shlex.join(["multiverse"] + sys.argv[1:]),
+      "MULTIVERSE_API_VERSION": api_version,
+  }
+  if developer_instruction_placement:
+    # The runner resolves this once and forwards it to every container, so a
+    # single setting governs the worker-written harness files and the prompts
+    # the evaluator composes.
+    run_env["MULTIVERSE_DEVELOPER_INSTRUCTION_PLACEMENT"] = (
+        developer_instruction_placement
+    )
+  if harness_image_id:
+    run_env["MULTIVERSE_HARNESS_IMAGE"] = harness_image_id
+  if opencode_image_id:
+    run_env["OPENCODE_IMAGE"] = opencode_image_id
+  if hermes_image_id:
+    run_env["HERMES_IMAGE"] = hermes_image_id
+  runtime_build_attestation = {
+      "schema_version": 1,
+      "evaluation_runtime_image_id": eval_image_id,
+      "harness_server_runtime_image_id": harness_image_id,
+      "cli_built_runtime_image_ids": {
+          **({"opencode": opencode_image_id} if opencode_image_built else {}),
+          **({"hermes": hermes_image_id} if hermes_image_built else {}),
+      },
+  }
+  return_code, requested_signal = _run_evaluation_process(
+      command,
+      env=run_env,
+      runtime_build_attestation=runtime_build_attestation,
+  )
+  if requested_signal is not None:
+    raise click.exceptions.Exit(128 + requested_signal)
+  if return_code != 0:
+    click.echo(
+        "Evaluation script failed: "
+        + str(subprocess.CalledProcessError(return_code, command)),
+        err=True,
+    )
+    sys.exit(1)
+
+
+@cli.command()
+@click.argument("eval_arg")
+@click.option("--port", default=5000, help="Port to serve the results view on.")
+@click.option(
+    "--regenerate",
+    is_flag=True,
+    help="Force-regenerate each eval's result_summary.csv even if up to date.",
+)
+def view(eval_arg, port, regenerate):
+  """View evaluation results in a web interface.
+
+  EVAL_ARG can be an evaluation name (e.g., 'eval-run-1') or a direct path to
+  the results directory. Pass several comma-separated to view multiple runs
+  together in one view (e.g. 'run-a,run-b' or 'run-a,/abs/path/to/run-b');
+  their columns are lumped into the same UI, conflicting parameters and all.
+  """
+  # Use sys.executable to run with the current Python interpreter
+  command = [
+      sys.executable,
+      "-m",
+      "multiverse.results.viewer",
+      eval_arg,
+      "--port",
+      str(port),
+  ]
+  if regenerate:
+    command.append("--regenerate")
+
+  click.echo(
+      f"### Launching Result Viewer for '{eval_arg}' on port {port}... ###"
+  )
+  try:
+    subprocess.run(command, check=True)
+  except subprocess.CalledProcessError as e:
+    click.echo(f"Viewer failed: {e}", err=True)
+    sys.exit(1)
+
+
+@cli.command()
+@click.option(
+    "--toolset",
+    help="Specific toolset(s) to load (comma separated).",
+)
+@click.option("--port", default=8000, help="Port to serve the playground on.")
+@_api_version_option
+def playground(toolset, port, api_version=DEFAULT_API_VERSION):
+  """Launch the MultiVerse API Playground."""
+
+  content_tar = resolve_content_tar(api_version=api_version)
+
+  click.echo(
+      f"### Building Playground Docker image (content: {content_tar})... ###"
+  )
+  try:
+    playground_image_id = _build_docker_image([
+        "-f",
+        "docker/playground.Dockerfile",
+        "-t",
+        "multiverse-playground",
+        "--build-arg",
+        f"APP_GID={os.getgid()}",
+        "--build-arg",
+        f"CONTENT_TAR={content_tar}",
+        "--build-arg",
+        f"API_VERSION={api_version}",
+        ".",
+    ])
+  except (OSError, RuntimeError, subprocess.CalledProcessError) as e:
+    click.echo(f"Error building Docker image: {e}", err=True)
+    sys.exit(1)
+
+  command = [
+      "docker",
+      "run",
+      "-p",
+      f"{port}:8000",
+      playground_image_id,
+  ]
+
+  if toolset:
+    # Forward the optional toolset filter to the playground server.
+    command.extend(["--toolset", toolset])
+
+  click.echo(f"### Launching Playground on port {port}... ###")
+  try:
+    subprocess.run(command, check=True)
+  except subprocess.CalledProcessError as e:
+    click.echo(f"Playground failed: {e}", err=True)
+    sys.exit(1)
+
+
+@cli.command()
+@click.option(
+    "--port", default=5000, help="Port to serve the sample viewer on."
+)
+@click.option("--host", default="127.0.0.1", help="Host to bind to.")
+@click.option(
+    "--input",
+    "input_path",
+    callback=_validate_input_reference,
+    default=None,
+    help=f"Dataset to load. {_INPUT_HELP}",
+)
+def samples(port, host, input_path):
+  """Browse and filter dataset samples in a web UI.
+
+  Launches a web interface to explore evaluation samples with filtering
+  by turn type (ST/MT), golden answers, instructions, and tools.
+  """
+  from sample_viewer import run_server
+
+  _require_explicit_input(input_path)
+  reference = _normalize_input_reference(input_path)
+  click.echo(
+      f"### Launching Sample Viewer ({reference}) on {host}:{port}... ###"
+  )
+  run_server(host, port, dataset=reference)
+
+
+def _resolve_sample_path(sample_id, input_path):
+  """Load a sample by task_id, write it to a temp file, return the path."""
+  import json
+  import tempfile
+
+  from sample_viewer import load_tasks
+
+  from multiverse.schema.task_schema import normalize_task
+
+  reference = _normalize_input_reference(input_path)
+  click.echo(f"### Loading samples from {reference}... ###")
+  tasks = load_tasks(dataset=reference)
+
+  sample = None
+  for task in tasks:
+    task = normalize_task(task)
+    if task.get("task_id") == sample_id:
+      sample = task
+      break
+
+  if sample is None:
+    click.echo(
+        f"Error: sample '{sample_id}' not found in {reference}",
+        err=True,
+    )
+    sys.exit(1)
+
+  tmp = tempfile.NamedTemporaryFile(
+      mode="w", suffix=".json", prefix=f"harness_{sample_id}_", delete=False
+  )
+  json.dump(sample, tmp, indent=2)
+  tmp.close()
+
+  click.echo(
+      f"### Sample '{sample_id}' found. Tools:"
+      f" {[t.get('connector','') for t in sample.get('environment_config',{}).get('available_services',[])]} ###"
+  )
+  return os.path.abspath(tmp.name)
+
+
+@cli.command("harness_serve")
+@click.argument("sample_id", required=False)
+@click.option("--port", default=8000, help="Port to serve REST tool APIs on.")
+@click.option("--mcp_port", default=9000, help="Port to serve MCP (SSE) on.")
+@click.option(
+    "--docker/--no_docker",
+    default=True,
+    help="Run inside Docker (default) or locally.",
+)
+@click.option(
+    "--image_name",
+    default="multiverse-harness",
+    help="Docker image name.",
+)
+@click.option(
+    "--input",
+    "input_path",
+    callback=_validate_input_reference,
+    default=None,
+    help=f"Dataset to load. {_INPUT_HELP}",
+)
+@_api_version_option
+def harness_serve(
+    sample_id,
+    port,
+    mcp_port,
+    docker,
+    image_name,
+    input_path,
+    api_version=DEFAULT_API_VERSION,
+):
+  """Serve MultiVerse APIs for a single sample (harness mode).
+
+  SAMPLE_ID is the task_id of the sample (e.g., 'e4c374bd-3cd4-42f3-9728-8af730c8f933').
+  Omit it to serve ALL tools across all modules (no DB init) — useful for
+  dumping the full harness schema via GET /_control/tools/mcp.
+
+  Loads the sample from the dataset, initializes its DB state, and starts
+  an HTTP server with tool call logging + an MCP server (SSE transport).
+
+  \b
+  REST Endpoints (--port):
+    POST /<toolset>/<tool>     - Call a tool
+    GET  /_control/call_log    - Retrieve tool call log
+    DELETE /_control/call_log  - Clear tool call log
+    GET  /_control/tools       - List tools (OpenAI format)
+    GET  /_control/tools/mcp   - List tools (MCP format)
+    GET  /<toolset>/_db_state  - View database state
+
+  \b
+  MCP Endpoint (--mcp_port):
+    SSE at http://localhost:<mcp-port>/sse
+  """
+
+  if sample_id:
+    _require_explicit_input(input_path)
+    sample_path = _resolve_sample_path(sample_id, input_path)
+  else:
+    sample_path = None
+    click.echo("### No sample specified — serving ALL tools (all modules). ###")
+
+  try:
+    if docker:
+      content_tar = resolve_content_tar(api_version=api_version)
+      click.echo(
+          f"### Building Harness Docker image (content: {content_tar})... ###"
+      )
+      try:
+        harness_image_id = _build_docker_image([
+            "-f",
+            "docker/harness.Dockerfile",
+            "-t",
+            image_name,
+            "--build-arg",
+            f"APP_GID={os.getgid()}",
+            "--build-arg",
+            f"CONTENT_TAR={content_tar}",
+            "--build-arg",
+            f"API_VERSION={api_version}",
+            ".",
+        ])
+      except (OSError, RuntimeError, subprocess.CalledProcessError) as e:
+        click.echo(f"Error building Docker image: {e}", err=True)
+        sys.exit(1)
+
+      import signal
+
+      container_name = f"harness-{(sample_id or 'all-tools')[:12]}"
+
+      # Stop any existing container on these ports
+      subprocess.run(
+          ["docker", "rm", "-f", container_name],
+          stdout=subprocess.DEVNULL,
+          stderr=subprocess.DEVNULL,
+      )
+
+      click.echo(
+          f"### Launching Harness Server (REST :{port}, MCP :{mcp_port})... ###"
+      )
+      cmd = [
+          "docker",
+          "run",
+          "--rm",
+          "--name",
+          container_name,
+          "-p",
+          f"{port}:8000",
+          "-p",
+          f"{mcp_port}:9000",
+      ]
+      if sample_path:
+        cmd += ["-v", f"{sample_path}:/content/tool_use_metadata.json:ro"]
+      cmd += [harness_image_id]
+      cmd += ["--api-root", "/content/APIs"]
+      if sample_path:
+        cmd += ["--sample", "/content/tool_use_metadata.json"]
+      cmd += ["--port", "8000", "--mcp-port", "9000"]
+
+      proc = None
+      try:
+        proc = subprocess.Popen(cmd)
+
+        def _stop(sig, frame):
+          click.echo("\n### Stopping harness server... ###")
+          subprocess.run(
+              ["docker", "rm", "-f", container_name],
+              stdout=subprocess.DEVNULL,
+              stderr=subprocess.DEVNULL,
+          )
+          sys.exit(0)
+
+        signal.signal(signal.SIGINT, _stop)
+        signal.signal(signal.SIGTERM, _stop)
+        rc = proc.wait()
+        if rc != 0:
+          click.echo(f"Harness server exited with code {rc}", err=True)
+          sys.exit(1)
+      except Exception as e:
+        if proc:
+          subprocess.run(
+              ["docker", "rm", "-f", container_name],
+              stdout=subprocess.DEVNULL,
+              stderr=subprocess.DEVNULL,
+          )
+        click.echo(f"Harness server failed: {e}", err=True)
+        sys.exit(1)
+    else:
+      click.echo(
+          f"### Launching Harness Server locally (REST :{port}, MCP"
+          f" :{mcp_port})... ###"
+      )
+      cmd = [
+          sys.executable,
+          "-m",
+          "multiverse.tool_server.harness_server",
+          "--api-root",
+          resolve_api_source_root(api_version=api_version),
+      ]
+      if sample_path:
+        cmd += ["--sample", sample_path]
+      cmd += ["--port", str(port), "--mcp-port", str(mcp_port)]
+      try:
+        subprocess.run(
+            cmd,
+            check=True,
+            env={**os.environ, "MULTIVERSE_API_VERSION": api_version},
+        )
+      except subprocess.CalledProcessError as e:
+        click.echo(f"Harness server failed: {e}", err=True)
+        sys.exit(1)
+  finally:
+    # Clean up temp file
+    if sample_path:
+      try:
+        os.unlink(sample_path)
+      except OSError:
+        pass
+
+
+if __name__ == "__main__":
+  cli()

@@ -1,0 +1,316 @@
+{
+  "mutation_name": "m01",
+  "functions": [
+    {
+      "original_name": "cancel_booking",
+      "new_name": "revoke_reservation",
+      "args": [
+        {
+          "original_name": "bookingSource",
+          "new_name": "supplier_name"
+        },
+        {
+          "original_name": "confirmationNumber",
+          "new_name": "booking_locator_id"
+        },
+        {
+          "original_name": "userid_value",
+          "new_name": "owner_sapspend_login"
+        }
+      ]
+    },
+    {
+      "original_name": "get_location_by_id",
+      "new_name": "retrieve_location_data",
+      "args": [
+        {
+          "original_name": "id",
+          "new_name": "location_unique_identifier"
+        }
+      ]
+    },
+    {
+      "original_name": "get_trips_summary",
+      "new_name": "query_trip_overviews",
+      "args": [
+        {
+          "original_name": "start_date",
+          "new_name": "filter_from_date"
+        },
+        {
+          "original_name": "end_date",
+          "new_name": "filter_to_date"
+        },
+        {
+          "original_name": "created_after_date",
+          "new_name": "filter_created_since"
+        },
+        {
+          "original_name": "created_before_date",
+          "new_name": "filter_created_until"
+        },
+        {
+          "original_name": "last_modified_date",
+          "new_name": "filter_last_updated"
+        },
+        {
+          "original_name": "booking_type",
+          "new_name": "filter_by_booking_category"
+        },
+        {
+          "original_name": "userid_value",
+          "new_name": "scope_user_id"
+        },
+        {
+          "original_name": "include_metadata",
+          "new_name": "with_paging_details"
+        },
+        {
+          "original_name": "items_per_page",
+          "new_name": "page_size"
+        },
+        {
+          "original_name": "include_virtual_trip",
+          "new_name": "with_virtual_trips"
+        },
+        {
+          "original_name": "include_canceled_trips",
+          "new_name": "with_cancelled_itineraries"
+        },
+        {
+          "original_name": "include_guest_bookings",
+          "new_name": "with_guest_bookings"
+        }
+      ]
+    },
+    {
+      "original_name": "create_or_update_booking",
+      "new_name": "process_reservation_update",
+      "args": [
+        {
+          "original_name": "booking",
+          "new_name": "booking_data_payload"
+        },
+        {
+          "original_name": "trip_id",
+          "new_name": "target_trip_id"
+        }
+      ]
+    },
+    {
+      "original_name": "list_locations",
+      "new_name": "find_corporate_sites",
+      "args": [
+        {
+          "original_name": "offset",
+          "new_name": "page_cursor"
+        },
+        {
+          "original_name": "limit",
+          "new_name": "records_per_page"
+        },
+        {
+          "original_name": "name",
+          "new_name": "location_name_query"
+        },
+        {
+          "original_name": "city",
+          "new_name": "city_filter"
+        },
+        {
+          "original_name": "countrySubdivision",
+          "new_name": "subdivision_code_filter"
+        },
+        {
+          "original_name": "country",
+          "new_name": "country_code_filter"
+        },
+        {
+          "original_name": "administrativeRegion",
+          "new_name": "admin_region_filter"
+        }
+      ]
+    },
+    {
+      "original_name": "update_reservation_baggages",
+      "new_name": "adjust_booking_baggage",
+      "args": [
+        {
+          "original_name": "booking_source",
+          "new_name": "reservation_supplier"
+        },
+        {
+          "original_name": "confirmation_number",
+          "new_name": "booking_reference_id"
+        },
+        {
+          "original_name": "total_baggages",
+          "new_name": "new_total_bag_quantity"
+        },
+        {
+          "original_name": "nonfree_baggages",
+          "new_name": "chargeable_bag_quantity"
+        },
+        {
+          "original_name": "payment_id",
+          "new_name": "payment_instrument_id"
+        }
+      ]
+    },
+    {
+      "original_name": "update_reservation_flights",
+      "new_name": "alter_booking_flight_details",
+      "args": [
+        {
+          "original_name": "booking_source",
+          "new_name": "originating_supplier"
+        },
+        {
+          "original_name": "confirmation_number",
+          "new_name": "pnr_locator"
+        },
+        {
+          "original_name": "fare_class",
+          "new_name": "new_fare_basis_code"
+        },
+        {
+          "original_name": "flights",
+          "new_name": "updated_flight_legs"
+        },
+        {
+          "original_name": "payment_id",
+          "new_name": "payment_source_identifier"
+        }
+      ]
+    },
+    {
+      "original_name": "update_reservation_passengers",
+      "new_name": "update_booking_travelers",
+      "args": [
+        {
+          "original_name": "booking_source",
+          "new_name": "data_source_supplier"
+        },
+        {
+          "original_name": "confirmation_number",
+          "new_name": "reservation_code"
+        },
+        {
+          "original_name": "passengers",
+          "new_name": "new_passenger_list"
+        }
+      ]
+    },
+    {
+      "original_name": "search_direct_flight",
+      "new_name": "query_nonstop_flights",
+      "args": [
+        {
+          "original_name": "departure_airport",
+          "new_name": "origin_iata_code"
+        },
+        {
+          "original_name": "arrival_airport",
+          "new_name": "destination_iata_code"
+        },
+        {
+          "original_name": "departure_date",
+          "new_name": "flight_search_date"
+        }
+      ]
+    },
+    {
+      "original_name": "search_onestop_flight",
+      "new_name": "query_connecting_flights",
+      "args": [
+        {
+          "original_name": "departure_airport",
+          "new_name": "departure_airport_iata"
+        },
+        {
+          "original_name": "arrival_airport",
+          "new_name": "arrival_airport_iata"
+        },
+        {
+          "original_name": "departure_date",
+          "new_name": "outbound_travel_date"
+        }
+      ]
+    },
+    {
+      "original_name": "send_certificate",
+      "new_name": "dispatch_user_certificate",
+      "args": [
+        {
+          "original_name": "user_id",
+          "new_name": "target_user_identifier"
+        },
+        {
+          "original_name": "certificate_type",
+          "new_name": "voucher_category"
+        },
+        {
+          "original_name": "amount",
+          "new_name": "monetary_value"
+        },
+        {
+          "original_name": "trip_id",
+          "new_name": "associated_itinerary_ref"
+        },
+        {
+          "original_name": "currency",
+          "new_name": "currency_iso_code"
+        }
+      ]
+    },
+    {
+      "original_name": "get_reservation_details",
+      "new_name": "retrieve_booking_by_record_locator",
+      "args": [
+        {
+          "original_name": "record_locator",
+          "new_name": "booking_pnr_code"
+        }
+      ]
+    },
+    {
+      "original_name": "get_user_details",
+      "new_name": "find_user_by_login",
+      "args": [
+        {
+          "original_name": "user_name",
+          "new_name": "user_login_name"
+        }
+      ]
+    },
+    {
+      "original_name": "list_all_airports",
+      "new_name": "fetch_airport_city_map",
+      "args": []
+    },
+    {
+      "original_name": "create_or_update_trip",
+      "new_name": "process_itinerary_submission",
+      "args": [
+        {
+          "original_name": "user_id",
+          "new_name": "submitter_user_id"
+        },
+        {
+          "original_name": "raw_trip_input",
+          "new_name": "trip_details_payload"
+        }
+      ]
+    },
+    {
+      "original_name": "transfer_to_human_agents",
+      "new_name": "escalate_to_support_specialist",
+      "args": [
+        {
+          "original_name": "summary",
+          "new_name": "issue_description"
+        }
+      ]
+    }
+  ]
+}

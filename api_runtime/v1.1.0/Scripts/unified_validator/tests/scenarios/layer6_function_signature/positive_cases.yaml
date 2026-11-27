@@ -1,0 +1,128 @@
+# =============================================================================
+# Layer 6: Function-Signature Match - Positive Cases (Should Pass)
+# =============================================================================
+
+scenarios:
+
+- id: l6_valid_perfect_alignment
+  layer: 6
+  layer_name: function_signature
+  issue_type: NONE
+  test_type: positive
+  is_included: true
+  description: |
+    Perfectly aligned function signature and model.
+  service: test_service
+  function_name: create_user
+  function_signature: |
+    def create_user(
+        username: str,
+        email: str,
+        role: str = "user",
+        is_active: bool = True
+    ) -> Dict[str, Any]:
+        ...
+  model_definition: |
+    class CreateUserInput(BaseModel):
+        username: str
+        email: str
+        role: str = "user"
+        is_active: bool = True
+  expected_result: pass
+  expected_issues: []
+
+- id: l6_valid_optional_alignment
+  layer: 6
+  layer_name: function_signature
+  issue_type: NONE
+  test_type: positive
+  is_included: true
+  description: |
+    Proper optional parameter alignment.
+  service: test_service
+  function_name: search
+  function_signature: |
+    def search(
+        query: str,
+        filters: Optional[Dict[str, Any]] = None,
+        max_results: int = 100
+    ) -> List[Dict[str, Any]]:
+        ...
+  model_definition: |
+    class SearchInput(BaseModel):
+        query: str
+        filters: Optional[Dict[str, Any]] = None
+        max_results: int = 100
+  expected_result: pass
+  expected_issues: []
+
+- id: l6_valid_complex_types
+  layer: 6
+  layer_name: function_signature
+  issue_type: NONE
+  test_type: positive
+  is_included: true
+  description: |
+    Complex type alignment with List and Dict.
+  service: test_service
+  function_name: batch_process
+  function_signature: |
+    def batch_process(
+        items: List[str],
+        options: Dict[str, Any],
+        callbacks: Optional[List[Callable]] = None
+    ) -> Dict[str, List[str]]:
+        ...
+  model_definition: |
+    class BatchProcessInput(BaseModel):
+        items: List[str]
+        options: Dict[str, Any]
+        callbacks: Optional[List[Callable]] = None
+  expected_result: pass
+  expected_issues: []
+
+- id: l6_valid_simple_function
+  layer: 6
+  layer_name: function_signature
+  issue_type: NONE
+  test_type: positive
+  is_included: true
+  description: |
+    Simple function with minimal parameters.
+  service: test_service
+  function_name: get_status
+  function_signature: |
+    def get_status(resource_id: str) -> str:
+        ...
+  model_definition: |
+    class GetStatusInput(BaseModel):
+        resource_id: str
+  expected_result: pass
+  expected_issues: []
+
+- id: l6_valid_all_optional
+  layer: 6
+  layer_name: function_signature
+  issue_type: NONE
+  test_type: positive
+  is_included: true
+  description: |
+    Function with all optional parameters.
+  service: test_service
+  function_name: configure_options
+  function_signature: |
+    def configure_options(
+        timeout: int = 30,
+        retries: int = 3,
+        debug: bool = False
+    ) -> Dict[str, Any]:
+        ...
+  model_definition: |
+    class ConfigureOptionsInput(BaseModel):
+        timeout: int = 30
+        retries: int = 3
+        debug: bool = False
+  expected_result: pass
+  expected_issues: []
+
+

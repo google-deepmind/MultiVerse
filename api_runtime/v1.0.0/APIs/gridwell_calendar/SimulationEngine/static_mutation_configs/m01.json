@@ -1,0 +1,668 @@
+{
+  "mutation_name": "m01",
+  "functions": [
+    {
+      "original_name": "delete_event",
+      "new_name": "remove_calendar_event",
+      "args": [
+        {
+          "original_name": "calendarId",
+          "new_name": "target_calendar_id"
+        },
+        {
+          "original_name": "eventId",
+          "new_name": "event_to_be_deleted_id"
+        },
+        {
+          "original_name": "sendUpdates",
+          "new_name": "deletion_update_policy"
+        }
+      ]
+    },
+    {
+      "original_name": "get_event",
+      "new_name": "fetch_event_details",
+      "args": [
+        {
+          "original_name": "alwaysIncludeEmail",
+          "new_name": "deprecated_email_inclusion_flag"
+        },
+        {
+          "original_name": "calendarId",
+          "new_name": "calendar_source_id"
+        },
+        {
+          "original_name": "eventId",
+          "new_name": "specific_event_identifier"
+        },
+        {
+          "original_name": "maxAttendees",
+          "new_name": "attendee_count_limit"
+        },
+        {
+          "original_name": "timeZone",
+          "new_name": "response_display_timezone"
+        }
+      ]
+    },
+    {
+      "original_name": "import_event",
+      "new_name": "add_event_from_definition",
+      "args": [
+        {
+          "original_name": "calendarId",
+          "new_name": "destination_calendar_for_import"
+        },
+        {
+          "original_name": "conferenceDataVersion",
+          "new_name": "meeting_data_schema_version"
+        },
+        {
+          "original_name": "supportsAttachments",
+          "new_name": "enable_event_attachments"
+        },
+        {
+          "original_name": "resource",
+          "new_name": "event_definition_payload"
+        }
+      ]
+    },
+    {
+      "original_name": "create_event",
+      "new_name": "schedule_new_calendar_event",
+      "args": [
+        {
+          "original_name": "calendarId",
+          "new_name": "calendar_for_new_event"
+        },
+        {
+          "original_name": "resource",
+          "new_name": "new_event_configuration"
+        },
+        {
+          "original_name": "sendUpdates",
+          "new_name": "creation_notification_preference"
+        }
+      ]
+    },
+    {
+      "original_name": "list_event_instances",
+      "new_name": "get_recurring_event_occurrences",
+      "args": [
+        {
+          "original_name": "alwaysIncludeEmail",
+          "new_name": "force_email_inclusion"
+        },
+        {
+          "original_name": "calendarId",
+          "new_name": "calendar_context_identifier"
+        },
+        {
+          "original_name": "eventId",
+          "new_name": "base_recurring_event_id"
+        },
+        {
+          "original_name": "maxAttendees",
+          "new_name": "maximum_attendees_to_show"
+        },
+        {
+          "original_name": "maxResults",
+          "new_name": "max_instances_to_return"
+        },
+        {
+          "original_name": "originalStart",
+          "new_name": "instance_original_start_datetime"
+        },
+        {
+          "original_name": "pageToken",
+          "new_name": "pagination_cursor"
+        },
+        {
+          "original_name": "showDeleted",
+          "new_name": "include_cancelled_instances"
+        },
+        {
+          "original_name": "timeMax",
+          "new_name": "upper_datetime_boundary"
+        },
+        {
+          "original_name": "timeMin",
+          "new_name": "lower_datetime_boundary"
+        },
+        {
+          "original_name": "timeZone",
+          "new_name": "timezone_for_instances"
+        }
+      ]
+    },
+    {
+      "original_name": "list_events",
+      "new_name": "retrieve_events_from_calendar",
+      "args": [
+        {
+          "original_name": "calendarId",
+          "new_name": "selected_calendar_identifier"
+        },
+        {
+          "original_name": "maxResults",
+          "new_name": "result_set_size"
+        },
+        {
+          "original_name": "timeMin",
+          "new_name": "search_start_time_filter"
+        },
+        {
+          "original_name": "timeMax",
+          "new_name": "search_end_time_filter"
+        },
+        {
+          "original_name": "q",
+          "new_name": "event_search_keyword"
+        },
+        {
+          "original_name": "singleEvents",
+          "new_name": "expand_recurring_into_instances"
+        },
+        {
+          "original_name": "orderBy",
+          "new_name": "sorting_criterion"
+        }
+      ]
+    },
+    {
+      "original_name": "move_event",
+      "new_name": "relocate_event_to_another_calendar",
+      "args": [
+        {
+          "original_name": "calendarId",
+          "new_name": "source_calendar_identifier"
+        },
+        {
+          "original_name": "eventId",
+          "new_name": "event_to_relocate_id"
+        },
+        {
+          "original_name": "destination",
+          "new_name": "target_calendar_for_move"
+        },
+        {
+          "original_name": "sendNotifications",
+          "new_name": "notify_participants_on_move"
+        },
+        {
+          "original_name": "sendUpdates",
+          "new_name": "move_update_distribution"
+        }
+      ]
+    },
+    {
+      "original_name": "patch_event",
+      "new_name": "modify_event_partially",
+      "args": [
+        {
+          "original_name": "calendarId",
+          "new_name": "calendar_containing_the_event"
+        },
+        {
+          "original_name": "eventId",
+          "new_name": "event_id_for_patching"
+        },
+        {
+          "original_name": "resource",
+          "new_name": "event_update_fields"
+        },
+        {
+          "original_name": "sendUpdates",
+          "new_name": "modification_update_policy"
+        }
+      ]
+    },
+    {
+      "original_name": "update_event",
+      "new_name": "replace_existing_event",
+      "args": [
+        {
+          "original_name": "eventId",
+          "new_name": "event_id_to_be_updated"
+        },
+        {
+          "original_name": "calendarId",
+          "new_name": "calendar_location_id"
+        },
+        {
+          "original_name": "resource",
+          "new_name": "complete_event_data_for_update"
+        },
+        {
+          "original_name": "sendUpdates",
+          "new_name": "replacement_update_notification_mode"
+        }
+      ]
+    },
+    {
+      "original_name": "watch_event_changes",
+      "new_name": "monitor_event_modifications",
+      "args": [
+        {
+          "original_name": "alwaysIncludeEmail",
+          "new_name": "always_include_creator_email"
+        },
+        {
+          "original_name": "calendarId",
+          "new_name": "calendar_id_to_monitor"
+        },
+        {
+          "original_name": "eventTypes",
+          "new_name": "event_categories_to_watch"
+        },
+        {
+          "original_name": "iCalUID",
+          "new_name": "ical_identifier_filter"
+        },
+        {
+          "original_name": "maxAttendees",
+          "new_name": "watch_attendee_limit"
+        },
+        {
+          "original_name": "maxResults",
+          "new_name": "watch_max_results"
+        },
+        {
+          "original_name": "orderBy",
+          "new_name": "watch_result_sort_key"
+        },
+        {
+          "original_name": "pageToken",
+          "new_name": "watch_results_page_token"
+        },
+        {
+          "original_name": "privateExtendedProperty",
+          "new_name": "private_metadata_filter"
+        },
+        {
+          "original_name": "q",
+          "new_name": "watch_search_text"
+        },
+        {
+          "original_name": "sharedExtendedProperty",
+          "new_name": "shared_metadata_filter"
+        },
+        {
+          "original_name": "showDeleted",
+          "new_name": "include_deleted_in_watch"
+        },
+        {
+          "original_name": "showHiddenInvitations",
+          "new_name": "reveal_hidden_invitations_in_watch"
+        },
+        {
+          "original_name": "singleEvents",
+          "new_name": "expand_recurring_events_in_watch"
+        },
+        {
+          "original_name": "syncToken",
+          "new_name": "watch_synchronization_token"
+        },
+        {
+          "original_name": "timeMax",
+          "new_name": "watch_end_time_filter"
+        },
+        {
+          "original_name": "timeMin",
+          "new_name": "watch_start_time_filter"
+        },
+        {
+          "original_name": "timeZone",
+          "new_name": "watch_response_timezone"
+        },
+        {
+          "original_name": "updatedMin",
+          "new_name": "min_last_modified_filter"
+        },
+        {
+          "original_name": "resource",
+          "new_name": "watch_notification_channel_config"
+        }
+      ]
+    },
+    {
+      "original_name": "clear_primary_calendar",
+      "new_name": "purge_main_calendar",
+      "args": [
+        {
+          "original_name": "calendarId",
+          "new_name": "primary_calendar_to_erase_id"
+        }
+      ]
+    },
+    {
+      "original_name": "delete_secondary_calendar",
+      "new_name": "remove_auxiliary_calendar",
+      "args": [
+        {
+          "original_name": "calendarId",
+          "new_name": "secondary_calendar_to_remove_id"
+        }
+      ]
+    },
+    {
+      "original_name": "get_calendar_metadata",
+      "new_name": "fetch_calendar_properties",
+      "args": [
+        {
+          "original_name": "calendarId",
+          "new_name": "calendar_id_for_metadata_retrieval"
+        }
+      ]
+    },
+    {
+      "original_name": "create_secondary_calendar",
+      "new_name": "establish_new_secondary_calendar",
+      "args": [
+        {
+          "original_name": "resource",
+          "new_name": "new_calendar_specifications"
+        }
+      ]
+    },
+    {
+      "original_name": "patch_calendar_metadata",
+      "new_name": "partially_update_calendar_details",
+      "args": [
+        {
+          "original_name": "calendarId",
+          "new_name": "calendar_id_for_patch"
+        },
+        {
+          "original_name": "resource",
+          "new_name": "calendar_metadata_to_update"
+        }
+      ]
+    },
+    {
+      "original_name": "update_calendar_metadata",
+      "new_name": "fully_replace_calendar_details",
+      "args": [
+        {
+          "original_name": "calendarId",
+          "new_name": "calendar_id_for_full_update"
+        },
+        {
+          "original_name": "resource",
+          "new_name": "complete_new_calendar_metadata"
+        }
+      ]
+    },
+    {
+      "original_name": "get_calendar_and_event_colors",
+      "new_name": "retrieve_color_definitions",
+      "args": []
+    },
+    {
+      "original_name": "delete_access_control_rule",
+      "new_name": "remove_calendar_permission_rule",
+      "args": [
+        {
+          "original_name": "calendarId",
+          "new_name": "acl_calendar_identifier"
+        },
+        {
+          "original_name": "ruleId",
+          "new_name": "permission_rule_to_delete_id"
+        }
+      ]
+    },
+    {
+      "original_name": "get_access_control_rule",
+      "new_name": "fetch_permission_rule",
+      "args": [
+        {
+          "original_name": "calendarId",
+          "new_name": "calendar_id_for_acl_retrieval"
+        },
+        {
+          "original_name": "ruleId",
+          "new_name": "access_rule_identifier"
+        }
+      ]
+    },
+    {
+      "original_name": "create_access_control_rule",
+      "new_name": "add_calendar_access_rule",
+      "args": [
+        {
+          "original_name": "calendarId",
+          "new_name": "target_calendar_for_permission"
+        },
+        {
+          "original_name": "sendNotifications",
+          "new_name": "notify_on_permission_change"
+        },
+        {
+          "original_name": "resource",
+          "new_name": "new_permission_rule_data"
+        }
+      ]
+    },
+    {
+      "original_name": "list_access_control_rules",
+      "new_name": "get_all_calendar_permission_rules",
+      "args": [
+        {
+          "original_name": "calendarId",
+          "new_name": "calendar_id_for_rule_listing"
+        },
+        {
+          "original_name": "maxResults",
+          "new_name": "max_rules_to_fetch"
+        },
+        {
+          "original_name": "pageToken",
+          "new_name": "rule_list_pagination_token"
+        },
+        {
+          "original_name": "showDeleted",
+          "new_name": "include_removed_rules"
+        },
+        {
+          "original_name": "syncToken",
+          "new_name": "rule_list_sync_token"
+        }
+      ]
+    },
+    {
+      "original_name": "patch_access_control_rule",
+      "new_name": "modify_existing_permission_rule",
+      "args": [
+        {
+          "original_name": "calendarId",
+          "new_name": "calendar_id_for_rule_patch"
+        },
+        {
+          "original_name": "ruleId",
+          "new_name": "rule_identifier_to_modify"
+        },
+        {
+          "original_name": "sendNotifications",
+          "new_name": "alert_on_rule_modification"
+        },
+        {
+          "original_name": "resource",
+          "new_name": "permission_rule_update_data"
+        }
+      ]
+    },
+    {
+      "original_name": "update_access_control_rule",
+      "new_name": "replace_access_control_rule",
+      "args": [
+        {
+          "original_name": "calendarId",
+          "new_name": "calendar_id_for_rule_replacement"
+        },
+        {
+          "original_name": "ruleId",
+          "new_name": "rule_identifier_to_replace"
+        },
+        {
+          "original_name": "sendNotifications",
+          "new_name": "should_notify_on_replacement"
+        },
+        {
+          "original_name": "resource",
+          "new_name": "full_replacement_rule_data"
+        }
+      ]
+    },
+    {
+      "original_name": "watch_access_control_rule_changes",
+      "new_name": "monitor_permission_rule_modifications",
+      "args": [
+        {
+          "original_name": "calendarId",
+          "new_name": "calendar_id_for_acl_watch"
+        },
+        {
+          "original_name": "maxResults",
+          "new_name": "max_rules_in_watch_feed"
+        },
+        {
+          "original_name": "pageToken",
+          "new_name": "acl_watch_pagination_token"
+        },
+        {
+          "original_name": "showDeleted",
+          "new_name": "include_deleted_rules_in_watch"
+        },
+        {
+          "original_name": "syncToken",
+          "new_name": "acl_synchronization_token"
+        },
+        {
+          "original_name": "resource",
+          "new_name": "acl_watch_channel_setup"
+        }
+      ]
+    },
+    {
+      "original_name": "delete_calendar_list_entry",
+      "new_name": "remove_calendar_from_my_list",
+      "args": [
+        {
+          "original_name": "calendarId",
+          "new_name": "calendar_list_entry_to_delete"
+        }
+      ]
+    },
+    {
+      "original_name": "get_calendar_list_entry",
+      "new_name": "fetch_calendar_from_my_list",
+      "args": [
+        {
+          "original_name": "calendarId",
+          "new_name": "calendar_list_entry_to_retrieve"
+        }
+      ]
+    },
+    {
+      "original_name": "create_calendar_list_entry",
+      "new_name": "add_calendar_to_my_list",
+      "args": [
+        {
+          "original_name": "resource",
+          "new_name": "new_calendar_list_entry_info"
+        }
+      ]
+    },
+    {
+      "original_name": "list_calendar_list_entries",
+      "new_name": "retrieve_my_calendar_list",
+      "args": [
+        {
+          "original_name": "maxResults",
+          "new_name": "list_entry_limit"
+        }
+      ]
+    },
+    {
+      "original_name": "patch_calendar_list_entry",
+      "new_name": "modify_my_calendar_list_item",
+      "args": [
+        {
+          "original_name": "calendarId",
+          "new_name": "calendar_list_entry_to_patch"
+        },
+        {
+          "original_name": "colorRgbFormat",
+          "new_name": "use_rgb_for_color"
+        },
+        {
+          "original_name": "resource",
+          "new_name": "calendar_list_item_updates"
+        }
+      ]
+    },
+    {
+      "original_name": "update_calendar_list_entry",
+      "new_name": "replace_my_calendar_list_item",
+      "args": [
+        {
+          "original_name": "calendarId",
+          "new_name": "calendar_list_entry_to_replace"
+        },
+        {
+          "original_name": "colorRgbFormat",
+          "new_name": "is_color_in_rgb_format"
+        },
+        {
+          "original_name": "resource",
+          "new_name": "complete_calendar_list_item_data"
+        }
+      ]
+    },
+    {
+      "original_name": "watch_calendar_list_changes",
+      "new_name": "monitor_my_calendar_list_updates",
+      "args": [
+        {
+          "original_name": "maxResults",
+          "new_name": "watch_list_item_limit"
+        },
+        {
+          "original_name": "minAccessRole",
+          "new_name": "required_access_level_filter"
+        },
+        {
+          "original_name": "pageToken",
+          "new_name": "calendar_list_watch_page_token"
+        },
+        {
+          "original_name": "showDeleted",
+          "new_name": "include_deleted_list_entries"
+        },
+        {
+          "original_name": "showHidden",
+          "new_name": "include_hidden_list_entries"
+        },
+        {
+          "original_name": "syncToken",
+          "new_name": "list_watch_sync_token"
+        },
+        {
+          "original_name": "resource",
+          "new_name": "list_watch_channel_details"
+        }
+      ]
+    },
+    {
+      "original_name": "stop_notification_channel",
+      "new_name": "terminate_resource_watch",
+      "args": [
+        {
+          "original_name": "resource",
+          "new_name": "channel_to_stop_details"
+        }
+      ]
+    }
+  ]
+}

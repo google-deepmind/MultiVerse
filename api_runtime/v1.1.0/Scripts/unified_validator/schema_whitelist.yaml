@@ -1,0 +1,133 @@
+# FC Validator Schema Whitelist Configuration
+# ============================================
+#
+# Use this file to whitelist specific schema patterns that are valid exceptions
+# to validation rules. This is different from exclusions.yaml which excludes
+# entire services or functions.
+#
+# Schema whitelists allow specific patterns to pass validation when they are
+# intentionally designed that way (e.g., empty objects that represent markers).
+#
+# Two-tier whitelist system:
+#   - layer2_whitelist: Patterns whitelisted for Layer 2 (Custom Rules) validation
+#   - layer5_whitelist: Patterns whitelisted for Layer 5 (Model-Spec Match) validation
+#
+# Pattern matching supports:
+#   - service: The service name (e.g., gridwell_chat)
+#   - property_name: The property name to whitelist (e.g., divider)
+#   - rule_ids: List of rule IDs to whitelist (e.g., [FC042])
+#   - reason: Documentation of why this is whitelisted
+
+# =============================================================================
+# LAYER 2: Custom Rules Whitelist
+# =============================================================================
+#
+# Whitelist specific schema patterns from Layer 2 validation rules.
+# Use this when a pattern is intentionally designed and should not be flagged.
+
+layer2_whitelist:
+  # GridwellChat divider object - intentionally empty
+  # The divider widget in GridwellChat Cards is designed to be an empty object.
+  # It represents a horizontal line separator and has no configurable properties.
+  # Example: "divider": { } - displays a horizontal line divider between widgets
+  - service: gridwell_chat
+    property_name: divider
+    rule_ids:
+      - FC042  # any_type_usage - empty object is intentional, not Dict[str, Any]
+    reason: >
+      The 'divider' object in GridwellChat Cards is intentionally empty.
+      It represents a visual separator widget that requires no configuration.
+      Per GridwellChat API spec: "divider": { } displays a horizontal line divider.
+
+  # CES Flights search_flights - flights array descriptions
+  # The flights property is a nested array whose structure is self-explanatory from context
+  - service: ces_flights
+    property_name: flights
+    rule_ids:
+      - FC008  # missing description
+    reason: >
+      The 'flights' array property in outbound_flights and return_flights is self-explanatory
+      from context and parent object descriptions. Adding redundant descriptions would be verbose.
+      The response structure clearly indicates these are flight result arrays.
+
+  # GridwellSearch per-result metadata — open-ended key/value bag (ResultsDict in models)
+  - service: gridwell_search
+    property_name: extra_attributes
+    rule_ids:
+      - FC042
+    reason: >
+      extra_attributes maps to ResultsDict: string keys with JSON-serializable nested values
+      (strings, numbers, booleans, and nested lists/dicts). Shapes vary by cached result; the
+      schema uses additionalProperties intentionally, not as an underspecified Dict[str, Any] shortcut.
+
+  # Workday included[] attributes/relationships — polymorphic Dict[str, Any].
+  - service: workday
+    property_name: attributes
+    rule_ids:
+      - FC042
+    reason: >
+      `included[].attributes` are the full attributes of a related resource copied verbatim from
+      the data store. Across the includable types (supplier companies, categories, payment terms,
+      attachments, classifications, …) the keys and value types vary widely and include non-scalar
+      values (e.g. supplier company `custom_fields` lists and `tags`), so the model is Dict[str, Any]
+      and the spec uses `additionalProperties: true` intentionally — not an underspecified shortcut.
+  - service: workday
+    property_name: relationships
+    rule_ids:
+      - FC042
+    reason: >
+      `included[].relationships` are the relationship linkages of a related resource copied verbatim
+      from the data store and present only on some included types. Their shape varies by resource
+      type, so the model is Dict[str, Any] and the spec uses `additionalProperties: true` intentionally.
+
+# =============================================================================
+# LAYER 5: Model-Spec Match Whitelist
+# =============================================================================
+#
+# Whitelist specific patterns from Layer 5 model-spec comparison.
+# Use this when model and spec intentionally differ for valid reasons.
+
+layer5_whitelist:
+  # GridwellChat divider object - empty object with no properties to compare
+  - service: gridwell_chat
+    property_name: divider
+    issue_types:
+      - missing_property  # No properties expected in divider
+      - extra_property    # No additional properties should be flagged
+    reason: >
+      The 'divider' object is intentionally empty in both model and spec.
+      It represents a visual separator with no configurable properties.
+
+  # CES Flights search_flights - pagination defaults
+  # The page and page_size fields have intentional default mismatches between model and spec
+  - service: ces_flights
+    property_name: page
+    issue_types:
+      - FC_MODEL_DEFAULT_MISMATCH  # Model has default=1, spec has default=None
+    reason: >
+      The 'page' parameter defaults to 1 in the Pydantic model for convenience,
+      but the schema intentionally shows None to indicate it's optional.
+      This is by design to provide sensible defaults while maintaining schema flexibility.
+
+  - service: ces_flights
+    property_name: page_size
+    issue_types:
+      - FC_MODEL_DEFAULT_MISMATCH  # Model has default=10, spec has default=None
+    reason: >
+      The 'page_size' parameter defaults to 10 in the Pydantic model for convenience,
+      but the schema intentionally shows None to indicate it's optional.
+      This is by design to provide sensible defaults while maintaining schema flexibility.    
+
+# =============================================================================
+# PATTERN-BASED WHITELIST (Advanced)
+# =============================================================================
+#
+# For more complex patterns that need path-based matching.
+# Uses json_path patterns with wildcards.
+
+# pattern_whitelist:
+#   - pattern: "*.properties.divider"
+#     service: gridwell_chat
+#     rule_ids: [FC042]
+#     reason: "Divider objects are intentionally empty"
+

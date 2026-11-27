@@ -1,0 +1,180 @@
+# =============================================================================
+# Layer 4: FC Checkers - Positive Test Cases (Should Pass)
+# =============================================================================
+
+scenarios:
+
+- id: l4_positive_valid_complete_input
+  layer: 4
+  layer_name: fc_checkers
+  category: positive
+  test_type: positive
+  is_included: true
+  description: |
+    Valid input with all required fields and proper types.
+  service: test_service
+  function_name: create_user
+  schema_snippet:
+    parameters:
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        email:
+          type: string
+          format: email
+        age:
+          type: integer
+          minimum: 13
+          maximum: 120
+      required:
+        - name
+        - email
+  test_input:
+    name: "John Doe"
+    email: "john@example.com"
+    age: 25
+  expected_behavior: success
+
+- id: l4_positive_valid_optional_omitted
+  layer: 4
+  layer_name: fc_checkers
+  category: positive
+  test_type: positive
+  is_included: true
+  description: |
+    Valid input with optional fields omitted.
+  service: test_service
+  function_name: create_user
+  schema_snippet:
+    parameters:
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        bio:
+          type: string
+      required:
+        - name
+        - email
+  test_input:
+    name: "John Doe"
+    email: "john@example.com"
+  expected_behavior: success
+
+- id: l4_positive_valid_with_defaults
+  layer: 4
+  layer_name: fc_checkers
+  category: positive
+  test_type: positive
+  is_included: true
+  description: |
+    Valid input relying on default values.
+  service: test_service
+  function_name: list_items
+  schema_snippet:
+    parameters:
+      properties:
+        query:
+          type: string
+        limit:
+          type: integer
+          default: 10
+        offset:
+          type: integer
+          default: 0
+      required:
+        - query
+  test_input:
+    query: "search term"
+  expected_behavior: success
+
+- id: l4_positive_valid_nested_object
+  layer: 4
+  layer_name: fc_checkers
+  category: positive
+  test_type: positive
+  is_included: true
+  description: |
+    Valid input with nested object.
+  service: test_service
+  function_name: create_order
+  schema_snippet:
+    parameters:
+      properties:
+        customer:
+          type: object
+          properties:
+            name:
+              type: string
+            email:
+              type: string
+          required:
+            - name
+        total:
+          type: number
+      required:
+        - customer
+        - total
+  test_input:
+    customer:
+      name: "John Doe"
+      email: "john@example.com"
+    total: 99.99
+  expected_behavior: success
+
+- id: l4_positive_valid_array_input
+  layer: 4
+  layer_name: fc_checkers
+  category: positive
+  test_type: positive
+  is_included: true
+  description: |
+    Valid input with array of strings.
+  service: test_service
+  function_name: add_tags
+  schema_snippet:
+    parameters:
+      properties:
+        tags:
+          type: array
+          items:
+            type: string
+          minItems: 1
+      required:
+        - tags
+  test_input:
+    tags:
+      - "tag1"
+      - "tag2"
+      - "tag3"
+  expected_behavior: success
+
+- id: l4_positive_valid_enum_value
+  layer: 4
+  layer_name: fc_checkers
+  category: positive
+  test_type: positive
+  is_included: true
+  description: |
+    Valid input with enum value.
+  service: test_service
+  function_name: set_priority
+  schema_snippet:
+    parameters:
+      properties:
+        priority:
+          type: string
+          enum:
+            - low
+            - medium
+            - high
+      required:
+        - priority
+  test_input:
+    priority: "high"
+  expected_behavior: success
+
+

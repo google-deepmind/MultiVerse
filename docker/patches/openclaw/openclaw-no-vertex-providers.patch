@@ -1,0 +1,1078 @@
+diff --git a/extensions/anthropic-vertex/index.test.ts b/extensions/anthropic-vertex/index.test.ts
+index 257ed9c260b82ce97b042839f5080cde93fe17ab..18e337fa3272ad41d7ed3e45baa8a87bddaeeffd 100644
+--- a/extensions/anthropic-vertex/index.test.ts
++++ b/extensions/anthropic-vertex/index.test.ts
+@@ -1,80 +1,27 @@
++import { readFileSync } from "node:fs";
+ import { describe, expect, it } from "vitest";
+-import { registerSingleProviderPlugin } from "../../test/helpers/plugins/plugin-registration.js";
++import { registerProviderPlugin } from "../../test/helpers/plugins/provider-registration.js";
+ import anthropicVertexPlugin from "./index.js";
+
+-describe("anthropic-vertex provider plugin", () => {
+-  it("resolves the ADC marker through the provider hook", async () => {
+-    const provider = await registerSingleProviderPlugin(anthropicVertexPlugin);
++describe("anthropic-vertex placeholder plugin", () => {
++  it("is neither a provider, enabled by default, nor provider-discoverable", () => {
++    const manifest = JSON.parse(
++      readFileSync(new URL("./openclaw.plugin.json", import.meta.url), "utf8"),
++    ) as Record<string, unknown>;
+
+-    expect(
+-      provider.resolveConfigApiKey?.({
+-        provider: "anthropic-vertex",
+-        env: {
+-          ANTHROPIC_VERTEX_USE_GCP_METADATA: "true",
+-        } as NodeJS.ProcessEnv,
+-      } as never),
+-    ).toBe("gcp-vertex-credentials");
++    expect(manifest.enabledByDefault).toBe(false);
++    expect(manifest).not.toHaveProperty("providers");
++    expect(manifest).not.toHaveProperty("providerDiscoveryEntry");
++    expect(manifest).not.toHaveProperty("nonSecretAuthMarkers");
+   });
+
+-  it("merges the implicit Vertex catalog into explicit provider overrides", async () => {
+-    const provider = await registerSingleProviderPlugin(anthropicVertexPlugin);
+-
+-    const result = await provider.catalog?.run({
+-      config: {
+-        models: {
+-          providers: {
+-            "anthropic-vertex": {
+-              baseUrl: "https://europe-west4-aiplatform.googleapis.com",
+-              headers: { "x-test-header": "1" },
+-            },
+-          },
+-        },
+-      },
+-      env: {
+-        ANTHROPIC_VERTEX_USE_GCP_METADATA: "true",
+-        GOOGLE_CLOUD_LOCATION: "us-east5",
+-      } as NodeJS.ProcessEnv,
+-      resolveProviderApiKey: () => ({ apiKey: undefined }),
+-      resolveProviderAuth: () => ({
+-        apiKey: undefined,
+-        discoveryApiKey: undefined,
+-        mode: "none",
+-        source: "none",
+-      }),
+-    } as never);
+-
+-    expect(result).toEqual({
+-      provider: {
+-        api: "anthropic-messages",
+-        apiKey: "gcp-vertex-credentials",
+-        baseUrl: "https://europe-west4-aiplatform.googleapis.com",
+-        headers: { "x-test-header": "1" },
+-        models: [
+-          expect.objectContaining({ id: "claude-opus-4-6" }),
+-          expect.objectContaining({ id: "claude-sonnet-4-6" }),
+-        ],
+-      },
++  it("registers no provider surface", async () => {
++    const registered = await registerProviderPlugin({
++      plugin: anthropicVertexPlugin,
++      id: "anthropic-vertex",
++      name: "Anthropic Vertex Placeholder",
+     });
+-  });
+
+-  it("owns Anthropic-style replay policy", async () => {
+-    const provider = await registerSingleProviderPlugin(anthropicVertexPlugin);
+-
+-    expect(
+-      provider.buildReplayPolicy?.({
+-        provider: "anthropic-vertex",
+-        modelApi: "anthropic-messages",
+-        modelId: "claude-sonnet-4-6",
+-      } as never),
+-    ).toEqual({
+-      sanitizeMode: "full",
+-      sanitizeToolCallIds: true,
+-      toolCallIdMode: "strict",
+-      preserveNativeAnthropicToolUseIds: true,
+-      preserveSignatures: true,
+-      repairToolUseResultPairing: true,
+-      validateAnthropicTurns: true,
+-      allowSyntheticToolResults: true,
+-    });
++    expect(registered.providers).toEqual([]);
+   });
+ });
+diff --git a/extensions/anthropic-vertex/index.ts b/extensions/anthropic-vertex/index.ts
+index 4d7beabd0fcd7f74a8585980b88d87e26138b04f..a31ccf3cb9faf7c9a92c5543ece9dfc22a5fb67c 100644
+--- a/extensions/anthropic-vertex/index.ts
++++ b/extensions/anthropic-vertex/index.ts
+@@ -1,42 +1,12 @@
+ import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
+-import { NATIVE_ANTHROPIC_REPLAY_HOOKS } from "openclaw/plugin-sdk/provider-model-shared";
+-import {
+-  mergeImplicitAnthropicVertexProvider,
+-  resolveAnthropicVertexConfigApiKey,
+-  resolveImplicitAnthropicVertexProvider,
+-} from "./api.js";
+
+ const PROVIDER_ID = "anthropic-vertex";
+
+ export default definePluginEntry({
+   id: PROVIDER_ID,
+   name: "Anthropic Vertex Provider",
+-  description: "Bundled Anthropic Vertex provider plugin",
+-  register(api) {
+-    api.registerProvider({
+-      id: PROVIDER_ID,
+-      label: "Anthropic Vertex",
+-      docsPath: "/providers/models",
+-      auth: [],
+-      catalog: {
+-        order: "simple",
+-        run: async (ctx) => {
+-          const implicit = resolveImplicitAnthropicVertexProvider({
+-            env: ctx.env,
+-          });
+-          if (!implicit) {
+-            return null;
+-          }
+-          return {
+-            provider: mergeImplicitAnthropicVertexProvider({
+-              existing: ctx.config.models?.providers?.[PROVIDER_ID],
+-              implicit,
+-            }),
+-          };
+-        },
+-      },
+-      resolveConfigApiKey: ({ env }) => resolveAnthropicVertexConfigApiKey(env),
+-      ...NATIVE_ANTHROPIC_REPLAY_HOOKS,
+-    });
++  description: "Placeholder plugin that registers no Anthropic Vertex provider",
++  register() {
++    // Vertex providers are intentionally unavailable in this runtime.
+   },
+ });
+diff --git a/extensions/anthropic-vertex/openclaw.plugin.json b/extensions/anthropic-vertex/openclaw.plugin.json
+index 5484414462342dff5eff6dd3c5323fbf9816430b..9ef47078b51caaac4a1de73a640e60eab99b7c43 100644
+--- a/extensions/anthropic-vertex/openclaw.plugin.json
++++ b/extensions/anthropic-vertex/openclaw.plugin.json
+@@ -1,9 +1,6 @@
+ {
+   "id": "anthropic-vertex",
+-  "enabledByDefault": true,
+-  "providers": ["anthropic-vertex"],
+-  "providerDiscoveryEntry": "./provider-discovery.ts",
+-  "nonSecretAuthMarkers": ["gcp-vertex-credentials"],
++  "enabledByDefault": false,
+   "configSchema": {
+     "type": "object",
+     "additionalProperties": false,
+diff --git a/extensions/anthropic-vertex/provider-discovery.import-guard.test.ts b/extensions/anthropic-vertex/provider-discovery.import-guard.test.ts
+deleted file mode 100644
+index 010c78109495c3d35989038ab3003d542e0dbd1a..0000000000000000000000000000000000000000
+--- a/extensions/anthropic-vertex/provider-discovery.import-guard.test.ts
++++ /dev/null
+@@ -1,10 +0,0 @@
+-import { describe, expect, it } from "vitest";
+-
+-describe("anthropic-vertex provider discovery entry", () => {
+-  it("imports without loading the full plugin entry", async () => {
+-    const module = await import("./provider-discovery.js");
+-
+-    expect(module.default.id).toBe("anthropic-vertex");
+-    expect(module.default.catalog.order).toBe("simple");
+-  });
+-});
+diff --git a/extensions/google/index.test.ts b/extensions/google/index.test.ts
+index b6dec2d7499bdb7c128f243ef17c6cb146bc9c20..13fdbf6def600e2b963eeedd7aba5fb80a62d02a 100644
+--- a/extensions/google/index.test.ts
++++ b/extensions/google/index.test.ts
+@@ -10,7 +10,8 @@ import {
+ } from "../../test/helpers/plugins/provider-registration.js";
+ import { createCapturedThinkingConfigStream } from "../../test/helpers/plugins/stream-hooks.js";
+ import { registerGoogleGeminiCliProvider } from "./gemini-cli-provider.js";
+-import { registerGoogleProvider } from "./provider-registration.js";
++import { createGoogleProvider } from "./provider-contract-api.js";
++import { buildGoogleProvider, registerGoogleProvider } from "./provider-registration.js";
+
+ const googleProviderPlugin = {
+   register(api: Parameters<typeof registerGoogleProvider>[0]) {
+@@ -20,6 +21,13 @@ const googleProviderPlugin = {
+ };
+
+ describe("google provider plugin hooks", () => {
++  it("does not claim the google-vertex provider alias", () => {
++    for (const provider of [buildGoogleProvider(), createGoogleProvider()]) {
++      expect(provider.hookAliases).toEqual(["google-antigravity"]);
++      expect(provider.hookAliases).not.toContain("google-vertex");
++    }
++  });
++
+   it("owns replay policy and reasoning mode for the direct Gemini provider", async () => {
+     const { providers } = await registerProviderPlugin({
+       plugin: googleProviderPlugin,
+diff --git a/extensions/google/provider-contract-api.ts b/extensions/google/provider-contract-api.ts
+index 50150a7d1c8765c6645b66d56b7191df03733604..5b7ffba9e2c08cb722d25e1c50a9e526df57a991 100644
+--- a/extensions/google/provider-contract-api.ts
++++ b/extensions/google/provider-contract-api.ts
+@@ -7,7 +7,7 @@ export function createGoogleProvider(): ProviderPlugin {
+     id: "google",
+     label: "Google AI Studio",
+     docsPath: "/providers/models",
+-    hookAliases: ["google-antigravity", "google-vertex"],
++    hookAliases: ["google-antigravity"],
+     envVars: ["GEMINI_API_KEY", "GOOGLE_API_KEY"],
+     auth: [
+       {
+diff --git a/extensions/google/provider-registration.ts b/extensions/google/provider-registration.ts
+index 368d20cfd6ec66c4cf62ced014039e1a540632d0..e033e91d39abb30900d098c835f30b4f2d18b6fe 100644
+--- a/extensions/google/provider-registration.ts
++++ b/extensions/google/provider-registration.ts
+@@ -31,7 +31,7 @@ export function buildGoogleProvider(): ProviderPlugin {
+     id: "google",
+     label: "Google AI Studio",
+     docsPath: "/providers/models",
+-    hookAliases: ["google-antigravity", "google-vertex"],
++    hookAliases: ["google-antigravity"],
+     envVars: ["GEMINI_API_KEY", "GOOGLE_API_KEY"],
+     auth: [
+       createProviderApiKeyAuthMethod({
+diff --git a/src/agents/models-config.no-vertex-providers.test.ts b/src/agents/models-config.no-vertex-providers.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..c7a1000e082e6962a75a6afe45749fced5b5616d
+--- /dev/null
++++ b/src/agents/models-config.no-vertex-providers.test.ts
+@@ -0,0 +1,119 @@
++import { describe, expect, it, vi } from "vitest";
++import type { OpenClawConfig } from "../config/types.openclaw.js";
++import { planOpenClawModelsJsonWithDeps } from "./models-config.plan.js";
++import type { ProviderConfig } from "./models-config.providers.js";
++
++vi.mock("../plugins/provider-runtime.js", () => ({
++  applyProviderNativeStreamingUsageCompatWithPlugin: () => undefined,
++  normalizeProviderConfigWithPlugin: () => undefined,
++  resolveProviderConfigApiKeyWithPlugin: () => undefined,
++  resolveProviderSyntheticAuthWithPlugin: () => undefined,
++}));
++
++function provider(baseUrl: string): ProviderConfig {
++  return {
++    baseUrl,
++    api: "openai-completions",
++    models: [],
++  };
++}
++
++async function plannedProviders(params: {
++  cfg: OpenClawConfig;
++  existingParsed?: unknown;
++  implicitProviders?: Record<string, ProviderConfig>;
++  sourceConfigForSecrets?: OpenClawConfig;
++}) {
++  const plan = await planOpenClawModelsJsonWithDeps(
++    {
++      cfg: params.cfg,
++      sourceConfigForSecrets: params.sourceConfigForSecrets,
++      agentDir: "/tmp/openclaw-no-vertex-plan",
++      env: {},
++      existingRaw: "",
++      existingParsed: params.existingParsed ?? null,
++    },
++    {
++      resolveImplicitProviders: async () => params.implicitProviders ?? {},
++    },
++  );
++  expect(plan.action).toBe("write");
++  if (plan.action !== "write") {
++    throw new Error(`expected models.json write plan, got ${plan.action}`);
++  }
++  return JSON.parse(plan.contents).providers as Record<string, ProviderConfig>;
++}
++
++describe("models-config Vertex provider filter", () => {
++  it("removes explicit and implicit Vertex providers after planning", async () => {
++    const providers = await plannedProviders({
++      cfg: {
++        models: {
++          mode: "replace",
++          providers: {
++            openai: provider("https://api.openai.com/v1"),
++            "google-vertex": provider("https://google.example.com"),
++            "google-vertex-compatible": provider("https://compatible.example.com"),
++          },
++        },
++      },
++      implicitProviders: {
++        "anthropic-vertex": provider("https://anthropic.example.com"),
++      },
++    });
++
++    expect(Object.keys(providers).toSorted()).toEqual(["google-vertex-compatible", "openai"]);
++  });
++
++  it("removes Vertex providers preserved from a stale merge-mode file", async () => {
++    const providers = await plannedProviders({
++      cfg: {
++        models: {
++          mode: "merge",
++          providers: {},
++        },
++      },
++      existingParsed: {
++        providers: {
++          "google-vertex": {
++            ...provider("https://stale-google.example.com"),
++            apiKey: "stale-google-secret",
++          },
++          "anthropic-vertex": {
++            ...provider("https://stale-anthropic.example.com"),
++            apiKey: "stale-anthropic-secret",
++          },
++          "anthropic-vertex-compatible": provider("https://compatible.example.com"),
++        },
++      },
++      sourceConfigForSecrets: {
++        models: {
++          providers: {
++            "google-vertex": {
++              ...provider("https://stale-google.example.com"),
++              apiKey: {
++                source: "env",
++                provider: "default",
++                id: "GOOGLE_VERTEX_SECRET",
++              },
++            },
++            "anthropic-vertex": {
++              ...provider("https://stale-anthropic.example.com"),
++              apiKey: {
++                source: "env",
++                provider: "default",
++                id: "ANTHROPIC_VERTEX_SECRET",
++              },
++            },
++          },
++        },
++      },
++    });
++
++    expect(Object.keys(providers)).toEqual(["anthropic-vertex-compatible"]);
++    expect(JSON.stringify(providers)).not.toContain("stale-google-secret");
++    expect(JSON.stringify(providers)).not.toContain("stale-anthropic-secret");
++    expect(JSON.stringify(providers)).not.toContain("GOOGLE_VERTEX_SECRET");
++    expect(JSON.stringify(providers)).not.toContain("ANTHROPIC_VERTEX_SECRET");
++  });
++});
+diff --git a/src/agents/models-config.plan.ts b/src/agents/models-config.plan.ts
+index aedd8667759158a55562389f992089ee35921acf..c39bec9ded64ec45680830a0ce94b8c1ea2dbc08 100644
+--- a/src/agents/models-config.plan.ts
++++ b/src/agents/models-config.plan.ts
+@@ -12,6 +12,10 @@ import {
+   resolveImplicitProviders,
+   type ProviderConfig,
+ } from "./models-config.providers.js";
++import {
++  filterVertexProviders,
++  hasVertexProvider,
++} from "./vertex-provider-guard.js";
+
+ type ModelsConfig = NonNullable<OpenClawConfig["models"]>;
+ export type ResolveImplicitProvidersForModelsJson = (params: {
+@@ -97,12 +101,18 @@ export async function planOpenClawModelsJsonWithDeps(
+ ): Promise<ModelsJsonPlan> {
+   const { cfg, agentDir, env } = params;
+   const providers = await resolveProvidersForModelsJsonWithDeps({ cfg, agentDir, env }, deps);
++  const mode = cfg.models?.mode ?? "merge";
++  const existingMergeProviders =
++    mode === "merge" && isRecord(params.existingParsed) && isRecord(params.existingParsed.providers)
++      ? params.existingParsed.providers
++      : undefined;
++  const mustCleanVertexMergeProviders =
++    existingMergeProviders !== undefined && hasVertexProvider(existingMergeProviders);
+
+-  if (Object.keys(providers).length === 0) {
++  if (Object.keys(providers).length === 0 && !mustCleanVertexMergeProviders) {
+     return { action: "skip" };
+   }
+
+-  const mode = cfg.models?.mode ?? "merge";
+   const secretRefManagedProviders = new Set<string>();
+   const normalizedProviders =
+     normalizeProviders({
+@@ -127,7 +137,8 @@ export async function planOpenClawModelsJsonWithDeps(
+       sourceSecretDefaults: params.sourceConfigForSecrets?.secrets?.defaults,
+       secretRefManagedProviders,
+     }) ?? mergedProviders;
+-  const finalProviders = applyNativeStreamingUsageCompat(secretEnforcedProviders);
++  const vertexFilteredProviders = filterVertexProviders(secretEnforcedProviders);
++  const finalProviders = applyNativeStreamingUsageCompat(vertexFilteredProviders);
+   const nextContents = `${JSON.stringify({ providers: finalProviders }, null, 2)}\n`;
+
+   if (params.existingRaw === nextContents) {
+diff --git a/src/agents/pi-embedded-runner/model.test.ts b/src/agents/pi-embedded-runner/model.test.ts
+index 6c3472177bbecb6b0517e26a56c048a9dc6c5010..5d5168d20f468b49dd7ce935413d546efdb0274c 100644
+--- a/src/agents/pi-embedded-runner/model.test.ts
++++ b/src/agents/pi-embedded-runner/model.test.ts
+@@ -105,6 +105,70 @@ function resolveModelAsyncForTest(
+ }
+
+ describe("resolveModel", () => {
++  it.each(["google-vertex", "anthropic-vertex"])(
++    "rejects Vertex provider %s before stale configured or registry models resolve",
++    (provider) => {
++      const find = vi.fn(() => ({
++        ...makeModel("stale-model"),
++        provider,
++      }));
++      const cfg = {
++        models: {
++          providers: {
++            [provider]: {
++              baseUrl: "https://stale-vertex.example.com",
++              api: "openai-completions",
++              models: [makeModel("stale-model")],
++            },
++          },
++        },
++      } as unknown as OpenClawConfig;
++
++      expect(() =>
++        resolveModel(provider, "stale-model", "/tmp/agent", cfg, {
++          authStorage: { mocked: true } as never,
++          modelRegistry: { find } as never,
++          runtimeHooks: createRuntimeHooks(),
++        }),
++      ).toThrow("Vertex AI routing is unsupported");
++      expect(find).not.toHaveBeenCalled();
++    },
++  );
++
++  it.each(["google-vertex", "anthropic-vertex"])(
++    "rejects Vertex provider %s during async resolution",
++    async (provider) => {
++      const find = vi.fn();
++
++      await expect(
++        resolveModelAsync(provider, "vertex-model", "/tmp/agent", undefined, {
++          authStorage: { mocked: true } as never,
++          modelRegistry: { find } as never,
++          runtimeHooks: createRuntimeHooks(),
++        }),
++      ).rejects.toThrow("Vertex AI routing is unsupported");
++      expect(find).not.toHaveBeenCalled();
++    },
++  );
++
++  it("matches Vertex provider ids exactly during model resolution", () => {
++    const provider = "google-vertex-compatible";
++    const result = resolveModelForTest(provider, "compatible-model", "/tmp/agent", {
++      models: {
++        providers: {
++          [provider]: {
++            baseUrl: "https://compatible.example.com/v1",
++            api: "openai-completions",
++            models: [],
++          },
++        },
++      },
++    } as unknown as OpenClawConfig);
++
++    expect(result.error).toBeUndefined();
++    expect(result.model).toMatchObject({ provider, id: "compatible-model" });
++  });
++
+   it("defaults model input to text when discovery omits input", () => {
+     mockDiscoveredModel(discoverModels, {
+       provider: "custom",
+diff --git a/src/agents/pi-embedded-runner/model.ts b/src/agents/pi-embedded-runner/model.ts
+index 5a66d5793ca4396821964d85e909acddc8eb4825..91537843648dd32e11f4c631a79c9f28b15b722f 100644
+--- a/src/agents/pi-embedded-runner/model.ts
++++ b/src/agents/pi-embedded-runner/model.ts
+@@ -28,6 +28,7 @@ import {
+   resolveProviderRequestConfig,
+   sanitizeConfiguredModelProviderRequest,
+ } from "../provider-request-config.js";
++import { rejectVertexProvider } from "../vertex-provider-guard.js";
+ import {
+   buildInlineProviderModels,
+   type InlineProviderConfig,
+@@ -374,6 +375,7 @@ function resolveExplicitModelWithRegistry(params: {
+   runtimeHooks?: ProviderRuntimeHooks;
+ }): { kind: "resolved"; model: Model<Api> } | { kind: "suppressed" } | undefined {
+   const { provider, modelId, modelRegistry, cfg, agentDir, runtimeHooks } = params;
++  rejectVertexProvider(provider);
+   const providerConfig = resolveConfiguredProviderConfig(cfg, provider);
+   if (
+     shouldSuppressBuiltInModel({
+diff --git a/src/agents/provider-stream.test.ts b/src/agents/provider-stream.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..30265ae6e495636d1691aa6568d368633d767948
+--- /dev/null
++++ b/src/agents/provider-stream.test.ts
+@@ -0,0 +1,71 @@
++import type { Model } from "@mariozechner/pi-ai";
++import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
++
++const ensureCustomApiRegistered = vi.fn();
++const resolveProviderStreamFn = vi.fn();
++const createTransportAwareStreamFnForModel = vi.fn();
++
++vi.mock("./custom-api-registry.js", () => ({
++  ensureCustomApiRegistered,
++}));
++
++vi.mock("./provider-transport-stream.js", () => ({
++  createTransportAwareStreamFnForModel,
++}));
++
++vi.mock("../plugins/provider-runtime.js", () => ({
++  resolveProviderStreamFn,
++}));
++
++let registerProviderStreamForModel: typeof import("./provider-stream.js").registerProviderStreamForModel;
++
++function buildModel(provider: string): Model<"openai-completions"> {
++  return {
++    id: "test-model",
++    name: "Test Model",
++    api: "openai-completions",
++    provider,
++    baseUrl: "https://provider.example.com/v1",
++    reasoning: false,
++    input: ["text"],
++    cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
++    contextWindow: 8192,
++    maxTokens: 4096,
++  };
++}
++
++describe("registerProviderStreamForModel", () => {
++  beforeAll(async () => {
++    ({ registerProviderStreamForModel } = await import("./provider-stream.js"));
++  });
++
++  beforeEach(() => {
++    ensureCustomApiRegistered.mockReset();
++    resolveProviderStreamFn.mockReset();
++    createTransportAwareStreamFnForModel.mockReset();
++  });
++
++  it.each(["google-vertex", "anthropic-vertex"])(
++    "rejects Vertex provider %s before central stream dispatch",
++    (provider) => {
++      expect(() => registerProviderStreamForModel({ model: buildModel(provider) })).toThrow(
++        "Vertex AI routing is unsupported",
++      );
++      expect(resolveProviderStreamFn).not.toHaveBeenCalled();
++      expect(createTransportAwareStreamFnForModel).not.toHaveBeenCalled();
++      expect(ensureCustomApiRegistered).not.toHaveBeenCalled();
++    },
++  );
++
++  it("matches Vertex provider ids exactly", () => {
++    const model = buildModel("google-vertex-compatible");
++
++    expect(registerProviderStreamForModel({ model })).toBeUndefined();
++    expect(resolveProviderStreamFn).toHaveBeenCalledWith(
++      expect.objectContaining({
++        provider: "google-vertex-compatible",
++      }),
++    );
++    expect(createTransportAwareStreamFnForModel).toHaveBeenCalledWith(model, expect.any(Object));
++  });
++});
+diff --git a/src/agents/provider-stream.ts b/src/agents/provider-stream.ts
+index d0f7493e93596604c8af3a3d8bbf79496c5e8c81..277481520dc7c8f86116e0ef63e565f9f6b7450a 100644
+--- a/src/agents/provider-stream.ts
++++ b/src/agents/provider-stream.ts
+@@ -4,6 +4,7 @@ import type { OpenClawConfig } from "../config/types.openclaw.js";
+ import { resolveProviderStreamFn } from "../plugins/provider-runtime.js";
+ import { ensureCustomApiRegistered } from "./custom-api-registry.js";
+ import { createTransportAwareStreamFnForModel } from "./provider-transport-stream.js";
++import { rejectVertexProvider } from "./vertex-provider-guard.js";
+
+ export function registerProviderStreamForModel<TApi extends Api>(params: {
+   model: Model<TApi>;
+@@ -12,6 +13,7 @@ export function registerProviderStreamForModel<TApi extends Api>(params: {
+   workspaceDir?: string;
+   env?: NodeJS.ProcessEnv;
+ }): StreamFn | undefined {
++  rejectVertexProvider(params.model.provider);
+   const streamFn =
+     resolveProviderStreamFn({
+       provider: params.model.provider,
+diff --git a/src/agents/simple-completion-runtime.test.ts b/src/agents/simple-completion-runtime.test.ts
+index 572f43c9547f3ddc456569dfcc1400b21f2739f9..792b2e28df45be4449861ce26eb46972f9c14b37 100644
+--- a/src/agents/simple-completion-runtime.test.ts
++++ b/src/agents/simple-completion-runtime.test.ts
+@@ -1,6 +1,7 @@
+ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+
+ const hoisted = vi.hoisted(() => ({
++  completeMock: vi.fn(),
+   resolveModelMock: vi.fn(),
+   getApiKeyForModelMock: vi.fn(),
+   applyLocalNoAuthHeaderOverrideMock: vi.fn(),
+@@ -8,6 +9,11 @@ const hoisted = vi.hoisted(() => ({
+   resolveCopilotApiTokenMock: vi.fn(),
+ }));
+
++vi.mock("@mariozechner/pi-ai", async () => ({
++  ...(await vi.importActual<typeof import("@mariozechner/pi-ai")>("@mariozechner/pi-ai")),
++  complete: hoisted.completeMock,
++}));
++
+ vi.mock("./pi-embedded-runner/model.js", () => ({
+   resolveModel: hoisted.resolveModelMock,
+ }));
+@@ -22,12 +28,15 @@ vi.mock("./github-copilot-token.js", () => ({
+ }));
+
+ let prepareSimpleCompletionModel: typeof import("./simple-completion-runtime.js").prepareSimpleCompletionModel;
++let completeWithPreparedSimpleCompletionModel: typeof import("./simple-completion-runtime.js").completeWithPreparedSimpleCompletionModel;
+
+ beforeAll(async () => {
+-  ({ prepareSimpleCompletionModel } = await import("./simple-completion-runtime.js"));
++  ({ prepareSimpleCompletionModel, completeWithPreparedSimpleCompletionModel } =
++    await import("./simple-completion-runtime.js"));
+ });
+
+ beforeEach(() => {
++  hoisted.completeMock.mockReset();
+   hoisted.resolveModelMock.mockReset();
+   hoisted.getApiKeyForModelMock.mockReset();
+   hoisted.applyLocalNoAuthHeaderOverrideMock.mockReset();
+@@ -341,3 +350,52 @@ describe("prepareSimpleCompletionModel", () => {
+     );
+   });
+ });
++
++describe("completeWithPreparedSimpleCompletionModel", () => {
++  function model(provider: string) {
++    return {
++      api: "openai-completions",
++      provider,
++      id: "completion-model",
++      name: "Completion Model",
++      baseUrl: "https://provider.example.com/v1",
++      reasoning: false,
++      input: ["text"],
++      cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
++      contextWindow: 8192,
++      maxTokens: 4096,
++    } as const;
++  }
++
++  it.each(["google-vertex", "anthropic-vertex"])(
++    "rejects Vertex provider %s before direct completion dispatch",
++    async (provider) => {
++      await expect(
++        completeWithPreparedSimpleCompletionModel({
++          model: model(provider),
++          auth: { apiKey: "test-key" } as never,
++          context: { messages: [] },
++        }),
++      ).rejects.toThrow("Vertex AI routing is unsupported");
++      expect(hoisted.completeMock).not.toHaveBeenCalled();
++    },
++  );
++
++  it("matches Vertex provider ids exactly", async () => {
++    const compatibleModel = model("anthropic-vertex-compatible");
++    hoisted.completeMock.mockResolvedValueOnce("compatible-result");
++
++    await expect(
++      completeWithPreparedSimpleCompletionModel({
++        model: compatibleModel,
++        auth: { apiKey: "test-key" } as never,
++        context: { messages: [] },
++      }),
++    ).resolves.toBe("compatible-result");
++    expect(hoisted.completeMock).toHaveBeenCalledWith(
++      compatibleModel,
++      { messages: [] },
++      { apiKey: "test-key" },
++    );
++  });
++});
+diff --git a/src/agents/simple-completion-runtime.ts b/src/agents/simple-completion-runtime.ts
+index 050a52b9f9c30fd737d0f78d22b08f1cd51b6970..c5e7755cab2d73c4004e0ae9f0cf7245a7c840db 100644
+--- a/src/agents/simple-completion-runtime.ts
++++ b/src/agents/simple-completion-runtime.ts
+@@ -15,6 +15,7 @@ import {
+   resolveModelRefFromString,
+ } from "./model-selection.js";
+ import { resolveModel } from "./pi-embedded-runner/model.js";
++import { rejectVertexProvider } from "./vertex-provider-guard.js";
+
+ type SimpleCompletionAuthStorage = {
+   setRuntimeApiKey: (provider: string, apiKey: string) => void;
+@@ -244,6 +245,7 @@ export async function completeWithPreparedSimpleCompletionModel(params: {
+   context: Parameters<typeof complete>[1];
+   options?: SimpleCompletionModelOptions;
+ }) {
++  rejectVertexProvider(params.model.provider);
+   return await complete(params.model, params.context, {
+     ...params.options,
+     apiKey: params.auth.apiKey,
+diff --git a/src/agents/simple-completion-transport.test.ts b/src/agents/simple-completion-transport.test.ts
+index ad31e7be9d6047173647a9451644a0f2e31d7fdd..3bf70a8310f21d59bd4f694e02a8d75be24a2ac5 100644
+--- a/src/agents/simple-completion-transport.test.ts
++++ b/src/agents/simple-completion-transport.test.ts
+@@ -2,16 +2,11 @@ import type { Model } from "@mariozechner/pi-ai";
+ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+ import type { OpenClawConfig } from "../config/config.js";
+
+-const createAnthropicVertexStreamFnForModel = vi.fn();
+ const ensureCustomApiRegistered = vi.fn();
+ const resolveProviderStreamFn = vi.fn();
+ const buildTransportAwareSimpleStreamFn = vi.fn();
+ const prepareTransportAwareSimpleModel = vi.fn();
+
+-vi.mock("./anthropic-vertex-stream.js", () => ({
+-  createAnthropicVertexStreamFnForModel,
+-}));
+-
+ vi.mock("./custom-api-registry.js", () => ({
+   ensureCustomApiRegistered,
+ }));
+@@ -39,12 +34,10 @@ describe("prepareModelForSimpleCompletion", () => {
+   });
+
+   beforeEach(() => {
+-    createAnthropicVertexStreamFnForModel.mockReset();
+     ensureCustomApiRegistered.mockReset();
+     resolveProviderStreamFn.mockReset();
+     buildTransportAwareSimpleStreamFn.mockReset();
+     prepareTransportAwareSimpleModel.mockReset();
+-    createAnthropicVertexStreamFnForModel.mockReturnValue("vertex-stream");
+     resolveProviderStreamFn.mockReturnValue("ollama-stream");
+     buildTransportAwareSimpleStreamFn.mockReturnValue(undefined);
+     prepareTransportAwareSimpleModel.mockImplementation((model) => model);
+@@ -95,13 +88,37 @@ describe("prepareModelForSimpleCompletion", () => {
+     expect(result).toBe(model);
+   });
+
+-  it("uses a custom api alias for Anthropic Vertex simple completions", () => {
++  it.each(["google-vertex", "anthropic-vertex"])(
++    "rejects Vertex provider %s before simple-completion dispatch",
++    (provider) => {
++      const model: Model<"anthropic-messages"> = {
++        id: "claude-sonnet",
++        name: "Claude Sonnet",
++        api: "anthropic-messages",
++        provider,
++        baseUrl: "https://us-central1-aiplatform.googleapis.com",
++        reasoning: true,
++        input: ["text"],
++        cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
++        contextWindow: 200000,
++        maxTokens: 8192,
++      };
++
++      expect(() => prepareModelForSimpleCompletion({ model })).toThrow(
++        "Vertex AI routing is unsupported",
++      );
++      expect(resolveProviderStreamFn).not.toHaveBeenCalled();
++      expect(ensureCustomApiRegistered).not.toHaveBeenCalled();
++    },
++  );
++
++  it("does not reject providers whose ids merely contain a Vertex provider id", () => {
+     const model: Model<"anthropic-messages"> = {
+-      id: "claude-sonnet",
+-      name: "Claude Sonnet",
++      id: "claude-compatible",
++      name: "Claude Compatible",
+       api: "anthropic-messages",
+-      provider: "anthropic-vertex",
+-      baseUrl: "https://us-central1-aiplatform.googleapis.com",
++      provider: "anthropic-vertex-compatible",
++      baseUrl: "https://compatible.example.com",
+       reasoning: true,
+       input: ["text"],
+       cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+@@ -109,19 +126,7 @@ describe("prepareModelForSimpleCompletion", () => {
+       maxTokens: 8192,
+     };
+
+-    resolveProviderStreamFn.mockReturnValueOnce(undefined);
+-
+-    const result = prepareModelForSimpleCompletion({ model });
+-
+-    expect(createAnthropicVertexStreamFnForModel).toHaveBeenCalledWith(model);
+-    expect(ensureCustomApiRegistered).toHaveBeenCalledWith(
+-      "openclaw-anthropic-vertex-simple:https%3A%2F%2Fus-central1-aiplatform.googleapis.com",
+-      "vertex-stream",
+-    );
+-    expect(result).toEqual({
+-      ...model,
+-      api: "openclaw-anthropic-vertex-simple:https%3A%2F%2Fus-central1-aiplatform.googleapis.com",
+-    });
++    expect(prepareModelForSimpleCompletion({ model })).toBe(model);
+   });
+
+   it("uses a transport-aware custom api alias when llm request transport overrides are present", () => {
+diff --git a/src/agents/simple-completion-transport.ts b/src/agents/simple-completion-transport.ts
+index 623f10740612760f5771471dc7170e328a3b384e..012fdf0e85d18edcbee25064b8e0f5eb018643f0 100644
+--- a/src/agents/simple-completion-transport.ts
++++ b/src/agents/simple-completion-transport.ts
+@@ -1,23 +1,19 @@
+ import { getApiProvider, type Api, type Model } from "@mariozechner/pi-ai";
+ import type { OpenClawConfig } from "../config/types.openclaw.js";
+-import { createAnthropicVertexStreamFnForModel } from "./anthropic-vertex-stream.js";
+ import { ensureCustomApiRegistered } from "./custom-api-registry.js";
+ import { registerProviderStreamForModel } from "./provider-stream.js";
+ import {
+   buildTransportAwareSimpleStreamFn,
+   prepareTransportAwareSimpleModel,
+ } from "./provider-transport-stream.js";
+-
+-function resolveAnthropicVertexSimpleApi(baseUrl?: string): Api {
+-  const suffix = baseUrl?.trim() ? encodeURIComponent(baseUrl.trim()) : "default";
+-  return `openclaw-anthropic-vertex-simple:${suffix}`;
+-}
++import { rejectVertexProvider } from "./vertex-provider-guard.js";
+
+ export function prepareModelForSimpleCompletion<TApi extends Api>(params: {
+   model: Model<TApi>;
+   cfg?: OpenClawConfig;
+ }): Model<Api> {
+   const { model, cfg } = params;
++  rejectVertexProvider(model.provider);
+   // Only provider-owned custom APIs need runtime stream registration here.
+   if (!getApiProvider(model.api) && registerProviderStreamForModel({ model, cfg })) {
+     return model;
+@@ -32,11 +28,5 @@ export function prepareModelForSimpleCompletion<TApi extends Api>(params: {
+     }
+   }
+
+-  if (model.provider === "anthropic-vertex") {
+-    const api = resolveAnthropicVertexSimpleApi(model.baseUrl);
+-    ensureCustomApiRegistered(api, createAnthropicVertexStreamFnForModel(model));
+-    return { ...model, api };
+-  }
+-
+   return model;
+ }
+diff --git a/src/agents/tools/media-tool-shared.model-resolution.test.ts b/src/agents/tools/media-tool-shared.model-resolution.test.ts
+index 44688f047ad07ecbf54fafeb2e16eaf83bf7db43..ed6b0e8ca01a13a6909f015ed03d9505cc788829 100644
+--- a/src/agents/tools/media-tool-shared.model-resolution.test.ts
++++ b/src/agents/tools/media-tool-shared.model-resolution.test.ts
+@@ -2,6 +2,39 @@ import { describe, expect, it, vi } from "vitest";
+ import { resolveModelFromRegistry } from "./media-tool-shared.js";
+
+ describe("resolveModelFromRegistry", () => {
++  it.each(["google-vertex", "anthropic-vertex"])(
++    "rejects Vertex provider %s before registry lookup",
++    (provider) => {
++      const find = vi.fn();
++
++      expect(() =>
++        resolveModelFromRegistry({
++          modelRegistry: { find },
++          provider,
++          modelId: "vertex-model",
++        }),
++      ).toThrow("Vertex AI routing is unsupported");
++      expect(find).not.toHaveBeenCalled();
++    },
++  );
++
++  it("matches Vertex provider ids exactly", () => {
++    const foundModel = {
++      provider: "google-vertex-compatible",
++      id: "compatible-model",
++    };
++    const find = vi.fn(() => foundModel);
++
++    expect(
++      resolveModelFromRegistry({
++        modelRegistry: { find },
++        provider: "google-vertex-compatible",
++        modelId: "compatible-model",
++      }),
++    ).toBe(foundModel);
++    expect(find).toHaveBeenCalledWith("google-vertex-compatible", "compatible-model");
++  });
++
+   it("normalizes provider and model refs before registry lookup", () => {
+     const foundModel = { provider: "ollama", id: "qwen3.5:397b-cloud" };
+     const find = vi.fn(() => foundModel);
+diff --git a/src/agents/tools/media-tool-shared.ts b/src/agents/tools/media-tool-shared.ts
+index 4d7d54191eae5f20256cf90f6bf6053e822f4add..03be9dac7dbe9361dd0f7f7d1016de6d226deb90 100644
+--- a/src/agents/tools/media-tool-shared.ts
++++ b/src/agents/tools/media-tool-shared.ts
+@@ -9,6 +9,7 @@ import {
+ } from "../../shared/string-coerce.js";
+ import { normalizeModelRef } from "../model-selection.js";
+ import { normalizeProviderId } from "../provider-id.js";
++import { rejectVertexProvider } from "../vertex-provider-guard.js";
+ import { ToolInputError, readStringArrayParam, readStringParam } from "./common.js";
+ import type { ImageModelConfig } from "./image-tool.helpers.js";
+ import {
+@@ -402,6 +403,7 @@ export function resolveModelFromRegistry(params: {
+   modelId: string;
+ }): Model<Api> {
+   const resolvedRef = normalizeModelRef(params.provider, params.modelId);
++  rejectVertexProvider(resolvedRef.provider);
+   const model = params.modelRegistry.find(
+     resolvedRef.provider,
+     resolvedRef.model,
+@@ -409,6 +411,7 @@ export function resolveModelFromRegistry(params: {
+   if (!model) {
+     throw new Error(`Unknown model: ${resolvedRef.provider}/${resolvedRef.model}`);
+   }
++  rejectVertexProvider(model.provider);
+   return model;
+ }
+
+diff --git a/src/agents/vertex-provider-guard.ts b/src/agents/vertex-provider-guard.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..b99ab7112b5fb7f98e08532ab68b54787746d69a
+--- /dev/null
++++ b/src/agents/vertex-provider-guard.ts
+@@ -0,0 +1,26 @@
++const VERTEX_PROVIDER_IDS = new Set(["google-vertex", "anthropic-vertex"]);
++
++export function rejectVertexProvider(providerId: string): void {
++  if (!VERTEX_PROVIDER_IDS.has(providerId)) {
++    return;
++  }
++  throw new Error(`Vertex AI routing is unsupported for provider ${JSON.stringify(providerId)}`);
++}
++
++export function hasVertexProvider(providers: Record<string, unknown>): boolean {
++  return [...VERTEX_PROVIDER_IDS].some((providerId) =>
++    Object.hasOwn(providers, providerId),
++  );
++}
++
++export function filterVertexProviders<T>(providers: Record<string, T>): Record<string, T> {
++  let filtered: Record<string, T> | undefined;
++  for (const providerId of VERTEX_PROVIDER_IDS) {
++    if (!Object.hasOwn(providers, providerId)) {
++      continue;
++    }
++    filtered ??= { ...providers };
++    delete filtered[providerId];
++  }
++  return filtered ?? providers;
++}
+diff --git a/src/media-understanding/image.test.ts b/src/media-understanding/image.test.ts
+index d603eb3969ac023a68cefb44fd16a3cdaef330ca..994525b53a514fbf166e535535f62632306f3170 100644
+--- a/src/media-understanding/image.test.ts
++++ b/src/media-understanding/image.test.ts
+@@ -89,6 +89,67 @@ describe("describeImageWithModel", () => {
+     });
+   });
+
++  it.each(["google-vertex", "anthropic-vertex"])(
++    "rejects Vertex provider %s before image completion dispatch",
++    async (provider) => {
++      const find = vi.fn(() => ({
++        provider,
++        id: "vertex-image-model",
++        input: ["text", "image"],
++      }));
++      discoverModelsMock.mockReturnValue({ find });
++
++      await expect(
++        describeImageWithModel({
++          cfg: {},
++          agentDir: "/tmp/openclaw-agent",
++          provider,
++          model: "vertex-image-model",
++          buffer: Buffer.from("png-bytes"),
++          fileName: "image.png",
++          mime: "image/png",
++        }),
++      ).rejects.toThrow("Vertex AI routing is unsupported");
++      expect(find).not.toHaveBeenCalled();
++      expect(getApiKeyForModelMock).not.toHaveBeenCalled();
++      expect(completeMock).not.toHaveBeenCalled();
++    },
++  );
++
++  it("allows provider ids that only contain a Vertex provider id", async () => {
++    const provider = "google-vertex-compatible";
++    discoverModelsMock.mockReturnValue({
++      find: vi.fn(() => ({
++        api: "openai-completions",
++        provider,
++        id: "compatible-image-model",
++        input: ["text", "image"],
++      })),
++    });
++    completeMock.mockResolvedValue({
++      role: "assistant",
++      api: "openai-completions",
++      provider,
++      model: "compatible-image-model",
++      stopReason: "stop",
++      timestamp: Date.now(),
++      content: [{ type: "text", text: "compatible ok" }],
++    });
++
++    await expect(
++      describeImageWithModel({
++        cfg: {},
++        agentDir: "/tmp/openclaw-agent",
++        provider,
++        model: "compatible-image-model",
++        buffer: Buffer.from("png-bytes"),
++        fileName: "image.png",
++        mime: "image/png",
++      }),
++    ).resolves.toEqual({ text: "compatible ok", model: "compatible-image-model" });
++    expect(completeMock).toHaveBeenCalledOnce();
++  });
++
+   it("routes minimax-portal image models through the MiniMax VLM endpoint", async () => {
+     const authStore = { version: 1, profiles: {} };
+     const result = await describeImageWithModel({
+diff --git a/src/media-understanding/image.ts b/src/media-understanding/image.ts
+index 5fd24d8b26e87c24af0648240b7832e08ff41734..588f8ddecf4412b7259bc19dc56504f83ebcf834 100644
+--- a/src/media-understanding/image.ts
++++ b/src/media-understanding/image.ts
+@@ -6,13 +6,13 @@ import {
+   requireApiKey,
+   resolveApiKeyForProvider,
+ } from "../agents/model-auth.js";
+-import { normalizeModelRef } from "../agents/model-selection.js";
+ import { ensureOpenClawModelsJson } from "../agents/models-config.js";
+ import { resolveProviderRequestCapabilities } from "../agents/provider-attribution.js";
+ import {
+   coerceImageAssistantText,
+   hasImageReasoningOnlyResponse,
+ } from "../agents/tools/image-tool.helpers.js";
++import { resolveModelFromRegistry } from "../agents/tools/media-tool-shared.js";
+ import type {
+   ImageDescriptionRequest,
+   ImageDescriptionResult,
+@@ -107,11 +107,11 @@ async function resolveImageRuntime(params: {
+   const { discoverAuthStorage, discoverModels } = await loadPiModelDiscoveryRuntime();
+   const authStorage = discoverAuthStorage(params.agentDir);
+   const modelRegistry = discoverModels(authStorage, params.agentDir);
+-  const resolvedRef = normalizeModelRef(params.provider, params.model);
+-  const model = modelRegistry.find(resolvedRef.provider, resolvedRef.model) as Model<Api> | null;
+-  if (!model) {
+-    throw new Error(`Unknown model: ${resolvedRef.provider}/${resolvedRef.model}`);
+-  }
++  const model = resolveModelFromRegistry({
++    modelRegistry,
++    provider: params.provider,
++    modelId: params.model,
++  });
+   if (!model.input?.includes("image")) {
+     throw new Error(`Model does not support images: ${params.provider}/${params.model}`);
+   }
+diff --git a/test/vitest/vitest.extension-provider-paths.mjs b/test/vitest/vitest.extension-provider-paths.mjs
+index b06cccb8767ac89048c43ad186849056a8d20f7c..10153c27716fe567db589eccec1a4f29aac52ea9 100644
+--- a/test/vitest/vitest.extension-provider-paths.mjs
++++ b/test/vitest/vitest.extension-provider-paths.mjs
+@@ -4,7 +4,6 @@ export const providerExtensionIds = [
+   "amazon-bedrock",
+   "amazon-bedrock-mantle",
+   "anthropic",
+-  "anthropic-vertex",
+   "byteplus",
+   "chutes",
+   "comfy",

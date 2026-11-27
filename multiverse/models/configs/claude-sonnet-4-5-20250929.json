@@ -1,0 +1,41 @@
+{
+  "alias": "claude_sonnet_4_5",
+  "name": "claude-sonnet-4-5-20250929",
+  "provider": "anthropic",
+  "capabilities": {
+    "context_window": 200000,
+    "max_output_tokens": 64000,
+    "supports_thinking": true,
+    "supports_sampling": true,
+    "input_modalities": [
+      "text",
+      "image",
+      "pdf"
+    ],
+    "attachment": true,
+    "thinking_contract": "manual_budget"
+  },
+  "generation": {
+    "thinking_budget_tokens": 48000
+  },
+  "pricing": {
+    "input": 3,
+    "output": 15,
+    "cache_read": 0.3,
+    "cache_write": 3.75
+  },
+  "metadata": {
+    "display_name": "Claude Sonnet 4.5",
+    "family": "claude-sonnet",
+    "release_date": "2025-09-29"
+  },
+  "variants": {
+    "claude_sonnet_4_5_1m": {
+      "generation": {
+        "betas": [
+          "context-1m-2025-08-07"
+        ]
+      }
+    }
+  }
+}

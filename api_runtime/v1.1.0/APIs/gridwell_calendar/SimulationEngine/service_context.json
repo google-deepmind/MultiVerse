@@ -1,0 +1,62 @@
+{
+  "field_conventions": [
+    {
+      "field": "event dict keys",
+      "rule": "Events are stored with composite keys in format 'calendarId:eventId'. The calendarId prefix must reference an existing calendar in the calendars collection. The eventId suffix must match the event's 'id' field."
+    },
+    {
+      "field": "ruleId",
+      "rule": "Each ACL rule's ruleId field must exactly match its dictionary key in acl_rules. Use format 'rule-{number}' (e.g., 'rule-1111')."
+    },
+    {
+      "field": "channel id",
+      "rule": "Each channel's id field must exactly match its dictionary key in channels."
+    },
+    {
+      "field": "instanceId",
+      "rule": "RecurringException instanceId format is 'parentId_timestamp' where timestamp is compact ISO-8601 (e.g., '20250317T100000Z' for timed events, '20250317' for all-day). The parentId must reference an event in the same calendar as the exception's calendarId."
+    },
+    {
+      "field": "colorId",
+      "rule": "CalendarListEntry colorId must reference a valid key in colors.calendar (e.g., '1' through '24'). If the scenario does not mention a specific color, use null or a valid default."
+    },
+    {
+      "field": "start / end",
+      "rule": "Use dateTime (YYYY-MM-DDTHH:MM:SS) with a separate offset field (+HH:MM or -HH:MM) for timed events. Use date (YYYY-MM-DD) for all-day events. date and dateTime are mutually exclusive — when date is set, dateTime, offset, and timeZone must be null."
+    },
+    {
+      "field": "recurrence",
+      "rule": "List of iCalendar RRULE/EXDATE strings. Must be valid iCalendar syntax (e.g., 'RRULE:FREQ=WEEKLY;BYDAY=MO,WE,FR', 'EXDATE:20250409T100000Z'). Empty list for non-recurring events."
+    },
+    {
+      "field": "scope",
+      "rule": "ACL rule scope.type must be one of 'user', 'group', 'domain', 'default'. scope.value is an email for user/group, a domain name for domain, or empty string for default."
+    },
+    {
+      "field": "calendarId on channels",
+      "rule": "For channels with resource='calendar_list', use calendarId='all' (sentinel for watching all calendars). This value is exempt from Calendar FK checks. For all other resource types, calendarId must reference a valid calendar."
+    },
+    {
+      "field": "updated",
+      "rule": "UTC timestamp with Z suffix in RFC 3339 format (e.g., '2025-03-01T10:00:00Z'). Must reflect the last modification time of the resource."
+    },
+    {
+      "field": "calendar_list id",
+      "rule": "CalendarListEntry id is a foreign key to Calendar. Every key in calendar_list must also exist as a key in calendars."
+    }
+  ],
+  "general_rules": [
+    "Create a primary calendar first. The primary calendar typically uses the user's email as its calendar ID and has primary=true.",
+    "Only one calendar may have primary=true in the calendars collection, and only one in the calendar_list collection.",
+    "Every calendar_list entry must have a corresponding entry in calendars (calendar_list is a strict subset).",
+    "Events dict keys must follow 'calendarId:eventId' composite format. The calendarId must reference a valid calendar.",
+    "The event.id field must match the eventId portion of the composite dict key (the part after the colon).",
+    "Channels with resource='calendar_list' use calendarId='all' as a sentinel. Do not create calendars to satisfy this reference.",
+    "recurringEventId must reference a recurring event in the SAME calendar as the referencing event instance. Cross-calendar references are invalid.",
+    "recurring_exceptions must reference existing parent events. The composite key calendarId:parentId must exist in the events collection.",
+    "Use realistic timestamps in ISO-8601 / RFC 3339 format. createdTime must not be after modifiedTime or updated.",
+    "Do not set auto-generated fields like etag.",
+    "Use consistent ID formats: cal-{number} for calendars, event-{number} for events, rule-{number} for ACL rules.",
+    "The colors field should contain the standard GridwellCalendar color palette. Do not invent custom color definitions."
+  ]
+}

@@ -1,0 +1,92 @@
+{
+    "active_media_player": "Streamify",
+    "media_players": {
+      "Streamify": {
+        "app_name": "Streamify",
+        "current_media": {
+          "id": "streamify_track_12345",
+          "title": "Blinding Lights",
+          "artist": "The Weeknd",
+          "album": "After Hours",
+          "duration_seconds": 201,
+          "current_position_seconds": 120,
+          "media_type": "TRACK",
+          "rating": "POSITIVE",
+          "app_name": "Streamify"
+        },
+        "playback_state": "PLAYING",
+        "playlist": [
+          {
+            "id": "streamify_track_12345",
+            "title": "Blinding Lights",
+            "artist": "The Weeknd",
+            "album": "After Hours",
+            "duration_seconds": 201,
+            "current_position_seconds": 120,
+            "media_type": "TRACK",
+            "rating": "POSITIVE",
+            "app_name": "Streamify"
+          },
+          {
+            "id": "streamify_track_67890",
+            "title": "Circles",
+            "artist": "Post Malone",
+            "album": "Hollywood's Bleeding",
+            "duration_seconds": 215,
+            "current_position_seconds": 0,
+            "media_type": "TRACK",
+            "rating": null,
+            "app_name": "Streamify"
+          }
+        ],
+        "current_playlist_index": 0
+      },
+      "Youtube Music": {
+        "app_name": "Youtube Music",
+        "current_media": {
+          "id": "ytmusic_video_abcde",
+          "title": "Heat Waves",
+          "artist": "Glass Animals",
+          "album": "Dreamland",
+          "duration_seconds": 239,
+          "current_position_seconds": 45,
+          "media_type": "VIDEO",
+          "rating": null,
+          "app_name": "Youtube Music"
+        },
+        "playback_state": "PAUSED",
+        "playlist": [
+          {
+            "id": "ytmusic_video_abcde",
+            "title": "Heat Waves",
+            "artist": "Glass Animals",
+            "album": "Dreamland",
+            "duration_seconds": 239,
+            "current_position_seconds": 45,
+            "media_type": "VIDEO",
+            "rating": null,
+            "app_name": "Youtube Music"
+          },
+          {
+            "id": "ytmusic_video_fghij",
+            "title": "Good 4 U",
+            "artist": "Olivia Rodrigo",
+            "album": "SOUR",
+            "duration_seconds": 175,
+            "current_position_seconds": 0,
+            "media_type": "VIDEO",
+            "rating": null,
+            "app_name": "Youtube Music"
+          }
+        ],
+        "current_playlist_index": 0
+      },
+      "Podcast App": {
+        "app_name": "Podcast App",
+        "current_media": null,
+        "playback_state": "STOPPED",
+        "playlist": [],
+        "current_playlist_index": 0
+      }
+    }
+  }

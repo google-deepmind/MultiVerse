@@ -1,0 +1,99 @@
+# =============================================================================
+# Layer 4: FC Checkers - Input Required Fields Validation
+# =============================================================================
+
+scenarios:
+
+- id: l4_input_required_field_missing
+  layer: 4
+  layer_name: fc_checkers
+  category: input_validation
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    Verify that required fields cannot be omitted.
+  focus: |
+    Calling function without required 'name' field should fail.
+  service: test_service
+  function_name: create_resource
+  schema_snippet:
+    parameters:
+      properties:
+        name:
+          type: string
+          description: Resource name
+        description:
+          type: string
+          description: Resource description
+      required:
+        - name
+  test_input:
+    description: "A resource"
+  expected_behavior: validation_error
+  expected_error_contains: required
+
+- id: l4_input_required_nested_field_missing
+  layer: 4
+  layer_name: fc_checkers
+  category: input_validation
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Verify that required fields in nested objects are enforced.
+  focus: |
+    Nested object missing required 'city' field should fail.
+  service: test_service
+  function_name: create_address
+  schema_snippet:
+    parameters:
+      properties:
+        address:
+          type: object
+          properties:
+            street:
+              type: string
+            city:
+              type: string
+          required:
+            - street
+            - city
+      required:
+        - address
+  test_input:
+    address:
+      street: "123 Main St"
+  expected_behavior: validation_error
+  expected_error_contains: city
+
+- id: l4_input_required_multiple_missing
+  layer: 4
+  layer_name: fc_checkers
+  category: input_validation
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Verify that multiple missing required fields are reported.
+  service: test_service
+  function_name: create_user
+  schema_snippet:
+    parameters:
+      properties:
+        username:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+      required:
+        - username
+        - email
+        - password
+  test_input:
+    username: "john"
+  expected_behavior: validation_error
+  expected_error_contains: required
+
+

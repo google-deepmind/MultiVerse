@@ -1,0 +1,985 @@
+{
+  "mutation_name": "m01",
+  "functions": [
+    {
+      "original_name": "copy_file",
+      "new_name": "duplicate_drive_item",
+      "args": [
+        {
+          "original_name": "fileId",
+          "new_name": "source_file_identifier"
+        },
+        {
+          "original_name": "body",
+          "new_name": "copy_metadata"
+        },
+        {
+          "original_name": "ignoreDefaultVisibility",
+          "new_name": "override_domain_visibility"
+        },
+        {
+          "original_name": "keepRevisionForever",
+          "new_name": "preserve_revision_indefinitely"
+        },
+        {
+          "original_name": "ocrLanguage",
+          "new_name": "optical_char_recognition_language"
+        },
+        {
+          "original_name": "supportsAllDrives",
+          "new_name": "enable_all_drives_support"
+        },
+        {
+          "original_name": "supportsTeamDrives",
+          "new_name": "enable_team_drives_support"
+        },
+        {
+          "original_name": "includePermissionsForView",
+          "new_name": "specify_view_permissions_to_include"
+        },
+        {
+          "original_name": "includeLabels",
+          "new_name": "specify_labels_to_include"
+        }
+      ]
+    },
+    {
+      "original_name": "create_file_or_folder",
+      "new_name": "add_new_drive_item",
+      "args": [
+        {
+          "original_name": "body",
+          "new_name": "item_properties"
+        },
+        {
+          "original_name": "media_body",
+          "new_name": "upload_content_details"
+        },
+        {
+          "original_name": "enforceSingleParent",
+          "new_name": "require_single_parent"
+        },
+        {
+          "original_name": "ignoreDefaultVisibility",
+          "new_name": "disregard_default_visibility_settings"
+        },
+        {
+          "original_name": "keepRevisionForever",
+          "new_name": "retain_revision_permanently"
+        },
+        {
+          "original_name": "ocrLanguage",
+          "new_name": "set_ocr_language_code"
+        },
+        {
+          "original_name": "supportsAllDrives",
+          "new_name": "allow_operations_on_all_drives"
+        },
+        {
+          "original_name": "supportsTeamDrives",
+          "new_name": "allow_operations_on_team_drives"
+        },
+        {
+          "original_name": "useContentAsIndexableText",
+          "new_name": "make_content_searchable"
+        },
+        {
+          "original_name": "includePermissionsForView",
+          "new_name": "additional_view_permissions_list"
+        },
+        {
+          "original_name": "includeLabels",
+          "new_name": "comma_separated_labels_list"
+        }
+      ]
+    },
+    {
+      "original_name": "delete_file_permanently",
+      "new_name": "erase_drive_item_forever",
+      "args": [
+        {
+          "original_name": "fileId",
+          "new_name": "target_item_identifier"
+        },
+        {
+          "original_name": "enforceSingleParent",
+          "new_name": "apply_single_parent_rule"
+        },
+        {
+          "original_name": "supportsAllDrives",
+          "new_name": "confirm_all_drives_access"
+        },
+        {
+          "original_name": "supportsTeamDrives",
+          "new_name": "confirm_team_drives_access"
+        }
+      ]
+    },
+    {
+      "original_name": "empty_files_from_trash",
+      "new_name": "purge_trash_bin",
+      "args": [
+        {
+          "original_name": "driveId",
+          "new_name": "shared_drive_identifier_to_empty"
+        },
+        {
+          "original_name": "enforceSingleParent",
+          "new_name": "enforce_single_parent_location"
+        },
+        {
+          "original_name": "supportsAllDrives",
+          "new_name": "process_all_drives"
+        },
+        {
+          "original_name": "supportsTeamDrives",
+          "new_name": "process_team_drives"
+        }
+      ]
+    },
+    {
+      "original_name": "export_gridwell_doc",
+      "new_name": "convert_and_download_google_file",
+      "args": [
+        {
+          "original_name": "fileId",
+          "new_name": "gridwell_docs_id"
+        },
+        {
+          "original_name": "mimeType",
+          "new_name": "export_format_mime_type"
+        }
+      ]
+    },
+    {
+      "original_name": "generate_file_ids",
+      "new_name": "create_new_file_identifiers",
+      "args": [
+        {
+          "original_name": "count",
+          "new_name": "number_of_ids_to_generate"
+        },
+        {
+          "original_name": "space",
+          "new_name": "id_usage_space"
+        }
+      ]
+    },
+    {
+      "original_name": "get_file_metadata_or_content",
+      "new_name": "fetch_item_details",
+      "args": [
+        {
+          "original_name": "fileId",
+          "new_name": "item_id_to_fetch"
+        }
+      ]
+    },
+    {
+      "original_name": "list_user_files",
+      "new_name": "query_user_drive_items",
+      "args": [
+        {
+          "original_name": "corpora",
+          "new_name": "search_corpora_selection"
+        },
+        {
+          "original_name": "driveId",
+          "new_name": "target_drive_id_for_query"
+        },
+        {
+          "original_name": "includeItemsFromAllDrives",
+          "new_name": "scan_all_user_drives"
+        },
+        {
+          "original_name": "includeTeamDriveItems",
+          "new_name": "scan_team_drive_content"
+        },
+        {
+          "original_name": "orderBy",
+          "new_name": "sort_results_by_clause"
+        },
+        {
+          "original_name": "pageSize",
+          "new_name": "results_per_page"
+        },
+        {
+          "original_name": "pageToken",
+          "new_name": "next_page_cursor"
+        },
+        {
+          "original_name": "q",
+          "new_name": "search_filter_query"
+        },
+        {
+          "original_name": "spaces",
+          "new_name": "data_spaces_to_search"
+        },
+        {
+          "original_name": "supportsAllDrives",
+          "new_name": "enable_cross_drive_search"
+        },
+        {
+          "original_name": "supportsTeamDrives",
+          "new_name": "enable_team_drive_search"
+        },
+        {
+          "original_name": "teamDriveId",
+          "new_name": "target_team_drive_id_for_query"
+        },
+        {
+          "original_name": "includePermissionsForView",
+          "new_name": "request_extra_view_permissions"
+        },
+        {
+          "original_name": "includeLabels",
+          "new_name": "request_included_labels"
+        }
+      ]
+    },
+    {
+      "original_name": "update_file_metadata_or_content",
+      "new_name": "modify_drive_item",
+      "args": [
+        {
+          "original_name": "fileId",
+          "new_name": "file_identifier_to_update"
+        },
+        {
+          "original_name": "body",
+          "new_name": "metadata_updates"
+        },
+        {
+          "original_name": "media_body",
+          "new_name": "content_updates"
+        },
+        {
+          "original_name": "addParents",
+          "new_name": "parent_folders_to_add"
+        },
+        {
+          "original_name": "enforceSingleParent",
+          "new_name": "mandate_single_parent"
+        },
+        {
+          "original_name": "removeParents",
+          "new_name": "parent_folders_to_remove"
+        }
+      ]
+    },
+    {
+      "original_name": "subscribe_to_file_changes",
+      "new_name": "watch_file_for_updates",
+      "args": [
+        {
+          "original_name": "fileId",
+          "new_name": "file_to_monitor_id"
+        },
+        {
+          "original_name": "body",
+          "new_name": "notification_channel_config"
+        },
+        {
+          "original_name": "acknowledgeAbuse",
+          "new_name": "confirm_abuse_acknowledgement"
+        },
+        {
+          "original_name": "ignoreDefaultVisibility",
+          "new_name": "bypass_default_visibility"
+        },
+        {
+          "original_name": "supportsAllDrives",
+          "new_name": "monitor_all_drives"
+        },
+        {
+          "original_name": "supportsTeamDrives",
+          "new_name": "monitor_team_drives"
+        },
+        {
+          "original_name": "includePermissionsForView",
+          "new_name": "get_permissions_for_view"
+        },
+        {
+          "original_name": "includeLabels",
+          "new_name": "get_labels_in_notification"
+        }
+      ]
+    },
+    {
+      "original_name": "create_shared_drive",
+      "new_name": "provision_new_shared_drive",
+      "args": [
+        {
+          "original_name": "requestId",
+          "new_name": "idempotency_request_token"
+        },
+        {
+          "original_name": "body",
+          "new_name": "drive_configuration_details"
+        }
+      ]
+    },
+    {
+      "original_name": "delete_shared_drive",
+      "new_name": "remove_shared_drive_permanently",
+      "args": [
+        {
+          "original_name": "driveId",
+          "new_name": "shared_drive_to_delete_id"
+        }
+      ]
+    },
+    {
+      "original_name": "get_shared_drive_metadata",
+      "new_name": "retrieve_shared_drive_info",
+      "args": [
+        {
+          "original_name": "driveId",
+          "new_name": "drive_id_to_query"
+        }
+      ]
+    },
+    {
+      "original_name": "hide_shared_drive",
+      "new_name": "conceal_shared_drive_from_view",
+      "args": [
+        {
+          "original_name": "driveId",
+          "new_name": "drive_id_to_hide"
+        }
+      ]
+    },
+    {
+      "original_name": "list_user_shared_drives",
+      "new_name": "enumerate_user_shared_drives",
+      "args": [
+        {
+          "original_name": "pageSize",
+          "new_name": "drives_per_page_limit"
+        },
+        {
+          "original_name": "q",
+          "new_name": "drive_search_query"
+        },
+        {
+          "original_name": "pageToken",
+          "new_name": "drive_list_page_token"
+        }
+      ]
+    },
+    {
+      "original_name": "unhide_shared_drive",
+      "new_name": "reveal_shared_drive_in_view",
+      "args": [
+        {
+          "original_name": "driveId",
+          "new_name": "drive_id_to_unhide"
+        }
+      ]
+    },
+    {
+      "original_name": "update_shared_drive_metadata",
+      "new_name": "modify_shared_drive_properties",
+      "args": [
+        {
+          "original_name": "driveId",
+          "new_name": "target_drive_for_update_id"
+        },
+        {
+          "original_name": "body",
+          "new_name": "drive_metadata_payload"
+        }
+      ]
+    },
+    {
+      "original_name": "create_file_comment",
+      "new_name": "add_comment_to_file",
+      "args": [
+        {
+          "original_name": "fileId",
+          "new_name": "target_file_for_comment_id"
+        },
+        {
+          "original_name": "body",
+          "new_name": "comment_data"
+        }
+      ]
+    },
+    {
+      "original_name": "get_file_comment",
+      "new_name": "fetch_file_comment_by_id",
+      "args": [
+        {
+          "original_name": "fileId",
+          "new_name": "file_identifier_for_comment"
+        },
+        {
+          "original_name": "commentId",
+          "new_name": "comment_identifier_to_fetch"
+        },
+        {
+          "original_name": "includeDeleted",
+          "new_name": "show_deleted_comment"
+        }
+      ]
+    },
+    {
+      "original_name": "list_comments",
+      "new_name": "enumerate_file_comments",
+      "args": [
+        {
+          "original_name": "fileId",
+          "new_name": "file_identifier_for_listing_comments"
+        },
+        {
+          "original_name": "includeDeleted",
+          "new_name": "include_deleted_comments_in_list"
+        },
+        {
+          "original_name": "pageSize",
+          "new_name": "comments_per_page"
+        },
+        {
+          "original_name": "pageToken",
+          "new_name": "comment_list_page_cursor"
+        },
+        {
+          "original_name": "startModifiedTime",
+          "new_name": "filter_comments_modified_since"
+        }
+      ]
+    },
+    {
+      "original_name": "update_file_comment",
+      "new_name": "edit_file_comment",
+      "args": [
+        {
+          "original_name": "fileId",
+          "new_name": "file_id_of_comment"
+        },
+        {
+          "original_name": "commentId",
+          "new_name": "comment_id_to_update"
+        },
+        {
+          "original_name": "body",
+          "new_name": "updated_comment_content"
+        }
+      ]
+    },
+    {
+      "original_name": "delete_file_comment",
+      "new_name": "remove_comment_from_file",
+      "args": [
+        {
+          "original_name": "fileId",
+          "new_name": "file_id_containing_comment"
+        },
+        {
+          "original_name": "commentId",
+          "new_name": "comment_id_to_delete"
+        }
+      ]
+    },
+    {
+      "original_name": "get_drive_account_info",
+      "new_name": "retrieve_drive_user_profile",
+      "args": [
+        {
+          "original_name": "fields",
+          "new_name": "requested_profile_fields"
+        }
+      ]
+    },
+    {
+      "original_name": "create_permission",
+      "new_name": "grant_file_access",
+      "args": [
+        {
+          "original_name": "fileId",
+          "new_name": "target_file_for_permission_id"
+        },
+        {
+          "original_name": "body",
+          "new_name": "permission_details"
+        }
+      ]
+    },
+    {
+      "original_name": "delete_permission",
+      "new_name": "revoke_file_access",
+      "args": [
+        {
+          "original_name": "fileId",
+          "new_name": "target_file_id_for_revocation"
+        },
+        {
+          "original_name": "permissionId",
+          "new_name": "permission_id_to_revoke"
+        },
+        {
+          "original_name": "supportsAllDrives",
+          "new_name": "enable_all_drives_access_for_revocation"
+        },
+        {
+          "original_name": "supportsTeamDrives",
+          "new_name": "enable_team_drives_access_for_revocation"
+        },
+        {
+          "original_name": "useDomainAdminAccess",
+          "new_name": "as_domain_administrator"
+        }
+      ]
+    },
+    {
+      "original_name": "get_permission",
+      "new_name": "fetch_permission_details",
+      "args": [
+        {
+          "original_name": "fileId",
+          "new_name": "file_identifier_for_permission_lookup"
+        },
+        {
+          "original_name": "permissionId",
+          "new_name": "permission_identifier_to_get"
+        },
+        {
+          "original_name": "supportsAllDrives",
+          "new_name": "check_all_drives"
+        },
+        {
+          "original_name": "supportsTeamDrives",
+          "new_name": "check_team_drives"
+        },
+        {
+          "original_name": "useDomainAdminAccess",
+          "new_name": "use_domain_admin_privileges"
+        }
+      ]
+    },
+    {
+      "original_name": "list_permissions",
+      "new_name": "enumerate_file_permissions",
+      "args": [
+        {
+          "original_name": "fileId",
+          "new_name": "subject_file_id"
+        },
+        {
+          "original_name": "supportsAllDrives",
+          "new_name": "include_all_drives_permissions"
+        },
+        {
+          "original_name": "supportsTeamDrives",
+          "new_name": "include_team_drives_permissions"
+        },
+        {
+          "original_name": "useDomainAdminAccess",
+          "new_name": "fetch_with_domain_admin_access"
+        }
+      ]
+    },
+    {
+      "original_name": "update_permission",
+      "new_name": "modify_file_access_permission",
+      "args": [
+        {
+          "original_name": "fileId",
+          "new_name": "file_id_for_permission_update"
+        },
+        {
+          "original_name": "permissionId",
+          "new_name": "permission_id_to_modify"
+        },
+        {
+          "original_name": "body",
+          "new_name": "permission_update_payload"
+        },
+        {
+          "original_name": "transferOwnership",
+          "new_name": "assign_new_owner"
+        }
+      ]
+    },
+    {
+      "original_name": "get_app_details",
+      "new_name": "retrieve_application_information",
+      "args": [
+        {
+          "original_name": "appId",
+          "new_name": "application_identifier"
+        }
+      ]
+    },
+    {
+      "original_name": "list_installed_apps",
+      "new_name": "get_user_installed_applications",
+      "args": [
+        {
+          "original_name": "appFilterExtensions",
+          "new_name": "filter_by_file_extensions"
+        },
+        {
+          "original_name": "appFilterMimeTypes",
+          "new_name": "filter_by_mime_types"
+        },
+        {
+          "original_name": "languageCode",
+          "new_name": "preferred_language_code"
+        }
+      ]
+    },
+    {
+      "original_name": "stop_channel_watch",
+      "new_name": "terminate_notification_channel",
+      "args": [
+        {
+          "original_name": "resource",
+          "new_name": "channel_resource_to_stop"
+        }
+      ]
+    },
+    {
+      "original_name": "get_changes_start_page_token",
+      "new_name": "request_initial_change_cursor",
+      "args": [
+        {
+          "original_name": "driveId",
+          "new_name": "target_drive_id_for_token"
+        },
+        {
+          "original_name": "supportsAllDrives",
+          "new_name": "enable_all_drives_for_token"
+        },
+        {
+          "original_name": "supportsTeamDrives",
+          "new_name": "enable_team_drives_for_token"
+        },
+        {
+          "original_name": "teamDriveId",
+          "new_name": "target_team_drive_id_for_token"
+        }
+      ]
+    },
+    {
+      "original_name": "list_changes",
+      "new_name": "fetch_drive_modifications",
+      "args": [
+        {
+          "original_name": "pageToken",
+          "new_name": "change_log_page_token"
+        },
+        {
+          "original_name": "driveId",
+          "new_name": "target_drive_id_for_changes"
+        },
+        {
+          "original_name": "includeCorpusRemovals",
+          "new_name": "show_corpus_removals"
+        },
+        {
+          "original_name": "includeItemsFromAllDrives",
+          "new_name": "scan_all_drives_for_changes"
+        },
+        {
+          "original_name": "includeRemoved",
+          "new_name": "report_removed_items"
+        },
+        {
+          "original_name": "includeTeamDriveItems",
+          "new_name": "report_team_drive_item_changes"
+        },
+        {
+          "original_name": "pageSize",
+          "new_name": "changes_per_page_limit"
+        },
+        {
+          "original_name": "restrictToMyDrive",
+          "new_name": "limit_to_my_drive_changes"
+        },
+        {
+          "original_name": "spaces",
+          "new_name": "data_spaces_to_query"
+        },
+        {
+          "original_name": "supportsAllDrives",
+          "new_name": "enable_all_drives_change_scan"
+        },
+        {
+          "original_name": "supportsTeamDrives",
+          "new_name": "enable_team_drives_change_scan"
+        },
+        {
+          "original_name": "teamDriveId",
+          "new_name": "target_team_drive_id_for_changes"
+        },
+        {
+          "original_name": "includePermissionsForView",
+          "new_name": "fetch_permissions_for_view_in_changes"
+        },
+        {
+          "original_name": "includeLabels",
+          "new_name": "fetch_labels_in_changes"
+        }
+      ]
+    },
+    {
+      "original_name": "watch_changes",
+      "new_name": "monitor_drive_modifications",
+      "args": [
+        {
+          "original_name": "pageToken",
+          "new_name": "starting_page_token_for_watch"
+        },
+        {
+          "original_name": "resource",
+          "new_name": "watch_channel_configuration"
+        },
+        {
+          "original_name": "driveId",
+          "new_name": "drive_id_to_watch"
+        },
+        {
+          "original_name": "includeCorpusRemovals",
+          "new_name": "notify_on_corpus_removals"
+        },
+        {
+          "original_name": "includeItemsFromAllDrives",
+          "new_name": "watch_all_drives"
+        },
+        {
+          "original_name": "includeRemoved",
+          "new_name": "notify_on_item_removal"
+        },
+        {
+          "original_name": "includeTeamDriveItems",
+          "new_name": "watch_team_drive_items"
+        },
+        {
+          "original_name": "pageSize",
+          "new_name": "notification_batch_size"
+        },
+        {
+          "original_name": "restrictToMyDrive",
+          "new_name": "limit_watch_to_my_drive"
+        },
+        {
+          "original_name": "spaces",
+          "new_name": "spaces_to_monitor"
+        },
+        {
+          "original_name": "supportsAllDrives",
+          "new_name": "enable_all_drives_monitoring"
+        },
+        {
+          "original_name": "supportsTeamDrives",
+          "new_name": "enable_team_drives_monitoring"
+        },
+        {
+          "original_name": "teamDriveId",
+          "new_name": "team_drive_id_to_watch"
+        },
+        {
+          "original_name": "includePermissionsForView",
+          "new_name": "include_view_permissions_in_notifications"
+        },
+        {
+          "original_name": "includeLabels",
+          "new_name": "include_labels_in_notifications"
+        }
+      ]
+    },
+    {
+      "original_name": "create_comment_reply",
+      "new_name": "add_reply_to_comment",
+      "args": [
+        {
+          "original_name": "fileId",
+          "new_name": "file_id_of_target_comment"
+        },
+        {
+          "original_name": "commentId",
+          "new_name": "parent_comment_id"
+        },
+        {
+          "original_name": "body",
+          "new_name": "reply_content_and_author"
+        }
+      ]
+    },
+    {
+      "original_name": "delete_comment_reply",
+      "new_name": "remove_reply_from_comment",
+      "args": [
+        {
+          "original_name": "fileId",
+          "new_name": "file_id_with_reply"
+        },
+        {
+          "original_name": "commentId",
+          "new_name": "comment_id_with_reply"
+        },
+        {
+          "original_name": "replyId",
+          "new_name": "reply_id_to_delete"
+        }
+      ]
+    },
+    {
+      "original_name": "get_comment_reply",
+      "new_name": "fetch_comment_reply_by_id",
+      "args": [
+        {
+          "original_name": "fileId",
+          "new_name": "target_file_of_reply_id"
+        },
+        {
+          "original_name": "commentId",
+          "new_name": "target_comment_of_reply_id"
+        },
+        {
+          "original_name": "replyId",
+          "new_name": "reply_identifier_to_fetch"
+        },
+        {
+          "original_name": "includeDeleted",
+          "new_name": "show_deleted_reply"
+        }
+      ]
+    },
+    {
+      "original_name": "list_comment_replies",
+      "new_name": "enumerate_comment_replies",
+      "args": [
+        {
+          "original_name": "fileId",
+          "new_name": "file_id_for_reply_listing"
+        },
+        {
+          "original_name": "commentId",
+          "new_name": "comment_id_for_reply_listing"
+        },
+        {
+          "original_name": "includeDeleted",
+          "new_name": "include_deleted_replies_in_list"
+        },
+        {
+          "original_name": "pageSize",
+          "new_name": "replies_per_page"
+        },
+        {
+          "original_name": "pageToken",
+          "new_name": "reply_list_page_cursor"
+        }
+      ]
+    },
+    {
+      "original_name": "update_comment_reply",
+      "new_name": "edit_comment_reply",
+      "args": [
+        {
+          "original_name": "fileId",
+          "new_name": "reply_file_id"
+        },
+        {
+          "original_name": "commentId",
+          "new_name": "reply_comment_id"
+        },
+        {
+          "original_name": "replyId",
+          "new_name": "reply_id_to_update"
+        },
+        {
+          "original_name": "body",
+          "new_name": "updated_reply_data"
+        }
+      ]
+    },
+    {
+      "original_name": "get_file_content",
+      "new_name": "download_file_data",
+      "args": [
+        {
+          "original_name": "user_id",
+          "new_name": "account_holder_id"
+        },
+        {
+          "original_name": "file_id",
+          "new_name": "document_identifier"
+        },
+        {
+          "original_name": "revision_id",
+          "new_name": "specific_version_id"
+        }
+      ]
+    },
+    {
+      "original_name": "create_file_revision",
+      "new_name": "add_new_file_version",
+      "args": [
+        {
+          "original_name": "user_id",
+          "new_name": "revising_user_id"
+        },
+        {
+          "original_name": "file_id",
+          "new_name": "target_document_id"
+        },
+        {
+          "original_name": "content",
+          "new_name": "revision_byte_content"
+        }
+      ]
+    },
+    {
+      "original_name": "update_file_content",
+      "new_name": "overwrite_file_data",
+      "args": [
+        {
+          "original_name": "user_id",
+          "new_name": "updating_user_id"
+        },
+        {
+          "original_name": "file_id",
+          "new_name": "file_id_to_overwrite"
+        },
+        {
+          "original_name": "new_content",
+          "new_name": "replacement_byte_data"
+        }
+      ]
+    },
+    {
+      "original_name": "export_file_content",
+      "new_name": "convert_and_retrieve_file_data",
+      "args": [
+        {
+          "original_name": "user_id",
+          "new_name": "exporting_user_id"
+        },
+        {
+          "original_name": "file_id",
+          "new_name": "source_file_id_for_export"
+        },
+        {
+          "original_name": "target_mime",
+          "new_name": "destination_format_mime"
+        }
+      ]
+    },
+    {
+      "original_name": "list_file_revisions",
+      "new_name": "enumerate_file_versions",
+      "args": [
+        {
+          "original_name": "user_id",
+          "new_name": "querying_user_id"
+        },
+        {
+          "original_name": "file_id",
+          "new_name": "document_id_for_revisions"
+        }
+      ]
+    }
+  ]
+}

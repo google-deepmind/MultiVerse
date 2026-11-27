@@ -1,0 +1,290 @@
+{
+    "gridwell_meet.Spaces.patch": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellMeet service encountered an unexpected error while updating space configuration"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellMeet service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The space update request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of space updates allowed. Please try again later."
+        }
+    ],
+    "gridwell_meet.Spaces.get": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellMeet service encountered an unexpected error while retrieving space information"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellMeet service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The space retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of space retrievals allowed. Please try again later."
+        }
+    ],
+    "gridwell_meet.Spaces.create": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellMeet service encountered an unexpected error while creating a new space"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellMeet service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The space creation request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of spaces allowed. Please try again later."
+        }
+    ],
+    "gridwell_meet.Spaces.endActiveConference": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellMeet service encountered an unexpected error while ending the active conference"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellMeet service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The conference end request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of conference operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_meet.ConferenceRecords.Recordings.get": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellMeet service encountered an unexpected error while retrieving recording information"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellMeet service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The recording retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of recording retrievals allowed. Please try again later."
+        }
+    ],
+    "gridwell_meet.ConferenceRecords.Recordings.list": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellMeet service encountered an unexpected error while listing recordings"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellMeet service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The recording list request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of recording list operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_meet.ConferenceRecords.get": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellMeet service encountered an unexpected error while retrieving conference record"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellMeet service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The conference record retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of conference record retrievals allowed. Please try again later."
+        }
+    ],
+    "gridwell_meet.ConferenceRecords.list": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellMeet service encountered an unexpected error while listing conference records"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellMeet service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The conference records list request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of conference record list operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_meet.ConferenceRecords.Transcripts.get": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellMeet service encountered an unexpected error while retrieving transcript"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellMeet service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The transcript retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of transcript retrievals allowed. Please try again later."
+        }
+    ],
+    "gridwell_meet.ConferenceRecords.Transcripts.list": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellMeet service encountered an unexpected error while listing transcripts"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellMeet service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The transcript list request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of transcript list operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_meet.ConferenceRecords.Transcripts.Entries.get": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellMeet service encountered an unexpected error while retrieving transcript entry"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellMeet service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The transcript entry retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of transcript entry retrievals allowed. Please try again later."
+        }
+    ],
+    "gridwell_meet.ConferenceRecords.Transcripts.Entries.list": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellMeet service encountered an unexpected error while listing transcript entries"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellMeet service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The transcript entries list request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of transcript entry list operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_meet.ConferenceRecords.Participants.ParticipantSessions.list": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellMeet service encountered an unexpected error while listing participant sessions"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellMeet service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The participant sessions list request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of participant session list operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_meet.ConferenceRecords.Participants.ParticipantSessions.get": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellMeet service encountered an unexpected error while retrieving participant session"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellMeet service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The participant session retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of participant session retrievals allowed. Please try again later."
+        }
+    ],
+    "gridwell_meet.ConferenceRecords.Participants.get": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellMeet service encountered an unexpected error while retrieving participant information"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellMeet service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The participant retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of participant retrievals allowed. Please try again later."
+        }
+    ],
+    "gridwell_meet.ConferenceRecords.Participants.list": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellMeet service encountered an unexpected error while listing participants"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellMeet service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The participants list request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of participant list operations allowed. Please try again later."
+        }
+    ]
+} 

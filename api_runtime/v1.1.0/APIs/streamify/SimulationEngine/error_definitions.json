@@ -1,0 +1,905 @@
+{
+  "streamify.albums.get_album": [
+    {
+      "exception": "RuntimeError", 
+      "message": "Error 500: Internal server error - Streamify API encountered an unexpected error."
+    },
+    {
+      "exception": "PermissionError", 
+      "message": "Error 403: Forbidden - You do not have permission to access this resource."
+    },
+    {
+      "exception": "RateLimitError", 
+      "message": "Error 429: Too many requests - Rate limit exceeded."
+    },
+    {
+      "exception": "ConnectionError", 
+      "message": "Error 503: Service unavailable - Streamify service is temporarily unavailable. Please try again later."
+    },
+    {
+      "exception": "TimeoutError", 
+      "message": "Error 408: Request timeout - The request timed out. Please try again."
+    }
+  ],
+  "streamify.artists.get_artist": [
+    {
+      "exception": "RuntimeError", 
+      "message": "Error 500: Internal server error - Streamify API encountered an unexpected error."
+    },
+    {
+      "exception": "PermissionError", 
+      "message": "Error 403: Forbidden - You do not have permission to access this resource."
+    },
+    {
+      "exception": "RateLimitError", 
+      "message": "Error 429: Too many requests - Rate limit exceeded."
+    },
+    {
+      "exception": "ConnectionError", 
+      "message": "Error 503: Service unavailable - Streamify service is temporarily unavailable. Please try again later."
+    },
+    {
+      "exception": "TimeoutError", 
+      "message": "Error 408: Request timeout - The request timed out. Please try again."
+    }
+  ],
+  "streamify.user_profile.get_user_profile": [
+    {
+      "exception": "RuntimeError", 
+      "message": "Error 500: Internal server error - Streamify API encountered an unexpected error."
+    },
+    {
+      "exception": "PermissionError", 
+      "message": "Error 403: Forbidden - You do not have permission to access this resource."
+    },
+    {
+      "exception": "RateLimitError", 
+      "message": "Error 429: Too many requests - Rate limit exceeded."
+    },
+    {
+      "exception": "ConnectionError", 
+      "message": "Error 503: Service unavailable - Streamify service is temporarily unavailable. Please try again later."
+    },
+    {
+      "exception": "TimeoutError", 
+      "message": "Error 408: Request timeout - The request timed out. Please try again."
+    }
+  ],
+  "streamify.user_profile.get_current_user_profile": [
+    {
+      "exception": "RuntimeError", 
+      "message": "Error 500: Internal server error - Streamify API encountered an unexpected error."
+    },
+    {
+      "exception": "PermissionError", 
+      "message": "Error 403: Forbidden - You do not have permission to access this resource."
+    },
+    {
+      "exception": "RateLimitError", 
+      "message": "Error 429: Too many requests - Rate limit exceeded."
+    },
+    {
+      "exception": "ConnectionError", 
+      "message": "Error 503: Service unavailable - Streamify service is temporarily unavailable. Please try again later."
+    },
+    {
+      "exception": "TimeoutError", 
+      "message": "Error 408: Request timeout - The request timed out. Please try again."
+    }
+  ],
+  "streamify.user_profile.get_user_top_artists_and_tracks": [
+    {
+      "exception": "RuntimeError", 
+      "message": "Error 500: Internal server error - Streamify API encountered an unexpected error."
+    },
+    {
+      "exception": "PermissionError", 
+      "message": "Error 403: Forbidden - You do not have permission to access this resource."
+    },
+    {
+      "exception": "RateLimitError", 
+      "message": "Error 429: Too many requests - Rate limit exceeded."
+    },
+    {
+      "exception": "ConnectionError", 
+      "message": "Error 503: Service unavailable - Streamify service is temporarily unavailable. Please try again later."
+    },
+    {
+      "exception": "TimeoutError", 
+      "message": "Error 408: Request timeout - The request timed out. Please try again."
+    }
+  ],
+  "streamify.follow.follow_playlist": [
+    {
+      "exception": "RuntimeError", 
+      "message": "Error 500: Internal server error - Streamify API encountered an unexpected error."
+    },
+    {
+      "exception": "PermissionError", 
+      "message": "Error 403: Forbidden - You do not have permission to access this resource."
+    },
+    {
+      "exception": "RateLimitError", 
+      "message": "Error 429: Too many requests - Rate limit exceeded."
+    },
+    {
+      "exception": "ConnectionError", 
+      "message": "Error 503: Service unavailable - Streamify service is temporarily unavailable. Please try again later."
+    },
+    {
+      "exception": "TimeoutError", 
+      "message": "Error 408: Request timeout - The request timed out. Please try again."
+    }
+  ],
+  "streamify.follow.unfollow_playlist": [
+    {
+      "exception": "RuntimeError", 
+      "message": "Error 500: Internal server error - Streamify API encountered an unexpected error."
+    },
+    {
+      "exception": "PermissionError", 
+      "message": "Error 403: Forbidden - You do not have permission to access this resource."
+    },
+    {
+      "exception": "RateLimitError", 
+      "message": "Error 429: Too many requests - Rate limit exceeded."
+    },
+    {
+      "exception": "ConnectionError", 
+      "message": "Error 503: Service unavailable - Streamify service is temporarily unavailable. Please try again later."
+    },
+    {
+      "exception": "TimeoutError", 
+      "message": "Error 408: Request timeout - The request timed out. Please try again."
+    }
+  ],
+  "streamify.follow.follow_artists_or_users": [
+    {
+      "exception": "RuntimeError", 
+      "message": "Error 500: Internal server error - Streamify API encountered an unexpected error."
+    },
+    {
+      "exception": "PermissionError", 
+      "message": "Error 403: Forbidden - You do not have permission to access this resource."
+    },
+    {
+      "exception": "RateLimitError", 
+      "message": "Error 429: Too many requests - Rate limit exceeded."
+    },
+    {
+      "exception": "ConnectionError", 
+      "message": "Error 503: Service unavailable - Streamify service is temporarily unavailable. Please try again later."
+    },
+    {
+      "exception": "TimeoutError", 
+      "message": "Error 408: Request timeout - The request timed out. Please try again."
+    }
+  ],
+  "streamify.follow.unfollow_artists_or_users": [
+    {
+      "exception": "RuntimeError", 
+      "message": "Error 500: Internal server error - Streamify API encountered an unexpected error."
+    },
+    {
+      "exception": "PermissionError", 
+      "message": "Error 403: Forbidden - You do not have permission to access this resource."
+    },
+    {
+      "exception": "RateLimitError", 
+      "message": "Error 429: Too many requests - Rate limit exceeded."
+    },
+    {
+      "exception": "ConnectionError", 
+      "message": "Error 503: Service unavailable - Streamify service is temporarily unavailable. Please try again later."
+    },
+    {
+      "exception": "TimeoutError", 
+      "message": "Error 408: Request timeout - The request timed out. Please try again."
+    }
+  ],
+  "streamify.follow.check_user_follows_playlist": [
+    {
+      "exception": "RuntimeError", 
+      "message": "Error 500: Internal server error - Streamify API encountered an unexpected error."
+    },
+    {
+      "exception": "PermissionError", 
+      "message": "Error 403: Forbidden - You do not have permission to access this resource."
+    },
+    {
+      "exception": "RateLimitError", 
+      "message": "Error 429: Too many requests - Rate limit exceeded."
+    },
+    {
+      "exception": "ConnectionError", 
+      "message": "Error 503: Service unavailable - Streamify service is temporarily unavailable. Please try again later."
+    },
+    {
+      "exception": "TimeoutError", 
+      "message": "Error 408: Request timeout - The request timed out. Please try again."
+    }
+  ],
+  "streamify.follow.check_user_follows_artists_or_users": [
+    {
+      "exception": "RuntimeError", 
+      "message": "Error 500: Internal server error - Streamify API encountered an unexpected error."
+    },
+    {
+      "exception": "PermissionError", 
+      "message": "Error 403: Forbidden - You do not have permission to access this resource."
+    },
+    {
+      "exception": "RateLimitError", 
+      "message": "Error 429: Too many requests - Rate limit exceeded."
+    },
+    {
+      "exception": "ConnectionError", 
+      "message": "Error 503: Service unavailable - Streamify service is temporarily unavailable. Please try again later."
+    },
+    {
+      "exception": "TimeoutError", 
+      "message": "Error 408: Request timeout - The request timed out. Please try again."
+    }
+  ],
+  "streamify.follow.get_followed_artists": [
+    {
+      "exception": "RuntimeError", 
+      "message": "Error 500: Internal server error - Streamify API encountered an unexpected error."
+    },
+    {
+      "exception": "PermissionError", 
+      "message": "Error 403: Forbidden - You do not have permission to access this resource."
+    },
+    {
+      "exception": "RateLimitError", 
+      "message": "Error 429: Too many requests - Rate limit exceeded."
+    },
+    {
+      "exception": "ConnectionError", 
+      "message": "Error 503: Service unavailable - Streamify service is temporarily unavailable. Please try again later."
+    },
+    {
+      "exception": "TimeoutError", 
+      "message": "Error 408: Request timeout - The request timed out. Please try again."
+    }
+  ],
+  "streamify.albums.get_several_albums": [
+    {
+      "exception": "RuntimeError", 
+      "message": "Error 500: Internal server error - Streamify API encountered an unexpected error."
+    },
+    {
+      "exception": "PermissionError", 
+      "message": "Error 403: Forbidden - You do not have permission to access this resource."
+    },
+    {
+      "exception": "RateLimitError", 
+      "message": "Error 429: Too many requests - Rate limit exceeded."
+    },
+    {
+      "exception": "ConnectionError", 
+      "message": "Error 503: Service unavailable - Streamify service is temporarily unavailable. Please try again later."
+    },
+    {
+      "exception": "TimeoutError", 
+      "message": "Error 408: Request timeout - The request timed out. Please try again."
+    }
+  ],
+  "streamify.albums.get_album_tracks": [
+    {
+      "exception": "RuntimeError", 
+      "message": "Error 500: Internal server error - Streamify API encountered an unexpected error."
+    },
+    {
+      "exception": "PermissionError", 
+      "message": "Error 403: Forbidden - You do not have permission to access this resource."
+    },
+    {
+      "exception": "RateLimitError", 
+      "message": "Error 429: Too many requests - Rate limit exceeded."
+    },
+    {
+      "exception": "ConnectionError", 
+      "message": "Error 503: Service unavailable - Streamify service is temporarily unavailable. Please try again later."
+    },
+    {
+      "exception": "TimeoutError", 
+      "message": "Error 408: Request timeout - The request timed out. Please try again."
+    }
+  ],
+  "streamify.albums.get_users_saved_albums": [
+    {
+      "exception": "RuntimeError", 
+      "message": "Error 500: Internal server error - Streamify API encountered an unexpected error."
+    },
+    {
+      "exception": "PermissionError", 
+      "message": "Error 403: Forbidden - You do not have permission to access this resource."
+    },
+    {
+      "exception": "RateLimitError", 
+      "message": "Error 429: Too many requests - Rate limit exceeded."
+    },
+    {
+      "exception": "ConnectionError", 
+      "message": "Error 503: Service unavailable - Streamify service is temporarily unavailable. Please try again later."
+    },
+    {
+      "exception": "TimeoutError", 
+      "message": "Error 408: Request timeout - The request timed out. Please try again."
+    }
+  ],
+  "streamify.albums.save_albums_for_user": [
+    {
+      "exception": "RuntimeError", 
+      "message": "Error 500: Internal server error - Streamify API encountered an unexpected error."
+    },
+    {
+      "exception": "PermissionError", 
+      "message": "Error 403: Forbidden - You do not have permission to access this resource."
+    },
+    {
+      "exception": "RateLimitError", 
+      "message": "Error 429: Too many requests - Rate limit exceeded."
+    },
+    {
+      "exception": "ConnectionError", 
+      "message": "Error 503: Service unavailable - Streamify service is temporarily unavailable. Please try again later."
+    },
+    {
+      "exception": "TimeoutError", 
+      "message": "Error 408: Request timeout - The request timed out. Please try again."
+    }
+  ],
+  "streamify.albums.remove_albums_for_user": [
+    {
+      "exception": "RuntimeError", 
+      "message": "Error 500: Internal server error - Streamify API encountered an unexpected error."
+    },
+    {
+      "exception": "PermissionError", 
+      "message": "Error 403: Forbidden - You do not have permission to access this resource."
+    },
+    {
+      "exception": "RateLimitError", 
+      "message": "Error 429: Too many requests - Rate limit exceeded."
+    },
+    {
+      "exception": "ConnectionError", 
+      "message": "Error 503: Service unavailable - Streamify service is temporarily unavailable. Please try again later."
+    },
+    {
+      "exception": "TimeoutError", 
+      "message": "Error 408: Request timeout - The request timed out. Please try again."
+    }
+  ],
+  "streamify.albums.check_users_saved_albums": [
+    {
+      "exception": "RuntimeError", 
+      "message": "Error 500: Internal server error - Streamify API encountered an unexpected error."
+    },
+    {
+      "exception": "PermissionError", 
+      "message": "Error 403: Forbidden - You do not have permission to access this resource."
+    },
+    {
+      "exception": "RateLimitError", 
+      "message": "Error 429: Too many requests - Rate limit exceeded."
+    },
+    {
+      "exception": "ConnectionError", 
+      "message": "Error 503: Service unavailable - Streamify service is temporarily unavailable. Please try again later."
+    },
+    {
+      "exception": "TimeoutError", 
+      "message": "Error 408: Request timeout - The request timed out. Please try again."
+    }
+  ],
+  "streamify.artists.get_several_artists": [
+    {
+      "exception": "RuntimeError", 
+      "message": "Error 500: Internal server error - Streamify API encountered an unexpected error."
+    },
+    {
+      "exception": "PermissionError", 
+      "message": "Error 403: Forbidden - You do not have permission to access this resource."
+    },
+    {
+      "exception": "RateLimitError", 
+      "message": "Error 429: Too many requests - Rate limit exceeded."
+    },
+    {
+      "exception": "ConnectionError", 
+      "message": "Error 503: Service unavailable - Streamify service is temporarily unavailable. Please try again later."
+    },
+    {
+      "exception": "TimeoutError", 
+      "message": "Error 408: Request timeout - The request timed out. Please try again."
+    }
+  ],
+  "streamify.artists.get_artists_albums": [
+    {
+      "exception": "RuntimeError", 
+      "message": "Error 500: Internal server error - Streamify API encountered an unexpected error."
+    },
+    {
+      "exception": "PermissionError", 
+      "message": "Error 403: Forbidden - You do not have permission to access this resource."
+    },
+    {
+      "exception": "RateLimitError", 
+      "message": "Error 429: Too many requests - Rate limit exceeded."
+    },
+    {
+      "exception": "ConnectionError", 
+      "message": "Error 503: Service unavailable - Streamify service is temporarily unavailable. Please try again later."
+    },
+    {
+      "exception": "TimeoutError", 
+      "message": "Error 408: Request timeout - The request timed out. Please try again."
+    }
+  ],
+  "streamify.artists.get_artists_top_tracks": [
+    {
+      "exception": "RuntimeError", 
+      "message": "Error 500: Internal server error - Streamify API encountered an unexpected error."
+    },
+    {
+      "exception": "PermissionError", 
+      "message": "Error 403: Forbidden - You do not have permission to access this resource."
+    },
+    {
+      "exception": "RateLimitError", 
+      "message": "Error 429: Too many requests - Rate limit exceeded."
+    },
+    {
+      "exception": "ConnectionError", 
+      "message": "Error 503: Service unavailable - Streamify service is temporarily unavailable. Please try again later."
+    },
+    {
+      "exception": "TimeoutError", 
+      "message": "Error 408: Request timeout - The request timed out. Please try again."
+    }
+  ],
+  "streamify.artists.get_artists_related_artists": [
+    {
+      "exception": "RuntimeError", 
+      "message": "Error 500: Internal server error - Streamify API encountered an unexpected error."
+    },
+    {
+      "exception": "PermissionError", 
+      "message": "Error 403: Forbidden - You do not have permission to access this resource."
+    },
+    {
+      "exception": "RateLimitError", 
+      "message": "Error 429: Too many requests - Rate limit exceeded."
+    },
+    {
+      "exception": "ConnectionError", 
+      "message": "Error 503: Service unavailable - Streamify service is temporarily unavailable. Please try again later."
+    },
+    {
+      "exception": "TimeoutError", 
+      "message": "Error 408: Request timeout - The request timed out. Please try again."
+    }
+  ],
+  "streamify.browse.get_new_releases": [
+    {
+      "exception": "RuntimeError", 
+      "message": "Error 500: Internal server error - Streamify API encountered an unexpected error."
+    },
+    {
+      "exception": "PermissionError", 
+      "message": "Error 403: Forbidden - You do not have permission to access this resource."
+    },
+    {
+      "exception": "RateLimitError", 
+      "message": "Error 429: Too many requests - Rate limit exceeded."
+    },
+    {
+      "exception": "ConnectionError", 
+      "message": "Error 503: Service unavailable - Streamify service is temporarily unavailable. Please try again later."
+    },
+    {
+      "exception": "TimeoutError", 
+      "message": "Error 408: Request timeout - The request timed out. Please try again."
+    }
+  ],
+  "streamify.browse.get_featured_playlists": [
+    {
+      "exception": "RuntimeError", 
+      "message": "Error 500: Internal server error - Streamify API encountered an unexpected error."
+    },
+    {
+      "exception": "PermissionError", 
+      "message": "Error 403: Forbidden - You do not have permission to access this resource."
+    },
+    {
+      "exception": "RateLimitError", 
+      "message": "Error 429: Too many requests - Rate limit exceeded."
+    },
+    {
+      "exception": "ConnectionError", 
+      "message": "Error 503: Service unavailable - Streamify service is temporarily unavailable. Please try again later."
+    },
+    {
+      "exception": "TimeoutError", 
+      "message": "Error 408: Request timeout - The request timed out. Please try again."
+    }
+  ],
+  "streamify.browse.get_categories": [
+    {
+      "exception": "RuntimeError", 
+      "message": "Error 500: Internal server error - Streamify API encountered an unexpected error."
+    },
+    {
+      "exception": "PermissionError", 
+      "message": "Error 403: Forbidden - You do not have permission to access this resource."
+    },
+    {
+      "exception": "RateLimitError", 
+      "message": "Error 429: Too many requests - Rate limit exceeded."
+    },
+    {
+      "exception": "ConnectionError", 
+      "message": "Error 503: Service unavailable - Streamify service is temporarily unavailable. Please try again later."
+    },
+    {
+      "exception": "TimeoutError", 
+      "message": "Error 408: Request timeout - The request timed out. Please try again."
+    }
+  ],
+  "streamify.browse.get_category": [
+    {
+      "exception": "RuntimeError", 
+      "message": "Error 500: Internal server error - Streamify API encountered an unexpected error."
+    },
+    {
+      "exception": "PermissionError", 
+      "message": "Error 403: Forbidden - You do not have permission to access this resource."
+    },
+    {
+      "exception": "RateLimitError", 
+      "message": "Error 429: Too many requests - Rate limit exceeded."
+    },
+    {
+      "exception": "ConnectionError", 
+      "message": "Error 503: Service unavailable - Streamify service is temporarily unavailable. Please try again later."
+    },
+    {
+      "exception": "TimeoutError", 
+      "message": "Error 408: Request timeout - The request timed out. Please try again."
+    }
+  ],
+  "streamify.browse.get_category_playlists": [
+    {
+      "exception": "RuntimeError", 
+      "message": "Error 500: Internal server error - Streamify API encountered an unexpected error."
+    },
+    {
+      "exception": "PermissionError", 
+      "message": "Error 403: Forbidden - You do not have permission to access this resource."
+    },
+    {
+      "exception": "RateLimitError", 
+      "message": "Error 429: Too many requests - Rate limit exceeded."
+    },
+    {
+      "exception": "ConnectionError", 
+      "message": "Error 503: Service unavailable - Streamify service is temporarily unavailable. Please try again later."
+    },
+    {
+      "exception": "TimeoutError", 
+      "message": "Error 408: Request timeout - The request timed out. Please try again."
+    }
+  ],
+  "streamify.browse.get_recommendations": [
+    {
+      "exception": "RuntimeError", 
+      "message": "Error 500: Internal server error - Streamify API encountered an unexpected error."
+    },
+    {
+      "exception": "PermissionError", 
+      "message": "Error 403: Forbidden - You do not have permission to access this resource."
+    },
+    {
+      "exception": "RateLimitError", 
+      "message": "Error 429: Too many requests - Rate limit exceeded."
+    },
+    {
+      "exception": "ConnectionError", 
+      "message": "Error 503: Service unavailable - Streamify service is temporarily unavailable. Please try again later."
+    },
+    {
+      "exception": "TimeoutError", 
+      "message": "Error 408: Request timeout - The request timed out. Please try again."
+    }
+  ],
+  "streamify.browse.get_available_genre_seeds": [
+    {
+      "exception": "RuntimeError", 
+      "message": "Error 500: Internal server error - Streamify API encountered an unexpected error."
+    },
+    {
+      "exception": "PermissionError", 
+      "message": "Error 403: Forbidden - You do not have permission to access this resource."
+    },
+    {
+      "exception": "RateLimitError", 
+      "message": "Error 429: Too many requests - Rate limit exceeded."
+    },
+    {
+      "exception": "ConnectionError", 
+      "message": "Error 503: Service unavailable - Streamify service is temporarily unavailable. Please try again later."
+    },
+    {
+      "exception": "TimeoutError", 
+      "message": "Error 408: Request timeout - The request timed out. Please try again."
+    }
+  ],
+  "streamify.search.search_for_item": [
+    {
+      "exception": "RuntimeError", 
+      "message": "Error 500: Internal server error - Streamify API encountered an unexpected error."
+    },
+    {
+      "exception": "PermissionError", 
+      "message": "Error 403: Forbidden - You do not have permission to access this resource."
+    },
+    {
+      "exception": "RateLimitError", 
+      "message": "Error 429: Too many requests - Rate limit exceeded."
+    },
+    {
+      "exception": "ConnectionError", 
+      "message": "Error 503: Service unavailable - Streamify service is temporarily unavailable. Please try again later."
+    },
+    {
+      "exception": "TimeoutError", 
+      "message": "Error 408: Request timeout - The request timed out. Please try again."
+    }
+  ],
+  "streamify.playlist.get_playlist": [
+    {
+      "exception": "RuntimeError", 
+      "message": "Error 500: Internal server error - Streamify API encountered an unexpected error."
+    },
+    {
+      "exception": "PermissionError", 
+      "message": "Error 403: Forbidden - You do not have permission to access this resource."
+    },
+    {
+      "exception": "RateLimitError", 
+      "message": "Error 429: Too many requests - Rate limit exceeded."
+    },
+    {
+      "exception": "ConnectionError", 
+      "message": "Error 503: Service unavailable - Streamify service is temporarily unavailable. Please try again later."
+    },
+    {
+      "exception": "TimeoutError", 
+      "message": "Error 408: Request timeout - The request timed out. Please try again."
+    }
+  ],
+  "streamify.playlist.change_playlist_details": [
+    {
+      "exception": "RuntimeError", 
+      "message": "Error 500: Internal server error - Streamify API encountered an unexpected error."
+    },
+    {
+      "exception": "PermissionError", 
+      "message": "Error 403: Forbidden - You do not have permission to access this resource."
+    },
+    {
+      "exception": "RateLimitError", 
+      "message": "Error 429: Too many requests - Rate limit exceeded."
+    },
+    {
+      "exception": "ConnectionError", 
+      "message": "Error 503: Service unavailable - Streamify service is temporarily unavailable. Please try again later."
+    },
+    {
+      "exception": "TimeoutError", 
+      "message": "Error 408: Request timeout - The request timed out. Please try again."
+    }
+  ],
+  "streamify.playlist.get_playlist_items": [
+    {
+      "exception": "RuntimeError", 
+      "message": "Error 500: Internal server error - Streamify API encountered an unexpected error."
+    },
+    {
+      "exception": "PermissionError", 
+      "message": "Error 403: Forbidden - You do not have permission to access this resource."
+    },
+    {
+      "exception": "RateLimitError", 
+      "message": "Error 429: Too many requests - Rate limit exceeded."
+    },
+    {
+      "exception": "ConnectionError", 
+      "message": "Error 503: Service unavailable - Streamify service is temporarily unavailable. Please try again later."
+    },
+    {
+      "exception": "TimeoutError", 
+      "message": "Error 408: Request timeout - The request timed out. Please try again."
+    }
+  ],
+  "streamify.playlist.update_playlist_items": [
+    {
+      "exception": "RuntimeError", 
+      "message": "Error 500: Internal server error - Streamify API encountered an unexpected error."
+    },
+    {
+      "exception": "PermissionError", 
+      "message": "Error 403: Forbidden - You do not have permission to access this resource."
+    },
+    {
+      "exception": "RateLimitError", 
+      "message": "Error 429: Too many requests - Rate limit exceeded."
+    },
+    {
+      "exception": "ConnectionError", 
+      "message": "Error 503: Service unavailable - Streamify service is temporarily unavailable. Please try again later."
+    },
+    {
+      "exception": "TimeoutError", 
+      "message": "Error 408: Request timeout - The request timed out. Please try again."
+    }
+  ],
+  "streamify.playlist.add_items_to_playlist": [
+    {
+      "exception": "RuntimeError", 
+      "message": "Error 500: Internal server error - Streamify API encountered an unexpected error."
+    },
+    {
+      "exception": "PermissionError", 
+      "message": "Error 403: Forbidden - You do not have permission to access this resource."
+    },
+    {
+      "exception": "RateLimitError", 
+      "message": "Error 429: Too many requests - Rate limit exceeded."
+    },
+    {
+      "exception": "ConnectionError", 
+      "message": "Error 503: Service unavailable - Streamify service is temporarily unavailable. Please try again later."
+    },
+    {
+      "exception": "TimeoutError", 
+      "message": "Error 408: Request timeout - The request timed out. Please try again."
+    }
+  ],
+  "streamify.playlist.remove_tracks_from_playlist": [
+    {
+      "exception": "RuntimeError", 
+      "message": "Error 500: Internal server error - Streamify API encountered an unexpected error."
+    },
+    {
+      "exception": "PermissionError", 
+      "message": "Error 403: Forbidden - You do not have permission to access this resource."
+    },
+    {
+      "exception": "RateLimitError", 
+      "message": "Error 429: Too many requests - Rate limit exceeded."
+    },
+    {
+      "exception": "ConnectionError", 
+      "message": "Error 503: Service unavailable - Streamify service is temporarily unavailable. Please try again later."
+    },
+    {
+      "exception": "TimeoutError", 
+      "message": "Error 408: Request timeout - The request timed out. Please try again."
+    }
+  ],
+  "streamify.playlist.get_current_users_playlists": [
+    {
+      "exception": "RuntimeError", 
+      "message": "Error 500: Internal server error - Streamify API encountered an unexpected error."
+    },
+    {
+      "exception": "PermissionError", 
+      "message": "Error 403: Forbidden - You do not have permission to access this resource."
+    },
+    {
+      "exception": "RateLimitError", 
+      "message": "Error 429: Too many requests - Rate limit exceeded."
+    },
+    {
+      "exception": "ConnectionError", 
+      "message": "Error 503: Service unavailable - Streamify service is temporarily unavailable. Please try again later."
+    },
+    {
+      "exception": "TimeoutError", 
+      "message": "Error 408: Request timeout - The request timed out. Please try again."
+    }
+  ],
+  "streamify.playlist.get_user_playlists": [
+    {
+      "exception": "RuntimeError", 
+      "message": "Error 500: Internal server error - Streamify API encountered an unexpected error."
+    },
+    {
+      "exception": "PermissionError", 
+      "message": "Error 403: Forbidden - You do not have permission to access this resource."
+    },
+    {
+      "exception": "RateLimitError", 
+      "message": "Error 429: Too many requests - Rate limit exceeded."
+    },
+    {
+      "exception": "ConnectionError", 
+      "message": "Error 503: Service unavailable - Streamify service is temporarily unavailable. Please try again later."
+    },
+    {
+      "exception": "TimeoutError", 
+      "message": "Error 408: Request timeout - The request timed out. Please try again."
+    }
+  ],
+  "streamify.playlist.create_playlist": [
+    {
+      "exception": "RuntimeError", 
+      "message": "Error 500: Internal server error - Streamify API encountered an unexpected error."
+    },
+    {
+      "exception": "PermissionError", 
+      "message": "Error 403: Forbidden - You do not have permission to access this resource."
+    },
+    {
+      "exception": "RateLimitError", 
+      "message": "Error 429: Too many requests - Rate limit exceeded."
+    },
+    {
+      "exception": "ConnectionError", 
+      "message": "Error 503: Service unavailable - Streamify service is temporarily unavailable. Please try again later."
+    },
+    {
+      "exception": "TimeoutError", 
+      "message": "Error 408: Request timeout - The request timed out. Please try again."
+    }
+  ],
+  "streamify.playlist.get_playlist_cover_image": [
+    {
+      "exception": "RuntimeError", 
+      "message": "Error 500: Internal server error - Streamify API encountered an unexpected error."
+    },
+    {
+      "exception": "PermissionError", 
+      "message": "Error 403: Forbidden - You do not have permission to access this resource."
+    },
+    {
+      "exception": "RateLimitError", 
+      "message": "Error 429: Too many requests - Rate limit exceeded."
+    },
+    {
+      "exception": "ConnectionError", 
+      "message": "Error 503: Service unavailable - Streamify service is temporarily unavailable. Please try again later."
+    },
+    {
+      "exception": "TimeoutError", 
+      "message": "Error 408: Request timeout - The request timed out. Please try again."
+    }
+  ],
+  "streamify.playlist.add_custom_playlist_cover_image": [
+    {
+      "exception": "RuntimeError", 
+      "message": "Error 500: Internal server error - Streamify API encountered an unexpected error."
+    },
+    {
+      "exception": "PermissionError", 
+      "message": "Error 403: Forbidden - You do not have permission to access this resource."
+    },
+    {
+      "exception": "RateLimitError", 
+      "message": "Error 429: Too many requests - Rate limit exceeded."
+    },
+    {
+      "exception": "ConnectionError", 
+      "message": "Error 503: Service unavailable - Streamify service is temporarily unavailable. Please try again later."
+    },
+    {
+      "exception": "TimeoutError", 
+      "message": "Error 408: Request timeout - The request timed out. Please try again."
+    }
+  ]
+
+} 

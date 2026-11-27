@@ -1,0 +1,146 @@
+# =============================================================================
+# Layer 6: Function-Signature Match - Edge Cases
+# =============================================================================
+#
+# Special cases: kwargs, self/cls, complex scenarios
+# =============================================================================
+
+scenarios:
+
+- id: l6_kwargs_handling
+  layer: 6
+  layer_name: function_signature
+  issue_type: SPECIAL
+  test_type: informational
+  is_included: true
+  confidence: 70
+  description: |
+    Function uses **kwargs which can accept arbitrary parameters.
+    This makes strict validation challenging.
+  focus: |
+    Function uses **kwargs pattern. Model defines specific fields.
+    Validation should handle this gracefully.
+  service: test_service
+  function_name: flexible_handler
+  function_signature: |
+    def flexible_handler(action: str, **kwargs) -> Dict[str, Any]:
+        ...
+  model_definition: |
+    class FlexibleHandlerInput(BaseModel):
+        action: str
+        param1: Optional[str] = None
+        param2: Optional[int] = None
+  expected_result: pass
+  notes: |
+    kwargs can accept model parameters. This should pass but may
+    need special handling in validator to not flag false positives.
+
+- id: l6_classmethod_self_handling
+  layer: 6
+  layer_name: function_signature
+  issue_type: SPECIAL
+  test_type: informational
+  is_included: true
+  confidence: 80
+  description: |
+    Class method has 'self' parameter not in model.
+    Validator should skip 'self' and 'cls' parameters.
+  focus: |
+    Method signature includes 'self' which shouldn't be in model.
+    Validator should automatically exclude it.
+  service: test_service
+  function_name: instance_method
+  function_signature: |
+    def instance_method(self, data: str) -> str:
+        ...
+  model_definition: |
+    class InstanceMethodInput(BaseModel):
+        data: str
+  expected_result: pass
+  notes: |
+    'self' is automatically excluded from validation.
+
+- id: l6_classmethod_cls_handling
+  layer: 6
+  layer_name: function_signature
+  issue_type: SPECIAL
+  test_type: informational
+  is_included: true
+  confidence: 80
+  description: |
+    Class method has 'cls' parameter not in model.
+  service: test_service
+  function_name: class_method
+  function_signature: |
+    @classmethod
+    def class_method(cls, data: str) -> str:
+        ...
+  model_definition: |
+    class ClassMethodInput(BaseModel):
+        data: str
+  expected_result: pass
+  notes: |
+    'cls' is automatically excluded from validation.
+
+- id: l6_multiple_mismatches
+  layer: 6
+  layer_name: function_signature
+  issue_type: MULTIPLE
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Multiple mismatches in a single function/model pair.
+    Tests that all issues are detected, not just the first.
+  focus: |
+    Function and model have type, default, and extra parameter mismatches.
+    All should be reported.
+  service: test_service
+  function_name: process_batch
+  function_signature: |
+    def process_batch(
+        items: List[str],
+        batch_size: int = 100,
+        validate: bool = True  # Extra parameter
+    ) -> Dict[str, Any]:
+        ...
+  model_definition: |
+    class ProcessBatchInput(BaseModel):
+        items: List[int]  # Type mismatch: str vs int
+        batch_size: int = 50  # Default mismatch: 100 vs 50
+        # Missing 'validate' parameter
+        debug: bool = False  # Extra in model
+  expected_result: fail
+  expected_issues:
+    - issue_type: TYPE_MISMATCH
+      parameter_name: items
+    - issue_type: DEFAULT_MISMATCH
+      parameter_name: batch_size
+    - issue_type: EXTRA_PARAMETER
+      parameter_name: validate
+    - issue_type: MISSING_PARAMETER
+      parameter_name: debug
+
+- id: l6_args_handling
+  layer: 6
+  layer_name: function_signature
+  issue_type: SPECIAL
+  test_type: informational
+  is_included: true
+  confidence: 70
+  description: |
+    Function uses *args which can accept positional parameters.
+  service: test_service
+  function_name: variadic_handler
+  function_signature: |
+    def variadic_handler(action: str, *args) -> List[str]:
+        ...
+  model_definition: |
+    class VariadicHandlerInput(BaseModel):
+        action: str
+        items: List[str] = []
+  expected_result: pass
+  notes: |
+    *args handling may need special consideration.
+
+

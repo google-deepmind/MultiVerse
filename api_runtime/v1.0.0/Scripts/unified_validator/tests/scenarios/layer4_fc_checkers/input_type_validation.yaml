@@ -1,0 +1,140 @@
+# =============================================================================
+# Layer 4: FC Checkers - Input Type Validation
+# =============================================================================
+
+scenarios:
+
+- id: l4_input_type_string_required
+  layer: 4
+  layer_name: fc_checkers
+  category: input_validation
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Verify that string type parameters reject non-string inputs.
+    Schema declares string, function should reject integer input.
+  focus: |
+    Tests that type enforcement works at runtime.
+    Passing integer where string is expected should fail validation.
+  service: test_service
+  function_name: get_user
+  schema_snippet:
+    parameters:
+      properties:
+        user_id:
+          type: string
+          description: The user ID
+      required:
+        - user_id
+  test_input:
+    user_id: 12345
+  expected_behavior: validation_error
+  expected_error_contains: type
+
+- id: l4_input_type_integer_required
+  layer: 4
+  layer_name: fc_checkers
+  category: input_validation
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Verify that integer type parameters reject string inputs.
+  focus: |
+    Passing string "abc" where integer is expected should fail.
+  service: test_service
+  function_name: set_count
+  schema_snippet:
+    parameters:
+      properties:
+        count:
+          type: integer
+          description: Count value
+      required:
+        - count
+  test_input:
+    count: "abc"
+  expected_behavior: validation_error
+  expected_error_contains: type
+
+- id: l4_input_type_array_required
+  layer: 4
+  layer_name: fc_checkers
+  category: input_validation
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Verify that array type parameters reject non-array inputs.
+  focus: |
+    Passing string where array is expected should fail.
+  service: test_service
+  function_name: process_items
+  schema_snippet:
+    parameters:
+      properties:
+        items:
+          type: array
+          description: List of items
+          items:
+            type: string
+      required:
+        - items
+  test_input:
+    items: "single_item"
+  expected_behavior: validation_error
+  expected_error_contains: array
+
+- id: l4_input_type_boolean_required
+  layer: 4
+  layer_name: fc_checkers
+  category: input_validation
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Verify that boolean type parameters reject non-boolean inputs.
+  service: test_service
+  function_name: set_flag
+  schema_snippet:
+    parameters:
+      properties:
+        enabled:
+          type: boolean
+          description: Flag value
+      required:
+        - enabled
+  test_input:
+    enabled: "yes"
+  expected_behavior: validation_error
+  expected_error_contains: type
+
+- id: l4_input_type_object_required
+  layer: 4
+  layer_name: fc_checkers
+  category: input_validation
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Verify that object type parameters reject non-object inputs.
+  service: test_service
+  function_name: set_config
+  schema_snippet:
+    parameters:
+      properties:
+        config:
+          type: object
+          description: Configuration
+          properties:
+            key:
+              type: string
+      required:
+        - config
+  test_input:
+    config: "not an object"
+  expected_behavior: validation_error
+  expected_error_contains: type
+
+

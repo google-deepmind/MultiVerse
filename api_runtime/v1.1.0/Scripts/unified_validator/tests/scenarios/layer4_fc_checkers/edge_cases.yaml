@@ -1,0 +1,186 @@
+# =============================================================================
+# Layer 4: FC Checkers - Edge Cases
+# =============================================================================
+
+scenarios:
+
+- id: l4_edge_empty_string
+  layer: 4
+  layer_name: fc_checkers
+  category: edge_case
+  test_type: informational
+  is_included: true
+  confidence: 80
+  description: |
+    Verify behavior with empty string input.
+  focus: |
+    Empty string may be valid or invalid depending on constraints.
+  service: test_service
+  function_name: set_name
+  schema_snippet:
+    parameters:
+      properties:
+        name:
+          type: string
+          description: Name value
+          minLength: 1
+      required:
+        - name
+  test_input:
+    name: ""
+  expected_behavior: validation_error
+  expected_error_contains: minLength
+
+- id: l4_edge_null_for_nullable
+  layer: 4
+  layer_name: fc_checkers
+  category: edge_case
+  test_type: positive
+  is_included: true
+  confidence: 90
+  description: |
+    Verify that null is accepted for nullable fields.
+  focus: |
+    Field with nullable: true should accept null value.
+  service: test_service
+  function_name: update_bio
+  schema_snippet:
+    parameters:
+      properties:
+        bio:
+          type: string
+          description: User biography
+          nullable: true
+      required: []
+  test_input:
+    bio: null
+  expected_behavior: success
+
+- id: l4_edge_null_for_non_nullable
+  layer: 4
+  layer_name: fc_checkers
+  category: edge_case
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Verify that null is rejected for non-nullable fields.
+  service: test_service
+  function_name: set_name
+  schema_snippet:
+    parameters:
+      properties:
+        name:
+          type: string
+          description: Name
+      required:
+        - name
+  test_input:
+    name: null
+  expected_behavior: validation_error
+  expected_error_contains: null
+
+- id: l4_edge_empty_array
+  layer: 4
+  layer_name: fc_checkers
+  category: edge_case
+  test_type: informational
+  is_included: true
+  confidence: 85
+  description: |
+    Verify behavior with empty array.
+  focus: |
+    Empty array may be valid if minItems not set or is 0.
+  service: test_service
+  function_name: add_tags
+  schema_snippet:
+    parameters:
+      properties:
+        tags:
+          type: array
+          description: Tags
+          items:
+            type: string
+          minItems: 1
+      required:
+        - tags
+  test_input:
+    tags: []
+  expected_behavior: validation_error
+  expected_error_contains: minItems
+
+- id: l4_edge_empty_object
+  layer: 4
+  layer_name: fc_checkers
+  category: edge_case
+  test_type: informational
+  is_included: true
+  confidence: 80
+  description: |
+    Verify behavior with empty object.
+  service: test_service
+  function_name: set_config
+  schema_snippet:
+    parameters:
+      properties:
+        config:
+          type: object
+          properties:
+            key:
+              type: string
+          required:
+            - key
+      required:
+        - config
+  test_input:
+    config: {}
+  expected_behavior: validation_error
+  expected_error_contains: required
+
+- id: l4_edge_boundary_minimum
+  layer: 4
+  layer_name: fc_checkers
+  category: edge_case
+  test_type: positive
+  is_included: true
+  confidence: 90
+  description: |
+    Verify boundary value at minimum is accepted.
+  service: test_service
+  function_name: set_age
+  schema_snippet:
+    parameters:
+      properties:
+        age:
+          type: integer
+          minimum: 0
+      required:
+        - age
+  test_input:
+    age: 0
+  expected_behavior: success
+
+- id: l4_edge_boundary_maximum
+  layer: 4
+  layer_name: fc_checkers
+  category: edge_case
+  test_type: positive
+  is_included: true
+  confidence: 90
+  description: |
+    Verify boundary value at maximum is accepted.
+  service: test_service
+  function_name: set_percentage
+  schema_snippet:
+    parameters:
+      properties:
+        percentage:
+          type: integer
+          maximum: 100
+      required:
+        - percentage
+  test_input:
+    percentage: 100
+  expected_behavior: success
+
+

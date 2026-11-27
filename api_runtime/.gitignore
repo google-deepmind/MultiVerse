@@ -1,0 +1,4 @@
+.cache/
+# Archives built from the release folders for Docker image builds.
+/*/content.tar
+/*/.content.tar.*

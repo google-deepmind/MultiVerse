@@ -1,0 +1,707 @@
+{
+  "providers": [
+    {
+      "name": "Streamify",
+      "base_url": "https://streamify.com"
+    },
+    {
+      "name": "Apple Podcasts",
+      "base_url": "https://applepodcasts.com"
+    }
+  ],
+  "actions": [],
+  "tracks": [
+    {
+      "id": "track_streamify_01",
+      "title": "I Hate the Weekend",
+      "artist_name": "Bentley Robles",
+      "album_id": null,
+      "rank": 1,
+      "release_timestamp": "2000-01-01T04:27:19Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_02",
+      "title": "Dancing on My Own",
+      "artist_name": "Robyn",
+      "album_id": null,
+      "rank": 2,
+      "release_timestamp": "2000-01-01T03:45:05Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_03",
+      "title": "D.A.N.C.E",
+      "artist_name": "Justice",
+      "album_id": null,
+      "rank": 3,
+      "release_timestamp": "2000-01-01T00:44:23Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_04",
+      "title": "Toxic",
+      "artist_name": "Britney Spears",
+      "album_id": null,
+      "rank": 4,
+      "release_timestamp": "2000-01-01T00:26:21Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_05",
+      "title": "Padam Padam",
+      "artist_name": "Kylie Minogue",
+      "album_id": null,
+      "rank": 5,
+      "release_timestamp": "2000-01-01T01:41:44Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_07",
+      "title": "Disease",
+      "artist_name": "Lady Gaga",
+      "album_id": "album_streamify_01",
+      "rank": 6,
+      "release_timestamp": "2000-01-01T00:48:29Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_08",
+      "title": "Abracadabra",
+      "artist_name": "Lady Gaga",
+      "album_id": "album_streamify_01",
+      "rank": 7,
+      "release_timestamp": "2000-01-01T01:50:33Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_09",
+      "title": "Garden of Eden",
+      "artist_name": "Lady Gaga",
+      "album_id": "album_streamify_01",
+      "rank": 8,
+      "release_timestamp": "2000-01-01T02:35:34Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_10",
+      "title": "Perfect Celebrity",
+      "artist_name": "Lady Gaga",
+      "album_id": "album_streamify_01",
+      "rank": 9,
+      "release_timestamp": "2000-01-01T04:19:30Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_11",
+      "title": "Vanish Into You",
+      "artist_name": "Lady Gaga",
+      "album_id": "album_streamify_01",
+      "rank": 10,
+      "release_timestamp": "2000-01-01T03:07:38Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_12",
+      "title": "Killah",
+      "artist_name": "Lady Gaga",
+      "album_id": "album_streamify_01",
+      "rank": 11,
+      "release_timestamp": "2000-01-01T00:35:50Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_13",
+      "title": "Zombieboy",
+      "artist_name": "Lady Gaga",
+      "album_id": "album_streamify_01",
+      "rank": 12,
+      "release_timestamp": "2000-01-01T01:20:25Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_14",
+      "title": "LoveDrug",
+      "artist_name": "Lady Gaga",
+      "album_id": "album_streamify_01",
+      "rank": 13,
+      "release_timestamp": "2000-01-01T01:02:03Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_15",
+      "title": "How Bad Do U Want Me",
+      "artist_name": "Lady Gaga",
+      "album_id": "album_streamify_01",
+      "rank": 14,
+      "release_timestamp": "2000-01-01T04:37:01Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_16",
+      "title": "Don't Call Tonight",
+      "artist_name": "Lady Gaga",
+      "album_id": "album_streamify_01",
+      "rank": 15,
+      "release_timestamp": "2000-01-01T04:31:07Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_17",
+      "title": "Shadow Of A Man",
+      "artist_name": "Lady Gaga",
+      "album_id": "album_streamify_01",
+      "rank": 16,
+      "release_timestamp": "2000-01-01T02:37:33Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_18",
+      "title": "The Beast",
+      "artist_name": "Lady Gaga",
+      "album_id": "album_streamify_01",
+      "rank": 17,
+      "release_timestamp": "2000-01-01T01:11:42Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_19",
+      "title": "Blade Of Grass",
+      "artist_name": "Lady Gaga",
+      "album_id": "album_streamify_01",
+      "rank": 18,
+      "release_timestamp": "2000-01-01T02:39:20Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_20",
+      "title": "Die with a Smile",
+      "artist_name": "Lady Gaga",
+      "album_id": "album_streamify_01",
+      "rank": 19,
+      "release_timestamp": "2000-01-01T03:25:07Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_21",
+      "title": "Without You",
+      "artist_name": "The Veronicas",
+      "album_id": "album_streamify_02",
+      "rank": 20,
+      "release_timestamp": "2000-01-01T01:49:44Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_22",
+      "title": "Movie Star",
+      "artist_name": "The Veronicas",
+      "album_id": "album_streamify_02",
+      "rank": 21,
+      "release_timestamp": "2000-01-01T01:28:12Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_23",
+      "title": "LA",
+      "artist_name": "The Veronicas",
+      "album_id": "album_streamify_02",
+      "rank": 22,
+      "release_timestamp": "2000-01-01T00:03:26Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_24",
+      "title": "On Your Side",
+      "artist_name": "The Veronicas",
+      "album_id": "album_streamify_02",
+      "rank": 23,
+      "release_timestamp": "2000-01-01T01:59:31Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_25",
+      "title": "Out of Time",
+      "artist_name": "The Veronicas",
+      "album_id": "album_streamify_02",
+      "rank": 24,
+      "release_timestamp": "2000-01-01T01:39:58Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_26",
+      "title": "Think of Me",
+      "artist_name": "The Veronicas",
+      "album_id": "album_streamify_02",
+      "rank": 25,
+      "release_timestamp": "2000-01-01T01:32:16Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_27",
+      "title": "Jealous",
+      "artist_name": "The Veronicas",
+      "album_id": "album_streamify_02",
+      "rank": 26,
+      "release_timestamp": "2000-01-01T00:51:01Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_28",
+      "title": "Biting My Tongue",
+      "artist_name": "The Veronicas",
+      "album_id": "album_streamify_02",
+      "rank": 27,
+      "release_timestamp": "2000-01-01T03:36:00Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_29",
+      "title": "Goodbye",
+      "artist_name": "The Veronicas",
+      "album_id": "album_streamify_02",
+      "rank": 28,
+      "release_timestamp": "2000-01-01T00:49:09Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_30",
+      "title": "Life of the Party",
+      "artist_name": "The Veronicas",
+      "album_id": "album_streamify_02",
+      "rank": 29,
+      "release_timestamp": "2000-01-01T03:59:52Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_31",
+      "title": "Human",
+      "artist_name": "The Veronicas",
+      "album_id": "album_streamify_02",
+      "rank": 30,
+      "release_timestamp": "2000-01-01T00:26:11Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_32",
+      "title": "Three Hail Marys",
+      "artist_name": "Baby Jane",
+      "album_id": null,
+      "rank": 31,
+      "release_timestamp": "2000-01-01T03:33:48Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_33",
+      "title": "NISSAN ALTIMA",
+      "artist_name": "Doechii",
+      "album_id": null,
+      "rank": 32,
+      "release_timestamp": "2000-01-01T01:47:18Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_34",
+      "title": "FREEDOM.",
+      "artist_name": "Kesha",
+      "album_id": "album_streamify_03",
+      "rank": 33,
+      "release_timestamp": "2000-01-01T00:40:38Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_35",
+      "title": "JOYRIDE.",
+      "artist_name": "Kesha",
+      "album_id": "album_streamify_03",
+      "rank": 34,
+      "release_timestamp": "2000-01-01T00:40:51Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_36",
+      "title": "YIPPEE-KI-YAY.",
+      "artist_name": "Kesha",
+      "album_id": "album_streamify_03",
+      "rank": 35,
+      "release_timestamp": "2000-01-01T01:58:56Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_37",
+      "title": "DELUSIONAL.",
+      "artist_name": "Kesha",
+      "album_id": "album_streamify_03",
+      "rank": 36,
+      "release_timestamp": "2000-01-01T01:17:35Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_38",
+      "title": "RED FLAG.",
+      "artist_name": "Kesha",
+      "album_id": "album_streamify_03",
+      "rank": 37,
+      "release_timestamp": "2000-01-01T00:46:35Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_39",
+      "title": "LOVE FOREVER.",
+      "artist_name": "Kesha",
+      "album_id": "album_streamify_03",
+      "rank": 38,
+      "release_timestamp": "2000-01-01T01:46:19Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_40",
+      "title": "THE ONE.",
+      "artist_name": "Kesha",
+      "album_id": "album_streamify_03",
+      "rank": 39,
+      "release_timestamp": "2000-01-01T00:37:57Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_41",
+      "title": "BOY CRAZY.",
+      "artist_name": "Kesha",
+      "album_id": "album_streamify_03",
+      "rank": 40,
+      "release_timestamp": "2000-01-01T01:04:42Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_42",
+      "title": "GLOW.",
+      "artist_name": "Kesha",
+      "album_id": "album_streamify_03",
+      "rank": 41,
+      "release_timestamp": "2000-01-01T00:17:18Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_43",
+      "title": "TOO HARD.",
+      "artist_name": "Kesha",
+      "album_id": "album_streamify_03",
+      "rank": 42,
+      "release_timestamp": "2000-01-01T00:48:09Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_44",
+      "title": "CATHEDRAL.",
+      "artist_name": "Kesha",
+      "album_id": "album_streamify_03",
+      "rank": 43,
+      "release_timestamp": "2000-01-01T01:02:08Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    },
+    {
+      "id": "track_streamify_45",
+      "title": "TRASHMAN.",
+      "artist_name": "Kesha",
+      "album_id": "album_streamify_03",
+      "rank": 44,
+      "release_timestamp": "2000-01-01T00:51:30Z",
+      "is_liked": false,
+      "provider": "streamify",
+      "content_type": "TRACK"
+    }
+  ],
+  "albums": [
+    {
+      "id": "album_streamify_01",
+      "title": "MAYHEM",
+      "artist_name": "Lady Gaga",
+      "track_ids": [
+        "track_streamify_07",
+        "track_streamify_08",
+        "track_streamify_09",
+        "track_streamify_10",
+        "track_streamify_11",
+        "track_streamify_12",
+        "track_streamify_13",
+        "track_streamify_14",
+        "track_streamify_15",
+        "track_streamify_16",
+        "track_streamify_17",
+        "track_streamify_18",
+        "track_streamify_19",
+        "track_streamify_20"
+      ],
+      "provider": "streamify",
+      "content_type": "ALBUM"
+    },
+    {
+      "id": "album_streamify_02",
+      "title": "HUMAN",
+      "artist_name": "The Veronicas",
+      "track_ids": [
+        "track_streamify_21",
+        "track_streamify_22",
+        "track_streamify_23",
+        "track_streamify_24",
+        "track_streamify_25",
+        "track_streamify_26",
+        "track_streamify_27",
+        "track_streamify_28",
+        "track_streamify_29",
+        "track_streamify_30",
+        "track_streamify_31"
+      ],
+      "provider": "streamify",
+      "content_type": "ALBUM"
+    },
+    {
+      "id": "album_streamify_03",
+      "title": ".",
+      "artist_name": "Kesha",
+      "track_ids": [
+        "track_streamify_34",
+        "track_streamify_35",
+        "track_streamify_36",
+        "track_streamify_37",
+        "track_streamify_38",
+        "track_streamify_39",
+        "track_streamify_40",
+        "track_streamify_41",
+        "track_streamify_42",
+        "track_streamify_43",
+        "track_streamify_44",
+        "track_streamify_45"
+      ],
+      "provider": "streamify",
+      "content_type": "ALBUM"
+    }
+  ],
+  "artists": [
+    {
+      "id": "artist_1",
+      "name": "Bentley Robles",
+      "provider": "streamify",
+      "content_type": "ARTIST"
+    },
+    {
+      "id": "artist_2",
+      "name": "Robyn",
+      "provider": "streamify",
+      "content_type": "ARTIST"
+    },
+    {
+      "id": "artist_3",
+      "name": "Justice",
+      "provider": "streamify",
+      "content_type": "ARTIST"
+    },
+    {
+      "id": "artist_4",
+      "name": "Britney Spears",
+      "provider": "streamify",
+      "content_type": "ARTIST"
+    },
+    {
+      "id": "artist_5",
+      "name": "Kylie Minogue",
+      "provider": "streamify",
+      "content_type": "ARTIST"
+    },
+    {
+      "id": "artist_6",
+      "name": "Lady Gaga",
+      "provider": "streamify",
+      "content_type": "ARTIST"
+    },
+    {
+      "id": "artist_7",
+      "name": "The Veronicas",
+      "provider": "streamify",
+      "content_type": "ARTIST"
+    },
+    {
+      "id": "artist_8",
+      "name": "Baby Jane",
+      "provider": "streamify",
+      "content_type": "ARTIST"
+    },
+    {
+      "id": "artist_9",
+      "name": "Doechii",
+      "provider": "streamify",
+      "content_type": "ARTIST"
+    },
+    {
+      "id": "artist_10",
+      "name": "Kesha",
+      "provider": "streamify",
+      "content_type": "ARTIST"
+    }
+  ],
+  "playlists": [
+    {
+      "id": "playlist_streamify_01",
+      "name": "Get Moving",
+      "track_ids": [
+        "track_streamify_01",
+        "track_streamify_02",
+        "track_streamify_03",
+        "track_streamify_04",
+        "track_streamify_05",
+        "track_streamify_41"
+      ],
+      "is_personal": true,
+      "provider": "streamify",
+      "content_type": "PLAYLIST"
+    }
+  ],
+  "podcasts": [
+    {
+      "id": "show_podcast_01",
+      "title": "Why Won't You Date Me with Nicole Byer",
+      "episodes": [
+        {
+          "id": "episode_podcast_0101",
+          "title": "A Very Chaotic Episode (w/ Rachel Bloom)",
+          "show_id": "show_podcast_01",
+          "provider": "applepodcasts",
+          "content_type": "PODCAST_EPISODE"
+        }
+      ],
+      "provider": "applepodcasts",
+      "content_type": "PODCAST_SHOW"
+    },
+    {
+      "id": "show_podcast_02",
+      "title": "Las Culturistas with Matt Rogers and Bowen Yang",
+      "episodes": [
+        {
+          "id": "episode_podcast_0201",
+          "title": "\"I Don't Think So, Honey!\" Live (w/ Peppermint)",
+          "show_id": "show_podcast_02",
+          "provider": "applepodcasts",
+          "content_type": "PODCAST_EPISODE"
+        }
+      ],
+      "provider": "applepodcasts",
+      "content_type": "PODCAST_SHOW"
+    },
+    {
+      "id": "show_podcast_03",
+      "title": "Drag Her, A RuPaul's Drag Race Podcast with Mano Agapion and Oscar Montoya",
+      "episodes": [
+        {
+          "id": "episode_podcast_0301",
+          "title": "DRAG RACE S15 E1: One Night Only Part 1",
+          "show_id": "show_podcast_03",
+          "provider": "applepodcasts",
+          "content_type": "PODCAST_EPISODE"
+        }
+      ],
+      "provider": "applepodcasts",
+      "content_type": "PODCAST_SHOW"
+    },
+    {
+      "id": "show_podcast_04",
+      "title": "Scam Goddess with Laci Mosely",
+      "episodes": [
+        {
+          "id": "episode_podcast_0401",
+          "title": "The College Admissions Scandal (w/ Jon Gabrus)",
+          "show_id": "show_podcast_04",
+          "provider": "applepodcasts",
+          "content_type": "PODCAST_EPISODE"
+        }
+      ],
+      "provider": "applepodcasts",
+      "content_type": "PODCAST_SHOW"
+    }
+  ],
+  "recently_played": []
+}

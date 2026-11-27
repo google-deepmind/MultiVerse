@@ -1,0 +1,22 @@
+{
+  "alias": "example_anthropic_manual",
+  "name": "example-anthropic-manual",
+  "provider": "anthropic",
+  "capabilities": {
+    "context_window": 200000,
+    "max_output_tokens": 32000,
+    "supports_thinking": true,
+    "supports_sampling": true,
+    "input_modalities": [
+      "text",
+      "image"
+    ],
+    "thinking_contract": "manual_budget"
+  },
+  "generation": {
+    "thinking_budget_tokens": 16000
+  },
+  "metadata": {
+    "display_name": "Example anthropic manual"
+  }
+}

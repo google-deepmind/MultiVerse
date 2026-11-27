@@ -1,0 +1,79 @@
+{
+    "actions": [],
+    "phone_state": {
+        "is_on": true,
+        "flashlight_on": false,
+        "installed_apps": [
+            {
+                "name": "GridwellMaps",
+                "app_package_name": "com.gridwell.android.apps.maps",
+                "app_type": "MAPS",
+                "is_default": false,
+                "is_system_app": false
+            },
+            {
+                "name": "Amazon Shopping",
+                "app_package_name": "com.amazon.mShop.android.shopping",
+                "app_type": "SHOPPING",
+                "is_default": false,
+                "is_system_app": false
+            },
+            {
+                "name": "Pixel Screenshots",
+                "app_package_name": "com.gridwell.android.apps.photosgo",
+                "app_type": "PHOTOS",
+                "is_default": false,
+                "is_system_app": false
+            },
+            {
+                "name": "Amazon Alexa",
+                "app_package_name": "com.amazon.dee.app",
+                "app_type": "ASSISTANT",
+                "is_default": false,
+                "is_system_app": false
+            },
+            {
+                "name": "Gridwell Photos",
+                "app_package_name": "com.gridwell.android.apps.photos",
+                "app_type": "PHOTOS",
+                "is_default": false,
+                "is_system_app": false
+            },
+            {
+                "name": "Camera",
+                "app_package_name": "com.gridwell.android.camera",
+                "app_type": "CAMERA",
+                "is_default": true,
+                "is_system_app": true
+            },
+            {
+                "name": "Chrome",
+                "app_package_name": "com.android.chrome",
+                "app_type": "BROWSER",
+                "is_default": true,
+                "is_system_app": true
+            },
+            {
+                "name": "Home Screen",
+                "app_package_name": "com.gridwell.android.apps.nexuslauncher",
+                "app_type": "HOME_SCREEN",
+                "is_default": false,
+                "is_system_app": true
+            }
+        ],
+        "camera": {
+            "is_open": false,
+            "type": null,
+            "operation": null
+        },
+        "browser": {
+            "is_open": false,
+            "current_url": null
+        },
+        "photos": [],
+        "videos": [],
+        "screenshots": [],
+        "currently_open_app_package": null,
+        "last_ring_timestamp": null
+    }
+}

@@ -1,0 +1,60 @@
+{
+  "device_settings": {
+    "device_id": "pixel_8_pro_001",
+    "settings": {
+      "WIFI": {
+        "on_or_off": "off",
+        "available_networks": [],
+        "saved_networks": [
+          "WalgreensWifi"
+        ],
+        "connected_network": null,
+        "last_updated": "2025-08-05T17:13:00"
+      },
+      "BLUETOOTH": {
+        "on_or_off": "on",
+        "connected_devices": [],
+        "saved_devices": [
+          "Jlab earbuds"
+        ],
+        "last_updated": "2025-08-05T17:13:00"
+      },
+      "BRIGHTNESS": {
+        "percentage_value": 100,
+        "last_updated": "2025-08-05T17:13:00"
+      },
+      "MEDIA_VOLUME": {
+        "percentage_value": 20,
+        "last_updated": "2025-08-05T17:13:00"
+      }
+    }
+  },
+  "installed_apps": {
+    "device_id": "pixel_8_pro_001",
+    "apps": {
+      "GridwellMail": {
+        "notifications": {
+          "value": "off",
+          "last_updated": "2025-08-05T17:13:00"
+        }
+      },
+      "Zoom": {
+        "notifications": {
+          "value": "off",
+          "last_updated": "2025-08-05T17:13:00"
+        }
+      }
+    }
+  },
+  "device_insights": {
+    "device_id": "pixel_8_pro_001",
+    "insights": {
+      "BATTERY": {
+        "percentage": 40,
+        "charging_status": "not_charging",
+        "estimated_time_remaining": "2 hours",
+        "last_updated": "2025-08-05T17:13:00"
+      }
+    }
+  }
+}
