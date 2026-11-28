@@ -653,9 +653,10 @@ def cli():
     type=str,
     default=None,
     help=(
-        "Comma-separated task IDs to evaluate (the task_id values of the"
-        " dataset). They belong to one task setting, selected with --settings,"
-        " or to the dataset of --input. Default: every task."
+        "Comma-separated task IDs to evaluate: the task_id values of the"
+        " dataset, or the names the results give the tasks"
+        " (00051_<task_id>). They belong to one task setting, selected with"
+        " --settings, or to the dataset of --input. Default: every task."
     ),
 )
 @click.option(

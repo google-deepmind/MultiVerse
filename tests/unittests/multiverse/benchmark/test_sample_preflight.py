@@ -62,6 +62,40 @@ def test_preflight_rejects_partial_exact_selection(tmp_path):
   assert error.value.missing == ["missing-sample"]
 
 
+def test_a_task_is_selected_by_the_name_its_result_file_has(tmp_path):
+  dataset = tmp_path / "samples.parquet"
+  _write_dataset(dataset, "sample-a", "sample-b", "sample-c")
+
+  # Results name a task by its position and its ID: 00002_sample-c.
+  tasks.preflight_exact_sample_selection(str(dataset), "00002_sample-c")
+  selected = tasks.resolve_sample_selection(
+      tasks.parse_samples(str(dataset)), "00002_sample-c,sample-a,sample-c"
+  )
+
+  assert [sample["task_id"] for sample in selected] == ["sample-c", "sample-a"]
+
+
+def test_a_task_id_in_the_form_of_a_result_name_is_itself(tmp_path):
+  dataset = tmp_path / "samples.parquet"
+  _write_dataset(dataset, "sample-a", "00000_sample-a")
+
+  selected = tasks.resolve_sample_selection(
+      tasks.parse_samples(str(dataset)), "00000_sample-a"
+  )
+
+  assert [sample["task_id"] for sample in selected] == ["00000_sample-a"]
+
+
+def test_a_result_name_of_no_task_is_reported_as_given(tmp_path):
+  dataset = tmp_path / "samples.parquet"
+  _write_dataset(dataset, "sample-a")
+
+  with pytest.raises(tasks.SampleSelectionError) as error:
+    tasks.preflight_exact_sample_selection(str(dataset), "00000_sample-z")
+
+  assert error.value.missing == ["00000_sample-z"]
+
+
 def test_preflight_rejects_a_truncated_file(tmp_path):
   dataset = tmp_path / "samples.parquet"
   _write_dataset(dataset, "sample-a")

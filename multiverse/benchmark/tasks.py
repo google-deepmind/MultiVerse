@@ -323,11 +323,28 @@ class SampleSelectionError(ValueError):
     self.matched = list(matched or [])
 
 
-def _exact_selector_targets(sample_type: str) -> List[str]:
-  """Return de-duplicated exact task IDs in caller-specified order."""
+# The name of a result file: the five-digit position of the task in its
+# dataset, then its task ID (see `assign_sample_ids`).
+_RESULT_NAME = re.compile(r"\d{5}_(.+)")
+
+
+def _exact_selector_targets(sample_type: str, dataset_ids) -> List[str]:
+  """Return de-duplicated exact task IDs in caller-specified order.
+
+  The results name a task `<position>_<task_id>`. A name in that form is read
+  as the task ID it ends with, unless the dataset has a task with the whole
+  name as its ID.
+  """
   target_ids: List[str] = []
   for raw in str(sample_type).split(","):
     candidate = raw.strip()
+    result_name = _RESULT_NAME.fullmatch(candidate)
+    if (
+        result_name
+        and candidate not in dataset_ids
+        and result_name.group(1) in dataset_ids
+    ):
+      candidate = result_name.group(1)
     if candidate and candidate not in target_ids:
       target_ids.append(candidate)
   return target_ids
@@ -368,9 +385,9 @@ def preflight_exact_sample_selection(reference: str, sample_type: str) -> None:
   check never loads a task body. The runner still reads the selected dataset
   normally before execution.
   """
-  target_ids = _exact_selector_targets(sample_type)
-  present_ids = set(dataset_task_ids(reference)) & set(target_ids)
-  _validate_exact_target_presence(target_ids, present_ids, sample_type)
+  dataset_ids = set(dataset_task_ids(reference))
+  target_ids = _exact_selector_targets(sample_type, dataset_ids)
+  _validate_exact_target_presence(target_ids, dataset_ids, sample_type)
 
 
 def resolve_sample_selection(
@@ -387,7 +404,8 @@ def resolve_sample_selection(
   before writing artifacts or scheduling work.
 
   The selector is ``None`` for every task of the dataset, or a
-  comma-separated list of ``task_id``s.
+  comma-separated list of ``task_id``s. A task may also be named as its
+  result file is, ``<position>_<task_id>``.
 
   Raises ``SampleSelectionError`` when nothing matches, or — unless
   ``allow_partial`` — when only some of the named ids matched. Partial
@@ -401,10 +419,10 @@ def resolve_sample_selection(
 
   # De-duplicate while preserving order so repeated IDs schedule one result
   # per sample and do not duplicate model calls.
-  target_ids = _exact_selector_targets(sample_type)
   by_id = {}
   for sample in samples:
     by_id.setdefault(str(sample.get("task_id")), []).append(sample)
+  target_ids = _exact_selector_targets(sample_type, by_id)
 
   selected: List[Dict[str, Any]] = []
   matched = _validate_exact_target_presence(
