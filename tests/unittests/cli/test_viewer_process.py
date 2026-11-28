@@ -21,6 +21,7 @@ import urllib.request
 
 from click.testing import CliRunner
 from multiverse_cli import commands
+from multiverse_cli import runtime
 from multiverse_cli import viewer_process
 import pytest
 
@@ -255,13 +256,13 @@ def test_eval_passes_the_host_and_the_port_of_the_viewer():
   assert (options["host"], options["port"]) == ("0.0.0.0", 8600)
 
 
-def test_eval_without_a_name_starts_no_viewer():
+def test_eval_without_a_name_starts_the_viewer_of_the_generated_name():
   result, run, display = _invoke_eval([], _RecordingViewer)
 
   assert result.exit_code == 0, result.output
-  assert _RecordingViewer.made == []
-  assert display.call_args.kwargs["viewer_address"] is None
-  assert "Result viewer" not in result.output
+  ((evaluation, _),) = _RecordingViewer.made
+  assert evaluation == runtime.generated_eval_name("some_model", "llm_agent")
+  assert display.call_args.kwargs["viewer_address"] == "http://127.0.0.1:5000"
   assert run.called
 
 

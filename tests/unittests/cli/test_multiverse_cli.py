@@ -20,6 +20,8 @@ subprocess and docker which we don't want to invoke in unit tests.
 """
 
 from contextlib import nullcontext
+import datetime
+import functools
 import hashlib
 import json
 import os
@@ -2478,11 +2480,56 @@ class TestReleasedApiRuntimes(unittest.TestCase):
     self.assertEqual(result.exit_code, 0, result.output)
     self.assertEqual(runs, [("my-model/ST", reference)])
 
-  def test_eval_without_a_name_leaves_each_name_to_the_runner(self):
+  def test_eval_without_a_name_is_named_once_by_the_command(self):
     result, _, runs = self._invoke_released_eval(["--settings", "ST", "IF"])
 
     self.assertEqual(result.exit_code, 0, result.output)
-    self.assertEqual([name for name, _ in runs], [None, None])
+    # The date, the model and the agent; the task settings are saved inside
+    # the one name, as for a name that was given.
+    generated = cli_runtime.generated_eval_name("gemini_3_flash", "llm_agent")
+    self.assertRegex(generated, r"^\d{6}-gemini_3_flash-llm$")
+    self.assertEqual(
+        [name for name, _ in runs], [f"{generated}/ST", f"{generated}/IF"]
+    )
+    self.assertIn(
+        f"No --eval_name given: the evaluation is {generated}", result.output
+    )
+
+  def test_the_generated_name_tells_evaluations_apart(self):
+    day = datetime.date(2026, 11, 28)
+    name = functools.partial(cli_runtime.generated_eval_name, today=day)
+
+    self.assertEqual(
+        name("gemini_3_5_flash", "llm_agent"), "261128-gemini_3_5_flash-llm"
+    )
+    # A provider/model reference, a harness, a self-hosted model.
+    self.assertEqual(
+        name("openai/gpt-6-luna", "openhands"),
+        "261128-openai_gpt-6-luna-openhands",
+    )
+    self.assertEqual(
+        name("inkling_2_mini", "llm_agent", vllm_profile="local"),
+        "261128-inkling_2_mini-llm-vllm-local",
+    )
+    # One --input dataset is part of the name, and so is the placement of
+    # the developer instructions when it is not the default.
+    self.assertEqual(
+        name(
+            "gemini_3_5_flash",
+            "llm_agent",
+            dataset="MultiVerse-v1.1.0-ST",
+            instructions_in_user_turn=True,
+        ),
+        "261128-MultiVerse-v1.1.0-ST-gemini_3_5_flash-llm-diuser",
+    )
+
+  def test_eval_of_an_input_dataset_without_a_name_names_the_dataset(self):
+    reference = "hf://datasets/google/MultiVerse@v1.1.0/data/MT"
+    result, _, runs = self._invoke_released_eval(["--input", reference])
+
+    self.assertEqual(result.exit_code, 0, result.output)
+    ((name, _),) = runs
+    self.assertRegex(name, r"^\d{6}-MultiVerse-v1\.1\.0-MT-gemini_3_flash-llm$")
 
   def test_eval_data_version_is_selected_apart_from_the_api_version(self):
     result, mocks, runs = self._invoke_released_eval(

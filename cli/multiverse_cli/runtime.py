@@ -15,6 +15,7 @@
 """Dependency-light runtime and Docker resolution for the MultiVerse CLI."""
 
 import contextlib
+import datetime
 import fcntl
 import hashlib
 import io
@@ -251,6 +252,54 @@ INPUT_HELP = (
 RELEASED_DATASET = "google/MultiVerse"
 TASK_SETTINGS = ("ST", "IF", "MT", "MTIF")
 DEFAULT_DATA_VERSION = "v1.1.0"
+
+
+def eval_name_part(text: str) -> str:
+  """Makes a string safe as a part of an evaluation name."""
+  return re.sub(r"[^A-Za-z0-9._-]+", "-", text).strip("-")
+
+
+def generated_eval_name(
+    action_model: str,
+    agent: str,
+    *,
+    dataset: str | None = None,
+    vllm_profile: str | None = None,
+    instructions_in_user_turn: bool = False,
+    today: datetime.date | None = None,
+) -> str:
+  """Returns the name of an evaluation that was given none.
+
+  The name is `YYMMDD[-{dataset}]-{model}-{agent}[-vllm-{profile}][-diuser]`.
+  `multiverse eval` names an evaluation of the released dataset without the
+  dataset part, because its task settings are saved inside the name; an
+  evaluation of one `--input` dataset has the short name of that dataset.
+
+  Args:
+    action_model: The action model as it was given.
+    agent: The harness, or the agent (`llm_agent`, shown as `llm`).
+    dataset: The short name of the one dataset of the evaluation, if any.
+    vllm_profile: The access profile of a vLLM model, if the run has one.
+    instructions_in_user_turn: Whether developer instructions are placed in
+      the user turn. The placement changes instruction-following scores, so
+      the name tells the two apart.
+    today: The date in UTC, for tests.
+  """
+  today = today or datetime.datetime.now(datetime.timezone.utc).date()
+  if agent.endswith("_agent"):
+    agent = agent[: -len("_agent")]
+  agent = eval_name_part(agent)
+  if vllm_profile:
+    agent = f"{agent}-vllm-{eval_name_part(vllm_profile)}"
+  parts = [
+      today.strftime("%y%m%d"),
+      eval_name_part(dataset or ""),
+      eval_name_part(action_model.replace("/", "_")),
+      agent,
+      "diuser" if instructions_in_user_turn else "",
+  ]
+  return "-".join(part for part in parts if part)
+
 
 # How a command of this program is written wherever one is shown to be run:
 # in the hints the commands print and in the docs. `uv run` uses the

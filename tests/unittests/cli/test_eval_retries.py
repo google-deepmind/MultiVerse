@@ -26,6 +26,7 @@ import os
 import signal
 
 from multiverse_cli import display
+from multiverse_cli import runtime
 from multiverse_cli import views
 from multiverse_cli.progress import CallInfo
 from multiverse_cli.progress import EvaluationProgress
@@ -361,19 +362,22 @@ def test_only_the_first_start_deletes_results_with_force():
   assert [part for part in commands[0] if part != "--force"] == commands[1]
 
 
-def test_a_retry_names_the_run_that_its_runner_named():
-  # Without --eval_name the runner names the run, after the date among other
-  # things; the retry has to continue that folder.
-  generated = "261128-ST-some_model-llm"
+def test_a_retry_continues_the_name_that_the_command_generated():
+  # Without --eval_name the command names the evaluation once, after the
+  # date among other things, and every retry runs under that name.
+  generated = runtime.generated_eval_name("some_model", "llm_agent")
   result, run, _ = _invoke_eval(
       ["--settings", "ST", "--max_retries", "1"],
-      _runner([_incomplete(name=generated), _complete(name=generated)]),
+      _runner([
+          _incomplete(name=f"{generated}/ST"),
+          _complete(name=f"{generated}/ST"),
+      ]),
   )
 
   assert result.exit_code == 0, result.output
   first, second = (call.args[0] for call in run.call_args_list)
-  assert "--eval_name" not in first
-  assert second[second.index("--eval_name") + 1] == generated
+  assert first[first.index("--eval_name") + 1] == f"{generated}/ST"
+  assert second[second.index("--eval_name") + 1] == f"{generated}/ST"
 
 
 def test_retries_are_not_combined_with_force_score():

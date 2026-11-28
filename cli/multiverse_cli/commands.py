@@ -44,6 +44,7 @@ from multiverse_cli.runtime import APPROVED_TOOL_VERSION
 from multiverse_cli.runtime import build_docker_image as _build_docker_image
 from multiverse_cli.runtime import check_uv_installed
 from multiverse_cli.runtime import DEFAULT_DATA_VERSION as _DEFAULT_DATA_VERSION
+from multiverse_cli.runtime import generated_eval_name as _generated_eval_name
 from multiverse_cli.runtime import HUB_REFERENCE_PREFIX as _HUB_REFERENCE_PREFIX
 from multiverse_cli.runtime import INPUT_HELP as _INPUT_HELP
 from multiverse_cli.runtime import inspect_docker_image_id as _inspect_docker_image_id
@@ -113,7 +114,7 @@ def _evaluation_runs(eval_name, input_path, settings, data_version, samples):
           " --settings or --data_version"
       )
     return [(None, input_path, eval_name)]
-  if eval_name and ("/" in eval_name or "\\" in eval_name):
+  if "/" in eval_name or "\\" in eval_name:
     # The runner accepts at most the two components <eval_name>/<SETTING>.
     raise click.UsageError(
         "--eval_name names one folder and has no path separator; each task"
@@ -130,10 +131,31 @@ def _evaluation_runs(eval_name, input_path, settings, data_version, samples):
       (
           setting,
           _released_dataset_reference(setting, version),
-          f"{eval_name}/{setting}" if eval_name else None,
+          f"{eval_name}/{setting}",
       )
       for setting in settings
   ]
+
+
+def _input_dataset_name(input_path) -> str | None:
+  """The short name of an --input dataset, or None without --input."""
+  if not input_path:
+    return None
+  from multiverse.benchmark.tasks import dataset_name
+
+  return dataset_name(_normalize_input_reference(input_path))
+
+
+def _instructions_in_user_turn(placement) -> bool:
+  """Whether developer instructions go in the user turn in this call.
+
+  The option decides, and without it the environment variable that the
+  runner reads.
+  """
+  placement = placement or os.environ.get(
+      "MULTIVERSE_DEVELOPER_INSTRUCTION_PLACEMENT", ""
+  )
+  return placement.strip().lower() == "user"
 
 
 # Name under which the run receives what the check request found; the same
@@ -666,8 +688,9 @@ def cli():
     help=(
         "Name for the evaluation, which holds the results of one model. A"
         " task setting of the released dataset is saved as"
-        " <eval_name>/<SETTING>. If omitted, an auto-generated name is used:"
-        " YYMMDD-{dataset}-{model}-{harness}[-{flags}]."
+        " <eval_name>/<SETTING>. If omitted, the evaluation is named"
+        " YYMMDD-{model}-{agent}, with the short name of the dataset after"
+        " the date for --input, and the command says the name."
     ),
 )
 @click.option(
@@ -964,11 +987,24 @@ def eval(
         " --force_score evaluates no case; the two are not combined"
     )
   slack_webhook_url = _slack_webhook_url()
-  runs = _evaluation_runs(
-      eval_name, input_path, settings, data_version, samples
-  )
   vllm_profile = _validate_vllm_cli_selection(
       [action_model, user_simulator_model, verifier_model], vllm_profile
+  )
+  if not eval_name:
+    # An evaluation without a name gets one here, once for the call, so
+    # that it is saved, shown and resumed like a named one.
+    eval_name = _generated_eval_name(
+        action_model,
+        harness or "llm_agent",
+        dataset=_input_dataset_name(input_path),
+        vllm_profile=vllm_profile,
+        instructions_in_user_turn=_instructions_in_user_turn(
+            developer_instruction_placement
+        ),
+    )
+    click.echo(f"### No --eval_name given: the evaluation is {eval_name} ###")
+  runs = _evaluation_runs(
+      eval_name, input_path, settings, data_version, samples
   )
   # A run with a Gemini model, which the default user simulator and verifiers
   # are, needs the Gemini key. In a terminal a missing one is asked for here,
@@ -1002,7 +1038,7 @@ def eval(
   # An evaluation is tied to one model. The resolved name of a run with a
   # self-hosted model contains the fingerprint of its vLLM route, which the
   # runner computes, so the runner makes the check for such a run.
-  if eval_name and vllm_profile is None:
+  if vllm_profile is None:
     _preflight_evaluation_model_or_exit(runs[0][2], action_model)
 
   # The check asks the provider itself, so it also holds for a model that a
@@ -1015,23 +1051,17 @@ def eval(
     )
 
   # The result viewer of the evaluation runs beside it and stops when this
-  # command ends. Without --eval_name the runner names the runs, so there is
-  # no name to serve yet. A viewer that cannot start never stops the
-  # evaluation.
-  viewer = None
-  if eval_name:
-    viewer = click.get_current_context().with_resource(
-        _viewer_process.ResultViewer(
-            eval_name,
-            host=viewer_host,
-            port=viewer_port,
-            log_path=_console_log_path("viewer", None),
-        )
-    )
-    if viewer.address is None:
-      click.echo(
-          f"The result viewer was not started: {viewer.problem}", err=True
+  # command ends. A viewer that cannot start never stops the evaluation.
+  viewer = click.get_current_context().with_resource(
+      _viewer_process.ResultViewer(
+          eval_name,
+          host=viewer_host,
+          port=viewer_port,
+          log_path=_console_log_path("viewer", None),
       )
+  )
+  if viewer.address is None:
+    click.echo(f"The result viewer was not started: {viewer.problem}", err=True)
 
   context = click.get_current_context()
   # With a Slack webhook, one message says that this call started and one how
@@ -1061,11 +1091,11 @@ def eval(
           action_model=action_model,
           harness=harness,
           full_output=full_output,
-          viewer_address=viewer.address if viewer else None,
+          viewer_address=viewer.address,
           max_retries=max_retries,
       )
   )
-  if viewer is not None and viewer.address:
+  if viewer.address:
     # The display shows the address in its header; this line is for the
     # output without a display, and for the console log.
     click.echo(
@@ -1197,10 +1227,9 @@ def eval(
         "--api_version",
         api_version,
     ]
-    # Only forward --eval_name when given; the benchmark runner generates one.
-    if run_eval_name:
-      command.extend(["--eval_name", run_eval_name])
     command += [
+        "--eval_name",
+        run_eval_name,
         "--agent",
         agent,
         "--user_simulator_model",
@@ -1343,10 +1372,6 @@ def eval(
       if run is None or not run.retry_evaluates_cases:
         break
       retry += 1
-      # A run without --eval_name was named by its runner, after the date
-      # among other things. The retry names that run, so that it continues
-      # the same results folder on any day.
-      run_eval_name = run.name or run_eval_name
       unscored = run.totals["declared"] - run.totals["scored"]
       click.echo(
           f"### {run.label}: {unscored} of {run.totals['declared']} cases are"

@@ -137,8 +137,6 @@ def test_a_name_of_another_model_stops_the_command_before_everything_else():
 @pytest.mark.parametrize(
     "arguments",
     (
-        # The runner names the run, with the model in the name.
-        ["--action_model", "gemini_3_5_flash", "--settings", "ST"],
         # The resolved name of a run with a self-hosted model has the
         # fingerprint of its vLLM route, which the runner computes.
         ["--eval_name", "name", "--action_model", "vllm/served-model"],

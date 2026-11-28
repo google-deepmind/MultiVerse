@@ -39,6 +39,8 @@ from multiverse_cli.release import DEFAULT_VERIFIER_MODEL
 from multiverse_cli.release import get_api_version
 from multiverse_cli.release import normalize_api_version
 from multiverse_cli.release import validate_image_api_identity
+from multiverse_cli.runtime import eval_name_part
+from multiverse_cli.runtime import generated_eval_name
 from multiverse_cli.runtime import resolve_docker_image_id as _resolve_docker_image_id
 from tqdm import tqdm
 
@@ -1307,46 +1309,31 @@ def _print_api_key_for_model(
 
 def _sanitize_eval_part(s):
   """Make a string safe for an eval_name segment (alnum, dot, dash, underscore)."""
-  return re.sub(r"[^A-Za-z0-9._-]+", "-", s).strip("-")
+  return eval_name_part(s)
 
 
 def generate_eval_name(args):
   """Build a default eval_name when --eval_name is not supplied.
 
-  Format: ``YYMMDD-{dataset}-{model}-{harness}[-{flags}]`` where:
-    - dataset: short name of the --input dataset reference
-    - model:   the action model, ``/`` -> ``_``
-    - harness: --harness value if set, else --agent with a trailing ``_agent``
-               removed (``llm_agent`` -> ``llm``)
-    - flags:   ``diuser`` when developer instructions go in the user turn
-               rather than the default system prompt
+  `multiverse eval` always supplies one, so this names a run of the runner
+  that was started by hand. The format is the one of the command,
+  `multiverse_cli.runtime.generated_eval_name`, with the short name of the
+  --input dataset.
   """
-  date = utc_now().strftime("%y%m%d")
-
   input_path = sample_extraction.resolve_input_reference(
       getattr(args, "input", None)
   )
-  dataset = _sanitize_eval_part(sample_extraction.dataset_name(input_path))
-
-  model = _sanitize_eval_part(args.action_model.replace("/", "_"))
-
-  harness = getattr(args, "harness", None)
-  if not harness:
-    agent = getattr(args, "agent", "") or ""
-    harness = agent[: -len("_agent")] if agent.endswith("_agent") else agent
-  harness = _sanitize_eval_part(harness)
-
-  profile = getattr(args, "vllm_profile", None)
-  if profile:
-    harness = f"{harness}-vllm-{_sanitize_eval_part(profile)}"
-
-  flags = []
-  if developer_instruction_placement() == DEVELOPER_INSTRUCTION_PLACEMENT_USER:
-    # Placement changes instruction-following scores, so the non-default arm
-    # of an A/B must be distinguishable from its directory name alone.
-    flags.append("diuser")
-
-  return "-".join(p for p in [date, dataset, model, harness, *flags] if p)
+  return generated_eval_name(
+      args.action_model,
+      getattr(args, "harness", None) or getattr(args, "agent", "") or "",
+      dataset=sample_extraction.dataset_name(input_path),
+      vllm_profile=getattr(args, "vllm_profile", None),
+      instructions_in_user_turn=(
+          developer_instruction_placement()
+          == DEVELOPER_INSTRUCTION_PLACEMENT_USER
+      ),
+      today=utc_now().date(),
+  )
 
 
 def _model_route_fingerprints(
