@@ -96,13 +96,13 @@ settings and no reasoning.
 ## 2. Print the commands
 
 ```bash
-multiverse vllm_commands inkling_2_mini --vllm_host gpu-host
+multiverse vllm_commands inkling_2_mini --vllm_host GPU_HOST
 ```
 
 This prints the `vllm serve` command for the GPU machine, a check, and the
-evaluation command. It starts nothing. `--vllm_host` is the name or the IP
-address of the GPU machine; leave it out when the GPU is in the evaluation
-machine. `--port N` makes the server listen on a port other than 8777, and
+evaluation command. It starts nothing. Replace `GPU_HOST` with the name or the
+IP address of the GPU machine; leave the option out when the GPU is in the
+evaluation machine. `--port N` makes the server listen on a port other than 8777, and
 `--vllm_port N` is the port under which the evaluation machine reaches the
 server when that is another number, as on a rented machine that maps the
 server's port.

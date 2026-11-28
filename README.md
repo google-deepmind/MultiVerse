@@ -269,17 +269,17 @@ vllm serve thinkingmachines/Inkling-2-Mini \
 multiverse eval \
   --eval_name inkling-2-mini-debug \
   --action_model inkling_2_mini \
-  --vllm_host gpu-host \
+  --vllm_host GPU_HOST \
   --vllm_port 8777 \
   --settings ST \
   --limit 1
 ```
 
-`--vllm_host` is the name or the IP address of the GPU machine, and
-`--vllm_port` the port under which the evaluation machine reaches the server.
-A rented machine may map the server's port to another number; `--vllm_port`
-is then that number. `multiverse vllm_commands inkling_2_mini --vllm_host
-gpu-host` prints both commands for the model's file.
+Replace `GPU_HOST` with the name or the IP address of the GPU machine.
+`--vllm_port` is the port under which the evaluation machine reaches the
+server. A rented machine may map the server's port to another number;
+`--vllm_port` is then that number. `multiverse vllm_commands inkling_2_mini
+--vllm_host GPU_HOST` prints both commands for the model's file.
 
 The requests travel over plain HTTP, and a server that listens on the network
 answers anyone who reaches its port. Start it with `--api-key KEY` and set
