@@ -12,22 +12,40 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Every built-in model file declares the full configuration contract."""
+"""What a built-in model file states, and what it leaves to the defaults.
+
+A configuration of an API provider states only what differs from the default
+settings; with the defaults filled in, every file is a full declaration. A
+vLLM configuration writes its thinking and sampling facts out.
+"""
 
 from __future__ import annotations
 
+import copy
 import json
 from pathlib import Path
 
 import pytest
 
 from multiverse.models.model_config import _load_model_registrations
+from multiverse.models.model_config import default_native_model_info
 from multiverse.models.model_config import MODEL_CONFIG_DIR
 from multiverse.models.model_config import thinking_level_required
 from multiverse.models.model_documents import merge_variant_settings
+from multiverse.models.shared_settings import API_PROVIDERS
+from multiverse.models.shared_settings import require_full_declaration
+from multiverse.models.shared_settings import with_default_declaration
 
 _FILES = sorted(MODEL_CONFIG_DIR.glob("*.json")) + sorted(
     (MODEL_CONFIG_DIR / "examples").glob("*.json")
+)
+# The settings that a configuration of an API provider may leave out.
+_DEFAULTED = (
+    ("capabilities", "supports_thinking"),
+    ("capabilities", "supports_sampling"),
+    ("capabilities", "thinking_efforts"),
+    ("generation", "thinking_level"),
+    ("generation", "responses_reasoning_replay"),
 )
 
 
@@ -39,14 +57,17 @@ def _declarations(path: Path):
     yield alias, merge_variant_settings(document, overrides)
 
 
+def _normal(value):
+  return value.lower() if isinstance(value, str) else value
+
+
 @pytest.mark.parametrize("path", _FILES, ids=lambda path: path.name)
-def test_builtin_config_declares_the_full_contract(path):
-  for alias, declared in _declarations(path):
+def test_builtin_config_is_a_full_declaration_with_the_defaults(path):
+  for alias, stated in _declarations(path):
+    declared = with_default_declaration(stated)
+    require_full_declaration(declared)
     capabilities = declared["capabilities"]
     generation = declared["generation"]
-    assert isinstance(generation, dict), alias
-    for flag in ("supports_thinking", "supports_sampling"):
-      assert type(capabilities.get(flag)) is bool, (alias, flag)
     sends_effort = thinking_level_required(
         capabilities["supports_thinking"],
         capabilities.get("thinking_contract"),
@@ -64,6 +85,118 @@ def test_builtin_config_declares_the_full_contract(path):
     info = registration.to_model_info()
     expected = 1 if info.provider == "vllm" else 2
     assert info.provider_contract_version == expected, registration.alias
+
+
+@pytest.mark.parametrize("path", _FILES, ids=lambda path: path.name)
+def test_builtin_config_states_only_what_differs_from_the_defaults(path):
+  """A reader of a file sees the departures of the model at once, and a
+  written-out default cannot go stale when the default changes."""
+  stated = json.loads(path.read_text(encoding="utf-8"))
+  stated.pop("variants", None)
+  if stated["provider"] not in API_PROVIDERS:
+    # A vLLM configuration states its facts in full.
+    require_full_declaration(stated)
+    return
+  for section, field in _DEFAULTED:
+    assert stated.get(section) != {}, f"{section}: empty section"
+    if field not in stated.get(section, {}):
+      continue
+    without = copy.deepcopy(stated)
+    del without[section][field]
+    default = with_default_declaration(without)[section].get(field)
+    assert _normal(stated[section][field]) != _normal(
+        default
+    ), f"{section}.{field} states the default {default!r}; leave it out"
+
+
+def test_a_configuration_can_be_three_lines(tmp_path):
+  """Alias, name and provider are enough: the model then runs with the same
+  settings as a `provider/model` reference without a configuration."""
+  (tmp_path / "probe.json").write_text(
+      json.dumps(
+          {"alias": "short_probe", "name": "short-probe", "provider": "openai"}
+      )
+  )
+
+  ((_, registration),) = _load_model_registrations(tmp_path)
+  info = registration.to_model_info()
+  reference = default_native_model_info("openai", "short-probe")
+
+  assert info.supports_thinking is True
+  assert info.thinking_level == "HIGH"
+  for field in (
+      "supports_thinking",
+      "thinking_level",
+      "supports_sampling",
+      "default_temperature",
+      "max_tokens",
+      "responses_reasoning_replay",
+      "replay_reasoning",
+  ):
+    assert getattr(info, field) == getattr(reference, field), field
+  assert info.request_temperature() == reference.request_temperature() == 1.0
+
+
+@pytest.mark.parametrize(
+    "provider,replay",
+    (("openai", True), ("anthropic", False), ("google", False)),
+)
+def test_only_openai_carries_reasoning_over_by_this_setting(
+    tmp_path, provider, replay
+):
+  (tmp_path / "probe.json").write_text(
+      json.dumps(
+          {"alias": "replay_probe", "name": "probe", "provider": provider}
+      )
+  )
+
+  ((_, registration),) = _load_model_registrations(tmp_path)
+
+  assert registration.to_model_info().responses_reasoning_replay is replay
+
+
+def test_a_stated_value_is_kept_also_when_it_is_null():
+  stated = {
+      "alias": "kept",
+      "name": "kept",
+      "provider": "openai",
+      "capabilities": {"supports_thinking": False},
+      "generation": {"default_temperature": 0.5},
+  }
+
+  declared = with_default_declaration(stated)
+
+  assert declared["capabilities"] == {
+      "supports_thinking": False,
+      "supports_sampling": True,
+  }
+  assert declared["generation"] == {"default_temperature": 0.5}
+  assert "supports_sampling" not in stated["capabilities"]
+  null_level = with_default_declaration(
+      {"provider": "google", "generation": {"thinking_level": None}}
+  )
+  assert null_level["generation"]["thinking_level"] is None
+
+
+def test_a_manual_budget_model_gets_no_effort_filled_in():
+  declared = with_default_declaration({
+      "provider": "anthropic",
+      "capabilities": {"thinking_contract": "manual_budget"},
+      "generation": {"thinking_budget_tokens": 16000},
+  })
+
+  assert "thinking_efforts" not in declared["capabilities"]
+  assert "thinking_level" not in declared["generation"]
+
+
+def test_a_vllm_configuration_keeps_its_explicit_rules():
+  document = {"alias": "local", "name": "served", "provider": "vllm"}
+
+  assert with_default_declaration(document) is document
+  with pytest.raises(ValueError, match="generation: section is required"):
+    require_full_declaration(document)
+  with pytest.raises(ValueError, match=r"capabilities\.supports_thinking"):
+    require_full_declaration({**document, "generation": {}, "capabilities": {}})
 
 
 def _document(**changes):
@@ -95,35 +228,58 @@ def _document(**changes):
             {"generation": {"supports_thinking": True}},
             "generation.supports_thinking: unknown field",
         ),
-        ({"generation": None}, "generation: section is required"),
-        (
-            {"capabilities": {"thinking_efforts": None}},
-            "capabilities.thinking_efforts: required",
-        ),
         (
             {"capabilities": {"thinking_efforts": ["low", "medium"]}},
             "outside the thinking_efforts ladder",
         ),
+        (
+            {"capabilities": {"supports_sampling": None}},
+            "capabilities.supports_sampling: required",
+        ),
+        (
+            {"generation": {"thinking_level": None}},
+            "must declare generation.thinking_level",
+        ),
     ],
 )
-def test_incomplete_or_misplaced_declarations_are_rejected(
+def test_misplaced_or_null_declarations_are_rejected(
     tmp_path, changes, message
 ):
   document = _document(**changes)
-  capabilities = document["capabilities"]
-  if capabilities.get("thinking_efforts", ...) is None:
-    capabilities.pop("thinking_efforts")
   (tmp_path / "probe.json").write_text(json.dumps(document))
   with pytest.raises(ValueError, match=message.replace(".", r"\.")):
     _load_model_registrations(tmp_path)
 
 
-def test_sampling_and_thinking_flags_must_be_explicit(tmp_path):
-  document = _document()
-  del document["capabilities"]["supports_sampling"]
-  (tmp_path / "probe.json").write_text(json.dumps(document))
-  with pytest.raises(ValueError, match=r"capabilities\.supports_sampling"):
-    _load_model_registrations(tmp_path)
+@pytest.mark.parametrize(
+    "left_out",
+    (
+        ("capabilities", "supports_sampling"),
+        ("capabilities", "supports_thinking"),
+        ("capabilities", "thinking_efforts"),
+        ("generation", "thinking_level"),
+        ("generation", None),
+    ),
+)
+def test_what_a_file_leaves_out_takes_the_default(tmp_path, left_out):
+  full = _document()
+  ((_, expected),) = _write_and_load(tmp_path / "full", full)
+  section, field = left_out
+  shorter = _document()
+  if field is None:
+    del shorter[section]
+  else:
+    del shorter[section][field]
+
+  ((_, registration),) = _write_and_load(tmp_path / "shorter", shorter)
+
+  assert registration.to_model_info() == expected.to_model_info()
+
+
+def _write_and_load(directory, document):
+  directory.mkdir()
+  (directory / "probe.json").write_text(json.dumps(document))
+  return _load_model_registrations(directory)
 
 
 def test_custom_models_json_rejects_unknown_keys(monkeypatch):

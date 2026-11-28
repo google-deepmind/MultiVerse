@@ -6,7 +6,6 @@
   "capabilities": {
     "context_window": 1048576,
     "max_output_tokens": 65536,
-    "supports_thinking": true,
     "supports_sampling": false,
     "input_modalities": [
       "text",
@@ -15,15 +14,7 @@
       "audio",
       "pdf"
     ],
-    "attachment": true,
-    "thinking_efforts": [
-      "low",
-      "medium",
-      "high"
-    ]
-  },
-  "generation": {
-    "thinking_level": "high"
+    "attachment": true
   },
   "pricing": {
     "input": 2,

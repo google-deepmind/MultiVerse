@@ -6,7 +6,6 @@
   "capabilities": {
     "context_window": 1000000,
     "max_output_tokens": 128000,
-    "supports_thinking": true,
     "supports_sampling": false,
     "input_modalities": [
       "text",
@@ -23,9 +22,6 @@
     ],
     "thinking_contract": "adaptive",
     "adaptive_thinking_required": true
-  },
-  "generation": {
-    "thinking_level": "high"
   },
   "pricing": {
     "input": 10,

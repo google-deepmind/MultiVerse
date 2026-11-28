@@ -9,7 +9,6 @@
   "capabilities": {
     "context_window": 1000000,
     "max_output_tokens": 131072,
-    "supports_thinking": true,
     "supports_sampling": false,
     "input_modalities": [
       "text",
@@ -24,9 +23,6 @@
       "high",
       "max"
     ]
-  },
-  "generation": {
-    "thinking_level": "high"
   },
   "pricing": {
     "input": 0.15,

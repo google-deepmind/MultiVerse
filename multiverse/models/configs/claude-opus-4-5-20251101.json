@@ -5,24 +5,16 @@
   "capabilities": {
     "context_window": 200000,
     "max_output_tokens": 64000,
-    "supports_thinking": true,
-    "supports_sampling": true,
     "input_modalities": [
       "text",
       "image",
       "pdf"
     ],
     "attachment": true,
-    "thinking_efforts": [
-      "low",
-      "medium",
-      "high"
-    ],
     "thinking_contract": "manual_budget",
     "thinking_effort_with_manual_budget": true
   },
   "generation": {
-    "thinking_level": "high",
     "thinking_budget_tokens": 48000
   },
   "pricing": {

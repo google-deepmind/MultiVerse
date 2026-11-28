@@ -146,7 +146,7 @@ def test_sampling_model_must_declare_a_temperature(tmp_path):
   data = json.loads((MODEL_CONFIG_DIR / "kimi-k3.json").read_text())
   data.pop("variants", None)
   data["alias"] = "null_temperature"
-  data["generation"]["default_temperature"] = None
+  data.setdefault("generation", {})["default_temperature"] = None
   with pytest.raises(ValueError, match="sends default_temperature"):
     _registration(tmp_path, data)
 
@@ -307,37 +307,50 @@ def types_namespace(*, create):
   )
 
 
-def test_thinking_registration_without_a_level_is_rejected(tmp_path):
-  # A missing level is an error. It never means "high" (harnesses) or the
-  # provider default (native Gemini with no level sent).
+def test_configuration_without_a_level_reasons_at_the_default_effort(tmp_path):
+  # A configuration file that states no level takes the default, high. The
+  # level is then a declared fact of the record, the same on every path: it
+  # is never left to a harness or to the provider.
   data = json.loads((MODEL_CONFIG_DIR / "kimi-k3.json").read_text())
   data.pop("variants", None)
   data["alias"] = "no_level"
-  data["generation"].pop("thinking_level")
+  assert "thinking_level" not in data.get("generation", {})
+  ((_, registration),) = _registration(tmp_path, data)
+  assert registration.to_model_info().thinking_level == "HIGH"
+
+
+def test_a_null_level_is_rejected(tmp_path):
+  # Null is not an effort, and it does not select the default.
+  data = json.loads((MODEL_CONFIG_DIR / "kimi-k3.json").read_text())
+  data.pop("variants", None)
+  data["alias"] = "null_level"
+  data["generation"] = {"thinking_level": None}
   with pytest.raises(
       ValueError, match="must declare generation.thinking_level"
   ):
     _registration(tmp_path, data)
 
 
-def test_manual_budget_claude_needs_no_level_but_effort_variant_does(tmp_path):
+def test_manual_budget_claude_sends_no_level_but_its_effort_variant_does(
+    tmp_path,
+):
   sonnet = json.loads(
       (MODEL_CONFIG_DIR / "claude-sonnet-4-5-20250929.json").read_text()
   )
   sonnet.pop("variants", None)
   sonnet["alias"] = "manual_no_level"
   assert "thinking_level" not in sonnet["generation"]
-  _registration(tmp_path, sonnet)
+  ((_, registration),) = _registration(tmp_path, sonnet)
+  assert registration.to_model_info().thinking_level is None
+  # Opus 4.5 takes a budget and an effort; the effort defaults like any other.
   opus = json.loads(
       (MODEL_CONFIG_DIR / "claude-opus-4-5-20251101.json").read_text()
   )
   opus.pop("variants", None)
   opus["alias"] = "manual_effort_no_level"
-  opus["generation"].pop("thinking_level")
-  with pytest.raises(
-      ValueError, match="must declare generation.thinking_level"
-  ):
-    _registration(tmp_path, opus)
+  assert "thinking_level" not in opus["generation"]
+  ((_, registration),) = _registration(tmp_path, opus)
+  assert registration.to_model_info().thinking_level == "HIGH"
 
 
 def test_models_json_thinking_entry_without_a_level_is_rejected(

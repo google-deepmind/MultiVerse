@@ -5,8 +5,6 @@
   "capabilities": {
     "context_window": 200000,
     "max_output_tokens": 32000,
-    "supports_thinking": true,
-    "supports_sampling": true,
     "input_modalities": [
       "text",
       "image"
@@ -15,9 +13,6 @@
       "low",
       "high"
     ]
-  },
-  "generation": {
-    "thinking_level": "high"
   },
   "metadata": {
     "display_name": "Example google"

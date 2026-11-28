@@ -70,22 +70,39 @@ checker explains settings without starting an evaluation.
 | `name` | Exact provider model ID, including any vendor prefix and original case. |
 | `provider` | `openai`, `anthropic`, `google`, `openrouter`, or `vllm`. |
 
-Every configuration also declares, explicitly, `capabilities.supports_thinking`
-and `capabilities.supports_sampling` (`true` or `false`, even when the value
-matches a default) and a `generation` section (`{}` when nothing differs from
-the defaults). A model that sends an effort also declares
-`capabilities.thinking_efforts` and `generation.thinking_level`. Managed vLLM
-models also require `deployment`. For predictable onboarding across harnesses,
-use the complete provider examples: declare `capabilities.context_window` and
-`capabilities.max_output_tokens`, plus the generation settings that the model's
-API needs. Use the provider's published limits. OpenCode requires declared context and output limits; its catalog is built
-from the registry at startup. Other integrations can use their SDK metadata
-or discovery paths when settings are omitted.
+For `openai`, `anthropic`, `google`, and `openrouter`, these three fields are a
+complete configuration. Every other setting has a default, the same one that a
+model without a configuration runs with, and a file states only what differs
+from it:
+
+| Setting | Default | State it when |
+| --- | --- | --- |
+| `capabilities.supports_thinking` | `true` | The model takes no reasoning setting: `false`. |
+| `capabilities.thinking_efforts` | `["low", "medium", "high"]` | The provider accepts other efforts for the model. |
+| `generation.thinking_level` | `"high"` | The model should run at another effort. |
+| `capabilities.supports_sampling` | `true` | The provider rejects a temperature for the model: `false`. |
+| `generation.default_temperature` | `1.0` | Another temperature should be sent. |
+| `generation.responses_reasoning_replay` | `true` for an OpenAI model that reasons | The model should not carry its reasoning over between calls: `false`. |
+| `capabilities.context_window`, `capabilities.max_output_tokens` | Not set: no output cap is sent | A harness needs the limits, or a cap should be sent. |
+
+An Anthropic model with `thinking_contract: "manual_budget"` sends a token
+budget and no effort, so it has no effort default. A value that a file states
+is kept, and `null` is not a way to ask for a default. A vLLM configuration
+states `capabilities.supports_thinking`, `capabilities.supports_sampling` and a
+`generation` section itself, and a managed vLLM model also requires
+`deployment`.
+
+For a model that runs under a harness, declare `capabilities.context_window`
+and `capabilities.max_output_tokens`, plus the generation settings that the
+model's API needs. Use the provider's published limits. OpenCode requires
+declared context and output limits; its catalog is built from the registry at
+startup. Other integrations can use their SDK metadata or discovery paths when
+settings are omitted.
 
 | Section | What belongs here |
 | --- | --- |
-| `capabilities` | What the model is and accepts: limits, modalities, whether it thinks and samples, its effort ladder and Anthropic thinking request format. Required. |
-| `generation` | What an evaluation sends: effort level, temperature, thinking budget, betas, and Responses replay. Required (may be `{}`). |
+| `capabilities` | What the model is and accepts: limits, modalities, whether it thinks and samples, its effort ladder and Anthropic thinking request format. |
+| `generation` | What an evaluation sends: effort level, temperature, thinking budget, betas, and Responses replay. |
 | `pricing` | Optional known rates in USD per million tokens. |
 | `metadata` | Optional display name, family, and release date. |
 | `advanced` | Integration exceptions; leave it out for ordinary onboarding. |
@@ -210,14 +227,14 @@ unless the model supports it. None requires an `advanced` block.
 
 | Start here | Use when |
 | --- | --- |
-| [OpenAI standard](examples/openai-standard.json) | No reasoning is requested. |
-| [OpenAI Responses](examples/openai-responses.json) | `high` reasoning effort, no sampling, encrypted reasoning replay. Includes an optional illustrative pricing section. |
-| [Anthropic standard](examples/anthropic-standard.json) | No reasoning is requested. |
+| [OpenAI standard](examples/openai-standard.json) | No reasoning is requested: `supports_thinking` is `false`. |
+| [OpenAI Responses](examples/openai-responses.json) | A reasoning model that takes no temperature. Effort `high` and reasoning replay are the defaults and are not written. Includes an optional illustrative pricing section. |
+| [Anthropic standard](examples/anthropic-standard.json) | No reasoning is requested: `supports_thinking` is `false`. |
 | [Anthropic manual thinking](examples/anthropic-manual.json) | Manual thinking budget; the output cap must exceed that budget. |
-| [Anthropic adaptive thinking](examples/anthropic-adaptive.json) | Adaptive thinking with an explicit `high` effort. |
-| [Google with variants](examples/google.json) | One provider model with separate `high` and `low` aliases. |
+| [Anthropic adaptive thinking](examples/anthropic-adaptive.json) | Adaptive thinking; effort `high` is the default and is not written. |
+| [Google with variants](examples/google.json) | One provider model with separate `high` and `low` aliases, on its own effort ladder. |
 | [Managed vLLM](examples/vllm.json) | Pinned local model with shared generation settings and a `deployment` section. |
-| [OpenRouter](examples/openrouter.json) | Vendor-qualified model, reasoning enabled, and reasoning replay. |
+| [OpenRouter](examples/openrouter.json) | Vendor-qualified model with its limits; reasoning at effort `high` is the default. |
 
 ## Harness requirements
 
@@ -451,7 +468,7 @@ Pass multiple aliases as a comma-separated list, for example
 | Error | Fix |
 | --- | --- |
 | Missing identity or unknown field | Supply `alias`, `name`, and a supported `provider`; use the exact nested field names above. |
-| Missing explicit declaration | Declare `capabilities.supports_thinking`, `capabilities.supports_sampling`, a `generation` section, and for a model that sends an effort `capabilities.thinking_efforts`. |
+| Missing explicit declaration | In a vLLM configuration, declare `capabilities.supports_thinking`, `capabilities.supports_sampling`, a `generation` section, and for a model that sends an effort `capabilities.thinking_efforts`. In a configuration of an API provider, the error means that one of these is written as `null`: state a value or leave the field out. |
 | Duplicate JSON key, alias, or derived enum name | Remove duplicate keys. Use distinct aliases that also remain distinct after uppercasing and replacing punctuation with underscores. |
 | Duplicate provider/model | Move alternate settings into the existing file's `variants`. |
 | Top-level setting reported as an unknown field | Move it into its section; limits belong in `capabilities`. |

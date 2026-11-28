@@ -52,6 +52,7 @@ from multiverse.models.shared_settings import parse_section
 from multiverse.models.shared_settings import project_runtime_fields
 from multiverse.models.shared_settings import replays_reasoning
 from multiverse.models.shared_settings import require_full_declaration
+from multiverse.models.shared_settings import with_default_declaration
 from multiverse.vllm_deployment.config import validate_model_deployment
 from multiverse.vllm_deployment.config import validate_vllm_client_settings
 
@@ -923,6 +924,9 @@ def _registration_from_json(
   unknown = data.keys() - fields.keys()
   if unknown:
     raise ValueError(f"unknown fields: {', '.join(sorted(unknown))}")
+  # A configuration of an API provider states only what differs from the
+  # defaults; what it leaves out is filled in before anything reads it.
+  data = with_default_declaration(data)
   sections = {
       name: _registration_json_value(fields[name], copy.deepcopy(value))
       for name, value in data.items()

@@ -6,7 +6,6 @@
     "context_window": 1047576,
     "max_output_tokens": 32768,
     "supports_thinking": false,
-    "supports_sampling": true,
     "input_modalities": [
       "text",
       "image",
@@ -14,7 +13,6 @@
     ],
     "attachment": true
   },
-  "generation": {},
   "pricing": {
     "input": 2,
     "output": 8,

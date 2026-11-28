@@ -6,13 +6,11 @@
     "context_window": 200000,
     "max_output_tokens": 32000,
     "supports_thinking": false,
-    "supports_sampling": true,
     "input_modalities": [
       "text",
       "image"
     ]
   },
-  "generation": {},
   "metadata": {
     "display_name": "Example anthropic standard"
   }

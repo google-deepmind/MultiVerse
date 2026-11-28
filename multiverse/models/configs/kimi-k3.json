@@ -9,22 +9,12 @@
   "capabilities": {
     "context_window": 1048576,
     "max_output_tokens": 65535,
-    "supports_thinking": true,
-    "supports_sampling": true,
     "input_modalities": [
       "text",
       "image",
       "video"
     ],
-    "attachment": true,
-    "thinking_efforts": [
-      "low",
-      "medium",
-      "high"
-    ]
-  },
-  "generation": {
-    "thinking_level": "high"
+    "attachment": true
   },
   "pricing": {
     "input": 3,

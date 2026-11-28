@@ -63,9 +63,17 @@ class ModelGeneration:
   responses_reasoning_replay: bool = False
 
 
-# Fields every built-in JSON document declares explicitly, even when the value
-# matches the dataclass default: a reader never has to know a default.
+# Capability flags that every declaration states as true or false. A
+# configuration of an API provider may leave them out and takes the defaults
+# of `with_default_declaration`; a vLLM configuration writes them.
 REQUIRED_CAPABILITIES = ("supports_thinking", "supports_sampling")
+
+# What a model of an API provider runs with unless its configuration says
+# otherwise. The same values describe a `provider/model` reference without a
+# configuration (`model_config.default_native_model_info`).
+DEFAULT_THINKING_EFFORTS = ("low", "medium", "high")
+DEFAULT_THINKING_LEVEL = "high"
+API_PROVIDERS = frozenset({"openai", "anthropic", "google", "openrouter"})
 
 
 @dataclass(frozen=True)
@@ -404,6 +412,43 @@ def require_full_declaration(data: dict) -> None:
         "capabilities.thinking_efforts: a manual_budget model without"
         " thinking_effort_with_manual_budget accepts no effort"
     )
+
+
+def with_default_declaration(data: dict) -> dict:
+  """A configuration of an API provider, with what it leaves out filled in.
+
+  Such a file states only what differs from the defaults: the model reasons
+  at high effort on the ladder low, medium, high, takes a temperature, and,
+  for OpenAI, carries its reasoning over between the calls of a conversation.
+  A value that the file states, also an explicit null, is kept as it is, and
+  `require_full_declaration` then holds for the result.
+
+  A manual-budget model sends no effort, so none is filled in for it. A
+  document of another provider is returned unchanged.
+  """
+  if data.get("provider") not in API_PROVIDERS:
+    return data
+  data = copy.deepcopy(data)
+  for section in ("capabilities", "generation"):
+    if data.get(section) is None:
+      data[section] = {}
+  capabilities = data["capabilities"]
+  generation = data["generation"]
+  if not isinstance(capabilities, dict) or not isinstance(generation, dict):
+    return data
+  capabilities.setdefault("supports_thinking", True)
+  capabilities.setdefault("supports_sampling", True)
+  if capabilities["supports_thinking"] is not True:
+    return data
+  if (
+      capabilities.get("thinking_contract") != "manual_budget"
+      or capabilities.get("thinking_effort_with_manual_budget") is True
+  ):
+    capabilities.setdefault("thinking_efforts", list(DEFAULT_THINKING_EFFORTS))
+    generation.setdefault("thinking_level", DEFAULT_THINKING_LEVEL)
+  if data["provider"] == "openai":
+    generation.setdefault("responses_reasoning_replay", True)
+  return data
 
 
 def parse_section(name: str, data: object):

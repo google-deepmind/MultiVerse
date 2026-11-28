@@ -5,22 +5,16 @@
   "capabilities": {
     "context_window": 200000,
     "max_output_tokens": 100000,
-    "supports_thinking": true,
     "supports_sampling": false,
     "input_modalities": [
       "text",
       "image",
       "pdf"
     ],
-    "attachment": true,
-    "thinking_efforts": [
-      "low",
-      "medium",
-      "high"
-    ]
+    "attachment": true
   },
   "generation": {
-    "thinking_level": "high"
+    "responses_reasoning_replay": false
   },
   "pricing": {
     "input": 2,

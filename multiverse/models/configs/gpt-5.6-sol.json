@@ -7,7 +7,6 @@
     "context_window": 1050000,
     "max_input_tokens": 922000,
     "max_output_tokens": 128000,
-    "supports_thinking": true,
     "supports_sampling": false,
     "input_modalities": [
       "text",
@@ -24,7 +23,7 @@
     ]
   },
   "generation": {
-    "thinking_level": "high"
+    "responses_reasoning_replay": false
   },
   "pricing": {
     "input": 5,
