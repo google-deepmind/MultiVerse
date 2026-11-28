@@ -346,17 +346,28 @@ name. A setting that ends with an error does not stop the settings after it.
 These four evaluations are the ones that `multiverse submit` takes for a
 [submission to the validation set leaderboard](#submitting-to-the-validation-set-leaderboard).
 
-A full evaluation can take hours. To get a Slack message when the command
-starts and when it ends, with what each setting scored, run this once:
+### Getting notified on Slack
+
+A full evaluation takes hours. To be notified on Slack when it starts and
+when it ends, run this once before you start it:
 
 ```bash
 multiverse slack
 ```
 
-It shows how to create a
+The command shows how to create a
 [Slack incoming webhook](https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks/),
 asks for its URL, sends a test message to your channel, and saves the URL in
-`.env` as `SLACK_WEBHOOK_URL`.
+`.env` as `SLACK_WEBHOOK_URL`. From then on, every `multiverse eval` posts a
+message when it starts, which shows that the connection works:
+
+```text
+🎬 MultiVerse evaluation inkling-2-mini: started
+inkling_2_mini, built-in agent, ST IF MT MTIF
+```
+
+and one when it ends, which says how it ended and, for each setting, how many
+cases are scored and how many passed.
 
 ## Inspecting the results in real time while an evaluation is running
 

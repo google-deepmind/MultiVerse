@@ -75,24 +75,44 @@ def _retries(run) -> str:
   return f", after {run.retry} {'retry' if run.retry == 1 else 'retries'}"
 
 
+# The mark in front of a message or of the line of a run. A message is read
+# on a phone, among other messages, and the mark says how things went before
+# the words do.
+_STARTED = "\N{CLAPPER BOARD}"
+_COMPLETE = "\N{PARTY POPPER}"
+_SCORED = "\N{WHITE HEAVY CHECK MARK}"
+_WARNING = "\N{WARNING SIGN}\N{VARIATION SELECTOR-16}"
+_ERROR = "\N{CROSS MARK}"
+_CRASHED = "\N{SKULL AND CROSSBONES}\N{VARIATION SELECTOR-16}"
+_INTERRUPTED = "\N{BLACK SQUARE FOR STOP}\N{VARIATION SELECTOR-16}"
+_NOT_STARTED = "\N{HOURGLASS WITH FLOWING SAND}"
+_ENDPOINT_GONE = "\N{ELECTRIC PLUG}"
+
+
 def _run_line(run) -> str:
   """One line that says how a run ended and what it scored."""
   if run.status in ("pending", "not_started"):
-    return f"{run.label}: not started"
+    return f"{_NOT_STARTED} {run.label}: not started"
   if run.status in ("running", "interrupted"):
     done = (
         ""
         if run.scheduled is None
         else f" after {run.finished} of {run.scheduled} cases"
     )
-    return f"{run.label}: interrupted{done}"
+    return f"{_INTERRUPTED} {run.label}: interrupted{done}"
   if run.status == "failed":
     if run.endpoint_unreachable:
-      return f"{run.label}: stopped, the model endpoint stopped answering"
-    return f"{run.label}: ended with an error (exit status {run.return_code})"
+      return (
+          f"{_ERROR} {run.label}: stopped, the model endpoint stopped answering"
+      )
+    return (
+        f"{_ERROR} {run.label}: ended with an error (exit status"
+        f" {run.return_code})"
+    )
+  mark = _SCORED if run.status == "complete" else _WARNING
   counts = run.counts()
   if counts is None:
-    return f"{run.label}: {run.status}"
+    return f"{mark} {run.label}: {run.status}"
   scored = str(counts.scored)
   if run.totals is not None:
     scored += f"/{run.totals['declared']}"
@@ -106,22 +126,25 @@ def _run_line(run) -> str:
       f"{number} {_UNSCORED_KINDS[kind]}"
       for kind, number in run.unscored().items()
   ]
-  return f"{run.label}: {', '.join(parts)}{_retries(run)}"
+  return f"{mark} {run.label}: {', '.join(parts)}{_retries(run)}"
 
 
-def _headline(progress) -> str:
-  """How the call as a whole ended."""
+def _headline(progress) -> tuple[str, str]:
+  """The mark of the call as a whole, and how it ended."""
   if progress.phase == "images":
-    return "did not start, it ended during the image build"
+    return _WARNING, "did not start, it ended during the image build"
   if progress.phase == "host":
-    return "did not start, it ended during the check of the host dependencies"
+    return (
+        _WARNING,
+        "did not start, it ended during the check of the host dependencies",
+    )
   runs = progress.runs
   if any(run.status in ("running", "interrupted") for run in runs):
-    return "interrupted"
+    return _INTERRUPTED, "interrupted"
   if any(run.endpoint_unreachable for run in runs):
-    return "stopped, the model endpoint stopped answering"
+    return _ENDPOINT_GONE, "stopped, the model endpoint stopped answering"
   if any(run.status == "failed" for run in runs):
-    return "ended with an error"
+    return _CRASHED, "ended with an error"
   unscored = sum(
       run.totals["declared"] - run.totals["scored"]
       for run in runs
@@ -129,8 +152,8 @@ def _headline(progress) -> str:
   )
   if unscored:
     cases = "1 case is" if unscored == 1 else f"{unscored} cases are"
-    return f"finished, {cases} not scored"
-  return "finished, every case is scored"
+    return _WARNING, f"finished, {cases} not scored"
+  return _COMPLETE, "finished, every case is scored"
 
 
 def evaluation_message(
@@ -161,14 +184,15 @@ def evaluation_message(
   )
   agent = f"{harness} harness" if harness else "built-in agent"
   if progress is None:
+    mark = _WARNING if exit_status else _COMPLETE
     headline = (
         f"ended with exit status {exit_status}; what its runs scored is in"
         " the output of the command"
     )
   else:
-    headline = _headline(progress)
+    mark, headline = _headline(progress)
   lines = [
-      f"{subject}: {headline}",
+      f"{mark} {subject}: {headline}",
       f"{action_model}, {agent}, {_duration(seconds)}",
   ]
   if progress is not None and progress.phase not in ("images", "host"):
@@ -263,7 +287,7 @@ def start_message(*, eval_name, action_model, harness, settings=()) -> str:
   details = [action_model, agent]
   if settings:
     details.append(" ".join(settings))
-  return _escape(f"{subject}: started\n{', '.join(details)}")
+  return _escape(f"{_STARTED} {subject}: started\n{', '.join(details)}")
 
 
 class EvaluationNotification:

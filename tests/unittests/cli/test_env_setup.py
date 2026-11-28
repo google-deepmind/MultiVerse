@@ -482,7 +482,9 @@ def test_multiverse_slack_on_a_terminal_saves_the_webhook(tmp_path):
 
   assert exit_code == 0, text
   assert "Slack message when an evaluation ends" in text
-  assert "SENT TO secret-part: MultiVerse: this channel gets a message" in text
+  assert (
+      "SENT TO secret-part: 👋 MultiVerse: this channel gets a message" in text
+  )
   assert (tmp_path / ".env").read_text() == f"SLACK_WEBHOOK_URL={_URL}\n"
   # What was pasted is not echoed by the terminal.
   assert _URL not in text

@@ -124,12 +124,12 @@ def test_a_complete_call_names_what_every_task_setting_scored():
   progress.finish()
 
   assert _message(progress, harness="openclaw") == [
-      "MultiVerse evaluation name: finished, every case is scored",
+      "🎉 MultiVerse evaluation name: finished, every case is scored",
       "some_model, openclaw harness, 3 h 12 min",
-      "ST: 100/100 scored, 41 passed (41.0%)",
-      "IF: 100/100 scored, 30 passed (30.0%)",
-      "MT: 100/100 scored, 22 passed (22.0%)",
-      "MTIF: 100/100 scored, 17 passed (17.0%)",
+      "✅ ST: 100/100 scored, 41 passed (41.0%)",
+      "✅ IF: 100/100 scored, 30 passed (30.0%)",
+      "✅ MT: 100/100 scored, 22 passed (22.0%)",
+      "✅ MTIF: 100/100 scored, 17 passed (17.0%)",
   ]
 
 
@@ -143,12 +143,13 @@ def test_cases_without_a_score_are_counted_with_the_retries_that_were_made():
   lines = _message(progress, seconds=95)
 
   assert (
-      lines[0] == "MultiVerse evaluation name: finished, 3 cases are not scored"
+      lines[0]
+      == "⚠️ MultiVerse evaluation name: finished, 3 cases are not scored"
   )
   assert lines[1] == "some_model, built-in agent, 1 min"
   # The pass count of a run with results of earlier starts is not known.
   assert lines[3] == (
-      "MT: 97/100 scored, 2 skipped, 1 ended with an error, after 2 retries"
+      "⚠️ MT: 97/100 scored, 2 skipped, 1 ended with an error, after 2 retries"
   )
 
 
@@ -166,10 +167,10 @@ def test_an_interrupted_call_says_where_it_stopped():
   progress.finish()
 
   assert _message(progress) == [
-      "MultiVerse evaluation name: interrupted",
+      "⏹️ MultiVerse evaluation name: interrupted",
       "some_model, built-in agent, 3 h 12 min",
-      "ST: interrupted after 0 of 100 cases",
-      "MT: not started",
+      "⏹️ ST: interrupted after 0 of 100 cases",
+      "⏳ MT: not started",
   ]
 
 
@@ -179,7 +180,7 @@ def test_a_run_that_ended_with_an_error_gives_its_exit_status():
   progress.finish()
 
   assert _message(progress)[0].endswith(": ended with an error")
-  assert _message(progress)[2] == "ST: ended with an error (exit status 1)"
+  assert _message(progress)[2] == "❌ ST: ended with an error (exit status 1)"
 
 
 def test_an_endpoint_that_stopped_answering_is_named():
@@ -190,8 +191,8 @@ def test_an_endpoint_that_stopped_answering_is_named():
   lines = _message(progress)
 
   assert lines[0].endswith(": stopped, the model endpoint stopped answering")
-  assert lines[2] == "ST: stopped, the model endpoint stopped answering"
-  assert lines[3] == "MT: not started"
+  assert lines[2] == "❌ ST: stopped, the model endpoint stopped answering"
+  assert lines[3] == "⏳ MT: not started"
 
 
 def test_a_call_that_ended_before_its_first_run_names_the_step():
@@ -199,8 +200,8 @@ def test_a_call_that_ended_before_its_first_run_names_the_step():
 
   assert _message(progress, seconds=20) == [
       (
-          "MultiVerse evaluation name: did not start, it ended during the image"
-          " build"
+          "⚠️ MultiVerse evaluation name: did not start, it ended during the"
+          " image build"
       ),
       "some_model, built-in agent, under a minute",
   ]
@@ -218,15 +219,17 @@ def test_a_call_without_a_name_takes_the_name_its_runner_gave():
 
   lines = _message(progress, eval_name=None)
 
-  assert lines[0].startswith("MultiVerse evaluation 261128-ST-some_model-llm:")
-  assert lines[2] == "261128-ST-some_model-llm: 2/2 scored, 1 passed (50.0%)"
+  assert lines[0].startswith(
+      "🎉 MultiVerse evaluation 261128-ST-some_model-llm:"
+  )
+  assert lines[2] == "✅ 261128-ST-some_model-llm: 2/2 scored, 1 passed (50.0%)"
 
 
 def test_a_call_whose_display_stopped_gives_only_its_exit_status():
   assert _message(None, exit_status=1) == [
       (
-          "MultiVerse evaluation name: ended with exit status 1; what its runs"
-          " scored is in the output of the command"
+          "⚠️ MultiVerse evaluation name: ended with exit status 1; what its"
+          " runs scored is in the output of the command"
       ),
       "some_model, built-in agent, 3 h 12 min",
   ]
@@ -377,13 +380,16 @@ def test_the_start_of_a_call_is_one_line_with_what_it_evaluates():
       harness="openclaw",
       settings=("ST", "IF", "MT", "MTIF"),
   ).split("\n") == [
-      "MultiVerse evaluation name: started",
+      "🎬 MultiVerse evaluation name: started",
       "some_model, openclaw harness, ST IF MT MTIF",
   ]
   # A run of --input has no task setting, and a call may have no name.
   assert notify.start_message(
       eval_name=None, action_model="a<b", harness=None
-  ).split("\n") == ["MultiVerse evaluation: started", "a&lt;b, built-in agent"]
+  ).split("\n") == [
+      "🎬 MultiVerse evaluation: started",
+      "a&lt;b, built-in agent",
+  ]
 
 
 def test_the_notification_sends_a_message_at_the_start_and_one_at_the_end():
@@ -397,7 +403,7 @@ def test_the_notification_sends_a_message_at_the_start_and_one_at_the_end():
     # command does before its display takes the terminal.
     send.assert_called_once_with(
         _URL,
-        "MultiVerse evaluation name: started\n"
+        "🎬 MultiVerse evaluation name: started\n"
         "some_model, built-in agent, ST MT",
     )
     notification.watch(_Display(progress))
@@ -405,9 +411,9 @@ def test_the_notification_sends_a_message_at_the_start_and_one_at_the_end():
   assert send.call_count == 2
   send.assert_called_with(
       _URL,
-      "MultiVerse evaluation name: finished, every case is scored\n"
+      "🎉 MultiVerse evaluation name: finished, every case is scored\n"
       "some_model, built-in agent, 5 min\n"
-      "ST: 2/2 scored, 1 passed (50.0%)",
+      "✅ ST: 2/2 scored, 1 passed (50.0%)",
   )
 
 
@@ -492,14 +498,15 @@ def test_eval_sends_a_message_when_it_starts_and_one_when_it_has_ended():
   )
   assert start_url == end_url == _URL
   assert start.split("\n") == [
-      "MultiVerse evaluation name: started",
+      "🎬 MultiVerse evaluation name: started",
       "some_model, built-in agent, ST MT",
   ]
   lines = end.split("\n")
   assert (
-      lines[0] == "MultiVerse evaluation name: finished, every case is scored"
+      lines[0]
+      == "🎉 MultiVerse evaluation name: finished, every case is scored"
   )
-  assert [line.partition(":")[0] for line in lines[2:]] == ["ST", "MT"]
+  assert [line.partition(":")[0] for line in lines[2:]] == ["✅ ST", "✅ MT"]
 
 
 def test_eval_sends_the_message_after_a_run_that_failed_too():

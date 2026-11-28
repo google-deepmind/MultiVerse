@@ -44,7 +44,8 @@ OPTIONAL_KEYS = (
 )
 SLACK_APPS_PAGE = "https://api.slack.com/apps"
 SLACK_TEST_MESSAGE = (
-    "MultiVerse: this channel gets a message when an evaluation ends."
+    "\N{WAVING HAND SIGN} MultiVerse: this channel gets a message when an"
+    " evaluation starts and when it ends."
 )
 
 # What .env.example has in place of a key.
