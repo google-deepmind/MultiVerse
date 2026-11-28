@@ -10,7 +10,7 @@ python-dotenv==1.1.0
 json-repair==0.44.1
 beautifulsoup4==4.13.4
 readability-lxml==0.8.4.1
-requests==2.32.3
+requests==2.33.0
 pymongo==4.13.0
 mongomock==4.3.0
 pymongo-schema==0.4.1
