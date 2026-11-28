@@ -462,6 +462,132 @@ def test_runtime_validation_matches_strict_config_bounds(
     replace(deployment_spec, **{field: value})
 
 
+@pytest.mark.parametrize(
+    ("field", "value", "argument"),
+    [
+        # The container has no list of allowed values: the model file decides
+        # and the vLLM server accepts or refuses.
+        ("dtype", "bfloat16", "bfloat16"),
+        ("quantization", "awq", "awq"),
+        ("tool_call_parser", "llama3_json", "llama3_json"),
+        ("tool_call_parser", "Mistral.v11", "Mistral.v11"),
+        ("reasoning_parser", "openai_gptoss", "openai_gptoss"),
+        (
+            "pytorch_cuda_alloc_conf",
+            "max_split_size_mb:128",
+            "PYTORCH_CUDA_ALLOC_CONF=max_split_size_mb:128",
+        ),
+        (
+            "pytorch_cuda_alloc_conf",
+            "expandable_segments:True,max_split_size_mb:128",
+            (
+                "PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True,"
+                "max_split_size_mb:128"
+            ),
+        ),
+    ],
+)
+def test_container_accepts_any_safely_spelled_option_value(
+    deployment_spec: ContainerDeploymentSpec,
+    field: str,
+    value: str,
+    argument: str,
+) -> None:
+  spec = replace(deployment_spec, **{field: value})
+  argv = _runtime(FakeExecutor([])).build_create_argv(spec, _INSTANCE_ID)
+  assert argv.count(argument) == 1
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "dtype",
+        "quantization",
+        "tool_call_parser",
+        "reasoning_parser",
+        "pytorch_cuda_alloc_conf",
+    ],
+)
+@pytest.mark.parametrize(
+    "value",
+    ["--entrypoint", "-x", "two words", "a;b", "$(id)", "a'b", "", 7],
+)
+def test_container_rejects_option_values_that_are_not_one_inert_word(
+    deployment_spec: ContainerDeploymentSpec, field: str, value: Any
+) -> None:
+  with pytest.raises(ValueError, match=f"{field} must start with"):
+    replace(deployment_spec, **{field: value})
+
+
+def test_container_passes_no_flag_for_an_absent_option(
+    deployment_spec: ContainerDeploymentSpec,
+) -> None:
+  absent = dict.fromkeys((
+      "gpu_memory_utilization",
+      "max_num_seqs",
+      "max_num_batched_tokens",
+      "dtype",
+      "quantization",
+      "disable_custom_all_reduce",
+      "enable_prefix_caching",
+      "stream_interval",
+      "language_model_only",
+      "tool_call_parser",
+      "reasoning_parser",
+      "pytorch_cuda_alloc_conf",
+  ))
+  spec = replace(deployment_spec, enable_auto_tool_choice=False, **absent)
+  argv = _runtime(FakeExecutor([])).build_create_argv(spec, _INSTANCE_ID)
+
+  command = argv[argv.index(spec.image_ref) + 1 :]
+  assert command == (
+      "/models/model",
+      "--served-model-name",
+      "qwen3-8b",
+      "--host",
+      "0.0.0.0",
+      "--port",
+      "8000",
+      "--tensor-parallel-size",
+      "1",
+      "--max-model-len",
+      "262144",
+      "--middleware",
+      "multiverse.vllm_deployment.inference_guard.InferenceGuard",
+      "--disable-fastapi-docs",
+  )
+  assert not any(item.startswith("PYTORCH_CUDA_ALLOC_CONF") for item in argv)
+  # The created container is verified against the same shorter command.
+  inspected = _inspect_object(spec)
+  inspected["Config"]["Cmd"] = list(command)
+  inspected["Config"]["Env"] = [
+      item
+      for item in inspected["Config"]["Env"]
+      if not item.startswith("PYTORCH_CUDA_ALLOC_CONF")
+  ]
+  executor = FakeExecutor([
+      ProcessResult(0, stdout=_CONTAINER_ID + "\n"),
+      _inspect_result(inspected),
+      ProcessResult(0, stdout=_CONTAINER_ID + "\n"),
+  ])
+  assert _runtime(executor).create_and_start(spec) == _handle(spec)
+  assert executor.results == []
+
+
+def test_container_names_the_gpu_count_it_needs(
+    deployment_spec: ContainerDeploymentSpec,
+) -> None:
+  """The schema leaves tensor_parallel_size optional; a container cannot."""
+  with pytest.raises(
+      ValueError,
+      match=(
+          "tensor_parallel_size is required for a container deployment: the"
+          " container is given exactly that many explicit GPU IDs"
+      ),
+  ):
+    replace(deployment_spec, tensor_parallel_size=None)
+
+
 def test_create_inspects_complete_contract_before_start(
     deployment_spec: ContainerDeploymentSpec,
 ) -> None:

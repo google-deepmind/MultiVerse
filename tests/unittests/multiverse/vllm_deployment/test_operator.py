@@ -17,12 +17,15 @@
 from __future__ import annotations
 
 from argparse import Namespace
+import json
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
+from unittest.mock import patch
 
 import pytest
 
+from multiverse.vllm_deployment import operator
 from multiverse.vllm_deployment.operator import _build_parser
 from multiverse.vllm_deployment.operator import _smoke_arguments
 from multiverse.vllm_deployment.operator import cleanup_deployment
@@ -194,3 +197,91 @@ def test_only_retained_deploy_accepts_and_requires_report():
         "--profile_id",
         "qwen3.6-35b-a3b",
     ])
+
+
+def _self_hosted_profiles(tmp_path: Path) -> Path:
+  """A model directory whose only vLLM file is a self-hosted recipe."""
+  directory = tmp_path / "configs"
+  directory.mkdir()
+  (directory / "recipe.json").write_text(
+      json.dumps({
+          "alias": "self_hosted",
+          "name": "self-hosted-8b",
+          "provider": "vllm",
+          "capabilities": {
+              "supports_thinking": False,
+              "supports_sampling": True,
+          },
+          "generation": {},
+          "deployment": {
+              "repository": "Example/Model-8B",
+              "max_model_len": 32768,
+          },
+      }),
+      encoding="utf-8",
+  )
+  return directory
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        ["prefetch", "--profile_id", "self-hosted-8b"],
+        ["smoke", "--profile_id", "self-hosted-8b"],
+        [
+            "deploy",
+            "--profile_id",
+            "self-hosted-8b",
+            "--report",
+            "/secure/report.json",
+        ],
+    ],
+)
+def test_operator_says_that_a_profile_needs_a_profile_id(
+    tmp_path: Path, capsys, command
+):
+  """The operator acts on a managed profile; a recipe without profile_id is
+  refused with the reason before the server configuration is read."""
+  profiles = _self_hosted_profiles(tmp_path)
+  with (
+      patch.object(operator, "load_server_config") as load_server_config,
+      pytest.raises(SystemExit) as stopped,
+  ):
+    operator.main([
+        "--server_config",
+        str(tmp_path / "absent-server.json"),
+        "--profiles",
+        str(profiles),
+        *command,
+    ])
+
+  assert stopped.value.code == 2
+  load_server_config.assert_not_called()
+  message = " ".join(capsys.readouterr().err.split())
+  assert "unknown profile: self-hosted-8b" in message
+  assert f"No model file in {profiles}" in message
+  assert '"profile_id": "self-hosted-8b"' in message
+  assert "without profile_id is a self-hosted recipe" in message
+
+
+def test_operator_passes_a_managed_profile_on_to_its_tool(tmp_path: Path):
+  with (
+      patch.object(operator, "load_server_config") as load_server_config,
+      patch(
+          "multiverse.vllm_deployment.prefetch.main", return_value=0
+      ) as prefetch_main,
+  ):
+    result = operator.main([
+        "--server_config",
+        "/trusted/server.json",
+        "prefetch",
+        "--profile_id",
+        "qwen3.6-35b-a3b-fp8-a40",
+    ])
+
+  assert result == 0
+  load_server_config.assert_called_once()
+  assert prefetch_main.call_args.args[0][:2] == [
+      "--profile_id",
+      "qwen3.6-35b-a3b-fp8-a40",
+  ]

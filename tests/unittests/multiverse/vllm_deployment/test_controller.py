@@ -584,6 +584,211 @@ def test_default_spec_resolves_snapshot_resources_and_every_profile_flag(
   assert INFERENCE_TOKEN not in repr(spec)
 
 
+def _fake_downloader(**kwargs):
+  destination = Path(kwargs["local_dir"])
+  (destination / "config.json").write_text("{}\n", encoding="ascii")
+  return destination
+
+
+def _config_for(tmp_path: Path, profile_id: str, gpu_ids: list[str]):
+  """The test server configuration, enabling one other profile."""
+  payload = _config(tmp_path).model_dump(mode="json")
+  runtime = payload["profiles"].pop("example")
+  payload["profiles"] = {profile_id: {**runtime, "gpu_ids": gpu_ids}}
+  return ServerConfig.model_validate(payload)
+
+
+# Recorded from origin/main c34c190, where the deployment section had to be
+# complete and its values came from allow-lists. A complete profile must give
+# the container exactly these arguments.
+_RECORDED_QWEN_SERVER_ARGS = {
+    "qwen3.6-35b-a3b": (
+        "/models/model",
+        "--served-model-name",
+        "qwen3.6-35b-a3b",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8000",
+        "--tensor-parallel-size",
+        "2",
+        "--dtype",
+        "auto",
+        "--max-model-len",
+        "262144",
+        "--gpu-memory-utilization",
+        "0.9",
+        "--max-num-seqs",
+        "16",
+        "--max-num-batched-tokens",
+        "65536",
+        "--disable-custom-all-reduce",
+        "--enable-prefix-caching",
+        "--stream-interval",
+        "20",
+        "--language-model-only",
+        "--enable-auto-tool-choice",
+        "--tool-call-parser",
+        "qwen3_xml",
+        "--reasoning-parser",
+        "qwen3",
+        "--middleware",
+        "multiverse.vllm_deployment.inference_guard.InferenceGuard",
+        "--disable-fastapi-docs",
+    ),
+    "qwen3.6-35b-a3b-fp8-a40": (
+        "/models/model",
+        "--served-model-name",
+        "qwen3.6-35b-a3b-fp8",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8000",
+        "--tensor-parallel-size",
+        "1",
+        "--dtype",
+        "auto",
+        "--max-model-len",
+        "262144",
+        "--gpu-memory-utilization",
+        "0.94",
+        "--max-num-seqs",
+        "4",
+        "--max-num-batched-tokens",
+        "8192",
+        "--quantization",
+        "fp8",
+        "--disable-custom-all-reduce",
+        "--enable-prefix-caching",
+        "--stream-interval",
+        "20",
+        "--language-model-only",
+        "--enable-auto-tool-choice",
+        "--tool-call-parser",
+        "qwen3_coder",
+        "--reasoning-parser",
+        "qwen3",
+        "--middleware",
+        "multiverse.vllm_deployment.inference_guard.InferenceGuard",
+        "--disable-fastapi-docs",
+    ),
+}
+_RECORDED_QWEN_PROFILE_HASHES = {
+    "qwen3.6-35b-a3b": (
+        "ff44f90cf7d77db5047f3ef26b47f252810e5e54252ee0a58fa3cc763b7393f5"
+    ),
+    "qwen3.6-35b-a3b-fp8-a40": (
+        "161e7032e284374f4077874eeecc63ddabc9e7c98228dcc198494ec8d225d9ee"
+    ),
+}
+
+
+@pytest.mark.parametrize("profile_id", sorted(_RECORDED_QWEN_SERVER_ARGS))
+def test_checked_in_qwen_profiles_give_the_recorded_container_arguments(
+    tmp_path: Path, profile_id: str
+):
+  from multiverse.vllm_deployment.config import load_profile_registry
+  from multiverse.vllm_deployment.container_runtime import _server_args
+
+  registry = load_profile_registry()
+  gpu_ids = [
+      str(index)
+      for index in range(registry.profiles[profile_id].tensor_parallel_size)
+  ]
+  config = _config_for(tmp_path, profile_id, gpu_ids)
+  prefetch_profile(profile_id, registry, config, downloader=_fake_downloader)
+  resolved = resolve_profile_runtime(profile_id, registry, config)
+  spec = _default_spec_factory(
+      resolved,
+      config,
+      "32782b2f-17ef-4f39-8b46-365b0301f053",
+      INFERENCE_TOKEN,
+  )
+
+  assert spec.profile_hash == _RECORDED_QWEN_PROFILE_HASHES[profile_id]
+  assert _server_args(spec) == _RECORDED_QWEN_SERVER_ARGS[profile_id]
+  argv = DockerRuntime(docker_binary="/usr/bin/docker").build_create_argv(
+      spec, INSTANCE_ID
+  )
+  # The container command is the image followed by exactly these arguments.
+  tail = len(_RECORDED_QWEN_SERVER_ARGS[profile_id])
+  assert argv[-tail:] == _RECORDED_QWEN_SERVER_ARGS[profile_id]
+  assert argv[-tail - 1] == config.image_ref
+  assert "PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True" in argv
+  assert (
+      f"MULTIVERSE_VLLM_PROFILE_HASH={_RECORDED_QWEN_PROFILE_HASHES[profile_id]}"
+      in argv
+  )
+
+
+def test_default_spec_passes_no_flag_for_a_field_the_profile_leaves_out(
+    tmp_path: Path,
+):
+  """Only what the secured deployment needs has to be in a managed profile."""
+  from multiverse.vllm_deployment.container_runtime import _server_args
+
+  registry = ProfileRegistry.model_validate({
+      "schema_version": 1,
+      "profiles": {
+          "example": {
+              "repository": "Example/Model",
+              "revision": "a" * 40,
+              "served_model_name": "example-model",
+              "tensor_parallel_size": 1,
+              "max_model_len": 4096,
+              "tool_call_parser": "llama3_json",
+          }
+      },
+  })
+  config = _config(tmp_path)
+  prefetch_profile("example", registry, config, downloader=_fake_downloader)
+  spec = _default_spec_factory(
+      resolve_profile_runtime("example", registry, config),
+      config,
+      "32782b2f-17ef-4f39-8b46-365b0301f053",
+      INFERENCE_TOKEN,
+  )
+
+  for field in (
+      "gpu_memory_utilization",
+      "max_num_seqs",
+      "max_num_batched_tokens",
+      "dtype",
+      "quantization",
+      "disable_custom_all_reduce",
+      "enable_prefix_caching",
+      "stream_interval",
+      "language_model_only",
+      "reasoning_parser",
+      "pytorch_cuda_alloc_conf",
+  ):
+    assert getattr(spec, field) is None, field
+  assert spec.enable_auto_tool_choice is True
+  assert _server_args(spec) == (
+      "/models/model",
+      "--served-model-name",
+      "example-model",
+      "--host",
+      "0.0.0.0",
+      "--port",
+      "8000",
+      "--tensor-parallel-size",
+      "1",
+      "--max-model-len",
+      "4096",
+      "--enable-auto-tool-choice",
+      "--tool-call-parser",
+      "llama3_json",
+      "--middleware",
+      "multiverse.vllm_deployment.inference_guard.InferenceGuard",
+      "--disable-fastapi-docs",
+  )
+  argv = DockerRuntime(docker_binary="/usr/bin/docker").build_create_argv(
+      spec, INSTANCE_ID
+  )
+  assert not any(item.startswith("PYTORCH_CUDA_ALLOC_CONF=") for item in argv)
+
+
 def test_default_spec_refuses_a_root_controller_service(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

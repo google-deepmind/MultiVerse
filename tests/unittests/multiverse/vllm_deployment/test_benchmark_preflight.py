@@ -461,6 +461,123 @@ def test_local_not_listening_message_names_the_setting_and_its_default(
   assert "8777" not in str(hosted.value)
 
 
+def _local_identities(tmp_path, monkeypatch, document):
+  """The identities a local run records for one model file."""
+  from multiverse.benchmark import runner as runner_mod
+  from multiverse.credentials.views import create_credential_snapshot
+  from multiverse.models import model_config
+
+  directory = tmp_path / f"configs-{len(list(tmp_path.iterdir()))}"
+  directory.mkdir()
+  (directory / "model.json").write_text(json.dumps(document), encoding="utf-8")
+  ((_, registration),) = model_config._load_model_registrations(directory)
+  registry = dict(model_config.ModelConfig.MODEL_CONFIGS)
+  registry["identity_probe"] = registration.to_model_info()
+  monkeypatch.setattr(model_config.ModelConfig, "MODEL_CONFIGS", registry)
+  model_config.get_model_configuration.cache_clear()
+  model = f"vllm/{document['name']}"
+  snapshot = create_credential_snapshot(
+      [model], env_path=tmp_path / "absent.env", environ={}
+  )
+  try:
+    routing = _preflight_local(
+        [model],
+        snapshot,
+        session_factory=lambda: _Session(
+            response=_Response(
+                payload=_models_payload(document["name"]), headers={}
+            )
+        ),
+    )
+    return {
+        "model_behavior_identity": runner_mod._model_behavior_identity(
+            model, vllm_profile="local"
+        ),
+        "model_route_fingerprint": runner_mod._model_route_fingerprints(
+            snapshot, (model,)
+        )[model],
+        "model_scoring_route_fingerprint": (
+            runner_mod._model_scoring_route_fingerprints(snapshot, (model,))[
+                model
+            ]
+        ),
+        "vllm_routing": routing,
+        "result_folder": model_config.canonical_model_dir_name(
+            model,
+            vllm_profile="local",
+            vllm_routing_fingerprint=routing["fingerprint"],
+        ),
+    }
+  finally:
+    snapshot.cleanup()
+    model_config.get_model_configuration.cache_clear()
+
+
+def test_deployment_section_is_not_part_of_a_local_result_identity(
+    tmp_path, monkeypatch
+):
+  """Adding or changing `deployment` leaves every recorded identity alone.
+
+  A local run records the model's client settings, the endpoint, and the
+  configured model names. How the user started the server is not known to
+  the run, so the section must not move results to another folder or stop
+  a resume.
+  """
+  monkeypatch.delenv("MULTIVERSE_VLLM_PROFILE", raising=False)
+  client_only = {
+      "alias": "identity_probe",
+      "name": "identity-probe",
+      "provider": "vllm",
+      "capabilities": {
+          "context_window": 65536,
+          "max_output_tokens": 1024,
+          "supports_thinking": False,
+          "supports_sampling": True,
+      },
+      "generation": {"default_temperature": 0.0},
+  }
+  self_hosted = {
+      **client_only,
+      "deployment": {
+          "repository": "Example/Identity-Probe",
+          "max_model_len": 65536,
+          "tool_call_parser": "hermes",
+      },
+  }
+  other_recipe = {
+      **client_only,
+      "deployment": {
+          "repository": "Example/Other-Weights",
+          "revision": "main",
+          "max_model_len": 131072,
+          "quantization": "awq",
+          "reasoning_parser": "deepseek_r1",
+      },
+  }
+  managed = {
+      **client_only,
+      "deployment": {
+          **self_hosted["deployment"],
+          "profile_id": "identity-probe",
+          "revision": "a" * 40,
+          "tensor_parallel_size": 1,
+      },
+  }
+
+  recorded = [
+      _local_identities(tmp_path, monkeypatch, document)
+      for document in (client_only, self_hosted, other_recipe, managed)
+  ]
+
+  assert recorded[0]["result_folder"] == (
+      "vllm_local_identity-probe__"
+      + recorded[0]["vllm_routing"]["fingerprint"][:12]
+  )
+  assert "deployment" not in recorded[0]["model_behavior_identity"]
+  for other in recorded[1:]:
+    assert other == recorded[0]
+
+
 def test_local_preflight_preserves_case_and_supports_keyless_endpoint():
   session = _Session(
       response=_Response(

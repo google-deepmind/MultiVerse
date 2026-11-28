@@ -197,6 +197,68 @@ def test_generated_editor_schema_accepts_shipped_shared_documents():
   validator.validate(json.loads(FIXTURE.read_text()))
 
 
+def test_generated_editor_schema_describes_the_relaxed_deployment_section():
+  from jsonschema import Draft202012Validator
+
+  from tools.validate_model_config import editor_schema
+
+  schema = editor_schema()
+  deployment = schema["properties"]["deployment"]
+  # Only the repository and the context length are required, and no field
+  # is limited to a list of values.
+  assert sorted(deployment["required"]) == ["max_model_len", "repository"]
+  assert "served_model_name" not in deployment["properties"]
+  assert "enum" not in json.dumps(deployment)
+  assert "const" not in json.dumps(deployment)
+  assert deployment["additionalProperties"] is False
+
+  validator = Draft202012Validator(schema)
+  examples = models.MODEL_CONFIG_DIR / "examples"
+  self_hosted = json.loads((examples / "vllm-self-hosted.json").read_text())
+  assert sorted(self_hosted["deployment"]) == [
+      "max_model_len",
+      "reasoning_parser",
+      "repository",
+      "tool_call_parser",
+  ]
+  validator.validate(self_hosted)
+  validator.validate(json.loads((examples / "vllm.json").read_text()))
+  minimal = copy.deepcopy(self_hosted)
+  minimal["deployment"] = {
+      "repository": "Example/Model",
+      "max_model_len": 65536,
+      "dtype": "bfloat16",
+      "quantization": "awq",
+      "revision": "main",
+  }
+  validator.validate(minimal)
+  for missing in ("repository", "max_model_len"):
+    incomplete = copy.deepcopy(minimal)
+    del incomplete["deployment"][missing]
+    assert not validator.is_valid(incomplete)
+
+
+def test_examples_cover_both_deployment_forms(tmp_path):
+  examples = models.MODEL_CONFIG_DIR / "examples"
+  for name in ("vllm-self-hosted.json", "vllm.json"):
+    (tmp_path / name).write_text((examples / name).read_text())
+  records = {
+      record.alias: record
+      for _, record in models._load_model_registrations(tmp_path)
+  }
+  assert "profile_id" not in records["example_self_hosted_model"].deployment
+  assert records["example_local_model"].deployment["profile_id"] == (
+      "example-local-model"
+  )
+  # Only the managed form is a profile of the secured controller.
+  assert list(load_profile_registry(tmp_path).profiles) == [
+      "example-local-model"
+  ]
+  for alias in records:
+    info = models._bind_vllm_route(records[alias].to_model_info(), "local")
+    assert info.api_base_env == "LOCAL_VLLM_API_BASE"
+
+
 def test_cli_alias_discovery_uses_checkout_not_cwd_or_benchmark_imports(
     tmp_path,
 ):

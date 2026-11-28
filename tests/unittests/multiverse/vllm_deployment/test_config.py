@@ -29,9 +29,13 @@ from multiverse.vllm_deployment.config import load_server_tokens
 from multiverse.vllm_deployment.config import ModelProfile
 from multiverse.vllm_deployment.config import ProfileRegistry
 from multiverse.vllm_deployment.config import read_token_file
+from multiverse.vllm_deployment.config import require_gpu_count
+from multiverse.vllm_deployment.config import require_managed_profile
+from multiverse.vllm_deployment.config import require_pinned_revision
 from multiverse.vllm_deployment.config import resolve_profile_runtime
 from multiverse.vllm_deployment.config import ServerConfig
 from multiverse.vllm_deployment.config import validate_immutable_image_ref
+from multiverse.vllm_deployment.config import validate_server_config_profiles
 from multiverse.vllm_deployment.config import VllmConfigurationError
 
 REVISION = "a" * 40
@@ -267,17 +271,35 @@ def test_models_are_frozen_and_forbid_unknown_fields():
     [
         ("repository", "Example/Model; touch /tmp/pwn"),
         ("repository", "../Model"),
-        ("revision", "main"),
-        ("revision", "A" * 40),
+        ("revision", "--upload-pack=id"),
+        ("revision", "main; id"),
+        ("revision", "a..b"),
+        ("revision", ""),
         ("served_model_name", "--model"),
         ("served_model_name", "model/name"),
         ("tensor_parallel_size", "1"),
+        ("tensor_parallel_size", 0),
         ("gpu_memory_utilization", "0.9"),
+        ("gpu_memory_utilization", 1.5),
         ("max_num_seqs", "16"),
-        ("dtype", "float32"),
+        ("max_model_len", 0),
+        ("stream_interval", 0),
         ("enable_auto_tool_choice", 1),
-        ("tool_call_parser", "unknown"),
-        ("reasoning_parser", "unknown"),
+        ("enable_prefix_caching", "true"),
+        # A text value is one inert command-line word: never another flag,
+        # and never whitespace, a quote or a shell metacharacter.
+        ("dtype", "--trust-remote-code"),
+        ("dtype", "float 32"),
+        ("dtype", ""),
+        ("quantization", "fp8;id"),
+        ("tool_call_parser", "-hermes"),
+        ("tool_call_parser", "hermes --api-key x"),
+        ("tool_call_parser", "$(id)"),
+        ("reasoning_parser", "qwen3|sh"),
+        ("reasoning_parser", "qwen3'"),
+        ("pytorch_cuda_alloc_conf", "expandable_segments:True x"),
+        ("pytorch_cuda_alloc_conf", "`id`"),
+        ("pytorch_cuda_alloc_conf", "a" * 129),
     ],
 )
 def test_profile_rejects_untrusted_or_loosely_typed_values(field, value):
@@ -285,11 +307,120 @@ def test_profile_rejects_untrusted_or_loosely_typed_values(field, value):
     ModelProfile.model_validate(_profile(**{field: value}))
 
 
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        # No field has a list of allowed values; the vLLM server decides
+        # which parser, dtype, quantization or allocator setting it supports.
+        ("revision", "main"),
+        ("revision", "v1.0"),
+        ("revision", "refs/pr/12"),
+        ("revision", "995ad96"),
+        ("revision", "A" * 40),
+        ("dtype", "float32"),
+        ("dtype", "bfloat16"),
+        ("quantization", "awq"),
+        ("quantization", "bitsandbytes"),
+        ("tool_call_parser", "unknown"),
+        ("tool_call_parser", "llama3_json"),
+        ("tool_call_parser", "Mistral.v11"),
+        ("reasoning_parser", "unknown"),
+        ("reasoning_parser", "openai_gptoss"),
+        ("pytorch_cuda_alloc_conf", "expandable_segments:True"),
+        ("pytorch_cuda_alloc_conf", "max_split_size_mb:128"),
+        (
+            "pytorch_cuda_alloc_conf",
+            "expandable_segments:True,max_split_size_mb:128",
+        ),
+    ],
+)
+def test_profile_accepts_any_safely_spelled_value(field, value):
+  profile = ModelProfile.model_validate(_profile(**{field: value}))
+  assert getattr(profile, field) == value
+
+
+_OPTIONAL_PROFILE_FIELDS = (
+    "revision",
+    "tensor_parallel_size",
+    "gpu_memory_utilization",
+    "max_num_seqs",
+    "max_num_batched_tokens",
+    "dtype",
+    "quantization",
+    "disable_custom_all_reduce",
+    "enable_prefix_caching",
+    "stream_interval",
+    "language_model_only",
+    "tool_call_parser",
+    "reasoning_parser",
+    "pytorch_cuda_alloc_conf",
+)
+
+
+def test_profile_requires_only_the_repository_and_the_context_length():
+  minimal = {
+      "repository": "Example/Model-8B",
+      "max_model_len": 32768,
+      "served_model_name": "example-8b",
+  }
+  profile = ModelProfile.model_validate(minimal)
+  for field in _OPTIONAL_PROFILE_FIELDS:
+    assert getattr(profile, field) is None, field
+  assert profile.enable_auto_tool_choice is False
+  assert set(ModelProfile.model_fields) == {
+      *minimal,
+      *_OPTIONAL_PROFILE_FIELDS,
+      "enable_auto_tool_choice",
+  }
+  for required in minimal:
+    incomplete = {
+        key: value for key, value in minimal.items() if key != required
+    }
+    with pytest.raises(ValidationError, match=required):
+      ModelProfile.model_validate(incomplete)
+
+
+@pytest.mark.parametrize("field", _OPTIONAL_PROFILE_FIELDS)
+def test_each_optional_profile_field_may_be_absent_or_null(field):
+  complete = _profile(
+      quantization="fp8", pytorch_cuda_alloc_conf="expandable_segments:True"
+  )
+  # Auto tool choice follows the parser, so it is left to be derived here.
+  complete.pop("enable_auto_tool_choice")
+  absent = {key: value for key, value in complete.items() if key != field}
+  for payload in (absent, {**absent, field: None}):
+    profile = ModelProfile.model_validate(payload)
+    assert getattr(profile, field) is None
+    assert profile.enable_auto_tool_choice is (field != "tool_call_parser")
+
+
+def test_auto_tool_choice_is_derived_from_the_tool_call_parser():
+  without = _profile()
+  without.pop("enable_auto_tool_choice")
+  assert ModelProfile.model_validate(without).enable_auto_tool_choice is True
+  without.pop("tool_call_parser")
+  assert ModelProfile.model_validate(without).enable_auto_tool_choice is False
+  # Written out and consistent with the parser, both spellings are accepted.
+  assert ModelProfile.model_validate(_profile()).enable_auto_tool_choice is True
+  assert (
+      ModelProfile.model_validate(
+          {**without, "enable_auto_tool_choice": False}
+      ).enable_auto_tool_choice
+      is False
+  )
+  # A derived value and a written one are the same profile.
+  assert ModelProfile.model_validate(
+      {**_profile(), "enable_auto_tool_choice": None}
+  ) == ModelProfile.model_validate(_profile())
+
+
 def test_profile_parser_settings_must_be_coherent():
-  with pytest.raises(ValidationError, match="required"):
+  with pytest.raises(ValidationError, match="required") as missing_parser:
     ModelProfile.model_validate(_profile(tool_call_parser=None))
-  with pytest.raises(ValidationError, match="must be absent"):
+  with pytest.raises(ValidationError, match="must be absent") as disabled:
     ModelProfile.model_validate(_profile(enable_auto_tool_choice=False))
+  for error in (missing_parser, disabled):
+    assert "true exactly when a tool_call_parser is given" in str(error.value)
   with pytest.raises(ValidationError, match="must not exceed"):
     ModelProfile.model_validate(
         _profile(max_num_batched_tokens=262145, max_model_len=262144)
@@ -447,6 +578,266 @@ def test_client_only_vllm_model_is_not_a_hosted_profile(tmp_path):
   registration = _load_model_registrations(directory)[0][1]
   assert registration.to_model_info().max_tokens == 1024
   assert load_profile_registry(directory).profiles == {}
+
+
+def _self_hosted_file(alias="self_hosted", name="self-hosted-8b", **deployment):
+  """A model file whose deployment section has no profile_id."""
+  return {
+      "alias": alias,
+      "name": name,
+      "provider": "vllm",
+      "capabilities": {
+          "context_window": 32768,
+          "max_output_tokens": 4096,
+          "supports_thinking": False,
+          "supports_sampling": True,
+      },
+      "generation": {},
+      "deployment": {
+          "repository": "Example/Model-8B",
+          "max_model_len": 32768,
+          **deployment,
+      },
+  }
+
+
+def _write_named(tmp_path: Path, **payloads) -> Path:
+  directory = tmp_path / "profiles"
+  directory.mkdir(parents=True, exist_ok=True)
+  for filename, payload in payloads.items():
+    (directory / f"{filename}.json").write_text(
+        json.dumps(payload), encoding="utf-8"
+    )
+  return directory
+
+
+def test_self_hosted_recipe_is_a_model_but_not_a_managed_profile(tmp_path):
+  from multiverse.models.model_config import _load_model_registrations
+
+  directory = _write_named(
+      tmp_path,
+      recipe=_self_hosted_file(
+          tool_call_parser="llama3_json", reasoning_parser="deepseek_r1"
+      ),
+      managed=_model_file("example-8b"),
+  )
+
+  registrations = {
+      registration.alias: registration
+      for _, registration in _load_model_registrations(directory)
+  }
+  # The recipe is an ordinary vLLM model for evaluation ...
+  info = registrations["self_hosted"].to_model_info()
+  assert info.transport == "vllm"
+  assert info.context_window == 32768
+  assert registrations["self_hosted"].deployment["tool_call_parser"] == (
+      "llama3_json"
+  )
+  # ... and it registers nothing with the secured controller.
+  registry = load_profile_registry(directory)
+  assert set(registry.profiles) == {"example-8b"}
+  assert "self-hosted-8b" not in {
+      profile.served_model_name for profile in registry.profiles.values()
+  }
+
+
+def test_self_hosted_recipe_does_not_change_a_managed_profile_hash(tmp_path):
+  alone = _write_named(tmp_path / "alone", managed=_model_file("example-8b"))
+  together = _write_named(
+      tmp_path / "together",
+      managed=_model_file("example-8b"),
+      recipe=_self_hosted_file(),
+  )
+  assert load_profile_registry(together).profile_hash(
+      "example-8b"
+  ) == load_profile_registry(alone).profile_hash("example-8b")
+
+
+@pytest.mark.parametrize(
+    ("payload", "message"),
+    [
+        (
+            _self_hosted_file(tool_call_parser="--api-key"),
+            "tool_call_parser must start with a letter or digit",
+        ),
+        (
+            {
+                **_self_hosted_file(),
+                "deployment": {"repository": "Example/Model-8B"},
+            },
+            "max_model_len",
+        ),
+        (
+            {**_self_hosted_file(), "deployment": {"max_model_len": 32768}},
+            "repository",
+        ),
+        (
+            _self_hosted_file(max_model_len=16384),
+            (
+                "capabilities.context_window must not exceed"
+                " deployment.max_model_len"
+            ),
+        ),
+        (
+            _self_hosted_file(enable_auto_tool_choice=True),
+            "tool_call_parser is required",
+        ),
+        (
+            _self_hosted_file(profile_id="Not Safe"),
+            "deployment.profile_id",
+        ),
+        (
+            _self_hosted_file(served_model_name="other"),
+            "deployment.served_model_name: use the model's name field",
+        ),
+        (_self_hosted_file(extra_args="--shell"), "extra_args"),
+    ],
+)
+def test_self_hosted_recipe_is_still_validated_by_both_readers(
+    tmp_path, payload, message
+):
+  from multiverse.models.model_config import _load_model_registrations
+
+  directory = _write_named(tmp_path, recipe=payload)
+  for load in (_load_model_registrations, load_profile_registry):
+    with pytest.raises(ValueError, match=message):
+      load(directory)
+
+
+def test_checked_in_qwen_profile_identities_are_unchanged():
+  """The complete profiles hash exactly as before the schema was relaxed.
+
+  The values were recorded from origin/main c34c190, where every field was
+  required. A deployment whose running container or report was made there
+  must still match.
+  """
+  registry = load_profile_registry()
+  assert registry.profile_hash("qwen3.6-35b-a3b") == (
+      "ff44f90cf7d77db5047f3ef26b47f252810e5e54252ee0a58fa3cc763b7393f5"
+  )
+  assert registry.profile_hash("qwen3.6-35b-a3b-fp8-a40") == (
+      "161e7032e284374f4077874eeecc63ddabc9e7c98228dcc198494ec8d225d9ee"
+  )
+  assert registry.profiles["qwen3.6-35b-a3b-fp8-a40"].model_dump(
+      mode="json"
+  ) == {
+      "disable_custom_all_reduce": True,
+      "dtype": "auto",
+      "enable_auto_tool_choice": True,
+      "enable_prefix_caching": True,
+      "gpu_memory_utilization": 0.94,
+      "language_model_only": True,
+      "max_model_len": 262144,
+      "max_num_batched_tokens": 8192,
+      "max_num_seqs": 4,
+      "pytorch_cuda_alloc_conf": "expandable_segments:True",
+      "quantization": "fp8",
+      "reasoning_parser": "qwen3",
+      "repository": "Qwen/Qwen3.6-35B-A3B-FP8",
+      "revision": "95a723d08a9490559dae23d0cff1d9466213d989",
+      "served_model_name": "qwen3.6-35b-a3b-fp8",
+      "stream_interval": 20,
+      "tensor_parallel_size": 1,
+      "tool_call_parser": "qwen3_coder",
+  }
+
+
+def test_written_and_derived_auto_tool_choice_hash_the_same():
+  derived = _profile()
+  derived.pop("enable_auto_tool_choice")
+  written = ProfileRegistry.model_validate(
+      {"schema_version": 1, "profiles": {"example-8b": _profile()}}
+  )
+  left_out = ProfileRegistry.model_validate(
+      {"schema_version": 1, "profiles": {"example-8b": derived}}
+  )
+  assert written.profile_hash("example-8b") == left_out.profile_hash(
+      "example-8b"
+  )
+
+
+@pytest.mark.parametrize(
+    ("overrides", "message"),
+    [
+        (
+            {"revision": None},
+            (
+                "example-8b: the secured deployment needs deployment.revision"
+                " to be a full 40-character lowercase commit, and it is not set"
+            ),
+        ),
+        (
+            {"revision": "main"},
+            (
+                "needs deployment.revision to be a full 40-character lowercase"
+                " commit, and it is 'main'.*a branch or tag can move"
+            ),
+        ),
+        (
+            {"tensor_parallel_size": None},
+            (
+                "example-8b: the secured deployment needs"
+                " deployment.tensor_parallel_size, and it is not set.*explicit"
+                " GPU IDs"
+            ),
+        ),
+    ],
+)
+def test_secured_host_names_what_an_enabled_profile_lacks(
+    tmp_path, overrides, message
+):
+  """The schema accepts these profiles; the secured deployment does not."""
+  registry = _registry(**overrides)
+  config = _server(tmp_path)
+  with pytest.raises(VllmConfigurationError, match=message):
+    validate_server_config_profiles(config, registry)
+  with pytest.raises(VllmConfigurationError, match=message):
+    resolve_profile_runtime("example-8b", registry, config)
+  path = tmp_path / "server.json"
+  path.write_text(json.dumps(_server_payload(tmp_path)), encoding="utf-8")
+  with pytest.raises(VllmConfigurationError, match=message):
+    load_server_config(path, registry)
+
+
+def test_secured_host_checks_only_the_profiles_it_enables(tmp_path):
+  registry = ProfileRegistry.model_validate({
+      "schema_version": 1,
+      "profiles": {
+          "example-8b": _profile(),
+          "not-enabled": {
+              "repository": "Example/Other-8B",
+              "max_model_len": 32768,
+              "served_model_name": "other-8b",
+              "revision": "main",
+          },
+      },
+  })
+  resolved = resolve_profile_runtime("example-8b", registry, _server(tmp_path))
+  assert resolved.model.revision == REVISION
+  assert require_pinned_revision("example-8b", resolved.model) == REVISION
+  assert require_gpu_count("example-8b", resolved.model) == 1
+
+
+def test_secured_tools_explain_a_profile_that_is_not_managed(tmp_path):
+  directory = _write_named(tmp_path, recipe=_self_hosted_file())
+  registry = load_profile_registry(directory)
+  assert registry.profiles == {}
+  with pytest.raises(VllmConfigurationError) as error:
+    require_managed_profile("self-hosted-8b", registry, directory)
+  message = str(error.value)
+  assert "unknown profile: self-hosted-8b" in message
+  assert str(directory) in message
+  assert '"profile_id": "self-hosted-8b"' in message
+  assert "self-hosted recipe" in message
+  unknown = _server_payload(tmp_path)
+  unknown["profiles"] = {"self-hosted-8b": _runtime()}
+  with pytest.raises(
+      VllmConfigurationError,
+      match="unknown profiles.*deployment.profile_id of a model file",
+  ):
+    validate_server_config_profiles(
+        ServerConfig.model_validate(unknown), registry
+    )
 
 
 def test_directory_loader_rejects_cross_file_duplicates(tmp_path: Path):

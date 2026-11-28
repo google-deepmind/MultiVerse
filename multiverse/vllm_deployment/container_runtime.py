@@ -42,11 +42,15 @@ from typing import Any
 from typing import Protocol
 import uuid
 
+from multiverse.vllm_deployment.server_options import OPTION_VALUE_FIELDS
+from multiverse.vllm_deployment.server_options import PYTORCH_CUDA_ALLOC_CONF_ENV
+from multiverse.vllm_deployment.server_options import server_option_args
+from multiverse.vllm_deployment.server_options import validate_option_value
+
 _DOCKER_ID_RE = re.compile(r"[0-9a-f]{64}\Z")
 _SHA256_RE = re.compile(r"[0-9a-f]{64}\Z")
 _PROFILE_ID_RE = re.compile(r"[a-z0-9](?:[a-z0-9_.-]{0,63})\Z")
 _SERVED_NAME_RE = re.compile(r"[a-z0-9](?:[a-z0-9_.-]{0,127})\Z")
-_PARSER_RE = re.compile(r"[a-z0-9](?:[a-z0-9_.-]{0,63})\Z")
 _GPU_ID_RE = re.compile(
     r"(?:[0-9]{1,3}|GPU-[A-Fa-f0-9-]{16,80}|" r"MIG-[A-Za-z0-9_./-]{16,120})\Z"
 )
@@ -67,7 +71,7 @@ _PROFILE_HASH_ENV = "MULTIVERSE_VLLM_PROFILE_HASH"
 _PROFILE_HASH_ENV_PREFIX = _PROFILE_HASH_ENV + "="
 _IMAGE_DIGEST_ENV = "MULTIVERSE_VLLM_IMAGE_DIGEST"
 _IMAGE_DIGEST_ENV_PREFIX = _IMAGE_DIGEST_ENV + "="
-_PYTORCH_ALLOC_ENV = "PYTORCH_CUDA_ALLOC_CONF"
+_PYTORCH_ALLOC_ENV = PYTORCH_CUDA_ALLOC_CONF_ENV
 _PYTORCH_ALLOC_ENV_PREFIX = _PYTORCH_ALLOC_ENV + "="
 _DEFAULT_MIDDLEWARE = (
     "multiverse.vllm_deployment.inference_guard.InferenceGuard"
@@ -279,17 +283,20 @@ class ContainerDeploymentSpec:
   gpu_ids: tuple[str, ...]
   host_port: int
   served_model_name: str
+  # The container needs the GPU count: it gets exactly that many GPU IDs.
+  # Every other server option may be None, which passes no flag, so the
+  # vLLM default applies.
   tensor_parallel_size: int
   max_model_len: int
-  gpu_memory_utilization: float
-  max_num_seqs: int
-  max_num_batched_tokens: int
-  dtype: str
+  gpu_memory_utilization: float | None
+  max_num_seqs: int | None
+  max_num_batched_tokens: int | None
+  dtype: str | None
   quantization: str | None
-  disable_custom_all_reduce: bool
-  enable_prefix_caching: bool
-  stream_interval: int
-  language_model_only: bool
+  disable_custom_all_reduce: bool | None
+  enable_prefix_caching: bool | None
+  stream_interval: int | None
+  language_model_only: bool | None
   inference_token_sha256: str
   inference_max_body_bytes: int
   shm_size: str
@@ -333,6 +340,11 @@ class ContainerDeploymentSpec:
     _validate_port(self.container_port, "container_port")
     if self.container_port == self.host_port and self.host_port < 1024:
       raise ValueError("privileged port publication is not supported")
+    if self.tensor_parallel_size is None:
+      raise ValueError(
+          "tensor_parallel_size is required for a container deployment: the"
+          " container is given exactly that many explicit GPU IDs"
+      )
     if (
         not isinstance(self.tensor_parallel_size, int)
         or isinstance(self.tensor_parallel_size, bool)
@@ -341,40 +353,51 @@ class ContainerDeploymentSpec:
       raise ValueError(
           "tensor_parallel_size must equal the number of explicit GPU IDs"
       )
-    for name, value, maximum in (
-        ("max_model_len", self.max_model_len, 10_000_000),
-        ("max_num_seqs", self.max_num_seqs, 1_000_000),
+    for name, value, maximum, required in (
+        ("max_model_len", self.max_model_len, 10_000_000, True),
+        ("max_num_seqs", self.max_num_seqs, 1_000_000, False),
         (
             "max_num_batched_tokens",
             self.max_num_batched_tokens,
             10_000_000,
+            False,
         ),
-        ("stream_interval", self.stream_interval, 10_000),
+        ("stream_interval", self.stream_interval, 10_000, False),
     ):
+      if value is None and not required:
+        continue
       if (
           not isinstance(value, int)
           or isinstance(value, bool)
           or not (1 <= value <= maximum)
       ):
         raise ValueError(f"{name} must be an integer in [1, {maximum}]")
-    if self.max_num_batched_tokens > self.max_model_len:
+    if (
+        self.max_num_batched_tokens is not None
+        and self.max_num_batched_tokens > self.max_model_len
+    ):
       raise ValueError("max_num_batched_tokens must not exceed max_model_len")
-    if not isinstance(self.gpu_memory_utilization, float) or not (
-        0.0 < self.gpu_memory_utilization <= 1.0
+    if self.gpu_memory_utilization is not None and (
+        not isinstance(self.gpu_memory_utilization, float)
+        or not (0.0 < self.gpu_memory_utilization <= 1.0)
     ):
       raise ValueError("gpu_memory_utilization must be a float in (0, 1]")
-    if self.dtype != "auto":
-      raise ValueError("only the reviewed dtype='auto' profile is supported")
-    if self.quantization not in (None, "fp8"):
-      raise ValueError("unsupported reviewed quantization mode")
     for name, value in (
         ("disable_custom_all_reduce", self.disable_custom_all_reduce),
         ("enable_prefix_caching", self.enable_prefix_caching),
         ("language_model_only", self.language_model_only),
-        ("enable_auto_tool_choice", self.enable_auto_tool_choice),
     ):
-      if not isinstance(value, bool):
+      if value is not None and not isinstance(value, bool):
         raise TypeError(f"{name} must be a boolean")
+    if not isinstance(self.enable_auto_tool_choice, bool):
+      raise TypeError("enable_auto_tool_choice must be a boolean")
+    # Text values become argv words and one environment value. Any value is
+    # accepted that cannot be read as another flag; the server decides what
+    # it supports.
+    for name in OPTION_VALUE_FIELDS:
+      value = getattr(self, name)
+      if value is not None:
+        validate_option_value(value, name)
     _validate_digest(self.inference_token_sha256, "inference_token_sha256")
     if (
         not isinstance(self.inference_max_body_bytes, int)
@@ -412,20 +435,10 @@ class ContainerDeploymentSpec:
       raise ValueError("runtime cache container path is fixed by policy")
     if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.]*", self.middleware):
       raise ValueError("middleware must be an import path")
-    if self.tool_call_parser is not None:
-      _validate_identifier(
-          self.tool_call_parser, "tool_call_parser", _PARSER_RE
-      )
-    if self.reasoning_parser is not None:
-      _validate_identifier(
-          self.reasoning_parser, "reasoning_parser", _PARSER_RE
-      )
     if self.enable_auto_tool_choice and self.tool_call_parser is None:
       raise ValueError(
           "tool_call_parser is required when auto tool choice is enabled"
       )
-    if self.pytorch_cuda_alloc_conf not in (None, "expandable_segments:True"):
-      raise ValueError("unsupported PyTorch CUDA allocator configuration")
 
 
 @dataclass(frozen=True, slots=True)
@@ -1218,7 +1231,13 @@ class PodmanRuntime(DockerRuntime):
 
 
 def _server_args(spec: ContainerDeploymentSpec) -> tuple[str, ...]:
-  args: list[str] = [
+  """Return the vLLM arguments of the container.
+
+  The model options come from the mapping shared with the printed `vllm
+  serve` command of a self-hosted model. The model path, the bind address,
+  the inference guard and the disabled API docs exist only in the container.
+  """
+  return (
       _MODEL_CONTAINER_PATH,
       "--served-model-name",
       spec.served_model_name,
@@ -1226,40 +1245,11 @@ def _server_args(spec: ContainerDeploymentSpec) -> tuple[str, ...]:
       "0.0.0.0",
       "--port",
       str(spec.container_port),
-      "--tensor-parallel-size",
-      str(spec.tensor_parallel_size),
-      "--dtype",
-      spec.dtype,
-      "--max-model-len",
-      str(spec.max_model_len),
-      "--gpu-memory-utilization",
-      str(spec.gpu_memory_utilization),
-      "--max-num-seqs",
-      str(spec.max_num_seqs),
-      "--max-num-batched-tokens",
-      str(spec.max_num_batched_tokens),
-  ]
-  if spec.quantization is not None:
-    args.extend(("--quantization", spec.quantization))
-  if spec.disable_custom_all_reduce:
-    args.append("--disable-custom-all-reduce")
-  if spec.enable_prefix_caching:
-    args.append("--enable-prefix-caching")
-  args.extend(("--stream-interval", str(spec.stream_interval)))
-  if spec.language_model_only:
-    args.append("--language-model-only")
-  if spec.enable_auto_tool_choice:
-    args.append("--enable-auto-tool-choice")
-  if spec.tool_call_parser is not None:
-    args.extend(("--tool-call-parser", spec.tool_call_parser))
-  if spec.reasoning_parser is not None:
-    args.extend(("--reasoning-parser", spec.reasoning_parser))
-  args.extend((
+      *server_option_args(spec),
       "--middleware",
       spec.middleware,
       "--disable-fastapi-docs",
-  ))
-  return tuple(args)
+  )
 
 
 def _validate_service_directory(path: Path, name: str) -> Path:

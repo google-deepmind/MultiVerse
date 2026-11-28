@@ -320,6 +320,32 @@ def test_checker_does_not_access_network_or_load_credentials(monkeypatch):
         )
 
 
+def test_checker_reports_both_deployment_forms_and_the_default_profile():
+  result, report = run_check(
+      "--file", EXAMPLES / "vllm-self-hosted.json", "--harness", "llm_agent"
+  )
+  assert result.returncode == 0, result.stderr
+  row = report["models"][0]["harnesses"][0]
+  # The local profile is the default, so the alias alone selects the model.
+  assert row["selection"] == "example_self_hosted_model"
+  assert row["deployment"] is None
+  assert any("self-hosted recipe" in note for note in row["notes"])
+
+  result, report = run_check(
+      "--file",
+      EXAMPLES / "vllm.json",
+      "--harness",
+      "llm_agent",
+      "--vllm_profile",
+      "hosted",
+  )
+  assert result.returncode == 0, result.stderr
+  row = report["models"][0]["harnesses"][0]
+  assert row["selection"] == "example_local_model --vllm_profile hosted"
+  assert row["deployment"] == "example-local-model"
+  assert not any("self-hosted recipe" in note for note in row["notes"])
+
+
 def test_checker_routes_openai_through_responses_on_every_harness():
   for harness in ("llm_agent", "hermes", "openhands"):
     result, report = run_check(

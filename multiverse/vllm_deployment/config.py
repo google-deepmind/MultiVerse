@@ -12,7 +12,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Strict configuration primitives for the secured vLLM deployment boundary."""
+"""Configuration of vLLM deployments: the model schema and the secured host.
+
+A model file's `deployment` section is validated here for every use. The
+server configuration, the tokens and the checks named `require_*` belong to
+the secured deployment only.
+"""
 
 from __future__ import annotations
 
@@ -45,6 +50,9 @@ from multiverse.models.shared_settings import ModelGeneration
 from multiverse.models.shared_settings import parse_section
 from multiverse.models.shared_settings import project_runtime_fields
 from multiverse.models.shared_settings import require_full_declaration
+from multiverse.vllm_deployment.server_options import OPTION_VALUE_FIELDS
+from multiverse.vllm_deployment.server_options import validate_option_value
+from multiverse.vllm_deployment.server_options import validate_revision
 
 PACKAGE_ROOT = Path(__file__).resolve().parent
 # API and managed vLLM declarations share the same document directory.
@@ -142,26 +150,51 @@ def validate_immutable_image_ref(value: str) -> str:
 
 
 class ModelProfile(_FrozenStrictModel):
-  """Reviewed, non-secret vLLM behavior for one immutable model snapshot."""
+  """Non-secret vLLM server settings of one model: its `deployment` section.
+
+  Only the repository and `max_model_len` are required; the served name comes
+  from the model's `name`. A field that is absent is not passed to vLLM, so
+  the server's own default applies. No field has a list of allowed values:
+  the numeric ranges are sanity bounds, and a text value passes one check
+  that keeps it a single inert command-line word. What a tool of the secured
+  deployment needs beyond this (a pinned commit, a GPU count) is checked by
+  that tool when it is used, not here.
+  """
 
   repository: str
-  revision: str
+  revision: str | None = None
   served_model_name: str
-  tensor_parallel_size: int = Field(ge=1, le=64)
+  tensor_parallel_size: int | None = Field(default=None, ge=1, le=64)
   max_model_len: int = Field(ge=1, le=10_000_000)
-  gpu_memory_utilization: float = Field(gt=0.0, le=1.0)
-  max_num_seqs: int = Field(ge=1, le=1_000_000)
-  max_num_batched_tokens: int = Field(ge=1, le=10_000_000)
-  dtype: Literal["auto"]
-  quantization: Literal["fp8"] | None = None
-  disable_custom_all_reduce: bool
-  enable_prefix_caching: bool
-  stream_interval: int = Field(ge=1, le=10_000)
-  language_model_only: bool
-  enable_auto_tool_choice: bool
-  tool_call_parser: Literal["hermes", "qwen3_xml", "qwen3_coder"] | None = None
-  reasoning_parser: Literal["deepseek_r1", "qwen3"] | None = None
-  pytorch_cuda_alloc_conf: Literal["expandable_segments:True"] | None = None
+  gpu_memory_utilization: float | None = Field(default=None, gt=0.0, le=1.0)
+  max_num_seqs: int | None = Field(default=None, ge=1, le=1_000_000)
+  max_num_batched_tokens: int | None = Field(default=None, ge=1, le=10_000_000)
+  dtype: str | None = None
+  quantization: str | None = None
+  disable_custom_all_reduce: bool | None = None
+  enable_prefix_caching: bool | None = None
+  stream_interval: int | None = Field(default=None, ge=1, le=10_000)
+  language_model_only: bool | None = None
+  enable_auto_tool_choice: bool = Field(
+      default=False,
+      description=(
+          "Need not be written: it is true exactly when a tool_call_parser is"
+          " given."
+      ),
+  )
+  tool_call_parser: str | None = None
+  reasoning_parser: str | None = None
+  pytorch_cuda_alloc_conf: str | None = None
+
+  @model_validator(mode="before")
+  @classmethod
+  def _auto_tool_choice_follows_the_parser(cls, data: Any) -> Any:
+    if type(data) is dict and data.get("enable_auto_tool_choice") is None:
+      data = {
+          **data,
+          "enable_auto_tool_choice": data.get("tool_call_parser") is not None,
+      }
+    return data
 
   @field_validator("repository")
   @classmethod
@@ -174,29 +207,45 @@ class ModelProfile(_FrozenStrictModel):
 
   @field_validator("revision")
   @classmethod
-  def _revision_is_full_commit(cls, value: str) -> str:
-    if not _FULL_REVISION_RE.fullmatch(value):
-      raise ValueError("revision must be a full 40-character lowercase commit")
-    return value
+  def _revision_is_a_safe_reference(cls, value: str | None) -> str | None:
+    return None if value is None else validate_revision(value)
 
   @field_validator("served_model_name")
   @classmethod
   def _served_name_is_safe(cls, value: str) -> str:
     if not _SERVED_NAME_RE.fullmatch(value) or ".." in value:
-      raise ValueError("served_model_name contains unsafe characters")
+      raise ValueError(
+          "served_model_name (the model's name) must be 1-128 lowercase"
+          " ASCII letters, digits, '.', '_' or '-', starting with a letter"
+          " or digit"
+      )
     return value
 
+  @field_validator(*OPTION_VALUE_FIELDS)
+  @classmethod
+  def _text_values_are_inert_words(cls, value: str | None, info: Any) -> Any:
+    return (
+        None if value is None else validate_option_value(value, info.field_name)
+    )
+
   @model_validator(mode="after")
-  def _parser_contract_is_coherent(self) -> "ModelProfile":
+  def _settings_are_coherent(self) -> "ModelProfile":
     if self.enable_auto_tool_choice and self.tool_call_parser is None:
       raise ValueError(
-          "tool_call_parser is required when auto tool choice is enabled"
+          "tool_call_parser is required when auto tool choice is enabled;"
+          " enable_auto_tool_choice need not be written, it is true exactly"
+          " when a tool_call_parser is given"
       )
     if not self.enable_auto_tool_choice and self.tool_call_parser is not None:
       raise ValueError(
-          "tool_call_parser must be absent when auto tool choice is disabled"
+          "tool_call_parser must be absent when auto tool choice is disabled;"
+          " remove enable_auto_tool_choice, it is true exactly when a"
+          " tool_call_parser is given"
       )
-    if self.max_num_batched_tokens > self.max_model_len:
+    if (
+        self.max_num_batched_tokens is not None
+        and self.max_num_batched_tokens > self.max_model_len
+    ):
       raise ValueError("max_num_batched_tokens must not exceed max_model_len")
     return self
 
@@ -501,17 +550,24 @@ def validate_vllm_client_settings(
       )
 
 
-def validate_model_deployment(
-    deployment: dict | None,
-    name: str,
-    generation: ModelGeneration,
-    capabilities: ModelCapabilities,
-) -> tuple[str, ModelProfile]:
-  """Check deployment and transport limits after shared section validation."""
+def parse_deployment(
+    deployment: Any, name: str
+) -> tuple[str | None, ModelProfile]:
+  """Parse one `deployment` section into its profile ID and server settings.
+
+  The profile ID is None for a self-hosted recipe: a section without
+  `profile_id` describes a server that the user starts, and it is not a
+  managed profile of the secured controller.
+  """
   if not isinstance(deployment, dict):
     raise ValueError("deployment: vllm registrations require an object")
   deployment = dict(deployment)
-  profile_id = validate_profile_id(deployment.pop("profile_id", None))
+  profile_id = deployment.pop("profile_id", None)
+  if profile_id is not None:
+    try:
+      validate_profile_id(profile_id)
+    except ValueError as exc:
+      raise ValueError(f"deployment.profile_id: {exc}") from exc
   if "served_model_name" in deployment:
     raise ValueError("deployment.served_model_name: use the model's name field")
   try:
@@ -520,6 +576,17 @@ def validate_model_deployment(
     )
   except ValueError as exc:
     raise ValueError(f"deployment: {exc}") from exc
+  return profile_id, profile
+
+
+def validate_model_deployment(
+    deployment: dict | None,
+    name: str,
+    generation: ModelGeneration,
+    capabilities: ModelCapabilities,
+) -> tuple[str | None, ModelProfile]:
+  """Check deployment and transport limits after shared section validation."""
+  profile_id, profile = parse_deployment(deployment, name)
   validate_vllm_client_settings(generation, capabilities)
   for field in ("context_window", "max_input_tokens", "max_output_tokens"):
     value = getattr(capabilities, field)
@@ -537,7 +604,7 @@ def validate_model_deployment(
   return profile_id, profile
 
 
-def model_deployment(data: dict) -> tuple[str, ModelProfile]:
+def model_deployment(data: dict) -> tuple[str | None, ModelProfile]:
   """Project a decoded document without importing the evaluation registry."""
   generation = parse_section("generation", data.get("generation", {}))
   # Same explicit-declaration contract as the evaluation registry's reader.
@@ -582,7 +649,12 @@ def model_deployment(data: dict) -> tuple[str, ModelProfile]:
 def load_profile_registry(
     path: Path = DEFAULT_PROFILES_PATH,
 ) -> ProfileRegistry:
-  """Project managed deployments from the common model directory."""
+  """Project managed deployments from the common model directory.
+
+  A managed deployment is a `deployment` section with a `profile_id`. A
+  section without one is a self-hosted recipe: it is validated here like
+  every model file, and it is not registered.
+  """
   path = _absolute_normal_path(path, "profiles_path")
   profiles = {}
   sources = {}
@@ -598,6 +670,8 @@ def load_profile_registry(
         if data.get("provider") != "vllm" or "deployment" not in data:
           continue
         profile_id, profile = model_deployment(data)
+        if profile_id is None:
+          continue
         if profile_id in profiles:
           raise ValueError(
               "duplicate deployment.profile_id; also defined in"
@@ -628,19 +702,85 @@ def load_server_config(
     raise VllmConfigurationError("invalid vLLM server configuration") from exc
 
 
+def require_managed_profile(
+    profile_id: str,
+    registry: ProfileRegistry,
+    profiles_path: Path = DEFAULT_PROFILES_PATH,
+) -> ModelProfile:
+  """Return the managed profile that a secured tool was asked to operate.
+
+  The operator, prefetch, the controller and the smoke gate act on a profile
+  by its ID, so the model file must name one.
+  """
+  validate_profile_id(profile_id)
+  try:
+    return registry.profiles[profile_id]
+  except KeyError:
+    raise VllmConfigurationError(
+        f"unknown profile: {profile_id}. No model file in {profiles_path} has"
+        f' "deployment": {{"profile_id": "{profile_id}", ...}}. The secured'
+        " deployment starts a profile by that ID; a deployment section"
+        " without profile_id is a self-hosted recipe, which you serve"
+        " yourself and select with --vllm_profile local"
+    ) from None
+
+
+def require_pinned_revision(profile_id: str, profile: ModelProfile) -> str:
+  """Return the full-commit revision that the secured deployment needs.
+
+  Prefetch publishes one immutable snapshot per commit, the controller mounts
+  exactly that snapshot, and the deployment report records the commit. A
+  branch or a tag can move, and an absent revision names no snapshot at all.
+  """
+  revision = profile.revision
+  if revision is None or not _FULL_REVISION_RE.fullmatch(revision):
+    found = "it is not set" if revision is None else f"it is {revision!r}"
+    raise VllmConfigurationError(
+        f"{profile_id}: the secured deployment needs deployment.revision to be"
+        f" a full 40-character lowercase commit, and {found}. Prefetch"
+        " publishes one immutable snapshot per commit and the deployment"
+        " report records it; a branch or tag can move"
+    )
+  return revision
+
+
+def require_gpu_count(profile_id: str, profile: ModelProfile) -> int:
+  """Return the tensor-parallel size that the secured controller needs.
+
+  The controller gives the container exactly that many explicit GPU IDs from
+  the trusted server configuration, so it cannot leave the number to vLLM.
+  """
+  if profile.tensor_parallel_size is None:
+    raise VllmConfigurationError(
+        f"{profile_id}: the secured deployment needs"
+        " deployment.tensor_parallel_size, and it is not set. The controller"
+        " gives the container exactly that many explicit GPU IDs from the"
+        " server configuration"
+    )
+  return profile.tensor_parallel_size
+
+
 def validate_server_config_profiles(
     config: ServerConfig, registry: ProfileRegistry
 ) -> None:
-  """Require configured profiles to be known with coherent GPU topology."""
+  """Require the profiles a host enables to be deployable by the controller.
+
+  These are requirements of the secured deployment, checked when a server
+  configuration enables a profile. A model file that does not meet them is
+  still a valid model file.
+  """
   configured = set(config.profiles)
   committed = set(registry.profiles)
   if not configured.issubset(committed):
     unknown = sorted(configured - committed)
     raise VllmConfigurationError(
-        f"server configuration contains unknown profiles: {unknown}"
+        f"server configuration contains unknown profiles: {unknown}; each"
+        " must be the deployment.profile_id of a model file"
     )
   for profile_id, runtime in config.profiles.items():
-    required = registry.profiles[profile_id].tensor_parallel_size
+    profile = registry.profiles[profile_id]
+    require_pinned_revision(profile_id, profile)
+    required = require_gpu_count(profile_id, profile)
     if len(runtime.gpu_ids) != required:
       raise VllmConfigurationError(
           f"{profile_id} requires exactly {required} explicit GPU ID(s)"

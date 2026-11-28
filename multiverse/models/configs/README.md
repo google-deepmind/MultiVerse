@@ -89,8 +89,8 @@ An Anthropic model with `thinking_contract: "manual_budget"` sends a token
 budget and no effort, so it has no effort default. A value that a file states
 is kept, and `null` is not a way to ask for a default. A vLLM configuration
 states `capabilities.supports_thinking`, `capabilities.supports_sampling` and a
-`generation` section itself, and a managed vLLM model also requires
-`deployment`.
+`generation` section itself. It may add a `deployment` section, which says how
+its server is started; a managed deployment requires it.
 
 For a model that runs under a harness, declare `capabilities.context_window`
 and `capabilities.max_output_tokens`, plus the generation settings that the
@@ -106,15 +106,16 @@ settings are omitted.
 | `pricing` | Optional known rates in USD per million tokens. |
 | `metadata` | Optional display name, family, and release date. |
 | `advanced` | Integration exceptions; leave it out for ordinary onboarding. |
-| `deployment` | Required for managed vLLM registrations; forbidden for API providers. |
+| `deployment` | vLLM only, optional: how the model's server is started. Only `repository` and `max_model_len` are required in it. Forbidden for API providers. |
 
 Limits are declared only in `capabilities`. `max_output_tokens` is the model's output
 limit and the cap sent on routes that send one. OpenRouter requests carry no
 cap: declare the smallest limit across the hosts your pins allow, which can
 leave no room for the prompt. Harnesses with their own per-call budgets keep
 them (OpenCode sends at most 32,000; OpenHands applies its SDK default when no
-cap is sent). For vLLM, every limit must fit `deployment.max_model_len` and the
-output cap must leave room for the prompt. Omitted limits keep adapter defaults.
+cap is sent). For a vLLM model with a `deployment` section, every limit must
+fit `deployment.max_model_len` and the output cap must leave room for the
+prompt. Omitted limits keep adapter defaults.
 
 For a model with a configuration file, adapters take the provider from the
 `provider` field, not from the model name, and OpenRouter routing pins come
@@ -122,36 +123,31 @@ only from the file. A record without a configuration file (a local
 `models.json` override or an unregistered provider-qualified reference) is
 matched to a provider by its name.
 
-## Managed vLLM models in the same directory
+<a id="managed-vllm-models-in-the-same-directory"></a>
 
-For an existing local or external vLLM server, a JSON file with `provider:
-"vllm"` and no `deployment` registers the model's client settings for evals.
-It does not register a server profile with the secured deployment controller.
-The [Qwen3-1.7B test model](vllm-qwen3-1.7b-e2e.json) uses this form because
-its 65,536-token test server needs Hugging Face overrides the controller does
-not support. Its endpoint is the `local` profile, which is the default: no
-`--vllm_profile` is needed.
+## vLLM models in the same directory
 
-Copy [the vLLM template](examples/vllm.json) into this directory. Its pinned
-SmolLM3 revision is a concrete example; choose server limits and parsers that
-fit your model and hardware. Edit these three independent names:
+A vLLM model is a JSON file with `provider: "vllm"`. `alias` selects it as an
+action, user simulator, or verifier model, and `name` is the exact name that
+the inference server advertises. `capabilities` declares the client limits.
+Unsupported vLLM generation settings fail validation; they are not silently
+discarded. Changing a filename does not change identity.
 
-- `alias`: selector for action, user simulator, and verifier models.
-- `name`: exact name advertised by the inference server.
-- `deployment.profile_id`: stable ID enabled in the host's server configuration.
+The optional `deployment` section says how the model's server is started. A
+vLLM file has one of three forms:
 
-`capabilities` declares the client limits. `deployment` pins the repository,
-revision, server capacity and parsers. Never duplicate `served_model_name` inside
-`deployment`; it comes from `name`. Changing a filename does not change identity.
-Client limits must fit server capacity. Unsupported vLLM generation settings
-fail validation rather than being silently discarded. Variants share the same
-server settings and may override supported evaluation settings.
+| Form | `deployment` section | Use it when |
+| --- | --- | --- |
+| Client only | Absent. | A server is already running and the file needs only the client settings. The [Qwen3-1.7B test model](vllm-qwen3-1.7b-e2e.json) uses this form. |
+| Self-hosted | Present, without `profile_id`. | You start the server yourself with `vllm serve`, on this machine or on a GPU machine. Start from the [self-hosted example](examples/vllm-self-hosted.json). |
+| Managed | Present, with `profile_id`. | The secured deployment controller starts the server as an attested deployment. Start from the [managed example](examples/vllm.json). |
+
+The first two forms do not register anything with the secured deployment
+controller. All three are evaluated the same way:
 
 ```sh
 uv run python tools/validate_model_config.py --file path/to/model.json
-multiverse eval --action_models example_local_model --user_simulator_model example_local_model \
-  --verifier_model example_local_model \
-  --input hf://datasets/google/MultiVerse@v1.1.0/data/ST
+multiverse eval --action_models example_self_hosted_model --eval_name my-model
 ```
 
 A vLLM model runs with the `local` access profile unless `--vllm_profile
@@ -160,6 +156,71 @@ variable is unset or empty it is `http://127.0.0.1:8777/v1`. Set
 `LOCAL_VLLM_API_KEY` only for a server started with `--api-key`. The `hosted`
 profile reads the `HOSTED_VLLM_*` variables and has no default endpoint (see
 the [deployment guide](../../../tools/vllm/README.md)).
+
+### The `deployment` section
+
+Only `repository` and `max_model_len` are required. A field that is absent is
+not passed to vLLM, so vLLM's own default applies.
+
+| Field | Passed to vLLM as | Value |
+| --- | --- | --- |
+| `repository` | The model argument. | Required. A Hugging Face `owner/model` ID. |
+| `max_model_len` | `--max-model-len` | Required. Positive integer. Every limit in `capabilities` must fit it. |
+| `profile_id` | Not passed. | Managed form only: the ID that the host's server configuration enables. Lowercase letters, digits, `.`, `_`, `-`. |
+| `revision` | `--revision` | A commit, tag, or branch of the repository. |
+| `tensor_parallel_size` | `--tensor-parallel-size` | Integer from 1 to 64. |
+| `gpu_memory_utilization` | `--gpu-memory-utilization` | Number above 0 and at most 1. |
+| `max_num_seqs` | `--max-num-seqs` | Positive integer. |
+| `max_num_batched_tokens` | `--max-num-batched-tokens` | Positive integer, at most `max_model_len`. |
+| `dtype` | `--dtype` | Text, for example `auto` or `bfloat16`. |
+| `quantization` | `--quantization` | Text, for example `fp8`. |
+| `disable_custom_all_reduce` | `--disable-custom-all-reduce` | `true` adds the switch. |
+| `enable_prefix_caching` | `--enable-prefix-caching` | `true` adds the switch. |
+| `stream_interval` | `--stream-interval` | Integer from 1 to 10,000. |
+| `language_model_only` | `--language-model-only` | `true` adds the switch. The model's `capabilities.input_modalities` must then be text only. |
+| `tool_call_parser` | `--tool-call-parser`, with `--enable-auto-tool-choice` | Text: any tool-call parser of your vLLM version. |
+| `reasoning_parser` | `--reasoning-parser` | Text: any reasoning parser of your vLLM version. |
+| `enable_auto_tool_choice` | `--enable-auto-tool-choice` | Need not be written: it is true exactly when a `tool_call_parser` is given. A written value that contradicts the parser is an error. |
+| `pytorch_cuda_alloc_conf` | The `PYTORCH_CUDA_ALLOC_CONF` environment variable of the server. | Text, for example `expandable_segments:True`. |
+
+No field has a list of allowed values: the vLLM server decides which parser,
+dtype, or quantization it supports. The numeric ranges are sanity bounds. A
+text value must start with a letter or digit and contain only letters, digits
+and `_ . : = , -`, so that it is always a single command-line word. A switch
+set to `false` passes nothing, the same as an absent one.
+
+Never write `served_model_name` in `deployment`; it comes from `name`. With a
+`deployment` section, `name` must be lowercase letters, digits, `.`, `_` or
+`-`. Variants share the `deployment` section and may override supported
+evaluation settings.
+
+### Self-hosted form
+
+Copy the [self-hosted example](examples/vllm-self-hosted.json) into this
+directory and edit `alias`, `name`, `deployment.repository`, the limits, and
+the parsers of your model. Four `deployment` fields are enough for most
+models: `repository`, `max_model_len`, `tool_call_parser`, and
+`reasoning_parser` for a model that reasons. Add any other field of the table
+when your hardware needs it.
+
+### Managed form
+
+Copy the [managed example](examples/vllm.json) into this directory. Its pinned
+SmolLM3 revision is a concrete example; choose server limits and parsers that
+fit your model and hardware. `deployment.profile_id` is the stable ID that the
+host's server configuration enables.
+
+The secured deployment needs more than the schema requires, and its tools
+check this themselves when they are used:
+
+- `revision` must be a full 40-character commit. Prefetch publishes one
+  immutable snapshot per commit, and the deployment report records it.
+- `tensor_parallel_size` must be set. The controller gives the container
+  exactly that many GPU IDs from the server configuration.
+
+A managed file that lacks one of these is still a valid model file for the
+`local` access profile. See the
+[deployment guide](../../../tools/vllm/README.md).
 
 Only top-level JSON files are discovered. API and vLLM documents can sit side by
 side.
@@ -236,7 +297,8 @@ unless the model supports it. None requires an `advanced` block.
 | [Anthropic manual thinking](examples/anthropic-manual.json) | Manual thinking budget; the output cap must exceed that budget. |
 | [Anthropic adaptive thinking](examples/anthropic-adaptive.json) | Adaptive thinking; effort `high` is the default and is not written. |
 | [Google with variants](examples/google.json) | One provider model with separate `high` and `low` aliases, on its own effort ladder. |
-| [Managed vLLM](examples/vllm.json) | Pinned local model with shared generation settings and a `deployment` section. |
+| [Self-hosted vLLM](examples/vllm-self-hosted.json) | A model you serve yourself with `vllm serve`: a short `deployment` section with the repository, the context length and the parsers. |
+| [Managed vLLM](examples/vllm.json) | A model the secured controller deploys: a complete `deployment` section with a `profile_id` and a pinned revision. |
 | [OpenRouter](examples/openrouter.json) | Vendor-qualified model with its limits; reasoning at effort `high` is the default. |
 
 ## Harness requirements

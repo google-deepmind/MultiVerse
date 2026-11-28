@@ -337,3 +337,82 @@ def test_unknown_or_unconfigured_profile_fails_before_download(tmp_path):
     prefetch_profile(
         "unknown", _registry(), config, downloader=_successful_downloader()
     )
+
+
+def _registry_with_revision(revision):
+  profile = _registry().profiles[PROFILE_ID].model_dump(mode="json")
+  profile["revision"] = revision
+  return ProfileRegistry.model_validate(
+      {"schema_version": 1, "profiles": {PROFILE_ID: profile}}
+  )
+
+
+@pytest.mark.parametrize(
+    ("revision", "found"),
+    [
+        (None, "it is not set"),
+        ("main", "it is 'main'"),
+        ("v1.0", "it is 'v1.0'"),
+        ("995ad96", "it is '995ad96'"),
+        ("A" * 40, f"it is '{'A' * 40}'"),
+    ],
+)
+def test_prefetch_names_the_pinned_commit_it_needs(tmp_path, revision, found):
+  """The model schema accepts a branch, a tag or no revision; prefetch
+  publishes one immutable snapshot per commit and says so itself."""
+  registry = _registry_with_revision(revision)
+  config = _config(tmp_path)
+  calls = []
+
+  for use in (
+      lambda: prefetch_profile(
+          PROFILE_ID, registry, config, downloader=_successful_downloader(calls)
+      ),
+      lambda: snapshot_destination(PROFILE_ID, registry, config),
+  ):
+    with pytest.raises(PrefetchError) as error:
+      use()
+    message = str(error.value)
+    assert message.startswith(
+        f"{PROFILE_ID}: the secured deployment needs deployment.revision to"
+        " be a full 40-character lowercase commit"
+    )
+    assert found in message
+    assert "one immutable snapshot per commit" in message
+
+  # Refused before any download and before any directory is created.
+  assert calls == []
+  assert list(config.model_root.iterdir()) == []
+
+
+def test_prefetch_says_why_a_profile_is_unknown_or_unconfigured(tmp_path):
+  config = _config(tmp_path)
+  calls = []
+  with pytest.raises(PrefetchError) as unknown:
+    prefetch_profile(
+        "unknown", _registry(), config, downloader=_successful_downloader(calls)
+    )
+  assert "unknown or unconfigured profile: unknown" in str(unknown.value)
+  assert "no model file has that deployment.profile_id" in str(unknown.value)
+  assert "self-hosted recipe" in str(unknown.value)
+
+  other = _registry().profiles[PROFILE_ID].model_dump(mode="json")
+  registry = ProfileRegistry.model_validate({
+      "schema_version": 1,
+      "profiles": {
+          PROFILE_ID: other,
+          "not-enabled": {**other, "served_model_name": "not-enabled"},
+      },
+  })
+  with pytest.raises(PrefetchError) as unconfigured:
+    prefetch_profile(
+        "not-enabled",
+        registry,
+        config,
+        downloader=_successful_downloader(calls),
+    )
+  assert "unknown or unconfigured profile: not-enabled" in str(
+      unconfigured.value
+  )
+  assert "server configuration does not enable it" in str(unconfigured.value)
+  assert calls == []

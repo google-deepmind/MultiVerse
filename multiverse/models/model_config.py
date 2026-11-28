@@ -973,13 +973,16 @@ def _load_model_registrations(
           registration.provider == "vllm"
           and registration.deployment is not None
       ):
-        profile_id = registration.deployment["profile_id"]
-        if profile_id in deployments:
-          raise ValueError(
-              "duplicate deployment.profile_id; also defined in"
-              f" {deployments[profile_id]}"
-          )
-        deployments[profile_id] = path
+        # A deployment section without profile_id is a self-hosted recipe;
+        # only managed profiles have an ID that must be unique.
+        profile_id = registration.deployment.get("profile_id")
+        if profile_id is not None:
+          if profile_id in deployments:
+            raise ValueError(
+                "duplicate deployment.profile_id; also defined in"
+                f" {deployments[profile_id]}"
+            )
+          deployments[profile_id] = path
       wire = (registration.provider, registration.name)
       if wire in wire_models:
         raise ValueError(

@@ -34,9 +34,11 @@ from multiverse.vllm_deployment.config import load_profile_registry
 from multiverse.vllm_deployment.config import load_server_config
 from multiverse.vllm_deployment.config import ProfileRegistry
 from multiverse.vllm_deployment.config import read_token_file
+from multiverse.vllm_deployment.config import require_pinned_revision
 from multiverse.vllm_deployment.config import ServerConfig
 from multiverse.vllm_deployment.config import utc_now_iso
 from multiverse.vllm_deployment.config import validate_profile_id
+from multiverse.vllm_deployment.config import VllmConfigurationError
 
 MANIFEST_NAME = ".multiverse-vllm-snapshot.json"
 STAGING_DIRECTORY = ".staging"
@@ -182,6 +184,23 @@ def _validate_snapshot_tree(snapshot: Path, model_root: Path) -> None:
     raise PrefetchError("downloaded snapshot is empty")
 
 
+def _pinned_revision(profile_id: str, registry: ProfileRegistry) -> str:
+  """Return the commit of the one immutable snapshot of a profile.
+
+  Prefetch publishes a snapshot under `model_root/<profile_id>/<revision>`
+  and refuses to replace it, so the revision must be a full commit. The model
+  schema accepts a branch, a tag or no revision; this tool does not.
+  """
+  try:
+    profile = registry.profiles[profile_id]
+  except KeyError as exc:
+    raise PrefetchError(f"unknown profile: {profile_id}") from exc
+  try:
+    return require_pinned_revision(profile_id, profile)
+  except VllmConfigurationError as exc:
+    raise PrefetchError(str(exc)) from exc
+
+
 def _expected_manifest(
     profile_id: str,
     registry: ProfileRegistry,
@@ -195,7 +214,7 @@ def _expected_manifest(
       profile_id=profile_id,
       profile_hash=registry.profile_hash(profile_id),
       repository=profile.repository,
-      revision=profile.revision,
+      revision=_pinned_revision(profile_id, registry),
       path=os.fspath(destination),
       completed_at=completed_at,
   )
@@ -282,11 +301,7 @@ def snapshot_destination(
 ) -> Path:
   """Return the deterministic publication path for one exact revision."""
   validate_profile_id(profile_id)
-  try:
-    revision = registry.profiles[profile_id].revision
-  except KeyError as exc:
-    raise PrefetchError(f"unknown profile: {profile_id}") from exc
-  return config.model_root / profile_id / revision
+  return config.model_root / profile_id / _pinned_revision(profile_id, registry)
 
 
 def prefetch_profile(
@@ -302,8 +317,20 @@ def prefetch_profile(
   Any partial or mismatched target is refused rather than adopted or replaced.
   """
   validate_profile_id(profile_id)
-  if profile_id not in registry.profiles or profile_id not in config.profiles:
-    raise PrefetchError(f"unknown or unconfigured profile: {profile_id}")
+  if profile_id not in registry.profiles:
+    raise PrefetchError(
+        f"unknown or unconfigured profile: {profile_id}. Prefetch downloads"
+        " the model of a managed profile, and no model file has that"
+        " deployment.profile_id; a deployment section without profile_id is"
+        " a self-hosted recipe, which prefetch does not manage"
+    )
+  if profile_id not in config.profiles:
+    raise PrefetchError(
+        f"unknown or unconfigured profile: {profile_id}. The server"
+        " configuration does not enable it under profiles"
+    )
+  # Checked before any directory is created: prefetch needs a full commit.
+  revision = _pinned_revision(profile_id, registry)
 
   model_root = _require_secure_directory(
       config.model_root, label="configured model root"
@@ -321,7 +348,7 @@ def prefetch_profile(
     )
 
   profile = registry.profiles[profile_id]
-  stage = staging_root / f"{profile_id}-{profile.revision}.partial"
+  stage = staging_root / f"{profile_id}-{revision}.partial"
   _assert_contained(stage, model_root, strict=False)
   try:
     stage.mkdir(mode=0o700, exist_ok=False)
@@ -346,7 +373,7 @@ def prefetch_profile(
       downloaded = Path(
           downloader(
               repo_id=profile.repository,
-              revision=profile.revision,
+              revision=revision,
               local_dir=stage,
               token=token,
           )

@@ -35,6 +35,7 @@ from multiverse.vllm_deployment.config import DEFAULT_PROFILES_PATH
 from multiverse.vllm_deployment.config import load_profile_registry
 from multiverse.vllm_deployment.config import load_server_config
 from multiverse.vllm_deployment.config import read_token_file
+from multiverse.vllm_deployment.config import require_managed_profile
 from multiverse.vllm_deployment.config import ServerConfig
 from multiverse.vllm_deployment.smoke import SmokeError
 from multiverse.vllm_deployment.smoke import validate_loopback_origin
@@ -184,8 +185,18 @@ def _smoke_arguments(
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-  args = _build_parser().parse_args(argv)
+  parser = _build_parser()
+  args = parser.parse_args(argv)
   registry = load_profile_registry(args.profiles)
+  profile_id = getattr(args, "profile_id", None)
+  if profile_id is not None:
+    # The operator acts on a managed profile by its ID. A model file with a
+    # deployment section and no profile_id is a self-hosted recipe, so say
+    # what is missing before any other step.
+    try:
+      require_managed_profile(profile_id, registry, args.profiles)
+    except ValueError as error:
+      parser.error(str(error))
   config = load_server_config(args.server_config, registry)
 
   if args.command == "prefetch":

@@ -191,7 +191,12 @@ def check_registration(path, registration, harnesses, vllm_profile=None):
               " tokens"
           )
         if registration.deployment is not None:
-          row["deployment"] = registration.deployment["profile_id"]
+          row["deployment"] = registration.deployment.get("profile_id")
+          if row["deployment"] is None:
+            row["notes"].append(
+                "The deployment section has no profile_id: a self-hosted"
+                " recipe, not a managed profile of the secured controller."
+            )
       elif harness == "opencode":
         artifacts.build_model_policy(selected_model=info)
         effective = artifacts.selected_opencode_catalog_row(info)
@@ -361,11 +366,11 @@ def editor_schema():
   deployment = ModelProfile.model_json_schema()
   deployment["properties"].pop("served_model_name")
   deployment["required"].remove("served_model_name")
+  # Optional: a section without it is a self-hosted recipe.
   deployment["properties"]["profile_id"] = {
       "type": "string",
       "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
   }
-  deployment["required"].append("profile_id")
   schema["properties"]["deployment"] = deployment
   variant = {
       "type": "object",
