@@ -21,6 +21,9 @@ from typing import Any
 from typing import Dict
 from typing import List
 from typing import Mapping
+from typing import Optional
+
+from multiverse.llm.messages import sum_usage
 
 
 @dataclass(frozen=True)
@@ -95,6 +98,24 @@ def step_and_api_call_counts_from_history(history: List) -> tuple[int, int]:
         steps += 1
       api_calls += len(data.get("tool_calls", []) or [])
   return steps, api_calls
+
+
+def agent_token_usage_from_history(history: List) -> Optional[Dict[str, Any]]:
+  """Return the token usage of the agent's model calls, summed over history.
+
+  The built-in agent attaches the usage its provider reported to the `ai`
+  message of each call, so the sum always agrees with the logged trajectory.
+  The messages an external harness returns carry no usage, and a history
+  without any gives None: unknown, not zero. Calls that were retried after a
+  failure are not in the history and are not counted.
+  """
+  return sum_usage(
+      msg["data"].get("usage_metadata")
+      for msg in history or []
+      if isinstance(msg, dict)
+      and msg.get("type") == "ai"
+      and isinstance(msg.get("data"), dict)
+  )
 
 
 def create_execution_result_object(

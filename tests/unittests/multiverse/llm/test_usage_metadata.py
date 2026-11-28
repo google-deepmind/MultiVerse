@@ -25,6 +25,211 @@ def _ns(**kw):
   return SimpleNamespace(**kw)
 
 
+def _usage(input_tokens, output_tokens, total_tokens, **details):
+  """The usage_metadata of a call; counts a provider did not report are None."""
+  cached = (details.get("cache_read_tokens") or 0) + (
+      details.get("cache_write_tokens") or 0
+  )
+  return {
+      "input_tokens": input_tokens,
+      "uncached_input_tokens": (
+          None if input_tokens is None else input_tokens - cached
+      ),
+      "cache_read_tokens": details.get("cache_read_tokens"),
+      "cache_write_tokens": details.get("cache_write_tokens"),
+      "output_tokens": output_tokens,
+      "reasoning_tokens": details.get("reasoning_tokens"),
+      "total_tokens": total_tokens,
+  }
+
+
+class TestUsageDict(unittest.TestCase):
+  """One shape and one meaning for every provider."""
+
+  def test_fields_and_their_order(self):
+    from multiverse.llm.messages import usage_dict
+    from multiverse.llm.messages import USAGE_TOKEN_FIELDS
+
+    self.assertEqual(tuple(usage_dict(1, 2)), USAGE_TOKEN_FIELDS)
+    self.assertEqual(usage_dict(1, 2), _usage(1, 2, 3))
+
+  def test_no_usage_is_unknown_not_zero(self):
+    from multiverse.llm.messages import usage_dict
+
+    self.assertEqual(usage_dict(None, None), _usage(None, None, None))
+    self.assertEqual(usage_dict(0, 0), _usage(0, 0, 0))
+
+  def test_invalid_counters_are_not_trusted(self):
+    from multiverse.llm.messages import usage_dict
+
+    self.assertEqual(
+        usage_dict(
+            True, -4, "9", cache_read_tokens=2.5, reasoning_tokens=object()
+        ),
+        _usage(None, None, None),
+    )
+
+  def test_uncached_input_is_what_the_caches_did_not_cover(self):
+    from multiverse.llm.messages import usage_dict
+
+    usage = usage_dict(100, 10, cache_read_tokens=60, cache_write_tokens=30)
+    self.assertEqual(usage["uncached_input_tokens"], 10)
+    self.assertEqual(usage["total_tokens"], 110)
+
+  def test_sum_keeps_unknown_counts_unknown(self):
+    from multiverse.llm.messages import sum_usage
+    from multiverse.llm.messages import usage_dict
+
+    summed = sum_usage([
+        usage_dict(100, 10, 110, cache_read_tokens=40, reasoning_tokens=6),
+        usage_dict(50, 5, 55, cache_read_tokens=0, reasoning_tokens=1),
+        usage_dict(None, None),
+        None,
+        "not a usage",
+    ])
+    self.assertEqual(
+        summed,
+        {
+            "model_calls_with_usage": 2,
+            **_usage(150, 15, 165, cache_read_tokens=40, reasoning_tokens=7),
+        },
+    )
+    self.assertIsNone(summed["cache_write_tokens"])
+
+  def test_sum_of_nothing_is_none(self):
+    from multiverse.llm.messages import sum_usage
+    from multiverse.llm.messages import usage_dict
+
+    self.assertIsNone(sum_usage([]))
+    self.assertIsNone(sum_usage([usage_dict(None, None), {}]))
+
+
+class TestAgentTokenUsageFromHistory(unittest.TestCase):
+
+  def test_sums_the_ai_messages_of_the_history(self):
+    from multiverse.execution.record import agent_token_usage_from_history
+    from multiverse.llm.messages import usage_dict
+
+    history = [
+        {"type": "system", "data": {"content": "s"}},
+        {"type": "human", "data": {"content": "q"}},
+        {
+            "type": "ai",
+            "data": {"usage_metadata": usage_dict(10, 2, reasoning_tokens=1)},
+        },
+        {"type": "tool", "data": {"usage_metadata": usage_dict(999, 999)}},
+        {"type": "ai", "data": {"usage_metadata": usage_dict(20, 3)}},
+        {"type": "ai", "data": "not a mapping"},
+    ]
+    self.assertEqual(
+        agent_token_usage_from_history(history),
+        {"model_calls_with_usage": 2, **_usage(30, 5, 35, reasoning_tokens=1)},
+    )
+
+  def test_history_without_usage_gives_none(self):
+    from multiverse.execution.record import agent_token_usage_from_history
+
+    # The messages an external harness returns carry no usage.
+    history = [{"type": "ai", "data": {"content": "done", "tool_calls": []}}]
+    self.assertIsNone(agent_token_usage_from_history(history))
+    self.assertIsNone(agent_token_usage_from_history(None))
+
+  def test_usage_of_real_messages_survives_serialization(self):
+    from multiverse.execution.multi_turn import rewrap_ai_message
+    from multiverse.execution.record import agent_token_usage_from_history
+    from multiverse.llm.messages import AIMessage
+    from multiverse.llm.messages import HumanMessage
+    from multiverse.llm.messages import messages_to_dict
+    from multiverse.llm.messages import usage_dict
+
+    first = AIMessage(content="a", usage_metadata=usage_dict(10, 2))
+    second = AIMessage(
+        content="b",
+        usage_metadata=usage_dict(
+            5, 3, cache_read_tokens=4, reasoning_tokens=2
+        ),
+    )
+    # A multi-turn task stores each reply through rewrap_ai_message.
+    history = [HumanMessage(content="q"), first, rewrap_ai_message(second)]
+
+    self.assertEqual(
+        agent_token_usage_from_history(messages_to_dict(history)),
+        {
+            "model_calls_with_usage": 2,
+            "input_tokens": 15,
+            "uncached_input_tokens": 11,
+            "cache_read_tokens": 4,
+            "cache_write_tokens": None,
+            "output_tokens": 5,
+            "reasoning_tokens": 2,
+            "total_tokens": 20,
+        },
+    )
+
+
+class TestGeminiUsage(unittest.TestCase):
+
+  def _parse(self, usage_metadata):
+    from multiverse.llm.gemini_client import GeminiClient
+
+    client = GeminiClient.__new__(GeminiClient)
+    client.model_name = "gemini-3.1-pro-preview"
+    finish_reason = mock.Mock()
+    finish_reason.name = "STOP"
+    candidate = mock.Mock()
+    candidate.finish_reason = finish_reason
+    candidate.content = mock.Mock(parts=[])
+    response = mock.Mock(spec=["candidates", "usage_metadata"])
+    response.candidates = [candidate]
+    response.usage_metadata = usage_metadata
+    return client._parse_gemini_response(response).usage_metadata
+
+  def test_thoughts_are_output_and_named_as_reasoning(self):
+    usage = self._parse(
+        _ns(
+            prompt_token_count=1000,
+            candidates_token_count=40,
+            thoughts_token_count=300,
+            cached_content_token_count=600,
+            total_token_count=1340,
+        )
+    )
+    self.assertEqual(
+        usage,
+        _usage(1000, 340, 1340, cache_read_tokens=600, reasoning_tokens=300),
+    )
+    self.assertEqual(
+        usage["input_tokens"] + usage["output_tokens"], usage["total_tokens"]
+    )
+
+  def test_fed_back_tool_results_are_input(self):
+    usage = self._parse(
+        _ns(
+            prompt_token_count=100,
+            tool_use_prompt_token_count=25,
+            candidates_token_count=10,
+            total_token_count=135,
+        )
+    )
+    self.assertEqual(usage, _usage(125, 10, 135))
+
+  def test_real_sdk_usage_object(self):
+    from google.genai import types
+
+    usage = self._parse(
+        types.GenerateContentResponseUsageMetadata(
+            prompt_token_count=3,
+            candidates_token_count=4,
+            thoughts_token_count=5,
+            total_token_count=12,
+        )
+    )
+    self.assertEqual(usage, _usage(3, 9, 12, reasoning_tokens=5))
+
+  def test_missing_usage_is_unknown(self):
+    self.assertEqual(self._parse(None), _usage(None, None, None))
+
+
 class TestAnthropicUsage(unittest.TestCase):
 
   def test_usage_attached(self):
@@ -37,17 +242,16 @@ class TestAnthropicUsage(unittest.TestCase):
         usage=_ns(input_tokens=11, output_tokens=4),
     )
     msg = client._parse_anthropic_response(response)
-    self.assertEqual(
-        msg.usage_metadata,
-        {
-            "input_tokens": 11,
-            "output_tokens": 4,
-            "total_tokens": 15,
-            "uncached_input_tokens": 11,
-            "cache_read_tokens": 0,
-            "cache_write_tokens": 0,
-        },
-    )
+    self.assertEqual(msg.usage_metadata, _usage(11, 4, 15))
+
+  def test_missing_usage_is_unknown(self):
+    from multiverse.llm.anthropic_client import AnthropicClient
+
+    client = AnthropicClient.__new__(AnthropicClient)
+    client.supports_thinking = False
+    response = _ns(content=[_ns(type="text", text="hi")], usage=None)
+    msg = client._parse_anthropic_response(response)
+    self.assertEqual(msg.usage_metadata, _usage(None, None, None))
 
   def test_cached_tokens_are_additive_and_preserve_breakdown(self):
     from multiverse.llm.anthropic_client import AnthropicClient
@@ -68,15 +272,9 @@ class TestAnthropicUsage(unittest.TestCase):
 
     self.assertEqual(
         msg.usage_metadata,
-        {
-            "input_tokens": 311,
-            "output_tokens": 4,
-            "total_tokens": 315,
-            "uncached_input_tokens": 11,
-            "cache_read_tokens": 200,
-            "cache_write_tokens": 100,
-        },
+        _usage(311, 4, 315, cache_read_tokens=200, cache_write_tokens=100),
     )
+    self.assertEqual(msg.usage_metadata["uncached_input_tokens"], 11)
 
 
 class TestOpenAIUsage(unittest.TestCase):
@@ -94,10 +292,39 @@ class TestOpenAIUsage(unittest.TestCase):
         incomplete_details=None,
     )
     msg = client._parse_openai_response(response)
+    self.assertEqual(msg.usage_metadata, _usage(7, 2, 9))
+
+  def test_reasoning_and_cached_tokens_are_named(self):
+    from multiverse.llm.openai_client import OpenAIClient
+
+    client = OpenAIClient.__new__(OpenAIClient)
+    response = _ns(
+        output=[],
+        output_text="hi",
+        usage=_ns(
+            input_tokens=700,
+            output_tokens=90,
+            total_tokens=790,
+            input_tokens_details=_ns(cached_tokens=512, cache_write_tokens=0),
+            output_tokens_details=_ns(reasoning_tokens=64),
+        ),
+        status="completed",
+        error=None,
+        incomplete_details=None,
+    )
+    msg = client._parse_openai_response(response)
     self.assertEqual(
         msg.usage_metadata,
-        {"input_tokens": 7, "output_tokens": 2, "total_tokens": 9},
+        _usage(
+            700,
+            90,
+            790,
+            cache_read_tokens=512,
+            cache_write_tokens=0,
+            reasoning_tokens=64,
+        ),
     )
+    self.assertEqual(msg.usage_metadata["uncached_input_tokens"], 188)
 
   def test_structured_refusal_is_rejected_from_terminal_metadata(self):
     """A structured refusal must surface as a typed, scoreable policy block
@@ -223,10 +450,7 @@ class TestChatCompletionsUsage(unittest.TestCase):
     from multiverse.llm.chat_completions import parse_chat_response
 
     msg = parse_chat_response(self._response())
-    self.assertEqual(
-        msg.usage_metadata,
-        {"input_tokens": 5, "output_tokens": 3, "total_tokens": 8},
-    )
+    self.assertEqual(msg.usage_metadata, _usage(5, 3, 8))
 
   def test_dict_shaped_usage(self):
     from multiverse.llm.chat_completions import parse_chat_response
@@ -234,15 +458,63 @@ class TestChatCompletionsUsage(unittest.TestCase):
     response = self._response()
     response.usage = {"prompt_tokens": 5, "completion_tokens": 3}
     msg = parse_chat_response(response)
-    self.assertEqual(msg.usage_metadata["total_tokens"], 8)
+    self.assertEqual(msg.usage_metadata, _usage(5, 3, 8))
 
-  def test_missing_usage_yields_zeroes(self):
+  def test_reasoning_and_cached_tokens_are_named(self):
+    from multiverse.llm.chat_completions import parse_chat_response
+
+    expected = _usage(
+        900,
+        120,
+        1020,
+        cache_read_tokens=640,
+        cache_write_tokens=128,
+        reasoning_tokens=80,
+    )
+    as_object = self._response()
+    as_object.usage = _ns(
+        prompt_tokens=900,
+        completion_tokens=120,
+        total_tokens=1020,
+        prompt_tokens_details=_ns(cached_tokens=640, cache_write_tokens=128),
+        completion_tokens_details=_ns(reasoning_tokens=80),
+    )
+    self.assertEqual(parse_chat_response(as_object).usage_metadata, expected)
+    as_dict = self._response()
+    as_dict.usage = {
+        "prompt_tokens": 900,
+        "completion_tokens": 120,
+        "total_tokens": 1020,
+        "prompt_tokens_details": {
+            "cached_tokens": 640,
+            "cache_write_tokens": 128,
+        },
+        "completion_tokens_details": {"reasoning_tokens": 80},
+    }
+    self.assertEqual(parse_chat_response(as_dict).usage_metadata, expected)
+
+  def test_details_a_server_leaves_empty_are_unknown(self):
+    from multiverse.llm.chat_completions import parse_chat_response
+
+    response = self._response()
+    response.usage = {
+        "prompt_tokens": 5,
+        "completion_tokens": 3,
+        "total_tokens": 8,
+        "prompt_tokens_details": None,
+        "completion_tokens_details": {"reasoning_tokens": None},
+    }
+    self.assertEqual(
+        parse_chat_response(response).usage_metadata, _usage(5, 3, 8)
+    )
+
+  def test_missing_usage_is_unknown(self):
     from multiverse.llm.chat_completions import parse_chat_response
 
     response = self._response()
     response.usage = None
     msg = parse_chat_response(response)
-    self.assertEqual(msg.usage_metadata["total_tokens"], 0)
+    self.assertEqual(msg.usage_metadata, _usage(None, None, None))
 
   def test_single_function_call_field_is_not_dropped(self):
     from multiverse.llm.chat_completions import parse_chat_response

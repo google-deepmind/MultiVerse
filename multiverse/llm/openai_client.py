@@ -32,6 +32,8 @@ from multiverse.llm.chat_completions import decode_model_tool_arguments
 from multiverse.llm.key_rotation import RotatingKeyMixin
 from multiverse.llm.messages import AIMessage
 from multiverse.llm.messages import is_message_type as _is_message_type
+from multiverse.llm.messages import usage_dict
+from multiverse.llm.messages import usage_field
 from multiverse.llm.terminal_outcome import enforce_terminal_outcome
 from multiverse.llm.terminal_outcome import terminal_outcome
 from multiverse.llm.terminal_outcome import terminal_token
@@ -410,19 +412,20 @@ class OpenAIClient(RotatingKeyMixin, BaseLLMClient):
       elif item_type == "refusal":
         refusal_present = True
 
-    # Attach token usage for reporting and cost accounting.
-    # (same contract as gemini_client; without it the budget adds 0/step).
-    usage = {"input_tokens": 0, "output_tokens": 0, "total_tokens": 0}
+    # Attach token usage for reporting and cost accounting. The Responses API
+    # counts cached prompt tokens inside input_tokens and reasoning tokens
+    # inside output_tokens, and names both in the details objects.
     u = getattr(response, "usage", None)
-    if u is not None:
-      it = getattr(u, "input_tokens", 0) or 0
-      ot = getattr(u, "output_tokens", 0) or 0
-      tt = getattr(u, "total_tokens", None)
-      usage = {
-          "input_tokens": it,
-          "output_tokens": ot,
-          "total_tokens": int(tt) if tt is not None else (it + ot),
-      }
+    input_details = usage_field(u, "input_tokens_details")
+    output_details = usage_field(u, "output_tokens_details")
+    usage = usage_dict(
+        usage_field(u, "input_tokens"),
+        usage_field(u, "output_tokens"),
+        usage_field(u, "total_tokens"),
+        cache_read_tokens=usage_field(input_details, "cached_tokens"),
+        cache_write_tokens=usage_field(input_details, "cache_write_tokens"),
+        reasoning_tokens=usage_field(output_details, "reasoning_tokens"),
+    )
 
     response_error = getattr(response, "error", None)
     incomplete_details = getattr(response, "incomplete_details", None)

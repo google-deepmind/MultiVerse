@@ -42,6 +42,9 @@ from multiverse.llm.base import BaseLLMClient
 from multiverse.llm.key_rotation import RotatingKeyMixin
 from multiverse.llm.messages import AIMessage
 from multiverse.llm.messages import is_message_type as _is_message_type
+from multiverse.llm.messages import usage_count
+from multiverse.llm.messages import usage_dict
+from multiverse.llm.messages import usage_field
 from multiverse.llm.terminal_outcome import terminal_outcome
 from multiverse.llm.timeout import get_client_timeout
 from multiverse.llm.timeout import LLM_REQUEST_TIMEOUT_GEMINI
@@ -984,19 +987,31 @@ class GeminiClient(RotatingKeyMixin, BaseLLMClient):
             {"type": "text", "text": fallback_text, "signature": None}
         )
 
-    # Attach token usage for reporting and cost accounting.
-    # google-genai returns input/output token counts on `usage_metadata`.
-    usage = {"input_tokens": 0, "output_tokens": 0, "total_tokens": 0}
+    # Attach token usage for reporting and cost accounting. google-genai
+    # counts the reply and the model's thoughts separately, and counts the
+    # results of built-in tools that are fed back to the model apart from the
+    # prompt; its total is the sum of the four. Each goes where it is paid
+    # for: thoughts are output, fed-back tool results are input.
     um = getattr(response, "usage_metadata", None)
-    if um is not None:
-      pt = getattr(um, "prompt_token_count", 0) or 0
-      ct = getattr(um, "candidates_token_count", 0) or 0
-      tt = getattr(um, "total_token_count", None)
-      usage = {
-          "input_tokens": pt,
-          "output_tokens": ct,
-          "total_tokens": int(tt) if tt is not None else (pt + ct),
-      }
+    prompt = usage_count(usage_field(um, "prompt_token_count"))
+    tool_prompt = usage_count(usage_field(um, "tool_use_prompt_token_count"))
+    candidates = usage_count(usage_field(um, "candidates_token_count"))
+    thoughts = usage_count(usage_field(um, "thoughts_token_count"))
+    usage = usage_dict(
+        (
+            None
+            if prompt is None and tool_prompt is None
+            else (prompt or 0) + (tool_prompt or 0)
+        ),
+        (
+            None
+            if candidates is None and thoughts is None
+            else (candidates or 0) + (thoughts or 0)
+        ),
+        usage_field(um, "total_token_count"),
+        cache_read_tokens=usage_field(um, "cached_content_token_count"),
+        reasoning_tokens=thoughts,
+    )
     # Preserve provider-owned enums; invoke_with_retry enforces this record
     # before any body (including partial text) can enter scoring.
     finish_reason = None

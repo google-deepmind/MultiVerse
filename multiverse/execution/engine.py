@@ -45,6 +45,7 @@ from multiverse.execution.prompt_composition import build_action_system_prompt
 from multiverse.execution.prompt_composition import build_user_prompt_with_developer_instruction
 from multiverse.execution.prompt_composition import developer_instruction_in_system
 from multiverse.execution.prompt_composition import developer_instruction_placement
+from multiverse.execution.record import agent_token_usage_from_history
 from multiverse.execution.record import ExecutionRecord
 from multiverse.execution.record import step_and_api_call_counts_from_history
 from multiverse.execution.replay import ReplaySupport
@@ -1112,6 +1113,11 @@ class EvaluationOrchestrator(
           history_model_call_count,
       )
       evaluation_data["number_of_api_calls"] = api_call_count
+      # Tokens of the agent under evaluation only: the user simulator and the
+      # verifiers are not part of the history.
+      evaluation_data["agent_token_usage"] = agent_token_usage_from_history(
+          serialized_history
+      )
 
       # Recorded for every agent type so a finished result can be audited
       # for placement without re-running it.

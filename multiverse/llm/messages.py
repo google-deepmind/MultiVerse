@@ -22,6 +22,7 @@ between users and LLMs, including support for tool/function calling.
 import json
 from typing import Any
 from typing import Dict
+from typing import Iterable
 from typing import List
 from typing import Optional
 from typing import Union
@@ -254,22 +255,107 @@ def is_message_type(msg: Any, msg_type: str) -> bool:
   )
 
 
-def usage_dict(
-    input_tokens: int, output_tokens: int, total_tokens: Optional[int] = None
-) -> Dict[str, int]:
-  """Normalized usage_metadata payload every client attaches to AIMessage.
+# The token counts of one model call, in the order they are written.
+USAGE_TOKEN_FIELDS = (
+    "input_tokens",
+    "uncached_input_tokens",
+    "cache_read_tokens",
+    "cache_write_tokens",
+    "output_tokens",
+    "reasoning_tokens",
+    "total_tokens",
+)
 
-  Result and cost reporting read `total_tokens` from this dict, so keep the
-  shape identical across providers.
+
+def usage_count(value: object) -> Optional[int]:
+  """Return a provider's token counter, or None when it gave no valid one."""
+  if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+    return None
+  return value
+
+
+def usage_field(usage: object, name: str) -> object:
+  """Read one field of a provider's usage, given as an object or a dict."""
+  if usage is None:
+    return None
+  if isinstance(usage, dict):
+    return usage.get(name)
+  return getattr(usage, name, None)
+
+
+def usage_dict(
+    input_tokens: Optional[int],
+    output_tokens: Optional[int],
+    total_tokens: Optional[int] = None,
+    *,
+    cache_read_tokens: Optional[int] = None,
+    cache_write_tokens: Optional[int] = None,
+    reasoning_tokens: Optional[int] = None,
+) -> Dict[str, Optional[int]]:
+  """The usage_metadata every client attaches to an AIMessage.
+
+  The shape and the meaning are the same for every provider, so that token
+  counts can be summed and priced without knowing which provider served a
+  call:
+
+    input_tokens           every prompt token, cached ones included
+    uncached_input_tokens  input_tokens minus the two cache counts
+    cache_read_tokens      prompt tokens read from a cache
+    cache_write_tokens     prompt tokens written to a cache
+    output_tokens          every generated token, reasoning included
+    reasoning_tokens       the part of output_tokens spent on reasoning
+    total_tokens           the provider's total, else input + output
+
+  A value is None when the provider did not report it and 0 when it reported
+  zero; a call without any usage has None throughout.
   """
-  input_tokens = input_tokens or 0
-  output_tokens = output_tokens or 0
+  input_tokens = usage_count(input_tokens)
+  output_tokens = usage_count(output_tokens)
+  total_tokens = usage_count(total_tokens)
+  cache_read_tokens = usage_count(cache_read_tokens)
+  cache_write_tokens = usage_count(cache_write_tokens)
+  if total_tokens is None and (
+      input_tokens is not None or output_tokens is not None
+  ):
+    total_tokens = (input_tokens or 0) + (output_tokens or 0)
+  uncached_input_tokens = None
+  if input_tokens is not None:
+    uncached_input_tokens = max(
+        0, input_tokens - (cache_read_tokens or 0) - (cache_write_tokens or 0)
+    )
   return {
       "input_tokens": input_tokens,
+      "uncached_input_tokens": uncached_input_tokens,
+      "cache_read_tokens": cache_read_tokens,
+      "cache_write_tokens": cache_write_tokens,
       "output_tokens": output_tokens,
-      "total_tokens": (
-          int(total_tokens)
-          if total_tokens is not None
-          else input_tokens + output_tokens
-      ),
+      "reasoning_tokens": usage_count(reasoning_tokens),
+      "total_tokens": total_tokens,
   }
+
+
+def sum_usage(usages: Iterable[object]) -> Optional[Dict[str, Any]]:
+  """Add up the usage of several model calls; None when none reported any.
+
+  A count the provider never reported stays None in the sum, so that an
+  unknown amount is not shown as zero. `model_calls_with_usage` is the number
+  of calls that reported at least their input or output tokens.
+  """
+  totals: Dict[str, Optional[int]] = {name: None for name in USAGE_TOKEN_FIELDS}
+  calls = 0
+  for usage in usages:
+    if not isinstance(usage, dict):
+      continue
+    if (
+        usage_count(usage.get("input_tokens")) is None
+        and usage_count(usage.get("output_tokens")) is None
+    ):
+      continue
+    calls += 1
+    for name in USAGE_TOKEN_FIELDS:
+      value = usage_count(usage.get(name))
+      if value is not None:
+        totals[name] = (totals[name] or 0) + value
+  if not calls:
+    return None
+  return {"model_calls_with_usage": calls, **totals}

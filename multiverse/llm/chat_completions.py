@@ -31,6 +31,7 @@ from multiverse.exceptions import UnscoredExecutionError
 from multiverse.llm.messages import AIMessage
 from multiverse.llm.messages import is_message_type
 from multiverse.llm.messages import usage_dict
+from multiverse.llm.messages import usage_field
 from multiverse.llm.terminal_outcome import enforce_terminal_outcome
 from multiverse.llm.terminal_outcome import terminal_outcome
 
@@ -280,23 +281,21 @@ def parse_chat_response(
         for rd in reasoning_details
     ]
 
-  # Attach token usage for reporting and cost accounting.
-  # (same contract as gemini_client; without it the budget adds 0/step).
+  # Attach token usage for reporting and cost accounting. Chat completions
+  # count cached prompt tokens inside prompt_tokens and reasoning tokens
+  # inside completion_tokens, and name both in the details objects when the
+  # server reports them.
   u = getattr(response, "usage", None)
-  if u is None:
-    usage = usage_dict(0, 0)
-  elif isinstance(u, dict):
-    usage = usage_dict(
-        u.get("prompt_tokens", 0),
-        u.get("completion_tokens", 0),
-        u.get("total_tokens", None),
-    )
-  else:
-    usage = usage_dict(
-        getattr(u, "prompt_tokens", 0),
-        getattr(u, "completion_tokens", 0),
-        getattr(u, "total_tokens", None),
-    )
+  prompt_details = usage_field(u, "prompt_tokens_details")
+  completion_details = usage_field(u, "completion_tokens_details")
+  usage = usage_dict(
+      usage_field(u, "prompt_tokens"),
+      usage_field(u, "completion_tokens"),
+      usage_field(u, "total_tokens"),
+      cache_read_tokens=usage_field(prompt_details, "cached_tokens"),
+      cache_write_tokens=usage_field(prompt_details, "cache_write_tokens"),
+      reasoning_tokens=usage_field(completion_details, "reasoning_tokens"),
+  )
   return AIMessage(
       content=content,
       tool_calls=tool_calls,

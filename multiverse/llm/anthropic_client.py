@@ -34,6 +34,9 @@ from multiverse.llm.base import BaseLLMClient
 from multiverse.llm.key_rotation import RotatingKeyMixin
 from multiverse.llm.messages import AIMessage
 from multiverse.llm.messages import is_message_type as _is_message_type
+from multiverse.llm.messages import usage_count
+from multiverse.llm.messages import usage_dict
+from multiverse.llm.messages import usage_field
 from multiverse.llm.terminal_outcome import terminal_outcome
 from multiverse.llm.timeout import get_client_timeout
 from multiverse.llm.timeout import LLM_REQUEST_TIMEOUT_ANTHROPIC
@@ -54,13 +57,6 @@ def _normalize_anthropic_base_url(value: Optional[str]) -> str:
   if value is None or not value.strip():
     return _DEFAULT_ANTHROPIC_BASE_URL
   return value.strip().rstrip("/")
-
-
-def _usage_token_count(value: object) -> int:
-  """Return one SDK usage counter without trusting dynamic response fields."""
-  if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-    return 0
-  return value
 
 
 class AnthropicClient(RotatingKeyMixin, BaseLLMClient):
@@ -343,33 +339,24 @@ class AnthropicClient(RotatingKeyMixin, BaseLLMClient):
             "input": content_block.input,
         })
 
-    # Attach token usage for reporting and cost accounting.
-    # (same contract as gemini_client; without it the budget adds 0/step).
-    usage = {
-        "input_tokens": 0,
-        "output_tokens": 0,
-        "total_tokens": 0,
-        "uncached_input_tokens": 0,
-        "cache_read_tokens": 0,
-        "cache_write_tokens": 0,
-    }
+    # Attach token usage for reporting and cost accounting. Anthropic's
+    # input_tokens leaves out the tokens read from and written to the cache,
+    # so the three are added up. Thinking tokens are part of output_tokens and
+    # are not reported on their own.
     u = getattr(response, "usage", None)
-    if u is not None:
-      uncached_it = _usage_token_count(getattr(u, "input_tokens", 0))
-      cache_read = _usage_token_count(getattr(u, "cache_read_input_tokens", 0))
-      cache_write = _usage_token_count(
-          getattr(u, "cache_creation_input_tokens", 0)
-      )
-      it = uncached_it + cache_read + cache_write
-      ot = _usage_token_count(getattr(u, "output_tokens", 0))
-      usage = {
-          "input_tokens": it,
-          "output_tokens": ot,
-          "total_tokens": it + ot,
-          "uncached_input_tokens": uncached_it,
-          "cache_read_tokens": cache_read,
-          "cache_write_tokens": cache_write,
-      }
+    uncached_it = usage_count(usage_field(u, "input_tokens"))
+    cache_read = usage_count(usage_field(u, "cache_read_input_tokens"))
+    cache_write = usage_count(usage_field(u, "cache_creation_input_tokens"))
+    usage = usage_dict(
+        (
+            None
+            if uncached_it is None
+            else uncached_it + (cache_read or 0) + (cache_write or 0)
+        ),
+        usage_field(u, "output_tokens"),
+        cache_read_tokens=cache_read,
+        cache_write_tokens=cache_write,
+    )
     return AIMessage(
         content=raw_content,
         tool_calls=tool_calls,

@@ -32,6 +32,9 @@ evaluation_data = {
     "db_diff": None,
     "number_of_api_calls": 0,
     "number_of_model_calls": 0,
+    # Token usage of the agent's model calls, summed over the task; None when
+    # no call reported any (external harnesses, or a task that never ran).
+    "agent_token_usage": None,
     # Conversation turns: 1 for ST, the number of action-agent turns for MT.
     "number_of_turns": None,
     # Wall-clock minutes spent in user-sim/action-agent work. Measurement only;
