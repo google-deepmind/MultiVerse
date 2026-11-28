@@ -256,11 +256,31 @@ calls can incur model costs.
 
 ## Submitting to the leaderboard
 
-The [leaderboard](https://multiverse-benchmark.com) takes results on the
-validation set of data release `v1.1.0`. Evaluate a model on the four task
-settings with the default user simulator, verifier, and call limit, each
-under its own `--eval_name`, then hand the four evaluations to
-`multiverse submit`:
+The [leaderboard](https://multiverse-benchmark.com) lists success rates on the
+validation set of data release `v1.1.0`. A model is added to it through an
+automatic pipeline: `multiverse submit` checks your finished evaluations and
+opens a pull request on the leaderboard repository, the repository checks the
+pull request, and the leaderboard is rebuilt once a maintainer merges it.
+
+**1. Evaluate the four task settings.** Run each under its own `--eval_name`,
+with the default user simulator, verifier, and limit on model calls, from
+committed code:
+
+```bash
+for setting in ST IF MT MTIF; do
+  multiverse eval \
+    --input hf://datasets/google/MultiVerse@v1.1.0/data/$setting \
+    --api_version v1.1.0 \
+    --eval_name my-model-$setting \
+    --action_models my_model
+done
+```
+
+Every case has to be scored. A case skipped for an infrastructure failure is
+not a model failure: run the same command again to
+[resume](#resuming-evaluations) until none is left.
+
+**2. Check and pack.** Hand the four evaluations to `multiverse submit`:
 
 ```bash
 multiverse submit my-model-ST my-model-IF my-model-MT my-model-MTIF \
@@ -268,12 +288,40 @@ multiverse submit my-model-ST my-model-IF my-model-MT my-model-MTIF \
   --model_access open --submitter "My Lab"
 ```
 
-The command checks that the evaluations are complete and comparable with the
-leaderboard's entries, then writes a score file and a trajectory archive.
-Nothing is sent until you add `--publish`, which makes the trajectory archive
-public and opens a pull request that adds the score file to the leaderboard.
+The command reads the newest result of each of the 400 tasks and checks that
+the evaluations are complete and were run under the settings of the
+leaderboard's entries. It prints the success rates and writes two files to
+`output/submissions/<entry>/`: a score file with the verdict of every check
+for each task, and a trajectory archive with the trajectory and the verifier
+votes of each task. Nothing leaves your machine at this step.
+
+**3. Publish.** Run the same command with `--publish` and a place for the
+trajectory archive:
+
+```bash
+multiverse submit my-model-ST my-model-IF my-model-MT my-model-MTIF \
+  --model_name "My Model" --model_developer "My Lab" \
+  --model_access open --submitter "My Lab" \
+  --publish --trajectories_repo my-lab/multiverse-trajectories
+```
+
+This uploads the trajectory archive to a Hugging Face dataset repository
+(`--trajectories_url` takes the address of an archive you host yourself) and
+opens a pull request that adds the score file to the
+[leaderboard repository](https://github.com/multiverse-benchmark/multiverse-benchmark.github.io/tree/main/submissions).
+The upload needs a Hugging Face login (`hf auth login`), and the pull request
+a GitHub token (`GITHUB_TOKEN`, or a logged-in GitHub CLI).
+
+**What happens next.** The leaderboard repository checks the pull request
+automatically and comments the result. The score file has to cover the 400
+validation tasks, state the leaderboard's settings, and agree with the
+verifier votes in the trajectory archive. A maintainer then merges the pull
+request, and the leaderboard is rebuilt with the new entry. The scores are the
+submitter's own: the run is not repeated, and the public trajectory archive
+lets anyone inspect it.
+
 The [submission guide](docs/leaderboard-submission.md) describes the
-conditions, the checks, and both files.
+conditions, the checks, what becomes public, and both files.
 
 ## Browsing tasks and APIs
 
