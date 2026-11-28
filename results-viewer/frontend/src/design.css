@@ -54,9 +54,6 @@
   --button-hover: #e8dff7;
   --selection-fill: #5e5476;
   --scrollbar: #676c7b;
-  --split-ring: #ffd34e;
-  --split-fill: #574725;
-  --split-text: #ffe593;
 }
 
 * { box-sizing: border-box; }

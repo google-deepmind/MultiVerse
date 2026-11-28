@@ -55,9 +55,6 @@
   --chart-peach: #bb9479;
   --selection-fill: #e4dced;
   --scrollbar: #b9bec9;
-  --split-ring: #c28a00;
-  --split-fill: #fff3bf;
-  --split-text: #755100;
 }
 :root[data-theme] {
   --primary: var(--accent);
@@ -110,14 +107,11 @@
 [data-theme] .pip-fail { background: var(--failure); }
 [data-theme] .pip-error, [data-theme] .pip-harness { background: var(--danger); }
 [data-theme] .pip-null { background: var(--border); }
-[data-theme] .pip-split { box-shadow: 0 0 0 1.5px var(--split-ring); }
-[data-theme] .sample-score-chip:has(.pip-split),
-[data-theme] .metric-item.metric-item--split {
-  border-color: var(--split-ring);
-  box-shadow: 0 0 0 1px var(--split-ring);
-  background: var(--split-fill);
-  color: var(--split-text);
-}
+/* Verifier votes that were not unanimous are a property of the verdict, not a
+   problem: a firmer border and the tally in plain text, no warning color. */
+[data-theme] .sample-score-chip--split,
+[data-theme] .metric-item.metric-item--split { border-color: var(--text-muted); }
+[data-theme] .sample-score-tally { color: var(--text); font-weight: 500; font-variant-numeric: tabular-nums; }
 [data-theme] .harness-badge,
 [data-theme] .error-badge { color: var(--danger); background: var(--pastel-pink); border-color: var(--danger); }
 /* A case the run has not finished is a grey card, apart from the result cards. */
@@ -143,7 +137,7 @@
 [data-theme] .vote-tally,
 [data-theme] .vote-rationale-source,
 [data-theme] .vote-canonical-tag { color: var(--text-muted); }
-[data-theme] .vote-tally--split { color: var(--split-text); }
+[data-theme] .vote-tally--split { color: var(--text); }
 [data-theme] .vote-rationale,
 [data-theme] .run-params-command { background: var(--surface-raised); }
 [data-theme] .assertion-code-link { color: var(--accent); }

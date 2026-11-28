@@ -109,13 +109,13 @@ export default function SampleRow({ sample, visibleModels, csvData, modelsMeta, 
       const errVal = ar.errorMetric && metrics[ar.errorMetric];
       if (errVal)        return { ar, pipClass: 'pip-error', resultText: `Rater error: ${errVal}` };
       const val = metrics[ar.metric];
-      // Non-unanimous verifier votes get a ring so flaky verdicts stand out
-      // in the grid; the tooltip carries the tally.
+      // Verifier votes that were not unanimous show their tally, such as
+      // 2/3, beside the name: visible, but not marked as a problem.
       const tally = ar.voteDim ? getVoteTally(metrics, ar.voteDim) : null;
-      const splitClass = tally && tally.split ? ' pip-split' : '';
+      const split = tally && tally.split ? tally : null;
       const tallyText = tally ? ` (${tally.agree}/${tally.total} votes)` : '';
-      if (val === true)  return { ar, pipClass: `pip-pass${splitClass}`, resultText: `Pass${tallyText}` };
-      if (val === false) return { ar, pipClass: `pip-fail${splitClass}`, resultText: `Fail${tallyText}` };
+      if (val === true)  return { ar, pipClass: 'pip-pass', split, resultText: `Pass${tallyText}` };
+      if (val === false) return { ar, pipClass: 'pip-fail', split, resultText: `Fail${tallyText}` };
       return { ar, pipClass: 'pip-null', resultText: 'N/A' };
     });
 
@@ -124,10 +124,11 @@ export default function SampleRow({ sample, visibleModels, csvData, modelsMeta, 
       `${ar.label.padEnd(12)}${resultText}`
     ).join('\n');
 
-    const pips = pipData.map(({ ar, pipClass, resultText }) => (
-      <span key={ar.metric} className="sample-score-chip" title={`${ar.label}: ${resultText}`}>
+    const pips = pipData.map(({ ar, pipClass, split, resultText }) => (
+      <span key={ar.metric} className={`sample-score-chip${split ? ' sample-score-chip--split' : ''}`} title={`${ar.label}: ${resultText}`}>
         <span className={`autorater-pip ${pipClass}`} />
         <span>{ar.label}</span>
+        {split && <span className="sample-score-tally">{split.agree}/{split.total}</span>}
       </span>
     ));
 

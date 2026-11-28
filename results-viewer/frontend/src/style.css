@@ -472,9 +472,6 @@ main.has-detail .list-panel {
 .pip-pass    { background-color: #2e7d32; }
 .pip-fail    { background-color: #e65100; }          /* orange — agent failure */
 .pip-null    { background-color: rgba(255, 255, 255, 0.12); }
-/* Non-unanimous verifier votes (e.g. 2/3): amber ring on the pass/fail pip
-   so flaky verdicts stand out in the grid; the tooltip carries the tally. */
-.pip-split   { box-shadow: 0 0 0 1.5px #ffca28; }
 .pip-skipped { background-color: rgba(255, 152, 0, 0.3); }
 .pip-harness { background-color: #c62828; }          /* red — harness/infra error */
 .pip-error {                                         /* red with ! — auto-rater threw exception */
@@ -824,8 +821,7 @@ main.has-detail .list-panel {
     color: #90a4ae;
 }
 .vote-tally--split {
-    color: #ffca28;
-    font-weight: bold;
+    font-weight: 600;
 }
 
 /* Per-pass vote entries inside the metric popup */
