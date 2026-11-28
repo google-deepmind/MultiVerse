@@ -170,6 +170,9 @@ the required Docker image automatically, using Docker's normal layer cache.
 Model calls use your configured provider accounts. The result is saved as
 `debug-run/ST`. While the run is going, its result viewer is at the address the
 command shows; afterwards `uv run multiverse view debug-run` opens the results.
+That address opens on the evaluation machine only. When you run the evaluation
+on a remote machine, add `--viewer_host 0.0.0.0` to this command and to the
+ones below, and the viewer opens from your own computer.
 See [inspecting the
 results](#inspecting-the-results-in-real-time-while-an-evaluation-is-running).
 [Outputs and metrics](#outputs-and-metrics) describes the files of a result.
