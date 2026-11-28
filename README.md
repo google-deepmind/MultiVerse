@@ -698,7 +698,10 @@ under [`api_runtime/`](api_runtime/README.md):
 | `v1.0.0` | [`api_runtime/v1.0.0/`](api_runtime/v1.0.0) | `hf://datasets/google/MultiVerse@v1.0.0` |
 | `v1.1.0` | [`api_runtime/v1.1.0/`](api_runtime/v1.1.0) | `hf://datasets/google/MultiVerse@v1.1.0` |
 
-Use the API release with the same version as the data release.
+Use the API release with the same version as the data release. We recommend
+`v1.1.0` for new evaluations and extensions; `v1.0.0` is the release that the
+paper describes. The project page describes
+[how the releases differ](https://multiverse-benchmark.com/deep-dive.html#releases).
 
 Each release folder holds the API source as plain files, with its own file
 list and manifest. `--api_version` selects the
