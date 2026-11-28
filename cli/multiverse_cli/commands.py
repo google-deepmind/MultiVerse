@@ -26,6 +26,7 @@ import tempfile
 
 import click
 from dotenv import dotenv_values
+from multiverse_cli import visualizer as _visualizer
 from multiverse_cli.release import DEFAULT_API_VERSION
 from multiverse_cli.release import DEFAULT_USER_SIMULATOR_MODEL
 from multiverse_cli.release import DEFAULT_VERIFIER_MODEL
@@ -35,6 +36,7 @@ from multiverse_cli.runtime import APPROVED_TOOL_VERSION
 from multiverse_cli.runtime import build_docker_image as _build_docker_image
 from multiverse_cli.runtime import check_uv_installed
 from multiverse_cli.runtime import DEFAULT_DATA_VERSION as _DEFAULT_DATA_VERSION
+from multiverse_cli.runtime import HUB_REFERENCE_PREFIX as _HUB_REFERENCE_PREFIX
 from multiverse_cli.runtime import INPUT_HELP as _INPUT_HELP
 from multiverse_cli.runtime import inspect_docker_image_id as _inspect_docker_image_id
 from multiverse_cli.runtime import MODEL_ENDPOINT_UNREACHABLE_EXIT_CODE as _MODEL_ENDPOINT_UNREACHABLE_EXIT_CODE
@@ -1174,6 +1176,214 @@ def playground(toolset, port, api_version=DEFAULT_API_VERSION):
     subprocess.run(command, check=True)
   except subprocess.CalledProcessError as e:
     click.echo(f"Playground failed: {e}", err=True)
+    sys.exit(1)
+
+
+class _SpaceSeparatedLists(click.Command):
+  """A command whose list options take values separated by spaces."""
+
+  def __init__(self, *args, list_options=(), **kwargs):
+    super().__init__(*args, **kwargs)
+    self.list_options = tuple(list_options)
+
+  def parse_args(self, ctx, args):
+    return super().parse_args(
+        ctx, _visualizer.spread_list_options(args, self.list_options)
+    )
+
+
+def _visualizer_settings_option(ctx, param, value):
+  if not value:
+    return None
+  if any("," in setting for setting in value):
+    raise click.BadParameter(
+        "separate task settings with spaces, for example --settings ST MT"
+    )
+  try:
+    return _parse_task_settings(",".join(value))
+  except ValueError as error:
+    raise click.BadParameter(str(error)) from error
+
+
+def _visualizer_references(inputs, settings, data_version):
+  """The dataset references that one `multiverse visualize` call shows.
+
+  `--input` names the references themselves. Without it, they are the
+  selected task settings of a data release of the released dataset. The order
+  does not depend on the order of the command line, so the same tasks are
+  always kept under the same name.
+  """
+  if inputs:
+    if settings is not None or data_version is not None:
+      raise click.UsageError(
+          "--input names the dataset itself; it is not combined with"
+          " --settings or --data_version"
+      )
+    for reference in inputs:
+      if not reference.startswith(_HUB_REFERENCE_PREFIX):
+        raise click.UsageError(
+            f"--input takes Hugging Face dataset references; {reference!r}"
+            " is not one. To see a task file of your own, start the"
+            " visualizer and upload the file on its page."
+        )
+    if len(set(inputs)) != len(inputs):
+      raise click.UsageError("a dataset reference is named more than once")
+    return sorted(inputs)
+  settings = settings or _TASK_SETTINGS
+  version = data_version or _DEFAULT_DATA_VERSION
+  return [
+      _released_dataset_reference(setting, version)
+      for setting in _TASK_SETTINGS
+      if setting in settings
+  ]
+
+
+@cli.command(cls=_SpaceSeparatedLists, list_options=("--settings", "--input"))
+@click.option(
+    "--settings",
+    multiple=True,
+    metavar="SETTING...",
+    callback=_visualizer_settings_option,
+    help=(
+        "Task settings of the released dataset to show, separated by spaces:"
+        f" {', '.join(_TASK_SETTINGS)} (default: all of them)."
+    ),
+)
+@click.option(
+    "--data_version",
+    callback=_data_version_option,
+    default=None,
+    help=(
+        "Data release of the released dataset to show (default:"
+        f" {_DEFAULT_DATA_VERSION}). It is selected independently of"
+        " --api_version."
+    ),
+)
+@click.option(
+    "--input",
+    "inputs",
+    multiple=True,
+    metavar="REFERENCE...",
+    help=(
+        "Another dataset to show in place of the released dataset: Hugging"
+        " Face references"
+        " hf://datasets/<repository>[@<revision>]/data/<SETTING> of one"
+        " repository and revision, separated by spaces. Not combined with"
+        " --settings or --data_version."
+    ),
+)
+@_api_version_option
+@click.option(
+    "--port",
+    type=click.IntRange(1, 65535),
+    default=_visualizer.CONTAINER_PORT,
+    show_default=True,
+    help="Port of this machine to serve the visualizer on.",
+)
+@click.option(
+    "--refresh",
+    is_flag=True,
+    help=(
+        "Import the tasks again, in place of the copy kept from an earlier"
+        " call."
+    ),
+)
+def visualize(
+    settings,
+    data_version,
+    inputs,
+    port,
+    refresh,
+    api_version=DEFAULT_API_VERSION,
+):
+  """Open the task visualizer on the tasks of a dataset.
+
+  Without options it shows the validation tasks of the released dataset in
+  all four task settings: the reference trajectory of a task, the state of
+  each service before and after it, and a playground with a desktop GUI of
+  the services.
+
+  The visualizer runs in Docker and is reachable from this machine only. The
+  first call builds its image, and the tasks are imported once and kept in a
+  Docker volume. A task file of your own can be uploaded on the page.
+  """
+  references = _visualizer_references(inputs, settings, data_version)
+
+  click.echo("### Building the task visualizer Docker image... ###")
+  try:
+    image = _build_docker_image(
+        ["-f", _visualizer.DOCKERFILE, "-t", _visualizer.IMAGE_TAG, "."]
+    )
+  except (OSError, RuntimeError, subprocess.CalledProcessError) as e:
+    click.echo(f"Error building Docker image: {e}", err=True)
+    sys.exit(1)
+
+  volume = _visualizer.data_volume(references)
+  if refresh:
+    removed = subprocess.run(
+        ["docker", "volume", "rm", "--force", volume],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if removed.returncode != 0:
+      click.echo(
+          f"Error: the kept tasks ({volume}) were not removed:"
+          f" {removed.stderr.strip()}",
+          err=True,
+      )
+      sys.exit(1)
+
+  manifest = _visualizer.read_manifest(image, volume)
+  if manifest is None:
+    click.echo(
+        f"### Importing {' '.join(references)} (once; kept in the Docker"
+        f" volume {volume})... ###"
+    )
+    imported = subprocess.run(
+        _visualizer.import_command(
+            image,
+            volume,
+            references,
+            pass_token=bool(os.environ.get(_visualizer.HUB_TOKEN_ENV)),
+        ),
+        check=False,
+    )
+    manifest = _visualizer.read_manifest(image, volume)
+    if imported.returncode != 0 or manifest is None:
+      click.echo(
+          "Error: the tasks were not imported; the importer's message is"
+          " above.",
+          err=True,
+      )
+      sys.exit(1)
+  click.echo(f"### Tasks: {_visualizer.describe_manifest(manifest)} ###")
+
+  click.echo(f"### Starting the task visualizer on port {port}... ###")
+  process = subprocess.Popen(
+      _visualizer.serve_command(image, volume, port, api_version)
+  )
+  try:
+    if _visualizer.wait_until_ready(process, port):
+      click.echo(
+          f"### Task visualizer is ready: http://localhost:{port} (Ctrl+C"
+          " stops it) ###"
+      )
+    returncode = process.wait()
+  except KeyboardInterrupt:
+    # Docker passes the terminal's interrupt on to the container.
+    try:
+      process.wait(timeout=15)
+    except subprocess.TimeoutExpired:
+      process.terminate()
+      process.wait()
+    return
+  if returncode != 0:
+    click.echo(
+        f"Error: the task visualizer stopped with exit status {returncode};"
+        " Docker's message is above.",
+        err=True,
+    )
     sys.exit(1)
 
 

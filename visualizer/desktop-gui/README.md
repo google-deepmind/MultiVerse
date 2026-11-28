@@ -6,9 +6,11 @@ paper APIs. The state/tool browser is the default until the desktop is built.
 
 ## Build and run
 
-Complete the [visualizer quick start](../README.md#quick-start) first, including
-the Python dependencies and main frontend build. Then, with Node 24, run
-these commands from the repository root:
+`multiverse visualize` includes the desktop: its Docker image builds it. For a
+run from the checkout, complete the
+[steps of that run](../README.md#run-from-the-checkout) first, including the
+Python dependencies and main frontend build. Then, with Node 24, run these
+commands from the repository root:
 
 ```sh
 bash visualizer/desktop-gui/build.sh

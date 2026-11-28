@@ -5,8 +5,10 @@ tool-call rendering, initial/final DB state browsing and diffing, and an
 interactive playground GUI fed with the sample's DB state.
 
 The visualizer uses the debranded API releases and GUI bundle shipped in this
-repository. It runs environment workers locally, so it needs the Python API
-dependencies even if you already installed MultiVerse for Docker evaluations.
+repository. It runs environment workers itself, so it needs the Python API
+dependencies. `multiverse visualize` runs it in a Docker image that holds
+them; a run [from the checkout](#run-from-the-checkout) needs them installed
+even if you already installed MultiVerse for Docker evaluations.
 
 > [!NOTE]
 > **The GUIs are supplementary and are not used in the evaluation.** Agents use
@@ -25,8 +27,57 @@ corresponding tool call under each step.
 
 ## Quick start
 
-Start from the repository root with [uv](../README.md#prerequisites), Python
-3.12 or newer, and Node 24 with npm available.
+From the repository root, with the
+[setup](../README.md#setup-and-installation-of-dependencies) done and Docker
+running:
+
+```bash
+multiverse visualize
+```
+
+Open <http://localhost:7500> when the command reports that the visualizer is
+ready. It shows the validation tasks of data release `v1.1.0` in all four task
+settings. Ctrl+C stops it.
+
+The command builds one Docker image that holds the Python API dependencies,
+the visualizer page, and the desktop GUI, so this machine needs neither Node
+nor the `apis` extra. It imports the tasks once into a Docker volume and
+serves them from a container that is reachable from this machine only. The
+first call takes longer, because it builds the image.
+
+```bash
+# Some task settings, separated by spaces.
+multiverse visualize --settings ST MT
+
+# Data release v1.0.0, with the API release that matches it shown first.
+multiverse visualize --data_version v1.0.0 --api_version v1.0.0
+
+# Another port of this machine.
+multiverse visualize --port 7600
+
+# Another dataset: one or more references, separated by spaces.
+multiverse visualize --input hf://datasets/<repository>@<revision>/data/ST
+```
+
+- `--settings` and `--data_version` select from the released dataset. The data
+  release and the API release are selected independently; both API releases
+  remain available in the app, and `--api_version` names the one shown first.
+- `--input` takes references of the form
+  `hf://datasets/<repository>[@<revision>]/data/<SETTING>` to the validation
+  tasks of one repository and revision. A private or gated dataset needs an
+  access token in `HF_TOKEN`; the token is used for the import only.
+- The imported tasks are kept in a Docker volume whose name starts with
+  `multiverse-visualizer-` and names the dataset, and the next call for the
+  same tasks reuses them. The command prints the commit they were imported
+  from. `--refresh` imports them again.
+- To see a task file of your own, start the visualizer and drop the file onto
+  the loader on its page; see [task files](#task-files).
+
+### Run from the checkout
+
+To develop the visualizer, run it without Docker. Start from the repository
+root with [uv](../README.md#prerequisites), Python 3.12 or newer, and Node 24
+with npm available.
 
 ```bash
 # Install Python dependencies, including the simulated APIs.
@@ -69,6 +120,8 @@ VIZ_APIS_DIR=/absolute/path/to/apis \
   ../.venv/bin/python -m backend.run
 ```
 
+### Task files
+
 Drop a sample JSON onto the loader: a native single-task dict, a
 `{"tasks": [...]}` set dump (each task imported separately), or
 LangChain-export trajectories (converted to the task format at import).
@@ -78,8 +131,9 @@ metadata.
 
 ### Import a validation release from Hugging Face
 
-The browser's upload control accepts task JSON. To populate the visualizer
-from the released Parquet dataset instead, use the repository importer:
+`multiverse visualize` imports the released dataset by itself. For a run from
+the checkout, populate the visualizer from the released Parquet dataset with
+the repository importer:
 
 ```bash
 VIZ_DATA_DIR=/absolute/path/to/validation-viewer \
@@ -240,14 +294,16 @@ with the environment installed in the quick start:
 .venv/bin/python -m unittest discover -s visualizer/tests -p test_calendar_state_roundtrip.py
 ```
 
-## Docker (optional)
+## Docker image
 
-Build the frontend and refresh the playground bundle as in the quick start,
-then run these commands from the repository root:
+`multiverse visualize` builds and runs the image of `visualizer/Dockerfile`.
+The image builds the visualizer page and the desktop GUI itself, so nothing
+is built on this machine first. To build and run it by hand, without a
+dataset, run these commands from the repository root:
 
 ```bash
 docker build -f visualizer/Dockerfile -t multiverse-visualizer .
-docker run --rm -p 127.0.0.1:7500:7500 multiverse-visualizer
+docker run --rm --init -p 127.0.0.1:7500:7500 multiverse-visualizer
 ```
 
 This serves the visualizer on localhost. Playground ports stay inside the

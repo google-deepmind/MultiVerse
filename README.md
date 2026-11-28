@@ -48,8 +48,8 @@ The commands below use Bash on Linux and run from the repository root.
 
 The benchmark tasks are downloaded from Hugging Face on first use.
 
-Node.js is not required for evaluation or the results viewer. The optional
-[task visualizer](visualizer/README.md) has additional setup requirements.
+Node.js is not required for evaluation, the results viewer, or the
+[task visualizer](visualizer/README.md), which runs in Docker.
 
 ## Setup and installation of dependencies
 
@@ -69,9 +69,9 @@ multiverse --help
 ```
 
 `uv sync` installs the CLI through the repository's development dependency
-group. Keep that group enabled for these commands. Evaluation runs the API
-simulation inside Docker, so it does not require the `apis` extra on the host.
-The [task visualizer](visualizer/README.md#quick-start) does require that extra.
+group. Keep that group enabled for these commands. Evaluation and the
+[task visualizer](visualizer/README.md#quick-start) run the API simulation
+inside Docker, so they do not require the `apis` extra on the host.
 
 ### 3. Configure credentials
 
@@ -617,10 +617,21 @@ nothing from other hosts. `http://localhost:8000/docs` lists the HTTP endpoints
 behind it. Omit `--toolset` to load all toolsets, use a comma-separated list to
 select several, or set `--port` to change the port.
 
-For a GUI that executes and replays uploaded tasks, including tasks of your
-own, see the [task visualizer](visualizer/README.md). The animation shows one
-task carried out in its desktop GUI, with the corresponding tool call under
-each step.
+To open a task with its simulated services running, start the task visualizer:
+
+```bash
+multiverse visualize
+```
+
+The visualizer runs in Docker. Open `http://localhost:7500` when the command
+reports that it is ready. It shows the validation tasks of data release
+`v1.1.0` in all four task settings, each with its reference trajectory, the
+states of the services before and after the task, and a playground with a
+desktop GUI of the services. `--settings ST MT` selects task settings,
+separated by spaces, and a task file of your own can be uploaded on the page.
+The [task visualizer guide](visualizer/README.md) describes the other options.
+The animation shows one task carried out in the desktop GUI, with the
+corresponding tool call under each step.
 
 <p align="center">
   <img src="docs/assets/multiverse-gui-task.gif" alt="One MultiVerse task carried out in the desktop GUI of the simulated services. A strip under the desktop names the tool call that corresponds to each step, and a caption states that the agent acts through tool calls and does not use the GUI in the evaluation." width="100%">
@@ -667,7 +678,7 @@ for documented behavior preserved in the paper runtime.
 | `api_runtime/` | Versioned API releases, their file lists and manifests, and the local cache |
 | `docker/patches/<harness>/` | Patches and startup modules for external harnesses |
 | [`results-viewer/`](results-viewer/README.md) | React source and served assets for `multiverse view` |
-| [`visualizer/`](visualizer/README.md) | Separate task explorer with gold replay, database state, and playground GUIs |
+| [`visualizer/`](visualizer/README.md) | Task visualizer of `multiverse visualize`: reference trajectory, database states, and playground GUIs |
 | `docs/` | Model routing, harness use, task data format and schema, replay, and version-specific API limitations |
 
 ## Further documentation

@@ -16,16 +16,27 @@ cli/multiverse_cli/*
 !multiverse
 multiverse/*
 !multiverse/__init__.py
+!multiverse/config.py
 !multiverse/schema
 multiverse/schema/*
 !multiverse/schema/__init__.py
 !multiverse/schema/task_schema.py
+!multiverse/benchmark
+multiverse/benchmark/*
+!multiverse/benchmark/__init__.py
+!multiverse/benchmark/tasks.py
 !multiverse/utils
 multiverse/utils/*
 !multiverse/utils/__init__.py
 !multiverse/utils/db_init_filter.py
 !visualizer
+# The image builds both pages itself; a build left on the host stays out.
 visualizer/frontend/node_modules
+visualizer/frontend/dist
+visualizer/desktop-gui/frontend/node_modules
+visualizer/desktop-gui/frontend/dist
+visualizer/gui-frontend/node_modules
+visualizer/.desktop-bundle
 visualizer/data
 !api_runtime
 api_runtime/.cache

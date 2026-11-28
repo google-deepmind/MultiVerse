@@ -334,6 +334,27 @@ def import_snapshot(
       shutil.rmtree(staging)
 
 
+def hub_error_message(repository, revision, error):
+  """One line that names why the Hub did not give the dataset."""
+  cause = type(error).__name__
+  status = getattr(getattr(error, "response", None), "status_code", None)
+  if status:
+    cause += f", HTTP {status}"
+  reason = (getattr(error, "server_message", None) or "").strip()
+  if reason:
+    cause += f": {reason}"
+  return (
+      f"Cannot read hf://datasets/{repository}@{revision} ({cause}). Check the"
+      " repository and revision; a private or gated dataset needs an access"
+      " token in HF_TOKEN."
+  )
+
+
+def _failed(message):
+  print(message, file=sys.stderr)
+  return 1
+
+
 def main(argv=None):
   parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
   parser.add_argument(
@@ -377,24 +398,32 @@ def main(argv=None):
   except ValueError as error:
     parser.error(str(error))
   os.environ["VIZ_DATA_DIR"] = str(args.data_dir.resolve())
-  root, commit, files = resolve_source(
-      repository,
-      revision,
-      settings,
-      token=os.environ.get(args.token_env),
-      snapshot_dir=args.snapshot_dir,
-      paths=paths,
-  )
-  manifest = import_snapshot(
-      root,
-      args.data_dir,
-      repository=repository,
-      revision=revision,
-      resolved_revision=commit,
-      settings=settings,
-      files=files,
-      paths=paths,
-  )
+  try:
+    root, commit, files = resolve_source(
+        repository,
+        revision,
+        settings,
+        token=os.environ.get(args.token_env),
+        snapshot_dir=args.snapshot_dir,
+        paths=paths,
+    )
+  except ValueError as error:
+    return _failed(f"Import failed: {error}")
+  except Exception as error:  # noqa: BLE001 - reported as one Hub error
+    return _failed(hub_error_message(repository, revision, error))
+  try:
+    manifest = import_snapshot(
+        root,
+        args.data_dir,
+        repository=repository,
+        revision=revision,
+        resolved_revision=commit,
+        settings=settings,
+        files=files,
+        paths=paths,
+    )
+  except ValueError as error:
+    return _failed(f"Import failed: {error}")
   print(
       json.dumps(
           {

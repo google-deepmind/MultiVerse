@@ -12,7 +12,7 @@ the page:
 | Page | Tile | Favicon files |
 | --- | --- | --- |
 | Result explorer (`multiverse view`) | violet `#6a4fb8` | `results-viewer/frontend/public/` |
-| Task visualizer, with its playground GUI and desktop | teal `#0f8377` | this directory |
+| Task visualizer (`multiverse visualize`), with its playground GUI and desktop | teal `#0f8377` | this directory |
 | API playground (`multiverse playground`) | orange `#c96a12` | `multiverse/tool_server/static/` |
 
 The task viewer and desktop import the shared logo assets. Their favicon
