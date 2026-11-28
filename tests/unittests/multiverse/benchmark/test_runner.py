@@ -18,6 +18,7 @@ import ast
 from contextlib import ExitStack
 from contextlib import nullcontext
 from dataclasses import replace
+import functools
 import hashlib
 import inspect
 from itertools import product
@@ -707,6 +708,7 @@ class TestRunPlanPreflight(unittest.TestCase):
         hermes_self_improving=harness == "hermes",
         hermes_curator_cadence="per_eval" if harness == "hermes" else None,
         hermes_persistent_skills=None,
+        max_concurrency=4,
     )
     snapshot = SimpleNamespace(
         credential_values=("preworker-secret",),
@@ -973,6 +975,7 @@ class TestRunPlanPreflight(unittest.TestCase):
         hermes_self_improving=True,
         hermes_curator_cadence="per_eval",
         hermes_persistent_skills=None,
+        max_concurrency=4,
     )
     snapshot = SimpleNamespace(
         credential_values=("curator-secret",),
@@ -1219,6 +1222,7 @@ class TestRunPlanPreflight(unittest.TestCase):
         hermes_self_improving=False,
         hermes_curator_cadence=None,
         hermes_persistent_skills=None,
+        max_concurrency=4,
     )
     snapshot = SimpleNamespace(
         credential_values=(),
@@ -4272,6 +4276,7 @@ class TestSamplesCliOverride(unittest.TestCase):
     mock_args.samples = "sample_1"
     mock_args.action_model = "gemini_3_1_pro_high"
     mock_args.limit = None
+    mock_args.max_concurrency = 4
     mock_args.force = False
     mock_args.force_score = False
     mock_args.eval_name = "test_eval"
@@ -4436,6 +4441,7 @@ class TestSamplesCliOverride(unittest.TestCase):
     mock_args.samples = None
     mock_args.action_model = "gemini_3_1_pro_high"
     mock_args.limit = None
+    mock_args.max_concurrency = 4
     mock_args.force = False
     mock_args.force_score = False
     mock_args.eval_name = "test_eval"
@@ -6616,25 +6622,41 @@ class TestUpdateRunSnapshot(unittest.TestCase):
   def test_shared_hermes_si_pool_forces_one_worker(self):
     from multiverse.benchmark import runner as runner_mod
 
-    with patch.object(runner_mod, "MAX_THREADS", 4):
-      self.assertEqual(
-          runner_mod._effective_worker_count(
-              9,
-              harness="hermes",
-              hermes_self_improving=True,
-              persistent_skills_dir="/shared/skills",
-          ),
-          1,
-      )
-      self.assertEqual(
-          runner_mod._effective_worker_count(
-              9,
-              harness="hermes",
-              hermes_self_improving=False,
-              persistent_skills_dir="/shared/skills",
-          ),
-          4,
-      )
+    self.assertEqual(
+        runner_mod._effective_worker_count(
+            9,
+            4,
+            harness="hermes",
+            hermes_self_improving=True,
+            persistent_skills_dir="/shared/skills",
+        ),
+        1,
+    )
+    self.assertEqual(
+        runner_mod._effective_worker_count(
+            9,
+            4,
+            harness="hermes",
+            hermes_self_improving=False,
+            persistent_skills_dir="/shared/skills",
+        ),
+        4,
+    )
+
+  def test_the_worker_count_is_the_number_of_tasks_to_run_at_once(self):
+    from multiverse.benchmark import runner as runner_mod
+
+    count = functools.partial(
+        runner_mod._effective_worker_count,
+        harness=None,
+        hermes_self_improving=False,
+        persistent_skills_dir=None,
+    )
+
+    self.assertEqual(count(100, 2), 2)
+    # Never more workers than tasks.
+    self.assertEqual(count(3, 8), 3)
+    self.assertEqual(runner_mod.DEFAULT_MAX_CONCURRENCY, 4)
 
   def test_openclaw_worker_count_is_not_capped_by_host_wide_capacity(self):
     """Every requested OpenClaw worker exists so it can claim host-wide
@@ -6646,16 +6668,16 @@ class TestUpdateRunSnapshot(unittest.TestCase):
     """
     from multiverse.benchmark import runner as runner_mod
 
-    with patch.object(runner_mod, "MAX_THREADS", 25):
-      self.assertEqual(
-          runner_mod._effective_worker_count(
-              143,
-              harness="openclaw",
-              hermes_self_improving=False,
-              persistent_skills_dir=None,
-          ),
-          25,
-      )
+    self.assertEqual(
+        runner_mod._effective_worker_count(
+            143,
+            25,
+            harness="openclaw",
+            hermes_self_improving=False,
+            persistent_skills_dir=None,
+        ),
+        25,
+    )
 
   def test_hermes_si_accepts_completed_prefix_and_new_inference_suffix(self):
     from multiverse.benchmark import runner as runner_mod

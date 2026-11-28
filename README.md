@@ -287,6 +287,7 @@ Check these:
 | Context length | The first request of a task carries the declarations of all its tools: 87,000 to 95,000 tokens at the median in one run, and the largest request of a task was above 131,072 tokens in about half of the cases. A model served with a much smaller window cannot complete most tasks. |
 | Time | In the same run, on one H100, a task setting of 100 tasks took two to three hours. |
 | Request limit | One request may take 240 seconds. A model that generates slowly may need `--model_call_timeout_seconds`. |
+| Tasks at once | Four tasks run at once, and they share the server's cache. vLLM prints the size of the cache when it starts ("GPU KV cache size"); `--max_concurrency` sets another number of tasks. |
 | Verifiers | The user simulator and the verifiers use Gemini by default, so `GEMINI_API_KEY` is needed as well. |
 
 If the server stops during a run, the evaluation ends with a message and exit

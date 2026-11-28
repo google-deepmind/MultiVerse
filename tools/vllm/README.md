@@ -164,7 +164,7 @@ The second command evaluates the four task settings one after another and
 saves them as `qwen3.5-0.8b/ST`, `qwen3.5-0.8b/IF`, `qwen3.5-0.8b/MT` and
 `qwen3.5-0.8b/MTIF`.
 
-`MULTIVERSE_MAX_THREADS` sets how many tasks run in parallel (default 4). More
+`--max_concurrency` sets how many tasks run in parallel (default 4). More
 is not always faster: all parallel conversations share the server's cache, and
 when it is full the server evicts and recomputes prompts. vLLM prints the size
 of the cache at startup ("GPU KV cache size"). In the run above an H100 held

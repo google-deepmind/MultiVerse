@@ -2202,6 +2202,31 @@ class TestReleasedApiRuntimes(unittest.TestCase):
     }
     return result, mocks, runs
 
+  def test_eval_passes_the_number_of_tasks_to_run_at_once_to_the_runner(self):
+    result, mocks, _ = self._invoke_released_eval(
+        ["--settings", "ST", "IF", "--max_concurrency", "2"]
+    )
+
+    self.assertEqual(result.exit_code, 0, result.output)
+    for call in mocks["run"].call_args_list:
+      command = call.args[0]
+      self.assertEqual(command[command.index("--max_concurrency") + 1], "2")
+
+    # Without the option the runner uses its default.
+    result, mocks, _ = self._invoke_released_eval(["--settings", "ST"])
+
+    self.assertEqual(result.exit_code, 0, result.output)
+    self.assertNotIn("--max_concurrency", mocks["run"].call_args.args[0])
+
+  def test_eval_refuses_fewer_than_one_task_at_once(self):
+    result, mocks, _ = self._invoke_released_eval(
+        ["--settings", "ST", "--max_concurrency", "0"]
+    )
+
+    self.assertEqual(result.exit_code, 2, result.output)
+    self.assertIn("--max_concurrency", result.output)
+    mocks["build"].assert_not_called()
+
   def test_eval_checks_the_models_of_its_own_clients_before_the_build(self):
     """The action model, the user simulator and the verifier are called by
     MultiVerse's clients; the check decides which of them have no file."""

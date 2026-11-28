@@ -125,7 +125,8 @@ from multiverse.vllm_deployment.report import DeploymentReport
 env_path = Path(os.environ.get("MULTIVERSE_ENV_FILE") or PROJECT_ROOT / ".env")
 EnvConfig.load(env_path)
 
-MAX_THREADS = int(os.environ.get("MULTIVERSE_MAX_THREADS", "4"))
+# Tasks that run at once unless `--max_concurrency` says otherwise.
+DEFAULT_MAX_CONCURRENCY = 4
 _DOCKER_IMAGE_ID_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
 _MAX_CURATOR_GATE_REASON_BYTES = 2048
 _MAX_SHUTDOWN_CLEANUP_REASON_BYTES = 2048
@@ -443,6 +444,7 @@ def _runtime_build_attestation_record_valid(metadata: dict) -> bool:
 
 def _effective_worker_count(
     total_tasks: int,
+    max_concurrency: int,
     *,
     harness: str | None,
     hermes_self_improving: bool,
@@ -457,7 +459,7 @@ def _effective_worker_count(
   every requested worker exists so it can claim capacity whenever it
   becomes available, and threads waiting on a lease are cheap.
   """
-  count = min(MAX_THREADS, total_tasks)
+  count = min(max_concurrency, total_tasks)
   if (
       count > 1
       and harness == "hermes"
@@ -3237,9 +3239,10 @@ def _main_impl(args):
     )
     raise
 
-  requested_workers = min(MAX_THREADS, total_tasks)
+  requested_workers = min(args.max_concurrency, total_tasks)
   num_workers = _effective_worker_count(
       total_tasks,
+      args.max_concurrency,
       harness=plan.harness,
       hermes_self_improving=_hermes_self,
       persistent_skills_dir=_hermes_persistent_skills,
@@ -4138,6 +4141,15 @@ if __name__ == "__main__":
       type=int,
       default=None,
       help="Port of your own vLLM server (default 8777).",
+  )
+  parser.add_argument(
+      "--max_concurrency",
+      type=int,
+      default=DEFAULT_MAX_CONCURRENCY,
+      help=(
+          "Number of tasks to run at once (default:"
+          f" {DEFAULT_MAX_CONCURRENCY})."
+      ),
   )
   parser.add_argument(
       "--user_simulator_model",

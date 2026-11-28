@@ -781,6 +781,16 @@ def cli():
     ),
 )
 @click.option(
+    "--max_concurrency",
+    type=click.IntRange(min=1),
+    default=None,
+    help=(
+        "Number of tasks to run at once (default: 4). The tasks that run at"
+        " once share the model server, so a self-hosted model with a small"
+        " cache may need fewer."
+    ),
+)
+@click.option(
     "--model_call_timeout_seconds",
     type=click.IntRange(1, 3600),
     default=None,
@@ -855,6 +865,7 @@ def eval(
     data_version,
     input_path,
     full_output,
+    max_concurrency,
     model_call_timeout_seconds,
     no_sync,
     no_model_check,
@@ -1073,6 +1084,9 @@ def eval(
 
     if samples is not None:
       command.extend(["--samples", samples])
+
+    if max_concurrency is not None:
+      command.extend(["--max_concurrency", str(max_concurrency)])
 
     if harness:
       command.extend(["--harness", harness])

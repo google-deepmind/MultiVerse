@@ -180,6 +180,7 @@ class NestedRun:
         hermes_self_improving=hermes,
         hermes_curator_cadence="per_eval" if hermes else None,
         hermes_persistent_skills=None,
+        max_concurrency=4,
     )
     snapshot = SimpleNamespace(
         credential_values=(), value=MagicMock(return_value=None)
