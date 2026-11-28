@@ -86,6 +86,7 @@ _SUMMARY_ROOT_FIELDS = frozenset({
     'multiturn_info',
     'developer_instructions',
     'number_of_steps',
+    'number_of_turns',
     'number_of_model_calls',
     'number_of_api_calls',
     'skipped',
@@ -1798,17 +1799,23 @@ def load_eval_data(base_dir, summary_frame=None):
         logs = content.get('model_logs', [])
         success = False
         time_taken = None
-        # "Turns" = simulated-user dialog turns: each user utterance lands as
-        # a `human` chat entry. ST samples ~always have 1; MT samples >=2.
-        number_of_turns = (
-            sum(
-                1
-                for e in logs
-                if isinstance(e, dict) and e.get('type') == 'human'
-            )
-            if isinstance(logs, list)
-            else 0
-        )
+        # The engine records the number of agent turns. Counting `human`
+        # entries instead gives one too many for a multi-turn case, whose
+        # trajectory ends with the empty entry of the finished dialogue, so
+        # the count is only the fallback for a record without the number.
+        number_of_turns = content.get('number_of_turns')
+        if isinstance(number_of_turns, bool) or not isinstance(
+            number_of_turns, int
+        ):
+          number_of_turns = (
+              sum(
+                  1
+                  for e in logs
+                  if isinstance(e, dict) and e.get('type') == 'human'
+              )
+              if isinstance(logs, list)
+              else 0
+          )
 
         # Try to find execution result in logs or root
         # Based on provided sample: last item in model_logs list has "execution_successful"

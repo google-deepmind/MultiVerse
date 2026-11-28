@@ -252,6 +252,27 @@ class TestLazyResultLoading(unittest.TestCase):
     with open(path) as source:
       self.assertEqual(json.load(source), original)
 
+  def test_turns_are_the_recorded_number_not_a_count_of_user_entries(self):
+    # A multi-turn trajectory ends with the empty user entry of the finished
+    # dialogue: three `human` entries for two agent turns.
+    dialogue = [
+        {"type": "human", "data": {"content": "USER_QUERY:\nfirst"}},
+        {"type": "ai", "data": {"content": "question"}},
+        {"type": "human", "data": {"content": "answer"}},
+        {"type": "ai", "data": {"content": "done"}},
+        {"type": "human", "data": {"content": ""}},
+    ]
+    self.write_result("recorded", model_logs=dialogue, number_of_turns=2)
+    self.write_result("unrecorded", model_logs=dialogue)
+
+    data = v.load_eval_data(self.eval_dir)
+
+    turns = {
+        sample["sample_id"]: sample["models"]["model"]["number_of_turns"]
+        for sample in data["samples"]
+    }
+    self.assertEqual(turns, {"recorded": 2, "unrecorded": 3})
+
   def test_details_read_only_selected_files_and_preserve_display_overlay(self):
     selected_path, selected = self.write_result("selected")
     self.write_result("unselected")
