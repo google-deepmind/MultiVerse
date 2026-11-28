@@ -42,7 +42,7 @@ phonenumbers==9.0.12
 litellm==1.80.0
 langchain==0.3.27
 langchain_openai==0.3.30
-langchain_anthropic==0.3.19
+langchain_anthropic==1.4.6
 deepdiff==8.6.0
 wcmatch==10.1
 rfc3339_validator==0.1.4
