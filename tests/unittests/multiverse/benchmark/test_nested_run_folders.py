@@ -31,6 +31,7 @@ import pytest
 from multiverse.benchmark import eval_lock
 from multiverse.benchmark import runner as runner_mod
 from multiverse.benchmark import scheduler as scheduler_mod
+from multiverse.benchmark import worker as worker_mod
 from multiverse.benchmark.worker import WorkerOutcome
 from multiverse.results import csv_report
 from multiverse.results import metadata as metadata_mod
@@ -257,6 +258,46 @@ class NestedRun:
 @pytest.fixture
 def nested(tmp_path):
   return NestedRun(tmp_path)
+
+
+def test_the_container_is_given_the_name_of_the_run(tmp_path):
+  """The host starts the evaluation container with the name of the run as it
+  is, and mounts the private results directory of the task as its results."""
+  stage_results = tmp_path / "stage" / "results"
+  process = MagicMock(returncode=0)
+  process.wait.return_value = 0
+  process.stdout = iter(())
+  with (
+      patch.object(worker_mod.os.path, "isfile", return_value=True),
+      patch.object(worker_mod, "run_docker"),
+      patch.object(worker_mod, "tqdm"),
+      patch.object(worker_mod, "open", create=True),
+      patch.object(
+          worker_mod.subprocess, "Popen", return_value=process
+      ) as popen,
+  ):
+    worker_mod.run_docker_for_sample(
+        sample_file_path="/tmp/sample.json",
+        index=1,
+        sample_id=SAMPLES[0],
+        agent="llm_agent",
+        action_model=MODEL,
+        user_simulator_model=MODEL,
+        docker_image="test-image",
+        eval_name="my-model/ST",
+        log_dir=str(tmp_path / "stage" / "logs"),
+        results_dir=str(stage_results),
+        result_model_name=MODEL_DIR,
+    )
+
+  command = popen.call_args.args[0]
+  assert command[command.index("--eval_name") + 1] == "my-model/ST"
+  assert f"{stage_results}:/content/results" in command
+  # The name of the container does not come from the name of the run, in
+  # which a slash would not be allowed.
+  container_name = command[command.index("--name") + 1]
+  assert "my-model" not in container_name
+  assert "/" not in container_name
 
 
 def test_the_container_saves_a_result_under_the_name_of_the_run(
@@ -558,3 +599,30 @@ def test_a_run_and_a_setting_continue_under_their_own_names(nested, capsys):
   assert nested.run("my-model/ST", "20261128_130000_000000-dddddddd") == 0
   assert nested.schedules[-1].skipped_count == 2
   capsys.readouterr()
+
+
+def test_a_run_folder_moved_into_the_folder_of_its_evaluation_continues(
+    nested, capsys
+):
+  """A setting that was saved in a folder of its own, `my-model-ST`, is not
+  found under the name `my-model/ST`. After its folder is moved there by
+  hand, the finished cases are reused."""
+  assert nested.run("my-model-ST", FIRST_RUN_TS) == 0
+  (nested.results / "my-model").mkdir()
+  os.rename(nested.results / "my-model-ST", nested.results / "my-model" / "ST")
+
+  status = nested.run("my-model/ST", SECOND_RUN_TS)
+
+  assert status == 0, capsys.readouterr().out
+  assert nested.schedules[-1].skipped_count == 2
+  assert len(nested.started) == 2
+  index = json.loads(
+      (nested.results / "my-model" / "ST" / "run_metadata.json").read_text()
+  )
+  # The index names the run by its folder; each invocation keeps the name it
+  # ran under.
+  assert index["eval_name"] == "my-model/ST"
+  assert [run["eval_name"] for run in index["runs"]] == [
+      "my-model-ST",
+      "my-model/ST",
+  ]

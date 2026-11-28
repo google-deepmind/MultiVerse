@@ -50,7 +50,20 @@ def test_a_folder_with_a_run_record_is_a_run_folder(tmp_path, record):
   assert run_layout.is_run_folder(str(make_run(tmp_path / "run", record)))
 
 
-def test_folders_without_a_run_record_are_no_run_folders(tmp_path):
+def test_a_folder_with_result_files_of_a_model_is_a_run_folder(tmp_path):
+  """Results that are kept without the records of their run."""
+  run = tmp_path / "copied-run"
+  (run / "model").mkdir(parents=True)
+  (run / "model" / f"00001_case.{RUN_TS}.json").write_text("{}")
+  (run / "result_summary.csv").write_text("")
+
+  assert run_layout.is_run_folder(str(run))
+  assert run_layout.group_settings(str(run)) == ()
+  # A model folder is no run.
+  assert not run_layout.is_run_folder(str(run / "model"))
+
+
+def test_folders_without_a_mark_of_a_run_are_no_run_folders(tmp_path):
   missing = tmp_path / "missing"
   empty = tmp_path / "empty"
   empty.mkdir()
@@ -58,16 +71,19 @@ def test_folders_without_a_run_record_are_no_run_folders(tmp_path):
   locked = tmp_path / "locked"
   locked.mkdir()
   (locked / "run_metadata.lock").write_text("")
-  # Result files alone do not mark a run: every JSON file in a folder has the
-  # form of a result file name.
-  results_only = tmp_path / "results-only"
-  (results_only / "model").mkdir(parents=True)
-  (results_only / "model" / f"00001_case.{RUN_TS}.json").write_text("{}")
-  (results_only / "result_summary.csv").write_text("")
+  # Any JSON file has the form of a result file without a timestamp, so only
+  # a file with the timestamp of a run marks a model folder.
+  other_files = tmp_path / "other-files"
+  (other_files / "notes").mkdir(parents=True)
+  (other_files / "notes" / "analysis.json").write_text("{}")
+  (other_files / "notes" / "00001_case.json").write_text("{}")
+  (other_files / "notes" / f"00001_case.{RUN_TS}.txt").write_text("")
+  (other_files / f"00001_case.{RUN_TS}.json").write_text("{}")
+  (other_files / "result_summary.csv").write_text("")
   a_file = tmp_path / "file"
   a_file.write_text("")
 
-  for folder in (missing, empty, locked, results_only, a_file):
+  for folder in (missing, empty, locked, other_files, a_file):
     assert not run_layout.is_run_folder(str(folder)), folder
     assert run_layout.group_settings(str(folder)) == ()
 
@@ -76,7 +92,7 @@ def test_a_group_holds_the_run_folders_of_its_settings(tmp_path):
   group = tmp_path / "my-model"
   make_run(group / "MT")
   make_run(group / "ST", f"outcome_report.{RUN_TS}.json")
-  # A setting whose folder holds no run record has not started.
+  # A setting whose folder holds no mark of a run has not started.
   (group / "IF").mkdir()
 
   assert run_layout.group_settings(str(group)) == ("ST", "MT")
@@ -84,6 +100,36 @@ def test_a_group_holds_the_run_folders_of_its_settings(tmp_path):
   # A setting is a run, and a run is no group.
   assert run_layout.is_run_folder(str(group / "ST"))
   assert run_layout.group_settings(str(group / "ST")) == ()
+
+
+def test_the_reports_of_a_setting_do_not_make_its_group_a_run(tmp_path):
+  """The outcome reports of a run have the form of result files. A folder
+  that holds them is a run of its own, not a model folder of its group."""
+  group = tmp_path / "my-model"
+  for setting in ("ST", "IF"):
+    run = make_run(group / setting)
+    (run / f"run_metadata.{RUN_TS}.json").write_text("{}")
+    (run / f"outcome_report.{RUN_TS}.json").write_text("{}")
+    (run / "scoring_disagreements.json").write_text("{}")
+    (run / "model").mkdir()
+    (run / "model" / f"00001_case.{RUN_TS}.json").write_text("{}")
+    (run / "hermes_skills" / ".curator_backups" / RUN_TS).mkdir(parents=True)
+    (run / "hermes_skills" / ".usage.json").write_text("{}")
+
+  assert not run_layout.is_run_folder(str(group))
+  assert run_layout.group_settings(str(group)) == ("ST", "IF")
+  run_layout.check_run_folder_is_free(str(tmp_path), "my-model/MT")
+  run_layout.check_run_folder_is_free(str(tmp_path), "my-model/ST")
+
+
+def test_a_group_of_settings_kept_without_their_records(tmp_path):
+  group = tmp_path / "copied"
+  (group / "MT" / "model").mkdir(parents=True)
+  (group / "MT" / "model" / f"00001_case.{RUN_TS}.json").write_text("{}")
+  (group / "ST" / "model").mkdir(parents=True)
+
+  assert not run_layout.is_run_folder(str(group))
+  assert run_layout.group_settings(str(group)) == ("MT",)
 
 
 def test_a_folder_is_decided_by_what_it_holds_not_by_its_name(tmp_path):
@@ -174,6 +220,27 @@ def test_run_name_of_a_relative_folder(tmp_path, monkeypatch):
   assert run_layout.run_name("elsewhere/trial-ST", "results") == "trial-ST"
 
 
+def test_run_name_of_a_folder_reached_through_a_link(tmp_path):
+  """The configured results directory is a resolved path, and a run may be
+  given through a link to the checkout or to the results directory."""
+  results = tmp_path / "checkout" / "output" / "results"
+  (results / "lab" / "debug").mkdir(parents=True)
+  (results / "flat-run").mkdir()
+  os.symlink(tmp_path / "checkout", tmp_path / "link")
+  linked = tmp_path / "link" / "output" / "results"
+
+  def name_of(path):
+    return run_layout.run_name(str(path), str(results))
+
+  assert name_of(linked / "lab" / "debug") == "lab/debug"
+  assert name_of(linked / "flat-run") == "flat-run"
+  # A run folder that is itself a link keeps the name it has under the
+  # results directory.
+  (tmp_path / "elsewhere" / "kept").mkdir(parents=True)
+  os.symlink(tmp_path / "elsewhere" / "kept", results / "lab" / "linked")
+  assert name_of(results / "lab" / "linked") == "lab/linked"
+
+
 def test_a_new_run_and_a_new_setting_are_free_to_start(tmp_path):
   results = tmp_path / "results"
   # Nothing exists yet, not even the results directory.
@@ -204,11 +271,24 @@ def test_no_run_is_saved_inside_the_folder_of_a_run(tmp_path):
 
   assert str(raised.value) == (
       f"Cannot save the run 'my-model/ST': {results / 'my-model'} is the"
-      " folder of the run 'my-model' (it holds run metadata), so no run can"
-      " be saved inside it. A folder under the results directory is one run"
-      " or a group of runs. Use a different --eval_name."
+      " folder of the run 'my-model' (it holds run metadata or result files),"
+      " so no run can be saved inside it. A folder under the results directory"
+      " is one run or a group of runs. Use a different --eval_name."
   )
   assert sorted(os.listdir(results / "my-model")) == ["run_metadata.json"]
+
+
+def test_no_run_is_saved_inside_results_kept_without_their_records(tmp_path):
+  results = tmp_path / "results"
+  (results / "copied-run" / "model").mkdir(parents=True)
+  (results / "copied-run" / "model" / f"00001_case.{RUN_TS}.json").write_text(
+      "{}"
+  )
+
+  with pytest.raises(run_layout.RunFolderConflictError, match="result files"):
+    run_layout.check_run_folder_is_free(str(results), "copied-run/ST")
+  # The run itself continues under its name.
+  run_layout.check_run_folder_is_free(str(results), "copied-run")
 
 
 def test_no_run_is_saved_as_the_folder_of_a_group(tmp_path):
