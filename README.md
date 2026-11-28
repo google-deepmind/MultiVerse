@@ -147,8 +147,8 @@ cp .env.example .env
 
 Edit `.env` and set `GEMINI_API_KEY`. The default user simulator and verifiers
 use Gemini, so every evaluation needs a Gemini key, whichever model it
-evaluates. Gemini uses Google AI Studio; Vertex providers and
-`GEMINI_USE_VERTEX` / `GOOGLE_GENAI_USE_VERTEXAI` settings are not supported.
+evaluates. Gemini uses Google AI Studio; Vertex provider settings are not
+supported.
 
 A model of an API provider needs that provider's key as well:
 `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` or `OPENROUTER_API_KEY`. The first
