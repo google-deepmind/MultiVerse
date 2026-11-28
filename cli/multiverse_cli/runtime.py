@@ -270,9 +270,14 @@ def normalize_data_version(value: str) -> str:
   return f"v{match[1]}"
 
 
-def parse_task_settings(value: str) -> tuple[str, ...]:
-  """Read a comma-separated list of task settings, in the order given."""
-  settings = tuple(part.strip().upper() for part in str(value).split(","))
+def parse_task_settings(values) -> tuple[str, ...]:
+  """Read the task settings of `--settings ST MT`, in the order given."""
+  values = [str(value).strip() for value in values]
+  if any("," in value for value in values):
+    raise ValueError(
+        "separate task settings with spaces, for example --settings ST MT"
+    )
+  settings = tuple(value.upper() for value in values)
   unknown = [setting for setting in settings if setting not in TASK_SETTINGS]
   if unknown:
     raise ValueError(

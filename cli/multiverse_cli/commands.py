@@ -56,8 +56,21 @@ from multiverse_cli.runtime import TASK_SETTINGS as _TASK_SETTINGS
 from multiverse_cli.runtime import validate_input_reference as _validate_input_reference
 
 
+class _SpaceSeparatedLists(click.Command):
+  """A command whose list options take values separated by spaces."""
+
+  def __init__(self, *args, list_options=(), **kwargs):
+    super().__init__(*args, **kwargs)
+    self.list_options = tuple(list_options)
+
+  def parse_args(self, ctx, args):
+    return super().parse_args(
+        ctx, _visualizer.spread_list_options(args, self.list_options)
+    )
+
+
 def _task_settings_option(ctx, param, value):
-  if value is None:
+  if not value:
     return None
   try:
     return _parse_task_settings(value)
@@ -563,7 +576,7 @@ def cli():
   pass
 
 
-@cli.command()
+@cli.command(cls=_SpaceSeparatedLists, list_options=("--settings",))
 @click.option(
     "--eval_name",
     default=None,
@@ -668,12 +681,13 @@ def cli():
 )
 @click.option(
     "--settings",
+    multiple=True,
+    metavar="SETTING...",
     callback=_task_settings_option,
-    default=None,
     help=(
-        "Comma-separated task settings of the released dataset to evaluate:"
-        f" {', '.join(_TASK_SETTINGS)} (default: all of them). Each setting is"
-        " a run of its own, one after another."
+        "Task settings of the released dataset to evaluate, separated by"
+        f" spaces: {', '.join(_TASK_SETTINGS)} (default: all of them). Each"
+        " setting is a run of its own, one after another."
     ),
 )
 @click.option(
@@ -1192,32 +1206,6 @@ def playground(toolset, port, api_version=DEFAULT_API_VERSION):
     sys.exit(1)
 
 
-class _SpaceSeparatedLists(click.Command):
-  """A command whose list options take values separated by spaces."""
-
-  def __init__(self, *args, list_options=(), **kwargs):
-    super().__init__(*args, **kwargs)
-    self.list_options = tuple(list_options)
-
-  def parse_args(self, ctx, args):
-    return super().parse_args(
-        ctx, _visualizer.spread_list_options(args, self.list_options)
-    )
-
-
-def _visualizer_settings_option(ctx, param, value):
-  if not value:
-    return None
-  if any("," in setting for setting in value):
-    raise click.BadParameter(
-        "separate task settings with spaces, for example --settings ST MT"
-    )
-  try:
-    return _parse_task_settings(",".join(value))
-  except ValueError as error:
-    raise click.BadParameter(str(error)) from error
-
-
 def _visualizer_references(inputs, settings, data_version):
   """The dataset references that one `multiverse visualize` call shows.
 
@@ -1256,7 +1244,7 @@ def _visualizer_references(inputs, settings, data_version):
     "--settings",
     multiple=True,
     metavar="SETTING...",
-    callback=_visualizer_settings_option,
+    callback=_task_settings_option,
     help=(
         "Task settings of the released dataset to show, separated by spaces:"
         f" {', '.join(_TASK_SETTINGS)} (default: all of them)."

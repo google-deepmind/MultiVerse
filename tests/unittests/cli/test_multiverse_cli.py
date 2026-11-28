@@ -2152,7 +2152,7 @@ class TestReleasedApiRuntimes(unittest.TestCase):
 
   def test_eval_settings_select_and_order_the_runs(self):
     result, _, runs = self._invoke_released_eval(
-        ["--eval_name", "my-model", "--settings", "mt, ST"]
+        ["--eval_name", "my-model", "--settings", "mt", "ST", "--limit", "2"]
     )
 
     self.assertEqual(result.exit_code, 0, result.output)
@@ -2199,7 +2199,7 @@ class TestReleasedApiRuntimes(unittest.TestCase):
     self.assertEqual(runs, [("my-model/ST", reference)])
 
   def test_eval_without_a_name_leaves_each_name_to_the_runner(self):
-    result, _, runs = self._invoke_released_eval(["--settings", "ST,IF"])
+    result, _, runs = self._invoke_released_eval(["--settings", "ST", "IF"])
 
     self.assertEqual(result.exit_code, 0, result.output)
     self.assertEqual([name for name, _ in runs], [None, None])
@@ -2240,9 +2240,11 @@ class TestReleasedApiRuntimes(unittest.TestCase):
 
   def test_eval_rejects_unknown_settings_and_versions(self):
     for arguments, message in (
-        (["--settings", "ST,XL"], "'XL' is not a task setting"),
-        (["--settings", "ST,st"], "named more than once"),
+        (["--settings", "ST", "XL"], "'XL' is not a task setting"),
+        (["--settings", "ST", "st"], "named more than once"),
         (["--settings", ""], "is not a task setting"),
+        (["--settings", "ST,MT"], "separate task settings with spaces"),
+        (["--settings"], "requires an argument"),
         (["--data_version", "latest"], "is not a data release"),
     ):
       with self.subTest(arguments=arguments):
@@ -2318,7 +2320,11 @@ class TestReleasedApiRuntimes(unittest.TestCase):
       with self.subTest(value=value):
         with self.assertRaises(ValueError):
           cli_runtime.normalize_data_version(value)
-    self.assertEqual(cli_runtime.parse_task_settings("MTIF,st"), ("MTIF", "ST"))
+    self.assertEqual(
+        cli_runtime.parse_task_settings(["MTIF", "st"]), ("MTIF", "ST")
+    )
+    with self.assertRaisesRegex(ValueError, "with spaces"):
+      cli_runtime.parse_task_settings(["MTIF,st"])
     self.assertEqual(
         cli_runtime.released_dataset_reference("MT", "v1.0.0"),
         "hf://datasets/google/MultiVerse@v1.0.0/data/MT",

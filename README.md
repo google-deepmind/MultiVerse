@@ -392,9 +392,10 @@ has a shipped configuration:
 
 ## Selecting tasks and models
 
-`--settings` takes one task setting or a comma-separated list of them, and an
-evaluation runs every task of each. To run a subset of one setting, pass that
-setting and `--samples` with one `task_id` or a comma-separated list of them.
+`--settings` takes one task setting or several separated by spaces, such as
+`--settings ST MT`, and an evaluation runs every task of each. To run a subset
+of one setting, pass that setting and `--samples` with one `task_id` or a
+comma-separated list of them.
 
 Use the [task explorer](https://multiverse-benchmark.com/deep-dive.html#explorer)
 to find `task_id` values.
