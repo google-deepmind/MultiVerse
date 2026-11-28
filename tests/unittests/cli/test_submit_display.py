@@ -319,7 +319,9 @@ def test_in_a_terminal_a_submission_is_drawn_and_its_output_is_logged(
   # The cursor that the display hid is shown again, and nothing follows the
   # next step.
   assert raw.rindex("\x1b[?25h") > raw.rindex("\x1b[?25l")
-  assert " ".join(text.split()).endswith("(or --trajectories_url URL).")
+  assert " ".join(text.split()).endswith(
+      "To submit, run the same command with --publish."
+  )
 
 
 def test_in_a_terminal_a_refused_submission_is_a_panel_with_its_reasons(
@@ -347,26 +349,23 @@ def test_in_a_terminal_a_refused_submission_is_a_panel_with_its_reasons(
 def test_in_a_terminal_a_usage_error_is_printed_as_the_module_wrote_it(
     folders, tmp_path
 ):
-  # The module ends with the status 2 before it reads an evaluation.
-  arguments = [
-      folders[0],
-      *_ENTRY_OPTIONS,
-      "--trajectories_url",
-      builders.ARCHIVE_URL,
-      "--trajectories_repo",
-      "trial-lab/trajectories",
-  ]
+  # The module ends with the status 2 before it reads an evaluation: the
+  # trajectory archive goes into the pull request and has no address to give.
+  arguments = [folders[0], *_ENTRY_OPTIONS, "--trajectories_repo", "a/b"]
 
   exit_code, _, text = _submit_in_a_terminal(tmp_path, arguments)
 
   assert exit_code == 2, text
-  assert "Give --trajectories_url or --trajectories_repo, not both." in (
-      text.splitlines()
+  assert "usage: multiverse submit" in text
+  assert text.splitlines()[-1] == (
+      "multiverse submit: error: unrecognized arguments: --trajectories_repo"
+      " a/b"
   )
   assert "╭" not in text
-  assert _console_logs(tmp_path) == [
-      "Give --trajectories_url or --trajectories_repo, not both.\n"
-  ]
+  # The console log holds the same: the usage and the error.
+  (log,) = _console_logs(tmp_path)
+  assert log.startswith("usage: multiverse submit")
+  assert log.splitlines()[-1] == text.splitlines()[-1]
 
 
 def test_in_a_terminal_the_help_is_printed_and_nothing_is_logged(tmp_path):

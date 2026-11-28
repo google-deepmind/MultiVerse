@@ -90,7 +90,7 @@ def test_four_finished_evaluations_give_a_valid_submission(
   score_path, archive_path = submit.write_submission(
       document, members, str(tmp_path)
   )
-  assert fmt.check_submission(document, REFERENCE, require_url=False) == []
+  assert fmt.check_submission(document, REFERENCE) == []
   with open(archive_path, "rb") as handle:
     assert fmt.check_archive(document, handle, REFERENCE) == []
   assert json.loads(Path(score_path).read_text(encoding="utf-8")) == document
@@ -155,7 +155,7 @@ def test_the_score_file_of_four_finished_evaluations(evaluation_folders):
     assert task["trajectory_sha256"] == fmt.sha256_hex(members[task_id])
   assert document["summary"]["Average"] == {"passed": 400, "scored": 400}
   # The archive does not exist yet: `write_submission` describes it.
-  assert document["trajectories"] == {"url": None, "sha256": "", "bytes": 0}
+  assert document["trajectories"] == {"sha256": "", "bytes": 0}
 
 
 def test_a_member_is_the_result_file_without_the_database_states(
@@ -614,7 +614,7 @@ def test_a_number_of_votes_shared_by_all_cases_is_stated_not_judged(tmp_path):
   assert document["run"]["verifier_votes"] == 1
   assert (
       "run.verifier_votes is 1; the leaderboard requires 3"
-      in fmt.check_submission(document, REFERENCE, require_url=False)
+      in fmt.check_submission(document, REFERENCE)
   )
 
 
@@ -1223,7 +1223,7 @@ def test_an_incomplete_evaluation_is_found_by_the_check_of_the_score_file(
   submit.write_submission(document, members, str(tmp_path / "out"))
 
   assert collected.errors == []
-  assert fmt.check_submission(document, REFERENCE, require_url=False) == [
+  assert fmt.check_submission(document, REFERENCE) == [
       "392 validation tasks have no result, for example"
       f" {sorted(set(REFERENCE['tasks']) - set(document['tasks']))[0]}"
   ]
@@ -1806,11 +1806,11 @@ def test_cases_run_again_under_a_larger_context_window_are_listed_apart(
           "settings": {**builders.MODEL_SETTINGS, "context_window": 524288},
       },
   ]
-  assert fmt.check_submission(document, REFERENCE, require_url=False) != []
+  assert fmt.check_submission(document, REFERENCE) != []
   score_path, archive_path = submit.write_submission(
       document, members, str(tmp_path / "out")
   )
-  assert fmt.check_submission(document, REFERENCE, require_url=False) == []
+  assert fmt.check_submission(document, REFERENCE) == []
   with open(archive_path, "rb") as handle:
     assert fmt.check_archive(document, handle, REFERENCE) == []
 

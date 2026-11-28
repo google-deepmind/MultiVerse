@@ -62,7 +62,12 @@ REQUIRED_CHECKS = (FINAL_ASSERTION, "dblevel")
 PASS, FAIL, NOT_APPLICABLE = "pass", "fail", "not_applicable"
 VERDICTS = (PASS, FAIL, NOT_APPLICABLE)
 
-MAX_ARCHIVE_BYTES = 512 * 1024 * 1024
+# The two files of a submission are `<entry>.json`, the score file, and the
+# trajectory archive beside it under this ending.
+ARCHIVE_SUFFIX = ".trajectories.tar.gz"
+# A trajectory archive is a file of the leaderboard repository, and GitHub
+# refuses a file of more than 100 MB.
+MAX_ARCHIVE_BYTES = 95 * 1024 * 1024
 MAX_MEMBER_BYTES = 64 * 1024 * 1024
 MAX_UNPACKED_BYTES = 4 * 1024 * 1024 * 1024
 # The limit the leaderboard repository puts on a submitted score file.
@@ -213,6 +218,19 @@ def model_id_of(name: str) -> str:
 def entry_id_of(model_id: str, harness: str) -> str:
   """Return the identifier of an entry: a model under a harness."""
   return f"{model_id}-{harness}"
+
+
+def score_file_path(release: str, entry_id: str) -> str:
+  """Return where the leaderboard repository keeps the score file of an entry."""
+  return f"submissions/{release}/{entry_id}.json"
+
+
+def archive_path(release: str, entry_id: str) -> str:
+  """Return where the leaderboard repository keeps an entry's trajectories.
+
+  The archive lies beside the score file, which names it by sha256 and size.
+  """
+  return f"submissions/{release}/{entry_id}{ARCHIVE_SUFFIX}"
 
 
 def task_id_of(sample_id: Any) -> str | None:
@@ -1011,9 +1029,7 @@ def _check_tasks(tasks: Any, reference: dict, errors: list[str]) -> None:
         )
 
 
-def check_submission(
-    document: Any, reference: dict, *, require_url: bool = True
-) -> list[str]:
+def check_submission(document: Any, reference: dict) -> list[str]:
   """Return every reason a score file is not acceptable, or an empty list.
 
   `reference` describes the release a submission is for: the required run
@@ -1084,17 +1100,7 @@ def check_submission(
             " file: its numbers of tasks must add up to their number"
         )
   trajectories = document["trajectories"]
-  if _keys(
-      trajectories, "trajectories", ("url", "sha256", "bytes"), (), errors
-  ):
-    if trajectories["url"] is None:
-      if require_url:
-        errors.append(
-            "trajectories.url is missing: upload the trajectory archive and"
-            " give its public address"
-        )
-    elif not _url(trajectories["url"]):
-      errors.append("trajectories.url must be an https address")
+  if _keys(trajectories, "trajectories", ("sha256", "bytes"), (), errors):
     if not (
         isinstance(trajectories["sha256"], str)
         and _SHA256.fullmatch(trajectories["sha256"])

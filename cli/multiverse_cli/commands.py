@@ -1443,7 +1443,7 @@ def submit(arguments):
   per task setting, given by the one name they were saved under or folder by
   folder, checks that they can be compared with the leaderboard's entries,
   and writes a score file and a trajectory archive. With --publish it opens
-  the pull request that adds the score file to the leaderboard.
+  the pull request that adds the two files to the leaderboard.
   Run `multiverse submit --help` for the options.
   """
   # The options are defined once, by the module that runs the command.

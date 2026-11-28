@@ -16,40 +16,53 @@
 
 import base64
 import hashlib
-import http.client
 import io
 import json
 import re
 import subprocess
-import sys
-import types
 import urllib.error
 import urllib.request
 
 import pytest
 
 from multiverse.leaderboard import publish
+from multiverse.leaderboard import submission_format as fmt
 from tests.unittests.multiverse.leaderboard import builders
 
 REPOSITORY = publish.LEADERBOARD_REPOSITORY
 FORK = "ana/multiverse-benchmark.github.io"
 START = "a1" * 20
+START_TREE = "a2" * 20
+TREE = "b1" * 20
+COMMIT = "c1" * 20
 SCORE_PATH = f"submissions/v1.1.0/{builders.ENTRY_ID}.json"
+ARCHIVE_PATH = f"submissions/v1.1.0/{builders.ENTRY_ID}.trajectories.tar.gz"
 PULL_URL = f"https://github.com/{REPOSITORY}/pull/7"
 SCORE_FILE = (
     '{"format": "multiverse-leaderboard-submission", "é": 1}\n'.encode()
 )
+# What stands in for the trajectory archive: the sender does not open it.
+ARCHIVE = bytes(range(256)) * 40
 TITLE = "Leaderboard submission: Trial Model (bare, v1.1.0 validation)"
 BRANCH = re.compile(rf"submission/{builders.ENTRY_ID}-\d{{8}}-\d{{6}}")
 NOT_FOUND = (404, {"message": "Not Found"})
+# The four steps that write to the repository the branch is made in.
+STEPS = ("/git/blobs", "/git/trees", "/git/commits", "/git/refs")
+
+
+def blob_sha(data):
+  """Return the name the fake GitHub gives a stored file."""
+  return hashlib.sha1(data).hexdigest()
 
 
 class FakeGitHub:
   """Answers the GitHub calls of `open_pull_request` and records them.
 
   `push` says whether the token can write to the leaderboard repository.
-  `branch_failures` is how many times creating the branch fails before it
-  succeeds. `refuse` maps a (method, path) to the answer to give instead.
+  `failures` maps the ending of a step's path (one of `STEPS`) to how many
+  times the step fails before it succeeds. `refuse` maps a (method, path) to
+  the answer to give instead. `archive_answer` is the answer to the request
+  that stores the archive.
   """
 
   def __init__(
@@ -57,20 +70,22 @@ class FakeGitHub:
       *,
       push=False,
       base="main",
-      branch_failures=0,
-      existing_sha=None,
+      failures=None,
       refuse=None,
+      archive_answer=None,
   ):
     self.head = REPOSITORY if push else FORK
     self.calls = []
+    self.options = []
     self._push = push
     self._base = base
-    self._branch_failures = branch_failures
-    self._existing_sha = existing_sha
+    self._failures = failures or {}
     self._refuse = refuse or {}
+    self._archive_answer = archive_answer
 
-  def __call__(self, method, path, body=None):
+  def __call__(self, method, path, body=None, **options):
     self.calls.append((method, path, body))
+    self.options.append(options)
     if (method, path) in self._refuse:
       return self._refuse[(method, path)]
     if (method, path) == ("GET", "/user"):
@@ -88,20 +103,25 @@ class FakeGitHub:
         f"/repos/{REPOSITORY}/git/ref/heads/{self._base}",
     ):
       return 200, {"ref": f"refs/heads/{self._base}", "object": {"sha": START}}
-    if (method, path) == ("POST", f"/repos/{self.head}/git/refs"):
-      if len(self.bodies("POST", "/git/refs")) <= self._branch_failures:
-        return 422, {"message": "Object does not exist"}
-      return 201, {"ref": body["ref"]}
+    if (method, path) == ("GET", f"/repos/{REPOSITORY}/git/commits/{START}"):
+      return 200, {"sha": START, "tree": {"sha": START_TREE}}
     if (method, path) == ("POST", f"/repos/{FORK}/merge-upstream"):
       return 200, {"merge_type": "fast-forward"}
-    if method == "GET" and path.startswith(
-        f"/repos/{self.head}/contents/{SCORE_PATH}?ref="
-    ):
-      if self._existing_sha:
-        return 200, {"path": SCORE_PATH, "sha": self._existing_sha}
-      return NOT_FOUND
-    if (method, path) == ("PUT", f"/repos/{self.head}/contents/{SCORE_PATH}"):
-      return 201, {"content": {"path": SCORE_PATH}}
+    for step in STEPS:
+      if (method, path) == ("POST", f"/repos/{self.head}{step}"):
+        if len(self.bodies("POST", step)) <= self._failures.get(step, 0):
+          return 422, {"message": "Object does not exist"}
+        if step == "/git/blobs":
+          assert body["encoding"] == "base64"
+          data = base64.b64decode(body["content"])
+          if data == ARCHIVE and self._archive_answer is not None:
+            return self._archive_answer
+          return 201, {"sha": blob_sha(data)}
+        if step == "/git/trees":
+          return 201, {"sha": TREE}
+        if step == "/git/commits":
+          return 201, {"sha": COMMIT}
+        return 201, {"ref": body["ref"]}
     if (method, path) == ("POST", f"/repos/{REPOSITORY}/pulls"):
       return 201, {"html_url": PULL_URL, "number": 7}
     return NOT_FOUND
@@ -115,25 +135,60 @@ class FakeGitHub:
     ]
 
   def steps(self):
-    """Return the calls as text, with the name of the branch left out."""
+    """Return the calls as text."""
+    return [f"{method} {path}" for method, path, _ in self.calls]
+
+  def stored(self):
+    """Return the files that were stored, in the order they were sent."""
     return [
-        f"{method} {BRANCH.sub('BRANCH', path)}"
-        for method, path, _ in self.calls
+        base64.b64decode(body["content"])
+        for body in self.bodies("POST", "/git/blobs")
     ]
 
 
-def open_pull_request(document, github, **options):
+@pytest.fixture
+def submission(valid, tmp_path):
+  """A score file and, beside it, the archive that it names."""
+  document, _ = valid
+  path = tmp_path / (builders.ENTRY_ID + fmt.ARCHIVE_SUFFIX)
+  path.write_bytes(ARCHIVE)
+  document["trajectories"] = {
+      "sha256": hashlib.sha256(ARCHIVE).hexdigest(),
+      "bytes": len(ARCHIVE),
+  }
+  return document, str(path)
+
+
+def open_pull_request(submission, github):
+  document, archive = submission
   waits = []
   url = publish.open_pull_request(
       document,
       SCORE_FILE,
+      archive,
       REPOSITORY,
       "trial-token",
       call=github,
       wait=waits.append,
-      **options,
   )
   return url, waits
+
+
+def refused_pull_request(submission, github):
+  """Return the error of an attempt that must fail, and its waits."""
+  document, archive = submission
+  waits = []
+  with pytest.raises(publish.PublishError) as refused:
+    publish.open_pull_request(
+        document,
+        SCORE_FILE,
+        archive,
+        REPOSITORY,
+        "trial-token",
+        call=github,
+        wait=waits.append,
+    )
+  return str(refused.value), waits
 
 
 # ---------------------------------------------------------------------------
@@ -141,11 +196,13 @@ def open_pull_request(document, github, **options):
 # ---------------------------------------------------------------------------
 
 
-def test_with_push_permission_the_branch_is_in_the_repository_itself(valid):
-  document, _ = valid
+def test_with_push_permission_the_branch_is_in_the_repository_itself(
+    submission,
+):
+  document, _ = submission
   github = FakeGitHub(push=True)
 
-  url, waits = open_pull_request(document, github)
+  url, waits = open_pull_request(submission, github)
 
   assert url == PULL_URL
   assert waits == []
@@ -153,21 +210,41 @@ def test_with_push_permission_the_branch_is_in_the_repository_itself(valid):
       "GET /user",
       f"GET /repos/{REPOSITORY}",
       f"GET /repos/{REPOSITORY}/git/ref/heads/main",
+      f"GET /repos/{REPOSITORY}/git/commits/{START}",
+      f"POST /repos/{REPOSITORY}/git/blobs",
+      f"POST /repos/{REPOSITORY}/git/blobs",
+      f"POST /repos/{REPOSITORY}/git/trees",
+      f"POST /repos/{REPOSITORY}/git/commits",
       f"POST /repos/{REPOSITORY}/git/refs",
-      f"GET /repos/{REPOSITORY}/contents/{SCORE_PATH}?ref=BRANCH",
-      f"PUT /repos/{REPOSITORY}/contents/{SCORE_PATH}",
       f"POST /repos/{REPOSITORY}/pulls",
   ]
+  # The score file is stored first, then the archive.
+  assert github.stored() == [SCORE_FILE, ARCHIVE]
+  # One commit on the leaderboard's newest commit holds both files.
+  (tree,) = github.bodies("POST", "/git/trees")
+  assert tree == {
+      "base_tree": START_TREE,
+      "tree": [
+          {
+              "path": SCORE_PATH,
+              "mode": "100644",
+              "type": "blob",
+              "sha": blob_sha(SCORE_FILE),
+          },
+          {
+              "path": ARCHIVE_PATH,
+              "mode": "100644",
+              "type": "blob",
+              "sha": blob_sha(ARCHIVE),
+          },
+      ],
+  }
+  (commit,) = github.bodies("POST", "/git/commits")
+  assert commit == {"message": TITLE, "tree": TREE, "parents": [START]}
   (new_branch,) = github.bodies("POST", "/git/refs")
   branch = new_branch["ref"].removeprefix("refs/heads/")
   assert BRANCH.fullmatch(branch)
-  assert new_branch == {"ref": f"refs/heads/{branch}", "sha": START}
-  (commit,) = github.bodies("PUT", SCORE_PATH)
-  assert commit == {
-      "message": TITLE,
-      "content": base64.b64encode(SCORE_FILE).decode(),
-      "branch": branch,
-  }
+  assert new_branch == {"ref": f"refs/heads/{branch}", "sha": COMMIT}
   (pull,) = github.bodies("POST", "/pulls")
   assert pull == {
       "title": TITLE,
@@ -179,11 +256,13 @@ def test_with_push_permission_the_branch_is_in_the_repository_itself(valid):
   }
 
 
-def test_without_push_permission_the_pull_request_comes_from_a_fork(valid):
-  document, _ = valid
+def test_without_push_permission_the_pull_request_comes_from_a_fork(
+    submission,
+):
+  document, _ = submission
   github = FakeGitHub(push=False)
 
-  url, waits = open_pull_request(document, github)
+  url, waits = open_pull_request(submission, github)
 
   assert url == PULL_URL
   # The fork was ready at once: no wait, and no call to bring it up to date.
@@ -194,20 +273,21 @@ def test_without_push_permission_the_pull_request_comes_from_a_fork(valid):
       f"POST /repos/{REPOSITORY}/forks",
       # The start commit is read from the leaderboard, never from the fork.
       f"GET /repos/{REPOSITORY}/git/ref/heads/main",
+      f"GET /repos/{REPOSITORY}/git/commits/{START}",
+      f"POST /repos/{FORK}/git/blobs",
+      f"POST /repos/{FORK}/git/blobs",
+      f"POST /repos/{FORK}/git/trees",
+      f"POST /repos/{FORK}/git/commits",
       f"POST /repos/{FORK}/git/refs",
-      f"GET /repos/{FORK}/contents/{SCORE_PATH}?ref=BRANCH",
-      f"PUT /repos/{FORK}/contents/{SCORE_PATH}",
       f"POST /repos/{REPOSITORY}/pulls",
   ]
   assert github.bodies("POST", "/forks") == [{"default_branch_only": True}]
+  assert github.stored() == [SCORE_FILE, ARCHIVE]
+  assert github.bodies("POST", "/git/commits")[0]["parents"] == [START]
   (new_branch,) = github.bodies("POST", "/git/refs")
   branch = new_branch["ref"].removeprefix("refs/heads/")
   assert BRANCH.fullmatch(branch)
-  assert new_branch["sha"] == START
-  (commit,) = github.bodies("PUT", SCORE_PATH)
-  assert base64.b64decode(commit["content"]) == SCORE_FILE
-  assert commit["branch"] == branch
-  assert "sha" not in commit
+  assert new_branch["sha"] == COMMIT
   (pull,) = github.bodies("POST", "/pulls")
   assert pull["head"] == f"ana:{branch}"
   assert pull["base"] == "main"
@@ -215,128 +295,180 @@ def test_without_push_permission_the_pull_request_comes_from_a_fork(valid):
   assert pull["body"] == publish.pull_request_body(document)
 
 
-@pytest.mark.parametrize("failures", [1, 2])
-def test_a_fork_that_is_ready_after_a_moment(valid, failures):
-  document, _ = valid
-  github = FakeGitHub(branch_failures=failures)
+def test_the_archive_is_sent_once_with_a_long_time_to_answer(submission):
+  github = FakeGitHub()
 
-  url, waits = open_pull_request(document, github)
+  open_pull_request(submission, github)
+
+  sent = [
+      options
+      for (_, path, _), options in zip(github.calls, github.options)
+      if path.endswith("/git/blobs")
+  ]
+  # Only the request that carries the archive is given more time.
+  assert sent == [{}, {"timeout": publish._ARCHIVE_TIMEOUT}]
+  assert publish._ARCHIVE_TIMEOUT > publish._TIMEOUT
+  assert all(
+      options == {}
+      for (_, path, _), options in zip(github.calls, github.options)
+      if not path.endswith("/git/blobs")
+  )
+
+
+def test_an_entry_that_is_corrected_is_sent_like_a_new_one(submission):
+  # The commit names both paths on the leaderboard's newest tree: a file
+  # that is there already is replaced, and none has to be read first.
+  github = FakeGitHub()
+
+  url, _ = open_pull_request(submission, github)
+
+  assert url == PULL_URL
+  assert not any("/contents/" in step for step in github.steps())
+  assert [method for method, _, _ in github.calls].count("PUT") == 0
+  (tree,) = github.bodies("POST", "/git/trees")
+  assert tree["base_tree"] == START_TREE
+  assert [item["path"] for item in tree["tree"]] == [SCORE_PATH, ARCHIVE_PATH]
+
+
+@pytest.mark.parametrize("failures", [1, 2])
+def test_a_fork_that_is_ready_after_a_moment(submission, failures):
+  github = FakeGitHub(failures={"/git/blobs": failures})
+
+  url, waits = open_pull_request(submission, github)
 
   assert url == PULL_URL
   assert waits == [2] * failures
-  bodies = github.bodies("POST", "/git/refs")
-  assert len(bodies) == failures + 1
-  # Every attempt asks for the same branch at the same commit.
-  assert all(body == bodies[0] for body in bodies)
+  # The small score file is tried until the fork takes it; the archive is
+  # sent once, after that.
+  assert github.stored() == [SCORE_FILE] * (failures + 1) + [ARCHIVE]
   assert github.bodies("POST", "/merge-upstream") == []
-  assert github.steps()[-3:] == [
-      f"GET /repos/{FORK}/contents/{SCORE_PATH}?ref=BRANCH",
-      f"PUT /repos/{FORK}/contents/{SCORE_PATH}",
+  assert github.steps()[-4:] == [
+      f"POST /repos/{FORK}/git/trees",
+      f"POST /repos/{FORK}/git/commits",
+      f"POST /repos/{FORK}/git/refs",
       f"POST /repos/{REPOSITORY}/pulls",
   ]
 
 
+@pytest.mark.parametrize("step", ["/git/trees", "/git/commits", "/git/refs"])
 @pytest.mark.parametrize("failures", [3, 4, 30])
-def test_a_fork_that_stays_behind_is_brought_up_to_date_once(valid, failures):
-  document, _ = valid
-  github = FakeGitHub(branch_failures=failures)
+def test_a_fork_that_stays_behind_is_brought_up_to_date_once(
+    submission, step, failures
+):
+  github = FakeGitHub(failures={step: failures})
 
-  url, waits = open_pull_request(document, github)
+  url, waits = open_pull_request(submission, github)
 
   assert url == PULL_URL
   assert waits == [2] * failures
-  assert len(github.bodies("POST", "/git/refs")) == failures + 1
+  bodies = github.bodies("POST", step)
+  assert len(bodies) == failures + 1
+  # Every attempt asks for the same thing.
+  assert all(body == bodies[0] for body in bodies)
   assert github.bodies("POST", "/merge-upstream") == [{"branch": "main"}]
-  # After the branch could not be made three times, before the next attempt.
-  create = f"POST /repos/{FORK}/git/refs"
-  assert github.steps()[4:9] == [
-      create,
-      create,
-      create,
+  # After the step failed three times, before the next attempt.
+  attempt = f"POST /repos/{FORK}{step}"
+  first = github.steps().index(attempt)
+  assert github.steps()[first : first + 5] == [
+      attempt,
+      attempt,
+      attempt,
       f"POST /repos/{FORK}/merge-upstream",
-      create,
+      attempt,
   ]
+  # The files were stored once each.
+  assert github.stored() == [SCORE_FILE, ARCHIVE]
 
 
-def test_a_fork_that_is_never_ready_ends_the_attempt(valid):
-  document, _ = valid
-  github = FakeGitHub(branch_failures=1000)
-  waits = []
+def test_a_fork_that_is_never_ready_ends_the_attempt(submission):
+  github = FakeGitHub(failures={"/git/trees": 1000})
 
-  with pytest.raises(publish.PublishError) as refused:
-    publish.open_pull_request(
-        document,
-        SCORE_FILE,
-        REPOSITORY,
-        "trial-token",
-        call=github,
-        wait=waits.append,
-    )
+  message, waits = refused_pull_request(submission, github)
 
   # The error names the fork and says what to do about one that is stale.
-  assert str(refused.value) == (
-      f"The branch could not be created in your fork {FORK} (Object does not"
-      f" exist). If the fork is out of date with {REPOSITORY}, delete it on"
-      " GitHub and run the command again."
+  assert message == (
+      "GitHub could not add the two files to the leaderboard's newest commit"
+      f" in your fork {FORK} (Object does not exist). If the fork is out of"
+      f" date with {REPOSITORY}, delete it on GitHub and run the command"
+      " again."
   )
   assert waits == [2] * 30
-  assert len(github.bodies("POST", "/git/refs")) == 31
+  assert len(github.bodies("POST", "/git/trees")) == 31
   assert len(github.bodies("POST", "/merge-upstream")) == 1
   # Nothing is committed and no pull request is opened.
-  assert github.steps()[-1] == f"POST /repos/{FORK}/git/refs"
-  assert github.bodies("PUT", SCORE_PATH) == []
+  assert github.steps()[-1] == f"POST /repos/{FORK}/git/trees"
+  assert github.bodies("POST", "/git/commits") == []
+  assert github.bodies("POST", "/git/refs") == []
   assert github.bodies("POST", "/pulls") == []
 
 
-def test_with_push_permission_a_branch_that_cannot_be_made_raises_at_once(
-    valid,
+@pytest.mark.parametrize(
+    "step, what",
+    [
+        ("/git/blobs", "store the score file"),
+        ("/git/trees", "add the two files to the leaderboard's newest commit"),
+        ("/git/commits", "commit the submission"),
+        ("/git/refs", "create the branch"),
+    ],
+)
+def test_with_push_permission_a_step_that_fails_raises_at_once(
+    submission, step, what
 ):
-  document, _ = valid
-  github = FakeGitHub(push=True, branch_failures=1)
-  waits = []
+  github = FakeGitHub(push=True, failures={step: 1})
 
-  with pytest.raises(publish.PublishError, match="create the branch"):
-    publish.open_pull_request(
-        document,
-        SCORE_FILE,
-        REPOSITORY,
-        "trial-token",
-        call=github,
-        wait=waits.append,
-    )
+  message, waits = refused_pull_request(submission, github)
 
+  assert message.startswith(f"GitHub refused to {what}")
+  assert message.endswith(f" in {REPOSITORY}: 422 Object does not exist")
   assert waits == []
-  assert len(github.bodies("POST", "/git/refs")) == 1
+  assert len(github.bodies("POST", step)) == 1
   assert github.bodies("POST", "/merge-upstream") == []
-  assert github.steps()[-1] == f"POST /repos/{REPOSITORY}/git/refs"
+  assert github.steps()[-1] == f"POST /repos/{REPOSITORY}{step}"
+
+
+@pytest.mark.parametrize("step", STEPS)
+def test_a_token_the_fork_refuses_is_not_retried(submission, step):
+  github = FakeGitHub(
+      refuse={
+          ("POST", f"/repos/{FORK}{step}"): (
+              403,
+              {"message": "Resource not accessible"},
+          )
+      }
+  )
+
+  message, waits = refused_pull_request(submission, github)
+
+  assert message.startswith("GitHub refused to ")
+  assert message.endswith(f" in {FORK}: 403 Resource not accessible")
+  assert waits == []
+  assert len(github.bodies("POST", step)) == 1
+  assert github.bodies("POST", "/merge-upstream") == []
+  assert github.bodies("POST", "/pulls") == []
+
+
+def test_an_archive_the_fork_does_not_take_is_not_sent_again(submission):
+  # The fork took the score file, so it is ready: the archive is not sent a
+  # second time.
+  github = FakeGitHub(archive_answer=(502, "Bad Gateway"))
+
+  message, waits = refused_pull_request(submission, github)
+
+  assert message == (
+      f"GitHub refused to store the trajectory archive in {FORK}: 502 Bad"
+      " Gateway"
+  )
+  assert waits == []
+  assert github.stored() == [SCORE_FILE, ARCHIVE]
+  assert github.bodies("POST", "/git/trees") == []
 
 
 @pytest.mark.parametrize("push", [True, False])
-def test_an_existing_score_file_is_replaced_by_its_sha(valid, push):
-  document, _ = valid
-  github = FakeGitHub(push=push, existing_sha="b2" * 20)
+def test_the_default_branch_of_the_leaderboard_is_the_base(submission, push):
+  failures = {} if push else {"/git/trees": 3}
+  github = FakeGitHub(push=push, base="trunk", failures=failures)
 
-  url, _ = open_pull_request(document, github)
-
-  assert url == PULL_URL
-  (commit,) = github.bodies("PUT", SCORE_PATH)
-  assert commit["sha"] == "b2" * 20
-  assert base64.b64decode(commit["content"]) == SCORE_FILE
-  # The file is looked up on the new branch, where it is committed.
-  (lookup,) = [
-      step
-      for step in github.steps()
-      if step.startswith("GET") and "contents" in step
-  ]
-  assert lookup == f"GET /repos/{github.head}/contents/{SCORE_PATH}?ref=BRANCH"
-
-
-@pytest.mark.parametrize("push", [True, False])
-def test_the_default_branch_of_the_leaderboard_is_the_base(valid, push):
-  document, _ = valid
-  github = FakeGitHub(push=push, base="trunk", branch_failures=0 if push else 3)
-
-  open_pull_request(document, github)
+  open_pull_request(submission, github)
 
   assert f"GET /repos/{REPOSITORY}/git/ref/heads/trunk" in github.steps()
   assert github.bodies("POST", "/pulls")[0]["base"] == "trunk"
@@ -386,17 +518,23 @@ def test_the_default_branch_of_the_leaderboard_is_the_base(valid, push):
         ),
         (
             False,
-            "PUT",
-            f"/repos/{FORK}/contents/{SCORE_PATH}",
-            (409, {"message": "Conflict"}),
-            f"GitHub refused to commit {SCORE_PATH}: 409 Conflict",
+            "GET",
+            f"/repos/{REPOSITORY}/git/commits/{START}",
+            NOT_FOUND,
+            (
+                f"GitHub refused to read the newest commit of {REPOSITORY}: 404"
+                " Not Found"
+            ),
         ),
         (
             True,
-            "PUT",
-            f"/repos/{REPOSITORY}/contents/{SCORE_PATH}",
+            "POST",
+            f"/repos/{REPOSITORY}/git/trees",
             (422, {"message": "Invalid request"}),
-            f"GitHub refused to commit {SCORE_PATH}: 422 Invalid request",
+            (
+                "GitHub refused to add the two files to the leaderboard's"
+                f" newest commit in {REPOSITORY}: 422 Invalid request"
+            ),
         ),
         (
             False,
@@ -415,21 +553,21 @@ def test_the_default_branch_of_the_leaderboard_is_the_base(valid, push):
     ],
 )
 def test_a_refused_request_raises_and_ends_the_attempt(
-    valid, push, method, path, answer, message
+    submission, push, method, path, answer, message
 ):
-  document, _ = valid
   github = FakeGitHub(push=push, refuse={(method, path): answer})
 
-  with pytest.raises(publish.PublishError) as refused:
-    open_pull_request(document, github)
+  refused, _ = refused_pull_request(submission, github)
 
-  assert str(refused.value) == message
+  assert refused == message
   # The refused call is the last one.
   assert github.calls[-1][:2] == (method, path)
 
 
-def test_the_token_reaches_github_when_no_call_is_given(valid, monkeypatch):
-  document, _ = valid
+def test_the_token_reaches_github_when_no_call_is_given(
+    submission, monkeypatch
+):
+  document, archive = submission
   github = FakeGitHub(push=True)
   tokens = []
 
@@ -440,15 +578,77 @@ def test_the_token_reaches_github_when_no_call_is_given(valid, monkeypatch):
   monkeypatch.setattr(publish, "_github", client)
 
   url = publish.open_pull_request(
-      document, SCORE_FILE, REPOSITORY, "trial-token"
+      document, SCORE_FILE, archive, REPOSITORY, "trial-token"
   )
 
   assert url == PULL_URL
   assert tokens == ["trial-token"]
 
 
-def test_submission_path_is_the_place_of_a_score_file_in_the_leaderboard():
-  assert publish.submission_path("v1.1.0", "trial_model-bare") == SCORE_PATH
+# ---------------------------------------------------------------------------
+# The archive that is sent.
+# ---------------------------------------------------------------------------
+
+
+def test_an_archive_over_the_limit_is_refused_before_any_request(
+    submission, monkeypatch
+):
+  monkeypatch.setattr(fmt, "MAX_ARCHIVE_BYTES", len(ARCHIVE) - 1)
+  github = FakeGitHub()
+
+  message, _ = refused_pull_request(submission, github)
+
+  assert message == (
+      "The trajectory archive is 0.0 MB; the leaderboard repository takes an"
+      " archive of at most 0.0 MB."
+  )
+  assert github.calls == []
+
+
+def test_an_archive_at_the_limit_is_sent(submission, monkeypatch):
+  monkeypatch.setattr(fmt, "MAX_ARCHIVE_BYTES", len(ARCHIVE))
+
+  url, _ = open_pull_request(submission, FakeGitHub())
+
+  assert url == PULL_URL
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda named: named.update(sha256="0" * 64),
+        lambda named: named.update(bytes=named["bytes"] + 1),
+    ],
+)
+def test_a_file_that_the_score_file_does_not_name_is_not_sent(
+    submission, change
+):
+  document, archive = submission
+  change(document["trajectories"])
+  github = FakeGitHub()
+
+  message, _ = refused_pull_request(submission, github)
+
+  assert message == (
+      f"{archive} is not the trajectory archive that the score file names (its"
+      " size or sha256 differs). Run `multiverse submit` again; it writes"
+      " both files."
+  )
+  assert github.calls == []
+
+
+def test_an_archive_that_is_not_there_is_reported(submission, tmp_path):
+  document, _ = submission
+  github = FakeGitHub()
+
+  message, _ = refused_pull_request(
+      (document, str(tmp_path / "missing.tar.gz")), github
+  )
+
+  assert message.startswith(
+      f"The trajectory archive {tmp_path / 'missing.tar.gz'} cannot be read:"
+  )
+  assert github.calls == []
 
 
 # ---------------------------------------------------------------------------
@@ -473,11 +673,25 @@ def test_pull_request_body_names_the_model_and_gives_the_five_rates(valid):
   assert "| Harness | bare |" in body
   assert "| Submitter | Trial Lab |" in body
   assert "| Code | 1f1f1f1f1f1f, 2e2e2e2e2e2e |" in body
-  assert f"| Trajectories | {builders.ARCHIVE_URL} |" in body
   assert "| Average | ST | IF | MT | MTIF |" in body
   assert "| 75.2 | 100.0 | 51.0 | 87.0 | 63.0 |" in body
   assert "the validation set of v1.1.0" in body
   assert body.endswith("\n")
+
+
+def test_pull_request_body_names_the_two_files_of_the_submission(valid):
+  document, _ = valid
+  document["trajectories"] = {"sha256": "5e" * 32, "bytes": 14467310}
+
+  body = publish.pull_request_body(document)
+
+  assert f"| Score file | `{SCORE_PATH}` |" in body
+  assert (
+      f"| Trajectory archive | `{ARCHIVE_PATH}`, 13.8 MB, sha256"
+      f" `{'5e' * 32}` |"
+  ) in body
+  # No address: the archive is a file of the pull request.
+  assert "http" not in body
 
 
 def test_pull_request_body_rounds_the_rates_to_one_decimal(valid):
@@ -522,31 +736,28 @@ def test_pull_request_body_lists_the_paths_that_differ_from_the_public_code(
   assert "not determined" not in listed
 
 
+def test_the_pull_request_names_the_tasks_that_were_run_again(valid):
+  document, _ = valid
+  first, second = sorted(document["tasks"])[:2]
+  document["tasks"][first]["attempts"] = {"scored": 2, "skipped": 0}
+  document["tasks"][second]["attempts"] = {"scored": 1, "skipped": 3}
+
+  body = publish.pull_request_body(document)
+
+  assert "| Tasks run again after a scored result | 1 |" in body
+  assert "| Tasks retried after an infrastructure failure | 1 |" in body
+  assert "| Limit on one model request | 240 s |" in body
+
+
 # ---------------------------------------------------------------------------
-# The public address of the archive.
+# The GitHub token and the GitHub client.
 # ---------------------------------------------------------------------------
 
 
 class Response(io.BytesIO):
-  """What `urlopen` returns: a body to read, in a `with` block.
-
-  With `breaks_off`, reading past the body raises it, as a connection that
-  is lost before the end of the file does.
-  """
+  """What `urlopen` returns: a body to read, in a `with` block."""
 
   status = 200
-
-  def __init__(self, body, breaks_off=None):
-    super().__init__(body)
-    self.taken = 0
-    self._breaks_off = breaks_off
-
-  def read(self, size=-1):
-    data = super().read(size)
-    if not data and self._breaks_off is not None:
-      raise self._breaks_off
-    self.taken += len(data)
-    return data
 
 
 class Served:
@@ -555,16 +766,13 @@ class Served:
   def __init__(self):
     self.body = b""
     self.error = None
-    self.breaks_off = None
     self.requests = []
-    self.response = None
 
   def urlopen(self, request, timeout=None):
     self.requests.append((request, timeout))
     if self.error is not None:
       raise self.error
-    self.response = Response(self.body, self.breaks_off)
-    return self.response
+    return Response(self.body)
 
 
 @pytest.fixture
@@ -572,235 +780,6 @@ def served(monkeypatch):
   server = Served()
   monkeypatch.setattr(urllib.request, "urlopen", server.urlopen)
   return server
-
-
-ARCHIVE = bytes(range(256)) * 40
-
-
-def sha256(data):
-  return hashlib.sha256(data).hexdigest()
-
-
-def test_an_address_that_returns_the_archive_passes(served):
-  served.body = ARCHIVE
-
-  publish.verify_archive_url(
-      builders.ARCHIVE_URL, sha256(ARCHIVE), len(ARCHIVE)
-  )
-
-  ((request, timeout),) = served.requests
-  assert request.full_url == builders.ARCHIVE_URL
-  assert request.get_method() == "GET"
-  assert request.get_header("User-agent") == "multiverse-submit"
-  # Without a credential: the address must be public.
-  assert request.get_header("Authorization") is None
-  assert timeout
-
-
-def test_an_archive_larger_than_one_read_passes(served):
-  served.body = ARCHIVE * 300  # More than the megabyte read at a time.
-  assert len(served.body) > 2 * (1 << 20)
-
-  publish.verify_archive_url(
-      builders.ARCHIVE_URL, sha256(served.body), len(served.body)
-  )
-
-
-def test_an_address_that_returns_other_bytes_raises(served):
-  served.body = ARCHIVE[:-1] + b"\x00"
-  assert len(served.body) == len(ARCHIVE)
-
-  with pytest.raises(
-      publish.PublishError, match="is not the trajectory archive"
-  ):
-    publish.verify_archive_url(
-        builders.ARCHIVE_URL, sha256(ARCHIVE), len(ARCHIVE)
-    )
-
-
-@pytest.mark.parametrize(
-    "body",
-    [ARCHIVE[:-1], ARCHIVE + b"\x00", b"", b"<html>Sign in to continue</html>"],
-)
-def test_an_address_that_returns_another_size_raises(served, body):
-  served.body = body
-
-  with pytest.raises(publish.PublishError, match="its size or sha256 differs"):
-    publish.verify_archive_url(
-        builders.ARCHIVE_URL, sha256(ARCHIVE), len(ARCHIVE)
-    )
-
-
-def test_the_size_is_checked_even_when_the_hash_was_computed_from_the_file(
-    served,
-):
-  served.body = ARCHIVE
-
-  with pytest.raises(publish.PublishError, match="its size or sha256 differs"):
-    publish.verify_archive_url(
-        builders.ARCHIVE_URL, sha256(ARCHIVE), len(ARCHIVE) + 1
-    )
-
-
-def test_a_file_much_larger_than_the_archive_is_not_read_to_its_end(served):
-  served.body = b"x" * (5 << 20)
-
-  with pytest.raises(
-      publish.PublishError, match="is not the trajectory archive"
-  ):
-    publish.verify_archive_url(builders.ARCHIVE_URL, sha256(ARCHIVE), 100)
-
-  assert served.response.taken <= 1 << 20
-
-
-@pytest.mark.parametrize(
-    "error",
-    [
-        urllib.error.HTTPError(
-            builders.ARCHIVE_URL, 404, "Not Found", None, io.BytesIO(b"")
-        ),
-        urllib.error.HTTPError(
-            builders.ARCHIVE_URL, 401, "Unauthorized", None, io.BytesIO(b"")
-        ),
-        urllib.error.URLError("Name or service not known"),
-        TimeoutError("timed out"),
-        ConnectionResetError("reset by peer"),
-    ],
-)
-def test_an_address_that_cannot_be_downloaded_raises(served, error):
-  served.error = error
-
-  with pytest.raises(publish.PublishError) as refused:
-    publish.verify_archive_url(
-        builders.ARCHIVE_URL, sha256(ARCHIVE), len(ARCHIVE)
-    )
-
-  assert f"cannot be downloaded from {builders.ARCHIVE_URL}" in str(
-      refused.value
-  )
-  assert "must be public" in str(refused.value)
-
-
-def test_a_download_that_breaks_off_raises_a_publish_error(served):
-  served.body = ARCHIVE[:1000]
-  served.breaks_off = http.client.IncompleteRead(b"", len(ARCHIVE) - 1000)
-
-  with pytest.raises(publish.PublishError, match="cannot be downloaded"):
-    publish.verify_archive_url(
-        builders.ARCHIVE_URL, sha256(ARCHIVE), len(ARCHIVE)
-    )
-
-
-@pytest.mark.parametrize(
-    "text",
-    [
-        "trajectories.tar.gz",
-        "huggingface.co/datasets/trial-lab/trajectories/a.tar.gz",
-        "",
-    ],
-)
-def test_text_that_is_not_an_address_raises_a_publish_error(served, text):
-  with pytest.raises(publish.PublishError, match="cannot be downloaded"):
-    publish.verify_archive_url(text, sha256(ARCHIVE), len(ARCHIVE))
-
-  assert served.requests == []
-
-
-# ---------------------------------------------------------------------------
-# The upload of the archive.
-# ---------------------------------------------------------------------------
-
-
-@pytest.fixture
-def hub(monkeypatch):
-  """Stand in for `huggingface_hub`; the test reads what was asked of it."""
-
-  class Hub:
-    calls = []
-    error = None
-    oid = "c3" * 20
-
-  class HfApi:
-
-    def create_repo(self, repository, **options):
-      Hub.calls.append(("create_repo", repository, options))
-
-    def upload_file(self, **options):
-      Hub.calls.append(("upload_file", options))
-      if Hub.error is not None:
-        raise Hub.error
-      return types.SimpleNamespace(oid=Hub.oid)
-
-  Hub.calls = []
-  module = types.ModuleType("huggingface_hub")
-  module.HfApi = HfApi
-  monkeypatch.setitem(sys.modules, "huggingface_hub", module)
-  return Hub
-
-
-def test_upload_archive_returns_an_address_that_names_the_commit(hub, tmp_path):
-  path = str(tmp_path / "trial_model-bare.trajectories.tar.gz")
-
-  url = publish.upload_archive(
-      path, "trial-lab/trajectories", "trial_model-bare"
-  )
-
-  assert url == (
-      "https://huggingface.co/datasets/trial-lab/trajectories/resolve/"
-      f"{'c3' * 20}/trial_model-bare/trajectories.tar.gz"
-  )
-  assert hub.calls == [
-      (
-          "create_repo",
-          "trial-lab/trajectories",
-          {"repo_type": "dataset", "exist_ok": True},
-      ),
-      (
-          "upload_file",
-          {
-              "path_or_fileobj": path,
-              "path_in_repo": "trial_model-bare/trajectories.tar.gz",
-              "repo_id": "trial-lab/trajectories",
-              "repo_type": "dataset",
-              "commit_message": "MultiVerse trajectories of trial_model-bare",
-          },
-      ),
-  ]
-
-
-def test_upload_archive_without_a_commit_id_names_the_main_branch(
-    hub, tmp_path
-):
-  hub.oid = None
-
-  url = publish.upload_archive(
-      str(tmp_path / "a.tar.gz"), "trial-lab/trajectories", "trial_model-bare"
-  )
-
-  assert "/resolve/main/trial_model-bare/trajectories.tar.gz" in url
-
-
-def test_a_failed_upload_raises_a_publish_error(hub, tmp_path):
-  hub.error = PermissionError("403 Forbidden: no write access\nRequest ID: 1")
-
-  with pytest.raises(publish.PublishError) as refused:
-    publish.upload_archive(
-        str(tmp_path / "a.tar.gz"), "trial-lab/trajectories", "trial_model-bare"
-    )
-
-  message = str(refused.value)
-  assert (
-      "The upload to the Hub repository trial-lab/trajectories failed"
-      in message
-  )
-  assert "PermissionError: 403 Forbidden: no write access." in message
-  assert "Request ID" not in message
-  assert "--trajectories_url" in message
-
-
-# ---------------------------------------------------------------------------
-# The GitHub token and the GitHub client.
-# ---------------------------------------------------------------------------
 
 
 def no_cli(*arguments, **options):
@@ -871,7 +850,7 @@ def test_the_github_client_sends_the_token_and_reads_json(served):
   assert request.get_header("Authorization") == "Bearer trial-token"
   assert request.get_header("Accept") == "application/vnd.github+json"
   assert request.get_header("User-agent") == "multiverse-submit"
-  assert timeout
+  assert timeout == publish._TIMEOUT
 
 
 def test_the_github_client_sends_a_body_as_json(served):
@@ -886,7 +865,21 @@ def test_the_github_client_sends_a_body_as_json(served):
   assert (
       request.full_url == f"https://api.github.com/repos/{FORK}/merge-upstream"
   )
+  assert request.get_header("Content-type") == "application/json"
   assert json.loads(request.data) == {"branch": "main"}
+
+
+def test_the_github_client_waits_longer_when_asked_to(served):
+  served.body = b'{"sha": "d4"}'
+  call = publish._github("trial-token")
+  body = {"content": base64.b64encode(ARCHIVE).decode(), "encoding": "base64"}
+
+  result = call("POST", f"/repos/{FORK}/git/blobs", body, timeout=900)
+
+  assert result == (200, {"sha": "d4"})
+  ((request, timeout),) = served.requests
+  assert timeout == 900
+  assert base64.b64decode(json.loads(request.data)["content"]) == ARCHIVE
 
 
 @pytest.mark.parametrize(
@@ -916,44 +909,3 @@ def test_the_github_client_raises_when_github_cannot_be_reached(served, error):
 
   with pytest.raises(publish.PublishError, match="GitHub cannot be reached"):
     publish._github("trial-token")("GET", "/user")
-
-
-def test_a_token_the_fork_refuses_is_not_retried(valid):
-  document, _ = valid
-  refs = ("POST", f"/repos/{FORK}/git/refs")
-  github = FakeGitHub(
-      refuse={refs: (403, {"message": "Resource not accessible"})}
-  )
-  waits = []
-
-  with pytest.raises(publish.PublishError) as refused:
-    publish.open_pull_request(
-        document,
-        SCORE_FILE,
-        REPOSITORY,
-        "trial-token",
-        call=github,
-        wait=waits.append,
-    )
-
-  assert re.fullmatch(
-      rf"GitHub refused to create the branch {BRANCH.pattern} in"
-      rf" {re.escape(FORK)}: 403 Resource not accessible",
-      str(refused.value),
-  )
-  assert waits == []
-  assert len(github.bodies("POST", "/git/refs")) == 1
-  assert github.bodies("POST", "/merge-upstream") == []
-
-
-def test_the_pull_request_names_the_tasks_that_were_run_again(valid):
-  document, _ = valid
-  first, second = sorted(document["tasks"])[:2]
-  document["tasks"][first]["attempts"] = {"scored": 2, "skipped": 0}
-  document["tasks"][second]["attempts"] = {"scored": 1, "skipped": 3}
-
-  body = publish.pull_request_body(document)
-
-  assert "| Tasks run again after a scored result | 1 |" in body
-  assert "| Tasks retried after an infrastructure failure | 1 |" in body
-  assert "| Limit on one model request | 240 s |" in body

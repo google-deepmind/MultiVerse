@@ -1831,28 +1831,30 @@ def test_tasks_that_are_not_an_object(valid):
   )
 
 
-def test_missing_trajectory_address(valid):
+def test_the_archive_is_named_by_hash_and_size_and_has_no_address(valid):
   document, _ = valid
-  document["trajectories"]["url"] = None
+  assert set(document["trajectories"]) == {"sha256", "bytes"}
 
-  assert only(submission_errors(document)).startswith(
-      "trajectories.url is missing"
+  document["trajectories"]["url"] = "https://example.org/trajectories.tar.gz"
+
+  assert only(submission_errors(document)) == (
+      "trajectories has unknown fields: url"
   )
-  assert only(submission_errors(document, require_url=True)).startswith(
-      "trajectories.url is missing"
+
+
+def test_the_two_files_of_an_entry_lie_side_by_side_in_the_leaderboard():
+  assert fmt.score_file_path("v1.1.0", "trial_model-bare") == (
+      "submissions/v1.1.0/trial_model-bare.json"
   )
-  assert submission_errors(document, require_url=False) == []
-
-
-@pytest.mark.parametrize("url", [url for url in BAD_URLS if url is not None])
-@pytest.mark.parametrize("require_url", [True, False])
-def test_trajectory_address_that_is_not_https(valid, url, require_url):
-  document, _ = valid
-  document["trajectories"]["url"] = url
-
-  assert only(submission_errors(document, require_url=require_url)) == (
-      "trajectories.url must be an https address"
+  assert fmt.archive_path("v1.1.0", "trial_model-bare") == (
+      "submissions/v1.1.0/trial_model-bare.trajectories.tar.gz"
   )
+  assert fmt.ARCHIVE_SUFFIX == ".trajectories.tar.gz"
+
+
+def test_the_archive_fits_a_file_of_the_leaderboard_repository():
+  # GitHub refuses a file of more than 100 MB.
+  assert fmt.MAX_ARCHIVE_BYTES == 95 * 1024 * 1024
 
 
 @pytest.mark.parametrize("digest", ["", "0" * 63, "0" * 65, "A" * 64, None, 7])
@@ -1873,7 +1875,7 @@ def test_bad_archive_size(valid, size):
   document["trajectories"]["bytes"] = size
 
   assert only(submission_errors(document)) == (
-      "trajectories.bytes must be the size of the archive, at most 512 MB"
+      "trajectories.bytes must be the size of the archive, at most 95 MB"
   )
 
 
@@ -1890,7 +1892,7 @@ def test_every_problem_is_reported_together(valid):
   document["run"]["verifier_votes"] = 1
   document["run"]["code"]["dirty"] = True
   document["tasks"][ST_TASK]["passed"] = False
-  document["trajectories"]["url"] = None
+  document["trajectories"]["sha256"] = ""
 
   errors = submission_errors(document)
 
@@ -1900,7 +1902,7 @@ def test_every_problem_is_reported_together(valid):
   assert errors[2].startswith("run.code.dirty must be false")
   assert errors[3].endswith("passed does not follow from its checks")
   assert errors[4].startswith("summary does not equal")
-  assert errors[5].startswith("trajectories.url is missing")
+  assert errors[5] == "trajectories.sha256 must be a sha256"
 
 
 def test_a_reference_without_tasks_checks_the_number_of_results(valid):

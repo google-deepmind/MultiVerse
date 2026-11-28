@@ -4,7 +4,8 @@ The [MultiVerse leaderboard](https://multiverse-benchmark.com) lists success
 rates on the validation set of data release `v1.1.0`. `multiverse submit` turns
 four finished evaluations of a model into a submission: it checks them, writes
 a score file and a trajectory archive, and opens the pull request that adds
-the entry to the leaderboard.
+the two files, and with them the entry, to the leaderboard. A submission
+needs a GitHub account and nothing else.
 
 An entry is one model under one harness: the built-in agent (`bare`) or one of
 the [external agent harnesses](harnesses.md).
@@ -108,33 +109,32 @@ multiverse submit qwen3.5-0.8b \
   --model_name "Qwen3.5-0.8B" --model_developer "Alibaba" \
   --model_access open --model_url https://huggingface.co/Qwen/Qwen3.5-0.8B \
   --submitter "My Lab" \
-  --publish --trajectories_repo my-lab/multiverse-trajectories
+  --publish
 ```
 
-Publishing does two things.
+The same command with `--publish` opens a pull request on the leaderboard
+repository, from a fork under your GitHub account. Its one commit adds the two
+files to
+[`submissions/v1.1.0/`](https://github.com/multiverse-benchmark/multiverse-benchmark.github.io/tree/main/submissions):
+the score file `<entry>.json` and, beside it, the trajectory archive
+`<entry>.trajectories.tar.gz`. The score file names the archive by its sha256
+and its size. An archive may be 95 MB at most, which is what a repository on
+GitHub takes as one file.
 
-1. **The trajectory archive gets a public address.** With
-   `--trajectories_repo OWNER/NAME` the command uploads it to a Hugging Face
-   dataset repository, which it creates as a public repository when it does
-   not exist; log in first with `hf auth login`. Alternatively upload the
-   archive anywhere yourself and pass `--trajectories_url` with an `https`
-   address that returns the file without signing in. Either way the command
-   downloads the file once and compares it with the archive it wrote.
-2. **A pull request adds the score file** to
-   [`submissions/v1.1.0/`](https://github.com/multiverse-benchmark/multiverse-benchmark.github.io/tree/main/submissions)
-   of the leaderboard repository, from a fork under your GitHub account. The
-   command needs a GitHub token: set `GITHUB_TOKEN`, or log in with the GitHub
-   CLI (`gh auth login`). Without a token it tells you how to add the file by
-   hand.
+The command needs a GitHub token: set `GITHUB_TOKEN`, or log in with the GitHub
+CLI (`gh auth login`). Without a token it tells you how to add the two files
+by hand.
 
 The leaderboard repository checks the pull request automatically and comments
 the result. A maintainer then merges it, and the leaderboard is rebuilt with
-the new entry. To correct an entry, run the command with `--publish` again.
+the new entry and its trajectories. To correct an entry, run the command with
+`--publish` again: the new pull request replaces both files.
 
 ## What becomes public
 
-The score file and the trajectory archive are public once you publish. The
-archive holds, for every task, the system prompt and the messages of the run,
+The score file and the trajectory archive are public once you publish: both
+are files of the pull request, and of the leaderboard repository after it is
+merged. The archive holds, for every task, the system prompt and the messages of the run,
 the model's visible text and reasoning text, its tool calls and their
 results, token counts, the final response, the changes the run made to the
 databases, and every verifier vote with its rationale. It leaves out the
@@ -158,9 +158,9 @@ numbers follow from the published trajectories:
   reported as not applicable;
 - a task counts as passed exactly when the final assertion and the DB-level
   check pass and no other applicable check fails;
-- the archive at the given address is the file the score file names by sha256,
-  and for every task the verifier votes in it give the verdicts of the score
-  file.
+- the archive beside the score file is the file the score file names by sha256
+  and size, and for every task the verifier votes in it give the verdicts of
+  the score file.
 
 ## Run settings
 
@@ -234,7 +234,7 @@ A score file is one JSON object with `"format":
 | `tasks.<task_id>.attempts` | `scored` and `skipped`: how often the task reached a score and how often it was skipped in its evaluation |
 | `tasks.<task_id>.checks` | `final_assertion`, `dblevel`, `inspection`, `rubrics`, each `pass`, `fail` or `not_applicable` |
 | `summary` | Passed and scored tasks for `Average` and each setting |
-| `trajectories` | `url`, `sha256` and `bytes` of the trajectory archive |
+| `trajectories` | `sha256` and `bytes` of the trajectory archive, the file `<entry>.trajectories.tar.gz` beside the score file |
 
 The checks carry the names of the [result files](result-files.md).
 

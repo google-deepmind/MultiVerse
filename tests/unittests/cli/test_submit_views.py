@@ -51,6 +51,9 @@ _ENTRY_OPTIONS = [
 ]
 _CHANGED_PATHS = ["multiverse/model_registry/configs/trial-model.json"]
 _PULL_REQUEST = "https://github.com/multiverse-benchmark/example/pull/7"
+# An address for the two activities of the display that name one. The command
+# no longer reports them: the trajectory archive goes into the pull request.
+_ARCHIVE_URL = "https://example.org/trial_model-bare/trajectories.tar.gz"
 # The Unicode block of the characters that boxes and rules are drawn with.
 _BOX_CHARACTERS = re.compile("[\\u2500-\\u257f]")
 # The settings the cases of one real evaluation recorded: most of them, two
@@ -387,8 +390,8 @@ def test_one_line_says_what_the_command_is_doing():
           "Uploading the trajectory archive to trial-lab/trajectories",
       ),
       (
-          {"activity": "checking_archive", "url": builders.ARCHIVE_URL},
-          f"Checking the trajectory archive at {builders.ARCHIVE_URL}",
+          {"activity": "checking_archive", "url": _ARCHIVE_URL},
+          f"Checking the trajectory archive at {_ARCHIVE_URL}",
       ),
       (
           {"activity": "opening_pull_request", "repository": "owner/board"},
@@ -483,8 +486,7 @@ def test_a_submission_that_passed_shows_everything_the_command_prints(
         printed_line.rstrip(":") for printed_line in printed
     ]
   next_step = (
-      "Nothing was sent. To submit, run the same command with --publish and"
-      " --trajectories_repo OWNER/NAME (or --trajectories_url URL)."
+      "Nothing was sent. To submit, run the same command with --publish."
   )
   assert next_step in printed
   assert _sentences(text).endswith(next_step)
@@ -695,14 +697,14 @@ def test_a_submission_that_was_sent_ends_with_its_pull_request(checked):
   archive_check = _event(
       "submission_activity",
       activity="checking_archive",
-      url=builders.ARCHIVE_URL,
+      url=_ARCHIVE_URL,
   )
   sent = _event("submission_publication", pull_request=_PULL_REQUEST)
 
   text = _drawn(checked, archive_check, sent, width=150)
 
   lines = text.splitlines()
-  assert f"  Archive address:     {builders.ARCHIVE_URL}" in lines
+  assert f"  Archive address:     {_ARCHIVE_URL}" in lines
   assert lines[-2:] == [
       f"Submitted. Pull request: {_PULL_REQUEST}",
       (

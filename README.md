@@ -616,30 +616,28 @@ for each task, and a trajectory archive with the trajectory and the verifier
 votes of each task. The score file also counts how often each task was
 attempted. Nothing leaves your machine at this step.
 
-**3. Publish.** Run the same command with `--publish` and a place for the
-trajectory archive:
+**3. Publish.** Run the same command with `--publish`:
 
 ```bash
 multiverse submit qwen3.5-0.8b \
   --model_name "Qwen3.5-0.8B" --model_developer "Alibaba" \
   --model_access open --model_url https://huggingface.co/Qwen/Qwen3.5-0.8B \
   --submitter "My Lab" \
-  --publish --trajectories_repo my-lab/multiverse-trajectories
+  --publish
 ```
 
-This uploads the trajectory archive to a Hugging Face dataset repository
-(`--trajectories_url` takes the address of an archive you host yourself) and
-opens a pull request that adds the score file to the
+This opens a pull request that adds the two files, the score file and the
+trajectory archive, to the
 [leaderboard repository](https://github.com/multiverse-benchmark/multiverse-benchmark.github.io/tree/main/submissions).
-The upload needs a Hugging Face login (`hf auth login`), and the pull request
-a GitHub token (`GITHUB_TOKEN`, or a logged-in GitHub CLI).
+It needs a GitHub token (`GITHUB_TOKEN`, or a logged-in GitHub CLI) and no
+other account.
 
 **What happens next.** The leaderboard repository checks the pull request
 automatically and comments the result. The score file has to cover the 400
 validation tasks, state the settings of the validation set leaderboard, and
 agree with the verifier votes in the trajectory archive. A maintainer then
 merges the pull request, and the validation set leaderboard is rebuilt with
-the new entry. The scores are the
+the new entry and its trajectories. The scores are the
 submitter's own: the run is not repeated, and the public trajectory archive
 lets anyone inspect it. An entry whose tasks were run again after a scored
 result shows how many.

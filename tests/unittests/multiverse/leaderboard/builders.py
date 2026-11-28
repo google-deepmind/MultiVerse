@@ -71,7 +71,6 @@ MODEL_SETTINGS = {
 ACTION_MODEL = "trial_model"
 MODEL_NAME = "Trial Model"
 ENTRY_ID = "trial_model-bare"
-ARCHIVE_URL = "https://example.org/trial_model-bare/trajectories.tar.gz"
 # What one case of `result_record` reports as its token usage.
 TOKEN_USAGE = {"input_tokens": 30, "output_tokens": 12, "total_tokens": 42}
 
@@ -329,7 +328,7 @@ def submission(records=None, reference=REFERENCE):
       },
       "tasks": tasks,
       "summary": fmt.summary_of(tasks),
-      "trajectories": {"url": ARCHIVE_URL, "sha256": "0" * 64, "bytes": 1},
+      "trajectories": {"sha256": "0" * 64, "bytes": 1},
   }
   return document, members
 
@@ -339,7 +338,7 @@ def with_archive(document, members, folder):
 
   Records the sha256 and the size of the archive in the score file.
   """
-  path = os.path.join(str(folder), "trajectories.tar.gz")
+  path = os.path.join(str(folder), document["entry"]["id"] + fmt.ARCHIVE_SUFFIX)
   fmt.write_archive(path, document["entry"]["id"], members)
   data = Path(path).read_bytes()
   document["trajectories"]["sha256"] = fmt.sha256_hex(data)

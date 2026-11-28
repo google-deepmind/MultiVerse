@@ -1033,8 +1033,7 @@ def _publication(publication: dict | None) -> list:
   if publication is None:
     return [
         Text(
-            "Nothing was sent. To submit, run the same command with --publish"
-            " and --trajectories_repo OWNER/NAME (or --trajectories_url URL)."
+            "Nothing was sent. To submit, run the same command with --publish."
         )
     ]
   if publication.get("pull_request"):

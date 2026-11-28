@@ -12,13 +12,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Sends a leaderboard submission: uploads the archive, opens the pull request."""
+"""Sends a leaderboard submission: opens the pull request with its two files."""
 
 from __future__ import annotations
 
 import base64
 import hashlib
-import http.client
 import json
 import os
 import subprocess
@@ -26,91 +25,23 @@ import time
 from typing import Any
 from typing import Callable
 import urllib.error
-import urllib.parse
 import urllib.request
 
 from multiverse.leaderboard import submission_format as fmt
 
 LEADERBOARD_REPOSITORY = "multiverse-benchmark/multiverse-benchmark.github.io"
-ARCHIVE_NAME = "trajectories.tar.gz"
 _API = "https://api.github.com"
 _USER_AGENT = "multiverse-submit"
+# Seconds a request may stay without an answer. The trajectory archive is sent
+# in one request that can be over a hundred megabytes.
+_TIMEOUT = 60
+_ARCHIVE_TIMEOUT = 900
+# How often a step in a fork is tried again, two seconds apart.
+_FORK_ATTEMPTS = 30
 
 
 class PublishError(RuntimeError):
   """A submission could not be sent."""
-
-
-def submission_path(release: str, entry_id: str) -> str:
-  """Return the path of a score file in the leaderboard repository."""
-  return f"submissions/{release}/{entry_id}.json"
-
-
-def upload_archive(path: str, repository: str, entry_id: str) -> str:
-  """Upload the trajectory archive to a Hugging Face dataset repository.
-
-  Creates the repository when it does not exist. Returns an address that
-  names the uploaded commit, so the file behind it cannot change later.
-  """
-  from huggingface_hub import HfApi
-
-  api = HfApi()
-  try:
-    api.create_repo(repository, repo_type="dataset", exist_ok=True)
-    commit = api.upload_file(
-        path_or_fileobj=path,
-        path_in_repo=f"{entry_id}/{ARCHIVE_NAME}",
-        repo_id=repository,
-        repo_type="dataset",
-        commit_message=f"MultiVerse trajectories of {entry_id}",
-    )
-  except Exception as error:  # noqa: BLE001 - every Hub failure ends the upload
-    raise PublishError(
-        f"The upload to the Hub repository {repository} failed:"
-        f" {type(error).__name__}: {str(error).splitlines()[0][:200]}. Log in"
-        " with `hf auth login` (a token with write access), or upload the"
-        " archive yourself and pass --trajectories_url."
-    ) from error
-  revision = getattr(commit, "oid", None) or "main"
-  return (
-      f"https://huggingface.co/datasets/{repository}/resolve/{revision}/"
-      f"{urllib.parse.quote(entry_id)}/{ARCHIVE_NAME}"
-  )
-
-
-def verify_archive_url(url: str, sha256: str, size: int) -> None:
-  """Download the archive from its public address and compare it."""
-  digest = hashlib.sha256()
-  received = 0
-  try:
-    # Text that is no address raises ValueError here, before any download.
-    request = urllib.request.Request(url, headers={"User-Agent": _USER_AGENT})
-    with urllib.request.urlopen(request, timeout=120) as response:
-      while True:
-        chunk = response.read(1 << 20)
-        if not chunk:
-          break
-        received += len(chunk)
-        if received > size:
-          break
-        digest.update(chunk)
-  except (
-      urllib.error.URLError,
-      http.client.HTTPException,
-      OSError,
-      ValueError,
-  ) as error:
-    raise PublishError(
-        f"The trajectory archive cannot be downloaded from {url} without"
-        f" signing in: {error}. The address must be public and must return the"
-        " file itself, not a page about it."
-    ) from error
-  if received != size or digest.hexdigest() != sha256:
-    raise PublishError(
-        f"The file at {url} is not the trajectory archive of this submission"
-        " (its size or sha256 differs). Upload the archive that"
-        " `multiverse submit` wrote, and give the address of the file itself."
-    )
 
 
 def github_token() -> str | None:
@@ -128,7 +59,13 @@ def github_token() -> str | None:
 
 
 def _github(token: str) -> Callable[..., tuple[int, Any]]:
-  def call(method: str, path: str, body: dict | None = None) -> tuple[int, Any]:
+  def call(
+      method: str,
+      path: str,
+      body: dict | None = None,
+      *,
+      timeout: float = _TIMEOUT,
+  ) -> tuple[int, Any]:
     request = urllib.request.Request(
         _API + path,
         method=method,
@@ -136,12 +73,13 @@ def _github(token: str) -> Callable[..., tuple[int, Any]]:
         headers={
             "Accept": "application/vnd.github+json",
             "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json",
             "X-GitHub-Api-Version": "2022-11-28",
             "User-Agent": _USER_AGENT,
         },
     )
     try:
-      with urllib.request.urlopen(request, timeout=60) as response:
+      with urllib.request.urlopen(request, timeout=timeout) as response:
         text = response.read().decode()
         return response.status, json.loads(text) if text else None
     except urllib.error.HTTPError as error:
@@ -201,7 +139,16 @@ def pull_request_body(document: dict) -> str:
           )
           + " |"
       ),
-      f"| Trajectories | {document['trajectories']['url']} |",
+      (
+          "| Score file |"
+          f" `{fmt.score_file_path(document['release'], entry['id'])}` |"
+      ),
+      (
+          "| Trajectory archive |"
+          f" `{fmt.archive_path(document['release'], entry['id'])}`,"
+          f" {document['trajectories']['bytes'] / (1024 * 1024):.1f} MB,"
+          f" sha256 `{document['trajectories']['sha256']}` |"
+      ),
       "",
       "| Average | " + " | ".join(fmt.SETTINGS) + " |",
       "| --- | " + " | ".join("---" for _ in fmt.SETTINGS) + " |",
@@ -229,24 +176,58 @@ def pull_request_body(document: dict) -> str:
   return "\n".join(lines) + "\n"
 
 
+def _read_archive(document: dict, path: str) -> bytes:
+  """Return the trajectory archive, after comparing it with its score file."""
+  try:
+    size = os.path.getsize(path)
+  except OSError as error:
+    raise PublishError(
+        f"The trajectory archive {path} cannot be read: {error}"
+    ) from error
+  megabytes = lambda number: f"{number / (1024 * 1024):.1f} MB"
+  if size > fmt.MAX_ARCHIVE_BYTES:
+    raise PublishError(
+        f"The trajectory archive is {megabytes(size)}; the leaderboard"
+        " repository takes an archive of at most"
+        f" {megabytes(fmt.MAX_ARCHIVE_BYTES)}."
+    )
+  with open(path, "rb") as handle:
+    data = handle.read()
+  named = document["trajectories"]
+  if (len(data), hashlib.sha256(data).hexdigest()) != (
+      named["bytes"],
+      named["sha256"],
+  ):
+    raise PublishError(
+        f"{path} is not the trajectory archive that the score file names (its"
+        " size or sha256 differs). Run `multiverse submit` again; it writes"
+        " both files."
+    )
+  return data
+
+
 def open_pull_request(
     document: dict,
     score_file: bytes,
+    archive: str,
     repository: str,
     token: str,
     *,
     call: Callable[..., tuple[int, Any]] | None = None,
     wait: Callable[[float], None] = time.sleep,
 ) -> str:
-  """Open the pull request that adds a score file; return its address.
+  """Open the pull request that adds a submission; return its address.
 
-  The file is committed to a branch of the submitter's fork of the
-  leaderboard repository, or to a branch of the repository itself when the
-  token can write to it.
+  A submission is two files, the score file and the trajectory archive that
+  `archive` is the path of. One commit adds both, or replaces those of an
+  entry that is corrected. The commit goes to a branch of the submitter's fork
+  of the leaderboard repository, or to a branch of the repository itself when
+  the token can write to it.
   """
+  archive_data = _read_archive(document, archive)
   call = call or _github(token)
   entry_id = document["entry"]["id"]
-  path = submission_path(document["release"], entry_id)
+  release = document["release"]
   _expect(call("GET", "/user"), "accept the token")
   target = _expect(call("GET", f"/repos/{repository}"), f"read {repository}")
   base = target["default_branch"]
@@ -263,57 +244,94 @@ def open_pull_request(
         202,
     )
     head = fork["full_name"]
-  # The branch starts at the leaderboard's newest commit, also in a fork.
+  # The commit is made on the leaderboard's newest commit, also in a fork.
   start = _expect(
       call("GET", f"/repos/{repository}/git/ref/heads/{base}"),
       f"read the {base} branch of {repository}",
   )["object"]["sha"]
-  branch = (
-      f"submission/{entry_id}-{time.strftime('%Y%m%d-%H%M%S', time.gmtime())}"
-  )
-  new_branch = {"ref": f"refs/heads/{branch}", "sha": start}
-  created = call("POST", f"/repos/{head}/git/refs", new_branch)
-  if head != repository:
-    # A fork made a moment ago is not ready at once, and one made earlier may
-    # not have the newest commit until it is brought up to date.
-    for attempt in range(30):
-      # A refused token does not change by waiting.
-      if created[0] in (201, 401, 403):
-        break
-      if attempt == 2:
-        call("POST", f"/repos/{head}/merge-upstream", {"branch": base})
-      wait(2)
-      created = call("POST", f"/repos/{head}/git/refs", new_branch)
-    if created[0] not in (201, 401, 403):
-      message = (created[1] or {}).get("message", created[0])
-      raise PublishError(
-          f"The branch could not be created in your fork {head} ({message})."
-          f" If the fork is out of date with {repository}, delete it on"
-          " GitHub and run the command again."
-      )
-  _expect(created, f"create the branch {branch} in {head}", 201)
-  status, existing = call(
-      "GET", f"/repos/{head}/contents/{urllib.parse.quote(path)}?ref={branch}"
-  )
+  start_tree = _expect(
+      call("GET", f"/repos/{repository}/git/commits/{start}"),
+      f"read the newest commit of {repository}",
+  )["tree"]["sha"]
+
+  def settled(step: Callable[[], tuple[int, Any]], what: str) -> Any:
+    """Run one step in `head`, again while a fork is not ready for it.
+
+    A fork made a moment ago is not ready at once, and one made earlier may
+    not have the leaderboard's newest commit until it is brought up to date.
+    """
+    result = step()
+    if head != repository:
+      for attempt in range(_FORK_ATTEMPTS):
+        # A refused token does not change by waiting.
+        if result[0] in (201, 401, 403):
+          break
+        if attempt == 2:
+          call("POST", f"/repos/{head}/merge-upstream", {"branch": base})
+        wait(2)
+        result = step()
+      if result[0] not in (201, 401, 403):
+        message = (result[1] or {}).get("message", result[0])
+        raise PublishError(
+            f"GitHub could not {what} in your fork {head} ({message}). If the"
+            f" fork is out of date with {repository}, delete it on GitHub and"
+            " run the command again."
+        )
+    return _expect(result, f"{what} in {head}", 201)
+
+  def blob(data: bytes, **options) -> Callable[[], tuple[int, Any]]:
+    body = {"content": base64.b64encode(data).decode(), "encoding": "base64"}
+    return lambda: call("POST", f"/repos/{head}/git/blobs", body, **options)
+
+  paths = {
+      # The score file first: it is small, and shows whether a fork is ready
+      # before the archive is sent.
+      fmt.score_file_path(release, entry_id): settled(
+          blob(score_file), "store the score file"
+      )["sha"],
+      fmt.archive_path(release, entry_id): _expect(
+          blob(archive_data, timeout=_ARCHIVE_TIMEOUT)(),
+          f"store the trajectory archive in {head}",
+          201,
+      )["sha"],
+  }
   model = document["entry"]["model"]["name"]
   title = (
       f"Leaderboard submission: {model} ({document['entry']['harness']},"
-      f" {document['release']} {document['split']})"
+      f" {release} {document['split']})"
   )
-  _expect(
-      call(
-          "PUT",
-          f"/repos/{head}/contents/{urllib.parse.quote(path)}",
+  tree = settled(
+      lambda: call(
+          "POST",
+          f"/repos/{head}/git/trees",
           {
-              "message": title,
-              "content": base64.b64encode(score_file).decode(),
-              "branch": branch,
-              **({"sha": existing["sha"]} if status == 200 else {}),
+              "base_tree": start_tree,
+              "tree": [
+                  {"path": path, "mode": "100644", "type": "blob", "sha": sha}
+                  for path, sha in paths.items()
+              ],
           },
       ),
-      f"commit {path}",
-      200,
-      201,
+      "add the two files to the leaderboard's newest commit",
+  )["sha"]
+  commit = settled(
+      lambda: call(
+          "POST",
+          f"/repos/{head}/git/commits",
+          {"message": title, "tree": tree, "parents": [start]},
+      ),
+      "commit the submission",
+  )["sha"]
+  branch = (
+      f"submission/{entry_id}-{time.strftime('%Y%m%d-%H%M%S', time.gmtime())}"
+  )
+  settled(
+      lambda: call(
+          "POST",
+          f"/repos/{head}/git/refs",
+          {"ref": f"refs/heads/{branch}", "sha": commit},
+      ),
+      f"create the branch {branch}",
   )
   owner = head.split("/")[0]
   pull = _expect(

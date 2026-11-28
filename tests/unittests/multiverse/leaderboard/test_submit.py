@@ -49,7 +49,6 @@ ENTRY_OPTIONS = [
     "--submitter",
     "Trial Lab",
 ]
-ARCHIVE_URL = builders.ARCHIVE_URL
 PULL_URL = f"https://github.com/{publish.LEADERBOARD_REPOSITORY}/pull/7"
 
 
@@ -78,12 +77,7 @@ def nothing_leaves_this_machine(monkeypatch):
 
     return fail
 
-  for name in (
-      "upload_archive",
-      "verify_archive_url",
-      "github_token",
-      "open_pull_request",
-  ):
+  for name in ("github_token", "open_pull_request"):
     monkeypatch.setattr(publish, name, unexpected(name))
 
 
@@ -96,29 +90,16 @@ def no_git(monkeypatch):
 class Publishing:
   """Replaces the network calls of `--publish` and records them."""
 
-  def __init__(self, monkeypatch, *, token="trial-token", verify_error=None):
-    self.uploads = []
-    self.verified = []
+  def __init__(self, monkeypatch, *, token="trial-token"):
     self.pull_requests = []
-    self._verify_error = verify_error
-    monkeypatch.setattr(publish, "upload_archive", self._upload)
-    monkeypatch.setattr(publish, "verify_archive_url", self._verify)
     monkeypatch.setattr(publish, "github_token", lambda: token)
     monkeypatch.setattr(publish, "open_pull_request", self._open)
 
-  def _upload(self, path, repository, entry_id):
-    self.uploads.append((path, repository, entry_id))
-    return ARCHIVE_URL
-
-  def _verify(self, url, sha256, size):
-    self.verified.append((url, sha256, size))
-    if self._verify_error:
-      raise publish.PublishError(self._verify_error)
-
-  def _open(self, document, score_file_bytes, repository, token):
-    # The document is changed in place later, so keep what was sent.
+  def _open(self, document, score_file_bytes, archive, repository, token):
     sent = json.loads(json.dumps(document))
-    self.pull_requests.append((sent, score_file_bytes, repository, token))
+    self.pull_requests.append(
+        (sent, score_file_bytes, archive, repository, token)
+    )
     return PULL_URL
 
 
@@ -142,16 +123,15 @@ def test_without_publish_main_writes_both_files_and_returns_0(
   ]
   document = score_file(output)
   archive = archive_path(output).read_bytes()
-  assert fmt.check_submission(document, REFERENCE, require_url=False) == []
+  # The two files are the submission: the score file names the archive by
+  # its sha256 and size, and nothing has to be added before they are sent.
+  assert fmt.check_submission(document, REFERENCE) == []
   assert document["trajectories"] == {
-      "url": None,
       "sha256": fmt.sha256_hex(archive),
       "bytes": len(archive),
   }
   with open(archive_path(output), "rb") as handle:
     assert fmt.check_archive(document, handle, REFERENCE) == []
-  # Without an address for the archive the file is not yet a submission.
-  assert fmt.check_submission(document, REFERENCE) != []
   assert (
       "Checking 4 evaluations against the validation set of v1.1.0" in printed
   )
@@ -632,38 +612,6 @@ def test_a_run_with_settings_the_leaderboard_does_not_accept(
 # ---------------------------------------------------------------------------
 
 
-def test_publish_without_a_trajectory_address_returns_2(tmp_path, capsys):
-  output = tmp_path / "submission"
-
-  # Decided before any folder is read: these do not exist.
-  status = run_main(["no-such-evaluation"], output, "--publish")
-
-  assert status == 2
-  assert "--publish needs the trajectory archive at a public address" in (
-      capsys.readouterr().out
-  )
-  assert not output.exists()
-
-
-@pytest.mark.parametrize("publish_option", [[], ["--publish"]])
-def test_two_trajectory_addresses_return_2(tmp_path, capsys, publish_option):
-  output = tmp_path / "submission"
-
-  status = run_main(
-      ["no-such-evaluation"],
-      output,
-      *publish_option,
-      "--trajectories_url",
-      ARCHIVE_URL,
-      "--trajectories_repo",
-      "trial-lab/trajectories",
-  )
-
-  assert status == 2
-  assert "not both" in capsys.readouterr().out
-  assert not output.exists()
-
-
 @pytest.mark.parametrize(
     "arguments",
     [
@@ -672,6 +620,9 @@ def test_two_trajectory_addresses_return_2(tmp_path, capsys, publish_option):
         [*ENTRY_OPTIONS],
         ["trial-ST", *ENTRY_OPTIONS[:5], "partly", *ENTRY_OPTIONS[6:]],
         ["trial-ST", *ENTRY_OPTIONS, "--no_such_option"],
+        # The archive goes into the pull request: it has no address to give.
+        ["trial-ST", *ENTRY_OPTIONS, "--trajectories_url", "https://a.example"],
+        ["trial-ST", *ENTRY_OPTIONS, "--trajectories_repo", "trial-lab/runs"],
     ],
 )
 def test_arguments_the_command_does_not_accept(arguments, capsys):
@@ -697,17 +648,16 @@ def test_help_describes_the_command(capsys, monkeypatch):
       "--action_model",
       "--output",
       "--publish",
-      "--trajectories_url",
-      "--trajectories_repo",
       "--leaderboard_repo",
   ):
     assert option in printed
+  assert "--trajectories" not in printed
   assert "Without --publish nothing leaves this machine" in printed
 
 
 def test_the_module_runs_as_a_command_and_exits_with_its_status():
-  # In a process of its own, as `multiverse submit` starts it. The status 2
-  # is decided before any evaluation is read.
+  # In a process of its own, as `multiverse submit` starts it. A folder that
+  # does not exist ends it with status 1, before anything is sent.
   environment = {
       **os.environ,
       "PYTHONPATH": os.pathsep.join([str(REPO_ROOT / "cli"), str(REPO_ROOT)]),
@@ -728,8 +678,9 @@ def test_the_module_runs_as_a_command_and_exits_with_its_status():
       check=False,
   )
 
-  assert completed.returncode == 2, completed.stderr
-  assert "--publish needs the trajectory archive" in completed.stdout
+  assert completed.returncode == 1, completed.stderr
+  assert "These evaluations cannot be submitted:" in completed.stdout
+  assert "no-such-evaluation" in completed.stdout
 
 
 def test_multiverse_submit_hands_its_arguments_to_the_module(monkeypatch):
@@ -764,148 +715,90 @@ def test_multiverse_submit_hands_its_arguments_to_the_module(monkeypatch):
 # ---------------------------------------------------------------------------
 
 
-def test_publish_with_an_address_opens_the_pull_request(
+def test_publish_opens_the_pull_request_with_both_files(
     evaluation_folders, tmp_path, capsys, monkeypatch, no_git
 ):
   sent = Publishing(monkeypatch)
   output = tmp_path / "submission"
 
-  status = run_main(
-      evaluation_folders, output, "--publish", "--trajectories_url", ARCHIVE_URL
-  )
+  status = run_main(evaluation_folders, output, "--publish")
 
   printed = capsys.readouterr().out
   assert status == 0
   document = score_file(output)
-  archive = archive_path(output).read_bytes()
-  # The address is checked against the archive that was just written.
-  assert sent.uploads == []
-  assert sent.verified == [(ARCHIVE_URL, fmt.sha256_hex(archive), len(archive))]
-  # The score file on disk and the one in the pull request have the address.
-  assert document["trajectories"]["url"] == ARCHIVE_URL
-  assert fmt.check_submission(document, REFERENCE) == []
-  ((sent_document, sent_bytes, repository, token),) = sent.pull_requests
+  ((sent_document, sent_bytes, archive, repository, token),) = (
+      sent.pull_requests
+  )
+  # What is sent is what was written: the score file byte for byte, and the
+  # archive it names.
   assert sent_document == document
   assert sent_bytes == (output / f"{ENTRY_ID}.json").read_bytes()
+  assert archive == str(archive_path(output))
+  assert fmt.sha256_hex(archive_path(output).read_bytes()) == (
+      document["trajectories"]["sha256"]
+  )
   assert repository == publish.LEADERBOARD_REPOSITORY
   assert token == "trial-token"
+  assert (
+      "Opening the pull request on"
+      f" https://github.com/{publish.LEADERBOARD_REPOSITORY} with the score"
+      " file and the trajectory archive"
+  ) in printed
   assert f"Submitted. Pull request: {PULL_URL}" in printed
   assert "Nothing was sent" not in printed
 
 
-def test_publish_with_a_repository_uploads_the_archive_first(
+def test_publish_sends_the_files_a_run_without_it_writes(
+    evaluation_folders, tmp_path, monkeypatch, no_git
+):
+  run_main(evaluation_folders, tmp_path / "checked")
+  Publishing(monkeypatch)
+
+  run_main(evaluation_folders, tmp_path / "sent", "--publish")
+
+  for name in (f"{ENTRY_ID}.json", f"{ENTRY_ID}.trajectories.tar.gz"):
+    assert (tmp_path / "sent" / name).read_bytes() == (
+        tmp_path / "checked" / name
+    ).read_bytes()
+
+
+def test_publish_goes_to_the_named_leaderboard_repository(
     evaluation_folders, tmp_path, monkeypatch, no_git
 ):
   sent = Publishing(monkeypatch)
-  output = tmp_path / "submission"
-
-  status = run_main(
-      evaluation_folders,
-      output,
-      "--publish",
-      "--trajectories_repo",
-      "trial-lab/trajectories",
-      "--leaderboard_repo",
-      "trial-lab/leaderboard-copy",
-  )
-
-  assert status == 0
-  assert sent.uploads == [
-      (str(archive_path(output)), "trial-lab/trajectories", ENTRY_ID)
-  ]
-  assert [url for url, _, _ in sent.verified] == [ARCHIVE_URL]
-  assert score_file(output)["trajectories"]["url"] == ARCHIVE_URL
-  assert sent.pull_requests[0][2] == "trial-lab/leaderboard-copy"
-
-
-def test_publish_stops_when_the_address_does_not_return_the_archive(
-    evaluation_folders, tmp_path, capsys, monkeypatch, no_git
-):
-  sent = Publishing(monkeypatch, verify_error="its size or sha256 differs")
-  output = tmp_path / "submission"
-
-  status = run_main(
-      evaluation_folders, output, "--publish", "--trajectories_url", ARCHIVE_URL
-  )
-
-  printed = capsys.readouterr().out
-  assert status == 1
-  assert "The submission was not sent: its size or sha256 differs" in printed
-  assert sent.pull_requests == []
-  # The score file does not name an address that was not confirmed.
-  assert score_file(output)["trajectories"]["url"] is None
-
-
-def test_publish_stops_when_the_upload_fails(
-    evaluation_folders, tmp_path, capsys, monkeypatch, no_git
-):
-  sent = Publishing(monkeypatch)
-
-  def refuse(path, repository, entry_id):
-    raise publish.PublishError("The upload to the Hub repository failed")
-
-  monkeypatch.setattr(publish, "upload_archive", refuse)
 
   status = run_main(
       evaluation_folders,
       tmp_path / "submission",
       "--publish",
-      "--trajectories_repo",
-      "trial-lab/trajectories",
+      "--leaderboard_repo",
+      "trial-lab/leaderboard-copy",
   )
 
-  assert status == 1
-  assert "The submission was not sent: The upload to the Hub" in (
-      capsys.readouterr().out
-  )
-  assert sent.verified == []
-  assert sent.pull_requests == []
+  assert status == 0
+  assert sent.pull_requests[0][3] == "trial-lab/leaderboard-copy"
 
 
-@pytest.mark.parametrize(
-    "url",
-    [
-        "http://example.org/trajectories.tar.gz",
-        "file:///tmp/trajectories.tar.gz",
-    ],
-)
-def test_publish_stops_at_an_address_that_is_not_https(
-    evaluation_folders, tmp_path, capsys, monkeypatch, no_git, url
-):
-  sent = Publishing(monkeypatch)
-  output = tmp_path / "submission"
-
-  status = run_main(
-      evaluation_folders, output, "--publish", "--trajectories_url", url
-  )
-
-  assert status == 1
-  assert "The submission was not sent: trajectories.url must be an https" in (
-      capsys.readouterr().out
-  )
-  assert sent.pull_requests == []
-  assert score_file(output)["trajectories"]["url"] is None
-
-
-def test_publish_without_a_github_token_says_how_to_add_the_file_by_hand(
+def test_publish_without_a_github_token_says_how_to_add_the_files_by_hand(
     evaluation_folders, tmp_path, capsys, monkeypatch, no_git
 ):
   sent = Publishing(monkeypatch, token=None)
   output = tmp_path / "submission"
 
-  status = run_main(
-      evaluation_folders, output, "--publish", "--trajectories_url", ARCHIVE_URL
-  )
+  status = run_main(evaluation_folders, output, "--publish")
 
   printed = capsys.readouterr().out
   assert status == 1
   assert sent.pull_requests == []
   assert "The submission was not sent: No GitHub token" in printed
   assert str(output / f"{ENTRY_ID}.json") in printed
+  assert str(archive_path(output)) in printed
   assert f"submissions/v1.1.0/{ENTRY_ID}.json" in printed
+  assert f"submissions/v1.1.0/{ENTRY_ID}.trajectories.tar.gz" in printed
   assert f"https://github.com/{publish.LEADERBOARD_REPOSITORY}" in printed
-  # The file to add by hand is complete: it names the confirmed address.
+  # The two files to add by hand are complete.
   assert fmt.check_submission(score_file(output), REFERENCE) == []
+  assert archive_path(output).exists()
 
 
 def test_publish_reports_a_pull_request_that_github_refuses(
@@ -913,18 +806,12 @@ def test_publish_reports_a_pull_request_that_github_refuses(
 ):
   Publishing(monkeypatch)
 
-  def refuse(document, score_file_bytes, repository, token):
+  def refuse(document, score_file_bytes, archive, repository, token):
     raise publish.PublishError("GitHub refused to open the pull request: 422")
 
   monkeypatch.setattr(publish, "open_pull_request", refuse)
 
-  status = run_main(
-      evaluation_folders,
-      tmp_path / "submission",
-      "--publish",
-      "--trajectories_url",
-      ARCHIVE_URL,
-  )
+  status = run_main(evaluation_folders, tmp_path / "submission", "--publish")
 
   printed = capsys.readouterr().out
   assert status == 1
@@ -938,17 +825,9 @@ def test_publish_does_nothing_for_evaluations_that_cannot_be_submitted(
   sent = Publishing(monkeypatch)
   folders = builders.write_evaluations(tmp_path / "results", per_setting=3)
 
-  status = run_main(
-      folders,
-      tmp_path / "submission",
-      "--publish",
-      "--trajectories_repo",
-      "trial-lab/trajectories",
-  )
+  status = run_main(folders, tmp_path / "submission", "--publish")
 
   assert status == 1
-  assert sent.uploads == []
-  assert sent.verified == []
   assert sent.pull_requests == []
 
 

@@ -25,8 +25,8 @@ Evaluations saved under names of their own are given one by one, as in
 
 Without --publish nothing leaves this machine: the command checks the four
 evaluations and writes the score file and the trajectory archive. With
---publish it uploads the archive, or takes its public address, and opens the
-pull request that adds the score file to the leaderboard.
+--publish it opens the pull request that adds the two files to the
+leaderboard repository.
 """
 
 from __future__ import annotations
@@ -228,7 +228,8 @@ def build_submission(
       "run": run,
       "tasks": tasks,
       "summary": fmt.summary_of(tasks),
-      "trajectories": {"url": None, "sha256": "", "bytes": 0},
+      # Filled in when the archive is written.
+      "trajectories": {"sha256": "", "bytes": 0},
   }
   text = fmt.canonical_json(document)
   for what, needle in sensitive.items():
@@ -250,7 +251,7 @@ def write_submission(
   """Write the archive and the score file; return their paths."""
   os.makedirs(output_dir, exist_ok=True)
   entry_id = document["entry"]["id"]
-  archive_path = os.path.join(output_dir, f"{entry_id}.trajectories.tar.gz")
+  archive_path = os.path.join(output_dir, entry_id + fmt.ARCHIVE_SUFFIX)
   fmt.write_archive(archive_path, entry_id, members)
   with open(archive_path, "rb") as handle:
     data = handle.read()
@@ -470,23 +471,9 @@ def _parser() -> argparse.ArgumentParser:
       action="store_true",
       help=(
           "Send the submission: open a pull request on the leaderboard"
-          " repository. Needs --trajectories_url or --trajectories_repo, and a"
-          " GitHub token (GITHUB_TOKEN, GH_TOKEN, or a logged-in GitHub CLI)."
-      ),
-  )
-  parser.add_argument(
-      "--trajectories_url",
-      help=(
-          "Public https address of the trajectory archive, when you have"
-          " uploaded it yourself. It must return the file without signing in."
-      ),
-  )
-  parser.add_argument(
-      "--trajectories_repo",
-      metavar="OWNER/NAME",
-      help=(
-          "Hugging Face dataset repository to upload the trajectory archive"
-          " to; created as a public repository when it does not exist."
+          " repository that adds the score file and the trajectory archive."
+          " Needs a GitHub token (GITHUB_TOKEN, GH_TOKEN, or a logged-in"
+          " GitHub CLI)."
       ),
   )
   parser.add_argument(
@@ -500,16 +487,6 @@ def _parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
   """Run `multiverse submit`; return the exit status."""
   args = _parser().parse_args(argv)
-  if args.trajectories_url and args.trajectories_repo:
-    print("Give --trajectories_url or --trajectories_repo, not both.")
-    return 2
-  if args.publish and not (args.trajectories_url or args.trajectories_repo):
-    print(
-        "--publish needs the trajectory archive at a public address: pass"
-        " --trajectories_repo OWNER/NAME to upload it to the Hugging Face Hub,"
-        " or --trajectories_url after uploading it yourself."
-    )
-    return 2
   reference = load_reference()
   eval_dirs, not_evaluations = _evaluation_dirs(args.evaluations)
   events = _Events.from_environment()
@@ -560,7 +537,7 @@ def main(argv: list[str] | None = None) -> int:
   )
   events.report("submission_activity", activity="writing")
   score_path, archive_path = write_submission(document, members, output_dir)
-  errors = fmt.check_submission(document, reference, require_url=False)
+  errors = fmt.check_submission(document, reference)
   with open(archive_path, "rb") as handle:
     errors += fmt.check_archive(document, handle, reference)
   if errors:
@@ -630,50 +607,36 @@ def main(argv: list[str] | None = None) -> int:
   )
 
   if not args.publish:
-    print(
-        "\nNothing was sent. To submit, run the same command with --publish"
-        " and --trajectories_repo OWNER/NAME (or --trajectories_url URL)."
-    )
+    print("\nNothing was sent. To submit, run the same command with --publish.")
     return 0
 
   try:
-    if not args.trajectories_url:
-      events.report(
-          "submission_activity",
-          activity="uploading",
-          repository=args.trajectories_repo,
-      )
-    url = args.trajectories_url or publish.upload_archive(
-        archive_path, args.trajectories_repo, document["entry"]["id"]
-    )
-    print(f"\nChecking the trajectory archive at {url} ...")
-    events.report("submission_activity", activity="checking_archive", url=url)
-    publish.verify_archive_url(
-        url,
-        document["trajectories"]["sha256"],
-        document["trajectories"]["bytes"],
-    )
-    document["trajectories"]["url"] = url
-    errors = fmt.check_submission(document, reference)
-    if errors:
-      raise publish.PublishError("; ".join(errors))
-    with open(score_path, "wb") as handle:
-      handle.write(score_file_bytes(document))
     token = publish.github_token()
     if not token:
+      release, entry_id = document["release"], document["entry"]["id"]
       raise publish.PublishError(
           "No GitHub token: set GITHUB_TOKEN, or log in with `gh auth login`."
-          f" You can also open the pull request yourself: add {score_path} to"
+          " You can also open the pull request yourself: add the two files to"
           f" https://github.com/{args.leaderboard_repo} as"
-          f" {publish.submission_path(document['release'], document['entry']['id'])}."
+          f" {fmt.score_file_path(release, entry_id)} and"
+          f" {fmt.archive_path(release, entry_id)}."
       )
+    print(
+        "\nOpening the pull request on"
+        f" https://github.com/{args.leaderboard_repo} with the score file and"
+        f" the trajectory archive ({megabytes:.1f} MB) ..."
+    )
     events.report(
         "submission_activity",
         activity="opening_pull_request",
         repository=args.leaderboard_repo,
     )
     pull = publish.open_pull_request(
-        document, score_file_bytes(document), args.leaderboard_repo, token
+        document,
+        score_file_bytes(document),
+        archive_path,
+        args.leaderboard_repo,
+        token,
     )
   except publish.PublishError as error:
     print(f"\nThe submission was not sent: {error}")
