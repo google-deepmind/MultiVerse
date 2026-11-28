@@ -269,6 +269,58 @@ def _print_summary(document: dict) -> None:
     )
 
 
+def run_warnings(document: dict) -> dict[str, str]:
+  """Return the reasons an entry gets a warning mark on the leaderboard.
+
+  A reader should know them before comparing the entry with the others: tasks
+  that were run again after a scored result, developer instructions that
+  were not in the system message, and tasks that ran under other settings of
+  the action model than most of the entry. Two settings records differ when
+  a setting that both state has different values; a record that only states
+  more or fewer settings does not. The limit on one model request is no
+  reason: a slow self-hosted model needs a longer one.
+
+  The leaderboard page applies the same three reasons (`runWarnings` in its
+  src/lib/runDetails.ts) and words them the same way. Each reason is under the
+  name the score file or `attempt_totals` gives the fact it states:
+  `rerun_after_score`, `developer_instruction_placement`,
+  `action_model_behavior`. Empty for a run under the defaults.
+  """
+  run = document["run"]
+  count = lambda tasks: f"{tasks} {'task' if tasks == 1 else 'tasks'}"
+  reasons = {}
+  rerun = fmt.attempt_totals(document["tasks"])["rerun_after_score"]
+  if rerun:
+    reasons["rerun_after_score"] = (
+        f"{count(rerun)} {'was' if rerun == 1 else 'were'} run again after a"
+        " scored result."
+    )
+  placement = run["developer_instruction_placement"]
+  if placement != fmt.INSTRUCTION_PLACEMENTS[0]:
+    # The sentence of the page for any setting that is not the default, then
+    # the setting as the page's run details name it.
+    reasons["developer_instruction_placement"] = (
+        "The tasks ran under a different setting than the default.\n"
+        f"Developer instructions: in the {placement} message (default: the"
+        f" {fmt.INSTRUCTION_PLACEMENTS[0]} message)"
+    )
+  most, *others = run["action_model_behavior"]
+  differing = sum(
+      group["tasks"]
+      for group in others
+      if any(
+          field in most["settings"] and most["settings"][field] != value
+          for field, value in group["settings"].items()
+      )
+  )
+  if differing:
+    reasons["action_model_behavior"] = (
+        f"{count(differing)} ran under different model settings than the"
+        f" other {len(document['tasks']) - differing}."
+    )
+  return reasons
+
+
 class _Events(ProgressPipe):
   """Reports what `main` does and finds to the display of `multiverse submit`.
 
@@ -312,7 +364,7 @@ class _Events(ProgressPipe):
         submitter=entry["submitter"]["name"],
         summary=document["summary"],
         # The reasons the entry gets a warning mark on the leaderboard.
-        warnings=fmt.run_warnings(document),
+        warnings=run_warnings(document),
         notes=collected.warnings[:10],
         left_out=sorted(collected.dropped.items()),
         changed_paths=changed if changed is None else changed[:20],

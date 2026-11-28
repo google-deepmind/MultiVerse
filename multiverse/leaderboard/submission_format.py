@@ -676,55 +676,6 @@ def attempt_totals(tasks: dict[str, dict]) -> dict[str, int]:
   }
 
 
-def run_warnings(document: dict) -> dict[str, str]:
-  """Return the reasons an entry gets a warning mark on the leaderboard.
-
-  A reader should know them before comparing the entry with the others: tasks
-  that were run again after a scored result, developer instructions that
-  were not in the system message, and tasks that ran under other settings of
-  the action model than most of the entry. Two settings records differ when
-  a setting that both state has different values; a record that only states
-  more or fewer settings does not. The limit on one model request is no
-  reason: a slow self-hosted model needs a longer one.
-
-  The leaderboard page applies the same three reasons (`runWarnings` in its
-  src/lib/runDetails.ts). Each reason is a sentence, under the name the score
-  file or `attempt_totals` gives the fact it states: `rerun_after_score`,
-  `developer_instruction_placement`, `action_model_behavior`. Empty for a run
-  under the defaults.
-  """
-  run = document["run"]
-  count = lambda tasks: f"{tasks} {'task' if tasks == 1 else 'tasks'}"
-  reasons = {}
-  rerun = attempt_totals(document["tasks"])["rerun_after_score"]
-  if rerun:
-    reasons["rerun_after_score"] = (
-        f"{count(rerun)} {'was' if rerun == 1 else 'were'} run again after a"
-        " scored result."
-    )
-  placement = run["developer_instruction_placement"]
-  if placement != INSTRUCTION_PLACEMENTS[0]:
-    reasons["developer_instruction_placement"] = (
-        f"The developer instructions were in the {placement} message, not in"
-        f" the {INSTRUCTION_PLACEMENTS[0]} message."
-    )
-  most, *others = run["action_model_behavior"]
-  differing = sum(
-      group["tasks"]
-      for group in others
-      if any(
-          field in most["settings"] and most["settings"][field] != value
-          for field, value in group["settings"].items()
-      )
-  )
-  if differing:
-    reasons["action_model_behavior"] = (
-        f"{count(differing)} ran under different model settings than the"
-        f" other {len(document['tasks']) - differing}."
-    )
-  return reasons
-
-
 def summary_of(tasks: dict[str, dict]) -> dict[str, dict[str, int]]:
   """Count the passed and scored tasks per setting and over all of them."""
   summary = {

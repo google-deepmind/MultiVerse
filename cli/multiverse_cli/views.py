@@ -847,7 +847,7 @@ def _checks(checked: dict, screen: _Screen) -> Panel:
               " requires."
           ),
       ),
-      (passed, "The run comes from committed code."),
+      (passed, "No case ran from code with uncommitted changes."),
       (
           passed,
           "No result file differs from the one its outcome report recorded.",

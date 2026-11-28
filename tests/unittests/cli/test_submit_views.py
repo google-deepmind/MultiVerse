@@ -253,7 +253,7 @@ def test_without_a_pipe_nothing_is_reported(folders, tmp_path, monkeypatch):
 
   monkeypatch.delenv(progress_pipe.PROGRESS_FD_ENV, raising=False)
   monkeypatch.setattr(run_folders, "changed_paths", lambda *_: [])
-  monkeypatch.setattr(fmt, "run_warnings", unexpected)
+  monkeypatch.setattr(submit, "run_warnings", unexpected)
   monkeypatch.setattr(os, "write", unexpected)
   printed = io.StringIO()
 
@@ -276,10 +276,11 @@ def _document(**run):
 
 
 def test_a_run_under_the_defaults_gets_no_warning_mark():
-  assert fmt.run_warnings(_document()) == {}
+  assert submit.run_warnings(_document()) == {}
   # A longer limit on one model request is no reason for the mark.
   assert (
-      fmt.run_warnings(_document(model_call_timeout_seconds=[240, 900])) == {}
+      submit.run_warnings(_document(model_call_timeout_seconds=[240, 900]))
+      == {}
   )
 
 
@@ -290,22 +291,23 @@ def test_tasks_run_again_after_a_scored_result_are_a_reason():
   # A task that was retried after an infrastructure failure is none.
   document["tasks"][third]["attempts"] = {"scored": 1, "skipped": 4}
 
-  assert fmt.run_warnings(document) == {
+  assert submit.run_warnings(document) == {
       "rerun_after_score": "1 task was run again after a scored result."
   }
   document["tasks"][second]["attempts"] = {"scored": 3, "skipped": 1}
-  assert fmt.run_warnings(document) == {
+  assert submit.run_warnings(document) == {
       "rerun_after_score": "2 tasks were run again after a scored result."
   }
 
 
 def test_developer_instructions_outside_the_system_message_are_a_reason():
-  assert fmt.run_warnings(
+  assert submit.run_warnings(
       _document(developer_instruction_placement="user")
   ) == {
       "developer_instruction_placement": (
-          "The developer instructions were in the user message, not in the"
-          " system message."
+          "The tasks ran under a different setting than the default.\n"
+          "Developer instructions: in the user message (default: the system"
+          " message)"
       )
   }
 
@@ -318,12 +320,12 @@ def test_tasks_under_other_model_settings_are_a_reason():
 
   # The two tasks with the larger context window ran under other settings.
   # The task whose record only states one setting more did not.
-  assert fmt.run_warnings(document) == {
+  assert submit.run_warnings(document) == {
       "action_model_behavior": (
           "2 tasks ran under different model settings than the other 398."
       )
   }
-  assert fmt.run_warnings(only_more) == {}
+  assert submit.run_warnings(only_more) == {}
 
 
 def test_every_reason_is_given_in_the_order_the_entry_lists_them():
@@ -336,12 +338,12 @@ def test_every_reason_is_given_in_the_order_the_entry_lists_them():
   )
   document["tasks"][sorted(document["tasks"])[0]]["attempts"]["scored"] = 2
 
-  assert list(fmt.run_warnings(document)) == [
+  assert list(submit.run_warnings(document)) == [
       "rerun_after_score",
       "developer_instruction_placement",
       "action_model_behavior",
   ]
-  assert fmt.run_warnings(document)["action_model_behavior"] == (
+  assert submit.run_warnings(document)["action_model_behavior"] == (
       "1 task ran under different model settings than the other 399."
   )
 
@@ -571,8 +573,9 @@ def test_an_entry_with_a_warning_mark_lists_the_reasons_under_its_name(checked):
   checked["warnings"] = {
       "rerun_after_score": "2 tasks were run again after a scored result.",
       "developer_instruction_placement": (
-          "The developer instructions were in the user message, not in the"
-          " system message."
+          "The tasks ran under a different setting than the default.\n"
+          "Developer instructions: in the user message (default: the system"
+          " message)"
       ),
       "action_model_behavior": (
           "2 tasks ran under different model settings than the other 398."
@@ -587,13 +590,14 @@ def test_an_entry_with_a_warning_mark_lists_the_reasons_under_its_name(checked):
   entry = text[text.index("╭─ Entry as the board will show it") :]
   entry = entry[: entry.index("╰")].splitlines()
   # The mark before the name, and the reasons under the name.
-  assert [line.rstrip(" │") for line in entry[1:6]] == [
+  assert [line.rstrip(" │") for line in entry[1:7]] == [
       "│ ⚠ Trial Model   Trial Lab · open · openclaw harness",
       "│   Submitted by Trial Lab",
       "│   2 tasks were run again after a scored result.",
+      "│   The tasks ran under a different setting than the default.",
       (
-          "│   The developer instructions were in the user message, not in the"
-          " system message."
+          "│   Developer instructions: in the user message (default: the"
+          " system message)"
       ),
       "│   2 tasks ran under different model settings than the other 398.",
   ]
@@ -757,6 +761,6 @@ def test_a_terminal_without_unicode_gets_ascii_marks(checked):
   text = _drawn(checked, file=file, width=120)
 
   text.encode("ascii")
-  assert "| + The run comes from committed code." in text
+  assert "| + No case ran from code with uncommitted changes." in text
   assert "| . Developer instructions were placed in the system message." in text
   assert "| ! Trial Model   Trial Lab - open - built-in agent" in text
