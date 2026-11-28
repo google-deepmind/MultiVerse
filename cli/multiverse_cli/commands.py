@@ -28,7 +28,9 @@ import tempfile
 
 import click
 from dotenv import dotenv_values
+from multiverse_cli import viewer_process as _viewer_process
 from multiverse_cli import visualizer as _visualizer
+from multiverse_cli.display import console_log_path as _console_log_path
 from multiverse_cli.display import evaluation_display as _evaluation_display
 from multiverse_cli.display import submission_display as _submission_display
 from multiverse_cli.release import DEFAULT_API_VERSION
@@ -781,6 +783,26 @@ def cli():
     ),
 )
 @click.option(
+    "--viewer_host",
+    default=_viewer_process.DEFAULT_HOST,
+    show_default=True,
+    help=(
+        "Address on which the result viewer of this evaluation listens. The"
+        " default is reachable from this machine only; use 0.0.0.0 to open"
+        " the results from other machines."
+    ),
+)
+@click.option(
+    "--viewer_port",
+    type=click.IntRange(1, 65535),
+    default=_viewer_process.DEFAULT_PORT,
+    show_default=True,
+    help=(
+        "Port of the result viewer of this evaluation. If the port is taken,"
+        " the next free one is used."
+    ),
+)
+@click.option(
     "--max_concurrency",
     type=click.IntRange(min=1),
     default=None,
@@ -865,6 +887,8 @@ def eval(
     data_version,
     input_path,
     full_output,
+    viewer_host,
+    viewer_port,
     max_concurrency,
     model_call_timeout_seconds,
     no_sync,
@@ -922,6 +946,25 @@ def eval(
         opencode_models=[action_model] if harness == "opencode" else (),
     )
 
+  # The result viewer of the evaluation runs beside it and stops when this
+  # command ends. Without --eval_name the runner names the runs, so there is
+  # no name to serve yet. A viewer that cannot start never stops the
+  # evaluation.
+  viewer = None
+  if eval_name:
+    viewer = click.get_current_context().with_resource(
+        _viewer_process.ResultViewer(
+            eval_name,
+            host=viewer_host,
+            port=viewer_port,
+            log_path=_console_log_path("viewer", None),
+        )
+    )
+    if viewer.address is None:
+      click.echo(
+          f"The result viewer was not started: {viewer.problem}", err=True
+      )
+
   # In a terminal the output from here on goes to a console log and the
   # progress display is shown; with --full_output, or without a terminal, the
   # display does nothing and everything is printed.
@@ -932,8 +975,16 @@ def eval(
           action_model=action_model,
           harness=harness,
           full_output=full_output,
+          viewer_address=viewer.address if viewer else None,
       )
   )
+  if viewer is not None and viewer.address:
+    # The display shows the address in its header; this line is for the
+    # output without a display, and for the console log.
+    click.echo(
+        f"### Result viewer: {viewer.address} (it stops when this command"
+        " ends) ###"
+    )
 
   click.echo(f"### Building Docker image (content: {content_tar})... ###")
   try:

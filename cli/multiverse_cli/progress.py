@@ -49,6 +49,8 @@ class CallInfo:
   harness: str | None
   log_path: str
   command: str
+  # The address of the result viewer of the call, or None without one.
+  viewer_address: str | None = None
 
 
 @dataclasses.dataclass

@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Keep the command-line tests away from the results of this checkout."""
+"""Keep the command-line tests away from this checkout and from real servers."""
 
 from unittest import mock
 
@@ -27,4 +27,30 @@ def no_results_directory_is_read():
   A test that is about that check replaces this stand-in with its own.
   """
   with mock.patch.object(commands, "_preflight_evaluation_model_or_exit"):
+    yield
+
+
+class _NoViewer:
+  """Stands in for the result viewer of an evaluation: none is started."""
+
+  address = None
+  problem = "not started in tests"
+
+  def __init__(self, *_arguments, **_options):
+    pass
+
+  def __enter__(self):
+    return self
+
+  def __exit__(self, *_exc):
+    return None
+
+
+@pytest.fixture(autouse=True)
+def no_result_viewer_is_started():
+  """`multiverse eval` starts the result viewer of its evaluation.
+
+  A test that is about the viewer replaces this stand-in with its own.
+  """
+  with mock.patch.object(commands._viewer_process, "ResultViewer", _NoViewer):
     yield

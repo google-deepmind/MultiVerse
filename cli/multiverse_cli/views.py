@@ -217,6 +217,15 @@ def _header(progress: EvaluationProgress, info: CallInfo) -> Panel:
   settings = _settings_line(progress)
   if settings is not None:
     lines.append(settings)
+  if info.viewer_address:
+    lines.append(
+        Text.assemble(
+            ("Results  ", "mv.secondary"),
+            (info.viewer_address, "mv.accent"),
+            no_wrap=True,
+            overflow="ellipsis",
+        )
+    )
   return Panel(
       Group(*lines),
       box=box.ROUNDED,
@@ -656,7 +665,11 @@ def print_summary(
     progress: The state of the call, after `finish`.
     info: What stays the same during the call.
   """
-  console.print(_header(progress, info))
+  # The result viewer of the call stops with it, so what stays on the terminal
+  # does not show its address. "Next" has the command that opens the results.
+  console.print(
+      _header(progress, dataclasses.replace(info, viewer_address=None))
+  )
   for run in progress.runs:
     if run.log_tail:
       console.print(

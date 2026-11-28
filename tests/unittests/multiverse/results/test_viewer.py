@@ -1513,7 +1513,25 @@ class TestGroupsOfRuns(unittest.TestCase):
             output.getvalue(),
         )
 
-  def test_setting_that_matches_nothing_is_an_error(self):
+  def test_the_viewer_of_an_evaluation_serves_before_any_run_started(self):
+    # `multiverse eval` starts the viewer of its evaluation before the first
+    # result exists, and names the evaluation itself.
+    output = io.StringIO()
+    with (
+        mock.patch.object(
+            sys, "argv", ["viewer", "not-started-yet", "--await_runs"]
+        ),
+        mock.patch.object(v.app, "run") as run,
+        mock.patch.object(v, "EVAL_DIRS", []),
+        contextlib.redirect_stdout(output),
+    ):
+      v.main()
+      served = list(v.EVAL_DIRS)
+
+    self.assertTrue(run.called)
+    self.assertEqual(served, [os.path.join(self.results, "not-started-yet")])
+    self.assertNotIn("Error", output.getvalue())
+
     for names in (("my-model/MT",), ("no-such-model/ST", "no-such-model")):
       with self.subTest(names=names):
         output = io.StringIO()

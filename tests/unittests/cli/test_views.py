@@ -114,6 +114,23 @@ def test_the_image_build_is_one_line_with_the_time_it_has_taken():
   assert "Checking the host dependencies  0:05" in _drawn(progress, now + 5)
 
 
+def test_the_header_shows_the_address_of_the_result_viewer():
+  progress, now = preview.scripted_call("progress")
+  with_viewer = dataclasses.replace(
+      preview.call_info(), viewer_address="http://127.0.0.1:5000"
+  )
+
+  header = _drawn(progress, now, info=with_viewer).split("╰")[0]
+
+  assert "│ Results  http://127.0.0.1:5000" in header
+  # A call without a viewer has no such line.
+  assert "Results  " not in _drawn(progress, now).split("╰")[0]
+  # The viewer stops with the call, so the summary that stays on the
+  # terminal does not show an address that no longer answers.
+  ended, _ = preview.scripted_call("summary")
+  assert "http://127.0.0.1:5000" not in _summary(ended, info=with_viewer)
+
+
 def test_a_run_shows_its_progress_its_running_and_its_finished_cases():
   progress, now = preview.scripted_call("progress")
 

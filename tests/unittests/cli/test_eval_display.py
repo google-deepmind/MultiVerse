@@ -157,6 +157,7 @@ def test_eval_tells_the_display_what_it_does_and_hands_on_its_pipe():
       action_model="some_model",
       harness=None,
       full_output=False,
+      viewer_address=None,
   )
   # The display is entered before the build, so the build output is its to
   # keep, and it is left when the command ends.

@@ -69,11 +69,12 @@ def _dataset_label(runs) -> str:
   )
 
 
-def _console_log_path(command: str, log_directory) -> str:
+def console_log_path(command: str, log_directory) -> str:
   """Returns the path of a new console log of a command.
 
   Args:
-    command: The command, `eval` or `submit`, which the file name starts with.
+    command: What wrote the log (`eval`, `submit`, or `viewer` for the result
+      viewer of an evaluation), which the file name starts with.
     log_directory: Where the log goes, by default output/logs of the
       checkout, next to the log directories of the runs.
   """
@@ -321,6 +322,7 @@ class ProgressDisplay:
       eval_name,
       action_model,
       harness,
+      viewer_address=None,
       log_directory=None,
       clock=time.monotonic,
   ):
@@ -331,11 +333,13 @@ class ProgressDisplay:
       eval_name: The --eval_name of the call, if one was given.
       action_model: The action model of the call.
       harness: The harness of the call, or None for the built-in agent.
+      viewer_address: The address of the result viewer of the call, if one
+        runs.
       log_directory: Where the console log goes, by default output/logs of
         the checkout, next to the log directories of the runs.
       clock: Monotonic time source.
     """
-    log_path = _console_log_path("eval", log_directory)
+    log_path = console_log_path("eval", log_directory)
     shown_path = os.path.relpath(log_path)
     self._clock = clock
     self._lock = threading.Lock()
@@ -349,6 +353,7 @@ class ProgressDisplay:
         harness=harness,
         log_path=log_path if shown_path.startswith("..") else shown_path,
         command=shlex.join(["multiverse", *sys.argv[1:]]),
+        viewer_address=viewer_address,
     )
     self._output = _OutputToLog(log_path)
     self._console = None
@@ -533,7 +538,13 @@ def progress_display_selected(
 
 
 def evaluation_display(
-    runs, *, eval_name, action_model, harness, full_output: bool
+    runs,
+    *,
+    eval_name,
+    action_model,
+    harness,
+    full_output: bool,
+    viewer_address=None,
 ):
   """Returns the display of one `multiverse eval` call.
 
@@ -543,11 +554,17 @@ def evaluation_display(
     action_model: The action model of the call.
     harness: The harness of the call, or None for the built-in agent.
     full_output: Whether --full_output was given.
+    viewer_address: The address of the result viewer of the call, if one
+      runs.
   """
   if not progress_display_selected(full_output):
     return PlainOutput()
   return ProgressDisplay(
-      runs, eval_name=eval_name, action_model=action_model, harness=harness
+      runs,
+      eval_name=eval_name,
+      action_model=action_model,
+      harness=harness,
+      viewer_address=viewer_address,
   )
 
 
@@ -575,7 +592,7 @@ class SubmissionDisplay:
     self._clock = clock
     self._lock = threading.Lock()
     self._progress = SubmissionProgress(clock())
-    self._output = _OutputToLog(_console_log_path("submit", log_directory))
+    self._output = _OutputToLog(console_log_path("submit", log_directory))
     self._console = None
     self._live = None
     self._pipe = None

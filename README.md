@@ -160,8 +160,9 @@ them. The run goes through every part of an evaluation once: the Docker
 image, the dataset download, the calls to the model, and the verifiers. The
 CLI builds the required Docker image automatically, using Docker's normal
 layer cache. Model calls use your configured provider accounts. The result is
-saved as `debug-run/ST`, and `multiverse view debug-run` opens it, also while
-the run is still going; see
+saved as `debug-run/ST`. While the run is going, its result viewer is at the
+address the command shows; afterwards `multiverse view debug-run` opens the
+results. See
 [inspecting the results](#inspecting-the-results-in-real-time-while-an-evaluation-is-running).
 [Outputs and metrics](#outputs-and-metrics) describes the files of a result.
 
@@ -332,28 +333,48 @@ These four evaluations are the ones that `multiverse submit` takes for a
 
 ## Inspecting the results in real time while an evaluation is running
 
+`multiverse eval` starts the result viewer of its evaluation and shows the
+address, `http://127.0.0.1:5000`. If that port is taken, the viewer uses the
+next free one, and the address says which. Open the address in a browser and
+reload the page to see the cases that have finished since. The viewer stops
+when the command ends.
+
+The address is reachable from the evaluation machine only. To open the page
+from another machine, or to ask for another port:
+
+```bash
+multiverse eval \
+  --eval_name qwen3.5-0.8b \
+  --action_model qwen3_5_0_8b \
+  --viewer_host 0.0.0.0 \
+  --viewer_port 8600
+```
+
+The viewer has no login: with `--viewer_host 0.0.0.0`, everyone who reaches the
+port can read the results.
+
+The viewer shows the results as they arrive and writes nothing into the
+folders of the evaluation. Each case's result file is written when the case
+finishes. A case that a run has not finished is shown as "Not finished", in
+neutral colors, and is counted neither as a result nor as an error. The card
+of each run at the top of the page gives the number of such cases. A run that
+has not started is shown as an empty card, "Not started", and is loaded once
+its folder has results.
+
+After the evaluation, or for another evaluation, start the viewer yourself:
+
 ```bash
 multiverse view qwen3.5-0.8b
 ```
 
-Open `http://localhost:5000`. The viewer shows the results as they arrive: it
-opens an evaluation that is still running and writes nothing into its folders,
-so you can watch a full evaluation while it runs. Each case's result file is
-written when the case finishes. Start the viewer in a second terminal once the
-first run has created its folder, `output/results/qwen3.5-0.8b/ST/`, and
-reload the page to see the cases that have finished since. A case that a run
-has not finished is shown as "Not finished", in neutral colors, and is counted
-neither as a result nor as an error. The card of each run at the top of the
-page gives the number of such cases. A run that has not started is shown as an
-empty card, "Not started", and is loaded once its folder has results.
-
-The page shows the trajectories, scores, and errors of the four evaluations
-together. Results are saved under `output/results/<eval_name>/<SETTING>/`. The
-viewer listens on `127.0.0.1`; pass `--host 0.0.0.0` to reach it from another
-machine. A single evaluation is opened by its name with the setting, for
-example `multiverse view qwen3.5-0.8b/ST`. The evaluation of the quickstart is
-opened with `multiverse view debug-run`, which shows the settings it did not
-run as "Not started".
+The page shows the trajectories, scores, and errors of the four task settings
+together. Results are saved under `output/results/<eval_name>/<SETTING>/`.
+`multiverse view` listens on `127.0.0.1:5000`; pass `--host 0.0.0.0` to reach
+it from another machine and `--port` for another port. One task setting is
+opened by its name with the setting, for example
+`multiverse view qwen3.5-0.8b/ST`. The evaluation of the quickstart is opened
+with `multiverse view debug-run`, which shows the settings it did not run as
+"Not started".
 
 See [outputs and metrics](#outputs-and-metrics) for the files and how to interpret
 incomplete runs, and the [results viewer guide](results-viewer/README.md) for

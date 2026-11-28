@@ -2128,6 +2128,15 @@ def main():
       ),
   )
   parser.add_argument(
+      '--await_runs',
+      action='store_true',
+      help=(
+          'Serve also when none of the named runs has started.'
+          ' `multiverse eval` starts the viewer of its evaluation this way,'
+          ' before the first result exists.'
+      ),
+  )
+  parser.add_argument(
       '--debug_load',
       action='store_true',
       help='Debug data loading without starting server',
@@ -2178,7 +2187,7 @@ def main():
       if any(',' in base_dir for base_dir in waiting)
       else None
   )
-  if len(waiting) == len(resolved):
+  if len(waiting) == len(resolved) and not args.await_runs:
     for base_dir in waiting:
       print(f'Error: Directory not found or empty at {base_dir}')
     print(comma_note or 'Please provide a valid path or evaluation name.')

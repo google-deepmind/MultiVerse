@@ -17,7 +17,10 @@ run from the repository root with the virtual environment active:
 multiverse view debug-run
 ```
 
-Open `http://localhost:5000`. Evaluation names resolve under `output/results/`.
+Open `http://localhost:5000`. While an evaluation runs, `multiverse eval`
+starts this viewer for it and shows the address, so the command above is for
+the time after a run and for comparing runs. Evaluation names resolve under
+`output/results/`.
 The name of an evaluation of the released dataset stands for the runs of its
 task settings, `debug-run/ST`, `debug-run/IF`, `debug-run/MT` and
 `debug-run/MTIF`; one of them is named with its setting, as in
