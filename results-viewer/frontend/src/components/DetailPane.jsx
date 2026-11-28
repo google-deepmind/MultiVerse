@@ -15,6 +15,7 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { API_BASE } from '../constants.js';
 import { TASK_SETTINGS, getTaskSetting } from '../hooks/useFilters.js';
+import { copyText } from '../utils.js';
 import SampleDetail from './SampleDetail.jsx';
 import Icon from './Icon.jsx';
 
@@ -126,7 +127,8 @@ function ExpandableField({ className, label, text, onFold, foldTitle }) {
 export default function DetailPane({ sampleId, allData, setAllData, csvData, visibleModels, modelsMeta, evalNames, onClose, hasMixedEvaluators }) {
   const [loading, setLoading] = useState(false);
   const [fetchError, setFetchError] = useState(null);
-  const [copied, setCopied] = useState(false);
+  // null, 'copied' or 'failed': what the last click on "Copy ID" did.
+  const [copied, setCopied] = useState(null);
   const [showGold, setShowGold] = useState(() => {
     const v = localStorage.getItem('multiverse_show_gold');
     return v === null ? true : v === 'true';
@@ -141,9 +143,9 @@ export default function DetailPane({ sampleId, allData, setAllData, csvData, vis
   }
 
   function handleCopy() {
-    navigator.clipboard.writeText(sampleId).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
+    copyText(sampleId).then(ok => {
+      setCopied(ok ? 'copied' : 'failed');
+      setTimeout(() => setCopied(null), 1500);
     });
   }
 
@@ -196,7 +198,7 @@ export default function DetailPane({ sampleId, allData, setAllData, csvData, vis
             onClick={handleCopy}
             title="Copy sample ID"
           >
-            {copied ? '✓ Copied' : '⎘ Copy ID'}
+            {copied === 'copied' ? '✓ Copied' : copied === 'failed' ? 'Copy failed' : '⎘ Copy ID'}
           </button>
           <button className="detail-pane-close" onClick={onClose} title="Close detail">✕</button>
         </div>

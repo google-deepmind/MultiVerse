@@ -61,6 +61,30 @@ export function escapeHtml(text) {
     .replace(/'/g, '&#039;');
 }
 
+// Copy text to the clipboard; resolves to whether it worked. A browser offers
+// the Clipboard API only on https:// and on localhost, so a viewer opened as
+// http:// on another machine copies through a temporary text area.
+export async function copyText(text) {
+  if (window.isSecureContext && navigator.clipboard) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch { /* Try the text area below. */ }
+  }
+  const area = document.createElement('textarea');
+  area.value = text;
+  area.setAttribute('readonly', '');
+  area.style.position = 'fixed';
+  area.style.top = '0';
+  area.style.opacity = '0';
+  document.body.appendChild(area);
+  area.select();
+  let copied = false;
+  try { copied = document.execCommand('copy'); } catch { copied = false; }
+  document.body.removeChild(area);
+  return copied;
+}
+
 export function extractTextContent(content) {
   if (typeof content === 'string') {
     return content;

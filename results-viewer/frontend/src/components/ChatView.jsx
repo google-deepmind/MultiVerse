@@ -15,12 +15,11 @@
 import React, { useEffect, useRef } from 'react';
 import { marked } from 'marked';
 import { extractTextContent } from '../utils.js';
+import { chatEntries } from '../chatEntries.js';
 
-function buildChatData(logs) {
-  const systemMsgs = logs.filter(entry => entry.type === 'system');
-  let conversationMsgs = logs.filter(entry => entry.type !== 'system');
-
-  // Build tool response map
+// The last entry of a trajectory is the run's summary; it carries the
+// response of every tool call.
+function buildToolResponseMap(logs) {
   const toolResponseMap = {};
   const lastEntry = logs[logs.length - 1];
   if (lastEntry && lastEntry.function_calls) {
@@ -30,51 +29,31 @@ function buildChatData(logs) {
       }
     }
   }
-
-  // Deduplicate first two human messages
-  if (conversationMsgs.length >= 2) {
-    const first = conversationMsgs[0];
-    const second = conversationMsgs[1];
-    if (first.type === 'human' && second.type === 'human') {
-      const firstContent = extractTextContent(first.data?.content).trim();
-      const secondContent = extractTextContent(second.data?.content).trim();
-      if (secondContent.includes(firstContent) || secondContent.includes('USER_QUERY')) {
-        conversationMsgs = conversationMsgs.slice(1);
-      }
-    }
-  }
-
-  return { systemMsgs, conversationMsgs, toolResponseMap };
+  return toolResponseMap;
 }
 
-function renderMsgHtml(entry, toolResponseMap) {
-  const type = entry.type;
+function renderMsgHtml({ kind, entry, text }) {
+  // The reason a run stopped is an error string, shown as plain text.
+  if (kind === 'run_aborted') return { type: kind, text };
+
   const data = entry.data || {};
   const content = extractTextContent(data.content).trim();
-  const toolCalls = data.tool_calls || [];
+  const toolCalls = kind === 'ai' ? (data.tool_calls || []) : [];
+  const isSystem = kind === 'system_prompt' || kind === 'system_note';
 
-  if (!content && toolCalls.length === 0 && type !== 'system') {
+  if (!content && toolCalls.length === 0 && !isSystem) {
     return null;
   }
 
-  const renderedContent = marked.parse(content || '');
-
-  if (type === 'human') {
-    return { type: 'human', renderedContent, toolCalls: [] };
-  } else if (type === 'ai') {
-    return { type: 'ai', renderedContent, toolCalls };
-  } else if (type === 'system') {
-    return { type: 'system', renderedContent, toolCalls: [] };
-  }
-  return null;
+  return { type: kind, renderedContent: marked.parse(content || ''), toolCalls };
 }
 
 export default function ChatView({ logs }) {
   const containerRef = useRef(null);
 
-  const { systemMsgs, conversationMsgs, toolResponseMap } = buildChatData(logs);
-  const allMsgs = [...systemMsgs, ...conversationMsgs];
-  const msgData = allMsgs.map(e => renderMsgHtml(e, toolResponseMap)).filter(Boolean);
+  // Entries stay in the order the run recorded them.
+  const toolResponseMap = buildToolResponseMap(logs);
+  const msgData = chatEntries(logs).map(renderMsgHtml).filter(Boolean);
 
   // Apply tool responses via textContent (XSS safe) and Prism highlighting
   useEffect(() => {
@@ -133,13 +112,29 @@ export default function ChatView({ logs }) {
               })}
             </div>
           );
-        } else if (msg.type === 'system') {
+        } else if (msg.type === 'system_prompt') {
           return (
             <div key={idx} className="chat-msg msg-system">
               <details>
                 <summary>System Prompt</summary>
                 <div className="md-content" dangerouslySetInnerHTML={{ __html: msg.renderedContent }} />
               </details>
+            </div>
+          );
+        } else if (msg.type === 'system_note') {
+          return (
+            <div key={idx} className="chat-msg msg-system">
+              <details open>
+                <summary>System message</summary>
+                <div className="md-content" dangerouslySetInnerHTML={{ __html: msg.renderedContent }} />
+              </details>
+            </div>
+          );
+        } else if (msg.type === 'run_aborted') {
+          return (
+            <div key={idx} className="chat-msg msg-run-aborted" role="note">
+              <div className="msg-run-aborted-label">Run aborted here</div>
+              <div className="msg-run-aborted-reason">{msg.text || 'No reason was recorded.'}</div>
             </div>
           );
         }

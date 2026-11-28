@@ -221,6 +221,10 @@ main.has-detail .list-panel { flex-basis: clamp(300px, 28%, 400px); padding: 16p
 .msg-user { background: #244e51; border: 1px solid #39666a; }
 .msg-model { background: #1e2c30; border-color: #34484e; color: var(--text); }
 .msg-system { background: #172427; border-color: #304449; color: #b9cccf; font-size: 14px; }
+/* The reason a run stopped, after the last message it recorded. */
+.chat-msg.msg-run-aborted { width: 95%; max-width: 95%; margin: 0 auto 1.5rem; padding: 10px 14px; border: 1px solid color-mix(in srgb, var(--danger) 45%, var(--border)); border-left-width: 4px; border-radius: 8px; background: color-mix(in srgb, var(--danger) 9%, var(--surface)); color: var(--text); font-size: 14px; }
+.msg-run-aborted-label { margin-bottom: 4px; color: var(--danger); font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.msg-run-aborted-reason { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
 .tool-call { font-size: 13px; background: #10191c; border-color: var(--border); border-radius: 7px; }
 .tool-header, .tool-response-header { background: #213035; border-color: var(--border); padding: 9px 10px; font-size: 13px; }
 .tool-args, .tool-response { font-size: 13px; line-height: 1.55; padding: 12px; }
