@@ -16,12 +16,9 @@
 
 from __future__ import annotations
 
-import functools
 import io
 import json
-import os
-import stat
-import threading
+import os  # pylint: disable=unused-import
 import time
 
 import pandas as pd
@@ -29,15 +26,15 @@ import pandas as pd
 from multiverse.results.accounting import scheduled_case_outcome
 from multiverse.results.csv_report import wide_summary_of_results
 from multiverse.results.summary import model_statistics
+from multiverse.utils.progress_pipe import EVENT_VERSION  # pylint: disable=unused-import
+from multiverse.utils.progress_pipe import PROGRESS_FD_ENV  # pylint: disable=unused-import
+from multiverse.utils.progress_pipe import ProgressPipe
+from multiverse.utils.progress_pipe import reporting as _reporting
 
-# Environment variable through which `multiverse eval` hands the runner the
-# write end of its progress pipe. `multiverse_cli.commands` holds the same
-# name; that package does not import the evaluation code, and a test compares
-# the two.
-PROGRESS_FD_ENV = "MULTIVERSE_PROGRESS_FD"
-
-# Version of the event lines. Every line carries it as "v".
-EVENT_VERSION = 1
+# The pipe and its two names above are those of
+# `multiverse.utils.progress_pipe`, which a command that does not run an
+# evaluation imports without the evaluation code. `os` is not used here any
+# more; a test of this module reaches `os.write` through it.
 
 # Name of each check in an event, and its key in the counts of the summary.
 SUMMARY_CHECKS = {
@@ -52,31 +49,12 @@ _SKIP_CATEGORIES = ("security_invalid", "setup_infra", "transient_infra")
 _MAX_REASON_CHARACTERS = 80
 
 
-def _reporting(method):
-  """Makes an event method do nothing without a reader, and never raise.
-
-  The evaluation calls these methods from its workers and from its result
-  loop. Any error while an event is built or written ends the reporting, and
-  the evaluation goes on.
-  """
-
-  @functools.wraps(method)
-  def report(self, *args, **kwargs) -> None:
-    if self._descriptor is None:
-      return
-    try:
-      method(self, *args, **kwargs)
-    except Exception:  # pylint: disable=broad-exception-caught
-      self._descriptor = None
-
-  return report
-
-
-class ProgressEvents:
+class ProgressEvents(ProgressPipe):
   """Reports the progress of one run as a JSON object on each line.
 
   The lines go to the pipe that `multiverse eval` reads for its progress
-  display. Without that pipe every method returns at once, so a run that
+  display. The evaluation calls these methods from its workers and from its
+  result loop. Without that pipe every method returns at once, so a run that
   nobody watches does no extra work.
   """
 
@@ -86,54 +64,8 @@ class ProgressEvents:
     Args:
       descriptor: Write end of the progress pipe, or None to report nothing.
     """
-    self._descriptor = descriptor
-    self._lock = threading.Lock()
+    super().__init__(descriptor)
     self._started_at: dict[tuple[str, str], float] = {}
-
-  @classmethod
-  def from_environment(cls, environment=None) -> ProgressEvents:
-    """Creates the reporter of this process and takes its pipe.
-
-    The variable is removed, and the pipe is closed to child processes, so
-    neither a container nor a helper process can write to it. The pipe is
-    also made non-blocking: a reader that stopped reading ends the reporting
-    and cannot hold up a worker.
-
-    Args:
-      environment: The environment to read, `os.environ` by default.
-    """
-    environment = os.environ if environment is None else environment
-    raw_descriptor = environment.pop(PROGRESS_FD_ENV, None)
-    if raw_descriptor is None:
-      return cls()
-    try:
-      descriptor = int(raw_descriptor)
-      if not stat.S_ISFIFO(os.fstat(descriptor).st_mode):
-        return cls()
-      os.set_inheritable(descriptor, False)
-      os.set_blocking(descriptor, False)
-    except (OSError, ValueError):
-      return cls()
-    return cls(descriptor)
-
-  @property
-  def enabled(self) -> bool:
-    """Whether events are still written."""
-    return self._descriptor is not None
-
-  def _write(self, event: str, **fields) -> None:
-    line = (
-        json.dumps(
-            {"v": EVENT_VERSION, "event": event, **fields},
-            separators=(",", ":"),
-        ).encode("ascii")
-        + b"\n"
-    )
-    with self._lock:
-      # One write for one line: workers report from their own threads, and a
-      # line that fits the pipe is written whole or not at all.
-      if os.write(self._descriptor, line) != len(line):
-        raise OSError("progress event was written in part")
 
   @_reporting
   def run_started(
