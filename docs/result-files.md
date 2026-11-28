@@ -7,7 +7,7 @@ readers who process results with their own code. The
 ## Layout of a run
 
 ```text
-output/results/<eval_name>/
+output/results/<eval_name>/<SETTING>/
   <model>/<sample_id>.<run_ts>.json   one case: trajectory, database states, scores
   run_metadata.<run_ts>.json          settings of one invocation
   run_metadata.json                   the newest invocation, and all of them under `runs`
@@ -16,6 +16,17 @@ output/results/<eval_name>/
   result_summary.csv                  one row per task, one group of columns per model
   scoring_disagreements.json          cases whose checks disagree with one another
 ```
+
+Each task setting of the released dataset (`ST`, `IF`, `MT`, `MTIF`) is a run
+of its own, in the folder `<SETTING>` of its evaluation: `multiverse eval
+--eval_name my-model` writes `output/results/my-model/ST/`,
+`output/results/my-model/IF/`, and so on. The name of such a run is
+`my-model/ST`, and `run_metadata.json` and the reports record it as
+`eval_name`. An evaluation with `--input` is one run, and its files are in
+`output/results/<eval_name>/` itself. A folder under `output/results/` is
+either one run or the group of the runs of one evaluation: `multiverse eval`
+does not save a run inside the folder of another run, or under the name of a
+group.
 
 A case is one task run by one model.
 

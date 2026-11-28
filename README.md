@@ -117,7 +117,7 @@ them. The run goes through every part of an evaluation once: the Docker
 image, the dataset download, the calls to the model, and the verifiers. The
 CLI builds the required Docker image automatically, using Docker's normal
 layer cache. Model calls use your configured provider accounts. The result is
-saved as `debug-run-ST`, and `multiverse view debug-run-ST` opens it, as
+saved as `debug-run/ST`, and `multiverse view debug-run` opens it, as
 described in step 7. [Outputs and metrics](#outputs-and-metrics) describes the
 files of a result.
 
@@ -277,8 +277,8 @@ is a name that you choose for the results.
 
 Without `--settings`, the command evaluates the four settings one after
 another and builds the Docker image once. Each setting is a run of its own,
-saved as `<eval_name>-<SETTING>`: here `qwen3.5-0.8b-ST`, `qwen3.5-0.8b-IF`,
-`qwen3.5-0.8b-MT`, and `qwen3.5-0.8b-MTIF`.
+saved as `<eval_name>/<SETTING>`: here `qwen3.5-0.8b/ST`, `qwen3.5-0.8b/IF`,
+`qwen3.5-0.8b/MT`, and `qwen3.5-0.8b/MTIF`.
 
 Run the same command again to [resume](#resuming-evaluations) an evaluation
 that was interrupted, or to retry cases that were skipped for an
@@ -290,20 +290,22 @@ These four evaluations are the ones that `multiverse submit` takes for a
 ### 7. Inspect the results
 
 ```bash
-multiverse view qwen3.5-0.8b-ST qwen3.5-0.8b-IF qwen3.5-0.8b-MT qwen3.5-0.8b-MTIF
+multiverse view qwen3.5-0.8b
 ```
 
 Open `http://localhost:5000` to inspect the trajectories, scores, and errors of
 the four evaluations on one page. Results are saved under
-`output/results/<eval_name>-<SETTING>/`. The viewer listens on `127.0.0.1`;
+`output/results/<eval_name>/<SETTING>/`. The viewer listens on `127.0.0.1`;
 pass `--host 0.0.0.0` to reach it from another machine. A single evaluation is
-opened by its name alone, for example `multiverse view debug-run-ST`.
+opened by its name with the setting, for example `multiverse view qwen3.5-0.8b/ST`.
+The first evaluation of step 4 is opened with `multiverse view debug-run`,
+which shows the settings it did not run as "Not started".
 
 The viewer also opens runs that are still in progress and writes nothing into
 their folders, so you can use it to monitor a full evaluation while it runs.
 Each case's result file is written when the case finishes. Start the viewer in
 a second terminal once the first run has created its folder,
-`output/results/qwen3.5-0.8b-ST/`, and reload the page to see the cases that have
+`output/results/qwen3.5-0.8b/ST/`, and reload the page to see the cases that have
 finished since. A case that a run has not finished is shown as "Not finished",
 in neutral colors, and is counted neither as a result nor as an error. The card
 of each run at the top of the page gives the number of such cases. A run that
@@ -477,9 +479,13 @@ Evaluation artifacts are written under `output/`:
 | --- | --- |
 | `output/logs/` | Runner, worker, harness, and container diagnostics |
 | `output/samples/` | Materialized tasks used by the evaluation |
-| `output/results/<eval_name>/<model_name>/<sample_id>.<run_ts>.json` | A case's trajectory, scores, and token usage. Running the case again adds a file; the newest one counts |
-| `output/results/<eval_name>/outcome_report.<run_ts>.json` | Counts of scored, skipped, and unresolved cases for that invocation |
-| `output/results/<eval_name>/result_summary.csv` | Aggregate scores once the selected run is complete |
+| `output/results/<eval_name>/<SETTING>/<model_name>/<sample_id>.<run_ts>.json` | A case's trajectory, scores, and token usage. Running the case again adds a file; the newest one counts |
+| `output/results/<eval_name>/<SETTING>/outcome_report.<run_ts>.json` | Counts of scored, skipped, and unresolved cases for that invocation |
+| `output/results/<eval_name>/<SETTING>/result_summary.csv` | Aggregate scores once the selected run is complete |
+
+Each task setting is a run with these files in a folder of its own. An
+evaluation with `--input` is one run, and its files are in
+`output/results/<eval_name>/`.
 
 Every file of a run, every field of a result file, and the shape of a
 trajectory are described in the [result files guide](docs/result-files.md).
@@ -584,8 +590,8 @@ multiverse eval \
   --action_models qwen3_5_0_8b
 ```
 
-The command saves one evaluation for each setting: `qwen3.5-0.8b-ST`,
-`qwen3.5-0.8b-IF`, `qwen3.5-0.8b-MT`, and `qwen3.5-0.8b-MTIF`. The defaults of
+The command saves one evaluation for each setting: `qwen3.5-0.8b/ST`,
+`qwen3.5-0.8b/IF`, `qwen3.5-0.8b/MT`, and `qwen3.5-0.8b/MTIF`. The defaults of
 `--data_version` and `--api_version` are the release of the leaderboard,
 `v1.1.0`.
 
@@ -593,11 +599,11 @@ Every case has to be scored. A case skipped for an infrastructure failure is
 not a model failure: run the same command again to
 [resume](#resuming-evaluations) until none is left.
 
-**2. Check and pack.** Hand the four evaluations to `multiverse submit`:
+**2. Check and pack.** Hand the four evaluations to `multiverse submit`, by
+the name they were saved under:
 
 ```bash
-multiverse submit \
-  qwen3.5-0.8b-ST qwen3.5-0.8b-IF qwen3.5-0.8b-MT qwen3.5-0.8b-MTIF \
+multiverse submit qwen3.5-0.8b \
   --model_name "Qwen3.5-0.8B" --model_developer "Alibaba" \
   --model_access open --model_url https://huggingface.co/Qwen/Qwen3.5-0.8B \
   --submitter "My Lab"
@@ -615,8 +621,7 @@ attempted. Nothing leaves your machine at this step.
 trajectory archive:
 
 ```bash
-multiverse submit \
-  qwen3.5-0.8b-ST qwen3.5-0.8b-IF qwen3.5-0.8b-MT qwen3.5-0.8b-MTIF \
+multiverse submit qwen3.5-0.8b \
   --model_name "Qwen3.5-0.8B" --model_developer "Alibaba" \
   --model_access open --model_url https://huggingface.co/Qwen/Qwen3.5-0.8B \
   --submitter "My Lab" \

@@ -24,9 +24,8 @@ multiverse eval \
 
 `--action_models` takes a model configuration or a `provider/model` reference
 such as `openai/gpt-6-luna`, and `--eval_name` is a name that you choose for
-the results. Each setting is an evaluation of its own, saved as
-`<eval_name>-<SETTING>`: here `qwen3.5-0.8b-ST`, `qwen3.5-0.8b-IF`,
-`qwen3.5-0.8b-MT`, and `qwen3.5-0.8b-MTIF`. The
+the results. Each setting is an evaluation of its own, saved as `<eval_name>/<SETTING>`:
+here `qwen3.5-0.8b/ST`, `qwen3.5-0.8b/IF`, `qwen3.5-0.8b/MT`, and `qwen3.5-0.8b/MTIF`. The
 defaults of `--data_version` and `--api_version` are the release of the
 leaderboard, `v1.1.0`. `--settings` limits a call to the settings you name,
 for example to resume one of them.
@@ -65,8 +64,7 @@ run must meet these conditions. `multiverse submit` checks each of them.
 ## 2. Check and pack
 
 ```bash
-multiverse submit \
-  qwen3.5-0.8b-ST qwen3.5-0.8b-IF qwen3.5-0.8b-MT qwen3.5-0.8b-MTIF \
+multiverse submit qwen3.5-0.8b \
   --model_name "Qwen3.5-0.8B" \
   --model_developer "Alibaba" \
   --model_access open \
@@ -74,12 +72,15 @@ multiverse submit \
   --submitter "My Lab"
 ```
 
-The evaluations are given by name (under `output/results/`) or by the path of
-their folder, in any order. `--model_access` is `open` for an open-weight
-model and `closed` for a proprietary one. `--model_url` is the public page
-that best represents the model, such as its announcement, its Hugging Face
-model card or its paper: the model name on the leaderboard links to it.
-`--submitter_url` adds a link for the submitter.
+The evaluations are given by the name they were saved under (a folder under
+`output/results/`) or by the path of that folder. Evaluations in folders of
+their own, such as one `--input` evaluation for each setting, are given one by
+one, by name or by path, in any order: `multiverse submit eval-ST eval-IF
+eval-MT eval-MTIF` with the same options. `--model_access` is `open` for an
+open-weight model and `closed` for a proprietary one. `--model_url` is the
+public page that best represents the model, such as its announcement, its
+Hugging Face model card or its paper: the model name on the leaderboard links
+to it. `--submitter_url` adds a link for the submitter.
 
 Without `--publish` nothing leaves your machine. The command reads the newest
 result file of every case, reports each problem with the evaluation it belongs
@@ -101,8 +102,7 @@ writes no files.
 ## 3. Publish
 
 ```bash
-multiverse submit \
-  qwen3.5-0.8b-ST qwen3.5-0.8b-IF qwen3.5-0.8b-MT qwen3.5-0.8b-MTIF \
+multiverse submit qwen3.5-0.8b \
   --model_name "Qwen3.5-0.8B" --model_developer "Alibaba" \
   --model_access open --model_url https://huggingface.co/Qwen/Qwen3.5-0.8B \
   --submitter "My Lab" \

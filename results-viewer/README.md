@@ -14,12 +14,16 @@ After completing the [repository setup](../README.md#setup-and-installation-of-d
 run from the repository root with the virtual environment active:
 
 ```bash
-multiverse view debug-run-ST
+multiverse view debug-run
 ```
 
 Open `http://localhost:5000`. Evaluation names resolve under `output/results/`.
-You can also pass an existing results directory, or several names and paths
-separated by spaces to compare several runs:
+The name of an evaluation of the released dataset stands for the runs of its
+task settings, `debug-run/ST`, `debug-run/IF`, `debug-run/MT` and
+`debug-run/MTIF`; one of them is named with its setting, as in
+`multiverse view debug-run/ST`. You can also pass an existing results
+directory, or several names and paths separated by spaces to compare several
+runs:
 
 ```bash
 multiverse view first-run second-run --port 5000
@@ -27,7 +31,8 @@ multiverse view first-run second-run --port 5000
 
 A run that has not started may be named next to runs that have, for example
 the later runs of a series: it is shown as an empty dotted card, "Not
-started", and loaded when its folder has results. Each sample card counts
+started", and loaded when its folder has results. So is a task setting that
+its evaluation has not started. Each sample card counts
 results only over the runs that include its task. Runs on different task sets
 shown together are not missing each other's tasks, and hiding the model of a
 run removes the tasks that only that run includes from the list.
@@ -78,7 +83,7 @@ changes; CI rebuilds them and checks for differences.
 
 ## Develop the frontend
 
-Start `multiverse view debug-run-ST --port 5000` from the repository root in one
+Start `multiverse view debug-run --port 5000` from the repository root in one
 terminal. In another terminal:
 
 ```bash
