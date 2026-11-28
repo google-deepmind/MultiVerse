@@ -197,8 +197,8 @@ def check_registration(path, registration, harnesses, vllm_profile=None):
             row["notes"].append(
                 "The deployment section has no profile_id: a self-hosted"
                 " recipe, not a managed profile of the secured controller."
-                f" `multiverse vllm_commands {registration.alias}` prints its"
-                " server and evaluation commands."
+                f" `uv run multiverse vllm_commands {registration.alias}`"
+                " prints its server and evaluation commands."
             )
       elif harness == "opencode":
         artifacts.build_model_policy(selected_model=info)

@@ -51,7 +51,7 @@ def test_prints_the_commands_of_a_model_with_a_deployment_section():
   assert evaluation.startswith("# On the evaluation machine")
   assert evaluation.endswith(
       "curl -s http://127.0.0.1:8777/v1/models\n"
-      "multiverse eval --eval_name qwen3.6-35b-a3b-fp8 --action_model"
+      "uv run multiverse eval --eval_name qwen3.6-35b-a3b-fp8 --action_model"
       f" {FULL_ALIAS}"
   )
   # One machine: no host is named, nothing is exported, nothing is forwarded.
@@ -63,7 +63,7 @@ def test_prints_the_commands_of_a_model_with_a_deployment_section():
 
 
 EVALUATE = (
-    "multiverse eval --eval_name qwen3.6-35b-a3b-fp8 --action_model"
+    "uv run multiverse eval --eval_name qwen3.6-35b-a3b-fp8 --action_model"
     f" {FULL_ALIAS}"
 )
 ANOTHER_MACHINE_SERVE_COMMENT = [
@@ -304,7 +304,7 @@ def test_an_unusable_vllm_host_is_a_usage_error_and_prints_no_commands(host):
   ) in " ".join(result.output.split())
   assert "vllm serve" not in result.output
   assert "curl " not in result.output
-  assert "multiverse eval" not in result.output
+  assert "uv run multiverse eval" not in result.output
 
 
 @pytest.mark.parametrize("host", REFUSED_HOSTS)

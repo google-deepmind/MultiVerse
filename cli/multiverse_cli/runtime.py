@@ -252,6 +252,12 @@ RELEASED_DATASET = "google/MultiVerse"
 TASK_SETTINGS = ("ST", "IF", "MT", "MTIF")
 DEFAULT_DATA_VERSION = "v1.1.0"
 
+# How a command of this program is written wherever one is shown to be run:
+# in the hints the commands print and in the docs. `uv run` uses the
+# environment of the checkout from any shell, so no command depends on a
+# virtual environment having been activated.
+PROGRAM = ("uv", "run", "multiverse")
+
 # Exit status of the runner when it ended a run because the model endpoint
 # stopped answering. The runner defines the same number in
 # `multiverse.benchmark.endpoint_watch`; this package does not import the

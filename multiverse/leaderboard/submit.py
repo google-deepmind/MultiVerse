@@ -14,7 +14,7 @@
 
 """Checks finished evaluations and submits them to the leaderboard.
 
-  multiverse submit EVAL
+  uv run multiverse submit EVAL
       --model_name "Inkling 2 Mini" --model_developer "Thinking Machines Lab"
       --model_access open
       --model_url https://huggingface.co/thinkingmachines/Inkling-2-Mini
@@ -22,7 +22,7 @@
 
 EVAL is the name under which `multiverse eval` saved the four task settings.
 Evaluations saved under names of their own are given one by one, as in
-`multiverse submit EVAL_ST EVAL_IF EVAL_MT EVAL_MTIF`.
+`uv run multiverse submit EVAL_ST EVAL_IF EVAL_MT EVAL_MTIF`.
 
 Without --publish nothing leaves this machine: the command checks the four
 evaluations and writes the score file and the trajectory archive. With

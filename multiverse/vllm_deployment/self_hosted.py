@@ -25,6 +25,8 @@ from pathlib import Path
 import re
 import shlex
 
+from multiverse_cli.runtime import PROGRAM
+
 from multiverse.credentials.views import DEFAULT_LOCAL_VLLM_HOST
 from multiverse.credentials.views import DEFAULT_LOCAL_VLLM_PORT
 from multiverse.credentials.views import local_vllm_api_base
@@ -292,7 +294,7 @@ def render_commands(
     ]
     evaluation = "On the evaluation machine (this machine, another terminal)"
   command = [
-      "multiverse",
+      *PROGRAM,
       "eval",
       "--eval_name",
       eval_name_for(profile),

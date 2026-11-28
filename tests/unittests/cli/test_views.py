@@ -346,13 +346,13 @@ def test_the_summary_has_a_row_for_each_setting_and_says_what_is_left():
       (
           "Evaluate the cases that are not scored; finished cases are reused",
           (
-              "multiverse eval --eval_name sol-validation --action_model"
+              "uv run multiverse eval --eval_name sol-validation --action_model"
               " gpt_5_6_sol"
           ),
       ),
       (
           "View the results",
-          "multiverse view sol-validation-ST sol-validation-IF",
+          "uv run multiverse view sol-validation-ST sol-validation-IF",
       ),
   ]
 
@@ -365,14 +365,14 @@ def test_the_commands_after_a_call_take_the_name_of_every_run():
   quoted_view, _ = views.result_commands(None, ["a b"])
 
   assert view == (
-      "multiverse view my-model-ST my-model-IF my-model-MT my-model-MTIF"
+      "uv run multiverse view my-model-ST my-model-IF my-model-MT my-model-MTIF"
   )
   assert submit.startswith(
-      "multiverse submit my-model-ST my-model-IF my-model-MT my-model-MTIF"
-      " --model_name "
+      "uv run multiverse submit my-model-ST my-model-IF my-model-MT"
+      " my-model-MTIF --model_name "
   )
   # A name is quoted for the shell.
-  assert quoted_view == "multiverse view 'a b'"
+  assert quoted_view == "uv run multiverse view 'a b'"
 
 
 def test_four_complete_settings_can_be_viewed_and_submitted():
@@ -385,9 +385,9 @@ def test_four_complete_settings_can_be_viewed_and_submitted():
       "Submit to the leaderboard, with the quoted fields filled in"
   ]
 
-  assert view_line == "multiverse view " + " ".join(names)
+  assert view_line == "uv run multiverse view " + " ".join(names)
   assert submit_line == (
-      "multiverse submit "
+      "uv run multiverse submit "
       + " ".join(names)
       + ' --model_name "<model name>" --model_developer "<organization>"'
       ' --model_access "<open or closed>" --model_url "<https page of the'
@@ -395,7 +395,7 @@ def test_four_complete_settings_can_be_viewed_and_submitted():
   )
   # Each line is read by the command it names. The evaluations are the
   # arguments of `multiverse view`.
-  viewed = commands.view.make_context("view", shlex.split(view_line)[2:])
+  viewed = commands.view.make_context("view", shlex.split(view_line)[4:])
   assert viewed.params["evaluations"] == tuple(names)
   # The submission names every field that `multiverse submit` requires, and
   # is accepted once the fields are filled in.
@@ -410,7 +410,7 @@ def test_four_complete_settings_can_be_viewed_and_submitted():
   assert required == {
       word for word in submit_line.split() if word.startswith("--")
   }
-  filled = shlex.split(submit_line.replace("<open or closed>", "open"))[2:]
+  filled = shlex.split(submit_line.replace("<open or closed>", "open"))[4:]
   assert parser.parse_args(filled).evaluations == names
 
 
@@ -535,7 +535,10 @@ def test_an_input_dataset_is_one_run_without_setting_names():
       dataset="dataset /data/tasks.parquet",
       harness=None,
       log_path="output/logs/eval_console.log",
-      command="multiverse eval --eval_name my-run --input /data/tasks.parquet",
+      command=(
+          "uv run multiverse eval --eval_name my-run --input"
+          " /data/tasks.parquet"
+      ),
   )
   progress = EvaluationProgress([(None, "my-run")], 0.0)
   progress.start_run(1, 1.0)
@@ -550,8 +553,8 @@ def test_an_input_dataset_is_one_run_without_setting_names():
   progress.finish()
   text = _summary(progress, info=info)
   assert _line_with(text, "scored").split()[0] == "run"
-  assert "  multiverse view my-run" in text.splitlines()
-  assert "multiverse submit" not in text
+  assert "  uv run multiverse view my-run" in text.splitlines()
+  assert "uv run multiverse submit" not in text
 
 
 def test_a_failed_setup_shows_the_last_output_and_an_interrupt_does_not():

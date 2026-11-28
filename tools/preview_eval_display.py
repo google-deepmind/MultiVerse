@@ -81,7 +81,9 @@ def call_info() -> CallInfo:
       dataset="MultiVerse v1.1.0 validation",
       harness=None,
       log_path="output/logs/eval_console_20261128_101502_114201.log",
-      command=f"multiverse eval --eval_name {_NAME} --action_model {_MODEL}",
+      command=(
+          f"uv run multiverse eval --eval_name {_NAME} --action_model {_MODEL}"
+      ),
   )
 
 

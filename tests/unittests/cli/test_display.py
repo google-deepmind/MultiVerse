@@ -143,7 +143,7 @@ def test_the_console_log_is_next_to_the_logs_of_the_runs(tmp_path):
   assert log.name.startswith("eval_console_") and log.suffix == ".log"
   assert Path(elsewhere._output.path).parent == tmp_path
   # The command to run again is the one that was given.
-  assert default._info.command == "multiverse eval --limit 2"
+  assert default._info.command == "uv run multiverse eval --limit 2"
 
 
 def test_the_tail_of_a_log_is_what_a_terminal_would_show(tmp_path):

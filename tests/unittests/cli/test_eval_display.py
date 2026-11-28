@@ -543,10 +543,11 @@ def test_eval_in_a_terminal_shows_the_display_and_logs_the_output(tmp_path):
       "MTIF": ["3/3", "2", "66.7%", "3/3", "2/3", "–", "–", "0"],
   }
   assert "IF: 1 of 3 cases are not scored (1 skipped)." in summary
-  assert "  multiverse eval --eval_name demo --action_model some_model" in (
-      summary.splitlines()
+  assert (
+      "  uv run multiverse eval --eval_name demo --action_model some_model"
+      in (summary.splitlines())
   )
-  assert "  multiverse view demo" in summary.splitlines()
+  assert "  uv run multiverse view demo" in summary.splitlines()
   # The cursor that the display hid is shown again.
   assert raw.rindex("\x1b[?25h") > raw.rindex("\x1b[?25l")
 
@@ -583,8 +584,9 @@ def test_ctrl_c_in_a_terminal_ends_the_display_and_keeps_the_exit_status(
   assert "ST interrupted    IF not started" in summary
   assert "ST: interrupted after 0 of 3 cases." in summary
   assert "IF, MT, MTIF: not started." in summary
-  assert "  multiverse eval --eval_name demo --action_model some_model" in (
-      summary.splitlines()
+  assert (
+      "  uv run multiverse eval --eval_name demo --action_model some_model"
+      in (summary.splitlines())
   )
   # The terminal is left as it was found: the cursor is shown, and nothing
   # of the display follows the summary.

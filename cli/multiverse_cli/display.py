@@ -50,6 +50,7 @@ import time
 from multiverse_cli.progress import CallInfo
 from multiverse_cli.progress import EvaluationProgress
 from multiverse_cli.progress import SubmissionProgress
+from multiverse_cli.runtime import PROGRAM
 
 _SETUP_LINES_ON_FAILURE = 40
 _RUNNER_LINES_ON_FAILURE = 30
@@ -397,7 +398,7 @@ class ProgressDisplay:
         dataset=_dataset_label(runs),
         harness=harness,
         log_path=log_path if shown_path.startswith("..") else shown_path,
-        command=shlex.join(["multiverse", *sys.argv[1:]]),
+        command=shlex.join([*PROGRAM, *sys.argv[1:]]),
         viewer_address=viewer_address,
     )
     self._output = _OutputToLog(log_path)

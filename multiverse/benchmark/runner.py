@@ -4039,7 +4039,7 @@ def _main_impl(args):
     summarize_results_from_csv(csv_path)
     print("=" * 60)
     print(
-        "\nTo explore results in the UI, run:\n  multiverse view"
+        "\nTo explore results in the UI, run:\n  uv run multiverse view"
         f" {plan.eval_name}\n"
     )
   else:

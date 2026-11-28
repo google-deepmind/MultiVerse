@@ -54,6 +54,7 @@ from multiverse_cli.runtime import parse_task_settings as _parse_task_settings
 from multiverse_cli.runtime import preflight_dataset_or_exit as _preflight_dataset_or_exit
 from multiverse_cli.runtime import preflight_evaluation_model_or_exit as _preflight_evaluation_model_or_exit
 from multiverse_cli.runtime import preflight_samples_or_exit as _preflight_samples_or_exit
+from multiverse_cli.runtime import PROGRAM as _PROGRAM
 from multiverse_cli.runtime import released_dataset_reference as _released_dataset_reference
 from multiverse_cli.runtime import require_docker_image_id as _require_docker_image_id
 from multiverse_cli.runtime import require_explicit_input as _require_explicit_input
@@ -1247,7 +1248,7 @@ def eval(
   # record the friendly, re-runnable form in run_metadata.json.
   run_env = {
       **os.environ,
-      "MULTIVERSE_EVAL_COMMAND": shlex.join(["multiverse"] + sys.argv[1:]),
+      "MULTIVERSE_EVAL_COMMAND": shlex.join([*_PROGRAM, *sys.argv[1:]]),
       "MULTIVERSE_API_VERSION": api_version,
   }
   # Every request of the run uses what the check request found. The value is
@@ -1702,7 +1703,7 @@ def submit(arguments):
   folder, checks that they can be compared with the leaderboard's entries,
   and writes a score file and a trajectory archive. With --publish it opens
   the pull request that adds the two files to the leaderboard.
-  Run `multiverse submit --help` for the options.
+  Run `uv run multiverse submit --help` for the options.
   """
   # The options are defined once, by the module that runs the command.
   command = [sys.executable, "-m", "multiverse.leaderboard.submit", *arguments]

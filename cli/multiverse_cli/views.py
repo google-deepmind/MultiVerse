@@ -33,6 +33,7 @@ from multiverse_cli.progress import CallInfo
 from multiverse_cli.progress import CHECKS
 from multiverse_cli.progress import EvaluationProgress
 from multiverse_cli.progress import SubmissionProgress
+from multiverse_cli.runtime import PROGRAM
 from multiverse_cli.runtime import TASK_SETTINGS
 from rich import box
 from rich.console import Console
@@ -609,15 +610,16 @@ def result_commands(eval_name: str | None, run_names) -> tuple[str, str]:
     evaluations = " ".join(shlex.quote(name) for name in run_names)
   # The fields are the ones `multiverse submit` requires, in the order of
   # the README. A test reads both lines with the parsers of the commands.
+  program = " ".join(PROGRAM)
   submit = [
-      f"multiverse submit {evaluations}",
+      f"{program} submit {evaluations}",
       '--model_name "<model name>"',
       '--model_developer "<organization>"',
       '--model_access "<open or closed>"',
       '--model_url "<https page of the model>"',
       '--submitter "<your name>"',
   ]
-  return f"multiverse view {evaluations}", " ".join(submit)
+  return f"{program} view {evaluations}", " ".join(submit)
 
 
 def next_steps(

@@ -438,7 +438,7 @@ def test_every_file_of_a_nested_run_is_in_its_folder(nested, capsys):
   assert ledger["evaluation"] == "my-model/ST"
   summary = (run_dir / "result_summary.csv").read_text()
   assert all(sample in summary for sample in SAMPLES)
-  assert "multiverse view my-model/ST" in printed
+  assert "uv run multiverse view my-model/ST" in printed
 
 
 def _result_files(run_dir: Path) -> list[str]:
