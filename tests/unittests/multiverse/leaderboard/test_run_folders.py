@@ -1087,6 +1087,41 @@ def test_a_folder_without_run_metadata_is_not_an_evaluation(tmp_path):
   ]
 
 
+def test_a_task_setting_in_a_group_is_named_with_its_group(
+    tmp_path, monkeypatch
+):
+  """The lines about a run name it as `multiverse eval` did. A bare `ST`
+  would not tell the settings of two groups apart."""
+  results = tmp_path / "output" / "results"
+  monkeypatch.setattr(run_folders.config, "RESULTS_DIR", results)
+  messages = []
+
+  def label_of(folder):
+    """The name under which a problem of a folder is reported."""
+    builders.write_metadata(folder, [builders.invocation()])
+    return only_error(collect(folder)[1]).split(":")[0]
+
+  # Under the results directory: the path of the folder there.
+  assert label_of(results / "my-model" / "ST") == "my-model/ST"
+  assert label_of(results / "my-model-ST") == "my-model-ST"
+  assert label_of(results / "my-model" / "debug") == "my-model/debug"
+  # Elsewhere: the folder, with its group when it is a task setting.
+  assert label_of(tmp_path / "copies" / "my-model" / "MTIF") == "my-model/MTIF"
+  assert label_of(tmp_path / "copies" / "other-model" / "MTIF") == (
+      "other-model/MTIF"
+  )
+  assert label_of(tmp_path / "copies" / "trial-ST") == "trial-ST"
+
+  folder = builders.write_evaluation(results, "IF", name="my-model/IF")
+  setting, collected = collect(folder, progress=messages.append)
+
+  assert setting == "IF"
+  assert collected.errors == []
+  assert messages == [
+      f"my-model/IF: read {count} of 100 cases" for count in (25, 50, 75, 100)
+  ]
+
+
 def test_a_folder_without_results_is_reported(tmp_path):
   builders.write_metadata(tmp_path / "trial-ST", [builders.invocation()])
 

@@ -25,8 +25,10 @@ import subprocess
 from typing import Any
 from typing import Callable
 
+from multiverse import config
 from multiverse.leaderboard import submission_format as fmt
 from multiverse.results import paths as result_paths
+from multiverse.results import run_layout
 
 # The settings every case of a submission must share, and where a result file
 # records each: (field of the submission, identity record, key path).
@@ -362,7 +364,9 @@ def collect_evaluation(
   Problems are appended to `collected.errors`. They name the evaluation, so a
   reader can tell which of the four to repair.
   """
-  label = os.path.basename(os.path.normpath(eval_dir))
+  # The name of the run: `my-run`, or `my-model/ST` for a task setting saved
+  # in the folder of its evaluation.
+  label = run_layout.run_name(eval_dir, config.RESULTS_DIR)
   errors: list[str] = []
 
   def fail(message: str) -> None:

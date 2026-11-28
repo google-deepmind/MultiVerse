@@ -1412,9 +1412,10 @@ def submit(arguments):
   """Check finished evaluations and submit them to the leaderboard.
 
   Takes the four finished evaluations of one model on the validation set, one
-  per task setting, checks that they can be compared with the leaderboard's
-  entries, and writes a score file and a trajectory archive. With --publish
-  it opens the pull request that adds the score file to the leaderboard.
+  per task setting, given by the one name they were saved under or folder by
+  folder, checks that they can be compared with the leaderboard's entries,
+  and writes a score file and a trajectory archive. With --publish it opens
+  the pull request that adds the score file to the leaderboard.
   Run `multiverse submit --help` for the options.
   """
   # The options are defined once, by the module that runs the command.

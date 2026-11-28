@@ -18,6 +18,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 
@@ -298,6 +299,189 @@ def test_evaluations_by_name_and_the_default_output_folder(
       f"{ENTRY_ID}.json",
       f"{ENTRY_ID}.trajectories.tar.gz",
   ]
+
+
+# ---------------------------------------------------------------------------
+# The four evaluations in the folder of one name.
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture
+def group_of_evaluations(evaluation_folders, tmp_path, monkeypatch):
+  """The four evaluations as `my-model/<SETTING>` under a results directory.
+
+  Returns the results directory, which is the configured one.
+  """
+  results = tmp_path / "output" / "results"
+  for setting, folder in zip(fmt.SETTINGS, evaluation_folders):
+    shutil.copytree(folder, results / "my-model" / setting)
+  monkeypatch.setattr(submit.config, "RESULTS_DIR", results)
+  monkeypatch.setattr(submit.config, "OUTPUT_DIR", tmp_path / "output")
+  monkeypatch.chdir(tmp_path)
+  return results
+
+
+def test_the_name_of_a_group_stands_for_its_four_evaluations(
+    group_of_evaluations, evaluation_folders, tmp_path, capsys, no_git
+):
+  status = submit.main(["my-model", *ENTRY_OPTIONS])
+
+  printed = capsys.readouterr().out
+  written = tmp_path / "output" / "submissions" / ENTRY_ID
+  assert status == 0, printed
+  assert (
+      "Checking 4 evaluations against the validation set of v1.1.0" in printed
+  )
+  # The progress lines name each run with its group.
+  for setting in fmt.SETTINGS:
+    assert f"  my-model/{setting}: read 100 of 100 cases" in printed
+  assert f"All checks passed for {ENTRY_ID}." in printed
+  assert re.search(r"Average\s+100\.0%\s+\(400 of 400\)", printed)
+  # The folders do not reach the files: they are those of four evaluations
+  # in folders of their own.
+  run_main(evaluation_folders, tmp_path / "flat")
+  for name in (f"{ENTRY_ID}.json", f"{ENTRY_ID}.trajectories.tar.gz"):
+    assert (written / name).read_bytes() == (
+        tmp_path / "flat" / name
+    ).read_bytes()
+
+
+def test_a_group_is_given_by_the_path_of_its_folder(
+    group_of_evaluations, tmp_path, capsys, no_git
+):
+  for position, group in enumerate((
+      str(group_of_evaluations / "my-model"),
+      str(group_of_evaluations / "my-model") + os.sep,
+      os.path.join("output", "results", "my-model"),
+  )):
+    status = run_main([group], tmp_path / f"submission-{position}")
+
+    printed = capsys.readouterr().out
+    assert status == 0, printed
+    assert "Checking 4 evaluations against" in printed
+    assert "  my-model/MTIF: read 100 of 100 cases" in printed
+
+
+def test_the_settings_of_a_group_are_given_one_by_one(
+    group_of_evaluations, tmp_path, capsys, no_git
+):
+  # Names of two components, in any order, and one of them as a path.
+  names = [
+      "my-model/MTIF",
+      "my-model/ST",
+      str(group_of_evaluations / "my-model" / "MT"),
+      "my-model/IF",
+  ]
+
+  status = run_main(names, tmp_path / "submission")
+
+  printed = capsys.readouterr().out
+  assert status == 0, printed
+  assert "Checking 4 evaluations against" in printed
+
+
+def test_a_group_without_one_of_its_settings_names_what_is_missing(
+    group_of_evaluations, tmp_path, capsys, no_git
+):
+  shutil.rmtree(group_of_evaluations / "my-model" / "MTIF")
+  # The folder of a setting that no run has written into is no evaluation.
+  shutil.rmtree(group_of_evaluations / "my-model" / "MT")
+  (group_of_evaluations / "my-model" / "MT").mkdir()
+  output = tmp_path / "submission"
+
+  status = run_main(["my-model"], output)
+
+  printed = capsys.readouterr().out
+  assert status == 1
+  assert not output.exists()
+  assert "Checking 2 evaluations against" in printed
+  assert (
+      "  - no evaluation of MT, MTIF: a submission needs one finished"
+      " evaluation of each of ST, IF, MT, MTIF"
+      in printed
+  )
+
+
+def test_a_group_and_a_folder_of_one_of_its_settings_are_two_evaluations(
+    group_of_evaluations, evaluation_folders, tmp_path, capsys, no_git
+):
+  status = run_main(["my-model", evaluation_folders[0]], tmp_path / "none")
+
+  printed = capsys.readouterr().out
+  assert status == 1
+  assert "Checking 5 evaluations against" in printed
+  assert (
+      "  - trial-ST: a second evaluation of ST; give one evaluation per setting"
+      in printed
+  )
+
+
+def test_the_settings_of_two_groups_are_told_apart(
+    group_of_evaluations, tmp_path, capsys, no_git
+):
+  """A problem names the run with its group, also for a folder that is not
+  under the results directory."""
+  elsewhere = tmp_path / "copies" / "other-model"
+  shutil.copytree(group_of_evaluations / "my-model", elsewhere)
+  for group in (group_of_evaluations / "my-model", elsewhere):
+    skipped = builders.result_record(builders.task_ids_of("IF")[0], 1)
+    del skipped["final_assertion_outcome"]
+    skipped.update(skipped=True, skip_kind="transient_infra", skip_reason="429")
+    builders.write_result(group / "IF", skipped)
+
+  status = run_main(["my-model", str(elsewhere)], tmp_path / "none")
+
+  printed = capsys.readouterr().out
+  assert status == 1
+  assert "  - my-model/IF: 1 cases are not scored" in printed
+  assert "  - other-model/IF: 1 cases are not scored" in printed
+  assert (
+      "  - other-model/ST: a second evaluation of ST; give one evaluation per"
+      " setting"
+      in printed
+  )
+
+
+def test_a_folder_that_holds_no_evaluation_and_no_setting_says_so(
+    group_of_evaluations, tmp_path, capsys, no_git
+):
+  # Folders under the results directory that are neither a run nor a group:
+  # an empty one, and one whose setting folder holds no run.
+  (group_of_evaluations / "empty").mkdir()
+  (group_of_evaluations / "not-started" / "ST" / "model").mkdir(parents=True)
+  output = tmp_path / "submission"
+
+  status = run_main(["my-model", "empty", "not-started"], output)
+
+  printed = capsys.readouterr().out
+  assert status == 1
+  assert not output.exists()
+  for name in ("empty", "not-started"):
+    assert (
+        f"  - {name}: no readable run_metadata.json, in the folder or in a"
+        " task setting folder (ST, IF, MT, MTIF) inside it; is this an"
+        " evaluation folder?"
+        in printed
+    )
+  # The four evaluations of the group were read and are not the problem.
+  assert "Checking 4 evaluations against" in printed
+  assert "my-model/" not in printed.split("cannot be submitted:")[1]
+
+
+def test_a_name_of_no_folder_is_reported_as_before(
+    group_of_evaluations, tmp_path, capsys
+):
+  status = run_main(["my-model-ST", "my-modle"], tmp_path / "submission")
+
+  printed = capsys.readouterr().out
+  assert status == 1
+  # There is no expansion of a flat name into the settings of a group.
+  for name in ("my-model-ST", "my-modle"):
+    assert (
+        f"  - {name}: no readable run_metadata.json; is this an evaluation"
+        " folder?"
+        in printed
+    )
 
 
 def test_action_model_selects_the_model_to_submit(tmp_path, capsys, no_git):

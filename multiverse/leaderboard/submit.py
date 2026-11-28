@@ -14,10 +14,14 @@
 
 """Checks finished evaluations and submits them to the leaderboard.
 
-  multiverse submit EVAL_ST EVAL_IF EVAL_MT EVAL_MTIF
+  multiverse submit EVAL
       --model_name "My Model" --model_developer "My Lab"
       --model_access open --model_url https://huggingface.co/my-lab/my-model
       --submitter "My Lab"
+
+EVAL is the name under which `multiverse eval` saved the four task settings.
+Evaluations saved under names of their own are given one by one, as in
+`multiverse submit EVAL_ST EVAL_IF EVAL_MT EVAL_MTIF`.
 
 Without --publish nothing leaves this machine: the command checks the four
 evaluations and writes the score file and the trajectory archive. With
@@ -37,6 +41,7 @@ from multiverse import config
 from multiverse.leaderboard import publish
 from multiverse.leaderboard import run_folders
 from multiverse.leaderboard import submission_format as fmt
+from multiverse.results import run_layout
 
 RELEASE = "v1.1.0"
 SPLIT = "validation"
@@ -55,6 +60,33 @@ def _evaluation_dir(name: str) -> str:
   if os.path.isdir(name):
     return os.path.abspath(name)
   return os.path.join(str(config.RESULTS_DIR), name)
+
+
+def _evaluation_dirs(names: list[str]) -> tuple[list[str], list[str]]:
+  """Resolve the named evaluations to their folders, one per run.
+
+  A group of runs, given by name or by the path of its folder, stands for the
+  task setting folders it holds. Returns the folders, and a message for each
+  name whose folder holds neither an evaluation nor a task setting folder
+  with one.
+  """
+  eval_dirs: list[str] = []
+  problems: list[str] = []
+  for name in names:
+    path = _evaluation_dir(name)
+    settings = run_layout.group_settings(path)
+    if settings:
+      eval_dirs += [os.path.join(path, setting) for setting in settings]
+    elif os.path.isdir(path) and not run_layout.is_run_folder(path):
+      problems.append(
+          f"{run_layout.run_name(path, config.RESULTS_DIR)}: no readable"
+          " run_metadata.json, in the folder or in a task setting folder"
+          f" ({', '.join(fmt.SETTINGS)}) inside it; is this an evaluation"
+          " folder?"
+      )
+    else:
+      eval_dirs.append(path)
+  return eval_dirs, problems
 
 
 def build_submission(
@@ -247,8 +279,10 @@ def _parser() -> argparse.ArgumentParser:
       metavar="EVAL",
       help=(
           "The four finished evaluations of one model, one per task setting"
-          " (ST, IF, MT, MTIF), in any order: evaluation names under"
-          " output/results, or paths of their folders."
+          " (ST, IF, MT, MTIF): the name of the folder under output/results"
+          " that holds the four, or its path. Four evaluations in folders of"
+          " their own are given one by one, in any order: evaluation names"
+          " under output/results, or paths of their folders."
       ),
   )
   parser.add_argument(
@@ -349,12 +383,13 @@ def main(argv: list[str] | None = None) -> int:
     )
     return 2
   reference = load_reference()
+  eval_dirs, not_evaluations = _evaluation_dirs(args.evaluations)
   print(
-      f"Checking {len(args.evaluations)} evaluations against the"
+      f"Checking {len(eval_dirs)} evaluations against the"
       f" {reference['split']} set of {reference['release']} ..."
   )
   document, members, collected = build_submission(
-      [_evaluation_dir(name) for name in args.evaluations],
+      eval_dirs,
       reference,
       model_name=args.model_name,
       model_developer=args.model_developer,
@@ -367,6 +402,11 @@ def main(argv: list[str] | None = None) -> int:
       repository=str(config.PROJECT_ROOT),
       progress=lambda message: print(f"  {message}", flush=True),
   )
+  if not_evaluations:
+    # A named folder without an evaluation fails the submission, like an
+    # evaluation that cannot be read.
+    document = None
+    collected.errors[:0] = not_evaluations
   for warning in collected.warnings[:10]:
     print(f"Note: {warning}")
   if document is None:
