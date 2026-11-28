@@ -931,17 +931,19 @@ def playground(toolset, port, api_version=DEFAULT_API_VERSION):
     help=f"Dataset to load. {_INPUT_HELP}",
 )
 def samples(port, host, input_path):
-  """Browse and filter dataset samples in a web UI.
+  """Browse and filter the tasks of a dataset in a web UI.
 
-  Launches a web interface to explore evaluation samples with filtering
-  by turn type (ST/MT), golden answers, instructions, and tools.
+  Launches a web interface that lists the tasks with filters for turn type,
+  developer instructions, reference answers, connectors, and full-text
+  search. An opened task shows its query, instructions, reference answer,
+  and verification.
   """
   from sample_viewer import run_server
 
   _require_explicit_input(input_path)
   reference = _normalize_input_reference(input_path)
   click.echo(
-      f"### Launching Sample Viewer ({reference}) on {host}:{port}... ###"
+      f"### Launching Task Browser ({reference}) on {host}:{port}... ###"
   )
   run_server(host, port, dataset=reference)
 

@@ -218,8 +218,11 @@ multiverse samples --input hf://datasets/google/MultiVerse@v1.1.0/data/ST
 ```
 
 Open `http://localhost:5000`. Filters include turn type, reference-answer
-availability, developer instructions, connectors, and full-text search. The
-browser defaults to `127.0.0.1`; use `--port 7082` if port 5000 is already in use.
+availability, developer instructions, connectors, and full-text search. An
+opened task shows its query, user goals, and developer instructions, the
+reference answer step by step, the rubrics and assertion code, and the raw
+JSON. The browser defaults to `127.0.0.1`; use `--port 7082` if port 5000 is
+already in use.
 
 To explore the simulated APIs without a dataset:
 
