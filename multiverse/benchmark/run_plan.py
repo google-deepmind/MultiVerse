@@ -23,7 +23,8 @@ from typing import Optional
 from multiverse.model_registry.model_config import validate_vllm_selection
 
 
-# A run is named by one path component (`my-run`) or by two (`my-model/ST`):
+# A run is named by one path component (`debug-run`) or by two
+# (`qwen3.5-0.8b/ST`):
 # a task setting of the released dataset is saved as `<eval_name>/<SETTING>`,
 # inside the folder of its evaluation. Every downstream path.join(results/logs
 # dir, eval_name, ...) trusts this value to name exactly that directory, one

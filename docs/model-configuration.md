@@ -198,7 +198,7 @@ controller. All three are evaluated the same way:
 
 ```sh
 uv run python tools/validate_model_config.py --file path/to/model.json
-multiverse eval --action_models example_self_hosted_model --eval_name my-model
+multiverse eval --eval_name example-self-hosted-model --action_models example_self_hosted_model
 ```
 
 A vLLM model runs with the `local` access profile unless `--vllm_profile

@@ -58,12 +58,17 @@ route. `--vllm_profile` without a vLLM model in the run is an error.
 
 ```bash
 # On the GPU machine (or this one): serve the model on the default port.
-vllm serve <repository> --host 127.0.0.1 --port 8777 \
-  --served-model-name my-served-model
+vllm serve Qwen/Qwen3.5-0.8B --host 127.0.0.1 --port 8777 \
+  --served-model-name qwen3.5-0.8b
 
 # On the evaluation machine: no profile and no endpoint variable are needed.
-multiverse eval --action_models vllm/my-served-model --eval_name my-model
+multiverse eval --action_models vllm/qwen3.5-0.8b --eval_name qwen3.5-0.8b
 ```
+
+`vllm/<served-name>` names the model by the name the server serves it under,
+here the model of the
+[README's walkthrough](../README.md#5-evaluate-a-model-of-your-own), and needs
+no model file.
 
 `multiverse vllm_commands <alias>` prints these commands for a model file with
 a `deployment` section, with the SSH port forward when `--gpu_host` names

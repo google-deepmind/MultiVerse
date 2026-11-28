@@ -364,8 +364,8 @@ def collect_evaluation(
   Problems are appended to `collected.errors`. They name the evaluation, so a
   reader can tell which of the four to repair.
   """
-  # The name of the run: `my-run`, or `my-model/ST` for a task setting saved
-  # in the folder of its evaluation.
+  # The name of the run: `debug-run`, or `qwen3.5-0.8b/ST` for a task setting
+  # saved in the folder of its evaluation.
   label = run_layout.run_name(eval_dir, config.RESULTS_DIR)
   errors: list[str] = []
 

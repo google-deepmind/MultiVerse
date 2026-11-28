@@ -19,9 +19,9 @@ output/results/<eval_name>/<SETTING>/
 
 Each task setting of the released dataset (`ST`, `IF`, `MT`, `MTIF`) is a run
 of its own, in the folder `<SETTING>` of its evaluation: `multiverse eval
---eval_name my-model` writes `output/results/my-model/ST/`,
-`output/results/my-model/IF/`, and so on. The name of such a run is
-`my-model/ST`, and `run_metadata.json` and the reports record it as
+--eval_name qwen3.5-0.8b` writes `output/results/qwen3.5-0.8b/ST/`,
+`output/results/qwen3.5-0.8b/IF/`, and so on. The name of such a run is
+`qwen3.5-0.8b/ST`, and `run_metadata.json` and the reports record it as
 `eval_name`. An evaluation with `--input` is one run, and its files are in
 `output/results/<eval_name>/` itself. A folder under `output/results/` is
 either one run or the group of the runs of one evaluation: `multiverse eval`
@@ -54,15 +54,15 @@ was served when the invocation started, by served model name:
 
 ```json
 "served_models": {
-  "my-served-model": {
+  "qwen3.5-0.8b": {
     "max_model_len": 262144,
     "vllm_version": "0.34.1",
-    "repository": "owner/model",
+    "repository": "Qwen/Qwen3.5-0.8B",
     "revision": null,
     "quantization": null,
     "dtype": null,
-    "tool_call_parser": "hermes",
-    "reasoning_parser": null
+    "tool_call_parser": "qwen3_coder",
+    "reasoning_parser": "qwen3"
   }
 }
 ```

@@ -1109,8 +1109,8 @@ def view(evaluations, port, host, regenerate):
 
   Each EVAL is an evaluation name (e.g., 'eval-run-1') or a direct path to
   its results directory. The name of an evaluation of the released dataset
-  (e.g., 'my-model') stands for the runs of its task settings, and one of
-  them is named with its setting (e.g., 'my-model/ST'). Name several,
+  (e.g., 'qwen3.5-0.8b') stands for the runs of its task settings, and one of
+  them is named with its setting (e.g., 'qwen3.5-0.8b/ST'). Name several,
   separated by spaces, to view them together in one view (e.g. 'run-a run-b'
   or 'run-a /abs/path/to/run-b'); their columns are lumped into the same UI,
   conflicting parameters and all.

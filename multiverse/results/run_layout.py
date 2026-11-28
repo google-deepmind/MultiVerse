@@ -21,10 +21,10 @@ import os
 from multiverse_cli.runtime import TASK_SETTINGS
 
 # A run is saved in the folder that its name gives under the results
-# directory. The name has one component (`my-run`) or two (`my-model/ST`): a
-# task setting of the released dataset is saved as `<eval_name>/<SETTING>`, so
-# the folder `<eval_name>` is the group of the runs of one evaluation. A
-# folder is a run or a group of runs, never both.
+# directory. The name has one component (`debug-run`) or two
+# (`qwen3.5-0.8b/ST`): a task setting of the released dataset is saved as
+# `<eval_name>/<SETTING>`, so the folder `<eval_name>` is the group of the
+# runs of one evaluation. A folder is a run or a group of runs, never both.
 
 # The records a run writes beside its model folders: `run_metadata.json`,
 # `run_metadata.<run_ts>.json` and `outcome_report.<run_ts>.json`.
@@ -73,7 +73,7 @@ def group_settings(folder: str) -> tuple[str, ...]:
 def is_run_name(name: str) -> bool:
   """Whether an argument has the form of a run name and not of a path.
 
-  A run name is one plain component or two (`my-run`, `my-model/ST`).
+  A run name is one plain component or two (`debug-run`, `qwen3.5-0.8b/ST`).
   """
   components = name.split("/")
   return len(components) <= 2 and all(
@@ -85,7 +85,7 @@ def run_name(run_dir: str, results_dir: str | os.PathLike[str]) -> str:
   """The name of the run in a folder.
 
   For a folder under the results directory this is its path there, such as
-  `my-model/ST`. For a folder elsewhere it is the last component, preceded by
+  `qwen3.5-0.8b/ST`. For a folder elsewhere it is the last component, preceded by
   the component of its group when the last one is a task setting.
   """
   run_dir = os.path.abspath(run_dir)

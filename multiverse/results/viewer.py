@@ -264,7 +264,7 @@ def _write_cached_summary(path, signature, data):
 
 
 def _eval_name_of(base_dir):
-  """The friendly eval name for a results dir: `my-run`, or `my-model/ST`."""
+  """The eval name for a results dir: `debug-run`, or `qwen3.5-0.8b/ST`."""
   return run_name(base_dir, RESULTS_DIR)
 
 
@@ -2114,8 +2114,9 @@ def main():
       help=(
           'Evaluation names under the results directory, or paths of results'
           ' directories. The name or the path of an evaluation of the released'
-          ' dataset (e.g. "my-model") stands for the runs of its task settings;'
-          ' one of them is named with its setting (e.g. "my-model/ST"). Name'
+          ' dataset (e.g. "qwen3.5-0.8b") stands for the runs of its task'
+          ' settings; one of them is named with its setting (e.g.'
+          ' "qwen3.5-0.8b/ST"). Name'
           ' several, separated by spaces, to view them side by side (e.g.'
           ' "run-a run-b").'
       ),
@@ -2152,7 +2153,7 @@ def main():
     if not name:
       continue
     # An existing directory is used as-is; otherwise a run name of one or two
-    # components (`my-run`, `my-model/ST`) is a folder under the default
+    # components (`debug-run`, `qwen3.5-0.8b/ST`) is a folder under the default
     # results directory. Any other path that names no directory yet is kept
     # as that path.
     base_dir = (

@@ -15,8 +15,8 @@
 """Checks finished evaluations and submits them to the leaderboard.
 
   multiverse submit EVAL
-      --model_name "My Model" --model_developer "My Lab"
-      --model_access open --model_url https://huggingface.co/my-lab/my-model
+      --model_name "Qwen3.5-0.8B" --model_developer "Alibaba"
+      --model_access open --model_url https://huggingface.co/Qwen/Qwen3.5-0.8B
       --submitter "My Lab"
 
 EVAL is the name under which `multiverse eval` saved the four task settings.
