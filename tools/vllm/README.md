@@ -96,12 +96,13 @@ settings and no reasoning.
 ## 2. Print the commands
 
 ```bash
-uv run multiverse vllm_commands inkling_2_mini --vllm_host GPU_HOST
+export GPU_HOST=127.0.0.1  # replace with the public IP address if necessary
+uv run multiverse vllm_commands inkling_2_mini --vllm_host ${GPU_HOST}
 ```
 
 This prints the `vllm serve` command for the GPU machine, a check, and the
-evaluation command. It starts nothing. Replace `GPU_HOST` with the name or the
-IP address of the GPU machine; leave the option out when the GPU is in the
+evaluation command. It starts nothing. `GPU_HOST` is the name or the IP
+address of the GPU machine; leave the option out when the GPU is in the
 evaluation machine. `--port N` makes the server listen on a port other than 8777, and
 `--vllm_port N` is the port under which the evaluation machine reaches the
 server when that is another number, as on a rented machine that maps the
@@ -158,11 +159,13 @@ Skip this step when the GPU is in the evaluation machine.
 A machine that exposes no port for the server is reached by forwarding the
 server's port over SSH. Start the server with `--host 127.0.0.1`, the command
 that `multiverse vllm_commands` prints without `--vllm_host`, and run this on
-the evaluation machine:
+the evaluation machine, with the account and the port of the GPU machine's SSH
+line in place of `USER` and `SSH_PORT`:
 
 ```bash
+export GPU_HOST=203.0.113.7  # the address in the SSH line of the GPU machine
 ssh -N -o ServerAliveInterval=15 -L 8777:127.0.0.1:8777 \
-  -p SSH_PORT USER@GPU_HOST
+  -p SSH_PORT USER@${GPU_HOST}
 ```
 
 Port 8777 of the evaluation machine is then the server, so the evaluation is
@@ -177,7 +180,7 @@ For an unattended run, a loop starts it again:
 ```bash
 while true; do
   ssh -N -o ServerAliveInterval=15 -o ExitOnForwardFailure=yes \
-    -L 8777:127.0.0.1:8777 -p SSH_PORT USER@GPU_HOST
+    -L 8777:127.0.0.1:8777 -p SSH_PORT USER@${GPU_HOST}
   sleep 3
 done
 ```
@@ -286,8 +289,18 @@ model-based grade:
 ```sh
 PYTHONPATH="$PWD:$PWD/cli" uv run python tools/vllm/create_e2e_sample.py \
   --output_dir /tmp/vllm-e2e-samples
-uv run python tools/vllm/verify_e2e_result.py output/results/<eval-name>
+uv run multiverse eval --eval_name inkling-2-mini-e2e \
+  --action_model inkling_2_mini \
+  --input /tmp/vllm-e2e-samples/vllm-e2e.parquet
+uv run python tools/vllm/verify_e2e_result.py \
+  output/results/inkling-2-mini-e2e
 ```
+
+The first command writes the task, which asks the model to create one note.
+The second evaluates it, in about a minute. The third reads the stored result
+and prints its checks, among them that the run ended normally, that the one
+note is in the database, and that the final answer contains the id of the
+note. It exits with status 0 when all of them hold.
 
 ## Troubleshooting
 

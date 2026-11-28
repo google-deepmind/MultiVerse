@@ -288,21 +288,22 @@ vllm serve thinkingmachines/Inkling-2-Mini \
   --reasoning-parser inkling
 
 # On the evaluation machine
+export GPU_HOST=127.0.0.1  # replace with the public IP address if necessary
 uv run multiverse eval \
   --eval_name inkling-2-mini-debug \
   --action_model inkling_2_mini \
-  --vllm_host GPU_HOST \
+  --vllm_host ${GPU_HOST} \
   --vllm_port 8777 \
   --settings ST \
   --limit 1
 ```
 
-Replace `GPU_HOST` with the name or the IP address of the GPU machine.
-`--vllm_port` is the port under which the evaluation machine reaches the
-server. A rented machine may map the server's port to another number;
-`--vllm_port` is then that number.
-`uv run multiverse vllm_commands inkling_2_mini --vllm_host GPU_HOST` prints
-both commands for the model's file.
+`GPU_HOST` is the name or the IP address of the GPU machine; set it in the
+`export` line. `--vllm_port` is the port under which the evaluation machine
+reaches the server. A rented machine may map the server's port to another
+number; `--vllm_port` is then that number.
+`uv run multiverse vllm_commands inkling_2_mini --vllm_host ${GPU_HOST}`
+prints both commands for the model's file.
 
 The requests travel over plain HTTP, and a server that listens on the network
 answers anyone who reaches its port. Start it with `--api-key KEY` and set
@@ -316,11 +317,13 @@ machine.
 **If the GPU machine can only be reached over SSH**, because it exposes no
 port for the server, forward the server's port instead. Start the server as
 in the walkthrough, with `--host 127.0.0.1`, and run this on the evaluation
-machine in a terminal of its own:
+machine in a terminal of its own, with the account and the port of the GPU
+machine's SSH line in place of `USER` and `SSH_PORT`:
 
 ```bash
+export GPU_HOST=203.0.113.7  # the address in the SSH line of the GPU machine
 ssh -N -o ServerAliveInterval=15 -L 8777:127.0.0.1:8777 \
-  -p SSH_PORT USER@GPU_HOST
+  -p SSH_PORT USER@${GPU_HOST}
 ```
 
 While it runs, port 8777 of the evaluation machine is the server, so the
