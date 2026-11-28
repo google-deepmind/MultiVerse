@@ -495,9 +495,9 @@ comma-separated list of them.
 
 Use the [task explorer](https://multiverse-benchmark.com/deep-dive.html#explorer)
 to find `task_id` values.
-The generated `sample_id` adds a file-position prefix,
-`NNNNN_<task_id>`; use the underlying `task_id` for `--samples`. `--limit N`
-limits the selected tasks of each setting.
+The results name a task with its position in the dataset first,
+`NNNNN_<task_id>`; `--samples` takes either form. `--limit N` limits the
+selected tasks of each setting.
 
 ```bash
 uv run multiverse eval --settings MT \
