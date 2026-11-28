@@ -81,7 +81,10 @@ evaluation reads them from there.
 The commands below use Bash on Linux and run from the repository root.
 
 - **Docker**, running and accessible without `sudo`. Check with
-  `docker run --rm hello-world`.
+  `docker run --rm hello-world`. The evaluation image is about 4 GB, and a
+  new one is built whenever the code of the checkout changes. Docker keeps the
+  earlier ones: `docker image prune` and `docker builder prune` remove the
+  images and the build cache that nothing uses any more.
 - **Git**, to clone the repository.
 - **[uv](https://docs.astral.sh/uv/)**, for Python dependencies. The checkout
   selects Python 3.12; uv can install it if needed.
