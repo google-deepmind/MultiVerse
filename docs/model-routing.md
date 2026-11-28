@@ -58,11 +58,11 @@ the run is an error.
 
 ```bash
 # On the GPU machine (or this one): serve the model on the default port.
-vllm serve Qwen/Qwen3.5-0.8B --host 127.0.0.1 --port 8777 \
-  --served-model-name qwen3.5-0.8b
+vllm serve thinkingmachines/Inkling-2-Mini --host 127.0.0.1 --port 8777 \
+  --served-model-name inkling-2-mini
 
 # On the evaluation machine: no profile and no address are needed.
-multiverse eval --action_model vllm/qwen3.5-0.8b --eval_name qwen3.5-0.8b
+multiverse eval --action_model vllm/inkling-2-mini --eval_name inkling-2-mini
 ```
 
 `vllm/<served-name>` names the model by the name the server serves it under,

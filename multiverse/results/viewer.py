@@ -266,7 +266,7 @@ def _write_cached_summary(path, signature, data):
 
 
 def _eval_name_of(base_dir):
-  """The eval name for a results dir: `debug-run`, or `qwen3.5-0.8b/ST`."""
+  """The eval name for a results dir: `debug-run`, or `inkling-2-mini/ST`."""
   return run_name(base_dir, RESULTS_DIR)
 
 
@@ -2111,9 +2111,9 @@ def main():
       help=(
           'Evaluation names under the results directory, or paths of results'
           ' directories. The name or the path of an evaluation of the released'
-          ' dataset (e.g. "qwen3.5-0.8b") stands for the runs of its task'
+          ' dataset (e.g. "inkling-2-mini") stands for the runs of its task'
           ' settings; one of them is named with its setting (e.g.'
-          ' "qwen3.5-0.8b/ST"). Name'
+          ' "inkling-2-mini/ST"). Name'
           ' several, separated by spaces, to view them side by side (e.g.'
           ' "run-a run-b").'
       ),
@@ -2159,8 +2159,8 @@ def main():
     if not name:
       continue
     # An existing directory is used as-is; otherwise a run name of one or two
-    # components (`debug-run`, `qwen3.5-0.8b/ST`) is a folder under the default
-    # results directory, also with a separator at its end (`qwen3.5-0.8b/`).
+    # components (`debug-run`, `inkling-2-mini/ST`) is a folder under the default
+    # results directory, also with a separator at its end (`inkling-2-mini/`).
     # Any other path that names no directory yet is kept as that path.
     plain_name = name.rstrip(os.sep)
     base_dir = (

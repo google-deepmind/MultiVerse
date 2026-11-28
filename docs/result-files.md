@@ -19,9 +19,9 @@ output/results/<eval_name>/<SETTING>/
 
 Each task setting of the released dataset (`ST`, `IF`, `MT`, `MTIF`) is a run
 of its own, in the folder `<SETTING>` of its evaluation: `multiverse eval
---eval_name qwen3.5-0.8b` writes `output/results/qwen3.5-0.8b/ST/`,
-`output/results/qwen3.5-0.8b/IF/`, and so on. The name of such a run is
-`qwen3.5-0.8b/ST`, and `run_metadata.json` and the reports record it as
+--eval_name inkling-2-mini` writes `output/results/inkling-2-mini/ST/`,
+`output/results/inkling-2-mini/IF/`, and so on. The name of such a run is
+`inkling-2-mini/ST`, and `run_metadata.json` and the reports record it as
 `eval_name`. An evaluation with `--input` is one run, and its files are in
 `output/results/<eval_name>/` itself. A folder under `output/results/` is
 either one run or the group of the runs of one evaluation: `multiverse eval`
@@ -31,7 +31,7 @@ group.
 An evaluation holds the results of one model. Each result file names it in
 `model_name`: the resolved name of the action model, such as
 `gemini-3.5-flash`. For a model on your own vLLM server the name ends with a
-fingerprint of the vLLM route, as in `vllm_local_qwen3.5-0.8b__a3a1a8f711ae`;
+fingerprint of the vLLM route, as in `vllm_local_inkling-2-mini__a3a1a8f711ae`;
 the address of the server is not part of it.
 `multiverse eval` does not add results of another model to an evaluation; it
 asks for another `--eval_name`. The same model with another setting of its
@@ -67,15 +67,15 @@ was served when the invocation started, by served model name:
 
 ```json
 "served_models": {
-  "qwen3.5-0.8b": {
+  "inkling-2-mini": {
     "max_model_len": 262144,
-    "vllm_version": "0.34.1",
-    "repository": "Qwen/Qwen3.5-0.8B",
+    "vllm_version": "0.34.1rc1.dev326+g3a0b7f12c",
+    "repository": "thinkingmachines/Inkling-2-Mini",
     "revision": null,
     "quantization": null,
     "dtype": null,
-    "tool_call_parser": "qwen3_coder",
-    "reasoning_parser": "qwen3"
+    "tool_call_parser": "inkling",
+    "reasoning_parser": "inkling"
   }
 }
 ```

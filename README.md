@@ -170,23 +170,24 @@ results. See
 
 A model that you serve yourself with [vLLM](https://docs.vllm.ai) needs one
 small file. The example is
-[`Qwen/Qwen3.5-0.8B`](https://huggingface.co/Qwen/Qwen3.5-0.8B), a small model
-that is quick to download. A model of an API provider needs none of this: name
-it as in the quickstart.
+[`thinkingmachines/Inkling-2-Mini`](https://huggingface.co/thinkingmachines/Inkling-2-Mini),
+the model of the Inkling 2 Mini entry on the leaderboard, which runs on one
+80 GB GPU. A model of an API provider needs none of this: name it as in the
+quickstart.
 
 **Write the model's file:**
 
 ```bash
-cat > multiverse/model_registry/configs/qwen3.5-0.8b.json <<'JSON'
+cat > multiverse/model_registry/configs/inkling-2-mini.json <<'JSON'
 {
-  "alias": "qwen3_5_0_8b",
-  "name": "qwen3.5-0.8b",
+  "alias": "inkling_2_mini",
+  "name": "inkling-2-mini",
   "provider": "vllm",
   "deployment": {
-    "repository": "Qwen/Qwen3.5-0.8B",
+    "repository": "thinkingmachines/Inkling-2-Mini",
     "max_model_len": 262144,
-    "tool_call_parser": "qwen3_coder",
-    "reasoning_parser": "qwen3"
+    "tool_call_parser": "inkling",
+    "reasoning_parser": "inkling"
   }
 }
 JSON
@@ -201,35 +202,43 @@ JSON
 | `deployment.tool_call_parser` | The model's tool-call parser in vLLM. |
 | `deployment.reasoning_parser` | The model's reasoning parser in vLLM. Leave it out for a model that does not reason. |
 
-The model card states the context length and the parsers.
+The model card states the context length and the parsers. Inkling 2 Mini
+accepts up to 1,048,576 tokens; 262,144 is the length that leaves room on an
+80 GB GPU for four tasks at once.
 
 **Start the server** on the GPU machine with the command that
-`multiverse vllm_commands qwen3_5_0_8b` prints for the file, and leave it
+`multiverse vllm_commands inkling_2_mini` prints for the file, and leave it
 running:
 
 ```bash
-pip install vllm
-vllm serve Qwen/Qwen3.5-0.8B \
+# Inkling 2 Mini needs vLLM 0.35.0 or newer. Until that version is released,
+# install the nightly build.
+uv venv --python 3.12 vllm-env
+source vllm-env/bin/activate
+uv pip install -U vllm --torch-backend=auto \
+  --extra-index-url https://wheels.vllm.ai/nightly
+
+vllm serve thinkingmachines/Inkling-2-Mini \
   --host 127.0.0.1 \
   --port 8777 \
-  --served-model-name qwen3.5-0.8b \
+  --served-model-name inkling-2-mini \
   --max-model-len 262144 \
   --enable-auto-tool-choice \
-  --tool-call-parser qwen3_coder \
-  --reasoning-parser qwen3
+  --tool-call-parser inkling \
+  --reasoning-parser inkling
 ```
 
 **Evaluate one task:**
 
 ```bash
 multiverse eval \
-  --eval_name qwen3.5-0.8b-debug \
-  --action_model qwen3_5_0_8b \
+  --eval_name inkling-2-mini-debug \
+  --action_model inkling_2_mini \
   --settings ST \
   --limit 1
 ```
 
-`qwen3_5_0_8b` is the `alias` of the file. The file's provider is `vllm`, so
+`inkling_2_mini` is the `alias` of the file. The file's provider is `vllm`, so
 the evaluation calls your server and asks it for the model by the file's
 `name`. It looks for the server at `127.0.0.1:8777`; `--vllm_host` and
 `--vllm_port` name another address.
@@ -244,19 +253,19 @@ address:
 
 ```bash
 # On the GPU machine: the command above, with --host 0.0.0.0
-vllm serve Qwen/Qwen3.5-0.8B \
+vllm serve thinkingmachines/Inkling-2-Mini \
   --host 0.0.0.0 \
   --port 8777 \
-  --served-model-name qwen3.5-0.8b \
+  --served-model-name inkling-2-mini \
   --max-model-len 262144 \
   --enable-auto-tool-choice \
-  --tool-call-parser qwen3_coder \
-  --reasoning-parser qwen3
+  --tool-call-parser inkling \
+  --reasoning-parser inkling
 
 # On the evaluation machine
 multiverse eval \
-  --eval_name qwen3.5-0.8b-debug \
-  --action_model qwen3_5_0_8b \
+  --eval_name inkling-2-mini-debug \
+  --action_model inkling_2_mini \
   --vllm_host gpu-host \
   --vllm_port 8777 \
   --settings ST \
@@ -266,7 +275,7 @@ multiverse eval \
 `--vllm_host` is the name or the IP address of the GPU machine, and
 `--vllm_port` the port under which the evaluation machine reaches the server.
 A rented machine may map the server's port to another number; `--vllm_port`
-is then that number. `multiverse vllm_commands qwen3_5_0_8b --vllm_host
+is then that number. `multiverse vllm_commands inkling_2_mini --vllm_host
 gpu-host` prints both commands for the model's file.
 
 The requests travel over plain HTTP, and a server that listens on the network
@@ -306,11 +315,11 @@ tasks in each setting.
 
 ```bash
 multiverse eval \
-  --eval_name qwen3.5-0.8b \
-  --action_model qwen3_5_0_8b
+  --eval_name inkling-2-mini \
+  --action_model inkling_2_mini
 ```
 
-`--action_model` names the model as in the two debug runs: `qwen3_5_0_8b` is
+`--action_model` names the model as in the two debug runs: `inkling_2_mini` is
 the model file written under
 [evaluating a model of your own](#evaluating-a-model-of-your-own), and a model
 of an API provider is named as `provider/model`, for example
@@ -321,8 +330,8 @@ one model, so each model gets a name of its own.
 
 Without `--settings`, the command evaluates the four settings one after
 another and builds the Docker image once. Each setting is a run of its own,
-saved as `<eval_name>/<SETTING>`: here `qwen3.5-0.8b/ST`, `qwen3.5-0.8b/IF`,
-`qwen3.5-0.8b/MT`, and `qwen3.5-0.8b/MTIF`.
+saved as `<eval_name>/<SETTING>`: here `inkling-2-mini/ST`, `inkling-2-mini/IF`,
+`inkling-2-mini/MT`, and `inkling-2-mini/MTIF`.
 
 Run the same command again to [resume](#resuming-evaluations) an evaluation
 that was interrupted, or to retry cases that were skipped for an
@@ -344,8 +353,8 @@ from another machine, or to ask for another port:
 
 ```bash
 multiverse eval \
-  --eval_name qwen3.5-0.8b \
-  --action_model qwen3_5_0_8b \
+  --eval_name inkling-2-mini \
+  --action_model inkling_2_mini \
   --viewer_host 0.0.0.0 \
   --viewer_port 8600
 ```
@@ -364,7 +373,7 @@ its folder has results.
 After the evaluation, or for another evaluation, start the viewer yourself:
 
 ```bash
-multiverse view qwen3.5-0.8b
+multiverse view inkling-2-mini
 ```
 
 The page shows the trajectories, scores, and errors of the four task settings
@@ -372,7 +381,7 @@ together. Results are saved under `output/results/<eval_name>/<SETTING>/`.
 `multiverse view` listens on `127.0.0.1:5000`; pass `--host 0.0.0.0` to reach
 it from another machine and `--port` for another port. One task setting is
 opened by its name with the setting, for example
-`multiverse view qwen3.5-0.8b/ST`. The evaluation of the quickstart is opened
+`multiverse view inkling-2-mini/ST`. The evaluation of the quickstart is opened
 with `multiverse view debug-run`, which shows the settings it did not run as
 "Not started".
 
@@ -644,14 +653,14 @@ the [full evaluation](#running-a-full-evaluation), here for the model of
 
 ```bash
 multiverse eval \
-  --eval_name qwen3.5-0.8b \
-  --action_model qwen3_5_0_8b
+  --eval_name inkling-2-mini \
+  --action_model inkling_2_mini
 ```
 
-The command saves one evaluation for each setting: `qwen3.5-0.8b/ST`,
-`qwen3.5-0.8b/IF`, `qwen3.5-0.8b/MT`, and `qwen3.5-0.8b/MTIF`. The defaults of
-`--data_version` and `--api_version` are the release of the validation set
-leaderboard, `v1.1.0`.
+The command saves one evaluation for each setting: `inkling-2-mini/ST`,
+`inkling-2-mini/IF`, `inkling-2-mini/MT`, and `inkling-2-mini/MTIF`. The
+defaults of `--data_version` and `--api_version` are the release of the
+validation set leaderboard, `v1.1.0`.
 
 Every case has to be scored. A case skipped for an infrastructure failure is
 not a model failure: run the same command again to
@@ -661,9 +670,10 @@ not a model failure: run the same command again to
 the name they were saved under:
 
 ```bash
-multiverse submit qwen3.5-0.8b \
-  --model_name "Qwen3.5-0.8B" --model_developer "Alibaba" \
-  --model_access open --model_url https://huggingface.co/Qwen/Qwen3.5-0.8B \
+multiverse submit inkling-2-mini \
+  --model_name "Inkling 2 Mini" --model_developer "Thinking Machines Lab" \
+  --model_access open \
+  --model_url https://huggingface.co/thinkingmachines/Inkling-2-Mini \
   --submitter "My Lab"
 ```
 
@@ -679,9 +689,10 @@ attempted. Nothing leaves your machine at this step.
 **3. Publish.** Run the same command with `--publish`:
 
 ```bash
-multiverse submit qwen3.5-0.8b \
-  --model_name "Qwen3.5-0.8B" --model_developer "Alibaba" \
-  --model_access open --model_url https://huggingface.co/Qwen/Qwen3.5-0.8B \
+multiverse submit inkling-2-mini \
+  --model_name "Inkling 2 Mini" --model_developer "Thinking Machines Lab" \
+  --model_access open \
+  --model_url https://huggingface.co/thinkingmachines/Inkling-2-Mini \
   --submitter "My Lab" \
   --publish
 ```

@@ -28,14 +28,14 @@ none.
 
 ```json
 {
-  "alias": "qwen3_5_0_8b",
-  "name": "qwen3.5-0.8b",
+  "alias": "inkling_2_mini",
+  "name": "inkling-2-mini",
   "provider": "vllm",
   "deployment": {
-    "repository": "Qwen/Qwen3.5-0.8B",
+    "repository": "thinkingmachines/Inkling-2-Mini",
     "max_model_len": 262144,
-    "tool_call_parser": "qwen3_coder",
-    "reasoning_parser": "qwen3"
+    "tool_call_parser": "inkling",
+    "reasoning_parser": "inkling"
   }
 }
 ```
@@ -45,7 +45,7 @@ server serves the model under. The context window is `max_model_len`, and the
 model reasons when the file names a `reasoning_parser`. Save the file in this
 folder, check it with
 `python tools/validate_model_config.py --file <path>`, and print its server
-command with `multiverse vllm_commands qwen3_5_0_8b`.
+command with `multiverse vllm_commands inkling_2_mini`.
 
 ## Everything else
 

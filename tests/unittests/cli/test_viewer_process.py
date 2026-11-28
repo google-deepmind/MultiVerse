@@ -106,18 +106,18 @@ def test_the_viewer_runs_while_it_is_entered_and_stops_after(tmp_path):
   port = _free_port()
 
   with _ResultViewer(
-      "qwen3.5-0.8b", port=port, log_path=str(log), command=_stand_in
+      "inkling-2-mini", port=port, log_path=str(log), command=_stand_in
   ) as viewer:
     assert viewer.address == f"http://127.0.0.1:{port}"
     assert viewer.problem is None
     with urllib.request.urlopen(viewer.address, timeout=5) as response:
-      assert response.read() == b"qwen3.5-0.8b"
+      assert response.read() == b"inkling-2-mini"
     pid = viewer._process.pid
     assert _alive(pid)
 
   assert not _alive(pid)
   # What the viewer prints is in its log, not on the screen.
-  assert log.read_text() == "serving qwen3.5-0.8b\n"
+  assert log.read_text() == "serving inkling-2-mini\n"
 
 
 def test_the_viewer_moves_to_the_next_port_when_its_port_is_taken(tmp_path):
@@ -151,9 +151,9 @@ def test_a_viewer_that_does_not_start_leaves_a_reason_and_no_address(tmp_path):
 
 
 def test_the_viewer_of_an_evaluation_serves_before_its_first_result():
-  command = viewer_process._viewer_command("qwen3.5-0.8b", "0.0.0.0", 5003)
+  command = viewer_process._viewer_command("inkling-2-mini", "0.0.0.0", 5003)
 
-  assert command[1:4] == ["-m", "multiverse.results.viewer", "qwen3.5-0.8b"]
+  assert command[1:4] == ["-m", "multiverse.results.viewer", "inkling-2-mini"]
   assert command[command.index("--host") + 1] == "0.0.0.0"
   assert command[command.index("--port") + 1] == "5003"
   assert "--await_runs" in command
@@ -216,13 +216,13 @@ def _invoke_eval(arguments, viewer):
 
 def test_eval_starts_the_viewer_of_its_evaluation_and_says_where_it_is():
   result, run, display = _invoke_eval(
-      ["--eval_name", "qwen3.5-0.8b"], _RecordingViewer
+      ["--eval_name", "inkling-2-mini"], _RecordingViewer
   )
 
   assert result.exit_code == 0, result.output
   ((evaluation, options),) = _RecordingViewer.made
   # The evaluation, not one task setting of it: the viewer shows all four.
-  assert evaluation == "qwen3.5-0.8b"
+  assert evaluation == "inkling-2-mini"
   assert options["host"] == "127.0.0.1"
   assert options["port"] == 5000
   assert options["log_path"].endswith(".log")
@@ -241,7 +241,7 @@ def test_eval_passes_the_host_and_the_port_of_the_viewer():
   result, _, _ = _invoke_eval(
       [
           "--eval_name",
-          "qwen3.5-0.8b",
+          "inkling-2-mini",
           "--viewer_host",
           "0.0.0.0",
           "--viewer_port",

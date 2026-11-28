@@ -15,19 +15,19 @@ the [external agent harnesses](harnesses.md).
 One command evaluates the four task settings, one after another. The
 examples of this guide use the model of the
 [README's walkthrough](../README.md#evaluating-a-model-of-your-own),
-Qwen3.5-0.8B with the model configuration `qwen3_5_0_8b`:
+Inkling 2 Mini with the model configuration `inkling_2_mini`:
 
 ```bash
 multiverse eval \
-  --eval_name qwen3.5-0.8b \
-  --action_model qwen3_5_0_8b
+  --eval_name inkling-2-mini \
+  --action_model inkling_2_mini
 ```
 
 `--action_model` takes a model configuration or a `provider/model` reference
 such as `openai/gpt-6-luna`, and `--eval_name` is a name that you choose for
 the results. Each setting is an evaluation of its own, saved as
-`<eval_name>/<SETTING>`: here `qwen3.5-0.8b/ST`, `qwen3.5-0.8b/IF`,
-`qwen3.5-0.8b/MT`, and `qwen3.5-0.8b/MTIF`. The
+`<eval_name>/<SETTING>`: here `inkling-2-mini/ST`, `inkling-2-mini/IF`,
+`inkling-2-mini/MT`, and `inkling-2-mini/MTIF`. The
 defaults of `--data_version` and `--api_version` are the release of the
 leaderboard, `v1.1.0`. `--settings` limits a call to the settings you name,
 for example to resume one of them.
@@ -67,11 +67,11 @@ run must meet these conditions. `multiverse submit` checks each of them.
 ## 2. Check and pack
 
 ```bash
-multiverse submit qwen3.5-0.8b \
-  --model_name "Qwen3.5-0.8B" \
-  --model_developer "Alibaba" \
+multiverse submit inkling-2-mini \
+  --model_name "Inkling 2 Mini" \
+  --model_developer "Thinking Machines Lab" \
   --model_access open \
-  --model_url https://huggingface.co/Qwen/Qwen3.5-0.8B \
+  --model_url https://huggingface.co/thinkingmachines/Inkling-2-Mini \
   --submitter "My Lab"
 ```
 
@@ -96,7 +96,7 @@ to, and on success prints the success rates and writes two files to
 | `<entry>.trajectories.tar.gz` | The trajectory archive: for each task, the result file without the database states |
 
 `<entry>` is the identifier of the model, then the harness:
-`qwen3_5_0_8b-bare`.
+`inkling_2_mini-bare`.
 The identifier is the model name in lowercase with underscores; give another
 one with `--model_id` (lowercase letters, digits and underscores), which a
 name without ASCII letters or digits needs. A submission that fails a check
@@ -105,9 +105,10 @@ writes no files.
 ## 3. Publish
 
 ```bash
-multiverse submit qwen3.5-0.8b \
-  --model_name "Qwen3.5-0.8B" --model_developer "Alibaba" \
-  --model_access open --model_url https://huggingface.co/Qwen/Qwen3.5-0.8B \
+multiverse submit inkling-2-mini \
+  --model_name "Inkling 2 Mini" --model_developer "Thinking Machines Lab" \
+  --model_access open \
+  --model_url https://huggingface.co/thinkingmachines/Inkling-2-Mini \
   --submitter "My Lab" \
   --publish
 ```

@@ -415,15 +415,19 @@ def test_the_route_of_a_self_hosted_model_is_part_of_its_name(tmp_path):
   its vLLM route, so the same served model on another route is another one."""
   results = tmp_path / "results"
   write_result(
-      results / "qwen3.5-0.8b" / "ST",
+      results / "inkling-2-mini" / "ST",
       "00001_a",
-      "vllm_local_qwen3.5-0.8b__aaaaaaaaaaaa",
+      "vllm_local_inkling-2-mini__aaaaaaaaaaaa",
   )
 
   run_layout.check_evaluation_model(
-      str(results), "qwen3.5-0.8b/IF", "vllm_local_qwen3.5-0.8b__aaaaaaaaaaaa"
+      str(results),
+      "inkling-2-mini/IF",
+      "vllm_local_inkling-2-mini__aaaaaaaaaaaa",
   )
   with pytest.raises(run_layout.RunFolderConflictError):
     run_layout.check_evaluation_model(
-        str(results), "qwen3.5-0.8b/IF", "vllm_local_qwen3.5-0.8b__bbbbbbbbbbbb"
+        str(results),
+        "inkling-2-mini/IF",
+        "vllm_local_inkling-2-mini__bbbbbbbbbbbb",
     )

@@ -56,19 +56,19 @@ Add one JSON file under `multiverse/model_registry/configs/`. Start from
 [`examples/vllm-self-hosted.json`](../../multiverse/model_registry/configs/examples/vllm-self-hosted.json).
 This guide uses the model of the
 [README's walkthrough](../../README.md#evaluating-a-model-of-your-own),
-[`Qwen/Qwen3.5-0.8B`](https://huggingface.co/Qwen/Qwen3.5-0.8B), in the file
-`multiverse/model_registry/configs/qwen3.5-0.8b.json`:
+[`thinkingmachines/Inkling-2-Mini`](https://huggingface.co/thinkingmachines/Inkling-2-Mini), in the file
+`multiverse/model_registry/configs/inkling-2-mini.json`:
 
 ```json
 {
-  "alias": "qwen3_5_0_8b",
-  "name": "qwen3.5-0.8b",
+  "alias": "inkling_2_mini",
+  "name": "inkling-2-mini",
   "provider": "vllm",
   "deployment": {
-    "repository": "Qwen/Qwen3.5-0.8B",
+    "repository": "thinkingmachines/Inkling-2-Mini",
     "max_model_len": 262144,
-    "tool_call_parser": "qwen3_coder",
-    "reasoning_parser": "qwen3"
+    "tool_call_parser": "inkling",
+    "reasoning_parser": "inkling"
   }
 }
 ```
@@ -89,13 +89,6 @@ This guide uses the model of the
   effort high, when the file names a `reasoning_parser`. Leave the parser out
   for a model that does not reason.
 
-Check the file without starting anything:
-
-```bash
-uv run python tools/validate_model_config.py \
-  --file multiverse/model_registry/configs/qwen3.5-0.8b.json
-```
-
 For a first try, a file is not needed: `--action_model vllm/<served-name>`
 evaluates whatever model the server serves under that name, with generic
 settings and no reasoning.
@@ -103,7 +96,7 @@ settings and no reasoning.
 ## 2. Print the commands
 
 ```bash
-multiverse vllm_commands qwen3_5_0_8b --vllm_host gpu-host
+multiverse vllm_commands inkling_2_mini --vllm_host gpu-host
 ```
 
 This prints the `vllm serve` command for the GPU machine, a check, and the
@@ -118,8 +111,18 @@ server's port.
 
 On the GPU machine, install the vLLM version that the model needs. A new model
 often needs a recent or nightly build, and its model card or vLLM's recipe page
-says which. Then run the printed `vllm serve` command and leave it running, for
-example in `tmux`. The server is ready when this answers with the model's name:
+says which. Inkling 2 Mini needs vLLM 0.35.0 or newer; until that version is
+released, the nightly build has it:
+
+```bash
+uv venv --python 3.12 vllm-env
+source vllm-env/bin/activate
+uv pip install -U vllm --torch-backend=auto \
+  --extra-index-url https://wheels.vllm.ai/nightly
+```
+
+Then run the printed `vllm serve` command and leave it running, for example in
+`tmux`. The server is ready when this answers with the model's name:
 
 ```bash
 curl -s http://127.0.0.1:8777/v1/models
@@ -155,14 +158,14 @@ Skip this step when the GPU is in the evaluation machine.
 Run one task first, then everything:
 
 ```bash
-multiverse eval --eval_name qwen3.5-0.8b-debug --action_model qwen3_5_0_8b \
+multiverse eval --eval_name inkling-2-mini-debug --action_model inkling_2_mini \
   --settings ST --limit 1
-multiverse eval --eval_name qwen3.5-0.8b --action_model qwen3_5_0_8b
+multiverse eval --eval_name inkling-2-mini --action_model inkling_2_mini
 ```
 
 The second command evaluates the four task settings one after another and
-saves them as `qwen3.5-0.8b/ST`, `qwen3.5-0.8b/IF`, `qwen3.5-0.8b/MT` and
-`qwen3.5-0.8b/MTIF`.
+saves them as `inkling-2-mini/ST`, `inkling-2-mini/IF`, `inkling-2-mini/MT` and
+`inkling-2-mini/MTIF`.
 
 `--max_concurrency` sets how many tasks run in parallel (default 4). More
 is not always faster: all parallel conversations share the server's cache, and
@@ -205,7 +208,7 @@ per second one request gets is the time the longest allowed response needs.
 Then either lower `max_output_tokens` in the model file, or raise the limit:
 
 ```bash
-multiverse eval --eval_name qwen3.5-0.8b --action_model qwen3_5_0_8b \
+multiverse eval --eval_name inkling-2-mini --action_model inkling_2_mini \
   --model_call_timeout_seconds 900
 ```
 
