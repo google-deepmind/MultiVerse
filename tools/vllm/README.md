@@ -153,6 +153,35 @@ Skip this step when the GPU is in the evaluation machine.
   command with the new `--vllm_host` and `--vllm_port`: the finished cases are
   kept.
 
+### Only SSH reaches the GPU machine
+
+A machine that exposes no port for the server is reached by forwarding the
+server's port over SSH. Start the server with `--host 127.0.0.1`, the command
+that `multiverse vllm_commands` prints without `--vllm_host`, and run this on
+the evaluation machine:
+
+```bash
+ssh -N -o ServerAliveInterval=15 -L 8777:127.0.0.1:8777 \
+  -p SSH_PORT USER@GPU_HOST
+```
+
+Port 8777 of the evaluation machine is then the server, so the evaluation is
+started without `--vllm_host` and `--vllm_port`. No key is needed, because the
+server listens only on its own machine, and the requests travel inside the SSH
+connection.
+
+The forward has to stay up for the whole evaluation. If it ends, the
+evaluation stops as described under [If the server stops](#if-the-server-stops).
+For an unattended run, a loop starts it again:
+
+```bash
+while true; do
+  ssh -N -o ServerAliveInterval=15 -o ExitOnForwardFailure=yes \
+    -L 8777:127.0.0.1:8777 -p SSH_PORT USER@GPU_HOST
+  sleep 3
+done
+```
+
 ## 5. Evaluate
 
 Run one task first, then everything:
@@ -273,7 +302,10 @@ uv run python tools/vllm/verify_e2e_result.py output/results/<eval-name>
 - **RunPod.** Expose the server's port as a TCP port of the Pod, and use the
   Pod's public address and the external port number as `--vllm_host` and
   `--vllm_port`. The Pod's HTTPS proxy address ends a request after about 100
-  seconds and cannot be used.
+  seconds and cannot be used. A Pod that exposes only SSH is reached with a
+  [forward over SSH](#only-ssh-reaches-the-gpu-machine): use the Pod's "SSH
+  over exposed TCP" line (`ssh root@ADDRESS -p PORT`), because the
+  `ssh.runpod.io` line does not forward ports.
 
 ## Operating an attested endpoint
 

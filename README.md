@@ -296,6 +296,23 @@ Rented GPUs that are containers themselves, such as RunPod Pods, cannot run
 Docker. They can serve the model, and the evaluation then runs on another
 machine.
 
+**If the GPU machine can only be reached over SSH**, because it exposes no
+port for the server, forward the server's port instead. Start the server as
+in the walkthrough, with `--host 127.0.0.1`, and run this on the evaluation
+machine in a terminal of its own:
+
+```bash
+ssh -N -o ServerAliveInterval=15 -L 8777:127.0.0.1:8777 \
+  -p SSH_PORT USER@GPU_HOST
+```
+
+While it runs, port 8777 of the evaluation machine is the server, so the
+evaluation is started without `--vllm_host` and `--vllm_port`, and
+`curl -s http://127.0.0.1:8777/v1/models` answers with the model's name. The
+requests travel inside the SSH connection. If the connection ends, the
+evaluation stops as it does when the server stops: start the forward again
+and run the same evaluation command.
+
 ### Before a long run
 
 Check these:
