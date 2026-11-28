@@ -3068,12 +3068,14 @@ source = { editable = "cli" }
 dependencies = [
     { name = "click" },
     { name = "python-dotenv" },
+    { name = "rich" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "click" },
     { name = "python-dotenv", specifier = "==1.1.0" },
+    { name = "rich", specifier = ">=14" },
 ]
 
 [[package]]
