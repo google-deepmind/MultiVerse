@@ -173,6 +173,10 @@ def build_submission(
   changed = (
       run_folders.changed_paths(repository, commits) if repository else None
   )
+  if changed is not None:
+    # A model file of the submitter's own that no commit holds differs from
+    # the public code like a committed one.
+    changed = sorted({*changed, *collected.new_model_files})
   if changed is not None and len(changed) > fmt.MAX_CHANGED_PATHS:
     listed = fmt.MAX_CHANGED_PATHS - 1
     changed = changed[:listed] + [f"({len(changed) - listed} more paths)"]

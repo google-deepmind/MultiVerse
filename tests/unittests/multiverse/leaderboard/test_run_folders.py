@@ -1275,6 +1275,49 @@ def test_changed_paths_of_the_commits_are_part_of_the_score_file(
   ]
 
 
+def test_a_model_file_that_no_commit_holds_is_among_the_changed_paths(
+    tmp_path, monkeypatch
+):
+  folders = builders.write_evaluations(tmp_path, per_setting=1)
+  model_file = "multiverse/model_registry/configs/my-model.json"
+  # Two evaluations ran with the new file (one names it twice); the others
+  # recorded none, or could not read the state of the checkout.
+  for folder, recorded in zip(
+      folders, ([model_file], [model_file] * 2, [], None)
+  ):
+    builders.write_metadata(
+        folder, [{**builders.invocation(), "git_new_model_files": recorded}]
+    )
+  monkeypatch.setattr(run_folders, "changed_paths", lambda *_: ["README.md"])
+
+  document, _, collected = build(folders, repository="/checkout")
+
+  assert collected.errors == []
+  assert document["run"]["code"]["dirty"] is False
+  assert document["run"]["code"]["changed_paths"] == ["README.md", model_file]
+
+
+def test_a_new_model_file_does_not_stand_in_for_unknown_changed_paths(
+    tmp_path, monkeypatch
+):
+  folders = builders.write_evaluations(tmp_path, per_setting=1)
+  builders.write_metadata(
+      folders[0],
+      [{
+          **builders.invocation(),
+          "git_new_model_files": [
+              "multiverse/model_registry/configs/my-model.json"
+          ],
+      }],
+  )
+  # This checkout does not have the commit of the run.
+  monkeypatch.setattr(run_folders, "changed_paths", lambda *_: None)
+
+  document, _, _ = build(folders, repository="/checkout")
+
+  assert document["run"]["code"]["changed_paths"] is None
+
+
 def test_without_a_checkout_the_changed_paths_are_unknown(
     tmp_path, monkeypatch
 ):

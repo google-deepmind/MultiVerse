@@ -95,6 +95,9 @@ class Collected:
   # of cases that ran under each.
   model_settings: dict[str, int] = dataclasses.field(default_factory=dict)
   commits: set = dataclasses.field(default_factory=set)
+  # Model files of the submitter's own that an invocation ran with and that no
+  # commit holds, as paths in the repository.
+  new_model_files: set = dataclasses.field(default_factory=set)
   dirty: bool = False
   completed_at: str = ""
   token_usage: dict[str, int] | None = None
@@ -516,6 +519,12 @@ def collect_evaluation(
       collected.dirty = (
           collected.dirty or invocation.get("git_dirty") is not False
       )
+      # A new model file does not make a run dirty, and no commit holds it.
+      new_model_files = invocation.get("git_new_model_files")
+      if isinstance(new_model_files, list):
+        collected.new_model_files.update(
+            path for path in new_model_files if path and isinstance(path, str)
+        )
       settings = member_record["action_model_behavior"]
       served = served_context_window(invocation, settings.get("name"))
       if served is not None and served != settings.get("context_window"):
