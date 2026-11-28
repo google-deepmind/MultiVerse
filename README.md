@@ -232,7 +232,7 @@ that was interrupted, or to retry cases that were skipped for an
 infrastructure failure; with `--settings`, it does so for the settings you
 name. A setting that ends with an error does not stop the settings after it.
 These four evaluations are the ones that `multiverse submit` takes for a
-[leaderboard submission](#submitting-to-the-leaderboard).
+[submission to the validation set leaderboard](#submitting-to-the-validation-set-leaderboard).
 
 ### 7. Inspect the results
 
@@ -521,13 +521,14 @@ reruns the verifiers. The original result is preserved; agent inference and tool
 execution are not repeated. Missing and skipped cases are ignored. Verifier
 calls can incur model costs.
 
-## Submitting to the leaderboard
+## Submitting to the validation set leaderboard
 
-The [leaderboard](https://multiverse-benchmark.com) lists success rates on the
-validation set of data release `v1.1.0`. A model is added to it through an
-automatic pipeline: `multiverse submit` checks your finished evaluations and
-opens a pull request on the leaderboard repository, the repository checks the
-pull request, and the leaderboard is rebuilt once a maintainer merges it.
+The [validation set leaderboard](https://multiverse-benchmark.com) lists
+success rates on the 400 validation tasks of data release `v1.1.0`. A model is
+added to it through an automatic pipeline: `multiverse submit` checks your
+finished evaluations and opens a pull request on the leaderboard repository,
+the repository checks the pull request, and the validation set leaderboard is
+rebuilt once a maintainer merges it.
 
 **1. Evaluate the four task settings.** Run them with the default user
 simulator, verifier, and limit on model calls, and with no uncommitted change
@@ -543,8 +544,8 @@ multiverse eval \
 
 The command saves one evaluation for each setting: `qwen3.5-0.8b/ST`,
 `qwen3.5-0.8b/IF`, `qwen3.5-0.8b/MT`, and `qwen3.5-0.8b/MTIF`. The defaults of
-`--data_version` and `--api_version` are the release of the leaderboard,
-`v1.1.0`.
+`--data_version` and `--api_version` are the release of the validation set
+leaderboard, `v1.1.0`.
 
 Every case has to be scored. A case skipped for an infrastructure failure is
 not a model failure: run the same command again to
@@ -561,8 +562,9 @@ multiverse submit qwen3.5-0.8b \
 ```
 
 The command reads the newest result of each of the 400 tasks and checks that
-the evaluations are complete and were run under the settings of the
-leaderboard's entries. It prints the success rates and writes two files to
+the evaluations are complete and were run under the settings of the entries
+of the validation set leaderboard. It prints the success rates and writes two
+files to
 `output/submissions/<entry>/`: a score file with the verdict of every check
 for each task, and a trajectory archive with the trajectory and the verifier
 votes of each task. The score file also counts how often each task was
@@ -588,9 +590,10 @@ a GitHub token (`GITHUB_TOKEN`, or a logged-in GitHub CLI).
 
 **What happens next.** The leaderboard repository checks the pull request
 automatically and comments the result. The score file has to cover the 400
-validation tasks, state the leaderboard's settings, and agree with the
-verifier votes in the trajectory archive. A maintainer then merges the pull
-request, and the leaderboard is rebuilt with the new entry. The scores are the
+validation tasks, state the settings of the validation set leaderboard, and
+agree with the verifier votes in the trajectory archive. A maintainer then
+merges the pull request, and the validation set leaderboard is rebuilt with
+the new entry. The scores are the
 submitter's own: the run is not repeated, and the public trajectory archive
 lets anyone inspect it. An entry whose tasks were run again after a scored
 result shows how many.
@@ -688,7 +691,7 @@ for documented behavior preserved in the paper runtime.
 
 - [Task data format](docs/task-data-format.md) and [task schema](docs/task-schema.md)
 - [Result files](docs/result-files.md)
-- [Submitting to the leaderboard](docs/leaderboard-submission.md)
+- [Submitting to the validation set leaderboard](docs/leaderboard-submission.md)
 - [Model names and routing](docs/model-routing.md)
 - [External agent harnesses](docs/harnesses.md)
 - [When a model needs a file](multiverse/model_registry/configs/README.md), the [model configuration reference](docs/model-configuration.md), and [evaluating a model served with vLLM](tools/vllm/README.md)
