@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""The terminal progress display of `multiverse eval`.
+"""The terminal displays of `multiverse eval` and `multiverse submit`.
 
 The command owns the terminal and the runner only reports events. In a
 terminal, `evaluation_display` gives a `ProgressDisplay`: it sends the output
@@ -20,9 +20,13 @@ of the call to a console log, reads the events of each runner from a pipe and
 draws their state. Elsewhere, and with --full_output, it gives a
 `PlainOutput`, which does nothing, so everything is printed as it is produced.
 
+`submission_display` does the same for `multiverse submit`: in a terminal it
+gives a `SubmissionDisplay`, and elsewhere nothing, so the command prints as
+it always has.
+
 What is drawn is in `multiverse_cli.views`, the only module that imports rich.
-It is loaded when a `ProgressDisplay` is entered, so the plain output and the
-other commands do not need rich.
+It is loaded when a display is entered, so the plain output and the other
+commands do not need rich.
 """
 
 from __future__ import annotations
@@ -43,6 +47,7 @@ import time
 
 from multiverse_cli.progress import CallInfo
 from multiverse_cli.progress import EvaluationProgress
+from multiverse_cli.progress import SubmissionProgress
 
 _SETUP_LINES_ON_FAILURE = 40
 _RUNNER_LINES_ON_FAILURE = 30
@@ -61,6 +66,51 @@ def _dataset_label(runs) -> str:
   version = str(reference).partition("@")[2].partition("/")[0]
   return " ".join(
       part for part in ("MultiVerse", version, "validation") if part
+  )
+
+
+def _console_log_path(command: str, log_directory) -> str:
+  """Returns the path of a new console log of a command.
+
+  Args:
+    command: The command, `eval` or `submit`, which the file name starts with.
+    log_directory: Where the log goes, by default output/logs of the
+      checkout, next to the log directories of the runs.
+  """
+  if log_directory is None:
+    log_directory = Path(__file__).resolve().parents[2] / "output" / "logs"
+  stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S_%f")
+  return os.path.join(log_directory, f"{command}_console_{stamp}.log")
+
+
+def _fit_to_terminal(console) -> None:
+  # rich measures the terminal behind the standard streams, which are the
+  # log while a display is entered.
+  try:
+    size = os.get_terminal_size(console.file.fileno())
+  except (OSError, ValueError):
+    return
+  if size.columns > 0 and size.lines > 0:
+    console.size = size
+
+
+def _live_view(console, view):
+  """Returns the part of a display that is redrawn, not yet started.
+
+  Args:
+    console: The rich console to draw on.
+    view: Gives what is shown, each time it is drawn.
+  """
+  from rich.live import Live
+
+  return Live(
+      console=console,
+      get_renderable=view,
+      refresh_per_second=_REFRESHES_PER_SECOND,
+      transient=True,
+      redirect_stdout=False,
+      redirect_stderr=False,
+      vertical_overflow="crop",
   )
 
 
@@ -285,10 +335,7 @@ class ProgressDisplay:
         the checkout, next to the log directories of the runs.
       clock: Monotonic time source.
     """
-    if log_directory is None:
-      log_directory = Path(__file__).resolve().parents[2] / "output" / "logs"
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S_%f")
-    log_path = os.path.join(log_directory, f"eval_console_{stamp}.log")
+    log_path = _console_log_path("eval", log_directory)
     shown_path = os.path.relpath(log_path)
     self._clock = clock
     self._lock = threading.Lock()
@@ -324,39 +371,20 @@ class ProgressDisplay:
       return self
     try:
       from multiverse_cli import views
-      from rich.live import Live
 
       self._console = views.terminal_console(self._output.terminal)
-      self._live = Live(
-          console=self._console,
-          get_renderable=self._view,
-          refresh_per_second=_REFRESHES_PER_SECOND,
-          transient=True,
-          redirect_stdout=False,
-          redirect_stderr=False,
-          vertical_overflow="crop",
-      )
+      self._live = _live_view(self._console, self._view)
       self._live.start(refresh=True)
     except Exception as error:  # pylint: disable=broad-exception-caught
       self._abandon(error)
     return self
-
-  def _fit_console(self) -> None:
-    # rich measures the terminal behind the standard streams, which are the
-    # log while the display is entered.
-    try:
-      size = os.get_terminal_size(self._console.file.fileno())
-    except (OSError, ValueError):
-      return
-    if size.columns > 0 and size.lines > 0:
-      self._console.size = size
 
   def _view(self):
     """What the live display shows now; called from its refresh thread."""
     from multiverse_cli import views
 
     try:
-      self._fit_console()
+      _fit_to_terminal(self._console)
       with self._lock:
         return views.progress_view(
             self._console, self._progress, self._info, self._clock()
@@ -457,7 +485,7 @@ class ProgressDisplay:
         self._release_terminal()
       finally:
         self._output.__exit__(None, None, None)
-      self._fit_console()
+      _fit_to_terminal(self._console)
       if self._progress.phase == "runs":
         self._progress.finish()
         views.print_summary(self._console, self._progress, self._info)
@@ -521,3 +549,161 @@ def evaluation_display(
   return ProgressDisplay(
       runs, eval_name=eval_name, action_models=action_models, harness=harness
   )
+
+
+class SubmissionDisplay:
+  """Draws one `multiverse submit` call on the terminal.
+
+  While the display is entered, what the command prints goes to a console
+  log in the log directory. The terminal shows one line that says what the
+  command is doing, and at the end what the command reported: the checks, the
+  entry and the files of a submission, or why there is none.
+
+  The events do not tell the outcome of every call: a usage error and an
+  error of the program end the command before it reports one. The output of
+  such a call is printed as the command wrote it.
+  """
+
+  def __init__(self, log_directory=None, clock=time.monotonic):
+    """Creates the display of a call.
+
+    Args:
+      log_directory: Where the console log goes, by default output/logs of
+        the checkout.
+      clock: Monotonic time source.
+    """
+    self._clock = clock
+    self._lock = threading.Lock()
+    self._progress = SubmissionProgress(clock())
+    self._output = _OutputToLog(_console_log_path("submit", log_directory))
+    self._console = None
+    self._live = None
+    self._pipe = None
+    self._return_code = None
+
+  def __enter__(self) -> SubmissionDisplay:
+    try:
+      self._output.__enter__()
+    except OSError as error:
+      self._not_shown(
+          f"the console log {self._output.path} cannot be written ({error})"
+      )
+      return self
+    try:
+      from multiverse_cli import views
+
+      self._console = views.terminal_console(self._output.terminal)
+      self._live = _live_view(self._console, self._view)
+      self._live.start(refresh=True)
+      self._pipe = _EventPipe(self._on_event, lambda: None)
+    except Exception as error:  # pylint: disable=broad-exception-caught
+      self._release_terminal()
+      self._output.terminal.close()
+      self._not_shown(f"of an internal error ({type(error).__name__}: {error})")
+    return self
+
+  def _not_shown(self, cause: str) -> None:
+    self._console = None
+    print(
+        f"The display of the submission is not shown, because {cause}. The"
+        " full output is printed.",
+        file=sys.stderr,
+    )
+
+  @property
+  def progress_fd(self) -> int | None:
+    """The descriptor that the command writes its events to.
+
+    None when the display is not shown; the command then gets no pipe and
+    prints to the terminal as it always has.
+    """
+    return None if self._pipe is None else self._pipe.write_fd
+
+  def _view(self):
+    """The line the display shows now; called from its refresh thread."""
+    from multiverse_cli import views
+
+    try:
+      _fit_to_terminal(self._console)
+      with self._lock:
+        return views.submission_view(
+            self._console, self._progress, self._clock()
+        )
+    except Exception:  # pylint: disable=broad-exception-caught
+      return ""
+
+  def _on_event(self, event) -> None:
+    with self._lock:
+      self._progress.apply(event)
+
+  def _release_terminal(self) -> None:
+    """Reads the last events, ends the drawing and restores the output."""
+    try:
+      if self._pipe is not None:
+        pipe, self._pipe = self._pipe, None
+        pipe.close()
+      if self._live is not None:
+        live, self._live = self._live, None
+        live.stop()
+    finally:
+      self._output.__exit__(None, None, None)
+
+  def finished(self, return_code: int) -> None:
+    """The command has ended with this exit status."""
+    self._return_code = return_code
+
+  def _print_outcome(self) -> None:
+    from multiverse_cli import views
+
+    _fit_to_terminal(self._console)
+    if self._progress.tells_the_outcome(self._return_code):
+      try:
+        views.print_submission(self._console, self._progress)
+        return
+      except Exception as error:  # pylint: disable=broad-exception-caught
+        # What the command printed says the same.
+        self._not_shown(
+            f"of an internal error ({type(error).__name__}: {error})"
+        )
+    with open(self._output.path, "rb") as log:
+      self._output.terminal.write(log.read().decode("utf-8", errors="replace"))
+    self._output.terminal.flush()
+
+  def __exit__(self, exc_type, exc_value, traceback) -> None:
+    del exc_value, traceback
+    if self._console is None:
+      return None
+    try:
+      self._release_terminal()
+      # A call that was interrupted has no outcome to show.
+      if exc_type is None and self._return_code is not None:
+        self._print_outcome()
+    except Exception:  # pylint: disable=broad-exception-caught
+      # The exit status of the command is the one of the submission, never
+      # that of an outcome that could not be printed.
+      pass
+    finally:
+      try:
+        self._output.terminal.close()
+      except (OSError, ValueError):
+        pass
+    return None
+
+
+def submission_display(arguments, stream=None, environment=None):
+  """Returns the display of one `multiverse submit` call, or None.
+
+  The display is shown when standard output is a terminal that can be drawn
+  on. Elsewhere, and for the help of the command, there is none: the command
+  prints as it always has.
+
+  Args:
+    arguments: The arguments of the call.
+    stream: The stream to look at, `sys.stdout` by default.
+    environment: The environment to read TERM from, `os.environ` by default.
+  """
+  if {"-h", "--help"} & set(arguments):
+    return None
+  if not progress_display_selected(False, stream, environment):
+    return None
+  return SubmissionDisplay()

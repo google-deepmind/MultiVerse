@@ -28,6 +28,7 @@ import click
 from dotenv import dotenv_values
 from multiverse_cli import visualizer as _visualizer
 from multiverse_cli.display import evaluation_display as _evaluation_display
+from multiverse_cli.display import submission_display as _submission_display
 from multiverse_cli.release import DEFAULT_API_VERSION
 from multiverse_cli.release import DEFAULT_USER_SIMULATOR_MODEL
 from multiverse_cli.release import DEFAULT_VERIFIER_MODEL
@@ -1447,7 +1448,26 @@ def submit(arguments):
   """
   # The options are defined once, by the module that runs the command.
   command = [sys.executable, "-m", "multiverse.leaderboard.submit", *arguments]
-  sys.exit(subprocess.run(command, check=False).returncode)
+  shown = _submission_display(arguments)
+  if shown is None:
+    sys.exit(subprocess.run(command, check=False).returncode)
+  # In a terminal the module reports to the display, and what it prints goes
+  # to a console log.
+  with shown:
+    options = {}
+    if shown.progress_fd is not None:
+      options = {
+          "env": {
+              **os.environ,
+              _PROGRESS_FD_ENV: str(shown.progress_fd),
+              # The log keeps the lines in the order they were printed.
+              "PYTHONUNBUFFERED": "1",
+          },
+          "pass_fds": (shown.progress_fd,),
+      }
+    return_code = subprocess.run(command, check=False, **options).returncode
+    shown.finished(return_code)
+  sys.exit(return_code)
 
 
 def _resolve_sample_path(sample_id, input_path):
