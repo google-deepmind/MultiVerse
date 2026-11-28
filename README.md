@@ -75,12 +75,13 @@ The [task visualizer](visualizer/README.md#quick-start) does require that extra.
 cp .env.example .env
 ```
 
-Edit `.env` and fill in the keys for the models you will use. For the debug
-run below, set `GEMINI_API_KEY`. Other providers use their corresponding
-variables, such as `OPENAI_API_KEY` or `ANTHROPIC_API_KEY`.
+Edit `.env` and fill in the keys for the models you will use. The debug run
+below evaluates an OpenAI model, so it needs `OPENAI_API_KEY` and
+`GEMINI_API_KEY`. Other providers use their corresponding variables, such as
+`ANTHROPIC_API_KEY`.
 
-The default user simulator and verifiers use Gemini, so changing only the
-agent's action model does not remove the need for a Gemini key. Gemini uses
+The default user simulator and verifiers use Gemini, so every evaluation needs
+a Gemini key, whichever model it evaluates. Gemini uses
 Google AI Studio; Vertex providers and `GEMINI_USE_VERTEX` /
 `GOOGLE_GENAI_USE_VERTEXAI` settings are not supported.
 
@@ -91,10 +92,15 @@ A debug run evaluates one task, to check the setup before a full evaluation.
 ```bash
 multiverse eval \
   --eval_name debug-run \
-  --action_models gemini_3_1_pro_high \
+  --action_models openai/gpt-6-luna \
   --settings ST \
   --limit 1
 ```
+
+`--action_models` names the model to evaluate as `provider/model`, here
+OpenAI's `gpt-6-luna`. Any model of a supported provider can be named this
+way, without registering it; see
+[selecting tasks and models](#selecting-tasks-and-models).
 
 `--settings ST` selects the single-turn tasks and `--limit 1` the first of
 them. The run goes through every part of an evaluation once: the Docker
@@ -137,9 +143,9 @@ another and builds the Docker image once. Each setting is a run of its own,
 saved as `<eval_name>-<SETTING>`: here `my-model-ST`, `my-model-IF`,
 `my-model-MT`, and `my-model-MTIF`.
 
-Replace `my_model` with the model to evaluate: a shipped name such as
-`gemini_3_1_pro_high`, or a model that you add as the
-[model configuration guide](multiverse/models/configs/README.md) describes.
+Replace `my_model` with the model to evaluate: a `provider/model` reference
+as in the debug run, or the alias of a model configuration. Both are described
+under [selecting tasks and models](#selecting-tasks-and-models).
 Run the same command again to [resume](#resuming-evaluations) an evaluation
 that was interrupted, or to retry cases that were skipped for an
 infrastructure failure; with `--settings`, it does so for the settings you
@@ -188,10 +194,26 @@ limits the selected tasks of each setting, for each action model separately.
 ```bash
 multiverse eval --settings MT \
   --eval_name multi-turn --limit 5 \
-  --action_models gemini_3_1_pro_high
+  --action_models openai/gpt-6-luna
 ```
 
-`--action_models` accepts a comma-separated list of models.
+`--action_models` accepts a comma-separated list of models. A model is named
+in one of two ways:
+
+- **A `provider/model` reference**, such as `openai/gpt-6-luna`: any model
+  that the provider serves, sent to it under the name after the slash. The
+  providers are `openai`, `anthropic`, `google`, and `openrouter`. Nothing has
+  to be registered; the settings that a configuration would record keep their
+  defaults.
+- **The alias of a model configuration**, such as `gemini_3_1_pro_high`. A
+  configuration is one JSON file in
+  [`multiverse/models/configs/`](multiverse/models/configs/) that also records
+  the limits of the model and its reasoning settings. The repository ships
+  configurations for a number of models, and the
+  [model configuration guide](multiverse/models/configs/README.md) describes
+  how to add one. OpenCode requires a configuration, since it needs the limits
+  of the model.
+
 `--user_simulator_model` selects the model that plays the user in multi-turn
 tasks (default `gemini_3_5_flash`), and `--verifier_model` selects the model of
 the evaluation verifiers (default `gemini_3_1_pro_high`). Each is set on its
