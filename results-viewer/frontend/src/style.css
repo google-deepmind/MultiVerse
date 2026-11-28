@@ -1270,8 +1270,7 @@ main.has-detail .list-panel {
 }
 .detail-pane-close:hover { color: var(--color); }
 
-.detail-pane-query,
-.detail-pane-case-description {
+.detail-pane-field {
     padding: 0.5rem 1rem;
     font-size: 0.82em;
     color: var(--muted-color);

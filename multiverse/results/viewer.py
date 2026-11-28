@@ -78,13 +78,15 @@ _data_cache_lock = threading.Lock()
 
 # Cache only small metadata on disk; trajectories and DB snapshots remain in
 # their original result files and are read only for a selected sample.
-_SUMMARY_CACHE_VERSION = 1
+_SUMMARY_CACHE_VERSION = 2
+# What a result file says about its task, shown above the trajectories: the
+# query, the expected approach, and the user goals of a multi-turn task with
+# the information only the simulated user knows, as one text.
+_TASK_TEXT_FIELDS = ('query', 'case_description', 'multiturn_info')
 _SUMMARY_ROOT_FIELDS = frozenset({
-    'query',
-    'case_description',
+    *_TASK_TEXT_FIELDS,
     'available_apis',
     'environment_config',
-    'multiturn_info',
     'developer_instructions',
     'number_of_steps',
     'number_of_turns',
@@ -340,12 +342,15 @@ _sample_properties_cache = {}
 
 def _sample_properties(sample_dir):
   """Map sample_id -> {'is_multiturn', 'has_instructions', 'query',
-  'case_description'} from the canonical per-sample task definitions in
-  `sample_dir`. Returns {} if unreadable, so callers fall back to the
-  run-output heuristic for evals whose source dataset is unavailable.
+  'case_description', 'user_goals'} from the canonical per-sample task
+  definitions in `sample_dir`. Returns {} if unreadable, so callers fall back
+  to the run-output heuristic for evals whose source dataset is unavailable.
 
-  The query and the expected approach are the two values a run copies into
-  each result file; a case with no result file shows them from here."""
+  The query and the expected approach are values a run copies into each
+  result file; a case with no result file shows them from here. The user
+  goals of a multi-turn task, each with the information only the simulated
+  user knows, are kept as the task file has them; a result file has them
+  only as one text (`multiturn_info`)."""
   cached = _sample_properties_cache.get(sample_dir)
   if cached is not None:
     return cached
@@ -370,6 +375,7 @@ def _sample_properties(sample_dir):
         'has_instructions': bool((di.get('instruction_text') or '').strip()),
         'query': user_simulation.get('query'),
         'case_description': user_simulation.get('expected_outcome'),
+        'user_goals': user_simulation.get('user_goals'),
     }
   _sample_properties_cache[sample_dir] = props
   return props
@@ -724,8 +730,7 @@ def _load_combined():
       if tgt is None:
         tgt = combined[sid] = {
             'sample_id': sid,
-            'query': s.get('query'),
-            'case_description': s.get('case_description'),
+            **{field: s.get(field) for field in _TASK_TEXT_FIELDS},
             'models': {},
             'tool_apis': set(s.get('tool_apis') or []),
             'tool_api_model_counts': dict(s.get('tool_api_model_counts') or {}),
@@ -733,10 +738,9 @@ def _load_combined():
             'has_instructions': has_instr,
         }
       else:
-        if not tgt.get('query'):
-          tgt['query'] = s.get('query')
-        if not tgt.get('case_description'):
-          tgt['case_description'] = s.get('case_description')
+        for field in _TASK_TEXT_FIELDS:
+          if not tgt.get(field):
+            tgt[field] = s.get(field)
         tgt['tool_apis'].update(s.get('tool_apis') or [])
         for api, c in (s.get('tool_api_model_counts') or {}).items():
           tgt['tool_api_model_counts'][api] = (
@@ -752,6 +756,9 @@ def _load_combined():
         for field in ('query', 'case_description'):
           if not tgt.get(field):
             tgt[field] = props.get(field)
+        # The user goals of a multi-turn task, as the task file has them.
+        if props.get('user_goals'):
+          tgt['user_goals'] = props['user_goals']
 
       for model_name, mentry in s['models'].items():
         key = _model_key(eval_name, model_name, multi)
@@ -1845,8 +1852,7 @@ def load_eval_data(base_dir, summary_frame=None):
         if sample_id not in samples_map:
           samples_map[sample_id] = {
               'sample_id': sample_id,
-              'query': content.get('query'),
-              'case_description': content.get('case_description'),
+              **{field: content.get(field) for field in _TASK_TEXT_FIELDS},
               'models': {},
               'tool_apis': set(tool_apis),
               'tool_api_model_counts': {},
@@ -1854,12 +1860,9 @@ def load_eval_data(base_dir, summary_frame=None):
               'has_instructions': has_instructions,
           }
         else:
-          if not samples_map[sample_id]['query']:
-            samples_map[sample_id]['query'] = content.get('query')
-          if not samples_map[sample_id].get('case_description'):
-            samples_map[sample_id]['case_description'] = content.get(
-                'case_description'
-            )
+          for field in _TASK_TEXT_FIELDS:
+            if not samples_map[sample_id].get(field):
+              samples_map[sample_id][field] = content.get(field)
           # Union tool_apis across models
           samples_map[sample_id]['tool_apis'].update(tool_apis)
           # Set multiturn if any model file indicates it

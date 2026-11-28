@@ -1030,6 +1030,51 @@ class TestIncompleteRun(unittest.TestCase):
     # What a result file records is kept.
     self.assertEqual(samples["00001_scored"]["query"], "Scored task")
 
+  def test_multi_turn_task_shows_its_user_goals_from_the_task_file(self):
+    goals = [{
+        "goal": "Get the deck assembled.",
+        "hidden_information": {"Deck title": "T-2 Status Check"},
+    }]
+    task_dir = os.path.join(os.path.dirname(self.eval_dir), "tasks")
+    os.makedirs(task_dir)
+    with open(os.path.join(task_dir, "00002_lost.json"), "w") as output:
+      json.dump(
+          {
+              "sample_id": "00002_lost",
+              "user_simulation_metadata": {"query": "Q", "user_goals": goals},
+          },
+          output,
+      )
+    with open(os.path.join(self.eval_dir, "run_metadata.json"), "w") as output:
+      json.dump({"dataset_sample_dir": task_dir}, output)
+    for cache in (v._sample_dir_cache, v._sample_properties_cache):
+      patch = mock.patch.dict(cache, {}, clear=True)
+      patch.start()
+      self.addCleanup(patch.stop)
+
+    with mock.patch.dict(v._data_cache, {"key": None, "data": None}):
+      detail = v.app.test_client().get("/api/sample/00002_lost").get_json()
+      scored = v.app.test_client().get("/api/sample/00001_scored").get_json()
+
+    self.assertEqual(detail["user_goals"], goals)
+    # A task without goals, or without a task file, has none.
+    self.assertNotIn("user_goals", scored)
+
+  def test_user_goals_text_of_a_result_file_reaches_the_sample(self):
+    path = os.path.join(self.eval_dir, "model", "00001_scored.json")
+    with open(path) as source:
+      result = json.load(source)
+    result["multiturn_info"] = "Get the deck assembled.\nDeck title: T-2"
+    with open(path, "w") as output:
+      json.dump(result, output)
+
+    with mock.patch.dict(v._data_cache, {"key": None, "data": None}):
+      detail = v.app.test_client().get("/api/sample/00001_scored").get_json()
+
+    self.assertEqual(
+        detail["multiturn_info"], "Get the deck assembled.\nDeck title: T-2"
+    )
+
   def test_data_route_names_the_default_verifier_model(self):
     from multiverse_cli.release import DEFAULT_VERIFIER_MODEL
 

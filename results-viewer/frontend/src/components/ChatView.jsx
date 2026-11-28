@@ -45,7 +45,10 @@ function renderMsgHtml({ kind, entry, text }) {
     return null;
   }
 
-  return { type: kind, renderedContent: marked.parse(content || ''), toolCalls };
+  // `breaks` keeps every line break of the text. Without it markdown joins
+  // the lines of a paragraph, and a prompt that lists one instruction per
+  // line reads as one run of text that the model never saw.
+  return { type: kind, renderedContent: marked.parse(content || '', { breaks: true }), toolCalls };
 }
 
 export default function ChatView({ logs }) {

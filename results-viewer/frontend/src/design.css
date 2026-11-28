@@ -189,8 +189,13 @@ main.has-detail .list-panel { flex-basis: clamp(300px, 28%, 400px); padding: 16p
 .detail-pane-copy { font-size: 13px; padding: 6px 9px; border-radius: 6px; margin: 0; }
 .detail-pane-close { width: 32px; height: 32px; font-size: 18px; margin: 0; border-radius: 6px; }
 .detail-pane-close:hover { background: var(--surface-raised); }
-.detail-pane-query, .detail-pane-case-description { padding: 10px 18px; font-size: 14px; line-height: 1.6; }
+.detail-pane-field { padding: 10px 18px; font-size: 14px; line-height: 1.6; }
 .detail-pane-query { color: var(--text); }
+/* Two fields that belong together, such as the user goal and the hidden
+   information of a multi-turn task, share a row. */
+.detail-pane-task-row--pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: var(--card-background-color); border-bottom: 1px solid var(--muted-border-color); }
+.detail-pane-task-row--pair > .detail-pane-field { border-bottom: 0; }
+.detail-pane-task-row--pair > .detail-pane-field + .detail-pane-field { border-left: 1px solid var(--muted-border-color); }
 .detail-pane-field-label { font-size: 12px; opacity: 1; text-transform: none; letter-spacing: 0; color: var(--text-muted); }
 .detail-pane-field-toggle { font-size: 12px; text-transform: none; letter-spacing: 0; }
 .detail-pane-field-body.expanded { max-height: 25vh; overflow-y: auto; }
@@ -317,7 +322,9 @@ main.has-detail .list-panel { flex-basis: clamp(300px, 28%, 400px); padding: 16p
   .detail-pane-close { margin-left: auto; }
   .detail-pane .comparison-grid { padding: 10px; gap: 10px; }
   .detail-pane .model-column { flex: 0 0 100%; min-width: 0; }
-  .detail-pane-query, .detail-pane-case-description { padding: 8px 12px; }
+  .detail-pane-field { padding: 8px 12px; }
+  .detail-pane-task-row--pair { grid-template-columns: minmax(0, 1fr); }
+  .detail-pane-task-row--pair > .detail-pane-field + .detail-pane-field { border-left: 0; border-top: 1px solid var(--muted-border-color); }
   .detail-pane-task.folded .detail-pane-fold-toggle { padding: 8px 12px 8px 8px; }
   .analytics-modal { width: calc(100vw - 20px); height: 90dvh; }
   .analytics-modal-header { padding: 18px 16px 0; }
