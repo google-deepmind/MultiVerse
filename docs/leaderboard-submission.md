@@ -40,13 +40,14 @@ run must meet these conditions. `multiverse submit` checks each of them.
 - **The default settings.** API version `v1.1.0`, the default user simulator
   and verifier models, and the default limit on model calls. Do not pass
   `--user_simulator_model` or `--verifier_model`.
-- **Committed code.** Commit your changes before the first evaluation: a run
-  from a working tree with uncommitted changes is not accepted. That includes
-  a [model configuration](../multiverse/model_registry/configs/README.md) you add for
-  your model. The submission lists the paths in which your commit differs
-  from the public code, and the settings the model ran under, whether they
-  come from a configuration or from the defaults of a `provider/model`
-  reference.
+- **Unchanged code.** A run from a working tree with uncommitted changes to
+  the code is not accepted; commit such changes before the first evaluation.
+  The file of your own model is not code and need not be committed: a new
+  [model file](../multiverse/model_registry/configs/README.md) in the
+  configurations folder does not count as a change. The submission lists the
+  paths in which your commit differs from the public code, and the settings
+  the model ran under, whether they come from a model file or from the
+  defaults of a `provider/model` reference.
 - **Every case scored.** All 100 tasks of each setting need a scored result.
   Skipped cases are infrastructure failures, not model failures: run the same
   `multiverse eval` command again to [resume](../README.md#resuming-evaluations)

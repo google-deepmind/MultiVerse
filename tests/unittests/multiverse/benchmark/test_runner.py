@@ -23,6 +23,7 @@ import inspect
 from itertools import product
 import json
 import os
+import pathlib
 from queue import Empty
 from queue import Queue
 import shutil
@@ -7304,8 +7305,87 @@ class TestGitHeadInfo(unittest.TestCase):
       info = runner._git_head_info(runner.PROJECT_ROOT)
     self.assertEqual(
         info,
-        {"git_commit": None, "git_dirty": None, "git_dirty_stat": None},
+        {
+            "git_commit": None,
+            "git_dirty": None,
+            "git_dirty_stat": None,
+            "git_new_model_files": None,
+        },
     )
+
+  def _head_info_of_a_checkout(self, tmp, change):
+    """`git_head_info` of a small repository after `change(root)`."""
+    from multiverse.results.metadata import git_head_info
+
+    root = pathlib.Path(tmp)
+    configs = root / "multiverse" / "model_registry" / "configs"
+    configs.mkdir(parents=True)
+    (configs / "_default.json").write_text("{}\n")
+    (configs / "shipped.json").write_text("{}\n")
+    git = [
+        "git",
+        "-C",
+        str(root),
+        "-c",
+        "user.name=t",
+        "-c",
+        "user.email=t@example.com",
+    ]
+    for arguments in (
+        ["init", "-q"],
+        ["add", "-A"],
+        ["commit", "-q", "-m", "first"],
+    ):
+      subprocess.run([*git, *arguments], check=True, capture_output=True)
+    change(configs)
+    return git_head_info(root)
+
+  def test_a_new_model_file_is_not_an_uncommitted_code_change(self):
+    """The file of a user's own model is input of the run: the run records
+    the settings it resolves to, so the user need not commit it."""
+    with tempfile.TemporaryDirectory() as tmp:
+      info = self._head_info_of_a_checkout(
+          tmp, lambda configs: (configs / "my-model.json").write_text("{}\n")
+      )
+
+    self.assertIs(info["git_dirty"], False)
+    self.assertIsNone(info["git_dirty_stat"])
+    self.assertEqual(
+        info["git_new_model_files"],
+        ["multiverse/model_registry/configs/my-model.json"],
+    )
+
+  def test_other_uncommitted_changes_still_count(self):
+    changes = {
+        "a shipped model file": (
+            lambda configs: (configs / "shipped.json").write_text(
+                '{"changed": true}\n'
+            )
+        ),
+        "the default settings": (
+            lambda configs: (configs / "_default.json").write_text(
+                '{"changed": true}\n'
+            )
+        ),
+        "a new default settings file": (
+            lambda configs: (configs / "_other_default.json").write_text("{}\n")
+        ),
+        "a new file in a subfolder": lambda configs: (
+            (configs / "examples").mkdir(),
+            (configs / "examples" / "new.json").write_text("{}\n"),
+        ),
+        "a new file of code": (
+            lambda configs: (configs.parent / "new_module.py").write_text(
+                "x = 1\n"
+            )
+        ),
+    }
+    for name, change in changes.items():
+      with self.subTest(change=name):
+        with tempfile.TemporaryDirectory() as tmp:
+          info = self._head_info_of_a_checkout(tmp, change)
+        self.assertIs(info["git_dirty"], True)
+        self.assertEqual(info["git_new_model_files"], [])
 
 
 if __name__ == "__main__":

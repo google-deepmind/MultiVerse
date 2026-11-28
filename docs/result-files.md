@@ -44,7 +44,7 @@ A case is one task run by one model.
 `run_metadata` records what is needed to tell runs apart: the command, the
 action, user simulator and verifier models with their routes, the harness, the
 API version, the hash of the input dataset (`dataset_sha256`), the code commit
-(`git_commit`, `git_dirty`), the image ids, the limit on model calls, and the
+(`git_commit`, `git_dirty`, and `git_new_model_files`, the user's own new model files, which do not make `git_dirty` true), the image ids, the limit on model calls, and the
 limit on one model request (`model_call_timeout_seconds`). Its
 paths are those of the machine that ran the evaluation.
 

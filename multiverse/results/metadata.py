@@ -179,8 +179,33 @@ def update_run_snapshot(
     rebuild_run_index(results_dir, eval_name)
 
 
+# A model file that a user adds for a model of their own is input of a run,
+# not code: the run records the settings that the file resolves to. A new file
+# in this folder therefore does not count as an uncommitted change. A change
+# to a file that the repository ships does, and so does a new file whose name
+# starts with an underscore, which is where the default settings are.
+_MODEL_CONFIG_FOLDER = "multiverse/model_registry/configs/"
+
+
+def _new_model_file(status_line: str) -> str | None:
+  """The path of a new model file named by one `git status` line, or None."""
+  if not status_line.startswith("?? "):
+    return None
+  path = status_line[3:].strip().strip('"')
+  if not path.startswith(_MODEL_CONFIG_FOLDER):
+    return None
+  name = path[len(_MODEL_CONFIG_FOLDER) :]
+  if "/" in name or name.startswith("_") or not name.endswith(".json"):
+    return None
+  return path
+
+
 def git_head_info(repo_dir: str | os.PathLike[str]) -> dict:
-  """Return best-effort commit and dirty-tree provenance for one repository."""
+  """Return best-effort commit and dirty-tree provenance for one repository.
+
+  `git_dirty` says whether the code differs from the commit. New model files
+  of the user are listed in `git_new_model_files` and do not make it true.
+  """
 
   def _git(*git_args):
     try:
@@ -196,17 +221,23 @@ def git_head_info(repo_dir: str | os.PathLike[str]) -> dict:
 
   head = _git("rev-parse", "HEAD")
   if head is None:
-    return {"git_commit": None, "git_dirty": None, "git_dirty_stat": None}
+    return {
+        "git_commit": None,
+        "git_dirty": None,
+        "git_dirty_stat": None,
+        "git_new_model_files": None,
+    }
   status = _git("status", "--porcelain")
-  dirty = None if status is None else bool(status.strip())
+  lines = [line for line in (status or "").splitlines() if line.strip()]
+  new_model_files = [
+      path for path in map(_new_model_file, lines) if path is not None
+  ]
+  code_lines = [line for line in lines if _new_model_file(line) is None]
+  dirty = None if status is None else bool(code_lines)
   dirty_stat = None
   if dirty:
     stat = _git("diff", "--stat", "HEAD")
-    untracked = [
-        line[3:]
-        for line in (status or "").splitlines()
-        if line.startswith("?? ")
-    ]
+    untracked = [line[3:] for line in code_lines if line.startswith("?? ")]
     parts = []
     if stat and stat.strip():
       parts.append(stat.strip())
@@ -217,4 +248,5 @@ def git_head_info(repo_dir: str | os.PathLike[str]) -> dict:
       "git_commit": head.strip(),
       "git_dirty": dirty,
       "git_dirty_stat": dirty_stat,
+      "git_new_model_files": None if status is None else new_model_files,
   }

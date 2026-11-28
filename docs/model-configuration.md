@@ -71,8 +71,8 @@ built-in agent, and take the limits from their own model metadata.
 2. Replace the example alias and provider model ID. Fill in **verified** limits,
    modalities, and reasoning settings. Example values are illustrative.
 3. Set credentials and [run an evaluation](#run-an-evaluation) using the JSON
-   **alias**. Commit only the model JSON. The launcher validates the selected
-   configuration and supplies each harness's runtime settings automatically.
+   **alias**. The launcher validates the selected configuration and supplies
+   each harness's runtime settings automatically.
 
 The optional
 `uv run python tools/validate_model_config.py --file path/to/model.json`
