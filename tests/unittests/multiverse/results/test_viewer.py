@@ -1225,5 +1225,322 @@ class TestRunsNamedBeforeTheyStart(unittest.TestCase):
     self.assertIn("Separate several evaluations with spaces", output.getvalue())
 
 
+class TestGroupsOfRuns(unittest.TestCase):
+  """The task settings of an evaluation are runs in the folder of its name."""
+
+  def setUp(self):
+    temporary = tempfile.TemporaryDirectory()
+    self.addCleanup(temporary.cleanup)
+    self.directory = os.path.realpath(temporary.name)
+    self.results = os.path.join(self.directory, "output", "results")
+    os.makedirs(self.results)
+    patches = (
+        mock.patch.dict(
+            os.environ,
+            {
+                "MULTIVERSE_VIEWER_CACHE_DIR": os.path.join(
+                    self.directory, "cache"
+                )
+            },
+        ),
+        mock.patch.object(v, "RESULTS_DIR", self.results),
+        mock.patch.object(v, "EVAL_DIRS", []),
+        mock.patch.object(v, "REGENERATE_CSV", False),
+        mock.patch.dict(v._data_cache, {"key": None, "data": None}),
+    )
+    for patch in patches:
+      patch.start()
+      self.addCleanup(patch.stop)
+    # An evaluation that has finished ST, is running IF, and has not started
+    # MT and MTIF; and a run in a folder of its own.
+    self.write_run("my-model/ST", "00001_st")
+    self.write_run("my-model/IF", "00001_if")
+    self.write_run("flat-ST", "00001_flat")
+
+  def write_run(self, name, sample_id):
+    """Write a started run with one scored case under the results directory."""
+    run_dir = os.path.join(self.results, name)
+    os.makedirs(os.path.join(run_dir, "model"))
+    with open(os.path.join(run_dir, "run_metadata.json"), "w") as output:
+      json.dump({"eval_name": name}, output)
+    result = {
+        "sample_id": sample_id,
+        "model_name": "model",
+        "query": "A task",
+        "model_logs": [{"type": "ai", "data": {"content": "done"}}],
+        "final_assertion_outcome": True,
+        "autorater_dblevel_result": "Verdict: Yes",
+        "autorater_dblevel_outcome": True,
+        "termination_reason": "completed",
+    }
+    path = os.path.join(run_dir, "model", f"{sample_id}.json")
+    with open(path, "w") as output:
+      json.dump(result, output)
+    return run_dir
+
+  def view(self, *names):
+    """Run the viewer's command on names; return its folders and its output."""
+    output = io.StringIO()
+    with (
+        mock.patch.object(sys, "argv", ["viewer", *names]),
+        mock.patch.object(v.app, "run") as run,
+        contextlib.redirect_stdout(output),
+    ):
+      v.main()
+    self.assertTrue(run.called)
+    return v.EVAL_DIRS, output.getvalue()
+
+  def folders(self, *names):
+    return [os.path.join(self.results, name) for name in names]
+
+  def test_group_name_stands_for_its_settings_in_their_order(self):
+    eval_dirs, printed = self.view("my-model")
+
+    self.assertEqual(
+        eval_dirs,
+        self.folders(
+            "my-model/ST", "my-model/IF", "my-model/MT", "my-model/MTIF"
+        ),
+    )
+    # A setting without a folder is a run that has not started, as a named
+    # run without a folder is.
+    for setting in ("MT", "MTIF"):
+      self.assertIn(
+          "Not started yet:"
+          f" {os.path.join(self.results, 'my-model', setting)} has no results.",
+          printed,
+      )
+    self.assertEqual(printed.count("Not started yet:"), 2)
+
+  def test_settings_of_a_group_are_shown_under_their_names(self):
+    self.view("my-model")
+
+    data = v._load_combined()
+    payload = v.app.test_client().get("/api/data").get_json()
+
+    self.assertEqual(data["not_started_runs"], ["my-model/MT", "my-model/MTIF"])
+    self.assertEqual(list(data["evals_meta"]), ["my-model/ST", "my-model/IF"])
+    self.assertEqual(
+        payload["eval_names"],
+        ["my-model/ST", "my-model/IF", "my-model/MT", "my-model/MTIF"],
+    )
+    self.assertEqual(
+        payload["eval_name"],
+        "my-model/ST, my-model/IF, my-model/MT, my-model/MTIF",
+    )
+    self.assertEqual(
+        payload["not_started_runs"], ["my-model/MT", "my-model/MTIF"]
+    )
+    self.assertEqual(
+        sorted(meta["eval_name"] for meta in payload["models_meta"].values()),
+        ["my-model/IF", "my-model/ST"],
+    )
+    self.assertEqual(
+        {sample["sample_id"]: sample["runs"] for sample in payload["samples"]},
+        {"00001_st": ["my-model/ST"], "00001_if": ["my-model/IF"]},
+    )
+    # The summary of each setting was written into its own folder.
+    for setting in ("ST", "IF"):
+      self.assertTrue(
+          os.path.isfile(
+              os.path.join(
+                  self.results, "my-model", setting, "result_summary.csv"
+              )
+          )
+      )
+    self.assertEqual(
+        sorted(os.listdir(os.path.join(self.results, "my-model"))),
+        ["IF", "ST"],
+    )
+
+  def test_evaluation_of_one_setting_opens_by_its_name(self):
+    """`multiverse eval --settings ST --eval_name debug-run` saves the run as
+    `debug-run/ST`, and `multiverse view debug-run` opens it."""
+    self.write_run("debug-run/ST", "00001_debug")
+
+    eval_dirs, _ = self.view("debug-run")
+    data = v._load_combined()
+
+    self.assertEqual(
+        eval_dirs,
+        self.folders(
+            "debug-run/ST", "debug-run/IF", "debug-run/MT", "debug-run/MTIF"
+        ),
+    )
+    self.assertEqual(list(data["evals_meta"]), ["debug-run/ST"])
+    self.assertEqual(
+        [sample["sample_id"] for sample in data["samples"]], ["00001_debug"]
+    )
+    # The settings the evaluation did not run are shown as not started.
+    self.assertEqual(
+        data["not_started_runs"],
+        ["debug-run/IF", "debug-run/MT", "debug-run/MTIF"],
+    )
+    # Named with its setting, the run is shown alone.
+    self.assertEqual(self.view("debug-run/ST")[0], self.folders("debug-run/ST"))
+    self.assertEqual(v._load_combined()["not_started_runs"], [])
+
+  def test_group_path_stands_for_its_settings(self):
+    group = os.path.join(self.results, "my-model")
+    expected = self.folders(
+        "my-model/ST", "my-model/IF", "my-model/MT", "my-model/MTIF"
+    )
+
+    self.assertEqual(self.view(group)[0], expected)
+    self.assertEqual(self.view(group + os.sep)[0], expected)
+    # A relative path, from the folder that holds `output`.
+    with contextlib.chdir(self.directory):
+      eval_dirs, _ = self.view("output/results/my-model")
+    self.assertEqual(
+        eval_dirs,
+        [
+            os.path.join("output/results/my-model", setting)
+            for setting in ("ST", "IF", "MT", "MTIF")
+        ],
+    )
+    # The settings keep the name of their group when they are given by path.
+    with contextlib.chdir(self.directory):
+      names = [v._eval_name_of(base_dir) for base_dir in eval_dirs]
+    self.assertEqual(
+        names, ["my-model/ST", "my-model/IF", "my-model/MT", "my-model/MTIF"]
+    )
+
+  def test_run_names_of_one_and_of_two_components(self):
+    self.assertEqual(
+        self.view("my-model/IF", "flat-ST")[0],
+        self.folders("my-model/IF", "flat-ST"),
+    )
+    # A setting that has not started is named next to one that has.
+    eval_dirs, printed = self.view("my-model/ST", "my-model/MT")
+    self.assertEqual(eval_dirs, self.folders("my-model/ST", "my-model/MT"))
+    self.assertIn("Not started yet:", printed)
+    self.assertEqual(v._load_combined()["not_started_runs"], ["my-model/MT"])
+
+  def test_run_folders_are_given_by_path_as_before(self):
+    flat = os.path.join(self.results, "flat-ST")
+    setting = os.path.join(self.results, "my-model", "ST")
+
+    eval_dirs, _ = self.view(flat, setting)
+
+    self.assertEqual(eval_dirs, [flat, setting])
+    self.assertEqual(
+        [v._eval_name_of(base_dir) for base_dir in eval_dirs],
+        ["flat-ST", "my-model/ST"],
+    )
+
+  def test_a_flat_name_is_not_expanded_from_its_prefix(self):
+    """`flat` names the folder `flat` only, which does not exist."""
+    for name in ("flat", "my-model-ST"):
+      with self.subTest(name=name):
+        output = io.StringIO()
+        with (
+            mock.patch.object(sys, "argv", ["viewer", name]),
+            mock.patch.object(v.app, "run") as run,
+            contextlib.redirect_stdout(output),
+            self.assertRaises(SystemExit) as stopped,
+        ):
+          v.main()
+        self.assertEqual(stopped.exception.code, 1)
+        self.assertFalse(run.called)
+        # The message names the folder that was looked for.
+        self.assertIn(
+            "Error: Directory not found or empty at"
+            f" {os.path.join(self.results, name)}",
+            output.getvalue(),
+        )
+
+  def test_setting_that_matches_nothing_is_an_error(self):
+    for names in (("my-model/MT",), ("no-such-model/ST", "no-such-model")):
+      with self.subTest(names=names):
+        output = io.StringIO()
+        with (
+            mock.patch.object(sys, "argv", ["viewer", *names]),
+            mock.patch.object(v.app, "run"),
+            contextlib.redirect_stdout(output),
+            self.assertRaises(SystemExit),
+        ):
+          v.main()
+        for name in names:
+          self.assertIn(
+              f"at {os.path.join(self.results, *name.split('/'))}",
+              output.getvalue(),
+          )
+
+  def test_folder_without_a_started_setting_is_not_a_group(self):
+    # The folder of a setting exists, and no run has written into it.
+    os.makedirs(os.path.join(self.results, "empty-group", "ST"))
+
+    eval_dirs, _ = self.view("empty-group", "flat-ST")
+
+    self.assertEqual(eval_dirs, self.folders("empty-group", "flat-ST"))
+
+  def test_name_given_before_its_evaluation_started_becomes_its_settings(self):
+    eval_dirs, printed = self.view("flat-ST", "later")
+    self.assertEqual(eval_dirs, self.folders("flat-ST", "later"))
+    self.assertIn("Not started yet:", printed)
+    first = v.get_fresh_data()
+    self.assertEqual(first["not_started_runs"], ["later"])
+    self.assertEqual(first["eval_names"], ["flat-ST", "later"])
+
+    # The evaluation starts: its first setting is saved in the named folder.
+    self.write_run("later/ST", "00001_later")
+    second = v.get_fresh_data()
+
+    self.assertEqual(
+        v.EVAL_DIRS,
+        self.folders(
+            "flat-ST", "later/ST", "later/IF", "later/MT", "later/MTIF"
+        ),
+    )
+    self.assertEqual(
+        second["eval_names"],
+        ["flat-ST", "later/ST", "later/IF", "later/MT", "later/MTIF"],
+    )
+    self.assertEqual(
+        second["not_started_runs"], ["later/IF", "later/MT", "later/MTIF"]
+    )
+    self.assertEqual(list(second["evals_meta"]), ["flat-ST", "later/ST"])
+    self.assertEqual(
+        [sample["sample_id"] for sample in second["samples"]],
+        ["00001_flat", "00001_later"],
+    )
+
+  def test_incomplete_setting_is_named_with_its_group(self):
+    from multiverse.results.accounting import OUTCOME_SCHEMA_VERSION
+
+    report = {
+        "schema_version": OUTCOME_SCHEMA_VERSION,
+        "publication_gate_passed": False,
+        "attempted": 2,
+        "scored": 1,
+        "cases": [
+            {"sample_id": "00001_if", "model_dir": "model", "category": "s"},
+            {
+                "sample_id": "00002_lost",
+                "model_dir": "model",
+                "category": "unresolved",
+            },
+        ],
+    }
+    path = os.path.join(
+        self.results,
+        "my-model",
+        "IF",
+        "outcome_report.20261128_000000_000000-aaaaaaaa.json",
+    )
+    with open(path, "w") as output:
+      json.dump(report, output)
+    self.view("my-model")
+    output = io.StringIO()
+
+    with contextlib.redirect_stdout(output):
+      data = v._load_combined()
+
+    self.assertEqual(list(data["incomplete_runs"]), ["my-model/IF"])
+    self.assertIn(
+        "[incomplete run] my-model/IF: 1 of 2 cases scored", output.getvalue()
+    )
+
+
 if __name__ == "__main__":
   unittest.main()

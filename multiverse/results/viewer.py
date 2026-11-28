@@ -47,6 +47,10 @@ from multiverse.results.csv_report import generate_csv
 from multiverse.results.paths import clean_sample_id
 from multiverse.results.paths import find_latest_result
 from multiverse.results.paths import latest_results_in_dir
+from multiverse.results.run_layout import group_settings
+from multiverse.results.run_layout import is_run_name
+from multiverse.results.run_layout import run_name
+from multiverse.results.run_layout import TASK_SETTINGS
 from multiverse.results.state import _SCOREABLE_TERMINATION_REASONS
 from multiverse.schema.task_schema import normalize_task
 from multiverse.utils.gold_messages import gold_message_groups
@@ -260,8 +264,26 @@ def _write_cached_summary(path, signature, data):
 
 
 def _eval_name_of(base_dir):
-  """The friendly eval name for a results dir is its basename."""
-  return os.path.basename(os.path.normpath(base_dir))
+  """The friendly eval name for a results dir: `my-run`, or `my-model/ST`."""
+  return run_name(base_dir, RESULTS_DIR)
+
+
+def _expand_groups(eval_dirs):
+  """Replace the folder of a group of runs by the folders of its settings.
+
+  A group stands for its four task settings, in their order. A setting whose
+  folder does not exist yet is kept: it is shown as a run that has not
+  started.
+  """
+  expanded = []
+  for base_dir in eval_dirs:
+    if group_settings(base_dir):
+      expanded.extend(
+          os.path.join(base_dir, setting) for setting in TASK_SETTINGS
+      )
+    else:
+      expanded.append(base_dir)
+  return expanded
 
 
 def _model_key(eval_name, model_name, multi):
@@ -792,6 +814,12 @@ def _load_combined():
 
 
 def get_fresh_data():
+  global EVAL_DIRS
+  # A name given before its evaluation started is one run that has not
+  # started. Once its folder is a group of runs, the settings take its place.
+  expanded = _expand_groups(EVAL_DIRS)
+  if expanded != EVAL_DIRS:
+    EVAL_DIRS = expanded
   current_sig = _combined_signature()
   cache_key = tuple(EVAL_DIRS)
   with _data_cache_lock:
@@ -2066,7 +2094,7 @@ def _incomplete_run_notice(base_dir, blocked, data):
       'cases_not_run': not_run,
   }
   print(
-      f'[incomplete run] {os.path.basename(os.path.normpath(base_dir))}:'
+      f'[incomplete run] {_eval_name_of(base_dir)}:'
       f" {notice['scored']} of {notice['attempted']} cases scored"
       f' ({blocked.report_name}); {len(missing)} without a result file,'
       f' {not_run} of them not finished by the run.'
@@ -2085,8 +2113,11 @@ def main():
       metavar='EVAL',
       help=(
           'Evaluation names under the results directory, or paths of results'
-          ' directories. Name several, separated by spaces, to view them side'
-          ' by side (e.g. "run-a run-b").'
+          ' directories. The name or the path of an evaluation of the released'
+          ' dataset (e.g. "my-model") stands for the runs of its task settings;'
+          ' one of them is named with its setting (e.g. "my-model/ST"). Name'
+          ' several, separated by spaces, to view them side by side (e.g.'
+          ' "run-a run-b").'
       ),
   )
   parser.add_argument('--port', type=int, default=5000, help='Port to serve on')
@@ -2120,15 +2151,18 @@ def main():
     name = name.strip()
     if not name:
       continue
-    # An existing directory is used as-is; otherwise treat it as an eval name
-    # under the default results directory. A name with a path separator that
-    # names no directory yet is kept as that path.
+    # An existing directory is used as-is; otherwise a run name of one or two
+    # components (`my-run`, `my-model/ST`) is a folder under the default
+    # results directory. Any other path that names no directory yet is kept
+    # as that path.
     base_dir = (
         name
-        if os.path.isdir(name) or os.sep in name
+        if os.path.isdir(name) or not is_run_name(name)
         else os.path.join(RESULTS_DIR, name)
     )
     resolved.append(os.path.normpath(base_dir))
+  # The name or the path of a group of runs stands for its task settings.
+  resolved = _expand_groups(resolved)
 
   if not resolved:
     print('Error: no evaluation names or paths provided.')

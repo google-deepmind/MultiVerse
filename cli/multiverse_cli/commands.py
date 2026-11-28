@@ -1094,15 +1094,18 @@ def view(evaluations, port, host, regenerate):
   """View evaluation results in a web interface.
 
   Each EVAL is an evaluation name (e.g., 'eval-run-1') or a direct path to
-  its results directory. Name several, separated by spaces, to view them
-  together in one view (e.g. 'run-a run-b' or 'run-a /abs/path/to/run-b');
-  their columns are lumped into the same UI, conflicting parameters and all.
+  its results directory. The name of an evaluation of the released dataset
+  (e.g., 'my-model') stands for the runs of its task settings, and one of
+  them is named with its setting (e.g., 'my-model/ST'). Name several,
+  separated by spaces, to view them together in one view (e.g. 'run-a run-b'
+  or 'run-a /abs/path/to/run-b'); their columns are lumped into the same UI,
+  conflicting parameters and all.
 
   A run with cases that are not scored opens as well, also while it is going:
   its result files are shown, a case it has not finished is marked as not
   finished, and no summary is written. A run that has not started may be
   named next to runs that have; it is shown as not started and loaded when it
-  starts.
+  starts. So is a task setting that its evaluation has not started yet.
   """
   # Use sys.executable to run with the current Python interpreter
   command = [
