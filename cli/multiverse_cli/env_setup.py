@@ -15,9 +15,10 @@
 """The questions that fill in the .env file: API keys and the Slack webhook.
 
 `multiverse eval` asks for the API keys when it is run in a terminal without
-a Gemini key, and `multiverse slack` asks for the webhook of the message that
-`multiverse eval` sends when it ends. Both ask one question at a time and
-save the answers in the .env file, so nobody has to edit that file by hand.
+a Gemini key, and `multiverse slack` asks for the webhook of the messages that
+`multiverse eval` sends when it starts and when it ends. Both ask one question
+at a time and save the answers in the .env file, so nobody has to edit that
+file by hand.
 
 What is asked and saved is here; `Terminal` is the only part that draws, and
 it loads rich when it is created.
@@ -267,7 +268,7 @@ def set_up_slack(terminal, path: str, send=None) -> bool:
   """
   send = notify.send_slack_message if send is None else send
   terminal.panel(
-      "Slack message when an evaluation ends",
+      "Slack messages when an evaluation starts and ends",
       [
           f"1. Open {SLACK_APPS_PAGE} and create a new Starter app.",
           "2. Go to App Settings.",
@@ -307,7 +308,8 @@ def set_up_slack(terminal, path: str, send=None) -> bool:
   write_settings(path, {notify.WEBHOOK_URL_ENV: url})
   terminal.say(
       "The test message is in your channel, and the webhook is saved in"
-      f" {_shown(path)}. multiverse eval sends a message when it ends.",
+      f" {_shown(path)}. multiverse eval sends a message when it starts and"
+      " one when it ends.",
       "mv.pass",
   )
   return True

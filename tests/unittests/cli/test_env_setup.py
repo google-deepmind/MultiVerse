@@ -481,7 +481,7 @@ def test_multiverse_slack_on_a_terminal_saves_the_webhook(tmp_path):
   )
 
   assert exit_code == 0, text
-  assert "Slack message when an evaluation ends" in text
+  assert "Slack messages when an evaluation starts and ends" in text
   assert (
       "SENT TO secret-part: 👋 MultiVerse: this channel gets a message" in text
   )

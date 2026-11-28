@@ -1428,7 +1428,7 @@ def eval(
 
 @cli.command()
 def slack():
-  """Set up the Slack message that `multiverse eval` sends when it ends.
+  """Set up the Slack messages of `multiverse eval`: at its start and its end.
 
   Shows how to create a Slack incoming webhook, asks for its URL, sends a
   test message to it, and saves it in .env as SLACK_WEBHOOK_URL.
