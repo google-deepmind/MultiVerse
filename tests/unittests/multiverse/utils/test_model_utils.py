@@ -34,8 +34,8 @@ from multiverse.exceptions import ProviderInfrastructureError
 from multiverse.exceptions import RETRY_BUDGET_EXHAUSTED_ATTR
 from multiverse.exceptions import TransientInfrastructureError
 from multiverse.exceptions import UnscoredExecutionError
-from multiverse.llm.key_rotation import RotatingKeyMixin
-from multiverse.llm.messages import AIMessage
+from multiverse.providers.key_rotation import RotatingKeyMixin
+from multiverse.providers.messages import AIMessage
 from multiverse.utils import model_utils
 from multiverse.utils.deadline import deadline_after
 from multiverse.utils.model_utils import invoke_with_retry
@@ -717,7 +717,7 @@ class TestIsRetryableTransient(unittest.TestCase):
 
   def test_gemini_499_cancelled_is_retryable(self):
     # Verifier wrappers must retain the underlying provider failure shape.
-    from multiverse.llm.gemini_client import GeminiWorkerRemoteError
+    from multiverse.providers.gemini_client import GeminiWorkerRemoteError
 
     cancelled = GeminiWorkerRemoteError(
         "google.genai.errors.ClientError (code=499): 499 CANCELLED.",
@@ -1121,9 +1121,9 @@ class TestMakeOpenhandsReasoningConfig(unittest.TestCase):
     self.assertEqual(cfg, _NO_SAMPLING_ADAPTIVE_CLAUDE)
 
   def test_no_sampling_claude_keeps_explicit_adaptive_contract(self):
-    from multiverse.models.model_config import ModelRegistration
-    from multiverse.models.shared_settings import ModelCapabilities
-    from multiverse.models.shared_settings import ModelGeneration
+    from multiverse.model_registry.model_config import ModelRegistration
+    from multiverse.model_registry.shared_settings import ModelCapabilities
+    from multiverse.model_registry.shared_settings import ModelGeneration
 
     info = ModelRegistration(
         alias="example_adaptive_no_sampling",

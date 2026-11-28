@@ -34,9 +34,9 @@ from multiverse.credentials.views import LOCAL_VLLM_API_BASE_ENV
 from multiverse.credentials.views import validate_vllm_base
 from multiverse.exceptions import SetupInfrastructureError
 from multiverse.exceptions import TransientInfrastructureError
-from multiverse.models.model_config import get_model_configuration
-from multiverse.models.model_config import get_vllm_deployment
-from multiverse.models.model_config import validate_vllm_selection
+from multiverse.model_registry.model_config import get_model_configuration
+from multiverse.model_registry.model_config import get_vllm_deployment
+from multiverse.model_registry.model_config import validate_vllm_selection
 from multiverse.vllm_deployment.config import DEFAULT_PROFILES_PATH
 from multiverse.vllm_deployment.config import load_profile_registry
 from multiverse.vllm_deployment.config import ProfileRegistry

@@ -31,8 +31,8 @@ import pytest
 from multiverse.exceptions import SetupInfrastructureError
 from multiverse.harnesses.common.vllm_route import VllmHarnessRoute
 from multiverse.harnesses.opencode import backend
-from multiverse.models.model_config import _load_model_registrations
-from multiverse.models.model_config import MODEL_CONFIG_DIR
+from multiverse.model_registry.model_config import _load_model_registrations
+from multiverse.model_registry.model_config import MODEL_CONFIG_DIR
 
 _OPENAI_REASONING_DEFAULTS = {
     "forceReasoning": True,

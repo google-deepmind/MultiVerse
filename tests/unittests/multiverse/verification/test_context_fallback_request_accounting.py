@@ -20,7 +20,7 @@ import time
 
 import pytest
 
-from multiverse.llm.messages import AIMessage
+from multiverse.providers.messages import AIMessage
 from multiverse.verification import context_fallback as fallback
 
 

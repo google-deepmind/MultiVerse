@@ -44,10 +44,10 @@ from multiverse.execution.prompts import MULTI_TURN_ACTION_SYSTEM_PROMPT
 from multiverse.execution.prompts import SINGLE_TURN_ACTION_SYSTEM_PROMPT
 from multiverse.execution.prompts import SINGLE_TURN_ACTION_USER_PROMPT
 from multiverse.execution.task_runtime import PreparedTaskRuntime
-from multiverse.llm.messages import AIMessage
-from multiverse.llm.messages import HumanMessage
-from multiverse.llm.messages import SystemMessage
-from multiverse.llm.messages import ToolMessage
+from multiverse.providers.messages import AIMessage
+from multiverse.providers.messages import HumanMessage
+from multiverse.providers.messages import SystemMessage
+from multiverse.providers.messages import ToolMessage
 from multiverse.utils.model_utils import get_model_name
 
 
@@ -241,7 +241,7 @@ def test_execute_steps_for_harness_action_agent_mt_syncs_intermediates(
 
   # number_of_api_calls (derived from CH) counts the mirrored tool call.
   from multiverse.execution.record import step_and_api_call_counts_from_history
-  from multiverse.llm.messages import messages_to_dict
+  from multiverse.providers.messages import messages_to_dict
 
   _, api_calls = step_and_api_call_counts_from_history(messages_to_dict(ch))
   assert api_calls == 1, f"expected 1 api call derived from CH, got {api_calls}"
@@ -713,7 +713,7 @@ def test_execute_model_call(orchestrator):
   assert response == mock_response
   assert orchestrator.state.conversation_history[-1] == mock_model_response
   from multiverse.execution.record import function_calls_from_history
-  from multiverse.llm.messages import messages_to_dict
+  from multiverse.providers.messages import messages_to_dict
 
   calls = function_calls_from_history(
       messages_to_dict(orchestrator.state.conversation_history)
@@ -2895,7 +2895,7 @@ def test_explicit_model_tool_json_decode_remains_scoreable(orchestrator):
 
 
 def test_gemini_worker_protocol_json_cause_remains_infrastructure(orchestrator):
-  from multiverse.llm.gemini_client import GeminiWorkerConnectionError
+  from multiverse.providers.gemini_client import GeminiWorkerConnectionError
 
   try:
     _json.loads("{broken worker envelope")
@@ -3221,7 +3221,7 @@ def test_openai_and_anthropic_authentication_are_setup_infra():
 
 def test_local_missing_key_precheck_does_not_create_setup_infra():
   from multiverse.exceptions import provider_infra_disposition_from_exception
-  from multiverse.models.exceptions import APIKeyMissingError
+  from multiverse.model_registry.exceptions import APIKeyMissingError
 
   assert (
       provider_infra_disposition_from_exception(

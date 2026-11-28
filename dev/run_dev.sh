@@ -95,7 +95,7 @@ import sys
 
 from multiverse.credentials.environment import require_vertex_disabled_in_env_file
 from multiverse.credentials.environment import VertexRoutingUnsupportedError
-from multiverse.models.model_config import validate_vertex_disabled_for_model
+from multiverse.model_registry.model_config import validate_vertex_disabled_for_model
 
 try:
     require_vertex_disabled_in_env_file(".env")
@@ -254,7 +254,7 @@ echo "Eval name: $EVAL_NAME"
 echo "============================================================"
 echo ""
 
-# models.json is an optional local override (see multiverse/models/configs/README.md).
+# models.json is an optional local override (see multiverse/model_registry/configs/README.md).
 # Mount it only when present: binding a missing file makes Docker create an
 # empty directory at /content/models.json, which the model loader cannot read.
 MODELS_JSON_MOUNT=()

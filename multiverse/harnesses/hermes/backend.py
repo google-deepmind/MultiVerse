@@ -77,13 +77,13 @@ from multiverse.harnesses.common.workspace_ownership import create_managed_works
 from multiverse.harnesses.common.workspace_ownership import remove_managed_workspace
 from multiverse.harnesses.common.workspace_ownership import set_cleanup_image_id
 from multiverse.harnesses.hermes.trace import read_hermes_native_turns
-from multiverse.models.harness_options import merge_options
-from multiverse.models.harness_options import options_for
-from multiverse.models.model_config import get_model_configuration
-from multiverse.models.model_config import get_provider_for_model_ref
-from multiverse.models.model_config import ModelInfo
-from multiverse.models.model_config import validate_model_thinking_effort
-from multiverse.models.model_config import validate_vertex_disabled_for_model
+from multiverse.model_registry.harness_options import merge_options
+from multiverse.model_registry.harness_options import options_for
+from multiverse.model_registry.model_config import get_model_configuration
+from multiverse.model_registry.model_config import get_provider_for_model_ref
+from multiverse.model_registry.model_config import ModelInfo
+from multiverse.model_registry.model_config import validate_model_thinking_effort
+from multiverse.model_registry.model_config import validate_vertex_disabled_for_model
 from multiverse.utils.model_utils import make_hermes_agent_config
 from multiverse.utils.model_utils import make_hermes_retry_config
 from multiverse.utils.model_utils import make_openrouter_provider_routing
@@ -913,7 +913,7 @@ def attest_hermes_image_lockdown(
   if not owns_attestation:
     return attestation.result()
 
-  from multiverse.models.harness_artifacts import build_hermes_policy
+  from multiverse.model_registry.harness_artifacts import build_hermes_policy
 
   # The generic image requires a runtime policy even for its offline probe.
   # Use the same registry builder as scored launches, without credentials.
@@ -1987,7 +1987,7 @@ def setup_hermes_container(
       system_prompt_suffix=system_prompt_suffix,
   )
 
-  from multiverse.models.harness_artifacts import build_hermes_policy
+  from multiverse.model_registry.harness_artifacts import build_hermes_policy
 
   runtime_policy = build_hermes_policy(selected_model=selected_info)
   gemini_thinking_level = declared_gemini_thinking_level(

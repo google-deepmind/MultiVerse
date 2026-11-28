@@ -42,18 +42,18 @@ from multiverse.exceptions import connector_failure_outcome_from_exception
 from multiverse.exceptions import EvaluationDispositionError
 from multiverse.exceptions import UnscoredExecutionError
 from multiverse.execution.connector_registry import loaded_connector_modules
-from multiverse.llm.litellm_gemini_contract import uses_gemini_thinking_contract
-from multiverse.llm.terminal_outcome import enforce_message_terminal_outcome
-from multiverse.models.model_config import CLAUDE_MANUAL_THINKING_BUDGET_TOKENS
-from multiverse.models.model_config import CLAUDE_MANUAL_THINKING_PREFIXES
-from multiverse.models.model_config import get_wire_model_info
-from multiverse.models.model_config import ModelConfig
-from multiverse.models.model_config import registered_models_where
-from multiverse.models.model_config import require_supported_thinking_effort
-from multiverse.models.model_config import selected_thinking_effort
-from multiverse.models.provider_contracts import explicitly_non_reasoning
-from multiverse.models.provider_contracts import litellm_capability_metadata
-from multiverse.models.provider_contracts import matches_provider
+from multiverse.model_registry.model_config import CLAUDE_MANUAL_THINKING_BUDGET_TOKENS
+from multiverse.model_registry.model_config import CLAUDE_MANUAL_THINKING_PREFIXES
+from multiverse.model_registry.model_config import get_wire_model_info
+from multiverse.model_registry.model_config import ModelConfig
+from multiverse.model_registry.model_config import registered_models_where
+from multiverse.model_registry.model_config import require_supported_thinking_effort
+from multiverse.model_registry.model_config import selected_thinking_effort
+from multiverse.model_registry.provider_contracts import explicitly_non_reasoning
+from multiverse.model_registry.provider_contracts import litellm_capability_metadata
+from multiverse.model_registry.provider_contracts import matches_provider
+from multiverse.providers.litellm_gemini_contract import uses_gemini_thinking_contract
+from multiverse.providers.terminal_outcome import enforce_message_terminal_outcome
 from multiverse.tool_server.filesystem import cleanup_brokered_files
 from multiverse.tool_server.filesystem import DEFAULT_AGENT_FILE_ROOT
 from multiverse.tool_server.filesystem import materialize_route_filesystem_result
@@ -399,7 +399,7 @@ def _effective_adapter_info(model: str, model_info=None):
   if registered is not None:
     return registered
   try:
-    from multiverse.models.model_config import get_model_configuration
+    from multiverse.model_registry.model_config import get_model_configuration
 
     return get_model_configuration(model)
   except ValueError:
@@ -788,7 +788,7 @@ def make_litellm_reasoning_kwargs(model: str, *, model_info=None) -> dict:
 
 def make_opencode_reasoning_options(model: str, *, model_info=None) -> dict:
   """Merge derived request policy with harness-owned provider options."""
-  from multiverse.models.harness_options import merge_options
+  from multiverse.model_registry.harness_options import merge_options
 
   info = _effective_adapter_info(model, model_info)
   defaults = _make_opencode_reasoning_defaults(model, model_info=info)
@@ -1173,7 +1173,7 @@ def _maybe_swap_key(llm, exc: BaseException) -> None:
 @contextmanager
 def _admitted_provider_attempt(llm, *, deadline: float | None):
   """Time only provider-slot admission while preserving context semantics."""
-  from multiverse.llm.provider_capacity import provider_capacity
+  from multiverse.providers.provider_capacity import provider_capacity
 
   admission = provider_capacity(llm, deadline=deadline)
   with timing.time_phase("llm_provider_capacity_wait"):
@@ -1245,8 +1245,8 @@ def invoke_with_retry(llm, input, *, deadline: float | None = None):
 
 def get_model_name(model):
   """Get the actual model name for a given model string value."""
-  from multiverse.models.model_config import Model
-  from multiverse.models.model_config import ModelConfig
+  from multiverse.model_registry.model_config import Model
+  from multiverse.model_registry.model_config import ModelConfig
 
   try:
     model_enum = Model(model)
@@ -1391,7 +1391,7 @@ def _apply_declared_litellm_capabilities(model: str, info) -> str | None:
   metadata = litellm_capability_metadata(info)
   if not metadata:
     return None
-  from multiverse.llm.litellm_runtime import litellm
+  from multiverse.providers.litellm_runtime import litellm
 
   key = litellm_capability_key(info)
   targets = [key]

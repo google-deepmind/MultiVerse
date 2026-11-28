@@ -31,8 +31,8 @@ from multiverse_hermes_patches import reasoning_effort
 
 from multiverse.harnesses.hermes.backend import _openrouter_routing_json
 from multiverse.harnesses.hermes.backend import build_hermes_config
-from multiverse.models.harness_artifacts import build_hermes_policy
-from multiverse.models.model_config import ModelInfo
+from multiverse.model_registry.harness_artifacts import build_hermes_policy
+from multiverse.model_registry.model_config import ModelInfo
 
 
 class TestHermesRoutingEnvironment(unittest.TestCase):

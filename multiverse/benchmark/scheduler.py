@@ -34,7 +34,7 @@ from multiverse.benchmark.run_plan import RunPlan
 from multiverse.exceptions import DISPOSITION_RECORD_FIELDS
 from multiverse.exceptions import EvaluationDisposition
 from multiverse.exceptions import parse_snapshot_failure_scope
-from multiverse.models.model_config import get_provider_for_model_ref
+from multiverse.model_registry.model_config import get_provider_for_model_ref
 from multiverse.results.contamination_canary import CONTAMINATION_CANARY_FIELD
 from multiverse.results.contamination_canary import task_contamination_canary
 from multiverse.results.inference_identity import get_inference_identity

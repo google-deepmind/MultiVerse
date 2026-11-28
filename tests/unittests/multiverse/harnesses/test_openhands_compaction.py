@@ -483,7 +483,7 @@ def test_declared_sampling_reaches_action_and_native_condenser(
   import httpx
 
   from multiverse.harnesses.openhands.backend import build_openhands_llm_options
-  from multiverse.models.model_config import get_model_configuration
+  from multiverse.model_registry.model_config import get_model_configuration
 
   info = replace(get_model_configuration(alias), default_temperature=0.0)
   wire = f"{info.provider}/{info.name}"

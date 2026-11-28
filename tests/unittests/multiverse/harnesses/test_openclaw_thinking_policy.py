@@ -28,12 +28,12 @@ import pytest
 
 from multiverse.harnesses.openclaw.backend import _build_config_set_commands
 from multiverse.harnesses.openclaw.backend import _model_policy_env
-from multiverse.models.harness_artifacts import build_model_policy
-from multiverse.models.model_config import allowed_thinking_efforts
-from multiverse.models.model_config import ModelConfig
-from multiverse.models.model_config import ModelRegistration
-from multiverse.models.shared_settings import ModelCapabilities
-from multiverse.models.shared_settings import ModelGeneration
+from multiverse.model_registry.harness_artifacts import build_model_policy
+from multiverse.model_registry.model_config import allowed_thinking_efforts
+from multiverse.model_registry.model_config import ModelConfig
+from multiverse.model_registry.model_config import ModelRegistration
+from multiverse.model_registry.shared_settings import ModelCapabilities
+from multiverse.model_registry.shared_settings import ModelGeneration
 
 # The registry's ladder for a Google thinking model that declares none.
 _GEMINI_LEVELS = list(allowed_thinking_efforts("google", None))

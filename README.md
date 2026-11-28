@@ -95,8 +95,8 @@ The steps below evaluate a model that you serve yourself with
 evaluate a model of an API provider, skip this step and read
 [evaluating a model of an API provider](#evaluating-a-model-of-an-api-provider).
 
-1. Describe the model in one file under `multiverse/models/configs/`. Copy
-   [`examples/vllm-self-hosted.json`](multiverse/models/configs/examples/vllm-self-hosted.json)
+1. Describe the model in one file under `multiverse/model_registry/configs/`. Copy
+   [`examples/vllm-self-hosted.json`](multiverse/model_registry/configs/examples/vllm-self-hosted.json)
    and set the model repository, the context length, and the tool-call and
    reasoning parsers that vLLM documents for the model. The file's `alias`,
    here `my_model`, is the name used in the commands below.
@@ -299,11 +299,11 @@ in one of two ways:
   output, and its reasoning carried over between the calls of a task.
 - **The alias of a model configuration**, such as `gemini_3_1_pro_high`. A
   configuration is one JSON file in
-  [`multiverse/models/configs/`](multiverse/models/configs/) for a model that
+  [`multiverse/model_registry/configs/`](multiverse/model_registry/configs/) for a model that
   departs from the defaults: one that takes no reasoning setting, a lower
   effort, or stated limits. The repository ships configurations for a number
   of models, and a `provider/model` reference to one of them uses its file.
-  The [model configuration guide](multiverse/models/configs/README.md)
+  The [model configuration guide](multiverse/model_registry/configs/README.md)
   describes how to add one. OpenCode requires a configuration, since it needs
   the limits of the model.
 
@@ -349,7 +349,7 @@ in every result file, and it does not decide whether a stored result is reused:
 a run can be resumed under a longer limit, which retries its skipped cases and
 keeps its scored ones.
 See the [model-routing guide](docs/model-routing.md) for provider names and
-transports, and the [model configuration guide](multiverse/models/configs/README.md)
+transports, and the [model configuration guide](multiverse/model_registry/configs/README.md)
 for adding a model. For OpenCode, OpenClaw, OpenHands, and Hermes, use the
 [external harness guide](docs/harnesses.md).
 
@@ -609,7 +609,7 @@ for documented behavior preserved in the paper runtime.
 - [Submitting to the leaderboard](docs/leaderboard-submission.md)
 - [Model names and routing](docs/model-routing.md)
 - [External agent harnesses](docs/harnesses.md)
-- [Adding a model](multiverse/models/configs/README.md) and [evaluating a model served with vLLM](tools/vllm/README.md)
+- [Adding a model](multiverse/model_registry/configs/README.md) and [evaluating a model served with vLLM](tools/vllm/README.md)
 - [Gold-trajectory replay](docs/gold_replay.md) and [replaying saved results](docs/offline_gold_replay.md)
 - [Task visualizer](visualizer/README.md)
 - [Developer guide](DEV_GUIDE.md) and [contribution guide](CONTRIBUTING.md)

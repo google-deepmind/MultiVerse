@@ -132,7 +132,7 @@ def test_model_validation_is_pure_for_a_non_google_route(
     seeded_host_environment,
 ):
   """Validating an OpenAI-only route leaves unrelated host GCP variables set."""
-  from multiverse.models.model_config import validate_vertex_disabled_for_model
+  from multiverse.model_registry.model_config import validate_vertex_disabled_for_model
 
   validate_vertex_disabled_for_model("openai/gpt-4o")
 

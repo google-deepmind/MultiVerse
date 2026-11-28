@@ -212,7 +212,7 @@ def _run_eval_container_command(
 
 
 def test_evaluator_receives_frozen_model_catalog_by_environment(monkeypatch):
-  from multiverse.models.model_config import MODEL_CATALOG_SNAPSHOT_ENV
+  from multiverse.model_registry.model_config import MODEL_CATALOG_SNAPSHOT_ENV
 
   snapshot = '{"review":{"provider":"anthropic","name":"claude-review"}}'
   monkeypatch.setenv(MODEL_CATALOG_SNAPSHOT_ENV, snapshot)
@@ -231,7 +231,7 @@ def test_evaluator_receives_frozen_model_catalog_by_environment(monkeypatch):
 def test_evaluator_receives_what_the_model_check_found(monkeypatch):
   """A model without a configuration is sent with the settings that the
   host checked, inside the container as well."""
-  from multiverse.models.model_config import RESOLVED_DEFAULT_SETTINGS_ENV
+  from multiverse.model_registry.model_config import RESOLVED_DEFAULT_SETTINGS_ENV
 
   found = '{"openai/a-model-without-a-file":{"send_temperature":false}}'
   credentials = mock.Mock()

@@ -648,7 +648,7 @@ def test_arbitrary_remote_module_attribute_has_no_provider_authority():
 
 
 def test_exact_gemini_remote_wrapper_retains_provider_authority():
-  from multiverse.llm.gemini_client import GeminiWorkerRemoteError
+  from multiverse.providers.gemini_client import GeminiWorkerRemoteError
 
   error = GeminiWorkerRemoteError(
       "opaque",

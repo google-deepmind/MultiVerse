@@ -536,7 +536,7 @@ print("[anchor] OpenHands Gemini signed parts survive event persistence exactly"
 # This Flash model keeps the explicit catalog limits and high effort even
 # when the pinned SDK's remote model metadata has not refreshed yet. This block
 # runs without LITELLM_LOCAL_MODEL_COST_MAP (the evaluator itself forces the
-# local map through multiverse.llm.litellm_runtime); the Flash loop below
+# local map through multiverse.providers.litellm_runtime); the Flash loop below
 # covers the offline-map initialization.
 flash_model = "gemini/gemini-3.8-flash"
 register_openhands_reasoning_replay_models(flash_model)

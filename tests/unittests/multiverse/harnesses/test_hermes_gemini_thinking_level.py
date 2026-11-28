@@ -39,7 +39,7 @@ import yaml
 from multiverse.harnesses.hermes.backend import build_hermes_config
 from multiverse.harnesses.hermes.backend import declared_gemini_thinking_level
 from multiverse.harnesses.hermes.backend import setup_hermes_container
-from multiverse.models.model_config import get_model_configuration
+from multiverse.model_registry.model_config import get_model_configuration
 
 # No built-in Google registration is non-thinking any more (gemini-3-flash-
 # preview always thinks), so a non-thinking Google record is synthesized, as a
@@ -403,7 +403,7 @@ def test_non_thinking_model_gets_no_thinking_config(monkeypatch):
 
 
 def test_hermes_policy_marks_only_a_selected_non_thinking_model():
-  from multiverse.models.harness_artifacts import build_hermes_policy
+  from multiverse.model_registry.harness_artifacts import build_hermes_policy
 
   standard = build_hermes_policy(selected_model=_info(_NON_THINKING_GOOGLE))
   thinking = build_hermes_policy(

@@ -480,7 +480,7 @@ def test_worker_persists_synthetic_success_and_failure_without_models(
   from multiverse.execution import engine
   from multiverse.execution import evaluation_state
   from multiverse.execution import task_runtime
-  from multiverse.models.model_factory import ModelFactory
+  from multiverse.providers.model_factory import ModelFactory
   from multiverse.verification import result_preparation
 
   content_tar = api_content_path()

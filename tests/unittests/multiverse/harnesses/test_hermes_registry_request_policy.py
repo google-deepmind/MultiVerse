@@ -30,10 +30,10 @@ import pytest
 
 from multiverse.harnesses.hermes.backend import build_hermes_config
 from multiverse.harnesses.hermes.backend import normalize_hermes_reasoning_effort
-from multiverse.models import model_config as mc
-from multiverse.models.harness_artifacts import build_hermes_policy
-from multiverse.models.model_config import get_model_configuration
-from multiverse.models.model_config import ModelConfig
+from multiverse.model_registry import model_config as mc
+from multiverse.model_registry.harness_artifacts import build_hermes_policy
+from multiverse.model_registry.model_config import get_model_configuration
+from multiverse.model_registry.model_config import ModelConfig
 
 _CONFIGS = Path(mc.__file__).parent / "configs"
 

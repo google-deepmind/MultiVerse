@@ -81,15 +81,15 @@ from multiverse.harnesses.common.lifecycle import MULTIVERSE_RUN_STARTTIME
 from multiverse.harnesses.common.lifecycle import runtime_image_metadata
 from multiverse.harnesses.common.registry import HARNESS_NAMES
 from multiverse.harnesses.common.startup_admission import admission_policy_metadata
-from multiverse.models.model_config import canonical_model_dir_name
-from multiverse.models.model_config import capture_model_catalog_snapshot
-from multiverse.models.model_config import get_client_model_configuration
-from multiverse.models.model_config import get_model_api_key
-from multiverse.models.model_config import get_model_configuration
-from multiverse.models.model_config import MODEL_CATALOG_SNAPSHOT_ENV
-from multiverse.models.model_config import ModelInfo
-from multiverse.models.model_config import validate_vllm_selection
-from multiverse.models.model_config import VLLM_PROFILE_ENV
+from multiverse.model_registry.model_config import canonical_model_dir_name
+from multiverse.model_registry.model_config import capture_model_catalog_snapshot
+from multiverse.model_registry.model_config import get_client_model_configuration
+from multiverse.model_registry.model_config import get_model_api_key
+from multiverse.model_registry.model_config import get_model_configuration
+from multiverse.model_registry.model_config import MODEL_CATALOG_SNAPSHOT_ENV
+from multiverse.model_registry.model_config import ModelInfo
+from multiverse.model_registry.model_config import validate_vllm_selection
+from multiverse.model_registry.model_config import VLLM_PROFILE_ENV
 from multiverse.results.accounting import finalize_outcome_accounting as _finalize_outcome_accounting
 from multiverse.results.accounting import scheduled_case_outcome as _scheduled_case_outcome
 from multiverse.results.accounting import write_interrupted_outcome_accounting as _write_interrupted_outcome_accounting
@@ -1477,7 +1477,7 @@ def _validate_reasoning_effort_override(plan, environment=None) -> None:
     )
   from multiverse.harnesses.hermes.backend import normalize_hermes_reasoning_effort
   from multiverse.harnesses.hermes.backend import resolve_hermes_model_selection
-  from multiverse.models.model_config import reject_effort_without_effort_contract
+  from multiverse.model_registry.model_config import reject_effort_without_effort_contract
 
   for action_model in plan.action_models:
     _, model_info = resolve_hermes_model_selection(action_model)

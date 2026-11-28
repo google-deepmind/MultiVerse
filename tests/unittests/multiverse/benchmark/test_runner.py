@@ -61,7 +61,7 @@ from multiverse.harnesses.common.lifecycle import _write_harness_bootstrap_secre
 from multiverse.harnesses.common.lifecycle import _write_harness_runtime_sample
 from multiverse.harnesses.common.lifecycle import build_harness_eval_runtime
 from multiverse.harnesses.common.lifecycle import start_harness_containers
-from multiverse.llm import provider_capacity
+from multiverse.providers import provider_capacity
 from multiverse.results.inference_identity import SCORING_IDENTITY_SCHEMA_VERSION
 from multiverse.results.paths import result_filename
 from multiverse.results.publication import PublicationPlan
@@ -5694,7 +5694,7 @@ class TestUpdateRunSnapshot(unittest.TestCase):
     what the check request found; a harness gets the plain record. A result
     is reused only for the settings it was produced with."""
     from multiverse.benchmark import runner as runner_mod
-    from multiverse.models import model_config
+    from multiverse.model_registry import model_config
 
     name = "openai/a-model-without-a-file"
 

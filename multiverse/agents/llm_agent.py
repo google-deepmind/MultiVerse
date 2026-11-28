@@ -26,7 +26,7 @@ from multiverse.exceptions import EvaluationDispositionError
 from multiverse.exceptions import HarnessInternalError
 from multiverse.exceptions import ScoreableModelError
 from multiverse.exceptions import UnscoredExecutionError
-from multiverse.llm.messages import BaseMessage
+from multiverse.providers.messages import BaseMessage
 from multiverse.utils.misc_utils import get_text_from_response
 from multiverse.utils.misc_utils import parse_user_response
 from multiverse.utils.model_utils import invoke_with_retry

@@ -60,9 +60,9 @@ from multiverse.harnesses.openclaw.trace import split_openclaw_blocks
 from multiverse.harnesses.openclaw.trace import translate_openclaw_exec
 from multiverse.harnesses.openhands.trace import clean_openhands_tool_call_id
 from multiverse.harnesses.openhands.trace import openhands_content_text
-from multiverse.llm.messages import AIMessage
-from multiverse.llm.messages import HumanMessage
-from multiverse.llm.messages import ToolMessage
+from multiverse.providers.messages import AIMessage
+from multiverse.providers.messages import HumanMessage
+from multiverse.providers.messages import ToolMessage
 from multiverse.utils.watchdog import WatchdogTimeout
 
 
@@ -433,7 +433,7 @@ class TestHarnessAgentContract(unittest.TestCase):
         send = getattr(agent, f"_send_to_{harness_type}")
 
         with patch(
-            "multiverse.llm.provider_capacity.provider_capacity"
+            "multiverse.providers.provider_capacity.provider_capacity"
         ) as capacity:
           self.assertEqual(send("prompt"), "done")
 
@@ -1733,7 +1733,7 @@ class TestHarnessAgentMultiMessageFormat(unittest.TestCase):
     # After step: [HumanMessage, AI(c1), Tool(c1), AI(c2), Tool(c2)]
     self.assertEqual(len(history), 5)
 
-    from multiverse.llm.messages import ToolMessage
+    from multiverse.providers.messages import ToolMessage
 
     # First pair: AI(gridwell_mail_send) → Tool(c1)
     ai_c1 = history[1]
@@ -1848,7 +1848,7 @@ class TestHarnessAgentMultiMessageFormat(unittest.TestCase):
   def test_serialized_format_matches_llm_agent(self, mock_req):
     """After messages_to_dict, the format should produce the same
     ordering as LLM Agent: Function call before String content."""
-    from multiverse.llm.messages import messages_to_dict
+    from multiverse.providers.messages import messages_to_dict
 
     agent = self._make_agent()
 

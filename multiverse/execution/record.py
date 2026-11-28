@@ -23,7 +23,7 @@ from typing import List
 from typing import Mapping
 from typing import Optional
 
-from multiverse.llm.messages import sum_usage
+from multiverse.providers.messages import sum_usage
 
 
 @dataclass(frozen=True)

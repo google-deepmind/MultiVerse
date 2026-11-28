@@ -74,10 +74,10 @@ from multiverse.harnesses.opencode.trace import completed_overflow_assistant_pos
 from multiverse.harnesses.opencode.trace import current_turn_mcp_transport_diagnostics
 from multiverse.harnesses.opencode.trace import OpenCodeMCPTransportMarkerError
 from multiverse.harnesses.opencode.trace import read_opencode_native_turns
-from multiverse.models.model_config import get_model_configuration
-from multiverse.models.model_config import get_provider_for_model_ref
-from multiverse.models.model_config import ModelInfo
-from multiverse.models.model_config import validate_vertex_disabled_for_model
+from multiverse.model_registry.model_config import get_model_configuration
+from multiverse.model_registry.model_config import get_provider_for_model_ref
+from multiverse.model_registry.model_config import ModelInfo
+from multiverse.model_registry.model_config import validate_vertex_disabled_for_model
 from multiverse.tool_server.simulation_time import extract_simulation_local_datetime
 from multiverse.tool_server.simulation_time import normalize_simulation_local_datetime
 from multiverse.utils.model_utils import make_opencode_reasoning_options
@@ -558,7 +558,7 @@ def _resolve_opencode_image_id(
 
 def _opencode_model_policy_env(model_info: Optional[ModelInfo] = None) -> str:
   """The selected run's request policy for the patched ``transform.ts``."""
-  from multiverse.models.harness_artifacts import setup_model_policy_env
+  from multiverse.model_registry.harness_artifacts import setup_model_policy_env
 
   return setup_model_policy_env(
       model_info,
@@ -627,7 +627,7 @@ def build_opencode_config(
   validate_vertex_disabled_for_model(model)
   provider_block = make_opencode_retry_config()
   selected_info = model_info or get_model_configuration(model)
-  from multiverse.models.harness_artifacts import selected_opencode_catalog_row
+  from multiverse.model_registry.harness_artifacts import selected_opencode_catalog_row
 
   if selected_info.transport != "vllm" and selected_info.api_key_env not in (
       "",
@@ -1027,8 +1027,8 @@ def setup_opencode_container(
     )
   os.makedirs(workspace, exist_ok=True)
 
-  from multiverse.models.harness_artifacts import build_opencode_catalog
-  from multiverse.models.harness_artifacts import ModelArtifactError
+  from multiverse.model_registry.harness_artifacts import build_opencode_catalog
+  from multiverse.model_registry.harness_artifacts import ModelArtifactError
 
   selected_info = model_info or get_model_configuration(model)
   # Fail incomplete selections before building an image or starting a server.

@@ -28,7 +28,7 @@ import pytest
 from multiverse.credentials.views import DEFAULT_LOCAL_VLLM_API_BASE
 from multiverse.harnesses.common.vllm_route import resolve_vllm_harness_route
 from multiverse.harnesses.openclaw import vllm_relay
-from multiverse.llm.provider_proxy import create_vllm_capacity_proxy
+from multiverse.providers.provider_proxy import create_vllm_capacity_proxy
 
 
 def _network(**changes):

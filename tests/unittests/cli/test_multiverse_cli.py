@@ -793,7 +793,7 @@ class TestDockerImageIdentity(unittest.TestCase):
     """The CLI cannot import the evaluation package at start, so its help
     text and default repeat two constants; they must not drift."""
     from multiverse.credentials.views import DEFAULT_LOCAL_VLLM_API_BASE
-    from multiverse.models.model_config import DEFAULT_VLLM_PROFILE
+    from multiverse.model_registry.model_config import DEFAULT_VLLM_PROFILE
 
     self.assertEqual(multiverse_cli._DEFAULT_VLLM_PROFILE, DEFAULT_VLLM_PROFILE)
     result = CliRunner().invoke(multiverse_cli.cli, ["eval", "--help"])
@@ -2050,7 +2050,7 @@ class TestReleasedApiRuntimes(unittest.TestCase):
     self.assertEqual(json.loads(found), settings)
     command = run.call_args.args[0]
     self.assertEqual(
-        command[1:3], ["-m", "multiverse.models.default_settings_check"]
+        command[1:3], ["-m", "multiverse.providers.default_settings_check"]
     )
     # Only the provider references are handed over, each once.
     self.assertEqual(command[-1], "Anthropic/a-model-without-a-file")

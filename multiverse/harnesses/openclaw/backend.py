@@ -50,15 +50,15 @@ from multiverse.harnesses.common.workspace_ownership import remove_managed_works
 from multiverse.harnesses.common.workspace_ownership import set_cleanup_image_id
 from multiverse.harnesses.openclaw.isolation import docker_create_may_complete_after_error
 from multiverse.harnesses.openclaw.policy import OPENCLAW_TOOL_RESULT_MAX_CHARS
-from multiverse.models.harness_options import merge_options
-from multiverse.models.harness_options import options_for
-from multiverse.models.model_config import allowed_thinking_efforts
-from multiverse.models.model_config import get_model_configuration
-from multiverse.models.model_config import get_wire_model_info
-from multiverse.models.model_config import ModelInfo
-from multiverse.models.model_config import validate_model_thinking_effort
-from multiverse.models.model_config import validate_vertex_disabled_for_model
-from multiverse.models.shared_settings import ModelCapabilities
+from multiverse.model_registry.harness_options import merge_options
+from multiverse.model_registry.harness_options import options_for
+from multiverse.model_registry.model_config import allowed_thinking_efforts
+from multiverse.model_registry.model_config import get_model_configuration
+from multiverse.model_registry.model_config import get_wire_model_info
+from multiverse.model_registry.model_config import ModelInfo
+from multiverse.model_registry.model_config import validate_model_thinking_effort
+from multiverse.model_registry.model_config import validate_vertex_disabled_for_model
+from multiverse.model_registry.shared_settings import ModelCapabilities
 from multiverse.utils.model_utils import make_openclaw_retry_config
 from multiverse.utils.model_utils import make_openrouter_provider_routing
 
@@ -600,7 +600,7 @@ def _model_policy_env(model_info: ModelInfo | None = None) -> str:
   The shared projection, plus the selected model's OpenClaw-only facts from
   ``_openclaw_selected_policy``.
   """
-  from multiverse.models.harness_artifacts import setup_model_policy_env
+  from multiverse.model_registry.harness_artifacts import setup_model_policy_env
 
   policy_env = setup_model_policy_env(
       model_info,

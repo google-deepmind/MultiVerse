@@ -26,7 +26,7 @@ from multiverse.benchmark.docker import run_docker
 from multiverse.config import LLM_CALL_TIMEOUT_SECONDS
 from multiverse.credentials.views import validate_vllm_base
 from multiverse.harnesses.common.vllm_route import VllmHarnessRoute
-from multiverse.llm.provider_proxy import create_vllm_capacity_proxy
+from multiverse.providers.provider_proxy import create_vllm_capacity_proxy
 
 
 @dataclass

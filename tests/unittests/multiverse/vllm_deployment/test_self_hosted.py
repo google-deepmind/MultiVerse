@@ -24,7 +24,7 @@ import pytest
 from multiverse.credentials.views import DEFAULT_LOCAL_VLLM_API_BASE
 from multiverse.credentials.views import DEFAULT_LOCAL_VLLM_PORT
 from multiverse.credentials.views import validate_vllm_base
-from multiverse.models import model_config
+from multiverse.model_registry import model_config
 from multiverse.vllm_deployment.config import load_profile_registry
 from multiverse.vllm_deployment.config import ModelProfile
 from multiverse.vllm_deployment.self_hosted import eval_name_for
@@ -478,8 +478,8 @@ def test_variant_alias_and_served_name_select_the_same_server(
             [
                 "'gpt_5_6_sol' is not a vLLM model",
                 (
-                    "multiverse/models/configs/gpt-5.6-sol.json has provider"
-                    " 'openai'"
+                    "multiverse/model_registry/configs/gpt-5.6-sol.json has"
+                    " provider 'openai'"
                 ),
             ],
         ),
@@ -488,7 +488,10 @@ def test_variant_alias_and_served_name_select_the_same_server(
             "vllm_qwen3_1_7b_e2e",
             [
                 "'vllm_qwen3_1_7b_e2e' has no deployment section",
-                "Add one to multiverse/models/configs/vllm-qwen3-1.7b-e2e.json",
+                (
+                    "Add one to"
+                    " multiverse/model_registry/configs/vllm-qwen3-1.7b-e2e.json"
+                ),
                 '"repository": "<owner>/<model>"',
                 '"max_model_len": <context length in tokens>',
                 "These two fields are required",

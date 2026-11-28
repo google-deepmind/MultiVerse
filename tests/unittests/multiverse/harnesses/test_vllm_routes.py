@@ -32,11 +32,11 @@ from multiverse.harnesses.opencode.backend import build_opencode_config
 from multiverse.harnesses.openhands.backend import _open_hands_selected_info
 from multiverse.harnesses.openhands.backend import build_openhands_eval_environment
 from multiverse.harnesses.openhands.backend import build_openhands_llm_options
-from multiverse.llm.provider_capacity import _pool_key
-from multiverse.models.harness_artifacts import build_model_policy
-from multiverse.models.harness_artifacts import build_opencode_catalog
-from multiverse.models.model_config import get_model_configuration
-from multiverse.models.model_factory import ModelFactory
+from multiverse.model_registry.harness_artifacts import build_model_policy
+from multiverse.model_registry.harness_artifacts import build_opencode_catalog
+from multiverse.model_registry.model_config import get_model_configuration
+from multiverse.providers.model_factory import ModelFactory
+from multiverse.providers.provider_capacity import _pool_key
 from multiverse.vllm_deployment.config import load_profile_registry
 from tests.unittests.multiverse.harnesses.test_model_policy_injection import launch_runner_owned_openclaw_gateway
 

@@ -673,7 +673,7 @@ if __name__ == "__main__":
   _AGENT_FILE_ROOT = activate_agent_file_root(_AGENT_FILE_ROOT)
 
   if args.provider_proxy_port:
-    from multiverse.llm.provider_proxy import create_openrouter_capacity_proxy
+    from multiverse.providers.provider_proxy import create_openrouter_capacity_proxy
 
     provider_proxy = create_openrouter_capacity_proxy(
         host=args.provider_proxy_host,

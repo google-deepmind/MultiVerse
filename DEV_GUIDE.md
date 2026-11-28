@@ -49,7 +49,7 @@ separately with `--input`.
 | `multiverse.results` | Result paths, staging/publication, accounting, CSV/summary/viewer |
 | `multiverse.verification` | Verifiers, verifier prompts, log formatting, scoring records |
 | `multiverse.credentials` | Frozen run credentials and role-scoped runtime views |
-| `multiverse.models` / `multiverse.llm` | Model resolution and provider clients |
+| `multiverse.model_registry` / `multiverse.providers` | Model resolution and provider clients |
 
 The main ownership boundaries inside those packages are:
 

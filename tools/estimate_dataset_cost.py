@@ -65,8 +65,8 @@ from typing import Tuple
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
 from multiverse.benchmark.tasks import dataset_name
-from multiverse.models.model_config import get_model_configuration
-from multiverse.models.model_config import Model
+from multiverse.model_registry.model_config import get_model_configuration
+from multiverse.model_registry.model_config import Model
 from multiverse.schema.task_schema import normalize_task
 from multiverse.utils.gold_budget import build_prefix_strings
 from multiverse.utils.gold_budget import simulate_trajectory

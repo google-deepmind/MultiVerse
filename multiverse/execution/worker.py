@@ -46,9 +46,9 @@ from multiverse.exceptions import UnscoredExecutionError
 from multiverse.execution.engine import start_evaluation
 from multiverse.execution.evaluation_state import evaluation_data
 from multiverse.execution.record import ExecutionRecord
-from multiverse.models.model_config import canonical_model_dir_name
-from multiverse.models.model_config import validate_vllm_selection
-from multiverse.models.model_config import VLLM_PROFILE_ENV
+from multiverse.model_registry.model_config import canonical_model_dir_name
+from multiverse.model_registry.model_config import validate_vllm_selection
+from multiverse.model_registry.model_config import VLLM_PROFILE_ENV
 from multiverse.results.paths import clean_sample_id
 from multiverse.schema.task_schema import normalize_task
 from multiverse.utils.exception_log import configure as configure_exception_log

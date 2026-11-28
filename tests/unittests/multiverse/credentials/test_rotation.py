@@ -407,7 +407,7 @@ class TestSwapKeyIntegration(unittest.TestCase):
   """A fake client built on RotatingKeyMixin actually rotates through its keys."""
 
   def _make_fake_client_class(self):
-    from multiverse.llm.key_rotation import RotatingKeyMixin
+    from multiverse.providers.key_rotation import RotatingKeyMixin
 
     class FakeClient(RotatingKeyMixin):
 

@@ -34,7 +34,9 @@ from multiverse.vllm_deployment.server_options import PYTORCH_CUDA_ALLOC_CONF_EN
 from multiverse.vllm_deployment.server_options import SERVER_OPTION_FIELDS
 from multiverse.vllm_deployment.server_options import server_option_groups
 
-EXAMPLE_CONFIG = "multiverse/models/configs/examples/vllm-self-hosted.json"
+EXAMPLE_CONFIG = (
+    "multiverse/model_registry/configs/examples/vllm-self-hosted.json"
+)
 LOOPBACK_HOST = "127.0.0.1"
 
 # The parts of USER@HOST[:PORT]. Neither can start with "-", so ssh can never
@@ -163,8 +165,8 @@ def render_forward_command(gpu_host: GpuHost, *, port: int) -> str:
 
 def _find_registration(model: str):
   """Return (registration, source path) of a model, or (None, None)."""
-  from multiverse.models.model_config import _load_model_registrations
-  from multiverse.models.model_config import MODEL_CONFIG_DIR
+  from multiverse.model_registry.model_config import _load_model_registrations
+  from multiverse.model_registry.model_config import MODEL_CONFIG_DIR
 
   sources: dict[str, Path] = {}
   try:
@@ -193,7 +195,7 @@ def _find_registration(model: str):
 
 
 def _relative(path: Path) -> str:
-  from multiverse.models.model_config import MODEL_CONFIG_DIR
+  from multiverse.model_registry.model_config import MODEL_CONFIG_DIR
 
   root = MODEL_CONFIG_DIR.parents[2]
   try:

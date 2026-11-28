@@ -27,7 +27,7 @@ from google.adk.tools._gemini_schema_util import _to_gemini_schema
 
 from multiverse.config import CONTENT_DIR
 from multiverse.exceptions import MaxToolLimitExceeded
-from multiverse.models.model_config import get_model_configuration
+from multiverse.model_registry.model_config import get_model_configuration
 from multiverse.utils.file_utils import read_json_file
 
 ROOT_FOLDER = str(CONTENT_DIR)
@@ -327,14 +327,14 @@ class SchemaProcessor:
       if not isinstance(obj, dict):
         return copy.deepcopy(obj)
       if "name" in obj and isinstance(obj.get("parameters"), dict):
-        from multiverse.llm.openai_client import OpenAIClient
+        from multiverse.providers.openai_client import OpenAIClient
 
         if not OpenAIClient._schema_supports_strict(obj["parameters"]):
           return copy.deepcopy(obj)
         out = copy.deepcopy(obj)
         out["parameters"] = _apply_strict_node(obj["parameters"])
         return out
-      from multiverse.llm.openai_client import OpenAIClient
+      from multiverse.providers.openai_client import OpenAIClient
 
       if not OpenAIClient._schema_supports_strict(obj):
         return copy.deepcopy(obj)

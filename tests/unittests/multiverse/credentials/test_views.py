@@ -38,8 +38,8 @@ from multiverse.credentials.views import get_active_credential_snapshot
 from multiverse.credentials.views import install_credential_snapshot
 from multiverse.credentials.views import resolve_vllm_api_base
 from multiverse.credentials.views import validate_vllm_base
-from multiverse.llm.provider_capacity import capacity_policy_environment
-from multiverse.models.model_config import ModelConfig
+from multiverse.model_registry.model_config import ModelConfig
+from multiverse.providers.provider_capacity import capacity_policy_environment
 
 
 def _write_env(path: Path, text: str) -> None:
@@ -685,7 +685,7 @@ def test_custom_model_credential_name_is_frozen(tmp_path):
   custom = SimpleNamespace(provider="vendor", api_key_env="VENDOR_TOKEN")
 
   with mock.patch(
-      "multiverse.models.model_config.get_model_configuration",
+      "multiverse.model_registry.model_config.get_model_configuration",
       return_value=custom,
   ):
     snapshot = create_credential_snapshot(["vendor/model"], env_path=source)
@@ -724,7 +724,7 @@ def test_custom_model_cannot_restore_gcp_runtime_settings(
 
   with (
       mock.patch(
-          "multiverse.models.model_config.get_model_configuration",
+          "multiverse.model_registry.model_config.get_model_configuration",
           return_value=custom,
       ),
       pytest.raises(
@@ -909,7 +909,7 @@ def test_vllm_record_with_its_own_endpoint_setting_has_no_default(tmp_path):
 
   with (
       mock.patch(
-          "multiverse.models.model_config.get_model_configuration",
+          "multiverse.model_registry.model_config.get_model_configuration",
           return_value=model_info,
       ),
       pytest.raises(ValueError, match="missing runtime setting.*CUSTOM_VLLM"),
@@ -985,7 +985,7 @@ def test_vllm_hosted_profile_must_declare_scoped_base_setting(tmp_path):
 
   with (
       mock.patch(
-          "multiverse.models.model_config.get_model_configuration",
+          "multiverse.model_registry.model_config.get_model_configuration",
           return_value=model_info,
       ),
       pytest.raises(ValueError, match="missing endpoint configuration"),
@@ -1124,7 +1124,7 @@ def test_vllm_local_profile_accepts_ipv4_and_ipv6_loopback_routes(
 def test_invalid_custom_credential_name_fails_closed(tmp_path):
   custom = SimpleNamespace(provider="vendor", api_key_env="bad-name")
   with mock.patch(
-      "multiverse.models.model_config.get_model_configuration",
+      "multiverse.model_registry.model_config.get_model_configuration",
       return_value=custom,
   ):
     try:
@@ -1144,8 +1144,8 @@ def test_openai_route_identity_matches_custom_or_standard_fallback(
 ):
   from dataclasses import replace
 
-  from multiverse.models.model_config import get_model_configuration
-  from multiverse.models.model_factory import _resolve_native_openai_base
+  from multiverse.model_registry.model_config import get_model_configuration
+  from multiverse.providers.model_factory import _resolve_native_openai_base
 
   info = replace(
       get_model_configuration("gpt_4o"),
@@ -1153,7 +1153,7 @@ def test_openai_route_identity_matches_custom_or_standard_fallback(
       transport=transport,
   )
   with mock.patch(
-      "multiverse.models.model_config.get_model_configuration",
+      "multiverse.model_registry.model_config.get_model_configuration",
       return_value=info,
   ):
     snapshot = create_credential_snapshot(
@@ -1167,7 +1167,7 @@ def test_openai_route_identity_matches_custom_or_standard_fallback(
     )
   try:
     with mock.patch(
-        "multiverse.models.model_factory.get_active_credential_snapshot",
+        "multiverse.providers.model_factory.get_active_credential_snapshot",
         return_value=snapshot,
     ):
       assert snapshot.api_base_for_model(

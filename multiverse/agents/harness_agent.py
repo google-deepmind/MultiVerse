@@ -63,11 +63,11 @@ from multiverse.harnesses.common.execution import HarnessToolExecutionContext
 from multiverse.harnesses.common.protocol import HarnessTurn
 from multiverse.harnesses.common.registry import get_harness_definition
 from multiverse.harnesses.common.trace_reconcile import reconcile_native_turns_with_trusted_calls
-from multiverse.llm.messages import AIMessage
-from multiverse.llm.messages import HumanMessage
-from multiverse.llm.messages import ToolMessage
-from multiverse.llm.terminal_outcome import terminal_outcome
-from multiverse.models.model_config import get_provider_for_model_ref
+from multiverse.model_registry.model_config import get_provider_for_model_ref
+from multiverse.providers.messages import AIMessage
+from multiverse.providers.messages import HumanMessage
+from multiverse.providers.messages import ToolMessage
+from multiverse.providers.terminal_outcome import terminal_outcome
 from multiverse.tool_server.infra import classify_infra_exception
 from multiverse.tool_server.infra import http_status_from_exception
 from multiverse.utils import watchdog

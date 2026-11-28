@@ -20,7 +20,7 @@ import time
 
 import pytest
 
-from multiverse.llm.messages import AIMessage
+from multiverse.providers.messages import AIMessage
 from multiverse.verification import context_fallback as fallback
 
 
@@ -350,9 +350,9 @@ def test_default_config_never_preflights_prompts_that_may_fit():
 
 
 def test_tool_schemas_bind_to_real_provider_adapters_without_api():
-  from multiverse.llm.anthropic_client import AnthropicClient
-  from multiverse.llm.gemini_client import GeminiClient
-  from multiverse.llm.openai_client import OpenAIClient
+  from multiverse.providers.anthropic_client import AnthropicClient
+  from multiverse.providers.gemini_client import GeminiClient
+  from multiverse.providers.openai_client import OpenAIClient
 
   names = [tool["name"] for tool in fallback._TOOLS]
   gemini = object.__new__(GeminiClient)
@@ -589,7 +589,7 @@ def test_ambiguous_result_scope_is_not_prefilled_as_complete():
 
 
 def test_default_history_budget_fits_the_verifier_context_window():
-  from multiverse.models.model_config import get_model_configuration
+  from multiverse.model_registry.model_config import get_model_configuration
 
   limit = fallback.FallbackConfig().max_history_bytes
   # Large trajectories exhausted 512 KiB after a few retrievals.

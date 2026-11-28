@@ -20,7 +20,7 @@ from unittest.mock import patch
 import pytest
 
 from multiverse.credentials.environment import EnvConfig
-from multiverse.models.exceptions import APIKeyMissingError
+from multiverse.model_registry.exceptions import APIKeyMissingError
 from multiverse.verification.evaluator import setup_llm_evaluator
 
 
@@ -51,12 +51,12 @@ def test_non_gemini_verifier_does_not_require_gemini_key(tmp_path):
           return_value=None,
       ),
       patch(
-          "multiverse.models.model_factory.get_active_credential_snapshot",
+          "multiverse.providers.model_factory.get_active_credential_snapshot",
           return_value=None,
       ),
       patch("multiverse.verification.evaluator.PROJECT_ROOT", tmp_path),
       patch(
-          "multiverse.models.model_factory.OpenAIClient",
+          "multiverse.providers.model_factory.OpenAIClient",
           return_value=selected_client,
       ) as openai_client,
   ):
@@ -88,11 +88,11 @@ def test_gemini_verifier_without_public_api_key_is_rejected(tmp_path):
           return_value=None,
       ),
       patch(
-          "multiverse.models.model_factory.get_active_credential_snapshot",
+          "multiverse.providers.model_factory.get_active_credential_snapshot",
           return_value=None,
       ),
       patch("multiverse.verification.evaluator.PROJECT_ROOT", tmp_path),
-      patch("multiverse.models.model_factory.GeminiClient") as gemini_client,
+      patch("multiverse.providers.model_factory.GeminiClient") as gemini_client,
       pytest.raises(APIKeyMissingError, match="API key for google is missing"),
   ):
     setup_llm_evaluator({}, evaluator_model="gemini_3_1_pro_high")
@@ -116,11 +116,11 @@ def test_gemini_verifier_rejects_vertex_selector(tmp_path, selector):
           return_value=None,
       ),
       patch(
-          "multiverse.models.model_factory.get_active_credential_snapshot",
+          "multiverse.providers.model_factory.get_active_credential_snapshot",
           return_value=None,
       ),
       patch("multiverse.verification.evaluator.PROJECT_ROOT", tmp_path),
-      patch("multiverse.models.model_factory.GeminiClient") as gemini_client,
+      patch("multiverse.providers.model_factory.GeminiClient") as gemini_client,
       pytest.raises(ValueError, match=selector),
   ):
     setup_llm_evaluator({}, evaluator_model="gemini_3_1_pro_high")

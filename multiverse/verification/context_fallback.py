@@ -37,10 +37,10 @@ from tenacity import RetryError
 
 from multiverse.exceptions import ScoreableModelError
 from multiverse.exceptions import UnscoredExecutionError
-from multiverse.llm.messages import HumanMessage
-from multiverse.llm.messages import SystemMessage
-from multiverse.llm.messages import ToolMessage
-from multiverse.models.model_factory import ModelFactory
+from multiverse.providers.messages import HumanMessage
+from multiverse.providers.messages import SystemMessage
+from multiverse.providers.messages import ToolMessage
+from multiverse.providers.model_factory import ModelFactory
 from multiverse.utils.model_utils import invoke_with_retry
 from multiverse.verification.verdicts import dblevel_outcome_from_result
 from multiverse.verification.verdicts import inspection_outcome_from_result

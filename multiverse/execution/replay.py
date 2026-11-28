@@ -19,11 +19,11 @@ from typing import List
 from multiverse.exceptions import UnscoredExecutionError
 from multiverse.execution.prompts import USER_SIMULATOR_ACTION_RESPONSE_PROMPT
 from multiverse.execution.response_normalization import response_text_for_user_simulator
-from multiverse.llm.messages import AIMessage
-from multiverse.llm.messages import BaseMessage
-from multiverse.llm.messages import HumanMessage
-from multiverse.llm.messages import messages_from_dict
-from multiverse.llm.messages import SystemMessage
+from multiverse.providers.messages import AIMessage
+from multiverse.providers.messages import BaseMessage
+from multiverse.providers.messages import HumanMessage
+from multiverse.providers.messages import messages_from_dict
+from multiverse.providers.messages import SystemMessage
 
 
 class ReplaySupport:

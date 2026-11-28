@@ -33,8 +33,8 @@ from multiverse.credentials.environment import VertexRoutingUnsupportedError
 from multiverse.harnesses.openclaw.backend import _step
 from multiverse.harnesses.openclaw.backend import _wait_for_gateway
 from multiverse.harnesses.openclaw.backend import setup_openclaw_container
-from multiverse.models.model_config import get_model_configuration
-from multiverse.models.model_config import validate_vertex_disabled_for_model
+from multiverse.model_registry.model_config import get_model_configuration
+from multiverse.model_registry.model_config import validate_vertex_disabled_for_model
 
 
 def main() -> int:

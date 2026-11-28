@@ -62,8 +62,8 @@ from multiverse.harnesses.hermes.backend import HermesTurnRuntime
 from multiverse.harnesses.hermes.backend import resolve_hermes_model_ref
 from multiverse.harnesses.hermes.dispatch_admission import canonical_args_sha256
 from multiverse.harnesses.hermes.trace import _unique_ordered_trace_alignment
-from multiverse.models.model_config import get_model_configuration
-from multiverse.models.model_config import ModelInfo
+from multiverse.model_registry.model_config import get_model_configuration
+from multiverse.model_registry.model_config import ModelInfo
 
 
 def _assert_unresolved_failure(
@@ -227,7 +227,7 @@ class TestBuildHermesConfig(unittest.TestCase):
           })
       )
       with patch(
-          "multiverse.models.model_config.MODELS_JSON_PATH", models_path
+          "multiverse.model_registry.model_config.MODELS_JSON_PATH", models_path
       ):
         get_model_configuration.cache_clear()
         try:
@@ -274,7 +274,8 @@ class TestBuildHermesConfig(unittest.TestCase):
               })
           )
           with patch(
-              "multiverse.models.model_config.MODELS_JSON_PATH", models_path
+              "multiverse.model_registry.model_config.MODELS_JSON_PATH",
+              models_path,
           ):
             get_model_configuration.cache_clear()
             try:
@@ -2440,7 +2441,7 @@ class TestAttestHermesImageLockdown(unittest.TestCase):
     self.assertIn("HERMES_SELF_IMPROVING=1", probe)
     self.assertIn("HERMES_HOME=/tmp/hermes", probe)
     self.assertIn("MULTIVERSE_REASONING_EFFORT=high", probe)
-    from multiverse.models.harness_artifacts import build_hermes_policy
+    from multiverse.model_registry.harness_artifacts import build_hermes_policy
 
     policy_argument = next(
         arg

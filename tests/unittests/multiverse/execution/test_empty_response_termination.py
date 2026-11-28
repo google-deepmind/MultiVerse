@@ -35,8 +35,8 @@ from unittest import mock
 from multiverse.execution.engine import is_empty_final_response
 from multiverse.execution.response_normalization import response_text_for_user_simulator
 from multiverse.harnesses.openhands.backend import OPENHANDS_NO_OUTPUT_SENTINEL
-from multiverse.llm.anthropic_client import AnthropicClient
-from multiverse.llm.gemini_client import GeminiClient
+from multiverse.providers.anthropic_client import AnthropicClient
+from multiverse.providers.gemini_client import GeminiClient
 
 
 class IsEmptyFinalResponseTest(unittest.TestCase):
@@ -62,7 +62,7 @@ class IsEmptyFinalResponseTest(unittest.TestCase):
 class AnthropicRecordingTest(unittest.TestCase):
 
   def _client(self):
-    with mock.patch("multiverse.llm.anthropic_client.Anthropic"):
+    with mock.patch("multiverse.providers.anthropic_client.Anthropic"):
       return AnthropicClient(api_keys=["k"], model_name="claude-fable-5")
 
   def _resp(self, stop_reason, blocks=()):
@@ -123,7 +123,7 @@ class RewrapAiMessageTest(unittest.TestCase):
 
   def test_rewrap_carries_audit_attributes(self):
     from multiverse.execution.multi_turn import rewrap_ai_message
-    from multiverse.llm.messages import AIMessage
+    from multiverse.providers.messages import AIMessage
 
     original = AIMessage(
         content=[{"type": "text", "text": "hi"}],
@@ -186,7 +186,7 @@ class RewrapAiMessageTest(unittest.TestCase):
 
   def test_rewrap_omits_absent_attributes(self):
     from multiverse.execution.multi_turn import rewrap_ai_message
-    from multiverse.llm.messages import AIMessage
+    from multiverse.providers.messages import AIMessage
 
     rewrapped = rewrap_ai_message(AIMessage(content="x", tool_calls=[]))
     self.assertNotIn("stop_reason", rewrapped.to_dict()["data"])

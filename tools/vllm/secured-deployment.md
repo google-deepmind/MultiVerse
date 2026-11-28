@@ -21,7 +21,7 @@ single-A40 FP8 profile is also available:
 | `qwen3.6-35b-a3b-fp8-a40` | 1 A40 | `qwen3.6-35b-a3b-fp8` / `vllm/qwen3.6-35b-a3b-fp8` |
 
 To add a model, follow the [vLLM section of the model configuration
-guide](../../multiverse/models/configs/README.md#managed-vllm-models-in-the-same-directory).
+guide](../../multiverse/model_registry/configs/README.md#managed-vllm-models-in-the-same-directory).
 A profile of the secured deployment is a `deployment` section that has a
 `profile_id`, a full commit as its `revision`, and a `tensor_parallel_size`.
 The model file format does not demand these; the tools on this page check for
@@ -49,7 +49,7 @@ or overwrite one another.
 ## Components
 
 - `docker/vllm.Dockerfile`: adds the inference guard to a pinned vLLM base image.
-- `multiverse/models/configs/*.json`: model behavior plus a `deployment`
+- `multiverse/model_registry/configs/*.json`: model behavior plus a `deployment`
   section, one model per file.
 - `multiverse/vllm_deployment/`: `server_config.example.json` (host-owned
   choices) and the prefetch, container, controller, smoke, and `operator`
@@ -218,7 +218,7 @@ python -m multiverse.vllm_deployment.operator \
 On the single-A40 configuration, use the profile
 `qwen3.6-35b-a3b-fp8-a40` in this and the following commands.
 
-Any model file in `multiverse/models/configs/` is accepted whose `deployment`
+Any model file in `multiverse/model_registry/configs/` is accepted whose `deployment`
 section has a `profile_id`, a full-commit `revision` and a
 `tensor_parallel_size`, and whose profile has an entry in the server config.
 The wrapper does not auto-detect hardware and does not accept arbitrary model,

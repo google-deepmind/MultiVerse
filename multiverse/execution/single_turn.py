@@ -15,8 +15,8 @@
 """Single-turn evaluation policy."""
 
 from multiverse.agents.harness_agent import HarnessAgent
-from multiverse.llm.messages import AIMessage
-from multiverse.llm.messages import ToolMessage
+from multiverse.providers.messages import AIMessage
+from multiverse.providers.messages import ToolMessage
 from multiverse.utils.timing import AccumulatedTimer
 from multiverse.utils.timing import ModelCallBudget
 

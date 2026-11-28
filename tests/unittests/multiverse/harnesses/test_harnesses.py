@@ -77,7 +77,7 @@ from multiverse.harnesses.openhands.backend import start_openhands_workspace
 from multiverse.harnesses.openhands.schema import preserve_mcp_schema_node
 from multiverse.harnesses.openhands.trace import _classify_openhands_native_turns
 from multiverse.harnesses.openhands.trace import _decode_openhands_native_messages
-from multiverse.models.model_config import get_model_configuration
+from multiverse.model_registry.model_config import get_model_configuration
 
 
 class TestGetMultiVerseLabelArgs(unittest.TestCase):

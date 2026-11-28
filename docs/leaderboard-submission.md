@@ -36,7 +36,7 @@ run must meet these conditions. `multiverse submit` checks each of them.
   `--user_simulator_model` or `--verifier_model`.
 - **Committed code.** Commit your changes before the first evaluation: a run
   from a working tree with uncommitted changes is not accepted. That includes
-  a [model configuration](../multiverse/models/configs/README.md) you add for
+  a [model configuration](../multiverse/model_registry/configs/README.md) you add for
   your model. The submission lists the paths in which your commit differs
   from the public code, and the settings the model ran under, whether they
   come from a configuration or from the defaults of a `provider/model`

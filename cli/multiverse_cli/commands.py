@@ -106,7 +106,7 @@ def _evaluation_runs(eval_name, input_path, settings, data_version, samples):
 
 
 # Name under which the run receives what the check request found; the same
-# as multiverse.models.model_config.RESOLVED_DEFAULT_SETTINGS_ENV, which this
+# as multiverse.model_registry.model_config.RESOLVED_DEFAULT_SETTINGS_ENV, which this
 # dependency-free module cannot import.
 _RESOLVED_DEFAULT_SETTINGS_ENV = "MULTIVERSE_RESOLVED_DEFAULT_SETTINGS"
 
@@ -146,7 +146,7 @@ def _check_default_settings_or_exit(model_names):
         [
             sys.executable,
             "-m",
-            "multiverse.models.default_settings_check",
+            "multiverse.providers.default_settings_check",
             "--resolved_out",
             str(resolved_path),
             *references,
@@ -469,7 +469,7 @@ def _load_model_documents(checkout: Path):
   The reader lives in the core package; loading it by path keeps the CLI free
   of ``multiverse`` package imports.
   """
-  path = checkout / "multiverse/models/model_documents.py"
+  path = checkout / "multiverse/model_registry/model_documents.py"
   if not path.is_file():
     raise click.UsageError(
         "run multiverse from a MultiVerse source checkout (missing"
@@ -495,7 +495,7 @@ def _validate_vllm_cli_selection(model_names, profile):
   documents = _load_model_documents(checkout)
   aliases = set()
   for path in documents.model_document_paths(
-      checkout / "multiverse/models/configs"
+      checkout / "multiverse/model_registry/configs"
   ):
     try:
       record = documents.read_model_document(path)
@@ -534,7 +534,7 @@ def _validate_vllm_cli_selection(model_names, profile):
     elif model_name in aliases:
       generic_refs.append(model_name)
   if generic_refs and profile is None:
-    # The same default as multiverse.models.model_config.DEFAULT_VLLM_PROFILE:
+    # The same default as multiverse.model_registry.model_config.DEFAULT_VLLM_PROFILE:
     # the user's own endpoint. The attested deployment is asked for by name.
     return _DEFAULT_VLLM_PROFILE
   if profile is not None and not generic_refs:

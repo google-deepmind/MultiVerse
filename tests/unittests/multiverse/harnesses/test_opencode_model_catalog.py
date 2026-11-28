@@ -20,9 +20,9 @@ import subprocess
 
 import pytest
 
-from multiverse.models.harness_artifacts import build_opencode_catalog
-from multiverse.models.harness_artifacts import selected_opencode_catalog_row
-from multiverse.models.model_config import ModelConfig
+from multiverse.model_registry.harness_artifacts import build_opencode_catalog
+from multiverse.model_registry.harness_artifacts import selected_opencode_catalog_row
+from multiverse.model_registry.model_config import ModelConfig
 
 _ROOT = Path(__file__).resolve().parents[4]
 
@@ -136,7 +136,7 @@ def test_glm_metadata_bounds_all_pinned_alibaba_fp8_routes():
     "alias", ["claude_sonnet_4_5", "deepseek_v4_flash", "gpt_4o"]
 )
 def test_selected_config_has_complete_limits_before_catalog_merge(alias):
-  from multiverse.models.model_config import get_model_configuration
+  from multiverse.model_registry.model_config import get_model_configuration
 
   info = get_model_configuration(alias)
   row = selected_opencode_catalog_row(info)
@@ -147,7 +147,7 @@ def test_selected_config_has_complete_limits_before_catalog_merge(alias):
 
 
 def test_catalog_modes_are_not_sent_as_runtime_experimental_flag():
-  from multiverse.models.model_config import get_model_configuration
+  from multiverse.model_registry.model_config import get_model_configuration
 
   info = get_model_configuration("gpt_5_6_sol")
   row = selected_opencode_catalog_row(info)
@@ -314,7 +314,7 @@ def test_selected_custom_key_is_bound_at_provider_level():
   from dataclasses import replace
 
   from multiverse.harnesses.opencode.backend import build_opencode_config
-  from multiverse.models.model_config import get_model_configuration
+  from multiverse.model_registry.model_config import get_model_configuration
 
   info = replace(
       get_model_configuration("gpt_4o"), api_key_env="SELECTED_TEST_KEY"

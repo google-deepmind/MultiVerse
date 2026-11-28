@@ -20,7 +20,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from multiverse.llm.messages import AIMessage
+from multiverse.providers.messages import AIMessage
 from multiverse.verification import context_fallback as fallback
 
 RESULT_REF = "execution_trace/messages/2/output"

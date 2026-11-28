@@ -322,7 +322,7 @@ def is_google_quota_403(exc: BaseException) -> bool:
   remote_module = getattr(exc, "remote_module", None)
   is_google_sdk_error = module.startswith("google.")
   is_trusted_worker_error = (
-      module == "multiverse.llm.gemini_client"
+      module == "multiverse.providers.gemini_client"
       and type(exc).__name__
       in {
           "GeminiWorkerRemoteError",

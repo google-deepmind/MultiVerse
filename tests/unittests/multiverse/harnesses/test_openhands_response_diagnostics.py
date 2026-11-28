@@ -753,7 +753,7 @@ def _runtime_only_gemini():
   replay flag, and a name LiteLLM's "gemini-3" check does not recognise."""
   import dataclasses
 
-  from multiverse.models.model_config import get_model_configuration
+  from multiverse.model_registry.model_config import get_model_configuration
 
   return dataclasses.replace(
       get_model_configuration("google/gemini-4-argon"),
@@ -763,7 +763,7 @@ def _runtime_only_gemini():
 
 
 def _gemini_wire_cases():
-  from multiverse.models.model_config import registered_models_where
+  from multiverse.model_registry.model_config import registered_models_where
 
   registered = sorted(
       registered_models_where(

@@ -40,9 +40,9 @@ HARNESSES = (
 def load_selection(args):
   # Import inside the error boundary: a malformed built-in must produce a
   # useful diagnostic, including in --json mode, rather than a traceback.
-  from multiverse.models.model_config import _load_model_registrations
-  from multiverse.models.model_config import Model
-  from multiverse.models.model_config import MODEL_CONFIG_DIR
+  from multiverse.model_registry.model_config import _load_model_registrations
+  from multiverse.model_registry.model_config import Model
+  from multiverse.model_registry.model_config import MODEL_CONFIG_DIR
 
   paths = sorted(MODEL_CONFIG_DIR.glob("*.json"))
   candidate = None
@@ -71,20 +71,20 @@ def load_selection(args):
 
 
 def check_registration(path, registration, harnesses, vllm_profile=None):
-  from multiverse.models import harness_artifacts as artifacts
-  from multiverse.models.harness_options import OPTION_DESTINATIONS
-  from multiverse.models.model_config import _merge_variant_settings
-  from multiverse.models.provider_contracts import api_contract
-  from multiverse.models.provider_contracts import litellm_capability_metadata
-  from multiverse.models.shared_settings import ModelCapabilities
-  from multiverse.models.shared_settings import ModelGeneration
+  from multiverse.model_registry import harness_artifacts as artifacts
+  from multiverse.model_registry.harness_options import OPTION_DESTINATIONS
+  from multiverse.model_registry.model_config import _merge_variant_settings
+  from multiverse.model_registry.provider_contracts import api_contract
+  from multiverse.model_registry.provider_contracts import litellm_capability_metadata
+  from multiverse.model_registry.shared_settings import ModelCapabilities
+  from multiverse.model_registry.shared_settings import ModelGeneration
   from multiverse.utils.model_utils import make_opencode_reasoning_options
   from multiverse.utils.model_utils import make_openhands_chat_reasoning_overrides
   from multiverse.utils.model_utils import make_openhands_reasoning_config
 
   info = registration.to_model_info()
   if info.transport == "vllm" and vllm_profile is not None:
-    from multiverse.models.model_config import _bind_vllm_route
+    from multiverse.model_registry.model_config import _bind_vllm_route
 
     info = _bind_vllm_route(info, vllm_profile)
   wire = f"{info.provider}/{info.name}"
@@ -343,8 +343,8 @@ def editor_schema():
 
   from pydantic import TypeAdapter
 
-  from multiverse.models.model_config import ModelRegistration
-  from multiverse.models.model_documents import SHARED_DOCUMENT_FIELDS
+  from multiverse.model_registry.model_config import ModelRegistration
+  from multiverse.model_registry.model_documents import SHARED_DOCUMENT_FIELDS
   from multiverse.vllm_deployment.config import ModelProfile
 
   document = make_dataclass(

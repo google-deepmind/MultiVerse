@@ -20,7 +20,7 @@ import dataclasses
 import os
 from typing import Optional
 
-from multiverse.models.model_config import validate_vllm_selection
+from multiverse.model_registry.model_config import validate_vllm_selection
 
 
 # Every downstream path.join(results/logs dir, eval_name, ...) trusts this

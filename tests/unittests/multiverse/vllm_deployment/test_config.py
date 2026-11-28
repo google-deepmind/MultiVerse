@@ -183,7 +183,7 @@ def test_checked_in_profiles_and_example_are_strictly_valid():
   assert set(server.profiles) <= set(registry.profiles)
   assert server.container_engine == "podman"
   for served in ("qwen3.6-35b-a3b", "qwen3.6-35b-a3b-fp8"):
-    from multiverse.models.model_config import get_model_configuration
+    from multiverse.model_registry.model_config import get_model_configuration
 
     info = get_model_configuration(f"vllm/{served}", vllm_profile="local")
     assert info.supports_thinking
@@ -573,7 +573,7 @@ def test_client_only_vllm_model_is_not_a_hosted_profile(tmp_path):
   directory = tmp_path / "profiles"
   directory.mkdir()
   (directory / "client-only.json").write_text(json.dumps(payload))
-  from multiverse.models.model_config import _load_model_registrations
+  from multiverse.model_registry.model_config import _load_model_registrations
 
   registration = _load_model_registrations(directory)[0][1]
   assert registration.to_model_info().max_tokens == 1024
@@ -612,7 +612,7 @@ def _write_named(tmp_path: Path, **payloads) -> Path:
 
 
 def test_self_hosted_recipe_is_a_model_but_not_a_managed_profile(tmp_path):
-  from multiverse.models.model_config import _load_model_registrations
+  from multiverse.model_registry.model_config import _load_model_registrations
 
   directory = _write_named(
       tmp_path,
@@ -696,7 +696,7 @@ def test_self_hosted_recipe_does_not_change_a_managed_profile_hash(tmp_path):
 def test_self_hosted_recipe_is_still_validated_by_both_readers(
     tmp_path, payload, message
 ):
-  from multiverse.models.model_config import _load_model_registrations
+  from multiverse.model_registry.model_config import _load_model_registrations
 
   directory = _write_named(tmp_path, recipe=payload)
   for load in (_load_model_registrations, load_profile_registry):
@@ -1046,7 +1046,7 @@ def test_token_reader_rejects_short_malformed_and_equal_tokens(tmp_path: Path):
 
 def test_default_registry_path_is_beside_builtin_model_configs():
   assert DEFAULT_PROFILES_PATH.name == "configs"
-  assert DEFAULT_PROFILES_PATH.parent.name == "models"
+  assert DEFAULT_PROFILES_PATH.parent.name == "model_registry"
   assert DEFAULT_PROFILES_PATH.parents[1].name == "multiverse"
   assert DEFAULT_PROFILES_PATH.is_dir()
 

@@ -1228,7 +1228,7 @@ def test_changed_paths_of_the_commits_are_part_of_the_score_file(
 
   def changed_paths(repository, commits):
     asked.append((repository, commits))
-    return ["multiverse/models/configs/trial_model.yaml"]
+    return ["multiverse/model_registry/configs/trial_model.yaml"]
 
   monkeypatch.setattr(run_folders, "changed_paths", changed_paths)
 
@@ -1236,7 +1236,7 @@ def test_changed_paths_of_the_commits_are_part_of_the_score_file(
 
   assert asked == [("/checkout", [builders.COMMIT])]
   assert document["run"]["code"]["changed_paths"] == [
-      "multiverse/models/configs/trial_model.yaml"
+      "multiverse/model_registry/configs/trial_model.yaml"
   ]
 
 

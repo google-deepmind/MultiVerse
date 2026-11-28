@@ -102,7 +102,7 @@ def test_another_port_exports_the_local_endpoint_before_the_evaluation():
             "vllm_qwen3_1_7b_e2e",
             [
                 "'vllm_qwen3_1_7b_e2e' has no deployment section",
-                "multiverse/models/configs/vllm-qwen3-1.7b-e2e.json",
+                "multiverse/model_registry/configs/vllm-qwen3-1.7b-e2e.json",
                 '"repository": "<owner>/<model>"',
                 '"max_model_len": <context length in tokens>',
             ],

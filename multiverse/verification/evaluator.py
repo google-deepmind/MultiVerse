@@ -32,10 +32,10 @@ from multiverse.credentials.environment import EnvConfig
 from multiverse.exceptions import provider_infra_disposition_from_exception
 from multiverse.exceptions import ScoreableModelError
 from multiverse.exceptions import UnscoredExecutionError
-from multiverse.models.model_config import get_provider_for_model_ref
-from multiverse.models.model_config import Model
+from multiverse.model_registry.model_config import get_provider_for_model_ref
+from multiverse.model_registry.model_config import Model
 # Import Model Factory and Model
-from multiverse.models.model_factory import ModelFactory
+from multiverse.providers.model_factory import ModelFactory
 from multiverse.utils.deadline import deadline_after
 from multiverse.utils.deadline import monotonic_now
 from multiverse.utils.misc_utils import get_text_from_response
@@ -473,7 +473,7 @@ class Evaluator:
     Returns:
         The LLM's response as a string
     """
-    from multiverse.llm.messages import HumanMessage
+    from multiverse.providers.messages import HumanMessage
 
     messages = [HumanMessage(content=prompt)]
     self._typed_context_limit = False

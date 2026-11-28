@@ -52,8 +52,8 @@ tasks.
 
 ## 1. Describe the model
 
-Add one JSON file under `multiverse/models/configs/`. Start from
-[`examples/vllm-self-hosted.json`](../../multiverse/models/configs/examples/vllm-self-hosted.json):
+Add one JSON file under `multiverse/model_registry/configs/`. Start from
+[`examples/vllm-self-hosted.json`](../../multiverse/model_registry/configs/examples/vllm-self-hosted.json):
 
 ```json
 {
@@ -82,7 +82,7 @@ Add one JSON file under `multiverse/models/configs/`. Start from
 - `deployment` describes how the server is started. Only `repository` and
   `max_model_len` are required. Every other field is optional, and a field you
   leave out is not passed to vLLM, so vLLM's own default applies. The
-  [model configuration guide](../../multiverse/models/configs/README.md#managed-vllm-models-in-the-same-directory)
+  [model configuration guide](../../multiverse/model_registry/configs/README.md#managed-vllm-models-in-the-same-directory)
   lists all fields.
 - `capabilities.context_window` must be the window the server serves, which is
   `deployment.max_model_len`.
@@ -94,7 +94,7 @@ Check the file without starting anything:
 
 ```bash
 uv run python tools/validate_model_config.py \
-  --file multiverse/models/configs/my-model.json
+  --file multiverse/model_registry/configs/my-model.json
 ```
 
 For a first try, a file is not needed: `--action_models vllm/<served-name>`

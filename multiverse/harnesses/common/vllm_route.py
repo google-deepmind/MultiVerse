@@ -26,9 +26,9 @@ from multiverse.credentials.rotation import credential_pool_fingerprint
 from multiverse.credentials.rotation import resolve_api_keys
 from multiverse.credentials.views import resolve_vllm_api_base
 from multiverse.credentials.views import validate_vllm_base
-from multiverse.models.model_config import get_model_api_key
-from multiverse.models.model_config import get_model_configuration
-from multiverse.models.model_config import ModelInfo
+from multiverse.model_registry.model_config import get_model_api_key
+from multiverse.model_registry.model_config import get_model_configuration
+from multiverse.model_registry.model_config import ModelInfo
 
 if TYPE_CHECKING:
   from multiverse.credentials.views import CredentialSnapshot

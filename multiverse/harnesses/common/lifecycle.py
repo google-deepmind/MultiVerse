@@ -74,13 +74,13 @@ from multiverse.harnesses.openclaw.backend import start_openclaw_backend as _sta
 from multiverse.harnesses.opencode.backend import start_opencode_backend as _start_opencode
 from multiverse.harnesses.openhands.backend import build_openhands_eval_environment
 from multiverse.harnesses.openhands.backend import start_openhands_workspace as _start_openhands
-from multiverse.llm.provider_capacity import capacity_policy_environment
-from multiverse.llm.provider_capacity import CONTAINER_CAPACITY_DIRECTORY
-from multiverse.llm.provider_capacity import ensure_capacity_directory
-from multiverse.llm.provider_capacity import resolve_capacity_directory
-from multiverse.models.model_config import get_model_configuration
-from multiverse.models.model_config import get_provider_for_model_ref
-from multiverse.models.model_config import validate_vertex_disabled_for_model
+from multiverse.model_registry.model_config import get_model_configuration
+from multiverse.model_registry.model_config import get_provider_for_model_ref
+from multiverse.model_registry.model_config import validate_vertex_disabled_for_model
+from multiverse.providers.provider_capacity import capacity_policy_environment
+from multiverse.providers.provider_capacity import CONTAINER_CAPACITY_DIRECTORY
+from multiverse.providers.provider_capacity import ensure_capacity_directory
+from multiverse.providers.provider_capacity import resolve_capacity_directory
 from multiverse.schema.task_schema import normalize_task
 from multiverse.tool_server.simulation_time import extract_simulation_local_datetime
 

@@ -64,12 +64,12 @@ from multiverse.harnesses.openhands.recovery import install_openhands_executor_f
 from multiverse.harnesses.openhands.trace import read_openhands_native_turns
 from multiverse.harnesses.openhands.transport import install_openhands_mcp_transport_capture
 from multiverse.harnesses.openhands.transport import OpenHandsMCPTransportFailureLatch
-from multiverse.models.harness_options import merge_options
-from multiverse.models.harness_options import options_for
-from multiverse.models.model_config import get_model_api_key
-from multiverse.models.model_config import get_model_configuration
-from multiverse.models.model_config import ModelInfo
-from multiverse.models.model_config import validate_vertex_disabled_for_model
+from multiverse.model_registry.harness_options import merge_options
+from multiverse.model_registry.harness_options import options_for
+from multiverse.model_registry.model_config import get_model_api_key
+from multiverse.model_registry.model_config import get_model_configuration
+from multiverse.model_registry.model_config import ModelInfo
+from multiverse.model_registry.model_config import validate_vertex_disabled_for_model
 
 if TYPE_CHECKING:
   from multiverse.credentials.views import CredentialSnapshot

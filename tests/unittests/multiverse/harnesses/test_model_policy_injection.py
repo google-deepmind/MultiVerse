@@ -31,7 +31,7 @@ import pytest
 
 from multiverse.harnesses.openclaw.backend import setup_openclaw_container
 from multiverse.harnesses.opencode.backend import setup_opencode_container
-from multiverse.models.harness_artifacts import build_model_policy
+from multiverse.model_registry.harness_artifacts import build_model_policy
 
 _IMAGE_ID = "sha256:" + "a" * 64
 
@@ -211,7 +211,7 @@ def test_policy_env_helpers_fail_setup_on_an_invalid_policy():
   from multiverse.exceptions import SetupInfrastructureError
   from multiverse.harnesses.openclaw.backend import _model_policy_env
   from multiverse.harnesses.opencode.backend import _opencode_model_policy_env
-  from multiverse.models.harness_artifacts import ModelArtifactError
+  from multiverse.model_registry.harness_artifacts import ModelArtifactError
 
   for helper, error_kind in (
       (_opencode_model_policy_env, "opencode_model_policy_invalid"),
@@ -219,7 +219,7 @@ def test_policy_env_helpers_fail_setup_on_an_invalid_policy():
   ):
     assert json.loads(helper())["models"], "helper returned an empty policy"
     with patch(
-        "multiverse.models.harness_artifacts.build_model_policy",
+        "multiverse.model_registry.harness_artifacts.build_model_policy",
         side_effect=ModelArtifactError("conflicting request-shaping policy"),
     ):
       with pytest.raises(SetupInfrastructureError) as raised:

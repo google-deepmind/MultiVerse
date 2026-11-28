@@ -370,7 +370,7 @@ def test_opencode_agents_md_is_appended_to_its_own_system_prompt():
   from multiverse.harnesses.opencode.backend import build_opencode_config
   from multiverse.harnesses.opencode.backend import OPENCODE_SYSTEM_PROMPT_ANCHOR
   from multiverse.harnesses.opencode.backend import write_opencode_agents_md
-  from multiverse.models.harness_artifacts import model_policy_env
+  from multiverse.model_registry.harness_artifacts import model_policy_env
 
   container = "mv-di-capture-opencode"
   port = _free_port()
@@ -459,7 +459,7 @@ def test_user_placement_reaches_the_provider_in_a_user_message():
   from multiverse.harnesses.opencode.backend import OPENCODE_INSTRUCTIONS_FILENAME
   from multiverse.harnesses.opencode.backend import OPENCODE_SYSTEM_PROMPT_ANCHOR
   from multiverse.harnesses.opencode.backend import write_opencode_agents_md
-  from multiverse.models.harness_artifacts import model_policy_env
+  from multiverse.model_registry.harness_artifacts import model_policy_env
 
   container = "mv-di-capture-opencode-user"
   port = _free_port()
@@ -549,7 +549,7 @@ def test_hermes_environment_hint_is_carried_into_its_own_system_prompt():
   from multiverse.harnesses.hermes.backend import HERMES_SYSTEM_PROMPT_ANCHOR
   from multiverse.harnesses.hermes.backend import run_hermes_one_shot
   from multiverse.harnesses.hermes.backend import setup_hermes_container
-  from multiverse.models.model_config import get_model_configuration
+  from multiverse.model_registry.model_config import get_model_configuration
 
   container = "mv-di-capture-hermes"
   port = _free_port()
@@ -632,7 +632,7 @@ def test_openclaw_system_message_becomes_an_appended_extra_system_prompt():
   """
   _require_image(OPENCLAW_IMAGE)
   from multiverse.harnesses.openclaw.backend import setup_openclaw_container
-  from multiverse.models.model_config import get_model_configuration
+  from multiverse.model_registry.model_config import get_model_configuration
 
   container = "mv-di-capture-openclaw"
   gateway_port = _free_port()

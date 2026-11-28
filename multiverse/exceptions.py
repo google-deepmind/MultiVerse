@@ -706,7 +706,7 @@ def provider_infra_disposition_from_exception(
         for prefix in trusted_modules
     )
     trusted_worker_type = (
-        module == "multiverse.llm.gemini_client"
+        module == "multiverse.providers.gemini_client"
         and low_name
         in {
             "geminiworkerconnectionerror",
@@ -872,11 +872,11 @@ _PROVIDER_SDK_MODULE_PREFIXES = (
 
 _TRUSTED_REMOTE_PROVIDER_WRAPPERS = frozenset({
     (
-        "multiverse.llm.gemini_client",
+        "multiverse.providers.gemini_client",
         "geminiworkerremoteconnectionerror",
     ),
-    ("multiverse.llm.gemini_client", "geminiworkerremoteerror"),
-    ("multiverse.llm.gemini_client", "geminiworkerremotetimeout"),
+    ("multiverse.providers.gemini_client", "geminiworkerremoteerror"),
+    ("multiverse.providers.gemini_client", "geminiworkerremotetimeout"),
 })
 
 

@@ -26,7 +26,7 @@ from multiverse.leaderboard import submission_format
 _ENV = "MULTIVERSE_MODEL_CALL_TIMEOUT_SECONDS"
 _PRINT_LIMITS = (
     "from multiverse import config;"
-    "from multiverse.llm import timeout;"
+    "from multiverse.providers import timeout;"
     "print(config.LLM_CALL_TIMEOUT_SECONDS,"
     " timeout.get_client_timeout(timeout.LLM_REQUEST_TIMEOUT_OPENAI))"
 )

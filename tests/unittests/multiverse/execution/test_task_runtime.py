@@ -24,8 +24,8 @@ from multiverse.execution.conversation_preparation import ConversationPreparer
 from multiverse.execution.evaluation_state import evaluation_data
 from multiverse.execution.schema_processing import SchemaProcessor
 from multiverse.execution.task_runtime import TaskRuntimePreparer
-from multiverse.models.model_config import Model
-from multiverse.models.model_config import ModelInfo
+from multiverse.model_registry.model_config import Model
+from multiverse.model_registry.model_config import ModelInfo
 
 
 class TestTaskRuntimePreparer(unittest.TestCase):

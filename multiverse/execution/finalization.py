@@ -20,8 +20,8 @@ from multiverse.exceptions import UnscoredExecutionError
 from multiverse.execution.connector_registry import loaded_connector_modules
 from multiverse.execution.evaluation_state import evaluation_data
 from multiverse.execution.record import build_execution_history
-from multiverse.llm.messages import messages_to_dict
-from multiverse.llm.terminal_outcome import is_normal_terminal_outcome
+from multiverse.providers.messages import messages_to_dict
+from multiverse.providers.terminal_outcome import is_normal_terminal_outcome
 
 
 class FinalizationSupport:

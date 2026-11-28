@@ -40,23 +40,23 @@ from pydantic import field_validator
 from pydantic import model_validator
 from pydantic import SecretStr
 
-from multiverse.models.model_documents import merge_variant_settings
-from multiverse.models.model_documents import model_document_paths
-from multiverse.models.model_documents import read_json_object
-from multiverse.models.model_documents import read_model_document
-from multiverse.models.model_documents import validate_model_document
-from multiverse.models.shared_settings import ModelCapabilities
-from multiverse.models.shared_settings import ModelGeneration
-from multiverse.models.shared_settings import parse_section
-from multiverse.models.shared_settings import project_runtime_fields
-from multiverse.models.shared_settings import require_full_declaration
+from multiverse.model_registry.model_documents import merge_variant_settings
+from multiverse.model_registry.model_documents import model_document_paths
+from multiverse.model_registry.model_documents import read_json_object
+from multiverse.model_registry.model_documents import read_model_document
+from multiverse.model_registry.model_documents import validate_model_document
+from multiverse.model_registry.shared_settings import ModelCapabilities
+from multiverse.model_registry.shared_settings import ModelGeneration
+from multiverse.model_registry.shared_settings import parse_section
+from multiverse.model_registry.shared_settings import project_runtime_fields
+from multiverse.model_registry.shared_settings import require_full_declaration
 from multiverse.vllm_deployment.server_options import OPTION_VALUE_FIELDS
 from multiverse.vllm_deployment.server_options import validate_option_value
 from multiverse.vllm_deployment.server_options import validate_revision
 
 PACKAGE_ROOT = Path(__file__).resolve().parent
 # API and managed vLLM declarations share the same document directory.
-DEFAULT_PROFILES_PATH = PACKAGE_ROOT.parent / "models" / "configs"
+DEFAULT_PROFILES_PATH = PACKAGE_ROOT.parent / "model_registry" / "configs"
 
 _PROFILE_ID_RE = re.compile(r"[a-z0-9][a-z0-9._-]{0,63}\Z")
 _SERVED_NAME_RE = re.compile(r"[a-z0-9][a-z0-9._-]{0,127}\Z")

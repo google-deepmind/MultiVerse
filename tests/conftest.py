@@ -29,7 +29,7 @@ def pytest_configure(config):
   if config._original_hermes_policy is not None:
     return
 
-  from multiverse.models.harness_artifacts import build_hermes_policy
+  from multiverse.model_registry.harness_artifacts import build_hermes_policy
 
   os.environ["MULTIVERSE_HERMES_MODEL_POLICY"] = json.dumps(
       build_hermes_policy()

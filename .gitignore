@@ -22,5 +22,5 @@ APIs/*
 Schemas/*
 DBs/*
 logs/*
-# Local model overrides; shared declarations belong in multiverse/models/configs.
+# Local model overrides; shared declarations belong in multiverse/model_registry/configs.
 /models.json

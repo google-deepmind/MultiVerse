@@ -44,7 +44,7 @@ from multiverse.harnesses.openclaw.trace import OPENCLAW_CONTEXT_ID_RE
 from multiverse.harnesses.openclaw.trace import OPENCLAW_HEX_ID_RE
 from multiverse.harnesses.openclaw.trace import read_secured_openclaw_native_turns
 from multiverse.harnesses.openclaw.trace import read_unsecured_openclaw_native_turns
-from multiverse.models.model_config import get_provider_for_model_ref
+from multiverse.model_registry.model_config import get_provider_for_model_ref
 
 logger = logging.getLogger(__name__)
 

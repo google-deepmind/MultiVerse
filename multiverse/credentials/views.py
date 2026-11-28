@@ -407,7 +407,7 @@ def credential_snapshot_scope():
   and containers still depend on the frozen credential files.
   """
   from multiverse.credentials.environment import EnvConfig
-  from multiverse.models.model_config import ModelConfig
+  from multiverse.model_registry.model_config import ModelConfig
 
   global _ACTIVE_SNAPSHOT
   previous = _ACTIVE_SNAPSHOT
@@ -481,10 +481,10 @@ def create_credential_snapshot(
   Custom model ``api_key_env`` names are accepted after strict
   environment-name validation.
   """
-  from multiverse.models.model_config import get_model_configuration
-  from multiverse.models.model_config import validate_vllm_selection
-  from multiverse.models.model_config import VLLM_PROFILE_ENV
-  from multiverse.models.provider_contracts import api_provider
+  from multiverse.model_registry.model_config import get_model_configuration
+  from multiverse.model_registry.model_config import validate_vllm_selection
+  from multiverse.model_registry.model_config import VLLM_PROFILE_ENV
+  from multiverse.model_registry.provider_contracts import api_provider
 
   source = Path(env_path).expanduser().resolve()
   file_values = dotenv_values(source) if source.is_file() else {}
@@ -525,7 +525,7 @@ def create_credential_snapshot(
   # written in .env do not disappear merely because dotenv_values() does not
   # mutate os.environ. install_credential_snapshot() exports this immutable
   # selection before worker/container environments are constructed.
-  from multiverse.llm.provider_capacity import is_capacity_policy_name
+  from multiverse.providers.provider_capacity import is_capacity_policy_name
 
   capacity_policy_names = {
       name

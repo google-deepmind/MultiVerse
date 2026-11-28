@@ -682,7 +682,7 @@ def test_served_models_never_change_a_route_identity_or_result_folder(
   """
   from multiverse.benchmark import runner as runner_mod
   from multiverse.credentials.views import create_credential_snapshot
-  from multiverse.models.model_config import canonical_model_dir_name
+  from multiverse.model_registry.model_config import canonical_model_dir_name
   from multiverse.vllm_deployment import benchmark_preflight
   from multiverse.vllm_deployment.benchmark_preflight import routing_identity
 
@@ -920,7 +920,7 @@ def test_hosted_routing_record_has_no_served_models(tmp_path):
 def test_changed_served_models_do_not_stop_a_resume_or_a_rescore(tmp_path):
   """Two invocations of one eval, with the server restarted in between."""
   from multiverse.benchmark import runner as runner_mod
-  from multiverse.models.model_config import canonical_model_dir_name
+  from multiverse.model_registry.model_config import canonical_model_dir_name
   from multiverse.results.inference_identity import INFERENCE_IDENTITY_FIELD
 
   model = "vllm/inkling-2-mini"
@@ -1228,7 +1228,7 @@ def test_default_profile_and_endpoint_are_the_written_out_local_route(
   """No profile and no endpoint give the route of `local` at the default."""
   from multiverse.credentials.views import create_credential_snapshot
   from multiverse.credentials.views import DEFAULT_LOCAL_VLLM_API_BASE
-  from multiverse.models.model_config import canonical_model_dir_name
+  from multiverse.model_registry.model_config import canonical_model_dir_name
 
   monkeypatch.delenv("MULTIVERSE_VLLM_PROFILE", raising=False)
   model = "vllm/qwen3-1.7b-e2e"
@@ -1343,7 +1343,7 @@ def _local_identities(tmp_path, monkeypatch, document):
   """The identities a local run records for one model file."""
   from multiverse.benchmark import runner as runner_mod
   from multiverse.credentials.views import create_credential_snapshot
-  from multiverse.models import model_config
+  from multiverse.model_registry import model_config
   from multiverse.vllm_deployment import benchmark_preflight
 
   directory = tmp_path / f"configs-{len(list(tmp_path.iterdir()))}"

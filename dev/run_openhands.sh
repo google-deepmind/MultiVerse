@@ -64,7 +64,7 @@ import sys
 
 from multiverse.credentials.environment import require_vertex_disabled_in_env_file
 from multiverse.credentials.environment import VertexRoutingUnsupportedError
-from multiverse.models.model_config import validate_vertex_disabled_for_model
+from multiverse.model_registry.model_config import validate_vertex_disabled_for_model
 
 try:
     require_vertex_disabled_in_env_file(".env")

@@ -246,7 +246,7 @@ def test_the_paths_that_differ_from_the_public_code_are_printed(
 
   def changed_paths(repository, commits):
     asked.append((repository, commits))
-    return ["multiverse/models/configs/trial_model.yaml"]
+    return ["multiverse/model_registry/configs/trial_model.yaml"]
 
   monkeypatch.setattr(run_folders, "changed_paths", changed_paths)
 
@@ -256,7 +256,7 @@ def test_the_paths_that_differ_from_the_public_code_are_printed(
   assert status == 0
   assert asked == [(str(submit.config.PROJECT_ROOT), [builders.COMMIT])]
   assert "differs from the public code:" in printed
-  assert "  multiverse/models/configs/trial_model.yaml" in printed
+  assert "  multiverse/model_registry/configs/trial_model.yaml" in printed
 
 
 def test_message_parts_left_out_of_the_archive_are_mentioned(

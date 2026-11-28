@@ -24,7 +24,7 @@ import pytest
 from tenacity import RetryError
 
 from multiverse.exceptions import ScoreableModelError
-from multiverse.llm.messages import AIMessage
+from multiverse.providers.messages import AIMessage
 from multiverse.verification import context_fallback as fallback
 
 

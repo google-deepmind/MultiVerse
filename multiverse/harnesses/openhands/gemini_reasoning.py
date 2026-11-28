@@ -57,7 +57,7 @@ def _selected_gemini_info(model: str | None, model_info=None):
   model, else None. Read at run time, so an uncommitted config counts."""
   # Import lazily so this module remains importable in reduced test
   # environments without OpenHands or LiteLLM.
-  from multiverse.llm.litellm_gemini_contract import uses_gemini_thinking_contract
+  from multiverse.providers.litellm_gemini_contract import uses_gemini_thinking_contract
   from multiverse.utils.model_utils import _effective_adapter_info
 
   if not model:
@@ -935,7 +935,7 @@ def install_gemini_reasoning_part_replay(
   if info is None:
     return
   assert model is not None
-  from multiverse.llm.litellm_gemini_contract import install_litellm_gemini_contract
+  from multiverse.providers.litellm_gemini_contract import install_litellm_gemini_contract
 
   install_litellm_gemini_contract(model, info)
   global _PATCH_INSTALLED

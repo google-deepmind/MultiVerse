@@ -35,7 +35,7 @@ from openhands.sdk.mcp.utils import DefaultMCPToolProvider
 from multiverse.harnesses.openhands.backend import _build_openhands_agent_with_shared_llm
 from multiverse.harnesses.openhands.backend import build_openhands_eval_environment
 from multiverse.harnesses.openhands.backend import OpenHandsTurnRuntime
-from multiverse.models.model_config import get_model_configuration
+from multiverse.model_registry.model_config import get_model_configuration
 
 
 def test_fresh_default_does_not_change_a_persisted_agents_tools(tmp_path):

@@ -67,9 +67,9 @@ COPY multiverse/__init__.py ./multiverse/__init__.py
 COPY multiverse/exceptions.py ./multiverse/exceptions.py
 # Task JSON helpers shared by the runtime and the tools.
 COPY multiverse/schema/ ./multiverse/schema/
-RUN mkdir -p ./multiverse/llm && touch ./multiverse/llm/__init__.py
-COPY multiverse/llm/provider_capacity.py ./multiverse/llm/provider_capacity.py
-COPY multiverse/llm/provider_proxy.py ./multiverse/llm/provider_proxy.py
+RUN mkdir -p ./multiverse/providers && touch ./multiverse/providers/__init__.py
+COPY multiverse/providers/provider_capacity.py ./multiverse/providers/provider_capacity.py
+COPY multiverse/providers/provider_proxy.py ./multiverse/providers/provider_proxy.py
 COPY cli/multiverse_cli/__init__.py ./multiverse_cli/__init__.py
 COPY cli/multiverse_cli/release.py ./multiverse_cli/release.py
 COPY multiverse/tool_server/ ./multiverse/tool_server/

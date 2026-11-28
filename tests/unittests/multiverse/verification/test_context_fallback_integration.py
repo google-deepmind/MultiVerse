@@ -22,7 +22,7 @@ from unittest.mock import patch
 import pytest
 
 from multiverse.exceptions import ScoreableModelError
-from multiverse.llm.gemini_client import GeminiWorkerRemoteError
+from multiverse.providers.gemini_client import GeminiWorkerRemoteError
 from multiverse.verification.context_fallback import fallback_options
 from multiverse.verification.context_fallback import FallbackConfig
 from multiverse.verification.evaluator import Evaluator
