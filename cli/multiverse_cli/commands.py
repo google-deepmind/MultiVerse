@@ -27,6 +27,7 @@ import tempfile
 import click
 from dotenv import dotenv_values
 from multiverse_cli import visualizer as _visualizer
+from multiverse_cli.display import evaluation_display as _evaluation_display
 from multiverse_cli.release import DEFAULT_API_VERSION
 from multiverse_cli.release import DEFAULT_USER_SIMULATOR_MODEL
 from multiverse_cli.release import DEFAULT_VERIFIER_MODEL
@@ -245,6 +246,9 @@ _FALSE_ENV_VALUES = frozenset({"", "0", "false", "no", "off"})
 _LAUNCHER_WATCHDOG_FD_ENV = "MULTIVERSE_LAUNCHER_WATCHDOG_FD"
 _RUNTIME_BUILD_ATTESTATION_FD_ENV = "MULTIVERSE_RUNTIME_BUILD_ATTESTATION_FD"
 _MAX_RUNTIME_BUILD_ATTESTATION_BYTES = 4096
+# Name under which the runner receives the pipe for its progress events; the
+# same as multiverse.benchmark.progress_events.PROGRESS_FD_ENV.
+_PROGRESS_FD_ENV = "MULTIVERSE_PROGRESS_FD"
 
 
 class _LauncherTerminationSignal(BaseException):
@@ -256,7 +260,7 @@ class _LauncherTerminationSignal(BaseException):
 
 
 def _run_evaluation_process(
-    command, *, env, runtime_build_attestation=None
+    command, *, env, runtime_build_attestation=None, progress_fd=None
 ) -> tuple[int, int | None]:
   """Run the benchmark child without letting the launcher kill its cleanup.
 
@@ -265,6 +269,10 @@ def _run_evaluation_process(
   signals while cleanup finishes. A watchdog pipe is inherited by the runner;
   parent death closes its write end and makes the runner interrupt itself, so
   detaching signal ownership cannot create a live orphan.
+
+  `progress_fd` is the write end of the pipe of a progress display. The runner
+  inherits it and reports its progress events there; the caller keeps and
+  closes its own copy.
   """
   attestation_payload = None
   if runtime_build_attestation is not None:
@@ -326,6 +334,9 @@ def _run_evaluation_process(
     if attestation_read_fd >= 0:
       child_env[_RUNTIME_BUILD_ATTESTATION_FD_ENV] = str(attestation_read_fd)
       inherited_descriptors.append(attestation_read_fd)
+    if progress_fd is not None:
+      child_env[_PROGRESS_FD_ENV] = str(progress_fd)
+      inherited_descriptors.append(progress_fd)
     process = subprocess.Popen(
         command,
         env=child_env,
@@ -713,6 +724,15 @@ def cli():
     ),
 )
 @click.option(
+    "--full_output",
+    is_flag=True,
+    help=(
+        "Print the full output of the evaluation in place of the progress"
+        " display. This is also what happens when the output is not a"
+        " terminal."
+    ),
+)
+@click.option(
     "--model_call_timeout_seconds",
     type=click.IntRange(1, 3600),
     default=None,
@@ -784,6 +804,7 @@ def eval(
     settings,
     data_version,
     input_path,
+    full_output,
     model_call_timeout_seconds,
     no_sync,
     no_model_check,
@@ -834,6 +855,19 @@ def eval(
         [*models_list, user_simulator_model, verifier_model],
         opencode_models=models_list if harness == "opencode" else (),
     )
+
+  # In a terminal the output from here on goes to a console log and the
+  # progress display is shown; with --full_output, or without a terminal, the
+  # display does nothing and everything is printed.
+  display = click.get_current_context().with_resource(
+      _evaluation_display(
+          runs,
+          eval_name=eval_name,
+          action_models=models_list,
+          harness=harness,
+          full_output=full_output,
+      )
+  )
 
   click.echo(f"### Building Docker image (content: {content_tar})... ###")
   try:
@@ -926,6 +960,7 @@ def eval(
       click.echo(f"Error resolving Hermes Docker image: {e}", err=True)
       sys.exit(1)
 
+  display.images_built()
   if no_sync:
     click.echo("### Skipping host dependency synchronization. ###")
   else:
@@ -1047,11 +1082,14 @@ def eval(
           f" {reference} ###"
       )
     click.echo(f"### Running evaluation: {' '.join(command)} ###")
+    progress_fd = display.run_started(position)
     return_code, requested_signal = _run_evaluation_process(
         command,
         env=run_env,
         runtime_build_attestation=runtime_build_attestation,
+        progress_fd=progress_fd,
     )
+    display.run_finished(return_code, requested_signal)
     if requested_signal is not None:
       raise click.exceptions.Exit(128 + requested_signal)
     if return_code == _MODEL_ENDPOINT_UNREACHABLE_EXIT_CODE:
