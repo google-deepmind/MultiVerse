@@ -1436,3 +1436,177 @@ def test_a_stated_limit_that_is_no_limit_is_refused(tmp_path, stated):
       f"trial-ST: {sample_of('ST', 1)}: model_call_timeout_seconds is not a"
       " limit on a model request"
   )
+
+
+# ---------------------------------------------------------------------------
+# The attempts of a task: how often it reached a score, how often it was
+# skipped.
+# ---------------------------------------------------------------------------
+
+LATER_RUN_TS = "20261129_150000_000000-0badc0de"
+
+
+def another_run(record):
+  """Give a result the trajectory of another run of the same task."""
+  record["model_logs"] = [
+      *record["model_logs"],
+      {"type": "ai", "data": {"content": "Another run."}},
+  ]
+
+
+def skip_record(record):
+  record.update(skipped=True, skip_kind="transient_infra")
+
+
+def write_attempt_report(eval_dir, run_ts, cases, modes=None, model_dir=None):
+  """Write the outcome report of one invocation.
+
+  `cases` are the (sample id, category) pairs the invocation attempted, and
+  `modes` gives the execution mode of a sample where the report states one.
+  """
+  model_dir = model_dir or builders.MODEL_DIR
+  report = {
+      "schema_version": 3,
+      "run_ts": run_ts,
+      "cases": [
+          {"sample_id": sample, "model_dir": model_dir, "category": category}
+          for sample, category in cases
+      ],
+      "declared_cases": [
+          {"sample_id": sample, "model_dir": model_dir, "execution_mode": mode}
+          for sample, mode in (modes or {}).items()
+      ],
+  }
+  path = Path(eval_dir) / f"outcome_report.{run_ts}.json"
+  path.write_text(json.dumps(report), encoding="utf-8")
+
+
+def attempts_of(folders, position=1):
+  document, _, collected = build(folders)
+  assert collected.errors == []
+  return document["tasks"][ST_TASKS[position - 1]]["attempts"]
+
+
+def two_invocations(eval_dir):
+  builders.write_metadata(
+      eval_dir,
+      [
+          builders.invocation(builders.EARLIER_RUN_TS, builders.EARLIER_COMMIT),
+          builders.invocation(),
+      ],
+  )
+
+
+def test_a_task_that_was_run_once_has_one_scored_attempt(tmp_path):
+  folders = builders.write_evaluations(tmp_path, per_setting=2)
+
+  assert attempts_of(folders) == {"scored": 1, "skipped": 0}
+  assert attempts_of(folders, position=2) == {"scored": 1, "skipped": 0}
+
+
+def test_a_retry_after_an_infrastructure_failure_is_a_skipped_attempt(
+    tmp_path,
+):
+  folders = builders.write_evaluations(tmp_path, per_setting=2)
+  rewrite(folders[0], "ST", 1, skip_record, run_ts=builders.EARLIER_RUN_TS)
+  two_invocations(folders[0])
+
+  assert attempts_of(folders) == {"scored": 1, "skipped": 1}
+  assert attempts_of(folders, position=2) == {"scored": 1, "skipped": 0}
+
+
+def test_a_task_run_again_after_a_scored_result_has_two_scored_attempts(
+    tmp_path,
+):
+  folders = builders.write_evaluations(tmp_path, per_setting=2)
+  rewrite(folders[0], "ST", 1, another_run, run_ts=builders.EARLIER_RUN_TS)
+  two_invocations(folders[0])
+
+  assert attempts_of(folders) == {"scored": 2, "skipped": 0}
+
+
+def test_a_trajectory_that_was_scored_twice_is_one_attempt(tmp_path):
+  # `--force_score` copies a result to a new file and scores it again.
+  folders = builders.write_evaluations(tmp_path, per_setting=2)
+  rewrite(
+      folders[0],
+      "ST",
+      1,
+      lambda record: record.update(final_assertion_outcome=False),
+      run_ts=builders.EARLIER_RUN_TS,
+  )
+  two_invocations(folders[0])
+
+  assert attempts_of(folders) == {"scored": 1, "skipped": 0}
+
+
+def test_an_attempt_whose_file_is_gone_is_counted_from_its_report(tmp_path):
+  # `--force` deletes the earlier result files of a case; the outcome reports
+  # of the earlier invocations still say what happened to it.
+  folders = builders.write_evaluations(tmp_path, per_setting=2)
+  sample = sample_of("ST", 1)
+  write_attempt_report(
+      folders[0],
+      builders.EARLIER_RUN_TS,
+      [(sample, "ordinary_model_outcome")],
+      modes={sample: "fresh_inference"},
+  )
+  write_attempt_report(
+      folders[0],
+      "20261126_090000_000000-0badc0de",
+      [(sample, "transient_infra")],
+  )
+  # The report of the invocation that wrote the submitted file adds nothing.
+  write_attempt_report(
+      folders[0],
+      builders.RUN_TS,
+      [
+          (sample, "ordinary_model_outcome"),
+          (sample_of("ST", 2), "ordinary_model_outcome"),
+      ],
+  )
+
+  assert attempts_of(folders) == {"scored": 2, "skipped": 1}
+  assert attempts_of(folders, position=2) == {"scored": 1, "skipped": 0}
+
+
+@pytest.mark.parametrize(
+    "mode",
+    ["historical_assertion_recheck", "score_only_reused", "fully_resumed"],
+)
+def test_an_invocation_that_did_not_run_the_model_made_no_attempt(
+    tmp_path, mode
+):
+  folders = builders.write_evaluations(tmp_path, per_setting=1)
+  sample = sample_of("ST", 1)
+  write_attempt_report(
+      folders[0],
+      LATER_RUN_TS,
+      [(sample, "ordinary_model_outcome")],
+      modes={sample: mode},
+  )
+
+  assert attempts_of(folders) == {"scored": 1, "skipped": 0}
+
+
+def test_the_reports_of_another_model_do_not_count(tmp_path):
+  folders = builders.write_evaluations(tmp_path, per_setting=1)
+  write_attempt_report(
+      folders[0],
+      builders.EARLIER_RUN_TS,
+      [(sample_of("ST", 1), "ordinary_model_outcome")],
+      model_dir="another-model",
+  )
+
+  assert attempts_of(folders) == {"scored": 1, "skipped": 0}
+
+
+def test_an_unreadable_earlier_file_counts_as_a_skipped_attempt(tmp_path):
+  folders = builders.write_evaluations(tmp_path, per_setting=1)
+  earlier = rewrite(
+      folders[0], "ST", 1, another_run, run_ts=builders.EARLIER_RUN_TS
+  )
+  earlier.write_text("{", encoding="utf-8")
+  two_invocations(folders[0])
+
+  assert attempts_of(folders) == {"scored": 1, "skipped": 1}

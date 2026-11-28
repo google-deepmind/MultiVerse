@@ -2506,3 +2506,68 @@ def test_a_trajectory_with_a_limit_that_is_none_is_reported(valid, tmp_path):
   assert archive_errors(document, members, tmp_path) == [
       f"{IF_TASK}: model_call_timeout_seconds is not a limit"
   ]
+
+
+# ---------------------------------------------------------------------------
+# The attempts of a task.
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "attempts",
+    [
+        None,
+        2,
+        {"scored": 1},
+        {"scored": 1, "skipped": 0, "other": 0},
+        {"scored": 0, "skipped": 0},
+        {"scored": 1, "skipped": -1},
+        {"scored": 1.0, "skipped": 0},
+        {"scored": True, "skipped": 0},
+        {"scored": 1001, "skipped": 0},
+    ],
+)
+def test_attempts_that_are_no_counts_are_refused(valid, attempts):
+  document, _ = valid
+  document["tasks"][IF_TASK]["attempts"] = attempts
+
+  assert only(submission_errors(document)) == (
+      f"tasks.{IF_TASK}.attempts must count the scored attempts (at least 1)"
+      " and the skipped attempts of the task"
+  )
+
+
+def test_a_task_without_attempts_is_refused(valid):
+  document, _ = valid
+  del document["tasks"][IF_TASK]["attempts"]
+
+  assert only(submission_errors(document)) == f"tasks.{IF_TASK} lacks attempts"
+
+
+def test_the_tasks_that_were_run_again_are_counted_by_the_reason(valid):
+  document, _ = valid
+  tasks = document["tasks"]
+  first, second, third = sorted(tasks)[:3]
+  assert fmt.attempt_totals(tasks) == {
+      "rerun_after_score": 0,
+      "retried_after_skip": 0,
+  }
+
+  tasks[first]["attempts"] = {"scored": 3, "skipped": 0}
+  tasks[second]["attempts"] = {"scored": 1, "skipped": 2}
+  tasks[third]["attempts"] = {"scored": 2, "skipped": 1}
+
+  assert fmt.attempt_totals(tasks) == {
+      "rerun_after_score": 2,
+      "retried_after_skip": 2,
+  }
+  assert submission_errors(document) == []
+
+
+def test_the_attempts_of_a_task_are_no_part_of_its_trajectory(valid, tmp_path):
+  # The archive holds the newest result of a task and says nothing about the
+  # earlier attempts, so the counts do not make it disagree with a score file.
+  document, members = valid
+  document["tasks"][IF_TASK]["attempts"] = {"scored": 4, "skipped": 2}
+
+  assert archive_errors(document, members, tmp_path) == []

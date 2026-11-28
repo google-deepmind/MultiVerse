@@ -293,7 +293,8 @@ the evaluations are complete and were run under the settings of the
 leaderboard's entries. It prints the success rates and writes two files to
 `output/submissions/<entry>/`: a score file with the verdict of every check
 for each task, and a trajectory archive with the trajectory and the verifier
-votes of each task. Nothing leaves your machine at this step.
+votes of each task. The score file also counts how often each task was
+attempted. Nothing leaves your machine at this step.
 
 **3. Publish.** Run the same command with `--publish` and a place for the
 trajectory archive:
@@ -318,7 +319,8 @@ validation tasks, state the leaderboard's settings, and agree with the
 verifier votes in the trajectory archive. A maintainer then merges the pull
 request, and the leaderboard is rebuilt with the new entry. The scores are the
 submitter's own: the run is not repeated, and the public trajectory archive
-lets anyone inspect it.
+lets anyone inspect it. An entry whose tasks were run again after a scored
+result shows how many.
 
 The [submission guide](docs/leaderboard-submission.md) describes the
 conditions, the checks, what becomes public, and both files.

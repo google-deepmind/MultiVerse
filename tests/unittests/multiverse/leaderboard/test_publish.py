@@ -944,3 +944,16 @@ def test_a_token_the_fork_refuses_is_not_retried(valid):
   assert waits == []
   assert len(github.bodies("POST", "/git/refs")) == 1
   assert github.bodies("POST", "/merge-upstream") == []
+
+
+def test_the_pull_request_names_the_tasks_that_were_run_again(valid):
+  document, _ = valid
+  first, second = sorted(document["tasks"])[:2]
+  document["tasks"][first]["attempts"] = {"scored": 2, "skipped": 0}
+  document["tasks"][second]["attempts"] = {"scored": 1, "skipped": 3}
+
+  body = publish.pull_request_body(document)
+
+  assert "| Tasks run again after a scored result | 1 |" in body
+  assert "| Tasks retried after an infrastructure failure | 1 |" in body
+  assert "| Limit on one model request | 240 s |" in body

@@ -858,3 +858,20 @@ def test_model_id_names_the_entry_and_its_files(
       "other_id-bare.json",
       "other_id-bare.trajectories.tar.gz",
   ]
+
+
+def test_main_prints_how_many_tasks_were_run_again(
+    evaluation_folders, tmp_path, capsys, no_git
+):
+  assert run_main(evaluation_folders, tmp_path / "submission") == 0
+
+  printed = capsys.readouterr().out
+  assert (
+      "Tasks run again after a scored result: 0; tasks retried after an"
+      " infrastructure failure: 0. The newest result of a task is the one"
+      " submitted."
+  ) in printed
+  tasks = score_file(tmp_path / "submission")["tasks"]
+  assert {json.dumps(task["attempts"]) for task in tasks.values()} == {
+      '{"scored": 1, "skipped": 0}'
+  }

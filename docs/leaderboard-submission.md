@@ -142,6 +142,26 @@ numbers follow from the published trajectories:
   and for every task the verifier votes in it give the verdicts of the score
   file.
 
+## Attempts
+
+For every task, the score file states how often the task was attempted in its
+evaluation:
+
+- `scored`: the attempts that reached a score;
+- `skipped`: the attempts that ended as an infrastructure failure.
+
+Retrying a skipped case is part of a normal run. A task with more than one
+scored attempt was run again after it already had a result, for example with
+`--force` or `--retry_budgeted`. The newest result of a task is the one
+submitted, and the entry shows on the leaderboard how many tasks were run
+again after a scored result.
+
+`multiverse submit` counts the attempts from the result files and the outcome
+reports of the evaluation, and prints both totals. A result that was scored
+again without running the model (`--force_score`) is one attempt. An attempt
+whose result file was deleted by `--force` is counted from the outcome report
+of its invocation. Like the scores, the counts are the submitter's own.
+
 ## The score file
 
 A score file is one JSON object with `"format":
@@ -160,6 +180,7 @@ A score file is one JSON object with `"format":
 | `run.code` | `commits` of the invocations, `dirty` (always `false`), and `changed_paths`: the paths that differ from the public code, or `null` when the checkout that ran `multiverse submit` does not have the commits |
 | `run.datasets` | The sha256 of the task file of each setting |
 | `tasks.<task_id>` | `setting`, `passed`, `checks`, `termination`, `model_calls`, `tool_calls`, `turns`, and `trajectory_sha256` of the task's file in the archive |
+| `tasks.<task_id>.attempts` | `scored` and `skipped`: how often the task reached a score and how often it was skipped in its evaluation |
 | `tasks.<task_id>.checks` | `final_assertion`, `dblevel`, `inspection`, `rubrics`, each `pass`, `fail` or `not_applicable` |
 | `summary` | Passed and scored tasks for `Average` and each setting |
 | `trajectories` | `url`, `sha256` and `bytes` of the trajectory archive |

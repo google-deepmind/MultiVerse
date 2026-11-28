@@ -187,6 +187,14 @@ def pull_request_body(document: dict) -> str:
           f" {', '.join(commit[:12] for commit in run['code']['commits'])} |"
       ),
       (
+          "| Tasks run again after a scored result |"
+          f" {fmt.attempt_totals(document['tasks'])['rerun_after_score']} |"
+      ),
+      (
+          "| Tasks retried after an infrastructure failure |"
+          f" {fmt.attempt_totals(document['tasks'])['retried_after_skip']} |"
+      ),
+      (
           "| Limit on one model request | "
           + ", ".join(
               f"{limit} s" for limit in run["model_call_timeout_seconds"]

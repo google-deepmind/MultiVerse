@@ -67,6 +67,10 @@ _TOKEN_FIELDS = (
     "total_tokens",
 )
 _SECRET_NAME = re.compile(r"KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL", re.I)
+# How an outcome report names a case that reached a score, and an invocation
+# that ran the model for a case.
+_SCORED_CATEGORY = "ordinary_model_outcome"
+_FRESH_INFERENCE = "fresh_inference"
 
 
 @dataclasses.dataclass
@@ -100,16 +104,100 @@ def _read_json(path: str) -> Any:
     return json.load(handle)
 
 
-def _recorded_hashes(eval_dir: str) -> dict[str, str]:
-  """Map each result file an outcome report names to its recorded sha256."""
-  recorded: dict[str, tuple[tuple, str]] = {}
-  for path in glob.glob(os.path.join(eval_dir, "outcome_report.*.json")):
+def _outcome_reports(eval_dir: str) -> list[dict]:
+  """Return the readable outcome reports of an evaluation, one per invocation."""
+  reports = []
+  pattern = os.path.join(glob.escape(eval_dir), "outcome_report.*.json")
+  for path in sorted(glob.glob(pattern)):
     try:
       report = _read_json(path)
     except (OSError, ValueError):
       continue
-    if not isinstance(report, dict):
+    if isinstance(report, dict):
+      reports.append(report)
+  return reports
+
+
+def _attempted_cases(
+    reports: list[dict], model_dir: str
+) -> dict[str, list[tuple[str, bool]]]:
+  """Map each sample to the invocations that attempted it: (run_ts, scored).
+
+  An invocation that reached a score without running the model again, by
+  scoring a stored trajectory, made no attempt and is left out.
+  """
+  attempted: dict[str, list[tuple[str, bool]]] = {}
+  for report in reports:
+    run_ts = str(report.get("run_ts"))
+    modes = {}
+    declared = report.get("declared_cases")
+    for case in declared if isinstance(declared, list) else []:
+      if isinstance(case, dict) and case.get("model_dir") == model_dir:
+        modes[case.get("sample_id")] = case.get("execution_mode")
+    cases = report.get("cases")
+    for case in cases if isinstance(cases, list) else []:
+      if not isinstance(case, dict) or case.get("model_dir") != model_dir:
+        continue
+      sample = case.get("sample_id")
+      scored = case.get("category") == _SCORED_CATEGORY
+      if scored and modes.get(sample) not in (None, _FRESH_INFERENCE):
+        continue
+      attempted.setdefault(str(sample), []).append((run_ts, scored))
+  return attempted
+
+
+def _is_scored(record: Any) -> bool:
+  return (
+      isinstance(record, dict)
+      and not record.get("skipped")
+      and isinstance(record.get("final_assertion_outcome"), bool)
+  )
+
+
+def count_attempts(
+    versions: tuple[str, ...],
+    newest: dict,
+    attempted: list[tuple[str, bool]],
+) -> dict[str, int]:
+  """Count how often a case reached a score and how often it was skipped.
+
+  `versions` are the result files of the case, newest first, with `newest`
+  the content of the first, and `attempted` is what the outcome reports say
+  about the case. Two files with the same trajectory are one attempt that was
+  scored twice. An attempt whose result file is gone, as after `--force`, is
+  counted from the outcome report of its invocation.
+  """
+  scored_records, skipped, seen = [], 0, set()
+  for at, path in enumerate(versions):
+    seen.add(str(result_paths.split_result_filename(os.path.basename(path))[1]))
+    record = newest
+    if at:
+      try:
+        record = _read_json(path)
+      except (OSError, ValueError, RecursionError):
+        record = None
+    if _is_scored(record):
+      scored_records.append(record)
+    else:
+      skipped += 1
+  scored = len(scored_records)
+  if scored > 1:
+    scored = len({
+        fmt.sha256_hex(fmt.canonical_json(record.get("model_logs")))
+        for record in scored_records
+    })
+  for run_ts, was_scored in attempted:
+    if run_ts in seen:
       continue
+    scored += was_scored
+    skipped += not was_scored
+  return {"scored": scored, "skipped": skipped}
+
+
+def _recorded_hashes(reports: list[dict]) -> dict[str, str]:
+  """Map each result file an outcome report names to its recorded sha256."""
+  recorded: dict[str, tuple[tuple, str]] = {}
+  for report in reports:
     order = result_paths.run_timestamp_sort_key(report.get("run_ts"))
     cases = report.get("declared_cases")
     for case in cases if isinstance(cases, list) else []:
@@ -147,15 +235,18 @@ def _invocations(eval_dir: str) -> dict[str, dict]:
   return found
 
 
-def _model_folders(eval_dir: str) -> dict[str, dict[str, str]]:
-  """Map each model folder of an evaluation to its newest result files."""
+def _model_folders(eval_dir: str) -> dict[str, dict[str, tuple[str, ...]]]:
+  """Map each model folder of an evaluation to its result files.
+
+  The files of a sample are in order, the newest first.
+  """
   folders = {}
   for name in sorted(os.listdir(eval_dir)):
     path = os.path.join(eval_dir, name)
     if os.path.isdir(path):
-      latest = result_paths.latest_results_in_dir(path)
-      if latest:
-        folders[name] = latest
+      versions = result_paths.result_versions_in_dir(path)
+      if versions:
+        folders[name] = versions
   return folders
 
 
@@ -233,8 +324,11 @@ def collect_evaluation(
         " --action_model"
     )
     return None
-  ((model_dir, latest),) = folders.items()
-  recorded = _recorded_hashes(eval_dir)
+  ((model_dir, versions),) = folders.items()
+  latest = {sample: paths[0] for sample, paths in versions.items()}
+  reports = _outcome_reports(eval_dir)
+  recorded = _recorded_hashes(reports)
+  attempted = _attempted_cases(reports, model_dir)
   hashes = {
       dataset["sha256"]: name for name, dataset in reference["datasets"].items()
   }
@@ -315,6 +409,9 @@ def collect_evaluation(
       )
       continue
     collected.model_call_timeouts.add(limit)
+    entry["attempts"] = count_attempts(
+        versions[sample_id], record, attempted.get(sample_id, [])
+    )
     collected.tasks[task_id] = entry
     collected.members[task_id] = member
     _add_usage(collected, record)
@@ -365,11 +462,11 @@ def collect_evaluation(
   return setting
 
 
-def _folder_model(files: dict[str, str]) -> str | None:
+def _folder_model(files: dict[str, tuple[str, ...]]) -> str | None:
   """Return the action model of a model folder, from one of its result files."""
-  for path in files.values():
+  for versions in files.values():
     try:
-      record = _read_json(path)
+      record = _read_json(versions[0])
     except (OSError, ValueError):
       return None
     return _dig(record, "multiverse_inference_identity", ("action_model",))

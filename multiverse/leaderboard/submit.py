@@ -393,6 +393,13 @@ def main(argv: list[str] | None = None) -> int:
     print("Paths in which the code of the run differs from the public code:")
     for path in changed[:20]:
       print(f"  {path}")
+  totals = fmt.attempt_totals(document["tasks"])
+  print(
+      "Tasks run again after a scored result:"
+      f" {totals['rerun_after_score']}; tasks retried after an infrastructure"
+      f" failure: {totals['retried_after_skip']}. The newest result of a task"
+      " is the one submitted."
+  )
   limits = document["run"]["model_call_timeout_seconds"]
   if limits != [fmt.DEFAULT_MODEL_CALL_TIMEOUT_SECONDS]:
     print(

@@ -251,6 +251,7 @@ def submission(records=None, reference=REFERENCE):
   for record in records:
     task_id, kept, data = archive_member(record, reference)
     tasks[task_id] = fmt.task_entry(kept, kept["setting"], data)
+    tasks[task_id]["attempts"] = {"scored": 1, "skipped": 0}
     members[task_id] = data
   document = {
       "format": fmt.FORMAT,
