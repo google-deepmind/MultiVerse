@@ -1955,13 +1955,18 @@ class TestReleasedApiRuntimes(unittest.TestCase):
     )
 
     self.assertEqual(result.exit_code, 0, result.output)
-    mocks["model_check"].assert_called_once_with([
-        "openai/a-model-without-a-file",
-        multiverse_cli.DEFAULT_USER_SIMULATOR_MODEL,
-        multiverse_cli.DEFAULT_VERIFIER_MODEL,
-    ])
+    mocks["model_check"].assert_called_once_with(
+        [
+            "openai/a-model-without-a-file",
+            multiverse_cli.DEFAULT_USER_SIMULATOR_MODEL,
+            multiverse_cli.DEFAULT_VERIFIER_MODEL,
+        ],
+        opencode_models=(),
+    )
 
-  def test_eval_does_not_check_an_action_model_that_a_harness_calls(self):
+  def test_eval_checks_the_action_model_under_a_harness_as_well(self):
+    """A harness reads the same default settings, and whether a provider
+    accepts them does not depend on who sends the request."""
     result, mocks, _ = self._invoke_released_eval([
         "--action_models",
         "openai/a-model-without-a-file",
@@ -1972,10 +1977,47 @@ class TestReleasedApiRuntimes(unittest.TestCase):
     ])
 
     self.assertEqual(result.exit_code, 0, result.output)
-    mocks["model_check"].assert_called_once_with([
-        multiverse_cli.DEFAULT_USER_SIMULATOR_MODEL,
-        multiverse_cli.DEFAULT_VERIFIER_MODEL,
+    mocks["model_check"].assert_called_once_with(
+        [
+            "openai/a-model-without-a-file",
+            multiverse_cli.DEFAULT_USER_SIMULATOR_MODEL,
+            multiverse_cli.DEFAULT_VERIFIER_MODEL,
+        ],
+        opencode_models=(),
+    )
+
+  def test_eval_names_the_action_models_that_run_under_opencode(self):
+    """OpenCode needs the limits of a model, which have no default, so the
+    check is told which models it would run."""
+    result, mocks, _ = self._invoke_released_eval([
+        "--action_models",
+        "openai/a-model-without-a-file",
+        "--settings",
+        "ST",
+        "--harness",
+        "opencode",
     ])
+
+    self.assertEqual(result.exit_code, 0, result.output)
+    self.assertEqual(
+        mocks["model_check"].call_args.kwargs["opencode_models"],
+        ["openai/a-model-without-a-file"],
+    )
+
+  def test_the_check_command_lists_only_references_for_opencode(self):
+    completed = MagicMock(returncode=0)
+    with patch.object(
+        multiverse_cli.subprocess, "run", return_value=completed
+    ) as run:
+      multiverse_cli._check_default_settings_or_exit(
+          ["openai/a-model-without-a-file", "gemini_3_5_flash"],
+          opencode_models=["openai/a-model-without-a-file", "gemini_3_5_flash"],
+      )
+
+    command = run.call_args.args[0]
+    position = command.index("--opencode_models")
+    self.assertEqual(command[position + 1 :], ["openai/a-model-without-a-file"])
+    self.assertEqual(command[position - 1], "openai/a-model-without-a-file")
 
   def test_eval_hands_what_the_check_found_to_every_run(self):
     found = '{"openai/a-model-without-a-file":{"send_temperature":false}}'

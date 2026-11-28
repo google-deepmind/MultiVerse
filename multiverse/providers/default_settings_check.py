@@ -31,15 +31,22 @@ before any task, shows that at once:
 
 What the check finds is written as JSON (`--resolved_out`), and the launcher
 hands it to the run in `RESOLVED_DEFAULT_SETTINGS_ENV`, so that every request
-of the run uses the settings that were checked.
+of the run uses the settings that were checked. The built-in agent and the
+harness adapters read the same record, so the check holds for both.
+
+The context window and the output limit of a model are facts about the model
+and have no default. OpenCode cannot run a model without them, so a model
+without a configuration that is selected for OpenCode (`--opencode_models`)
+stops the command before any request is sent.
 
 Run as a module by `multiverse eval`:
 
   python -m multiverse.providers.default_settings_check MODEL [MODEL ...]
 
 The exit status is 1 when a provider rejects the settings, the model name or
-the credential, and 0 otherwise. A check that cannot be made (rate limit,
-server error, no connection) does not stop the evaluation.
+the credential, or when OpenCode lacks the limits of a model, and 0 otherwise.
+A check that cannot be made (rate limit, server error, no connection) does not
+stop the evaluation.
 """
 
 import argparse
@@ -256,9 +263,9 @@ def _attempt(model_name: str, info, resolved: dict) -> CheckOutcome:
 
 def check_model(model_name: str) -> CheckOutcome:
   """Check the default settings of one model without a configuration."""
-  from multiverse.model_registry.model_config import get_client_model_configuration
+  from multiverse.model_registry.model_config import get_model_configuration
 
-  info = get_client_model_configuration(model_name)
+  info = get_model_configuration(model_name)
   resolved = {}
   if info.provider == "anthropic" and info.max_tokens is None:
     limit = anthropic_output_limit(info)
@@ -398,10 +405,52 @@ def report(outcome: CheckOutcome, credential_values=()) -> str:
   )
 
 
+def opencode_limits_message(model_name: str) -> Optional[str]:
+  """Why OpenCode cannot run a model without a configuration, or None.
+
+  OpenCode takes the context window and the output limit of a model from its
+  model catalog, and a run builds that catalog from the model records. The
+  two limits have no default, so the record of a model without a
+  configuration lacks them. The verdict is the one of the catalog builder
+  that the run itself uses.
+  """
+  from multiverse.model_registry.harness_artifacts import build_opencode_catalog
+  from multiverse.model_registry.harness_artifacts import ModelArtifactError
+  from multiverse.model_registry.model_config import get_model_configuration
+
+  info = get_model_configuration(model_name)
+  try:
+    build_opencode_catalog(selected_model=info)
+  except ModelArtifactError as error:
+    if info.context_window is not None and info.max_output_tokens is not None:
+      return f"Error: {model_name}: OpenCode cannot run this model: {error}"
+    example = _EXAMPLE_BY_PROVIDER.get(info.provider, "an example")
+    return (
+        f"Error: {model_name} has no configuration file, and OpenCode needs the"
+        " context window and the output limit of a model. OpenCode reads both"
+        " from its model catalog, which a run builds from the configuration"
+        " files, and neither has a default.\n  Add a configuration file for"
+        " this model that states capabilities.context_window and"
+        " capabilities.max_output_tokens: copy"
+        f" multiverse/model_registry/configs/examples/{example}, and see"
+        " multiverse/model_registry/configs/README.md. The built-in agent and"
+        " the other harnesses do not need the two limits."
+    )
+  return None
+
+
 def check_models(
-    model_names: Sequence[str], *, resolved_out: Optional[str] = None
+    model_names: Sequence[str],
+    *,
+    resolved_out: Optional[str] = None,
+    opencode_models: Sequence[str] = (),
 ) -> int:
-  """Check every model that runs with the default settings; 0 or 1."""
+  """Check every model that runs with the default settings; 0 or 1.
+
+  `opencode_models` are the action models that run under OpenCode. One of
+  them that has no configuration stops the check before any request, because
+  no answer of a provider could make the run start.
+  """
   from multiverse.config import PROJECT_ROOT
   from multiverse.credentials.views import create_credential_snapshot
   from multiverse.credentials.views import install_credential_snapshot
@@ -414,6 +463,19 @@ def check_models(
   ]
   resolved = {}
   stopped = False
+  missing_limits = [
+      message
+      for message in (
+          opencode_limits_message(name)
+          for name in dict.fromkeys(opencode_models)
+          if name in selected
+      )
+      if message
+  ]
+  if missing_limits:
+    print("\n".join(missing_limits), file=sys.stderr, flush=True)
+    selected = []
+    stopped = True
   if selected:
     env_path = Path(
         os.environ.get("MULTIVERSE_ENV_FILE") or PROJECT_ROOT / ".env"
@@ -462,8 +524,18 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
       default=None,
       help="File for the settings that the run has to use, as JSON.",
   )
+  parser.add_argument(
+      "--opencode_models",
+      nargs="*",
+      default=(),
+      help="Action models that run under OpenCode, which needs their limits.",
+  )
   args = parser.parse_args(argv)
-  return check_models(args.models, resolved_out=args.resolved_out)
+  return check_models(
+      args.models,
+      resolved_out=args.resolved_out,
+      opencode_models=args.opencode_models,
+  )
 
 
 if __name__ == "__main__":

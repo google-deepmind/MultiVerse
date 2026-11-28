@@ -20,7 +20,6 @@
       "xhigh",
       "max"
     ],
-    "thinking_contract": "adaptive",
     "adaptive_thinking_required": true
   },
   "pricing": {

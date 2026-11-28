@@ -77,6 +77,7 @@ from multiverse.harnesses.opencode.trace import read_opencode_native_turns
 from multiverse.model_registry.model_config import get_model_configuration
 from multiverse.model_registry.model_config import get_provider_for_model_ref
 from multiverse.model_registry.model_config import ModelInfo
+from multiverse.model_registry.model_config import resolved_without_description
 from multiverse.model_registry.model_config import validate_vertex_disabled_for_model
 from multiverse.tool_server.simulation_time import extract_simulation_local_datetime
 from multiverse.tool_server.simulation_time import normalize_simulation_local_datetime
@@ -637,13 +638,19 @@ def build_opencode_config(
     provider_block.setdefault(selected_info.provider, {}).setdefault(
         "options", {}
     )["apiKey"] = ("{env:" + selected_info.api_key_env + "}")
+  # A model that no configuration describes has no declared limits to write a
+  # catalog row from; OpenCode then takes the model from its own catalog. Its
+  # reasoning options below come from the default settings all the same.
   selected_row = (
       selected_opencode_catalog_row(selected_info)
       if "/" in model
       and (
           model_info is not None
           or selected_info.context_window is not None
-          or selected_info.opencode_catalog is not None
+          or (
+              selected_info.opencode_catalog is not None
+              and not resolved_without_description(model)
+          )
       )
       else None
   )

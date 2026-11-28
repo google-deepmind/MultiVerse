@@ -886,7 +886,9 @@ def test_gemini_effective_wire_preserves_parallel_calls_and_high_effort(model):
   ] == [("provider-b", "lookup"), ("provider-a", "lookup")]
 
 
-def test_gemini_reasoning_formatter_is_exact_model_scoped():
+def test_gemini_reasoning_formatter_is_exact_model_scoped(monkeypatch):
+  from multiverse.model_registry import model_config
+
   source = SimpleNamespace(
       role="assistant",
       reasoning_content="private plan",
@@ -902,18 +904,40 @@ def test_gemini_reasoning_formatter_is_exact_model_scoped():
       "thinking_blocks": source.thinking_blocks,
   }]
 
-  assert (
-      normalize_gemini_reasoning_chat_messages(
-          [source], formatted, model="gemini/gemini-unreviewed"
-      )
-      == formatted
+  # A Gemini model that is declared as not reasoning is left as it is, and so
+  # is a model of another provider.
+  monkeypatch.setenv(
+      model_config.MODEL_CATALOG_SNAPSHOT_ENV,
+      json.dumps({
+          "gemini/gemini-plain": {
+              "provider": "google",
+              "supports_thinking": False,
+          }
+      }),
   )
-  assert (
+  model_config.get_model_configuration.cache_clear()
+  try:
+    assert (
+        normalize_gemini_reasoning_chat_messages(
+            [source], formatted, model="gemini/gemini-plain"
+        )
+        == formatted
+    )
+    assert (
+        normalize_gemini_reasoning_chat_messages(
+            [source], formatted, model="anthropic/claude-sonnet-4-6"
+        )
+        == formatted
+    )
+    # A Gemini model without a configuration reasons by default, so its
+    # reasoning has to arrive with the record that replays it exactly.
+    with pytest.raises(HarnessInternalError) as caught:
       normalize_gemini_reasoning_chat_messages(
-          [source], formatted, model="anthropic/claude-sonnet-4-6"
+          [source], formatted, model="gemini/gemini-without-a-file"
       )
-      == formatted
-  )
+    assert caught.value.error_kind == "gemini_reasoning_sidecar_missing"
+  finally:
+    model_config.get_model_configuration.cache_clear()
 
 
 def test_gemini_reasoning_formatter_fails_closed_on_projection_mismatch():

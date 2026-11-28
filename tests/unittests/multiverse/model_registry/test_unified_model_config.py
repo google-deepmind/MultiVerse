@@ -23,6 +23,7 @@ import pytest
 
 from multiverse.model_registry import model_config as models
 from multiverse.model_registry.harness_artifacts import build_model_policy
+from multiverse.model_registry.model_documents import model_document_paths
 from multiverse.vllm_deployment.config import load_profile_registry
 
 FIXTURE = (
@@ -192,7 +193,7 @@ def test_generated_editor_schema_accepts_shipped_shared_documents():
   schema = editor_schema()
   Draft202012Validator.check_schema(schema)
   validator = Draft202012Validator(schema)
-  for path in models.MODEL_CONFIG_DIR.glob("*.json"):
+  for path in model_document_paths(models.MODEL_CONFIG_DIR):
     validator.validate(json.loads(path.read_text()))
   validator.validate(json.loads(FIXTURE.read_text()))
 

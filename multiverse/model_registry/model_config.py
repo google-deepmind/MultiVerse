@@ -43,6 +43,7 @@ from multiverse.credentials.rotation import resolve_api_keys
 from multiverse.model_registry.model_documents import merge_variant_settings as _merge_variant_settings
 from multiverse.model_registry.model_documents import model_document_paths
 from multiverse.model_registry.model_documents import read_model_document
+from multiverse.model_registry.shared_settings import default_settings
 from multiverse.model_registry.shared_settings import ModelAdvanced
 from multiverse.model_registry.shared_settings import ModelCapabilities
 from multiverse.model_registry.shared_settings import ModelGeneration
@@ -53,6 +54,7 @@ from multiverse.model_registry.shared_settings import project_runtime_fields
 from multiverse.model_registry.shared_settings import replays_reasoning
 from multiverse.model_registry.shared_settings import require_full_declaration
 from multiverse.model_registry.shared_settings import with_default_declaration
+from multiverse.model_registry.shared_settings import with_default_local_record
 from multiverse.vllm_deployment.config import validate_model_deployment
 from multiverse.vllm_deployment.config import validate_vllm_client_settings
 
@@ -247,9 +249,10 @@ THINKING_EFFORT_LEVELS = ("minimal", "low", "medium", "high", "xhigh", "max")
 # every provider family accepts on every model. Anything else (Gemini Flash
 # minimal, GPT-5 minimal, Claude 4.6+ max, Claude 4.7+/GPT xhigh) is accepted
 # only when the model declares it; Anthropic has no minimal effort at all.
-_DEFAULT_THINKING_EFFORTS = ("low", "medium", "high")
-# Effort of a `provider/model` reference that no configuration describes.
-DEFAULT_REFERENCE_THINKING_LEVEL = "high"
+# The ladder is the one of the default settings file, configs/default.json.
+_DEFAULT_THINKING_EFFORTS = tuple(
+    default_settings()["capabilities"]["thinking_efforts"]
+)
 # What the check request found for the models of a run that have no
 # configuration, as JSON by `resolved_settings_key`. The launcher sets it for
 # the runner, and evaluator containers receive it by name.
@@ -938,6 +941,14 @@ def _registration_from_json(
   return ModelRegistration(**sections)
 
 
+def _registration_fields() -> dict[str, dataclasses.Field]:
+  return {
+      field.name: field
+      for field in dataclasses.fields(ModelRegistration)
+      if field.init
+  }
+
+
 def _load_model_registrations(
     config_dir: Path,
     *,
@@ -950,11 +961,7 @@ def _load_model_registrations(
   by alias. Model identities come from the JSON contents, independently of
   filenames. Enum names derive from stable aliases.
   """
-  fields = {
-      field.name: field
-      for field in dataclasses.fields(ModelRegistration)
-      if field.init
-  }
+  fields = _registration_fields()
   registrations = []
   aliases = {}
   member_names = {}
@@ -1613,50 +1620,26 @@ def _bind_vllm_route(info: ModelInfo, profile: str) -> ModelInfo:
 _UNCONFIGURED_REFERENCES: set = set()
 
 
-def _undescribed_native_model_info(provider: str, model_name: str) -> ModelInfo:
-  """The record of a native reference that nothing describes.
-
-  It states no reasoning, so a harness adapter adds no reasoning
-  configuration for it. MultiVerse's own clients do not send requests from
-  this record; see `get_client_model_configuration`.
-  """
-  return ModelInfo(
-      name=model_name,
-      provider=provider,
-      api_key_env=PROVIDER_API_KEY_ENVS[provider],
-      supports_thinking=False,
-      default_temperature=1.0,
-      max_tokens=None,
-      transport="native",
-  )
-
-
 def default_native_model_info(provider: str, model_name: str) -> ModelInfo:
-  """The default settings of a `provider/model` reference without a file.
+  """The settings of a `provider/model` reference that nothing describes.
 
-  MultiVerse's own clients run a model that nothing describes the way the
-  configured models run: reasoning on at high effort, temperature 1.0, no
-  output cap where the provider allows a request without one, and reasoning
-  carried over between the calls of a conversation. Anthropic takes its
-  request format from the model family (`CLAUDE_MANUAL_THINKING_PREFIXES`),
-  sends no temperature while it reasons, and requires a cap.
+  Such a model is a configuration that states only its name and provider:
+  the record is built by the same code as a configuration file, so every
+  setting is the default of configs/default.json. The built-in agent, the
+  user simulator, the verifiers and every harness adapter read this record.
 
   The check request of `multiverse.providers.default_settings_check` finds what
   a provider does not accept; `resolved_default_model_info` applies it.
   """
-  return ModelInfo(
-      name=model_name,
-      provider=provider,
-      api_key_env=PROVIDER_API_KEY_ENVS[provider],
-      default_temperature=1.0,
-      supports_thinking=True,
-      max_tokens=None,
-      thinking_level=DEFAULT_REFERENCE_THINKING_LEVEL,
-      transport="native",
-      supports_sampling=True,
-      replay_reasoning=replays_reasoning(provider, True),
-      responses_reasoning_replay=provider == "openai",
+  registration = _registration_from_json(
+      {
+          "alias": f"{provider}/{model_name}",
+          "name": model_name,
+          "provider": provider,
+      },
+      _registration_fields(),
   )
+  return registration.to_model_info()
 
 
 def resolved_settings_key(provider: str, model_name: str) -> str:
@@ -1738,29 +1721,13 @@ def resolved_without_description(
 def uses_default_settings(
     model_name: str, *, vllm_profile: Optional[str] = None
 ) -> bool:
-  """Whether MultiVerse's clients run this model with the default settings.
+  """Whether this model runs with the default settings alone.
 
   True for a `provider/model` reference of a native provider that neither a
   configuration file nor models.json describes.
   """
   get_model_configuration(model_name, vllm_profile=vllm_profile)
   return resolved_without_description(model_name, vllm_profile=vllm_profile)
-
-
-def get_client_model_configuration(
-    model_name: str, *, vllm_profile: Optional[str] = None
-) -> ModelInfo:
-  """The record that MultiVerse's own clients send requests from.
-
-  The built-in agent, the user simulator and the verifiers call models
-  through `ModelFactory`. For a model with a configuration this is the
-  record of `get_model_configuration`. A native reference that nothing
-  describes gets the default settings in its place.
-  """
-  info = get_model_configuration(model_name, vllm_profile=vllm_profile)
-  if uses_default_settings(model_name, vllm_profile=vllm_profile):
-    return resolved_default_model_info(info.provider, info.name)
-  return info
 
 
 @functools.lru_cache
@@ -1884,6 +1851,12 @@ def _get_model_configuration_cached(
               f"models.json native transport for {custom_key!r} requires a"
               " supported native provider"
           )
+        if transport != "vllm":
+          # A local record of an API provider states what differs from the
+          # default settings, as a configuration file does. The record owns
+          # the behavior of the model, so the same holds when the litellm/
+          # prefix selects it.
+          model_data = with_default_local_record(provider, model_data)
         name = model_data.get("name", default_name)
         route_profile = vllm_route_profile if transport == "vllm" else None
         default_key_env = PROVIDER_API_KEY_ENVS.get(provider, "not_needed")
@@ -1984,13 +1957,10 @@ def _get_model_configuration_cached(
     )
 
   # Layer 3c: recognized provider prefixes select first-party clients. Nothing
-  # describes this model; MultiVerse's own clients run it with the default
-  # settings (`get_client_model_configuration`).
+  # describes this model, so it runs with the default settings, on every path.
   if reference.transport == "native":
     _UNCONFIGURED_REFERENCES.add((model_name, vllm_profile))
-    return _undescribed_native_model_info(
-        reference.provider, reference.model_name
-    )
+    return resolved_default_model_info(reference.provider, reference.model_name)
 
   # Layer 4: unknown bare names pass through for harness resolution.
   print(

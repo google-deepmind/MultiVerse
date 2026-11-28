@@ -40,6 +40,18 @@ fresh per sample and are stopped after evaluation.
 
 `--action_models` sets the model for the external agent (the same flag the built-in `llm_agent` uses). All standard options apply: `--samples`, `--limit`, `--force`, etc.
 
+A harness reads the settings of the model from the same record as the built-in
+agent: the model's configuration if it has one, and otherwise the default
+settings in
+[`multiverse/model_registry/configs/default.json`](../multiverse/model_registry/configs/default.json)
+(reasoning at effort high, temperature 1.0). A `provider/model` reference
+without a configuration is therefore given the same settings under OpenClaw,
+OpenHands, and Hermes as with the built-in agent. OpenCode also needs the context window and
+the output limit of the model, which have no default, so `--harness opencode`
+requires a configuration that states `capabilities.context_window` and
+`capabilities.max_output_tokens`. The README lists the
+[models that the integrations have been run with](../README.md#tested-models-and-new-models).
+
 ## Docker images
 
 The shared evaluation and trusted-harness images are built automatically from

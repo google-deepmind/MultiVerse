@@ -19,8 +19,7 @@
       "high",
       "xhigh",
       "max"
-    ],
-    "thinking_contract": "adaptive"
+    ]
   },
   "pricing": {
     "input": 2,

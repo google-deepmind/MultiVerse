@@ -8,8 +8,7 @@
     "input_modalities": [
       "text",
       "image"
-    ],
-    "thinking_contract": "adaptive"
+    ]
   },
   "metadata": {
     "display_name": "Example anthropic adaptive"

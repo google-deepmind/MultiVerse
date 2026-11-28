@@ -5689,10 +5689,12 @@ class TestUpdateRunSnapshot(unittest.TestCase):
         },
     )
 
-  def test_identity_of_a_model_without_a_file_is_what_its_caller_sends(self):
-    """MultiVerse's clients run such a model with the default settings and
-    what the check request found; a harness gets the plain record. A result
-    is reused only for the settings it was produced with."""
+  def test_identity_of_a_model_without_a_file_holds_the_settings_it_runs_with(
+      self,
+  ):
+    """Such a model runs with the default settings and what the check request
+    found, under the built-in agent and under a harness alike. A result is
+    reused only for the settings it was produced with."""
     from multiverse.benchmark import runner as runner_mod
     from multiverse.model_registry import model_config
 
@@ -5722,13 +5724,10 @@ class TestUpdateRunSnapshot(unittest.TestCase):
     self.assertIs(built_in[name]["supports_thinking"], True)
     self.assertEqual(built_in[name]["thinking_level"], "HIGH")
     self.assertEqual(built_in[name]["default_temperature"], 1.0)
-    self.assertIs(under_harness[name]["supports_thinking"], False)
+    # One record for every caller.
+    self.assertEqual(built_in, under_harness)
     self.assertIsNone(without_temperature[name]["default_temperature"])
     self.assertNotEqual(built_in[name], without_temperature[name])
-    # A configured model is the same for both callers.
-    self.assertEqual(
-        built_in["gemini_3_1_pro_high"], under_harness["gemini_3_1_pro_high"]
-    )
 
   def test_model_route_identity_is_hashed_without_persisting_the_url(self):
     from multiverse.benchmark import runner as runner_mod

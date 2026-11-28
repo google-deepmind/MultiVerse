@@ -24,10 +24,13 @@ import copy
 from dataclasses import dataclass
 from dataclasses import fields
 from dataclasses import replace
+import functools
 import math
 from typing import Optional
 
 from multiverse.model_registry.harness_options import validate_options
+from multiverse.model_registry.model_documents import default_settings_for
+from multiverse.model_registry.model_documents import read_default_settings
 
 
 @dataclass(frozen=True)
@@ -68,12 +71,26 @@ class ModelGeneration:
 # of `with_default_declaration`; a vLLM configuration writes them.
 REQUIRED_CAPABILITIES = ("supports_thinking", "supports_sampling")
 
-# What a model of an API provider runs with unless its configuration says
-# otherwise. The same values describe a `provider/model` reference without a
-# configuration (`model_config.default_native_model_info`).
-DEFAULT_THINKING_EFFORTS = ("low", "medium", "high")
-DEFAULT_THINKING_LEVEL = "high"
+# The providers whose models have default settings. The defaults themselves
+# are not in code: they are read from configs/default.json, the one source
+# for a model without a configuration, for what a configuration leaves out,
+# and for the record that harness adapters read.
 API_PROVIDERS = frozenset({"openai", "anthropic", "google", "openrouter"})
+# Defaults that apply only to a model that reasons, and of these the ones
+# that apply only when it sends an effort (a manual-budget model sends none).
+_REASONING_DEFAULTS = frozenset({
+    "thinking_efforts",
+    "thinking_level",
+    "thinking_contract",
+    "responses_reasoning_replay",
+})
+_EFFORT_DEFAULTS = frozenset({"thinking_efforts", "thinking_level"})
+
+
+@functools.lru_cache(maxsize=None)
+def default_settings() -> dict:
+  """The default settings file, read once."""
+  return read_default_settings()
 
 
 @dataclass(frozen=True)
@@ -417,14 +434,15 @@ def require_full_declaration(data: dict) -> None:
 def with_default_declaration(data: dict) -> dict:
   """A configuration of an API provider, with what it leaves out filled in.
 
-  Such a file states only what differs from the defaults: the model reasons
-  at high effort on the ladder low, medium, high, takes a temperature, and,
-  for OpenAI, carries its reasoning over between the calls of a conversation.
-  A value that the file states, also an explicit null, is kept as it is, and
-  `require_full_declaration` then holds for the result.
+  Such a file states only what differs from the defaults of
+  configs/default.json. A value that the file states, also an explicit null,
+  is kept as it is, and `require_full_declaration` then holds for the result.
 
-  A manual-budget model sends no effort, so none is filled in for it. A
-  document of another provider is returned unchanged.
+  Whether a model reasons and whether it samples are filled in first, since
+  they decide which other defaults apply: a model that does not reason gets
+  no effort and no reasoning replay, and a manual-budget model, which sends a
+  token budget, gets no effort. A document of another provider is returned
+  unchanged.
   """
   if data.get("provider") not in API_PROVIDERS:
     return data
@@ -433,22 +451,64 @@ def with_default_declaration(data: dict) -> dict:
     if data.get(section) is None:
       data[section] = {}
   capabilities = data["capabilities"]
-  generation = data["generation"]
-  if not isinstance(capabilities, dict) or not isinstance(generation, dict):
+  if not isinstance(capabilities, dict) or not isinstance(
+      data["generation"], dict
+  ):
     return data
-  capabilities.setdefault("supports_thinking", True)
-  capabilities.setdefault("supports_sampling", True)
-  if capabilities["supports_thinking"] is not True:
-    return data
-  if (
+  defaults = default_settings_for(data["provider"], default_settings())
+  for flag in REQUIRED_CAPABILITIES:
+    if flag in defaults["capabilities"]:
+      capabilities.setdefault(flag, defaults["capabilities"][flag])
+  reasons = capabilities.get("supports_thinking") is True
+  if reasons and "thinking_contract" in defaults["capabilities"]:
+    # The request format decides whether an effort is sent at all.
+    capabilities.setdefault(
+        "thinking_contract", defaults["capabilities"]["thinking_contract"]
+    )
+  sends_effort = reasons and (
       capabilities.get("thinking_contract") != "manual_budget"
       or capabilities.get("thinking_effort_with_manual_budget") is True
-  ):
-    capabilities.setdefault("thinking_efforts", list(DEFAULT_THINKING_EFFORTS))
-    generation.setdefault("thinking_level", DEFAULT_THINKING_LEVEL)
-  if data["provider"] == "openai":
-    generation.setdefault("responses_reasoning_replay", True)
+  )
+  for section in ("capabilities", "generation"):
+    for field, value in defaults[section].items():
+      if field in _EFFORT_DEFAULTS and not sends_effort:
+        continue
+      if field in _REASONING_DEFAULTS and not reasons:
+        continue
+      data[section].setdefault(field, copy.deepcopy(value))
   return data
+
+
+def with_default_local_record(provider: str, record: dict) -> dict:
+  """A local `models.json` record of an API provider, with the defaults.
+
+  A local record is flat: the settings of the `capabilities` and `generation`
+  sections are its top-level keys. It states what differs from the default
+  settings and gets the rest by the rules of `with_default_declaration`, so
+  that a record that only caps the output, for example, keeps the reasoning
+  of the model. A record of another provider is returned unchanged.
+  """
+  if provider not in API_PROVIDERS:
+    return record
+  defaults = default_settings_for(provider, default_settings())
+  section_of = {
+      field: section
+      for section in ("capabilities", "generation")
+      for field in defaults[section]
+  }
+  # Stated values that decide which defaults apply.
+  section_of.setdefault("thinking_contract", "capabilities")
+  section_of["thinking_effort_with_manual_budget"] = "capabilities"
+  declaration = {"provider": provider, "capabilities": {}, "generation": {}}
+  for field, section in section_of.items():
+    if field in record:
+      declaration[section][field] = record[field]
+  filled = with_default_declaration(declaration)
+  result = dict(record)
+  for section in ("capabilities", "generation"):
+    for field, value in filled[section].items():
+      result.setdefault(field, value)
+  return result
 
 
 def parse_section(name: str, data: object):

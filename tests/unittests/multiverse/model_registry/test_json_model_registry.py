@@ -30,6 +30,7 @@ from multiverse.model_registry import model_config
 from multiverse.model_registry.model_config import _load_model_registrations
 from multiverse.model_registry.model_config import Model
 from multiverse.model_registry.model_config import MODEL_CONFIG_DIR
+from multiverse.model_registry.model_documents import model_document_paths
 
 
 def _record(default_alias="future_model", **overrides):
@@ -921,7 +922,7 @@ def _canonical_key_order(document: dict) -> list:
 def test_model_configs_use_one_canonical_key_order():
   """Every config lists keys in schema order, so files read the same way."""
   paths = [
-      *sorted(MODEL_CONFIG_DIR.glob("*.json")),
+      *model_document_paths(MODEL_CONFIG_DIR),
       *sorted((MODEL_CONFIG_DIR / "examples").glob("*.json")),
   ]
   assert paths

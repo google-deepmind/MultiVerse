@@ -43,8 +43,9 @@ def load_selection(args):
   from multiverse.model_registry.model_config import _load_model_registrations
   from multiverse.model_registry.model_config import Model
   from multiverse.model_registry.model_config import MODEL_CONFIG_DIR
+  from multiverse.model_registry.model_documents import model_document_paths
 
-  paths = sorted(MODEL_CONFIG_DIR.glob("*.json"))
+  paths = model_document_paths(MODEL_CONFIG_DIR)
   candidate = None
   selected_alias = None
   if args.model:

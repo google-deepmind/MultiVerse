@@ -123,7 +123,7 @@ _PROVIDER_REFERENCE_PREFIXES = (
 )
 
 
-def _check_default_settings_or_exit(model_names):
+def _check_default_settings_or_exit(model_names, opencode_models=()):
   """Stop before the image build when a provider rejects the default settings.
 
   A `provider/model` reference without a configuration file runs with the
@@ -131,6 +131,10 @@ def _check_default_settings_or_exit(model_names):
   provider accepts them; a rejection would otherwise fail every task in the
   same way. The check decides which references have no configuration, so
   nothing is started for a run that names aliases only.
+
+  `opencode_models` are the action models of a run under OpenCode. OpenCode
+  needs the limits of a model, which have no default, so one of them without
+  a configuration stops the command here as well.
 
   Returns what the check found that the run has to use (for example that a
   provider takes no temperature), as JSON text, or None when there is nothing.
@@ -142,19 +146,20 @@ def _check_default_settings_or_exit(model_names):
   ]
   if not references:
     return None
+  opencode_references = [name for name in references if name in opencode_models]
   with tempfile.TemporaryDirectory() as directory:
     resolved_path = Path(directory) / "resolved.json"
-    completed = subprocess.run(
-        [
-            sys.executable,
-            "-m",
-            "multiverse.providers.default_settings_check",
-            "--resolved_out",
-            str(resolved_path),
-            *references,
-        ],
-        check=False,
-    )
+    command = [
+        sys.executable,
+        "-m",
+        "multiverse.providers.default_settings_check",
+        "--resolved_out",
+        str(resolved_path),
+        *references,
+    ]
+    if opencode_references:
+      command += ["--opencode_models", *opencode_references]
+    completed = subprocess.run(command, check=False)
     if completed.returncode != 0:
       sys.exit(1)
     try:
@@ -800,15 +805,14 @@ def eval(
       _preflight_dataset_or_exit(reference)
     _preflight_samples_or_exit(samples, reference)
 
-  # Under a harness the action model is called by the harness, not by the
-  # client that the check request uses.
+  # The check asks the provider itself, so it also holds for a model that a
+  # harness calls: the harness reads the same default settings.
   resolved_default_settings = None
   if not no_model_check:
-    resolved_default_settings = _check_default_settings_or_exit([
-        *([] if harness else models_list),
-        user_simulator_model,
-        verifier_model,
-    ])
+    resolved_default_settings = _check_default_settings_or_exit(
+        [*models_list, user_simulator_model, verifier_model],
+        opencode_models=models_list if harness == "opencode" else (),
+    )
 
   click.echo(f"### Building Docker image (content: {content_tar})... ###")
   try:

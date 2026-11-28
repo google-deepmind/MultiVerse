@@ -72,13 +72,82 @@ def read_json_object(path: Path) -> dict:
   return value
 
 
+# The one file in the configuration directory that describes no model: the
+# default settings of every model of an API provider. A model without a
+# configuration runs with them, a configuration states only what differs from
+# them, and harness adapters read the same record.
+DEFAULT_SETTINGS_FILE = "default.json"
+DEFAULT_SETTINGS_PATH = (
+    Path(__file__).resolve().parent / "configs" / DEFAULT_SETTINGS_FILE
+)
+_DEFAULT_SETTING_FIELDS = {
+    "capabilities": frozenset({
+        "supports_thinking",
+        "supports_sampling",
+        "thinking_efforts",
+        "thinking_contract",
+    }),
+    "generation": frozenset(
+        {"thinking_level", "default_temperature", "responses_reasoning_replay"}
+    ),
+}
+
+
+def _validate_default_sections(settings: dict, path: str) -> None:
+  for section, value in settings.items():
+    location = f"{path}{section}"
+    if section not in _DEFAULT_SETTING_FIELDS:
+      raise ValueError(f"{location}: unknown section")
+    if not isinstance(value, dict):
+      raise ValueError(f"{location}: expected an object")
+    unknown = value.keys() - _DEFAULT_SETTING_FIELDS[section]
+    if unknown:
+      raise ValueError(
+          f"{location}.{sorted(unknown)[0]}: not a setting with a default"
+      )
+
+
+def read_default_settings(path: Path = DEFAULT_SETTINGS_PATH) -> dict:
+  """Read the default settings file.
+
+  `capabilities` and `generation` hold the defaults of every API provider;
+  `providers.<provider>` holds the ones of a single provider.
+  """
+  try:
+    settings = read_json_object(path)
+    providers = settings.pop("providers", {})
+    if not isinstance(providers, dict):
+      raise ValueError("providers: expected an object")
+    _validate_default_sections(settings, "")
+    for provider, overrides in providers.items():
+      if not isinstance(overrides, dict):
+        raise ValueError(f"providers.{provider}: expected an object")
+      _validate_default_sections(overrides, f"providers.{provider}.")
+  except (OSError, ValueError) as error:
+    raise ValueError(f"{path}: {error}") from error
+  return {**settings, "providers": providers}
+
+
+def default_settings_for(provider: str, defaults: dict) -> dict:
+  """The default sections of one provider: the shared ones, then its own."""
+  merged = {
+      section: copy.deepcopy(defaults.get(section, {}))
+      for section in _DEFAULT_SETTING_FIELDS
+  }
+  for section, overrides in (
+      defaults.get("providers", {}).get(provider, {}).items()
+  ):
+    merged[section].update(copy.deepcopy(overrides))
+  return merged
+
+
 def model_document_paths(directory: Path, paths=None) -> list[Path]:
   if not directory.is_dir():
     raise ValueError(f"model configuration directory is missing: {directory}")
   result = [
       p
       for p in sorted(paths if paths is not None else directory.glob("*.json"))
-      if p.is_file()
+      if p.is_file() and p.name != DEFAULT_SETTINGS_FILE
   ]
   if not result:
     raise ValueError(

@@ -1,0 +1,27 @@
+{
+  "capabilities": {
+    "supports_thinking": true,
+    "thinking_efforts": [
+      "low",
+      "medium",
+      "high"
+    ],
+    "supports_sampling": true
+  },
+  "generation": {
+    "thinking_level": "high",
+    "default_temperature": 1.0
+  },
+  "providers": {
+    "anthropic": {
+      "capabilities": {
+        "thinking_contract": "adaptive"
+      }
+    },
+    "openai": {
+      "generation": {
+        "responses_reasoning_replay": true
+      }
+    }
+  }
+}

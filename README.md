@@ -25,7 +25,8 @@ MultiVerse evaluates tool-using agents in simulated application environments.
 Tasks combine user requests, developer instructions, and database state. Agents
 interact with debranded APIs, and the evaluator checks their final state,
 responses, and instruction following. The framework supports single-turn and
-multi-turn tasks, a built-in agent, and external agent harnesses.
+multi-turn tasks, a built-in agent (the bare harness of the paper), and
+external agent harnesses.
 
 This checkout releases debranded **APIs v1.0.0 and v1.1.0**. Select the API
 version matching your data release. The benchmark tasks are the Hugging Face
@@ -348,6 +349,55 @@ The [vLLM guide](tools/vllm/README.md) covers each step, running the server
 and the evaluation on two machines, what to do when the server stops, and what
 a run records about the server.
 
+## Evaluating a model under a harness
+
+With `--harness`, an agent harness runs the model in place of the built-in
+agent: `opencode`, `openclaw`, `openhands`, or `hermes`.
+
+```bash
+multiverse eval \
+  --eval_name debug-run-openhands \
+  --action_models openai/gpt-6-luna \
+  --harness openhands \
+  --settings ST \
+  --limit 1
+```
+
+The settings of a model have one source, whichever agent runs it: the model's
+configuration if it has one, and otherwise the default settings in
+[`multiverse/model_registry/configs/default.json`](multiverse/model_registry/configs/default.json).
+The built-in agent and the four harness integrations read the same record, and
+the check request before the image build is sent for a model under a harness
+as well. Each harness then sends the settings through its own client, and
+keeps its own budgets for one call and for the context.
+
+OpenCode needs two values that have no default. It takes the context window
+and the output limit of a model from its model catalog, which a run builds
+from the model configurations. With `--harness opencode`, a model without a
+configuration therefore stops the command before the image is built, with a
+message that names the two fields to state.
+
+The [external harness guide](docs/harnesses.md) describes the images and the
+options of each harness.
+
+### Tested models and new models
+
+The integration of a harness with a model breaks easily. Every harness has its
+own client code for each provider, and a newly released model often comes with
+request fields or response formats that a harness does not handle yet. The
+integrations here are made to accept as many models as possible, but expect
+some debugging when you run a new model under a harness. They have been run
+with the models below, each under all four harnesses, and each of these models
+has a shipped configuration:
+
+- OpenAI: GPT 5.4, GPT 5.6 Sol, GPT 6 Astra, GPT 6.1 Sol
+- Anthropic: Claude Opus 4.6, Claude Sonnet 5, Claude Fable 5, Claude Sonnet
+  5.5, Claude Opus 5.5, Claude Fable 5.1
+- Google: Gemini 3 Flash, Gemini 3.1 Pro, Gemini 3.5 Flash, Gemini 3.8 Flash,
+  Gemini 4 Argon
+- OpenRouter: Kimi K3, GLM 5.2, GLM 5.3, DeepSeek V4 Flash, DeepSeek V4.1
+  Flash, GPT-OSS 120B, Nemotron 3 Super, Qwen3.6 35B
+
 ## Selecting tasks and models
 
 `--settings` takes one task setting or a comma-separated list of them, and an
@@ -374,16 +424,19 @@ in one of two ways:
   providers are `openai`, `anthropic`, `google`, and `openrouter`. This is
   all that a model needs. It runs with the default settings: reasoning on at
   high effort, temperature 1.0, no limit below the model's own on input and
-  output, and its reasoning carried over between the calls of a task.
+  output, and its reasoning carried over between the calls of a task. The
+  default settings are stated in one file,
+  [`multiverse/model_registry/configs/default.json`](multiverse/model_registry/configs/default.json),
+  and every agent reads them from it, the built-in one and the harnesses.
 - **The alias of a model configuration**, such as `gemini_3_1_pro_high`. A
   configuration is one JSON file in
   [`multiverse/model_registry/configs/`](multiverse/model_registry/configs/) for a model that
   departs from the defaults: one that takes no reasoning setting, a lower
-  effort, or stated limits. The repository ships configurations for a number
-  of models, and a `provider/model` reference to one of them uses its file.
-  The [model configuration guide](multiverse/model_registry/configs/README.md)
-  describes how to add one. OpenCode requires a configuration, since it needs
-  the limits of the model.
+  effort, or stated limits. It states only what differs from `default.json`.
+  The repository ships configurations for a number of models, and a
+  `provider/model` reference to one of them uses its file. The
+  [model configuration guide](multiverse/model_registry/configs/README.md) describes
+  how to add one.
 
 For a model without a configuration, `multiverse eval` sends its provider one
 check request with the default settings before the image is built. If the
@@ -392,26 +445,14 @@ the provider's answer and the example configuration to start from; a model
 name that the provider does not serve and a key that it does not accept stop
 the command in the same way. A provider that rejects only the temperature
 does not stop it: the run then sends no temperature, and the provider's own
-applies. `--no_model_check` skips the request. Under a harness the action
-model is not checked, because the harness sends its requests itself.
+applies. `--no_model_check` skips the request. The request is sent for every
+model without a configuration: the action model, with or without a harness,
+the user simulator, and the verifier.
 
 With `--harness`, the model runs inside OpenCode, OpenClaw, OpenHands, or
-Hermes; see the [external harness guide](docs/harnesses.md). The integration
-of a harness with a model breaks easily. Every harness has its own client code
-for each provider, and a newly released model often comes with request fields
-or response formats that a harness does not handle yet. The integrations here
-are made to accept as many models as possible, but expect some debugging when
-you run a new model under a harness. They have been run with the models
-below, each under all four harnesses, and each of these models has a shipped
-configuration:
-
-- OpenAI: GPT 5.4, GPT 5.6 Sol, GPT 6 Astra, GPT 6.1 Sol
-- Anthropic: Claude Opus 4.6, Claude Sonnet 5, Claude Fable 5, Claude Sonnet
-  5.5, Claude Opus 5.5, Claude Fable 5.1
-- Google: Gemini 3 Flash, Gemini 3.1 Pro, Gemini 3.5 Flash, Gemini 3.8 Flash,
-  Gemini 4 Argon
-- OpenRouter: Kimi K3, GLM 5.2, GLM 5.3, DeepSeek V4 Flash, DeepSeek V4.1
-  Flash, GPT-OSS 120B, Nemotron 3 Super, Qwen3.6 35B
+Hermes. See [evaluating a model under a harness](#evaluating-a-model-under-a-harness)
+for the settings that a harness reads, and for the models that the harness
+integrations have been run with.
 
 `--user_simulator_model` selects the model that plays the user in multi-turn
 tasks (default `gemini_3_5_flash`), and `--verifier_model` selects the model of

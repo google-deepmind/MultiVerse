@@ -30,6 +30,7 @@ from multiverse.model_registry.model_config import Model
 from multiverse.model_registry.model_config import MODEL_CONFIG_DIR
 from multiverse.model_registry.model_config import ModelConfig
 from multiverse.model_registry.model_config import ModelRegistration
+from multiverse.model_registry.model_documents import model_document_paths
 from multiverse.model_registry.shared_settings import ModelAdvanced
 from multiverse.model_registry.shared_settings import ModelCapabilities
 from multiverse.model_registry.shared_settings import ModelGeneration
@@ -57,7 +58,7 @@ def test_every_builtin_uses_sections_without_flat_duplicate_fields():
       "litellm_model_registration",
       "litellm_reasoning_registration",
   }
-  files = sorted(MODEL_CONFIG_DIR.glob("*.json"))
+  files = model_document_paths(MODEL_CONFIG_DIR)
   assert files
   for path in files:
     record = json.loads(path.read_text())

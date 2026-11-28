@@ -29,8 +29,6 @@ from multiverse.model_registry.exceptions import ModelNotSupportedError
 from multiverse.model_registry.model_config import _log_api_key_resolution
 from multiverse.model_registry.model_config import get_model_configuration
 from multiverse.model_registry.model_config import ModelInfo
-from multiverse.model_registry.model_config import resolved_default_model_info
-from multiverse.model_registry.model_config import resolved_without_description
 from multiverse.model_registry.provider_contracts import api_provider
 from multiverse.providers.anthropic_client import AnthropicClient
 from multiverse.providers.gemini_client import GeminiClient
@@ -133,12 +131,6 @@ class ModelFactory:
       model_name = model_name.lower()
 
     model_info = get_model_configuration(model_name, vllm_profile=vllm_profile)
-    # A `provider/model` reference that nothing describes is sent with the
-    # default settings, not from its empty record.
-    if resolved_without_description(model_name, vllm_profile=vllm_profile):
-      model_info = resolved_default_model_info(
-          model_info.provider, model_info.name
-      )
 
     if model_info.provider == "unknown":
       raise ModelNotSupportedError(

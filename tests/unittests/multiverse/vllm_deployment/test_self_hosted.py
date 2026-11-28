@@ -25,6 +25,7 @@ from multiverse.credentials.views import DEFAULT_LOCAL_VLLM_API_BASE
 from multiverse.credentials.views import DEFAULT_LOCAL_VLLM_PORT
 from multiverse.credentials.views import validate_vllm_base
 from multiverse.model_registry import model_config
+from multiverse.model_registry.model_documents import model_document_paths
 from multiverse.vllm_deployment.config import load_profile_registry
 from multiverse.vllm_deployment.config import ModelProfile
 from multiverse.vllm_deployment.self_hosted import eval_name_for
@@ -80,7 +81,7 @@ def with_short_example(tmp_path, monkeypatch):
   """Register the self-hosted example as a user would: copy it in."""
   directory = tmp_path / "configs"
   directory.mkdir()
-  for path in model_config.MODEL_CONFIG_DIR.glob("*.json"):
+  for path in model_document_paths(model_config.MODEL_CONFIG_DIR):
     (directory / path.name).write_bytes(path.read_bytes())
   example = REPOSITORY_ROOT / EXAMPLE_CONFIG
   (directory / "my-model.json").write_bytes(example.read_bytes())

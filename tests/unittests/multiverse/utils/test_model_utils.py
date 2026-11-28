@@ -1165,23 +1165,29 @@ class TestMakeOpenhandsReasoningConfig(unittest.TestCase):
         _NO_SAMPLING_ADAPTIVE_CLAUDE,
     )
 
-  def test_unregistered_claude_ids_get_no_thinking(self):
-    # These ids declare no thinking (or level): they are plain sampling
-    # requests, as the native client sends. No adaptive thinking or default
-    # effort is inferred from the name prefix.
+  def test_claude_ids_without_a_configuration_get_the_default_reasoning(self):
+    # A model that no configuration describes runs with the default
+    # settings, under a harness as under the built-in agent: for Anthropic,
+    # adaptive thinking at high effort. The format comes from the default
+    # settings file, never from a guess on the model name.
+    adaptive_high = {
+        "thinking": {"type": "adaptive", "display": "summarized"},
+        "output_config": {"effort": "high"},
+        "allowed_openai_params": ["output_config"],
+    }
     for model in ("anthropic/claude-opus-4-7", "anthropic/claude-opus-4-8"):
       self.assertEqual(
           make_openhands_reasoning_config(model),
+          {"reasoning_effort": None, "extended_thinking_budget": 0},
+      )
+      self.assertEqual(make_litellm_reasoning_kwargs(model), adaptive_high)
+      self.assertEqual(
+          make_opencode_reasoning_options(model),
           {
-              "reasoning_effort": None,
-              "extended_thinking_budget": 0,
-              "temperature": 1.0,
-              "capability_overrides": {"supports_sampling_params": True},
+              "thinking": {"type": "adaptive", "display": "summarized"},
+              "effort": "high",
           },
       )
-      self.assertEqual(make_openhands_chat_reasoning_overrides(model), {})
-      self.assertEqual(make_litellm_reasoning_kwargs(model), {})
-      self.assertEqual(make_opencode_reasoning_options(model), {})
 
   def test_budgeted_thinking_claude_pinned_high(self):
     # The thinking policy explicitly selects high effort.
@@ -1408,13 +1414,15 @@ class TestOpenhandsReasoningReplayRegistration(unittest.TestCase):
         register_openhands_reasoning_replay_models(
             f"gemini/gemini-{version}-flash"
         )
-      register_openhands_reasoning_replay_models("gemini/gemini-unreviewed")
+      # A Gemini model without a configuration reasons by default, so it
+      # replays its thought signatures like the configured ones.
+      register_openhands_reasoning_replay_models("gemini/gemini-without-a-file")
 
     self.assertEqual(
         model_features.SEND_REASONING_CONTENT_MODELS.count(model), 1
     )
-    self.assertNotIn(
-        "gemini/gemini-unreviewed",
+    self.assertIn(
+        "gemini/gemini-without-a-file",
         model_features.SEND_REASONING_CONTENT_MODELS,
     )
     self.assertNotIn("gemini", model_features.SEND_REASONING_CONTENT_MODELS)

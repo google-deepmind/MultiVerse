@@ -16,8 +16,7 @@
       "medium",
       "high",
       "max"
-    ],
-    "thinking_contract": "adaptive"
+    ]
   },
   "pricing": {
     "input": 5,

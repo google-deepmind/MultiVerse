@@ -19,6 +19,12 @@ named as `provider/model` without a file, for example
 | Input | No limit below the model's own |
 | Reasoning between the calls of a task | Carried over |
 
+The defaults are stated in one file in this directory,
+[`default.json`](default.json). Every agent reads them from it: the built-in
+agent, the user simulator, the verifiers, and the four harness integrations.
+A model without a configuration is handled as a configuration that states
+only `alias`, `name` and `provider`, so the two cannot differ.
+
 Before the image build, `multiverse eval` sends the provider of such a model
 one check request with these settings and one tool:
 
@@ -38,14 +44,20 @@ one check request with these settings and one tool:
 - A model name that the provider does not serve, and a key that it does not
   accept, stop the command as well.
 
-`--no_model_check` skips the request. The defaults are then sent as they are,
-and an Anthropic model gets an output cap of 64,000 tokens.
+The request is sent for the action model under a harness as well, because the
+harness sends the same settings. `--no_model_check` skips the request. The
+defaults are then sent as they are, and an Anthropic model gets an output cap
+of 64,000 tokens.
 
 Write a configuration for a model that departs from these defaults, for a
 lower effort or a second variant of a model, for OpenRouter host pins, for a
-vLLM deployment, and for a run under an external harness. A harness adds a
-reasoning setting only for a model that a configuration describes, and
-OpenCode needs the limits of the model.
+vLLM deployment, and for a run under OpenCode. OpenCode takes the context
+window and the output limit of a model from its model catalog, which a run
+builds from the configurations, and these two have no default. With
+`--harness opencode`, a model without a configuration stops the command before
+the image build, with a message that names the two fields. OpenClaw, OpenHands
+and Hermes do not require a configuration: they read the same defaults as the
+built-in agent, and take the limits from their own model metadata.
 
 ## Quick start
 
@@ -82,8 +94,38 @@ from it:
 | `generation.thinking_level` | `"high"` | The model should run at another effort. |
 | `capabilities.supports_sampling` | `true` | The provider rejects a temperature for the model: `false`. |
 | `generation.default_temperature` | `1.0` | Another temperature should be sent. |
+| `capabilities.thinking_contract` | `"adaptive"` for an Anthropic model that reasons | The model takes a token budget and no effort: `"manual_budget"`. |
 | `generation.responses_reasoning_replay` | `true` for an OpenAI model that reasons | The model should not carry its reasoning over between calls: `false`. |
-| `capabilities.context_window`, `capabilities.max_output_tokens` | Not set: no output cap is sent | A harness needs the limits, or a cap should be sent. |
+| `capabilities.context_window`, `capabilities.max_output_tokens` | Not set: no output cap is sent | OpenCode runs the model, or a cap should be sent. |
+
+The defaults are read from [`default.json`](default.json), and nowhere else
+are they written. Its `capabilities` and `generation` sections hold the
+defaults of every API provider, and `providers.<provider>` holds the ones of a
+single provider:
+
+```json
+{
+  "capabilities": {
+    "supports_thinking": true,
+    "thinking_efforts": ["low", "medium", "high"],
+    "supports_sampling": true
+  },
+  "generation": {
+    "thinking_level": "high",
+    "default_temperature": 1.0
+  },
+  "providers": {
+    "anthropic": {"capabilities": {"thinking_contract": "adaptive"}},
+    "openai": {"generation": {"responses_reasoning_replay": true}}
+  }
+}
+```
+
+`default.json` describes no model, and only the seven settings of the table
+above with a stated default can appear in it. A default that depends on
+another setting is applied only where it has a meaning: the effort and its
+ladder for a model that sends an effort, and the request format and the
+reasoning replay for a model that reasons.
 
 An Anthropic model with `thinking_contract: "manual_budget"` sends a token
 budget and no effort, so it has no effort default. A value that a file states
@@ -92,12 +134,11 @@ states `capabilities.supports_thinking`, `capabilities.supports_sampling` and a
 `generation` section itself. It may add a `deployment` section, which says how
 its server is started; a managed deployment requires it.
 
-For a model that runs under a harness, declare `capabilities.context_window`
-and `capabilities.max_output_tokens`, plus the generation settings that the
-model's API needs. Use the provider's published limits. OpenCode requires
-declared context and output limits; its catalog is built from the registry at
-startup. Other integrations can use their SDK metadata or discovery paths when
-settings are omitted.
+For a model that runs under OpenCode, declare `capabilities.context_window`
+and `capabilities.max_output_tokens`, with the provider's published limits.
+OpenCode requires both; its catalog is built from the registry at startup. The
+other integrations can use their SDK metadata or discovery paths when the
+limits are omitted.
 
 | Section | What belongs here |
 | --- | --- |
@@ -286,7 +327,7 @@ The settings named in the last column of the table are fields of the model JSON.
 | Provider | Default credential | What to declare in the model JSON |
 | --- | --- | --- |
 | OpenAI | `OPENAI_API_KEY` | Every harness uses the Responses API; there is no API setting to declare. A chat-completions-only server is not an `openai` model; serve it as `vllm`. Reasoning, sampling restrictions, and replay are explicit model facts. |
-| Anthropic | `ANTHROPIC_API_KEY` | Enable thinking only when supported. Set `capabilities.thinking_contract` to `"manual_budget"` with `generation.thinking_budget_tokens`, or to `"adaptive"` without a budget. Declare the output limit. |
+| Anthropic | `ANTHROPIC_API_KEY` | Enable thinking only when supported. `capabilities.thinking_contract` is `"adaptive"` by default, without a budget; set it to `"manual_budget"` with `generation.thinking_budget_tokens` for a model of the older format. Declare the output limit. |
 | Google | `GEMINI_API_KEY` | Uses Google AI Studio. Declare the selected reasoning level. Models rejecting sampling declare `capabilities.supports_sampling: false`. |
 | OpenRouter | `OPENROUTER_API_KEY` | Use a vendor-qualified `name`. Declare reasoning/replay when supported. Provider and precision pins are optional. |
 
@@ -297,10 +338,11 @@ sends an effort level and no budget.
 
 Thinking is a capability: `capabilities.supports_thinking: true` declares a
 thinking model, and every harness then requests thinking from it. A thinking
-model must declare how much it thinks and what it accepts:
-`generation.thinking_level` (there is no default effort) and
-`capabilities.thinking_efforts`, the provider's effort ladder, which must
-contain the level. The one exception is an Anthropic `manual_budget` model
+model has a level and a ladder: `generation.thinking_level`, how much it
+thinks, and `capabilities.thinking_efforts`, the provider's effort ladder,
+which must contain the level. For a model of an API provider both have
+defaults, `high` and `low`/`medium`/`high`; a vLLM configuration states them
+itself. The one exception is an Anthropic `manual_budget` model
 that sends no effort: its thinking is set by `generation.thinking_budget_tokens`
 and it declares neither a level nor a ladder. Variants inherit the level and
 cannot clear it. Copy the ladder from the provider's documentation (for
@@ -331,7 +373,7 @@ unless the model supports it. None requires an `advanced` block.
 | [OpenAI Responses](examples/openai-responses.json) | A reasoning model that takes no temperature. Effort `high` and reasoning replay are the defaults and are not written. Includes an optional illustrative pricing section. |
 | [Anthropic standard](examples/anthropic-standard.json) | No reasoning is requested: `supports_thinking` is `false`. |
 | [Anthropic manual thinking](examples/anthropic-manual.json) | Manual thinking budget; the output cap must exceed that budget. |
-| [Anthropic adaptive thinking](examples/anthropic-adaptive.json) | Adaptive thinking; effort `high` is the default and is not written. |
+| [Anthropic adaptive thinking](examples/anthropic-adaptive.json) | Adaptive thinking at effort `high`. Both are the defaults and are not written, so the file states the limits only. |
 | [Google with variants](examples/google.json) | One provider model with separate `high` and `low` aliases, on its own effort ladder. |
 | [Self-hosted vLLM](examples/vllm-self-hosted.json) | A model you serve yourself with `vllm serve`: a short `deployment` section with the repository, the context length and the parsers. |
 | [Managed vLLM](examples/vllm.json) | A model the secured controller deploys: a complete `deployment` section with a `profile_id` and a pinned revision. |
@@ -597,13 +639,8 @@ shown below; built-in files use the nested sections documented above.
 ```json
 {
   "openai/gpt-5.6-sol": {
-    "name": "gpt-5.6-sol",
-    "provider": "openai",
-    "api_key_env": "OPENAI_API_KEY",
-    "default_temperature": 1.0,
-    "supports_thinking": true,
-    "thinking_level": "high",
     "thinking_efforts": ["low", "medium", "high", "xhigh", "max"],
+    "thinking_level": "xhigh",
     "max_tokens": 64000
   }
 }
@@ -613,11 +650,19 @@ Local records use this flat shape: `supports_thinking`, `thinking_efforts`,
 `thinking_contract` and `thinking_effort_with_manual_budget` are top-level
 keys here. Unknown keys are rejected with the record's key in the error.
 
+A record of `openai`, `anthropic`, `google`, or `openrouter` states only what
+differs from [`default.json`](default.json), as a configuration file does, and
+gets the rest from it. The record above keeps reasoning on and temperature
+`1.0`, and changes the effort and the output cap. A record of another provider
+gets no defaults from that file and states its thinking settings itself.
+
 Select this record with `--action_models openai/gpt-5.6-sol`, or use the
-explicit `litellm/openai/gpt-5.6-sol` transport where supported. Output-cap
-forwarding still depends on the adapter as described above. A reference with
-no registration or override defaults to temperature `1.0`, thinking disabled,
-and no explicit configuration output cap; provider/client fallbacks still apply.
+explicit `litellm/openai/gpt-5.6-sol` transport where supported; the record
+resolves to the same settings either way. Output-cap forwarding still depends
+on the adapter as described above. A `provider/model` reference of the four
+API providers with no registration or override runs with the default settings.
+A `litellm/` reference with none runs at temperature `1.0`, with thinking
+disabled and no configured output cap; provider/client fallbacks still apply.
 
 The runner freezes local records for each evaluation and passes the snapshot
 to workers and evaluators. The file is not needed by the Docker build. Edits

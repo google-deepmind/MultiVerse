@@ -353,18 +353,66 @@ def test_manual_budget_claude_sends_no_level_but_its_effort_variant_does(
   assert registration.to_model_info().thinking_level == "HIGH"
 
 
-def test_models_json_thinking_entry_without_a_level_is_rejected(
-    tmp_path, monkeypatch
-):
+def _local_records(tmp_path, monkeypatch, records):
   from multiverse.model_registry import model_config
 
   path = tmp_path / "models.json"
-  path.write_text(
-      json.dumps({"local": {"provider": "openai", "supports_thinking": True}})
-  )
+  path.write_text(json.dumps(records))
   monkeypatch.setattr(model_config, "MODELS_JSON_PATH", path)
   monkeypatch.delenv(model_config.MODEL_CATALOG_SNAPSHOT_ENV, raising=False)
   get_model_configuration.cache_clear()
+
+
+def test_models_json_entry_of_an_api_provider_gets_the_default_settings(
+    tmp_path, monkeypatch
+):
+  """A local record states what differs from the default settings file, as
+  a configuration file does: one that only caps the output keeps the
+  reasoning of the model."""
+  _local_records(
+      tmp_path,
+      monkeypatch,
+      {
+          "local": {"provider": "openai", "supports_thinking": True},
+          "openai/capped": {"max_tokens": 8000},
+          "anthropic/capped": {"max_tokens": 8000},
+          "openai/plain": {"supports_thinking": False},
+          "google/cooler": {"default_temperature": 0.2},
+      },
+  )
+  try:
+    assert get_model_configuration("local").thinking_level == "HIGH"
+    capped = get_model_configuration("openai/capped")
+    assert capped.max_tokens == 8000
+    assert capped.supports_thinking is True
+    assert capped.thinking_level == "HIGH"
+    assert capped.thinking_efforts == ("low", "medium", "high")
+    assert capped.responses_reasoning_replay is True
+    assert capped.request_temperature() == 1.0
+    assert get_model_configuration("anthropic/capped").thinking_contract == (
+        "adaptive"
+    )
+    plain = get_model_configuration("openai/plain")
+    assert plain.supports_thinking is False
+    assert plain.thinking_level is None
+    assert plain.responses_reasoning_replay is False
+    cooler = get_model_configuration("google/cooler")
+    assert cooler.request_temperature() == 0.2
+    assert cooler.thinking_level == "HIGH"
+  finally:
+    get_model_configuration.cache_clear()
+
+
+def test_models_json_thinking_entry_of_another_transport_states_its_level(
+    tmp_path, monkeypatch
+):
+  """The default settings file holds for the four API providers. A record
+  that is sent through LiteLLM states its own level."""
+  _local_records(
+      tmp_path,
+      monkeypatch,
+      {"local": {"provider": "mistral", "supports_thinking": True}},
+  )
   try:
     with pytest.raises(ValueError, match="must declare thinking_level"):
       get_model_configuration("local")

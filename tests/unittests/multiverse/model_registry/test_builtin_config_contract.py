@@ -32,21 +32,30 @@ from multiverse.model_registry.model_config import default_native_model_info
 from multiverse.model_registry.model_config import MODEL_CONFIG_DIR
 from multiverse.model_registry.model_config import thinking_level_required
 from multiverse.model_registry.model_documents import merge_variant_settings
+from multiverse.model_registry.model_documents import model_document_paths
 from multiverse.model_registry.shared_settings import API_PROVIDERS
+from multiverse.model_registry.shared_settings import default_settings
 from multiverse.model_registry.shared_settings import require_full_declaration
 from multiverse.model_registry.shared_settings import with_default_declaration
 
-_FILES = sorted(MODEL_CONFIG_DIR.glob("*.json")) + sorted(
+_FILES = model_document_paths(MODEL_CONFIG_DIR) + sorted(
     (MODEL_CONFIG_DIR / "examples").glob("*.json")
 )
+
+
+def _defaulted_settings():
+  """Every setting that the default settings file states, for all providers
+  or for one of them."""
+  defaults = default_settings()
+  fields = set()
+  for sections in (defaults, *defaults["providers"].values()):
+    for section in ("capabilities", "generation"):
+      fields.update((section, field) for field in sections.get(section, {}))
+  return tuple(sorted(fields))
+
+
 # The settings that a configuration of an API provider may leave out.
-_DEFAULTED = (
-    ("capabilities", "supports_thinking"),
-    ("capabilities", "supports_sampling"),
-    ("capabilities", "thinking_efforts"),
-    ("generation", "thinking_level"),
-    ("generation", "responses_reasoning_replay"),
-)
+_DEFAULTED = _defaulted_settings()
 
 
 def _declarations(path: Path):
