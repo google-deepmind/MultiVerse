@@ -45,7 +45,7 @@ dependencies = [
   "mcp==1.12.4",
   "jsonpath_ng==1.7.0",
   "phonenumbers==9.0.12",
-  "litellm==1.80.0",
+  "litellm==1.100.4",
   "langchain==0.3.27",
   "langchain_openai==0.3.30",
   "langchain_anthropic==0.3.19",
