@@ -158,9 +158,10 @@ them. The run goes through every part of an evaluation once: the Docker
 image, the dataset download, the calls to the model, and the verifiers. The
 CLI builds the required Docker image automatically, using Docker's normal
 layer cache. Model calls use your configured provider accounts. The result is
-saved as `debug-run/ST`, and `multiverse view debug-run` opens it; see
-[inspecting the results](#inspecting-the-results). [Outputs and
-metrics](#outputs-and-metrics) describes the files of a result.
+saved as `debug-run/ST`, and `multiverse view debug-run` opens it, also while
+the run is still going; see
+[inspecting the results](#inspecting-the-results-in-real-time-while-an-evaluation-is-running).
+[Outputs and metrics](#outputs-and-metrics) describes the files of a result.
 
 ## Evaluating a model of your own
 
@@ -293,31 +294,30 @@ name. A setting that ends with an error does not stop the settings after it.
 These four evaluations are the ones that `multiverse submit` takes for a
 [submission to the validation set leaderboard](#submitting-to-the-validation-set-leaderboard).
 
-## Inspecting the results
+## Inspecting the results in real time while an evaluation is running
 
 ```bash
 multiverse view qwen3.5-0.8b
 ```
 
-Open `http://localhost:5000` to inspect the trajectories, scores, and errors of
-the four evaluations on one page. Results are saved under
-`output/results/<eval_name>/<SETTING>/`. The viewer listens on `127.0.0.1`;
-pass `--host 0.0.0.0` to reach it from another machine. A single evaluation is
-opened by its name with the setting, for example
-`multiverse view qwen3.5-0.8b/ST`. The evaluation of the quickstart is opened
-with `multiverse view debug-run`, which shows the settings it did not run as
-"Not started".
+Open `http://localhost:5000`. The viewer shows the results as they arrive: it
+opens an evaluation that is still running and writes nothing into its folders,
+so you can watch a full evaluation while it runs. Each case's result file is
+written when the case finishes. Start the viewer in a second terminal once the
+first run has created its folder, `output/results/qwen3.5-0.8b/ST/`, and
+reload the page to see the cases that have finished since. A case that a run
+has not finished is shown as "Not finished", in neutral colors, and is counted
+neither as a result nor as an error. The card of each run at the top of the
+page gives the number of such cases. A run that has not started is shown as an
+empty card, "Not started", and is loaded once its folder has results.
 
-The viewer also opens runs that are still in progress and writes nothing into
-their folders, so you can use it to monitor a full evaluation while it runs.
-Each case's result file is written when the case finishes. Start the viewer in
-a second terminal once the first run has created its folder,
-`output/results/qwen3.5-0.8b/ST/`, and reload the page to see the cases that have
-finished since. A case that a run has not finished is shown as "Not finished",
-in neutral colors, and is counted neither as a result nor as an error. The card
-of each run at the top of the page gives the number of such cases. A run that
-has not started is shown as an empty card, "Not started", and is loaded once
-its folder has results.
+The page shows the trajectories, scores, and errors of the four evaluations
+together. Results are saved under `output/results/<eval_name>/<SETTING>/`. The
+viewer listens on `127.0.0.1`; pass `--host 0.0.0.0` to reach it from another
+machine. A single evaluation is opened by its name with the setting, for
+example `multiverse view qwen3.5-0.8b/ST`. The evaluation of the quickstart is
+opened with `multiverse view debug-run`, which shows the settings it did not
+run as "Not started".
 
 See [outputs and metrics](#outputs-and-metrics) for the files and how to interpret
 incomplete runs, and the [results viewer guide](results-viewer/README.md) for
