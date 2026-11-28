@@ -67,6 +67,7 @@ from multiverse.llm.provider_capacity import CONTAINER_CAPACITY_DIRECTORY
 from multiverse.llm.provider_capacity import ensure_capacity_directory
 from multiverse.llm.provider_capacity import resolve_capacity_directory
 from multiverse.models.model_config import MODEL_CATALOG_SNAPSHOT_ENV
+from multiverse.models.model_config import RESOLVED_DEFAULT_SETTINGS_ENV
 from multiverse.models.model_config import VLLM_PROFILE_ENV
 from multiverse.results.inference_identity import read_inference_identity
 from multiverse.results.inference_identity import stamp_inference_identity
@@ -463,6 +464,10 @@ def run_docker_for_sample(
       if MODEL_CATALOG_SNAPSHOT_ENV in os.environ
       else []
   )
+  # What the check request found for a model without a configuration: the
+  # container sends the settings that the host checked and recorded.
+  if RESOLVED_DEFAULT_SETTINGS_ENV in os.environ:
+    model_catalog_env_args += ["--env", RESOLVED_DEFAULT_SETTINGS_ENV]
   vertex_scrub_env_args = [
       argument
       for name in VERTEX_RUNTIME_SETTING_NAMES

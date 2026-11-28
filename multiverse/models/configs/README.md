@@ -5,6 +5,41 @@ and the settings you want for evaluation; adapters generate routine harness
 configuration. No Python edits or harness templates are needed for the providers
 listed below. A new provider or an unsupported API still needs adapter work.
 
+## Is a configuration needed?
+
+Often not. A model of `openai`, `anthropic`, `google`, or `openrouter` can be
+named as `provider/model` without a file, for example
+`--action_models openai/gpt-6-luna`. It then runs with the default settings:
+
+| Setting | Default |
+| --- | --- |
+| Reasoning | On, at effort `high` |
+| Temperature | 1.0 |
+| Output | No cap below the model's own maximum |
+| Input | No limit below the model's own |
+| Reasoning between the calls of a task | Carried over |
+
+Before the image build, `multiverse eval` sends the provider of such a model
+one check request with these settings and one tool:
+
+- A provider that does not accept the reasoning setting stops the command,
+  with the provider's answer. Add a configuration that states what the model
+  takes, for example `supports_thinking: false` or its own `thinking_efforts`.
+- A provider that rejects only the temperature does not stop it. The run sends
+  no temperature, and the provider's own applies.
+- Anthropic requires an output cap in every request. The check reads the
+  model's maximum from Anthropic's model list, and the run sends that.
+- A model name that the provider does not serve, and a key that it does not
+  accept, stop the command as well.
+
+`--no_model_check` skips the request. The defaults are then sent as they are,
+and an Anthropic model gets an output cap of 64,000 tokens.
+
+Write a configuration for a model that departs from these defaults, for a
+lower effort or a second variant of a model, for OpenRouter host pins, for a
+vLLM deployment, and for a run under OpenCode, which needs the limits of the
+model.
+
 ## Quick start
 
 1. Copy a [provider example](#provider-examples) from `examples/` into the top

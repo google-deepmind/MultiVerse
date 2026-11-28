@@ -1794,13 +1794,21 @@ class TestReleasedApiRuntimes(unittest.TestCase):
         "hf://datasets/google/MultiVerse@v1.1.0/data/ST"
     )
 
-  def _invoke_released_eval(self, arguments, run_results=None):
+  def _invoke_released_eval(
+      self, arguments, run_results=None, checked_settings=None
+  ):
     """Run `multiverse eval` with every step outside the command mocked.
 
     Returns the result, the mocks and the (run name, dataset) of each runner
-    invocation, in order.
+    invocation, in order. `checked_settings` is what the check request of
+    the models without a configuration returns.
     """
     with (
+        patch.object(
+            multiverse_cli,
+            "_check_default_settings_or_exit",
+            return_value=checked_settings,
+        ) as model_check,
         patch.object(multiverse_cli, "check_uv_installed"),
         patch.object(
             multiverse_cli,
@@ -1848,8 +1856,145 @@ class TestReleasedApiRuntimes(unittest.TestCase):
         "samples_preflight": samples_preflight,
         "build": build,
         "run": run,
+        "model_check": model_check,
     }
     return result, mocks, runs
+
+  def test_eval_checks_the_models_of_its_own_clients_before_the_build(self):
+    """The action model, the user simulator and the verifier are called by
+    MultiVerse's clients; the check decides which of them have no file."""
+    result, mocks, _ = self._invoke_released_eval(
+        ["--action_models", "openai/a-model-without-a-file", "--settings", "ST"]
+    )
+
+    self.assertEqual(result.exit_code, 0, result.output)
+    mocks["model_check"].assert_called_once_with([
+        "openai/a-model-without-a-file",
+        multiverse_cli.DEFAULT_USER_SIMULATOR_MODEL,
+        multiverse_cli.DEFAULT_VERIFIER_MODEL,
+    ])
+
+  def test_eval_does_not_check_an_action_model_that_a_harness_calls(self):
+    result, mocks, _ = self._invoke_released_eval([
+        "--action_models",
+        "openai/a-model-without-a-file",
+        "--settings",
+        "ST",
+        "--harness",
+        "openhands",
+    ])
+
+    self.assertEqual(result.exit_code, 0, result.output)
+    mocks["model_check"].assert_called_once_with([
+        multiverse_cli.DEFAULT_USER_SIMULATOR_MODEL,
+        multiverse_cli.DEFAULT_VERIFIER_MODEL,
+    ])
+
+  def test_eval_hands_what_the_check_found_to_every_run(self):
+    found = '{"openai/a-model-without-a-file":{"send_temperature":false}}'
+    result, mocks, runs = self._invoke_released_eval(
+        ["--action_models", "openai/a-model-without-a-file"],
+        checked_settings=found,
+    )
+
+    self.assertEqual(result.exit_code, 0, result.output)
+    self.assertEqual(len(runs), 4)
+    for call in mocks["run"].call_args_list:
+      self.assertEqual(
+          call.kwargs["env"]["MULTIVERSE_RESOLVED_DEFAULT_SETTINGS"], found
+      )
+
+  def test_eval_never_takes_checked_settings_from_the_shell(self):
+    with patch.dict(
+        os.environ, {"MULTIVERSE_RESOLVED_DEFAULT_SETTINGS": '{"x":{}}'}
+    ):
+      for arguments in (
+          ["--settings", "ST"],
+          ["--settings", "ST", "--no_model_check"],
+      ):
+        with self.subTest(arguments=arguments):
+          result, mocks, _ = self._invoke_released_eval(arguments)
+          self.assertEqual(result.exit_code, 0, result.output)
+          self.assertNotIn(
+              "MULTIVERSE_RESOLVED_DEFAULT_SETTINGS",
+              mocks["run"].call_args.kwargs["env"],
+          )
+
+  def test_eval_no_model_check_sends_no_check_request(self):
+    result, mocks, _ = self._invoke_released_eval([
+        "--action_models",
+        "openai/a-model-without-a-file",
+        "--settings",
+        "ST",
+        "--no_model_check",
+    ])
+
+    self.assertEqual(result.exit_code, 0, result.output)
+    mocks["model_check"].assert_not_called()
+
+  def test_the_check_is_started_only_for_provider_references(self):
+    """An alias always has a configuration file, so a run that names aliases
+    only starts nothing."""
+    with patch.object(multiverse_cli.subprocess, "run") as run:
+      found = multiverse_cli._check_default_settings_or_exit(
+          ["gemini_3_flash", "gemini_3_1_pro_high", "vllm/served-model"]
+      )
+
+    self.assertIsNone(found)
+    run.assert_not_called()
+
+  def test_the_check_returns_what_it_wrote_for_the_run(self):
+    settings = {"anthropic/a-model-without-a-file": {"max_tokens": 128000}}
+
+    def fake_check(command, check):
+      path = command[command.index("--resolved_out") + 1]
+      Path(path).write_text(json.dumps(settings))
+      return subprocess.CompletedProcess(command, 0)
+
+    with patch.object(
+        multiverse_cli.subprocess, "run", side_effect=fake_check
+    ) as run:
+      found = multiverse_cli._check_default_settings_or_exit([
+          "Anthropic/a-model-without-a-file",
+          "gemini_3_flash",
+          "Anthropic/a-model-without-a-file",
+      ])
+
+    self.assertEqual(json.loads(found), settings)
+    command = run.call_args.args[0]
+    self.assertEqual(
+        command[1:3], ["-m", "multiverse.models.default_settings_check"]
+    )
+    # Only the provider references are handed over, each once.
+    self.assertEqual(command[-1], "Anthropic/a-model-without-a-file")
+    self.assertEqual(command.count("Anthropic/a-model-without-a-file"), 1)
+    self.assertNotIn("gemini_3_flash", command)
+
+  def test_a_rejected_check_stops_the_command(self):
+    with patch.object(
+        multiverse_cli.subprocess,
+        "run",
+        return_value=subprocess.CompletedProcess([], 1),
+    ):
+      with self.assertRaises(SystemExit) as stopped:
+        multiverse_cli._check_default_settings_or_exit(
+            ["openai/a-model-without-a-file"]
+        )
+
+    self.assertEqual(stopped.exception.code, 1)
+
+  def test_a_check_that_found_nothing_to_change_returns_nothing(self):
+    def fake_check(command, check):
+      path = command[command.index("--resolved_out") + 1]
+      Path(path).write_text("{}")
+      return subprocess.CompletedProcess(command, 0)
+
+    with patch.object(multiverse_cli.subprocess, "run", side_effect=fake_check):
+      found = multiverse_cli._check_default_settings_or_exit(
+          ["openai/a-model-without-a-file"]
+      )
+
+    self.assertIsNone(found)
 
   def test_eval_runs_the_four_settings_of_the_released_dataset(self):
     """Each setting is a run of its own on its own data file and in its own

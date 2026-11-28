@@ -99,7 +99,11 @@ multiverse eval \
 
 `--action_models` names the model to evaluate as `provider/model`, here
 OpenAI's `gpt-6-luna`. Any model of a supported provider can be named this
-way, without registering it; see
+way. Nothing has to be configured: the model runs with the default settings,
+which are reasoning at high effort, temperature 1.0, and the longest output
+that the model allows. Before the image is built, the command sends the
+provider one check request with these settings and stops with the provider's
+answer if it does not accept the reasoning setting. See
 [selecting tasks and models](#selecting-tasks-and-models).
 
 `--settings ST` selects the single-turn tasks and `--limit 1` the first of
@@ -202,17 +206,29 @@ in one of two ways:
 
 - **A `provider/model` reference**, such as `openai/gpt-6-luna`: any model
   that the provider serves, sent to it under the name after the slash. The
-  providers are `openai`, `anthropic`, `google`, and `openrouter`. Nothing has
-  to be registered; the settings that a configuration would record keep their
-  defaults.
+  providers are `openai`, `anthropic`, `google`, and `openrouter`. This is
+  all that a model needs. It runs with the default settings: reasoning on at
+  high effort, temperature 1.0, no limit below the model's own on input and
+  output, and its reasoning carried over between the calls of a task.
 - **The alias of a model configuration**, such as `gemini_3_1_pro_high`. A
   configuration is one JSON file in
-  [`multiverse/models/configs/`](multiverse/models/configs/) that also records
-  the limits of the model and its reasoning settings. The repository ships
-  configurations for a number of models, and the
-  [model configuration guide](multiverse/models/configs/README.md) describes
-  how to add one. OpenCode requires a configuration, since it needs the limits
-  of the model.
+  [`multiverse/models/configs/`](multiverse/models/configs/) for a model that
+  departs from the defaults: one that takes no reasoning setting, a lower
+  effort, or stated limits. The repository ships configurations for a number
+  of models, and a `provider/model` reference to one of them uses its file.
+  The [model configuration guide](multiverse/models/configs/README.md)
+  describes how to add one. OpenCode requires a configuration, since it needs
+  the limits of the model.
+
+For a model without a configuration, `multiverse eval` sends its provider one
+check request with the default settings before the image is built. If the
+provider does not accept the reasoning setting, the command stops and prints
+the provider's answer and the example configuration to start from; a model
+name that the provider does not serve and a key that it does not accept stop
+the command in the same way. A provider that rejects only the temperature
+does not stop it: the run then sends no temperature, and the provider's own
+applies. `--no_model_check` skips the request. Under a harness the action
+model is not checked, because the harness sends its requests itself.
 
 With `--harness`, the model runs inside OpenCode, OpenClaw, OpenHands, or
 Hermes; see the [external harness guide](docs/harnesses.md). The integration

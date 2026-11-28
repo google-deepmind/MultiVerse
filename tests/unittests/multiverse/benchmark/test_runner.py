@@ -5689,6 +5689,47 @@ class TestUpdateRunSnapshot(unittest.TestCase):
         },
     )
 
+  def test_identity_of_a_model_without_a_file_is_what_its_caller_sends(self):
+    """MultiVerse's clients run such a model with the default settings and
+    what the check request found; a harness gets the plain record. A result
+    is reused only for the settings it was produced with."""
+    from multiverse.benchmark import runner as runner_mod
+    from multiverse.models import model_config
+
+    name = "openai/a-model-without-a-file"
+
+    def identities(harness):
+      model_config.get_model_configuration.cache_clear()
+      plan = SimpleNamespace(
+          action_models=(name,),
+          user_simulator_model="gemini_3_5_flash",
+          verifier_model="gemini_3_1_pro_high",
+          vllm_profile=None,
+          harness=harness,
+      )
+      return runner_mod._model_behavior_identities(plan)
+
+    with patch.dict(os.environ, {}, clear=False):
+      os.environ.pop(model_config.RESOLVED_DEFAULT_SETTINGS_ENV, None)
+      built_in = identities(None)
+      under_harness = identities("openhands")
+      os.environ[model_config.RESOLVED_DEFAULT_SETTINGS_ENV] = json.dumps(
+          {name: {"send_temperature": False}}
+      )
+      without_temperature = identities(None)
+    model_config.get_model_configuration.cache_clear()
+
+    self.assertIs(built_in[name]["supports_thinking"], True)
+    self.assertEqual(built_in[name]["thinking_level"], "HIGH")
+    self.assertEqual(built_in[name]["default_temperature"], 1.0)
+    self.assertIs(under_harness[name]["supports_thinking"], False)
+    self.assertIsNone(without_temperature[name]["default_temperature"])
+    self.assertNotEqual(built_in[name], without_temperature[name])
+    # A configured model is the same for both callers.
+    self.assertEqual(
+        built_in["gemini_3_1_pro_high"], under_harness["gemini_3_1_pro_high"]
+    )
+
   def test_model_route_identity_is_hashed_without_persisting_the_url(self):
     from multiverse.benchmark import runner as runner_mod
 

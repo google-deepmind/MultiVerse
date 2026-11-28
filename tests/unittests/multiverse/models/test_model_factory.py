@@ -201,14 +201,13 @@ class TestModelFactoryGetLLM(unittest.TestCase):
         temperature=1.0,
         api_keys=["selected-openai-key"],
         base_url="https://api.openai.com/v1",
-        supports_thinking=False,
+        # No configuration describes this model, so the client is built from
+        # the default settings: reasoning at high effort, carried over
+        # between calls, and temperature 1.0.
+        supports_thinking=True,
         strict_enabled=False,
-        thinking_level=None,
-        # An ordinary OpenAI model declares no Responses reasoning replay,
-        # so the native client is constructed without it.
-        responses_reasoning_replay=False,
-        # supports_sampling flows from the record so the client omits
-        # temperature record-first rather than by a model-name heuristic.
+        thinking_level="HIGH",
+        responses_reasoning_replay=True,
         supports_sampling=True,
     )
     litellm_client.assert_not_called()

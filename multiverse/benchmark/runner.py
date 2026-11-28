@@ -83,6 +83,7 @@ from multiverse.harnesses.common.registry import HARNESS_NAMES
 from multiverse.harnesses.common.startup_admission import admission_policy_metadata
 from multiverse.models.model_config import canonical_model_dir_name
 from multiverse.models.model_config import capture_model_catalog_snapshot
+from multiverse.models.model_config import get_client_model_configuration
 from multiverse.models.model_config import get_model_api_key
 from multiverse.models.model_config import get_model_configuration
 from multiverse.models.model_config import MODEL_CATALOG_SNAPSHOT_ENV
@@ -1511,10 +1512,18 @@ _MODEL_BEHAVIOR_POLICY_VERSION = 5
 
 
 def _model_behavior_identity(
-    model_name: str, *, vllm_profile: str | None
+    model_name: str, *, vllm_profile: str | None, client: bool = False
 ) -> dict:
-  """Return non-secret model settings that change inference behavior."""
-  info = get_model_configuration(model_name, vllm_profile=vllm_profile)
+  """Return non-secret model settings that change inference behavior.
+
+  `client` selects the record that MultiVerse's own clients send requests
+  from. It differs from the plain record for a model without a
+  configuration, which those clients run with the default settings.
+  """
+  resolve = (
+      get_client_model_configuration if client else get_model_configuration
+  )
+  info = resolve(model_name, vllm_profile=vllm_profile)
   identity = {}
   identity["effective_policy_version"] = _MODEL_BEHAVIOR_POLICY_VERSION
   for field in _MODEL_BEHAVIOR_IDENTITY_FIELDS:
@@ -1531,17 +1540,21 @@ def _model_behavior_identity(
 def _model_behavior_identities(plan: RunPlan) -> dict[str, dict]:
   # Action, framework, and verifier references are public MultiVerse model
   # aliases and are resolved through the same model catalog.
-  models = tuple(
-      dict.fromkeys((
-          *plan.action_models,
-          plan.user_simulator_model,
-          plan.verifier_model or plan.user_simulator_model,
-      ))
+  framework_models = (
+      plan.user_simulator_model,
+      plan.verifier_model or plan.user_simulator_model,
   )
+  models = tuple(dict.fromkeys((*plan.action_models, *framework_models)))
+  # The user simulator and the verifiers always run through MultiVerse's own
+  # clients; an action model does so unless a harness runs it.
+  client_models = set(framework_models)
+  if not plan.harness:
+    client_models.update(plan.action_models)
   return {
       model: _model_behavior_identity(
           model,
           vllm_profile=plan.vllm_profile,
+          client=model in client_models,
       )
       for model in models
   }

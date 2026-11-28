@@ -105,6 +105,65 @@ def _evaluation_runs(eval_name, input_path, settings, data_version, samples):
   ]
 
 
+# Name under which the run receives what the check request found; the same
+# as multiverse.models.model_config.RESOLVED_DEFAULT_SETTINGS_ENV, which this
+# dependency-free module cannot import.
+_RESOLVED_DEFAULT_SETTINGS_ENV = "MULTIVERSE_RESOLVED_DEFAULT_SETTINGS"
+
+# Prefixes of a `provider/model` reference that goes to the provider's own
+# client. Only such a reference can be without a configuration file.
+_PROVIDER_REFERENCE_PREFIXES = (
+    "openai/",
+    "anthropic/",
+    "google/",
+    "gemini/",
+    "openrouter/",
+)
+
+
+def _check_default_settings_or_exit(model_names):
+  """Stop before the image build when a provider rejects the default settings.
+
+  A `provider/model` reference without a configuration file runs with the
+  default settings. One check request for each such model shows whether its
+  provider accepts them; a rejection would otherwise fail every task in the
+  same way. The check decides which references have no configuration, so
+  nothing is started for a run that names aliases only.
+
+  Returns what the check found that the run has to use (for example that a
+  provider takes no temperature), as JSON text, or None when there is nothing.
+  """
+  references = [
+      name
+      for name in dict.fromkeys(model_names)
+      if name.lower().startswith(_PROVIDER_REFERENCE_PREFIXES)
+  ]
+  if not references:
+    return None
+  with tempfile.TemporaryDirectory() as directory:
+    resolved_path = Path(directory) / "resolved.json"
+    completed = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "multiverse.models.default_settings_check",
+            "--resolved_out",
+            str(resolved_path),
+            *references,
+        ],
+        check=False,
+    )
+    if completed.returncode != 0:
+      sys.exit(1)
+    try:
+      resolved = json.loads(resolved_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+      return None
+  if not isinstance(resolved, dict) or not resolved:
+    return None
+  return json.dumps(resolved, sort_keys=True, separators=(",", ":"))
+
+
 def _api_version_option(function):
   def parse_version(ctx, param, value):
     try:
@@ -635,6 +694,15 @@ def cli():
     help="Skip host dependency synchronization for this launch.",
 )
 @click.option(
+    "--no_model_check",
+    is_flag=True,
+    help=(
+        "Skip the check request for a provider/model reference without a"
+        " configuration file. The request is sent once, before the image"
+        " build, with the default settings that such a model runs with."
+    ),
+)
+@click.option(
     "--hermes_self_improving",
     is_flag=True,
     help=(
@@ -683,6 +751,7 @@ def eval(
     input_path,
     model_call_timeout_seconds,
     no_sync,
+    no_model_check,
     hermes_self_improving,
     hermes_curator_cadence,
     hermes_persistent_skills,
@@ -721,6 +790,16 @@ def eval(
     if setting is not None:
       _preflight_dataset_or_exit(reference)
     _preflight_samples_or_exit(samples, reference)
+
+  # Under a harness the action model is called by the harness, not by the
+  # client that the check request uses.
+  resolved_default_settings = None
+  if not no_model_check:
+    resolved_default_settings = _check_default_settings_or_exit([
+        *([] if harness else models_list),
+        user_simulator_model,
+        verifier_model,
+    ])
 
   click.echo(f"### Building Docker image (content: {content_tar})... ###")
   try:
@@ -889,6 +968,11 @@ def eval(
       "MULTIVERSE_EVAL_COMMAND": shlex.join(["multiverse"] + sys.argv[1:]),
       "MULTIVERSE_API_VERSION": api_version,
   }
+  # Every request of the run uses what the check request found. The value is
+  # set by this command only, never taken from the shell.
+  run_env.pop(_RESOLVED_DEFAULT_SETTINGS_ENV, None)
+  if resolved_default_settings:
+    run_env[_RESOLVED_DEFAULT_SETTINGS_ENV] = resolved_default_settings
   if developer_instruction_placement:
     # The runner resolves this once and forwards it to every container, so a
     # single setting governs the worker-written harness files and the prompts

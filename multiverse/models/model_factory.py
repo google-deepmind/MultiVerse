@@ -35,6 +35,8 @@ from multiverse.models.exceptions import ModelNotSupportedError
 from multiverse.models.model_config import _log_api_key_resolution
 from multiverse.models.model_config import get_model_configuration
 from multiverse.models.model_config import ModelInfo
+from multiverse.models.model_config import resolved_default_model_info
+from multiverse.models.model_config import resolved_without_description
 from multiverse.models.provider_contracts import api_provider
 
 logger = logging.getLogger(__name__)
@@ -132,6 +134,12 @@ class ModelFactory:
       model_name = model_name.lower()
 
     model_info = get_model_configuration(model_name, vllm_profile=vllm_profile)
+    # A `provider/model` reference that nothing describes is sent with the
+    # default settings, not from its empty record.
+    if resolved_without_description(model_name, vllm_profile=vllm_profile):
+      model_info = resolved_default_model_info(
+          model_info.provider, model_info.name
+      )
 
     if model_info.provider == "unknown":
       raise ModelNotSupportedError(

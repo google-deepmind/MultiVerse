@@ -228,6 +228,28 @@ def test_evaluator_receives_frozen_model_catalog_by_environment(monkeypatch):
   assert snapshot not in command
 
 
+def test_evaluator_receives_what_the_model_check_found(monkeypatch):
+  """A model without a configuration is sent with the settings that the
+  host checked, inside the container as well."""
+  from multiverse.models.model_config import RESOLVED_DEFAULT_SETTINGS_ENV
+
+  found = '{"openai/a-model-without-a-file":{"send_temperature":false}}'
+  credentials = mock.Mock()
+  credentials.env_files_for_models.return_value = ("/private/view.env",)
+
+  monkeypatch.delenv(RESOLVED_DEFAULT_SETTINGS_ENV, raising=False)
+  command, _ = _run_eval_container_command(credentials)
+  assert RESOLVED_DEFAULT_SETTINGS_ENV not in command
+
+  monkeypatch.setenv(RESOLVED_DEFAULT_SETTINGS_ENV, found)
+  command, kwargs = _run_eval_container_command(credentials)
+  position = command.index(RESOLVED_DEFAULT_SETTINGS_ENV)
+  assert command[position - 1] == "--env"
+  assert position < command.index("eval-image")
+  assert kwargs["env"][RESOLVED_DEFAULT_SETTINGS_ENV] == found
+  assert found not in command
+
+
 def test_local_eval_container_receives_only_its_hosted_model_roles():
   snapshot = mock.Mock()
   snapshot.env_files_for_models.return_value = (
