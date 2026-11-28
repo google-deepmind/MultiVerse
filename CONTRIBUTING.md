@@ -1,6 +1,6 @@
 # Contributing
 
-This guide is for developers modifying MultiVerse code. If you only need to run evaluations, see [README.md](README.md).
+This guide is for people who report a problem or change MultiVerse code. If you only need to run evaluations, see [README.md](README.md).
 
 ## Contributor License Agreement
 
@@ -25,6 +25,24 @@ information on using pull requests.
 
 This project follows [Google's Open Source Community
 Guidelines](https://opensource.google/conduct/).
+
+## What to contribute, and where
+
+| You want to | Do this |
+|---|---|
+| Fix a bug, or improve the code, a harness integration, or a GUI | Open a pull request here. |
+| Add a model configuration | Open a pull request with the file; see [Model configurations](#model-configurations). |
+| Report a bug | Open an issue with the command, the commit, the API and data versions, and the run's `run_metadata.json`. Remove API keys from anything you paste. |
+| Report a problem with a task | Open an issue with the `task_id` and the data version. The tasks are in the [Hugging Face dataset](https://huggingface.co/datasets/google/MultiVerse), so a pull request here cannot change them. |
+| Add results to the leaderboard | Do not open a pull request here. `multiverse submit` opens one on the leaderboard repository; see the [submission guide](docs/leaderboard-submission.md). |
+
+## Benchmark integrity
+
+MultiVerse is used to compare models, so three rules apply to every contribution.
+
+- **Keep the canaries.** Do not paste task data, trajectories, or results into an issue, a pull request, a test, or a document without their canary; where you can, name the `task_id` instead. A canary never goes into a prompt or into a file that an agent can read. See [CANARY.md](CANARY.md).
+- **Say when a change affects scores.** A change to the agent prompt, the user simulator, a verifier, the scoring, or the default model settings changes what a result means. State it in the pull request. Such a change is merged with a new release, or as an option that is off by default, so that results under the released settings stay comparable.
+- **Use the simulated service names.** New API, GUI, and task content names the services as the API releases do (for example `gridwell_mail`), not after real products.
 
 ## Setup
 
@@ -52,13 +70,16 @@ uv run pyink .
 uv run isort .
 ```
 
-Vendor files under `api_runtime/` are excluded from formatting.
+Files under `api_runtime/` and `visualizer/bundles/` are excluded from formatting.
+
+A new Python file starts with the license header of the existing files, then a module docstring.
 
 ## Tests
 
 ```bash
-# Run all tests
-uv run pytest tests/
+# Run all tests, as CI does. The `apis` extra installs what the simulated
+# services import; without it, the tests that import them fail.
+uv run --extra apis pytest tests/
 
 # Run a specific file
 uv run pytest tests/unittests/multiverse/benchmark/test_runner.py -v
@@ -67,10 +88,31 @@ uv run pytest tests/unittests/multiverse/benchmark/test_runner.py -v
 uv run pytest tests/unittests/tools/test_cleanup.py::test_cleanup_stops_if_container_listing_fails -v
 
 # With coverage
-uv run pytest tests/ --cov=multiverse --cov-report=html
+uv run --extra apis pytest tests/ --cov=multiverse --cov-report=html
 ```
 
 All tests must pass before submitting a PR.
+
+## Frontends
+
+The results viewer and the task visualizer are React apps with checks of their own in CI.
+
+- **Results viewer** (`results-viewer/`): the built files under `static/` are committed. After a change to `frontend/`, rebuild with Node.js 20 and commit the result; CI rebuilds and fails on a difference. See the [results viewer guide](results-viewer/README.md#frontend-source-and-assets).
+- **Task visualizer** (`visualizer/`): with Node.js 24, run `npm test` and `npm run build` in `visualizer/frontend`, run `visualizer/scripts/build_gui_bundle.sh` after a change to `gui-frontend/`, and run `bash visualizer/desktop-gui/build.sh` after a change to the desktop. See the [visualizer guide](visualizer/README.md#run-from-the-checkout).
+
+## Model configurations
+
+A model configuration is one JSON file in `multiverse/model_registry/configs/` that states only what differs from the defaults. Check it before you open the pull request:
+
+```bash
+python tools/validate_model_config.py --file multiverse/model_registry/configs/<file>.json
+```
+
+The [model configuration guide](docs/model-configuration.md) describes the fields.
+
+## Dependencies
+
+When a pull request changes the dependencies in `pyproject.toml` or `cli/pyproject.toml`, run `uv lock` and commit `uv.lock` with it. The Docker images install from the lock file as it is.
 
 ## Development workflow
 
@@ -86,6 +128,8 @@ A pull request may change the files of an API release (`api_runtime/<version>/`)
 
 - One concern per PR
 - Tests for new functionality
-- `uv run pytest tests/` passes
+- `uv run --extra apis pytest tests/` passes
 - Pre-commit hooks pass (isort + pyink)
-- Don't format the folder excluded from formatting (`api_runtime/`)
+- Don't format the excluded folders (`api_runtime/`, `visualizer/bundles/`)
+- Say whether the change affects scores
+- No task data without its canary, and no keys or files from `output/`
