@@ -214,6 +214,24 @@ in one of two ways:
   how to add one. OpenCode requires a configuration, since it needs the limits
   of the model.
 
+With `--harness`, the model runs inside OpenCode, OpenClaw, OpenHands, or
+Hermes; see the [external harness guide](docs/harnesses.md). The integration
+of a harness with a model breaks easily. Every harness has its own client code
+for each provider, and a newly released model often comes with request fields
+or response formats that a harness does not handle yet. The integrations here
+are made to accept as many models as possible, but expect some debugging when
+you run a new model under a harness. They have been run with the models
+below, each under all four harnesses, and each of these models has a shipped
+configuration:
+
+- OpenAI: GPT 5.4, GPT 5.6 Sol, GPT 6 Astra, GPT 6.1 Sol
+- Anthropic: Claude Opus 4.6, Claude Sonnet 5, Claude Fable 5, Claude Sonnet
+  5.5, Claude Opus 5.5, Claude Fable 5.1
+- Google: Gemini 3 Flash, Gemini 3.1 Pro, Gemini 3.5 Flash, Gemini 3.8 Flash,
+  Gemini 4 Argon
+- OpenRouter: Kimi K3, GLM 5.2, GLM 5.3, DeepSeek V4 Flash, DeepSeek V4.1
+  Flash, GPT-OSS 120B, Nemotron 3 Super, Qwen3.6 35B
+
 `--user_simulator_model` selects the model that plays the user in multi-turn
 tasks (default `gemini_3_5_flash`), and `--verifier_model` selects the model of
 the evaluation verifiers (default `gemini_3_1_pro_high`). Each is set on its
