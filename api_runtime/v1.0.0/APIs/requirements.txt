@@ -11,7 +11,7 @@ json-repair==0.44.1
 beautifulsoup4==4.13.4
 readability-lxml==0.8.4.1
 requests==2.32.3
-pymongo==4.13.0
+pymongo==4.18.3
 mongomock==4.3.0
 pymongo-schema==0.4.1
 duckdb==1.3.0
