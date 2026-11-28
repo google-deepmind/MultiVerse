@@ -131,7 +131,7 @@ A model of an API provider needs that provider's key as well:
 evaluation below uses an OpenAI model. A model that you serve yourself needs
 no key of its own.
 
-### 4. Run a first evaluation
+## Quickstart
 
 The quickest way to see a whole evaluation, and the files it writes, is one
 task with a model of an API provider. It needs no GPU and no configuration.
@@ -158,33 +158,17 @@ them. The run goes through every part of an evaluation once: the Docker
 image, the dataset download, the calls to the model, and the verifiers. The
 CLI builds the required Docker image automatically, using Docker's normal
 layer cache. Model calls use your configured provider accounts. The result is
-saved as `debug-run/ST`, and `multiverse view debug-run` opens it, as
-described in step 7. [Outputs and metrics](#outputs-and-metrics) describes the
-files of a result.
+saved as `debug-run/ST`, and `multiverse view debug-run` opens it; see
+[inspecting the results](#inspecting-the-results). [Outputs and
+metrics](#outputs-and-metrics) describes the files of a result.
 
-The tasks are read from the Hugging Face dataset
-[`google/MultiVerse`](https://huggingface.co/datasets/google/MultiVerse),
-which has one directory for each task setting (`ST`, `IF`, `MT`, `MTIF`). The
-files are downloaded once into the Hugging Face cache; if the dataset
-repository is private or gated, set `HF_TOKEN` to an access token that can
-read it. `--data_version` selects the data release and `--api_version` the API
-release, each on its own. Both default to `v1.1.0`, and the API version can
-also come from `MULTIVERSE_API_VERSION` in the shell. For data release
-`v1.0.0`, pass `--data_version v1.0.0 --api_version v1.0.0`.
-
-To evaluate a local copy of the dataset, or tasks of your own, pass `--input`
-with a dataset reference in place of `--settings`: a Parquet task file, a
-directory such as `MultiVerse-v1.1.0/data/ST`, or a Hugging Face reference.
-Such an evaluation is one run, saved under `--eval_name` as given. See the
-[task data format](docs/task-data-format.md) for the reference forms. The
-tasks must use the shipped schema and debranded connector names.
-
-### 5. Evaluate a model of your own
+## Evaluating a model of your own
 
 A model that you serve yourself with [vLLM](https://docs.vllm.ai) needs one
 small file. The example is
 [`Qwen/Qwen3.5-0.8B`](https://huggingface.co/Qwen/Qwen3.5-0.8B), a small model
-that is quick to download. For a model of an API provider, skip this step.
+that is quick to download. A model of an API provider needs none of this: name
+it as in the quickstart.
 
 **Write the model's file:**
 
@@ -243,10 +227,42 @@ multiverse eval \
 
 `qwen3_5_0_8b` is the `alias` of the file. The file's provider is `vllm`, so
 the evaluation calls your server at `http://127.0.0.1:8777/v1` and asks it for
-the model by the file's `name`. For a GPU in another machine, see
-[evaluating a model you host yourself](#evaluating-a-model-you-host-yourself).
+the model by the file's `name`.
 
-### 6. Run a full evaluation
+### The server on another machine
+
+The server and the evaluation are separate commands, so they run on one
+machine or on two:
+
+- The **GPU machine** runs `vllm serve`.
+- The **evaluation machine** runs `multiverse eval` and needs Docker. It
+  reaches the server on a loopback port, directly or through an SSH forward.
+
+Rented GPUs that are containers themselves, such as RunPod Pods, cannot run
+Docker. They can serve the model, and the evaluation then runs on another
+machine.
+
+### Before a long run
+
+Check these:
+
+| | |
+|---|---|
+| Tool calling | Every task is solved through tool calls, so the server must be started with the model's tool-call parser. The printed command includes it. |
+| Context length | The first request of a task carries the declarations of all its tools: 87,000 to 95,000 tokens at the median in one run, and the largest request of a task was above 131,072 tokens in about half of the cases. A model served with a much smaller window cannot complete most tasks. |
+| Time | In the same run, on one H100, a task setting of 100 tasks took two to three hours. |
+| Request limit | One request may take 240 seconds. A model that generates slowly may need `--model_call_timeout_seconds`. |
+| Verifiers | The user simulator and the verifiers use Gemini by default, so `GEMINI_API_KEY` is needed as well. |
+
+If the server stops during a run, the evaluation ends with a message and exit
+status 74 and does not work through the remaining tasks. Restart the server
+and run the same command again: finished cases are kept.
+
+The [vLLM guide](tools/vllm/README.md) covers each step, running the server
+and the evaluation on two machines, what to do when the server stops, and what
+a run records about the server.
+
+## Running a full evaluation
 
 A full evaluation covers the four task settings. Data release `v1.1.0` has 100
 tasks in each setting.
@@ -258,8 +274,10 @@ multiverse eval \
 ```
 
 `--action_models` names the model as in the two debug runs: `qwen3_5_0_8b` is
-the model configuration written in step 5, and a model of an API provider is
-named as `provider/model`, for example `openai/gpt-6-luna`. Both are described
+the model file written under
+[evaluating a model of your own](#evaluating-a-model-of-your-own), and a model
+of an API provider is named as `provider/model`, for example
+`openai/gpt-6-luna`. Both are described
 under [selecting tasks and models](#selecting-tasks-and-models). `--eval_name`
 is a name that you choose for the results.
 
@@ -275,7 +293,7 @@ name. A setting that ends with an error does not stop the settings after it.
 These four evaluations are the ones that `multiverse submit` takes for a
 [submission to the validation set leaderboard](#submitting-to-the-validation-set-leaderboard).
 
-### 7. Inspect the results
+## Inspecting the results
 
 ```bash
 multiverse view qwen3.5-0.8b
@@ -286,7 +304,7 @@ the four evaluations on one page. Results are saved under
 `output/results/<eval_name>/<SETTING>/`. The viewer listens on `127.0.0.1`;
 pass `--host 0.0.0.0` to reach it from another machine. A single evaluation is
 opened by its name with the setting, for example
-`multiverse view qwen3.5-0.8b/ST`. The first evaluation of step 4 is opened
+`multiverse view qwen3.5-0.8b/ST`. The evaluation of the quickstart is opened
 with `multiverse view debug-run`, which shows the settings it did not run as
 "Not started".
 
@@ -304,38 +322,6 @@ its folder has results.
 See [outputs and metrics](#outputs-and-metrics) for the files and how to interpret
 incomplete runs, and the [results viewer guide](results-viewer/README.md) for
 comparing runs and frontend development.
-
-## Evaluating a model you host yourself
-
-Step 5 of the setup serves a model with [vLLM](https://docs.vllm.ai). The
-server and the evaluation are separate commands, so they run on one machine or
-on two:
-
-- The **GPU machine** runs `vllm serve`.
-- The **evaluation machine** runs `multiverse eval` and needs Docker. It
-  reaches the server on a loopback port, directly or through an SSH forward.
-
-Rented GPUs that are containers themselves, such as RunPod Pods, cannot run
-Docker. They can serve the model, and the evaluation then runs on another
-machine.
-
-Check these before a long run:
-
-| | |
-|---|---|
-| Tool calling | Every task is solved through tool calls, so the server must be started with the model's tool-call parser. The printed command includes it. |
-| Context length | The first request of a task carries the declarations of all its tools: 87,000 to 95,000 tokens at the median in one run, and the largest request of a task was above 131,072 tokens in about half of the cases. A model served with a much smaller window cannot complete most tasks. |
-| Time | In the same run, on one H100, a task setting of 100 tasks took two to three hours. |
-| Request limit | One request may take 240 seconds. A model that generates slowly may need `--model_call_timeout_seconds`. |
-| Verifiers | The user simulator and the verifiers use Gemini by default, so `GEMINI_API_KEY` is needed as well. |
-
-If the server stops during a run, the evaluation ends with a message and exit
-status 74 and does not work through the remaining tasks. Restart the server
-and run the same command again: finished cases are kept.
-
-The [vLLM guide](tools/vllm/README.md) covers each step, running the server
-and the evaluation on two machines, what to do when the server stops, and what
-a run records about the server.
 
 ## Evaluating a model under a harness
 
@@ -387,6 +373,23 @@ has a shipped configuration:
   Flash, GPT-OSS 120B, Nemotron 3 Super, Qwen3.6 35B
 
 ## Selecting tasks and models
+
+The tasks are read from the Hugging Face dataset
+[`google/MultiVerse`](https://huggingface.co/datasets/google/MultiVerse),
+which has one directory for each task setting (`ST`, `IF`, `MT`, `MTIF`). The
+files are downloaded once into the Hugging Face cache; if the dataset
+repository is private or gated, set `HF_TOKEN` to an access token that can
+read it. `--data_version` selects the data release and `--api_version` the API
+release, each on its own. Both default to `v1.1.0`, and the API version can
+also come from `MULTIVERSE_API_VERSION` in the shell. For data release
+`v1.0.0`, pass `--data_version v1.0.0 --api_version v1.0.0`.
+
+To evaluate a local copy of the dataset, or tasks of your own, pass `--input`
+with a dataset reference in place of `--settings`: a Parquet task file, a
+directory such as `MultiVerse-v1.1.0/data/ST`, or a Hugging Face reference.
+Such an evaluation is one run, saved under `--eval_name` as given. See the
+[task data format](docs/task-data-format.md) for the reference forms. The
+tasks must use the shipped schema and debranded connector names.
 
 `--settings` takes one task setting or several separated by spaces, such as
 `--settings ST MT`, and an evaluation runs every task of each. To run a subset
@@ -574,8 +577,8 @@ rebuilt once a maintainer merges it.
 **1. Evaluate the four task settings.** Run them with the default user
 simulator, verifier, and limit on model calls, and with no uncommitted change
 to the code; the file of your own model need not be committed. This is
-the full evaluation of [step 6](#6-run-a-full-evaluation), here for the model
-of step 5:
+the [full evaluation](#running-a-full-evaluation), here for the model of
+[evaluating a model of your own](#evaluating-a-model-of-your-own):
 
 ```bash
 multiverse eval \

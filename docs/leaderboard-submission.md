@@ -13,7 +13,7 @@ the [external agent harnesses](harnesses.md).
 
 One command evaluates the four task settings, one after another. The
 examples of this guide use the model of the
-[README's walkthrough](../README.md#5-evaluate-a-model-of-your-own),
+[README's walkthrough](../README.md#evaluating-a-model-of-your-own),
 Qwen3.5-0.8B with the model configuration `qwen3_5_0_8b`:
 
 ```bash

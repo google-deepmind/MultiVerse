@@ -3,7 +3,7 @@
 This guide shows how to evaluate a model that you serve yourself with
 [vLLM](https://docs.vllm.ai), for example an open-weight model on one GPU.
 The short version is in the
-[main README](../../README.md#evaluating-a-model-you-host-yourself).
+[main README](../../README.md#evaluating-a-model-of-your-own).
 
 The server and the evaluation are separate commands. Nothing in MultiVerse
 starts or stops your server.
@@ -56,7 +56,7 @@ tasks.
 Add one JSON file under `multiverse/model_registry/configs/`. Start from
 [`examples/vllm-self-hosted.json`](../../multiverse/model_registry/configs/examples/vllm-self-hosted.json).
 This guide uses the model of the
-[README's walkthrough](../../README.md#5-evaluate-a-model-of-your-own),
+[README's walkthrough](../../README.md#evaluating-a-model-of-your-own),
 [`Qwen/Qwen3.5-0.8B`](https://huggingface.co/Qwen/Qwen3.5-0.8B), in the file
 `multiverse/model_registry/configs/qwen3.5-0.8b.json`:
 

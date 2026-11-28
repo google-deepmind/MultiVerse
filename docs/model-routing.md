@@ -67,7 +67,7 @@ multiverse eval --action_models vllm/qwen3.5-0.8b --eval_name qwen3.5-0.8b
 
 `vllm/<served-name>` names the model by the name the server serves it under,
 here the model of the
-[README's walkthrough](../README.md#5-evaluate-a-model-of-your-own), and needs
+[README's walkthrough](../README.md#evaluating-a-model-of-your-own), and needs
 no model file.
 
 `multiverse vllm_commands <alias>` prints these commands for a model file with
