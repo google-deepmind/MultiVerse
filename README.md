@@ -67,7 +67,7 @@ Tasks combine user requests, developer instructions, and database state. Agents
 interact with debranded APIs, and the evaluator checks their final state,
 responses, and instruction following. The framework supports single-turn and
 multi-turn tasks, a built-in agent (the bare harness of the paper), and
-external agent harnesses.
+external agent harnesses (the end-user harnesses of the paper).
 
 This checkout releases debranded **APIs v1.0.0 and v1.1.0**. Select the API
 version matching your data release. The benchmark tasks are the Hugging Face
