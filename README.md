@@ -137,67 +137,119 @@ Such an evaluation is one run, saved under `--eval_name` as given. See the
 [task data format](docs/task-data-format.md) for the reference forms. The
 tasks must use the shipped schema and debranded connector names.
 
-### 5. Serve your own model
+### 5. Evaluate a model of your own
 
-To evaluate a model of your own, for example an open-weight model on one GPU,
-serve it with [vLLM](https://docs.vllm.ai). To evaluate a model of an API
-provider, skip this step and name it in step 6 as in the first evaluation.
+A model of your own, for example an open-weight model on one GPU, is served
+with [vLLM](https://docs.vllm.ai) and described to MultiVerse in one small
+file. Nothing about the model has to be predefined. This step goes through all
+of it with [`Qwen/Qwen3.5-0.8B`](https://huggingface.co/Qwen/Qwen3.5-0.8B), a
+small model that is quick to download; it is here to show the steps, not
+because it solves many tasks. To evaluate a model of an API provider, skip this
+step and name it in step 6 as in the first evaluation.
 
-The commands below use
-[`Qwen/Qwen3.5-0.8B`](https://huggingface.co/Qwen/Qwen3.5-0.8B), a small
-open-weight model with a 262,144-token context. The repository has a
-configuration for it, so the commands can be pasted as they are. It is used
-here because it is quick to download and to serve, not because it solves many
-tasks.
+**Look up three facts about the model.** Its model card, or its page on
+[vLLM's recipes](https://recipes.vllm.ai), states them:
 
-1. Print the commands for the model. Nothing is started:
+| Fact | For `Qwen/Qwen3.5-0.8B` |
+|---|---|
+| The repository name on Hugging Face | `Qwen/Qwen3.5-0.8B` |
+| The context length in tokens | 262,144 |
+| The names of its tool-call parser and reasoning parser in vLLM | `qwen3_coder` and `qwen3` |
 
-   ```bash
-   multiverse vllm_commands vllm_qwen3_5_0_8b
-   ```
+**Write the model's file.** This file is all that MultiVerse knows about the
+model:
 
-   The output is the `vllm serve` command, a check, and the evaluation
-   command. When the GPU is in another machine, add `--gpu_host user@gpu-host`;
-   the output then includes the SSH command that forwards the server's port.
-2. Run the printed `vllm serve` command on the GPU machine and leave it
-   running:
+```bash
+cat > multiverse/model_registry/configs/qwen3.5-0.8b.json <<'JSON'
+{
+  "alias": "qwen3_5_0_8b",
+  "name": "qwen3.5-0.8b",
+  "provider": "vllm",
+  "capabilities": {
+    "context_window": 262144,
+    "max_output_tokens": 16384,
+    "supports_thinking": true,
+    "supports_sampling": true,
+    "thinking_efforts": ["low", "medium", "high"]
+  },
+  "generation": {
+    "thinking_level": "high"
+  },
+  "deployment": {
+    "repository": "Qwen/Qwen3.5-0.8B",
+    "max_model_len": 262144,
+    "tool_call_parser": "qwen3_coder",
+    "reasoning_parser": "qwen3"
+  }
+}
+JSON
+```
 
-   ```bash
-   vllm serve Qwen/Qwen3.5-0.8B \
-     --host 127.0.0.1 \
-     --port 8777 \
-     --served-model-name qwen3.5-0.8b \
-     --max-model-len 262144 \
-     --enable-auto-tool-choice \
-     --tool-call-parser qwen3_coder \
-     --reasoning-parser qwen3
-   ```
+| Field | What to write for your model |
+|---|---|
+| `alias` | The name you pass to `--action_models`: lowercase letters, digits and underscores. |
+| `name` | The name the server serves the model under: lowercase letters, digits, `.`, `_` and `-`. |
+| `deployment.repository` | The repository name. |
+| `deployment.max_model_len` and `capabilities.context_window` | The context length, the same number in both. |
+| `deployment.tool_call_parser` | The tool-call parser. Every task is solved through tool calls, so it is needed. |
+| `deployment.reasoning_parser` | The reasoning parser. For a model that does not reason, leave it out, set `supports_thinking` to `false`, remove `thinking_efforts`, and write `"generation": {}`. |
+| `capabilities.max_output_tokens` | The longest answer to one request. |
 
-   The server is ready when this answers with the model's name:
+Check the file, then commit it. A leaderboard submission records the commit of
+the code that ran, and it requires that nothing in the checkout was left
+uncommitted:
 
-   ```bash
-   curl -s http://127.0.0.1:8777/v1/models
-   ```
+```bash
+python tools/validate_model_config.py \
+  --file multiverse/model_registry/configs/qwen3.5-0.8b.json
+git add multiverse/model_registry/configs/qwen3.5-0.8b.json
+git commit -m "Model configuration: Qwen3.5-0.8B"
+```
 
-3. Evaluate one task with it, as in the first evaluation:
+**Print the commands for the model.** Nothing is started:
 
-   ```bash
-   multiverse eval \
-     --eval_name qwen3.5-0.8b-debug \
-     --action_models vllm_qwen3_5_0_8b \
-     --settings ST \
-     --limit 1
-   ```
+```bash
+multiverse vllm_commands qwen3_5_0_8b
+```
 
-   A vLLM model uses your own server at `http://127.0.0.1:8777/v1` unless
-   `LOCAL_VLLM_API_BASE` names another loopback address.
+The output is the `vllm serve` command built from the file, a check, and the
+evaluation command. When the GPU is in another machine, add
+`--gpu_host user@gpu-host`; the output then includes the SSH command that
+forwards the server's port.
 
-For another model, copy
-[`vllm-qwen3.5-0.8b.json`](multiverse/model_registry/configs/vllm-qwen3.5-0.8b.json)
-to a new file in `multiverse/model_registry/configs/` and set its `alias` and
-`name`, the model repository, the context length, and the tool-call and
-reasoning parsers that vLLM documents for the model. The `alias` is the name
-that the commands take.
+**Start the server.** On the GPU machine, install vLLM (`pip install vllm`; a
+new model may need the version its model card names), then run the printed
+command and leave it running:
+
+```bash
+vllm serve Qwen/Qwen3.5-0.8B \
+  --host 127.0.0.1 \
+  --port 8777 \
+  --served-model-name qwen3.5-0.8b \
+  --max-model-len 262144 \
+  --enable-auto-tool-choice \
+  --tool-call-parser qwen3_coder \
+  --reasoning-parser qwen3
+```
+
+The server is ready when this answers with the model's name:
+
+```bash
+curl -s http://127.0.0.1:8777/v1/models
+```
+
+**Evaluate one task with it,** as in the first evaluation:
+
+```bash
+multiverse eval \
+  --eval_name qwen3.5-0.8b-debug \
+  --action_models qwen3_5_0_8b \
+  --settings ST \
+  --limit 1
+```
+
+A vLLM model uses your own server at `http://127.0.0.1:8777/v1` unless
+`LOCAL_VLLM_API_BASE` names another loopback address.
 
 The server and the evaluation are separate commands, so the GPU machine and
 the machine that runs `multiverse eval` can be one machine or two. Read
@@ -222,7 +274,7 @@ saved as `<eval_name>-<SETTING>`: here `my-model-ST`, `my-model-IF`,
 `my-model-MT`, and `my-model-MTIF`.
 
 `my_model` stands for the model to evaluate: the alias of a model file, such
-as `vllm_qwen3_5_0_8b` from step 5, or a `provider/model` reference such as
+as `qwen3_5_0_8b` from step 5, or a `provider/model` reference such as
 `openai/gpt-6-luna` for a model of an API provider. Both are described under
 [selecting tasks and models](#selecting-tasks-and-models).
 Run the same command again to [resume](#resuming-evaluations) an evaluation
