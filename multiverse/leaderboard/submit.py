@@ -18,7 +18,7 @@
       --model_name "Inkling 2 Mini" --model_developer "Thinking Machines Lab"
       --model_access open
       --model_url https://huggingface.co/thinkingmachines/Inkling-2-Mini
-      --submitter "My Lab"
+      --submitter "Thinking Machines Lab"
 
 EVAL is the name under which `multiverse eval` saved the four task settings.
 Evaluations saved under names of their own are given one by one, as in

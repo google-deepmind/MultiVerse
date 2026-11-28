@@ -732,7 +732,7 @@ uv run multiverse submit inkling-2-mini \
   --model_name "Inkling 2 Mini" --model_developer "Thinking Machines Lab" \
   --model_access open \
   --model_url https://huggingface.co/thinkingmachines/Inkling-2-Mini \
-  --submitter "My Lab"
+  --submitter "Thinking Machines Lab"
 ```
 
 The command reads the newest result of each of the 400 tasks and checks that
@@ -744,18 +744,14 @@ for each task, and a trajectory archive with the trajectory and the verifier
 votes of each task. The score file also counts how often each task was
 attempted. Nothing leaves your machine at this step.
 
-**3. Publish.** Run the same command with `--publish`, with the names of your
-own model. An entry is known by its model name and its harness, so a
-submission under the names of an entry that is on the leaderboard replaces
-that entry; that is how a submitter corrects their own. The names of this
-example are those of such an entry:
+**3. Publish.** Run the same command with `--publish`:
 
 ```bash
 uv run multiverse submit inkling-2-mini \
   --model_name "Inkling 2 Mini" --model_developer "Thinking Machines Lab" \
   --model_access open \
   --model_url https://huggingface.co/thinkingmachines/Inkling-2-Mini \
-  --submitter "My Lab" \
+  --submitter "Thinking Machines Lab" \
   --publish
 ```
 
