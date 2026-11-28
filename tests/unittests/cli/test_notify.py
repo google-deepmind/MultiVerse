@@ -358,28 +358,52 @@ class _Display:
     self.progress = progress
 
 
-def _notification(send, clock=None):
+def _notification(send, clock=None, settings=("ST", "MT")):
   return notify.EvaluationNotification(
       _URL,
       eval_name="name",
       action_model="some_model",
       harness=None,
+      settings=settings,
       clock=clock or mock.Mock(side_effect=[100.0, 400.0]),
       send=send,
   )
 
 
-def test_the_notification_sends_the_message_when_the_call_ends():
+def test_the_start_of_a_call_is_one_line_with_what_it_evaluates():
+  assert notify.start_message(
+      eval_name="name",
+      action_model="some_model",
+      harness="openclaw",
+      settings=("ST", "IF", "MT", "MTIF"),
+  ).split("\n") == [
+      "MultiVerse evaluation name: started",
+      "some_model, openclaw harness, ST IF MT MTIF",
+  ]
+  # A run of --input has no task setting, and a call may have no name.
+  assert notify.start_message(
+      eval_name=None, action_model="a<b", harness=None
+  ).split("\n") == ["MultiVerse evaluation: started", "a&lt;b, built-in agent"]
+
+
+def test_the_notification_sends_a_message_at_the_start_and_one_at_the_end():
   progress = _call(("ST",))
   _end(progress, 1, 0, _started(2), _complete(2, 1))
   progress.finish()
   send = mock.Mock(return_value=None)
 
   with _notification(send) as notification:
+    # The start is reported when the notification is entered, which the
+    # command does before its display takes the terminal.
+    send.assert_called_once_with(
+        _URL,
+        "MultiVerse evaluation name: started\n"
+        "some_model, built-in agent, ST MT",
+    )
     notification.watch(_Display(progress))
-    send.assert_not_called()
 
-  send.assert_called_once_with(
+  assert send.call_count == 2
+  send.assert_called_with(
       _URL,
       "MultiVerse evaluation name: finished, every case is scored\n"
       "some_model, built-in agent, 5 min\n"
@@ -387,13 +411,25 @@ def test_the_notification_sends_the_message_when_the_call_ends():
   )
 
 
-def test_a_call_that_ended_before_it_had_a_display_sends_nothing():
-  send = mock.Mock()
+def test_a_webhook_that_does_not_work_is_said_at_the_start(capsys):
+  send = mock.Mock(return_value="Slack answered HTTP 404 (no_service)")
+
+  with _notification(send):
+    assert capsys.readouterr().err == (
+        "The Slack message about the start of the evaluation was not sent:"
+        " Slack answered HTTP 404 (no_service). `multiverse slack` sets the"
+        " webhook up again.\n"
+    )
+
+
+def test_a_call_that_ended_before_it_had_a_display_reports_no_end():
+  send = mock.Mock(return_value=None)
 
   with _notification(send):
     pass
 
-  send.assert_not_called()
+  # Only the message about the start.
+  assert send.call_count == 1
 
 
 def test_the_exit_of_the_command_is_not_changed_by_the_notification(capsys):
@@ -406,9 +442,10 @@ def test_the_exit_of_the_command_is_not_changed_by_the_notification(capsys):
 
   assert raised.value.exit_code == 130
   assert "ended with exit status 130" in send.call_args.args[1]
-  assert capsys.readouterr().err == (
+  assert capsys.readouterr().err.splitlines()[-1] == (
       "The Slack message about the end of the evaluation was not sent: Slack"
-      " answered HTTP 404 (no_service).\n"
+      " answered HTTP 404 (no_service). `multiverse slack` sets the webhook up"
+      " again."
   )
 
 
@@ -419,7 +456,10 @@ def test_an_error_while_sending_is_reported_and_not_raised(capsys):
     notification.watch(_Display(_call(("ST",))))
 
   assert (
-      "was not sent: internal error, RuntimeError." in capsys.readouterr().err
+      capsys.readouterr().err.count(
+          "was not sent: internal error, RuntimeError."
+      )
+      == 2
   )
 
 
@@ -440,17 +480,22 @@ def _eval_with_webhook(arguments, run_results=None, url=_URL):
   return result, run, send
 
 
-def test_eval_sends_one_message_when_it_has_ended():
+def test_eval_sends_a_message_when_it_starts_and_one_when_it_has_ended():
   result, run, send = _eval_with_webhook(
       ["--eval_name", "name", "--settings", "ST", "MT"]
   )
 
   assert result.exit_code == 0, result.output
   assert run.call_count == 2
-  send.assert_called_once()
-  url, text = send.call_args.args
-  assert url == _URL
-  lines = text.split("\n")
+  (start_url, start), (end_url, end) = (
+      call.args for call in send.call_args_list
+  )
+  assert start_url == end_url == _URL
+  assert start.split("\n") == [
+      "MultiVerse evaluation name: started",
+      "some_model, built-in agent, ST MT",
+  ]
+  lines = end.split("\n")
   assert (
       lines[0] == "MultiVerse evaluation name: finished, every case is scored"
   )

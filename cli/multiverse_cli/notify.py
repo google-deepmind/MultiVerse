@@ -12,12 +12,14 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""The Slack message that `multiverse eval` sends when it ends.
+"""The Slack messages that `multiverse eval` sends when it starts and ends.
 
-The message goes to a Slack incoming webhook, whose URL the user keeps in
+A message goes to a Slack incoming webhook, whose URL the user keeps in
 `SLACK_WEBHOOK_URL`. It is one HTTPS request with the text of the message, so
-nothing has to be installed for it. The text is plain, with no Slack markup,
-and says how the call ended and what each of its runs scored.
+nothing has to be installed for it. The text is plain, with no Slack markup.
+The message about the end says how the call ended and what each of its runs
+scored; the one about the start shows, before hours of evaluation, that the
+webhook works.
 """
 
 from __future__ import annotations
@@ -243,14 +245,39 @@ def _exit_status(error) -> int:
   return 1
 
 
-class EvaluationNotification:
-  """Sends one Slack message when a `multiverse eval` call ends.
+def start_message(*, eval_name, action_model, harness, settings=()) -> str:
+  """Returns the text of the message about the start of a call.
 
-  The command enters it before its display. It is therefore left after the
-  display, when the summary is on the terminal and the state of the call is
-  final, however the call ended: every run finished, an error, or a signal.
-  A call that ended before `watch` had nothing to evaluate yet and sends no
-  message. A message that cannot be sent never changes the exit status.
+  Args:
+    eval_name: The --eval_name of the call, if one was given.
+    action_model: The action model of the call.
+    harness: The harness of the call, or None for the built-in agent.
+    settings: The task settings that the call evaluates, in order.
+  """
+  subject = (
+      f"MultiVerse evaluation {eval_name}"
+      if eval_name
+      else "MultiVerse evaluation"
+  )
+  agent = f"{harness} harness" if harness else "built-in agent"
+  details = [action_model, agent]
+  if settings:
+    details.append(" ".join(settings))
+  return _escape(f"{subject}: started\n{', '.join(details)}")
+
+
+class EvaluationNotification:
+  """Sends a Slack message when a `multiverse eval` call starts and ends.
+
+  The command enters it before its display. The message about the start is
+  sent then, while the terminal still shows what is printed, so a webhook
+  that does not work is said at once and not when the call has ended.
+
+  It is left after the display, when the summary is on the terminal and the
+  state of the call is final, however the call ended: every run finished, an
+  error, or a signal. A call that ended before `watch` had nothing to report
+  and sends no message about its end. A message that cannot be sent never
+  changes the exit status.
   """
 
   def __init__(
@@ -260,6 +287,7 @@ class EvaluationNotification:
       eval_name,
       action_model,
       harness,
+      settings=(),
       clock=time.monotonic,
       send=None,
   ):
@@ -270,6 +298,7 @@ class EvaluationNotification:
       eval_name: The --eval_name of the call, if one was given.
       action_model: The action model of the call.
       harness: The harness of the call, or None for the built-in agent.
+      settings: The task settings that the call evaluates, in order.
       clock: Monotonic time source.
       send: Sends the message and returns why it could not, or None;
         `send_slack_message` by default.
@@ -278,10 +307,24 @@ class EvaluationNotification:
     self._eval_name = eval_name
     self._action_model = action_model
     self._harness = harness
+    self._settings = tuple(settings)
     self._clock = clock
     self._send = send_slack_message if send is None else send
     self._display = None
     self._started_at = None
+
+  def _post(self, text, moment: str) -> None:
+    """Sends a message, and says so on standard error when it is not sent."""
+    try:
+      problem = self._send(self._webhook_url, text())
+    except Exception as error:  # pylint: disable=broad-exception-caught
+      problem = f"internal error, {type(error).__name__}"
+    if problem is not None:
+      print(
+          f"The Slack message about the {moment} of the evaluation was not"
+          f" sent: {problem}. `multiverse slack` sets the webhook up again.",
+          file=sys.stderr,
+      )
 
   def watch(self, display) -> None:
     """Names the display of the call, when the image build is about to start.
@@ -293,30 +336,30 @@ class EvaluationNotification:
     self._started_at = self._clock()
 
   def __enter__(self) -> EvaluationNotification:
+    self._post(
+        lambda: start_message(
+            eval_name=self._eval_name,
+            action_model=self._action_model,
+            harness=self._harness,
+            settings=self._settings,
+        ),
+        "start",
+    )
     return self
 
   def __exit__(self, exc_type, exc_value, traceback) -> None:
     del exc_type, traceback
     if self._display is None:
       return None
-    try:
-      problem = self._send(
-          self._webhook_url,
-          evaluation_message(
-              self._display.progress,
-              eval_name=self._eval_name,
-              action_model=self._action_model,
-              harness=self._harness,
-              seconds=self._clock() - self._started_at,
-              exit_status=_exit_status(exc_value),
-          ),
-      )
-    except Exception as error:  # pylint: disable=broad-exception-caught
-      problem = f"internal error, {type(error).__name__}"
-    if problem is not None:
-      print(
-          "The Slack message about the end of the evaluation was not sent:"
-          f" {problem}.",
-          file=sys.stderr,
-      )
+    self._post(
+        lambda: evaluation_message(
+            self._display.progress,
+            eval_name=self._eval_name,
+            action_model=self._action_model,
+            harness=self._harness,
+            seconds=self._clock() - self._started_at,
+            exit_status=_exit_status(exc_value),
+        ),
+        "end",
+    )
     return None

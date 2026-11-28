@@ -1009,9 +1009,11 @@ def eval(
       )
 
   context = click.get_current_context()
-  # With a Slack webhook, one message says how this call ended. It is entered
-  # before the display and so left after it, when the summary is printed and
-  # the state of the call is final.
+  # With a Slack webhook, one message says that this call started and one how
+  # it ended. The notification is entered before the display, while a webhook
+  # that does not work can still be said on the terminal, and so it is left
+  # after the display, when the summary is printed and the state of the call
+  # is final.
   notification = None
   if slack_webhook_url:
     notification = context.with_resource(
@@ -1020,6 +1022,7 @@ def eval(
             eval_name=eval_name,
             action_model=action_model,
             harness=harness,
+            settings=[setting for setting, _, _ in runs if setting],
         )
     )
 

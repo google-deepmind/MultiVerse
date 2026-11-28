@@ -344,7 +344,7 @@ These four evaluations are the ones that `multiverse submit` takes for a
 [submission to the validation set leaderboard](#submitting-to-the-validation-set-leaderboard).
 
 A full evaluation can take hours. To get a Slack message when the command
-ends, with what each setting scored, run this once:
+starts and when it ends, with what each setting scored, run this once:
 
 ```bash
 multiverse slack

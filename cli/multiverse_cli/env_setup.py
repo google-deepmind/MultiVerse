@@ -268,10 +268,15 @@ def set_up_slack(terminal, path: str, send=None) -> bool:
   terminal.panel(
       "Slack message when an evaluation ends",
       [
-          f"1. Open {SLACK_APPS_PAGE} and choose Create New App, From scratch.",
-          "2. In the app, open Incoming Webhooks and switch them on.",
-          "3. Choose Add New Webhook to Workspace and pick the channel.",
-          "4. Copy the Webhook URL (https://hooks.slack.com/services/...).",
+          f"1. Open {SLACK_APPS_PAGE} and create a new Starter app.",
+          "2. Go to App Settings.",
+          "3. In the sidebar, open Incoming Webhooks and switch Activate",
+          "   Incoming Webhooks on.",
+          (
+              "4. On that page, choose Add New Webhook, pick the channel and"
+              " allow."
+          ),
+          "5. Copy the Webhook URL (https://hooks.slack.com/services/...).",
       ],
   )
   current = read_setting(path, notify.WEBHOOK_URL_ENV)
