@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright 2026 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -13,38 +12,22 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Draw the progress display of `multiverse eval` from a scripted call.
+"""Scripted calls of `multiverse eval`, for the tests of its display.
 
-No evaluation is started. A fixed sequence of progress events goes through
-the state and the drawing code that `multiverse eval` uses, and what a
-terminal of the given width shows is saved, one file for each scene:
+No evaluation is started. A fixed sequence of progress events gives the state
+that the drawing code is tested on, one state for each scene:
 
   build             while the evaluation image is built
   progress          a task setting in progress
   summary           the end of a call with a setting that is not complete
   summary_complete  the end of a call with four complete settings
   failure           the end of a call in which a runner failed
-
-Usage:
-  .venv/bin/python tools/preview_eval_display.py --output_dir /tmp/display
-  .venv/bin/python tools/preview_eval_display.py --width 80 --svg \
-      --output_dir /tmp/display
 """
 
 from __future__ import annotations
 
-import argparse
-import io
-from pathlib import Path
-import sys
 import uuid
 
-sys.dont_write_bytecode = True
-
-REPO_ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(REPO_ROOT / "cli"))
-
-from multiverse_cli import views
 from multiverse_cli.progress import CallInfo
 from multiverse_cli.progress import EvaluationProgress
 
@@ -265,57 +248,3 @@ def scripted_call(scene: str):
   progress.finish_run(74, False, clock[0])
   progress.finish()
   return progress, clock[0]
-
-
-def draw(scene: str, width: int, height: int = 40):
-  """Draws one scene on a recording console of the given size."""
-  progress, now = scripted_call(scene)
-  console = views.terminal_console(
-      io.StringIO(),
-      record=True,
-      force_terminal=True,
-      width=width,
-      height=height,
-  )
-  info = call_info()
-  if scene in ("build", "progress"):
-    console.print(views.progress_view(console, progress, info, now))
-  else:
-    views.print_summary(console, progress, info)
-  return console
-
-
-def main() -> None:
-  parser = argparse.ArgumentParser(
-      description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
-  )
-  parser.add_argument("--width", type=int, default=110, help="Columns.")
-  parser.add_argument(
-      "--output_dir", required=True, help="Folder for the saved scenes."
-  )
-  parser.add_argument(
-      "--scenes",
-      nargs="+",
-      default=SCENES,
-      choices=SCENES,
-      help="The scenes to draw (default: all of them).",
-  )
-  parser.add_argument(
-      "--svg", action="store_true", help="Also save each scene as an SVG image."
-  )
-  args = parser.parse_args()
-  output_dir = Path(args.output_dir)
-  output_dir.mkdir(parents=True, exist_ok=True)
-  for scene in args.scenes:
-    console = draw(scene, args.width)
-    text_path = output_dir / f"{scene}_{args.width}.txt"
-    console.save_text(str(text_path), clear=not args.svg)
-    print(text_path)
-    if args.svg:
-      svg_path = output_dir / f"{scene}_{args.width}.svg"
-      console.save_svg(str(svg_path), title=f"multiverse eval: {scene}")
-      print(svg_path)
-
-
-if __name__ == "__main__":
-  main()

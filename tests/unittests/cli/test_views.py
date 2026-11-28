@@ -14,7 +14,7 @@
 
 """Tests of what `multiverse eval` draws for the state of a call.
 
-The states are the scenes of tools/preview_eval_display.py, a scripted call of
+The states are the scenes of display_scenes.py, a scripted call of
 four task settings, and small calls built here. Each is drawn on a recording
 console of a fixed size.
 """
@@ -30,7 +30,7 @@ from multiverse_cli.progress import CallInfo
 from multiverse_cli.progress import EvaluationProgress
 import pytest
 
-from tools import preview_eval_display as preview
+from tests.unittests.cli import display_scenes as preview
 
 # The Unicode block of the characters that boxes and rules are drawn with.
 _BOX_CHARACTERS = re.compile("[\\u2500-\\u257f]")
@@ -90,6 +90,41 @@ def _setting_rows(text: str) -> dict[str, list[str]]:
 
 
 # While the call is going.
+
+
+@pytest.mark.parametrize("scene", preview.SCENES)
+@pytest.mark.parametrize("width", [110, 80])
+def test_every_scene_fits_the_width_it_is_drawn_for(scene, width):
+  progress, now = preview.scripted_call(scene)
+  if scene in ("build", "progress"):
+    text = _drawn(progress, now, width=width)
+  else:
+    text = _summary(progress, width=width)
+
+  assert "MultiVerse evaluation" in text
+  for line in text.splitlines():
+    # A command, a path and a line of runner output are left to the terminal
+    # to wrap, so that they can be copied whole.
+    if line.startswith(("  ", "Full output: ")):
+      continue
+    assert len(line) <= width, line
+
+
+def test_the_scenes_are_the_states_of_one_scripted_call():
+  statuses = {
+      scene: [run.status for run in preview.scripted_call(scene)[0].runs]
+      for scene in preview.SCENES
+  }
+
+  assert statuses == {
+      "build": ["pending"] * 4,
+      "progress": ["complete", "running", "pending", "pending"],
+      "summary": ["complete", "incomplete", "not_started", "not_started"],
+      "summary_complete": ["complete"] * 4,
+      "failure": ["failed", "complete", "complete", "complete"],
+  }
+  with pytest.raises(ValueError, match="unknown scene"):
+    preview.scripted_call("no such scene")
 
 
 def test_the_image_build_is_one_line_with_the_time_it_has_taken():
