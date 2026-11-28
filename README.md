@@ -49,6 +49,8 @@
   📄 Paper (coming soon)
   &nbsp;·&nbsp;
   🗄️ <a href="https://huggingface.co/datasets/google/MultiVerse">Dataset</a>
+  &nbsp;·&nbsp;
+  📝 <a href="#citation">Citation</a>
 </p>
 
 MultiVerse is a trustworthy tool-use benchmark from Google DeepMind for
