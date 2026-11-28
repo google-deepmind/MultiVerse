@@ -34,16 +34,17 @@ machine.
 | Verifiers | The user simulator and the verifiers use Gemini by default, so `GEMINI_API_KEY` is needed even when the evaluated model is your own. |
 
 Numbers from one run of a self-hosted model on one H100 (data release v1.1.0,
-built-in agent, three task settings of about 100 tasks each). Token counts
+built-in agent, the four task settings of 100 tasks each). Token counts
 depend on the model's tokenizer, so read them as orders of magnitude:
 
-- The first request of a task had a median of 76,000 to 95,000 tokens,
+- The first request of a task had a median of 87,000 to 95,000 tokens,
   depending on the task setting, and reached 193,000.
 - The largest request of a task was above 131,072 tokens in about half of the
-  cases (55 of 99, 48 of 100 and 64 of 100).
-- With a 262,144-token window, 10 of 299 cases ended because the conversation
-  no longer fit, 9 of them in the multi-turn setting.
-- One task setting took between 2 hours 20 minutes and 2 hours 51 minutes with
+  cases (55 of 99, 48 of 100, 64 of 100 and 48 of 100).
+- With a 262,144-token window, 13 of 399 cases ended because the conversation
+  no longer fit, 12 of them in the two multi-turn settings. In 3 more the
+  answer was cut short because the request had nearly filled the window.
+- One task setting took between 2 hours 20 minutes and 2 hours 57 minutes with
   four to six tasks in parallel. The server generated 100 to 165 tokens per
   second in total, whatever the number of parallel tasks.
 
