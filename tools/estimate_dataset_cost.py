@@ -45,7 +45,7 @@ Usage:
   cd /path/to/multiverse
   .venv/bin/python tools/estimate_dataset_cost.py \
       hf://datasets/google/MultiVerse@v1.1.0/data/ST
-  .venv/bin/python tools/estimate_dataset_cost.py DATASET --model claude_sonnet_4_6
+  .venv/bin/python tools/estimate_dataset_cost.py DATASET --model claude_sonnet_5
   .venv/bin/python tools/estimate_dataset_cost.py DATASET --approx --top 20
   .venv/bin/python tools/estimate_dataset_cost.py DATASET \
       --input_price 3 --output_price 15   # override pricing directly
@@ -230,7 +230,7 @@ def main() -> None:
       default="claude",
       help=(
           "Action model key for pricing + prompt build (e.g. "
-          "claude_sonnet_4_6, gemini_3_flash, gpt_5). Default: claude"
+          "claude_sonnet_5, gemini_3_flash, gpt_5_4). Default: claude"
       ),
   )
   p.add_argument(

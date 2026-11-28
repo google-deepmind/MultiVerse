@@ -208,7 +208,7 @@ def test_openclaw_context_cap_falls_back_to_context_window():
   from multiverse.harnesses.openclaw.backend import _build_config_set_commands
 
   commands = _build_config_set_commands(
-      model="google/gemini-3.6-flash",
+      model="google/gemini-3.8-flash",
       port=9000,
       token="not-persisted",
       turn_deadline_seconds=900,

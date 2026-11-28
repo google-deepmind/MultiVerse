@@ -5665,7 +5665,8 @@ class TestUpdateRunSnapshot(unittest.TestCase):
               plan, {"MULTIVERSE_REASONING_EFFORT": effort}
           )
     non_thinking = types.SimpleNamespace(
-        harness="hermes", action_models=("gemini_4_argon", "gpt_4o")
+        harness="hermes",
+        action_models=("gemini_4_argon", "openrouter_claude_haiku_4_5"),
     )
     for effort in ("high", "passthrough"):
       with self.subTest(non_thinking_effort=effort):

@@ -40,11 +40,11 @@ from multiverse.utils.model_utils import register_openhands_reasoning_replay_mod
         },
     ],
 )
-@pytest.mark.parametrize("version", ["3.6", "3.7", "3.8"])
+@pytest.mark.parametrize("name", ["gemini-3.8-flash", "gemini-4-argon"])
 def test_exact_new_model_registration_preserves_metadata(
-    monkeypatch, existing, version
+    monkeypatch, existing, name
 ):
-  model = f"gemini/gemini-{version}-flash"
+  model = f"gemini/{name}"
   original = copy.deepcopy(existing)
   old_entry = {"supports_reasoning": True, "input_cost_per_token": 0.000002}
   registry = {"gemini/gemini-3.5-flash": copy.deepcopy(old_entry)}

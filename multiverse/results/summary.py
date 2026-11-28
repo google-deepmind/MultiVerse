@@ -154,7 +154,7 @@ def model_statistics(df: pd.DataFrame) -> dict[str, dict]:
   # model's row-group. Used both to detect model names below and to collect
   # a model's own columns further down -- model names are not prefix-free
   # (e.g. "claude_sonnet_5" is a prefix of "claude_sonnet_5_5", and
-  # "claude"/"open_ai" are prefixes of most of their own model families), so
+  # "claude" is a prefix of most of its own model family), so
   # matching columns by exact "{model}_{suffix}" membership rather than
   # col.startswith(f"{model}_") is required -- the latter lets every column
   # belonging to a longer model name also count toward a shorter model name

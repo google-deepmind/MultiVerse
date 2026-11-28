@@ -244,18 +244,30 @@ class TestBuildOpenCodeConfig(unittest.TestCase):
     )
 
   def test_claude_4_5_requests_manual_thinking_with_ai_sdk_keys(self):
-    # Registered ids: an unregistered Claude id declares no thinking and so
-    # gets none (thinking is never derived from the id prefix).
-    for family, wire in (
-        ("sonnet", "claude-sonnet-4-5-20250929"),
-        ("haiku", "claude-haiku-4-5-20251001"),
-        ("opus", "claude-opus-4-5-20251101"),
+    # Haiku 4.5 is resolved from its configuration file. Sonnet 4.5 and
+    # Opus 4.5 have none, so their records are given: the same manual budget,
+    # and for Opus 4.5 an effort alongside it. The request format comes from
+    # the record, never from the id prefix.
+    haiku = get_model_configuration("claude_haiku_4_5")
+    sonnet = replace(haiku, name="claude-sonnet-4-5-20250929")
+    opus = replace(
+        haiku,
+        name="claude-opus-4-5-20251101",
+        thinking_effort_with_manual_budget=True,
+        thinking_level="HIGH",
+        thinking_efforts=("low", "medium", "high"),
+    )
+    for family, wire, info in (
+        ("sonnet", sonnet.name, sonnet),
+        ("haiku", haiku.name, None),
+        ("opus", opus.name, opus),
     ):
       model = f"anthropic/{wire}"
       with self.subTest(family=family):
         cfg = build_opencode_config(
             model=model,
             mcp_url="http://localhost:7019/sse",
+            model_info=info,
         )
         options = cfg["provider"]["anthropic"]["models"][wire]["options"]
         self.assertEqual(
@@ -1073,8 +1085,6 @@ class TestBuildOpenClawConfigSetCommands(unittest.TestCase):
         "claude_sonnet_5",
         "gemini_3_1_pro_high",
         "gemini_3_5_flash",
-        "gemini_3_6_flash",
-        "gemini_3_7_flash",
         "gemini_3_8_flash",
         "gpt_5_4",
         "gpt_5_6_sol",

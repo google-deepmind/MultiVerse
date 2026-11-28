@@ -40,19 +40,20 @@ def test_cost_loader_reads_public_task_fields(tmp_path):
 
 
 @pytest.mark.parametrize(
-    "name", ["claude_sonnet_4_5", "anthropic/claude-sonnet-4-5-20250929"]
+    "name", ["claude_sonnet_5", "anthropic/claude-sonnet-5"]
 )
 def test_sonnet_alias_and_wire_id_use_sonnet_prices(name):
   assert resolve_pricing(name) == {
-      "input": 3,
-      "output": 15,
-      "cache_read": 0.3,
-      "cache_write": 3.75,
+      "input": 2,
+      "output": 10,
+      "cache_read": 0.2,
+      "cache_write": 2.5,
   }
 
 
 def test_no_cache_write_surcharge_still_bills_initial_input():
-  price = resolve_pricing("gpt_4o")
+  # The configuration of gpt-5.4 declares a cache write price of zero.
+  price = resolve_pricing("gpt_5_4")
   usage = dict(
       n_calls=2,
       prefix_billed=2_000_000,
@@ -60,7 +61,7 @@ def test_no_cache_write_surcharge_still_bills_initial_input():
       output_tokens=0,
       input_tokens=2_000_000,
   )
-  assert cost_of(usage, price, True) == 2.5 + 1.25
+  assert cost_of(usage, price, True) == 2.5 + 0.25
   assert cost_of(usage, price, False) == 5.0
 
 

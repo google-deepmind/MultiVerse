@@ -204,6 +204,7 @@ RUN OPENHANDS_SUPPRESS_BANNER=1 LITELLM_LOCAL_MODEL_COST_MAP=True \
 # function arguments outside OpenHands' canonical tool-call records.
 RUN <<'PYEOF' OPENHANDS_SUPPRESS_BANNER=1 .venv/bin/python -
 import copy
+import dataclasses
 import httpx
 import inspect
 from importlib.metadata import version
@@ -228,6 +229,7 @@ from openhands.sdk.mcp.definition import MCPToolObservation
 from multiverse.exceptions import HarnessInternalError
 from multiverse.harnesses.openhands.diagnostics import build_observed_openhands_llm_class
 from multiverse.harnesses.openhands.gemini_reasoning import install_gemini_reasoning_part_replay
+from multiverse.model_registry.model_config import get_model_configuration
 from multiverse.utils.model_utils import make_openhands_chat_reasoning_overrides
 from multiverse.utils.model_utils import make_openhands_reasoning_config
 from multiverse.utils.model_utils import register_openhands_reasoning_replay_models
@@ -580,22 +582,34 @@ print("[anchor] OpenHands Gemini 3.8 uses high effort without sampling parameter
 
 # Claude 4.5 predates adaptive thinking. Prove the actual pinned OpenHands ->
 # LiteLLM -> Anthropic request path preserves enabled+48k, and that effort is
-# sent only for Opus 4.5 (the sole 4.5 family that accepts it).
-claude_4_5_models = (
-    "anthropic/claude-sonnet-4-5-20250929",
-    "anthropic/claude-haiku-4-5-20251001",
-    "anthropic/claude-opus-4-5-20251101",
-)
-for model in claude_4_5_models:
+# sent only for Opus 4.5 (the sole 4.5 family that accepts it). Haiku 4.5 is
+# resolved from its configuration file. Sonnet 4.5 and Opus 4.5 have none, so
+# their records are derived from the Haiku 4.5 one: the same manual budget,
+# and for Opus 4.5 an effort alongside it.
+claude_haiku_4_5 = get_model_configuration("claude_haiku_4_5")
+claude_4_5_models = {
+    "anthropic/claude-sonnet-4-5-20250929": dataclasses.replace(
+        claude_haiku_4_5, name="claude-sonnet-4-5-20250929"
+    ),
+    "anthropic/claude-haiku-4-5-20251001": None,
+    "anthropic/claude-opus-4-5-20251101": dataclasses.replace(
+        claude_haiku_4_5,
+        name="claude-opus-4-5-20251101",
+        thinking_effort_with_manual_budget=True,
+        thinking_level="HIGH",
+        thinking_efforts=("low", "medium", "high"),
+    ),
+}
+for model, model_info in claude_4_5_models.items():
     llm = LLM(
         model=model,
         api_key="build-attestation-only",
         caching_prompt=False,
-        **make_openhands_reasoning_config(model),
+        **make_openhands_reasoning_config(model, model_info=model_info),
     )
     chat_options = select_chat_options(
         llm,
-        make_openhands_chat_reasoning_overrides(model),
+        make_openhands_chat_reasoning_overrides(model, model_info=model_info),
         has_tools=True,
     )
     bare_model = model.split("/", 1)[1]
@@ -625,17 +639,24 @@ print("[anchor] OpenHands Claude 4.5 uses generation-valid provider requests")
 
 # The pinned OpenHands/LiteLLM feature map still treats Sonnet 4.6 as manual
 # thinking.  MultiVerse's completion-boundary override must produce the current
-# adaptive Anthropic request with explicit high effort instead.
+# adaptive Anthropic request with explicit high effort instead. Sonnet 4.6 has
+# no configuration file, so its record is the one of Opus 4.6, which states the
+# same settings, under the Sonnet 4.6 name.
 adaptive_model = "anthropic/claude-sonnet-4-6"
+adaptive_info = dataclasses.replace(
+    get_model_configuration("claude_opus_4_6"), name="claude-sonnet-4-6"
+)
 adaptive_llm = LLM(
     model=adaptive_model,
     api_key="build-attestation-only",
     caching_prompt=False,
-    **make_openhands_reasoning_config(adaptive_model),
+    **make_openhands_reasoning_config(adaptive_model, model_info=adaptive_info),
 )
 adaptive_chat_options = select_chat_options(
     adaptive_llm,
-    make_openhands_chat_reasoning_overrides(adaptive_model),
+    make_openhands_chat_reasoning_overrides(
+        adaptive_model, model_info=adaptive_info
+    ),
     has_tools=True,
 )
 adaptive_optional_params = litellm.get_optional_params(
@@ -678,7 +699,7 @@ def reply(request):
         "modelVersion": bare_model,
     })
 
-for version in ("3.6", "3.7", "3.8"):
+for version in ("3.8",):
     bare_model = f"gemini-{version}-flash"
     model = f"gemini/{bare_model}"
     register_openhands_reasoning_replay_models(model)
@@ -699,7 +720,7 @@ for version in ("3.6", "3.7", "3.8"):
     assert generation["thinkingConfig"] == {"thinkingLevel": "high", "includeThoughts": True}
     assert generation["max_output_tokens"] == 65536
     assert not {"temperature", "topP", "topK", "top_p", "top_k", "thinkingBudget"} & generation.keys()
-print("[anchor] OpenHands Gemini 3.6/3.7/3.8 keep HIGH and system roles with offline metadata")
+print("[anchor] OpenHands Gemini 3.8 keeps HIGH and system roles with offline metadata")
 
 requests.clear()
 def astra_reply(request):

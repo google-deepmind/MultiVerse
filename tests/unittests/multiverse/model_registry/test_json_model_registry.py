@@ -495,7 +495,7 @@ def test_enum_name_is_derived_from_alias_without_matching_filename(
 @pytest.mark.parametrize(
     "alias,level",
     [
-        ("claude_sonnet_4_5", None),
+        ("claude_haiku_4_5", None),
         ("gemini_3_1_pro_low", "LOW"),
         ("gemini_3_1_pro_high", "HIGH"),
         ("gemini_3_flash", "HIGH"),
@@ -544,17 +544,10 @@ def test_gemini_3_flash_has_one_thinking_registration():
     "filename,alias",
     [
         ("gemini-3.5-flash.json", "gemini_3_5_flash"),
-        ("gemini-3.6-flash.json", "gemini_3_6_flash"),
-        ("gemini-3.7-flash.json", "gemini_3_7_flash"),
         ("gemini-3.8-flash.json", "gemini_3_8_flash"),
-        ("gpt-4.1.json", "open_ai"),
-        ("gpt-5-2025-08-07.json", "gpt_5"),
-        ("gpt-5.2.json", "gpt_5_2"),
         ("gpt-5.4.json", "gpt_5_4"),
-        ("gpt-5.5.json", "gpt_5_5"),
         ("gpt-5.6-sol.json", "gpt_5_6_sol"),
         ("gpt-6-astra.json", "gpt_6_astra"),
-        ("o3-2025-04-16.json", "open_ai_o3"),
     ],
 )
 def test_models_without_variants_register_their_alias(filename, alias):
@@ -567,9 +560,10 @@ def test_models_without_variants_register_their_alias(filename, alias):
 
 
 @pytest.mark.parametrize(
-    "reference", ["gpt_4o", "openai/gpt-4o", "litellm/openai/gpt-4o"]
+    "reference",
+    ["gpt_5_nano", "openai/gpt-5-nano", "litellm/openai/gpt-5-nano"],
 )
-def test_gpt_4o_preserves_catalog_settings_without_root_file(
+def test_gpt_5_nano_preserves_catalog_settings_without_root_file(
     tmp_path, monkeypatch, reference
 ):
   monkeypatch.setattr(
@@ -582,17 +576,30 @@ def test_gpt_4o_preserves_catalog_settings_without_root_file(
     assert json.loads(model_config.capture_model_catalog_snapshot()) == {}
     wrapped = reference.startswith("litellm/")
     expected = model_config.ModelInfo(
-        name="gpt-4o",
+        name="gpt-5-nano",
         provider="openai",
         api_key_env="OPENAI_API_KEY",
-        default_temperature=0.5,
-        # OpenAI rejects reasoning_effort for gpt-4o ("Unrecognized request
-        # argument"), so the config does not declare thinking.
-        supports_thinking=False,
-        context_window=128000,
-        max_tokens=16384,
+        # The configuration states that gpt-5-nano takes no temperature and
+        # does not carry its reasoning over between calls. Neither is the
+        # default of an OpenAI model, so both come from the file.
+        default_temperature=None,
+        supports_sampling=False,
+        supports_thinking=True,
+        thinking_level="HIGH",
+        thinking_efforts=("low", "medium", "high"),
+        responses_reasoning_replay=False,
+        context_window=400000,
+        max_input_tokens=272000,
+        max_tokens=128000,
         transport="litellm" if wrapped else "native",
-        litellm_model_name="openai/gpt-4o" if wrapped else None,
+        litellm_model_name="openai/gpt-5-nano" if wrapped else None,
+        opencode_options={
+            "forceReasoning": True,
+            "reasoningSummary": "auto",
+            "store": False,
+            "include": ["reasoning.encrypted_content"],
+            "reasoningEffort": "high",
+        },
         provider_contract_version=2,
     )
     actual = model_config.get_model_configuration(reference)
@@ -600,7 +607,7 @@ def test_gpt_4o_preserves_catalog_settings_without_root_file(
     # must equal the expected record. Catalog contents have independent
     # fixtures.
     assert actual.openclaw_gateway_template == "gpt-5.2"
-    assert actual.openclaw_gateway_contract["cost"]["input"] == 2.5
+    assert actual.openclaw_gateway_contract["cost"]["input"] == 0.05
     assert (
         replace(
             actual,

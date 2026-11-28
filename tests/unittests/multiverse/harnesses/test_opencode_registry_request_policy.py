@@ -74,9 +74,9 @@ def _model_options(info):
 @pytest.mark.parametrize(
     ("sibling", "name"),
     [
-        ("gpt-5.5", None),
-        ("gpt-5.5", "gpt-7"),  # a name the pinned SDK does not recognize
-        ("o3-2025-04-16", None),
+        ("gpt-5.4", None),
+        ("gpt-5.4", "gpt-7"),  # a name the pinned SDK does not recognize
+        ("gpt-5-nano", "o3-2025-04-16"),  # an o-series name
         ("gpt-6.1-sol", None),  # responses_reasoning_replay
     ],
 )
@@ -95,7 +95,8 @@ def test_every_openai_thinking_model_gets_reasoning_defaults(
 
 
 def test_openai_non_thinking_model_gets_no_reasoning_options(tmp_path):
-  info = _info(tmp_path, "gpt-4.1")
+  info = _info(tmp_path, "examples/openai-standard")
+  assert info.provider == "openai"
   assert not info.supports_thinking
 
   assert _model_options(info) == {}
@@ -104,7 +105,7 @@ def test_openai_non_thinking_model_gets_no_reasoning_options(tmp_path):
 def test_non_replay_model_may_override_a_default(tmp_path):
   info = _info(
       tmp_path,
-      "gpt-5.2",  # declares no advanced.opencode block to replace
+      "gpt-5-nano",  # declares no advanced.opencode block to replace
       "gpt-7",
       advanced={"opencode": {"options": {"reasoningSummary": "detailed"}}},
   )
@@ -203,7 +204,7 @@ def test_vllm_sampling_comes_from_the_registry(tmp_path):
         # No sampling declared: the plugin removes any OpenCode default.
         ("claude-opus-5-5", None),
         # Sampling declared, but Anthropic thinking forbids it.
-        ("claude-sonnet-4-6", None),
+        ("claude-opus-4-6", None),
     ],
 )
 def test_anthropic_requests_pin_registry_sampling(
@@ -226,11 +227,19 @@ def test_anthropic_requests_pin_registry_sampling(
 
 
 @pytest.mark.parametrize(
-    "sibling",
-    ["gpt-5.5", "gpt-5.6-sol", "gpt-6.1-sol", "o3-2025-04-16", "gpt-4.1"],
+    ("sibling", "name"),
+    [
+        ("gpt-5.4", None),
+        ("gpt-5.6-sol", None),
+        ("gpt-6.1-sol", None),
+        ("gpt-5-nano", "o3-2025-04-16"),  # an o-series name
+        ("examples/openai-standard", None),  # no reasoning, temperature 1.0
+    ],
 )
-def test_openai_drops_only_opencodes_name_based_verbosity(tmp_path, sibling):
-  info = _info(tmp_path, sibling)
+def test_openai_drops_only_opencodes_name_based_verbosity(
+    tmp_path, sibling, name
+):
+  info = _info(tmp_path, sibling, name)
 
   config = backend.build_opencode_config(
       model=f"openai/{info.name}",
@@ -251,7 +260,7 @@ def test_openai_drops_only_opencodes_name_based_verbosity(tmp_path, sibling):
 def test_registry_declared_verbosity_is_kept(tmp_path):
   info = _info(
       tmp_path,
-      "gpt-5.2",
+      "gpt-5-nano",
       advanced={"opencode": {"options": {"textVerbosity": "high"}}},
   )
 
@@ -271,8 +280,13 @@ def test_registry_declared_verbosity_is_kept(tmp_path):
 
 
 def test_sampling_openai_model_gets_its_registry_temperature(tmp_path):
-  # gpt-4o declares 0.5, so the plugin pins that temperature.
-  info = _info(tmp_path, "gpt-4o")
+  # The configuration declares 0.5, so the plugin pins that temperature.
+  info = _info(
+      tmp_path,
+      "examples/openai-standard",
+      generation={"default_temperature": 0.5},
+  )
+  assert info.supports_sampling and not info.supports_thinking
   config = backend.build_opencode_config(
       model=f"openai/{info.name}",
       mcp_url="http://127.0.0.1:1/mcp",

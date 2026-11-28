@@ -199,12 +199,14 @@ PROVIDER_API_KEY_ENVS = {
 # loose "4-5" substring would silently opt an unrelated future model into the
 # manual-budget wire contract.
 #
-# Registered models do not consult this tuple: each one declares
-# `capabilities.thinking_contract` in its JSON file, and adapters read the
-# resolved record. The tuple is the fallback for Claude ids that have no
-# registration: `anthropic/<any-name>` references and models.json records both
-# resolve to a ModelInfo with `thinking_contract=None`, and those need a
-# request format chosen for them.
+# A record that states its request format does not consult this tuple, and
+# adapters read the resolved record. That holds for every model file and for
+# an `anthropic/<name>` reference without one, which gets the adaptive format
+# of configs/_default.json: for a model of these families the provider then
+# rejects the check request of `multiverse eval`, and the model needs a file
+# that states `manual_budget`. The tuple is the fallback for a Claude id whose
+# record has `thinking_contract=None`, which is a reference or a local record
+# on the LiteLLM route.
 CLAUDE_MANUAL_THINKING_PREFIXES = (
     "claude-sonnet-4-5",
     "claude-haiku-4-5",

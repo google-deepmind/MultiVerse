@@ -169,9 +169,9 @@ def test_vllm_policy_is_scoped_even_if_api_model_name_collides():
   info = models.get_model_configuration(
       "vllm_qwen3_6_35b_a3b", vllm_profile="local"
   )
-  selected = replace(info, name="gpt-4o", max_tokens=1234)
+  selected = replace(info, name="gpt-5.4", max_tokens=1234)
   policy = build_model_policy(selected_model=selected)
-  assert set(policy["models"]) == {"gpt-4o"}
+  assert set(policy["models"]) == {"gpt-5.4"}
   # The shared policy never carries a vLLM entry, even where an API model
   # (here OpenRouter's qwen/qwen3.6-35b-a3b) shares the bare name.
   assert not [
@@ -324,14 +324,14 @@ sys.meta_path.insert(0, BlockBenchmark())
 from multiverse_cli.commands import _validate_vllm_cli_selection
 from click import UsageError
 alias = 'vllm_qwen3_6_35b_a3b'
-for selected in ([alias], ['gpt_4o', alias], ['gpt_4o', 'gpt_4o', alias]):
+for selected in ([alias], ['gpt_5_4', alias], ['gpt_5_4', 'gpt_5_4', alias]):
   for profile in ('local', 'hosted'):
     assert _validate_vllm_cli_selection(selected, profile) == profile
   assert _validate_vllm_cli_selection(selected, None) == 'local'
 assert _validate_vllm_cli_selection(['vllm/served-model'], None) == 'local'
-assert _validate_vllm_cli_selection(['gpt_4o'], None) is None
+assert _validate_vllm_cli_selection(['gpt_5_4'], None) is None
 try:
-  _validate_vllm_cli_selection(['gpt_4o'], 'local')
+  _validate_vllm_cli_selection(['gpt_5_4'], 'local')
 except UsageError as error:
   assert 'requires at least one' in str(error)
 else:

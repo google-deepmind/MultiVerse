@@ -97,9 +97,7 @@ def test_kimi_output_limit_does_not_reuse_context_as_an_unadvertised_cap():
   assert kimi["limit"] == {"context": 1048576, "output": 65535}
 
 
-@pytest.mark.parametrize(
-    "model_id", ["gemini-3.6-flash", "gemini-3.7-flash", "gemini-3.8-flash"]
-)
+@pytest.mark.parametrize("model_id", ["gemini-3.8-flash", "gemini-4-argon"])
 def test_gemini_flash_metadata_disables_unsupported_sampling(model_id):
   model = build_opencode_catalog()["google"]["models"][model_id]
   assert model["limit"] == {"context": 1048576, "output": 65536}
@@ -133,7 +131,7 @@ def test_glm_metadata_bounds_all_pinned_alibaba_fp8_routes():
 
 
 @pytest.mark.parametrize(
-    "alias", ["claude_sonnet_4_5", "deepseek_v4_flash", "gpt_4o"]
+    "alias", ["claude_haiku_4_5", "deepseek_v4_flash", "gpt_5_4"]
 )
 def test_selected_config_has_complete_limits_before_catalog_merge(alias):
   from multiverse.model_registry.model_config import get_model_configuration
@@ -197,7 +195,7 @@ def _provider_list(providers):
 
 
 _CATALOG = {
-    "openai": ["gpt-5.5", "gpt-4o"],
+    "openai": ["gpt-5.4", "gpt-5-nano"],
     "anthropic": ["claude-sonnet-5", "claude-opus-4-6"],
 }
 
@@ -212,7 +210,7 @@ def test_runtime_catalog_check_accepts_a_loaded_catalog(tmp_path, monkeypatch):
       backend.subprocess,
       "run",
       lambda *a, **k: _provider_list({
-          "openai": ["gpt-4o", "gpt-5.5", "gpt-5.5-fast"],
+          "openai": ["gpt-5-nano", "gpt-5.4", "gpt-5.4-fast"],
           "vllm": ["served-model"],
       }),
   )
@@ -231,12 +229,12 @@ def test_runtime_catalog_check_rejects_opencodes_silent_fallback(
   monkeypatch.setattr(
       backend.subprocess,
       "run",
-      lambda *a, **k: _provider_list({"openai": ["gpt-5.5"]}),
+      lambda *a, **k: _provider_list({"openai": ["gpt-5.4"]}),
   )
   with pytest.raises(SetupInfrastructureError) as raised:
     backend._verify_runtime_catalog_loaded(4096, workspace)
   assert raised.value.error_kind == "opencode_catalog_not_loaded"
-  assert "openai (gpt-4o)" in str(raised.value)
+  assert "openai (gpt-5-nano)" in str(raised.value)
 
 
 def test_runtime_catalog_check_rejects_an_empty_provider_list(
@@ -250,7 +248,7 @@ def test_runtime_catalog_check_rejects_an_empty_provider_list(
       backend.subprocess, "run", lambda *a, **k: _provider_list({})
   )
   with pytest.raises(SetupInfrastructureError) as raised:
-    backend._verify_runtime_catalog_loaded(4096, workspace, "openai/gpt-5.5")
+    backend._verify_runtime_catalog_loaded(4096, workspace, "openai/gpt-5.4")
   assert raised.value.error_kind == "opencode_catalog_not_loaded"
 
 
@@ -288,9 +286,9 @@ def test_runtime_catalog_check_requires_the_selected_provider(
       ),
   )
   with pytest.raises(SetupInfrastructureError) as raised:
-    backend._verify_runtime_catalog_loaded(4096, workspace, "openai/gpt-5.5")
+    backend._verify_runtime_catalog_loaded(4096, workspace, "openai/gpt-5.4")
   assert raised.value.error_kind == "opencode_catalog_not_loaded"
-  assert "openai (gpt-5.5)" in str(raised.value)
+  assert "openai (gpt-5.4)" in str(raised.value)
 
 
 def test_runtime_catalog_check_fails_closed_when_unreadable(
@@ -317,10 +315,10 @@ def test_selected_custom_key_is_bound_at_provider_level():
   from multiverse.model_registry.model_config import get_model_configuration
 
   info = replace(
-      get_model_configuration("gpt_4o"), api_key_env="SELECTED_TEST_KEY"
+      get_model_configuration("gpt_5_4"), api_key_env="SELECTED_TEST_KEY"
   )
   config = build_opencode_config(
-      model="openai/gpt-4o", model_info=info, mcp_url="http://localhost/mcp"
+      model="openai/gpt-5.4", model_info=info, mcp_url="http://localhost/mcp"
   )
   assert (
       config["provider"]["openai"]["options"]["apiKey"]

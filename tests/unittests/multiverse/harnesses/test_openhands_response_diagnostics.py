@@ -564,8 +564,6 @@ def test_saved_sidecar_preserves_parts_with_wire_markers():
     "model",
     [
         "gemini/gemini-3.5-flash",
-        "gemini/gemini-3.6-flash",
-        "gemini/gemini-3.7-flash",
         "gemini/gemini-3.8-flash",
     ],
 )
@@ -661,7 +659,7 @@ def test_gemini_parts_survive_actual_litellm_provider_dispatch():
   assert requests[1]["contents"][0]["parts"] == signed_parts
 
 
-@pytest.mark.parametrize("version", ["3.6", "3.7", "3.8"])
+@pytest.mark.parametrize("version", ["3.8"])
 @pytest.mark.parametrize(
     "system_support", [None, False], ids=["missing", "stale"]
 )
@@ -925,7 +923,7 @@ def test_gemini_reasoning_formatter_is_exact_model_scoped(monkeypatch):
     )
     assert (
         normalize_gemini_reasoning_chat_messages(
-            [source], formatted, model="anthropic/claude-sonnet-4-6"
+            [source], formatted, model="anthropic/claude-opus-4-6"
         )
         == formatted
     )

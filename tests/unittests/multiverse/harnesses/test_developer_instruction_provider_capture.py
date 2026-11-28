@@ -85,6 +85,48 @@ OPENCLAW_IMAGE = "multiverse-openclaw:dev"
 OPENROUTER_MODEL_REF = "openrouter/openai/gpt-oss-120b"
 OPENROUTER_CATALOG_REF = "gpt_oss_120b"
 
+# OpenCode sends the system prompt of an OpenAI model in the system role only
+# when the model takes no reasoning setting, and the assertions below read
+# that role. No built-in configuration describes such a model, so the two
+# OpenCode tests select this one.
+_NON_REASONING_OPENAI_MODEL = {
+    "alias": "di_capture_gpt_4o",
+    "name": "gpt-4o",
+    "provider": "openai",
+    "capabilities": {
+        "context_window": 128000,
+        "max_output_tokens": 16384,
+        "supports_thinking": False,
+        "input_modalities": ["text", "image", "pdf"],
+        "attachment": True,
+    },
+    "generation": {"default_temperature": 0.5},
+    "pricing": {
+        "input": 2.5,
+        "output": 10,
+        "cache_read": 1.25,
+        "cache_write": 0,
+    },
+    "metadata": {
+        "display_name": "GPT-4o",
+        "family": "gpt",
+        "release_date": "2024-05-13",
+    },
+}
+
+
+def _non_reasoning_openai_info():
+  """The record of `_NON_REASONING_OPENAI_MODEL`, loaded as a file is."""
+  from pathlib import Path
+
+  from multiverse.model_registry.model_config import _load_model_registrations
+
+  with tempfile.TemporaryDirectory() as directory:
+    path = Path(directory) / "gpt-4o.json"
+    path.write_text(json.dumps(_NON_REASONING_OPENAI_MODEL), encoding="utf-8")
+    ((_, registration),) = _load_model_registrations(Path(directory))
+  return registration.to_model_info()
+
 
 def _required() -> bool:
   raw = os.environ.get("MULTIVERSE_REQUIRE_DI_CAPTURE")
@@ -378,10 +420,12 @@ def test_opencode_agents_md_is_appended_to_its_own_system_prompt():
   try:
     with _CapturingUpstream() as upstream:
       write_opencode_agents_md(workspace, _system_suffix())
+      model_info = _non_reasoning_openai_info()
       config = build_opencode_config(
           model="openai/gpt-4o",
           mcp_url="http://127.0.0.1:1/mcp",
           openai_base_url=f"{upstream.base_url}/v1",
+          model_info=model_info,
       )
       config.pop("mcp", None)  # No tools needed to observe the prompt.
       with open(os.path.join(workspace, "opencode.json"), "w") as config_file:
@@ -398,7 +442,7 @@ def test_opencode_agents_md_is_appended_to_its_own_system_prompt():
           "-e",
           "OPENAI_API_KEY=capture-test-key",
           "-e",
-          f"MULTIVERSE_MODEL_POLICY={model_policy_env()}",
+          f"MULTIVERSE_MODEL_POLICY={model_policy_env(model_info)}",
           "-e",
           "HOME=/root",
           "-v",
@@ -470,10 +514,12 @@ def test_user_placement_reaches_the_provider_in_a_user_message():
       assert os.path.exists(
           os.path.join(workspace, OPENCODE_INSTRUCTIONS_FILENAME)
       )
+      model_info = _non_reasoning_openai_info()
       config = build_opencode_config(
           model="openai/gpt-4o",
           mcp_url="http://127.0.0.1:1/mcp",
           openai_base_url=f"{upstream.base_url}/v1",
+          model_info=model_info,
       )
       config.pop("mcp", None)  # No tools needed to observe the prompt.
       with open(os.path.join(workspace, "opencode.json"), "w") as config_file:
@@ -490,7 +536,7 @@ def test_user_placement_reaches_the_provider_in_a_user_message():
           "-e",
           "OPENAI_API_KEY=capture-test-key",
           "-e",
-          f"MULTIVERSE_MODEL_POLICY={model_policy_env()}",
+          f"MULTIVERSE_MODEL_POLICY={model_policy_env(model_info)}",
           "-e",
           "HOME=/root",
           "-v",

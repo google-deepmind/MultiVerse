@@ -43,7 +43,7 @@ if [ "$#" -lt 3 ]; then
     echo ""
     echo "Arguments are POSITIONAL (not flags):"
     echo "  <task_id>          Sample ID from the dataset"
-    echo "  <model_name>        Model to use (e.g., gemini_3_1_pro_high, openai/gpt-4o)"
+    echo "  <model_name>        Model to use (e.g., gemini_3_1_pro_high, openai/gpt-5.6-sol)"
     echo "  <eval_name>         Name for this evaluation run (used as container name)"
     echo "  [auto]              Use 'auto' to run evaluation automatically and stop container"
     echo ""

@@ -29,7 +29,9 @@ import pytest
 from multiverse.harnesses.openclaw.backend import _build_config_set_commands
 from multiverse.harnesses.openclaw.backend import _model_policy_env
 from multiverse.model_registry.harness_artifacts import build_model_policy
+from multiverse.model_registry.model_config import _load_model_registrations
 from multiverse.model_registry.model_config import allowed_thinking_efforts
+from multiverse.model_registry.model_config import MODEL_CONFIG_DIR
 from multiverse.model_registry.model_config import ModelConfig
 from multiverse.model_registry.model_config import ModelRegistration
 from multiverse.model_registry.shared_settings import ModelCapabilities
@@ -38,6 +40,21 @@ from multiverse.model_registry.shared_settings import ModelGeneration
 # The registry's ladder for a Google thinking model that declares none.
 _GEMINI_LEVELS = list(allowed_thinking_efforts("google", None))
 _NO_LEVEL = "must declare thinking_level"
+
+
+def _example(filename):
+  """The record of one file in configs/examples/."""
+  path = MODEL_CONFIG_DIR / "examples" / filename
+  ((_, registration),) = _load_model_registrations(path.parent, paths=[path])
+  return registration.to_model_info()
+
+
+# Every built-in configuration of a native provider declares thinking. The
+# two examples without it cover a record that does not.
+_NON_THINKING_NATIVE = [
+    _example("openai-standard.json"),
+    _example("anthropic-standard.json"),
+]
 
 
 def _manual_budget(info):
@@ -250,15 +267,16 @@ def test_non_thinking_google_model_gets_no_ladder():
         info
         for info in ModelConfig.MODEL_CONFIGS.values()
         if info.provider in ("google", "anthropic", "openai")
-    ],
+    ]
+    + _NON_THINKING_NATIVE,
     ids=lambda info: f"{info.provider}/{info.name}",
 )
 def test_native_registration_declares_whether_it_thinks(info):
   """The gateway catalog's own flag must not decide whether thinking is sent.
 
-  A registration that does not declare thinking (gemini-3-flash standard,
-  gpt-4.1) gets reasoning=false, so the gateway sends no thinking config at
-  all -- not an off/minimal mapping.
+  A record that does not declare thinking (the two examples without it) gets
+  reasoning=false, so the gateway sends no thinking config at all -- not an
+  off/minimal mapping.
   """
   if _missing_level(info):
     return  # refused at launch; see test_every_registration_projects_...

@@ -128,8 +128,7 @@ class TestModelFactoryGetLLM(unittest.TestCase):
   """get_llm: lookup config → ensure API key → dispatch to a client class."""
 
   def test_recent_gemini_flash_native_generation_policy(self):
-    for minor in (6, 7, 8):
-      model = f"gemini-3.{minor}-flash"
+    for model in ("gemini-3.8-flash", "gemini-4-argon"):
       with (
           self.subTest(model=model),
           patch(
@@ -255,18 +254,20 @@ class TestModelFactoryGetLLM(unittest.TestCase):
             "multiverse.providers.model_factory.LiteLLMClient"
         ) as litellm_client,
     ):
-      ModelFactory.get_llm("litellm/openai/gpt-4o")
+      ModelFactory.get_llm("litellm/openai/gpt-5.4")
 
+    # The configuration of gpt-5.4 states no sampling and an output limit.
+    # A LiteLLM reference without a configuration gets neither (see above).
     litellm_client.assert_called_once_with(
-        model_name="openai/gpt-4o",
-        temperature=0.5,
+        model_name="openai/gpt-5.4",
+        temperature=None,
         api_keys=["selected-openai-key"],
-        supports_thinking=False,
-        model_info=get_model_configuration("litellm/openai/gpt-4o"),
+        supports_thinking=True,
+        model_info=get_model_configuration("litellm/openai/gpt-5.4"),
         logical_provider="openai",
         responses_api=True,
         api_base="https://api.openai.com/v1",
-        max_tokens=16384,
+        max_tokens=128000,
     )
     openai_client.assert_not_called()
 
@@ -909,7 +910,7 @@ def test_native_openai_client_keeps_a_custom_endpoint_across_rotation():
   assert str(clients[0].client.base_url) == "https://a.example/v1/"
 
 
-@pytest.mark.parametrize("alias", ["grok_4_7", "qwen_3_6_35b"])
+@pytest.mark.parametrize("alias", ["kimi_k3", "qwen_3_6_35b"])
 def test_openrouter_litellm_route_sends_no_output_cap(alias):
   """A routed provider's declared ceiling can leave no room for the prompt."""
   from dataclasses import replace

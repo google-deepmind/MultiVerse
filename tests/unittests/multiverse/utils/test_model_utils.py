@@ -46,11 +46,38 @@ from multiverse.utils.model_utils import make_openhands_chat_reasoning_overrides
 from multiverse.utils.model_utils import make_openhands_reasoning_config
 from multiverse.utils.model_utils import process_model_response
 
-_REGISTERED_CLAUDE_4_5 = {
+_CLAUDE_4_5 = {
     "sonnet": "anthropic/claude-sonnet-4-5-20250929",
     "haiku": "anthropic/claude-haiku-4-5-20251001",
     "opus": "anthropic/claude-opus-4-5-20251101",
 }
+
+
+def _claude_4_5_record(family):
+  """The record to pass with a `_CLAUDE_4_5` reference, or None.
+
+  Haiku 4.5 has a built-in configuration, so its reference is resolved from
+  the registry and no record is passed. Sonnet 4.5 and Opus 4.5 have none.
+  Their records are derived from the Haiku 4.5 one: the same manual budget,
+  and for Opus 4.5 an effort alongside it.
+  """
+  from dataclasses import replace
+
+  from multiverse.model_registry.model_config import get_model_configuration
+
+  if family == "haiku":
+    return None
+  haiku = get_model_configuration("claude_haiku_4_5")
+  name = _CLAUDE_4_5[family].split("/", 1)[1]
+  if family == "sonnet":
+    return replace(haiku, name=name)
+  return replace(
+      haiku,
+      name=name,
+      thinking_effort_with_manual_budget=True,
+      thinking_level="HIGH",
+      thinking_efforts=("low", "medium", "high"),
+  )
 
 
 class TestExecuteFuncFilesystemBoundary(unittest.TestCase):
@@ -1079,9 +1106,9 @@ class TestMakeOpenhandsReasoningConfig(unittest.TestCase):
   """OpenHands 1.40.1 gets a generation-valid high-thinking request shape."""
 
   def test_new_gemini_flash_has_explicit_limits_and_no_sampling(self):
-    for version in ("3.6", "3.7", "3.8"):
+    for name in ("gemini-3.8-flash", "gemini-4-argon"):
       for prefix in ("", "gemini/"):
-        model = f"{prefix}gemini-{version}-flash"
+        model = f"{prefix}{name}"
         with self.subTest(model=model):
           self.assertEqual(
               make_openhands_reasoning_config(model),
@@ -1191,9 +1218,10 @@ class TestMakeOpenhandsReasoningConfig(unittest.TestCase):
 
   def test_budgeted_thinking_claude_pinned_high(self):
     # The thinking policy explicitly selects high effort.
-    # The registry output cap replaces the SDK's "claude-sonnet-4" 64000 rule.
+    # The registry output cap replaces the cap that the SDK derives from the
+    # model name.
     self.assertEqual(
-        make_openhands_reasoning_config("anthropic/claude-sonnet-4-6"),
+        make_openhands_reasoning_config("anthropic/claude-opus-4-6"),
         {
             "reasoning_effort": None,
             "extended_thinking_budget": 0,
@@ -1233,7 +1261,9 @@ class TestMakeOpenhandsReasoningConfig(unittest.TestCase):
     for family in ("sonnet", "haiku", "opus"):
       with self.subTest(family=family):
         self.assertEqual(
-            make_openhands_reasoning_config(_REGISTERED_CLAUDE_4_5[family]),
+            make_openhands_reasoning_config(
+                _CLAUDE_4_5[family], model_info=_claude_4_5_record(family)
+            ),
             expected,
         )
 
@@ -1246,12 +1276,14 @@ class TestMakeOpenhandsReasoningConfig(unittest.TestCase):
       with self.subTest(family=family):
         self.assertEqual(
             make_openhands_chat_reasoning_overrides(
-                _REGISTERED_CLAUDE_4_5[family]
+                _CLAUDE_4_5[family], model_info=_claude_4_5_record(family)
             ),
             manual,
         )
     self.assertEqual(
-        make_openhands_chat_reasoning_overrides(_REGISTERED_CLAUDE_4_5["opus"]),
+        make_openhands_chat_reasoning_overrides(
+            _CLAUDE_4_5["opus"], model_info=_claude_4_5_record("opus")
+        ),
         {
             **manual,
             "output_config": {"effort": "high"},
@@ -1259,7 +1291,7 @@ class TestMakeOpenhandsReasoningConfig(unittest.TestCase):
         },
     )
     self.assertEqual(
-        make_openhands_chat_reasoning_overrides("anthropic/claude-sonnet-4-6"),
+        make_openhands_chat_reasoning_overrides("anthropic/claude-opus-4-6"),
         {
             "thinking": {"type": "adaptive"},
             "output_config": {"effort": "high"},
@@ -1295,11 +1327,15 @@ class TestPerHarnessReasoningOptions(unittest.TestCase):
     for family in ("sonnet", "haiku"):
       with self.subTest(family=family):
         self.assertEqual(
-            make_litellm_reasoning_kwargs(_REGISTERED_CLAUDE_4_5[family]),
+            make_litellm_reasoning_kwargs(
+                _CLAUDE_4_5[family], model_info=_claude_4_5_record(family)
+            ),
             manual,
         )
     self.assertEqual(
-        make_litellm_reasoning_kwargs(_REGISTERED_CLAUDE_4_5["opus"]),
+        make_litellm_reasoning_kwargs(
+            _CLAUDE_4_5["opus"], model_info=_claude_4_5_record("opus")
+        ),
         {
             **manual,
             "output_config": {"effort": "high"},
@@ -1323,7 +1359,7 @@ class TestPerHarnessReasoningOptions(unittest.TestCase):
 
   def test_litellm_claude_4_6_remains_adaptive(self):
     self.assertEqual(
-        make_litellm_reasoning_kwargs("anthropic/claude-sonnet-4-6"),
+        make_litellm_reasoning_kwargs("anthropic/claude-opus-4-6"),
         {
             "thinking": {"type": "adaptive", "display": "summarized"},
             "output_config": {"effort": "high"},
@@ -1336,11 +1372,15 @@ class TestPerHarnessReasoningOptions(unittest.TestCase):
     for family in ("sonnet", "haiku"):
       with self.subTest(family=family):
         self.assertEqual(
-            make_opencode_reasoning_options(_REGISTERED_CLAUDE_4_5[family]),
+            make_opencode_reasoning_options(
+                _CLAUDE_4_5[family], model_info=_claude_4_5_record(family)
+            ),
             manual,
         )
     self.assertEqual(
-        make_opencode_reasoning_options(_REGISTERED_CLAUDE_4_5["opus"]),
+        make_opencode_reasoning_options(
+            _CLAUDE_4_5["opus"], model_info=_claude_4_5_record("opus")
+        ),
         {**manual, "effort": "high"},
     )
 
@@ -1410,10 +1450,8 @@ class TestOpenhandsReasoningReplayRegistration(unittest.TestCase):
       model = "gemini/gemini-3.5-flash"
       register_openhands_reasoning_replay_models(model)
       register_openhands_reasoning_replay_models(model)
-      for version in ("3.6", "3.7", "3.8"):
-        register_openhands_reasoning_replay_models(
-            f"gemini/gemini-{version}-flash"
-        )
+      for name in ("gemini-3.8-flash", "gemini-4-argon"):
+        register_openhands_reasoning_replay_models(f"gemini/{name}")
       # A Gemini model without a configuration reasons by default, so it
       # replays its thought signatures like the configured ones.
       register_openhands_reasoning_replay_models("gemini/gemini-without-a-file")
@@ -1426,8 +1464,8 @@ class TestOpenhandsReasoningReplayRegistration(unittest.TestCase):
         model_features.SEND_REASONING_CONTENT_MODELS,
     )
     self.assertNotIn("gemini", model_features.SEND_REASONING_CONTENT_MODELS)
-    for version in ("3.6", "3.7", "3.8"):
-      model = f"gemini/gemini-{version}-flash"
+    for name in ("gemini-3.8-flash", "gemini-4-argon"):
+      model = f"gemini/{name}"
       self.assertIn(model, model_features.SEND_REASONING_CONTENT_MODELS)
       # Subset, not equality: the declared-capability fallback may already
       # have added fields (e.g. supports_function_calling), depending on

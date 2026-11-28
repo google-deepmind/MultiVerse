@@ -91,7 +91,7 @@ def test_hermes_policy_allows_json_only_additions(tmp_path, monkeypatch):
   assert actual["version"] == 1
   assert actual["model_contracts"][info.name]["contract"] == "adaptive"
   selected = replace(
-      get_model_configuration("claude_sonnet_4_5"), thinking_budget_tokens=44000
+      get_model_configuration("claude_haiku_4_5"), thinking_budget_tokens=44000
   )
   assert (
       build_hermes_policy(selected_model=selected)["model_contracts"][

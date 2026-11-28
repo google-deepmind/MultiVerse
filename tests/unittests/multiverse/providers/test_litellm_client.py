@@ -175,14 +175,14 @@ class TestLiteLLMClientThinkingPolicy(unittest.TestCase):
     self.assertEqual(params["reasoning_effort"], "high")
 
   def test_anthropic_thinking_request_sends_no_sampling(self):
-    # Claude Sonnet 4.6 supports sampling, but not with thinking enabled.
+    # Claude Opus 4.6 supports sampling, but not with thinking enabled.
     from multiverse.model_registry.model_config import get_model_configuration
 
-    info = get_model_configuration("claude_sonnet_4_6")
+    info = get_model_configuration("claude_opus_4_6")
     self.assertTrue(info.supports_sampling)
     client = LiteLLMClient(
         api_keys=["k"],
-        model_name="anthropic/claude-sonnet-4-6",
+        model_name="anthropic/claude-opus-4-6",
         temperature=1.0,
         supports_thinking=True,
         model_info=info,

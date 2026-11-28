@@ -84,7 +84,7 @@ def test_every_registered_anthropic_contract_is_emitted():
         ("glm_5_3", "max"),
         ("deepseek_v4_1_flash", "max"),
         ("claude_opus_5_5", "max"),
-        ("grok_4_7", "xhigh"),
+        ("gpt_5_4", "xhigh"),
         ("gemini_4_argon", "low"),
     ],
 )
@@ -113,8 +113,20 @@ def test_effort_outside_declared_ladder_is_refused(alias, effort):
   assert normalize_hermes_reasoning_effort("passthrough", info) == "passthrough"
 
 
+def _manual_budget_with_effort():
+  """Opus 4.5: a manual budget and an effort. No built-in file has both."""
+  return _registration(
+      "claude-haiku-4-5-20251001",
+      "claude-opus-4-5-20251101",
+      lambda data: data["capabilities"].update(
+          thinking_effort_with_manual_budget=True
+      ),
+  )
+
+
 @pytest.mark.parametrize(
-    "alias", ["claude_opus_4_6", "claude_opus_4_5", "gemini_3_6_flash"]
+    "alias",
+    ["claude_opus_4_6", "manual_budget_with_effort", "gemini_3_8_flash"],
 )
 @pytest.mark.parametrize("effort", ["minimal", "xhigh", "max"])
 def test_undeclared_ladder_is_low_medium_high_for_every_provider(alias, effort):
@@ -123,9 +135,13 @@ def test_undeclared_ladder_is_low_medium_high_for_every_provider(alias, effort):
   # max is refused for an undeclared Anthropic model too. Built-in files
   # always declare a ladder; records without one (models.json overrides,
   # unregistered references) keep the default.
-  info = dataclasses.replace(
-      get_model_configuration(alias), thinking_efforts=None
+  selected = (
+      _manual_budget_with_effort()
+      if alias == "manual_budget_with_effort"
+      else get_model_configuration(alias)
   )
+  assert selected.supports_thinking
+  info = dataclasses.replace(selected, thinking_efforts=None)
   with pytest.raises(ValueError, match="outside the default effort ladder"):
     normalize_hermes_reasoning_effort(effort, info)
 

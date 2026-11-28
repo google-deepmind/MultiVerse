@@ -54,6 +54,47 @@ def _ref(info):
   return f"{info.provider}/{info.name}"
 
 
+def _registration(tmp_path, data):
+  path = tmp_path / f"{data['alias']}.json"
+  path.write_text(json.dumps(data))
+  return _load_model_registrations(tmp_path, paths=[path])
+
+
+def _example_info(filename):
+  """The record of one file in configs/examples/."""
+  path = MODEL_CONFIG_DIR / "examples" / filename
+  ((_, registration),) = _load_model_registrations(path.parent, paths=[path])
+  return registration.to_model_info()
+
+
+def _manual_budget_document(alias, *, effort=False):
+  """The Haiku 4.5 file under another alias: a token budget and no effort.
+
+  With ``effort`` the document describes Opus 4.5, the manual-budget model
+  that accepts an effort alongside its budget.
+  """
+  data = json.loads(
+      (MODEL_CONFIG_DIR / "claude-haiku-4-5-20251001.json").read_text()
+  )
+  data.pop("variants", None)
+  data["alias"] = alias
+  if effort:
+    data["name"] = "claude-opus-4-5-20251101"
+    data["capabilities"]["thinking_effort_with_manual_budget"] = True
+  return data
+
+
+def _half_temperature_info(tmp_path):
+  """A non-thinking OpenAI model that declares temperature 0.5."""
+  data = json.loads(
+      (MODEL_CONFIG_DIR / "examples" / "openai-standard.json").read_text()
+  )
+  data["alias"] = "half_temperature"
+  data["generation"] = {"default_temperature": 0.5}
+  ((_, registration),) = _registration(tmp_path, data)
+  return registration.to_model_info()
+
+
 @pytest.mark.parametrize(
     "alias,info", _THINKING, ids=[alias for alias, _ in _THINKING]
 )
@@ -91,25 +132,29 @@ def test_out_of_ladder_selection_is_refused_before_any_harness(alias, effort):
     dataclasses.replace(info, thinking_level=effort)
 
 
-def test_manual_budget_claude_refuses_an_effort_it_would_ignore():
-  # Sonnet 4.5 takes a thinking budget only, so an effort is refused instead
+def test_manual_budget_claude_refuses_an_effort_it_would_ignore(tmp_path):
+  # Haiku 4.5 takes a thinking budget only, so an effort is refused instead
   # of being silently dropped.
   import types
 
   from multiverse.benchmark import runner
 
-  info = get_model_configuration("claude_sonnet_4_5")
+  info = get_model_configuration("claude_haiku_4_5")
   with pytest.raises(ValueError, match="manual_budget"):
     dataclasses.replace(info, thinking_level="LOW")
   plan = types.SimpleNamespace(
-      harness="hermes", action_models=("claude_sonnet_4_5",)
+      harness="hermes", action_models=("claude_haiku_4_5",)
   )
   with pytest.raises(ValueError, match="manual_budget"):
     runner._validate_reasoning_effort_override(
         plan, {"MULTIVERSE_REASONING_EFFORT": "low"}
     )
   # Opus 4.5 accepts effort alongside its budget.
-  opus = get_model_configuration("claude_opus_4_5")
+  ((_, registration),) = _registration(
+      tmp_path, _manual_budget_document("manual_effort", effort=True)
+  )
+  opus = registration.to_model_info()
+  assert opus.thinking_contract == "manual_budget"
   assert normalize_hermes_reasoning_effort("low", opus) == "low"
 
 
@@ -117,29 +162,23 @@ def test_manual_budget_claude_refuses_an_effort_it_would_ignore():
 def test_hermes_effort_normalization_is_idempotent(alias):
   # The launcher normalizes, then passes the result to build_hermes_config,
   # which normalizes again. The second pass must accept the first result for
-  # every thinking model, including Sonnet and Haiku 4.5.
+  # every thinking model, including the manual-budget Haiku 4.5.
   info = get_model_configuration(alias)
   once = normalize_hermes_reasoning_effort(None, info)
   assert normalize_hermes_reasoning_effort(once, info) == once
 
 
-def test_request_temperature_is_the_single_sampling_decision():
+def test_request_temperature_is_the_single_sampling_decision(tmp_path):
   assert get_model_configuration("kimi_k3").request_temperature() == 1.0
-  assert get_model_configuration("gpt_4o").request_temperature() == 0.5
+  assert _half_temperature_info(tmp_path).request_temperature() == 0.5
   assert get_model_configuration("gpt_6_1_sol").request_temperature() is None
   # Sampling-capable Claude, but thinking is enabled on every harness.
-  sonnet = get_model_configuration("claude_sonnet_4_6")
-  assert sonnet.supports_sampling and sonnet.request_temperature() is None
+  opus = get_model_configuration("claude_opus_4_6")
+  assert opus.supports_sampling and opus.request_temperature() is None
   non_thinking_claude = ModelInfo(
       name="claude-x", provider="anthropic", api_key_env="x"
   )
   assert non_thinking_claude.request_temperature() == 1.0
-
-
-def _registration(tmp_path, data):
-  path = tmp_path / f"{data['alias']}.json"
-  path.write_text(json.dumps(data))
-  return _load_model_registrations(tmp_path, paths=[path])
 
 
 def test_sampling_model_must_declare_a_temperature(tmp_path):
@@ -153,9 +192,6 @@ def test_sampling_model_must_declare_a_temperature(tmp_path):
 
 def test_current_claude_4x_configs_keep_declared_sampling():
   for alias in (
-      "claude_sonnet_4_5",
-      "claude_sonnet_4_6",
-      "claude_opus_4_5",
       "claude_opus_4_6",
       "claude_haiku_4_5",
   ):
@@ -163,12 +199,17 @@ def test_current_claude_4x_configs_keep_declared_sampling():
 
 
 @pytest.mark.parametrize(
-    "alias", ["gpt_4o", "open_ai", "openrouter_claude_haiku_4_5"]
+    "alias", ["example_openai_standard", "openrouter_claude_haiku_4_5"]
 )
 def test_registered_non_thinking_models_get_no_thinking_anywhere(alias):
   # OpenHands sends no reasoning_effort to non-thinking registrations. There
-  # is no non-thinking Google registration to cover here.
-  info = get_model_configuration(alias)
+  # is no non-thinking Google registration to cover here. The OpenAI record
+  # is the one of configs/examples/openai-standard.json.
+  info = (
+      _example_info("openai-standard.json")
+      if alias == "example_openai_standard"
+      else get_model_configuration(alias)
+  )
   assert not info.supports_thinking
   oh = make_openhands_reasoning_config(_ref(info), model_info=info)
   assert oh.get("reasoning_effort") is None
@@ -183,7 +224,8 @@ def test_registered_non_thinking_models_get_no_thinking_anywhere(alias):
 
 
 def test_opencode_non_thinking_selected_row_and_sampling():
-  info = get_model_configuration("open_ai")
+  info = _example_info("openai-standard.json")
+  assert info.provider == "openai"
   assert not info.supports_thinking
   config = build_opencode_config(
       model=_ref(info), mcp_url="http://127.0.0.1:1/mcp", model_info=info
@@ -195,14 +237,15 @@ def test_opencode_non_thinking_selected_row_and_sampling():
   assert plugin["sampling"] == {"temperature": 1.0}
 
 
-def test_hermes_policy_carries_registry_sampling_for_the_selected_model():
-  for alias, expected in (
-      ("kimi_k3", 1.0),
-      ("gpt_4o", 0.5),
-      ("gemini_3_8_flash", None),
-      ("claude_sonnet_4_6", None),
+def test_hermes_policy_carries_registry_sampling_for_the_selected_model(
+    tmp_path,
+):
+  for info, expected in (
+      (get_model_configuration("kimi_k3"), 1.0),
+      (_half_temperature_info(tmp_path), 0.5),
+      (get_model_configuration("gemini_3_8_flash"), None),
+      (get_model_configuration("claude_opus_4_6"), None),
   ):
-    info = get_model_configuration(alias)
     policy = build_hermes_policy(selected_model=info)
     assert policy["model_sampling"] == {info.name: expected}
     model_policy._validate(policy)
@@ -334,20 +377,12 @@ def test_a_null_level_is_rejected(tmp_path):
 def test_manual_budget_claude_sends_no_level_but_its_effort_variant_does(
     tmp_path,
 ):
-  sonnet = json.loads(
-      (MODEL_CONFIG_DIR / "claude-sonnet-4-5-20250929.json").read_text()
-  )
-  sonnet.pop("variants", None)
-  sonnet["alias"] = "manual_no_level"
-  assert "thinking_level" not in sonnet["generation"]
-  ((_, registration),) = _registration(tmp_path, sonnet)
+  haiku = _manual_budget_document("manual_no_level")
+  assert "thinking_level" not in haiku["generation"]
+  ((_, registration),) = _registration(tmp_path, haiku)
   assert registration.to_model_info().thinking_level is None
   # Opus 4.5 takes a budget and an effort; the effort defaults like any other.
-  opus = json.loads(
-      (MODEL_CONFIG_DIR / "claude-opus-4-5-20251101.json").read_text()
-  )
-  opus.pop("variants", None)
-  opus["alias"] = "manual_effort_no_level"
+  opus = _manual_budget_document("manual_effort_no_level", effort=True)
   assert "thinking_level" not in opus["generation"]
   ((_, registration),) = _registration(tmp_path, opus)
   assert registration.to_model_info().thinking_level == "HIGH"

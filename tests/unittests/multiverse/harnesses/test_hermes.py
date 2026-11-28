@@ -62,8 +62,17 @@ from multiverse.harnesses.hermes.backend import HermesTurnRuntime
 from multiverse.harnesses.hermes.backend import resolve_hermes_model_ref
 from multiverse.harnesses.hermes.dispatch_admission import canonical_args_sha256
 from multiverse.harnesses.hermes.trace import _unique_ordered_trace_alignment
+from multiverse.model_registry.model_config import _load_model_registrations
 from multiverse.model_registry.model_config import get_model_configuration
+from multiverse.model_registry.model_config import MODEL_CONFIG_DIR
 from multiverse.model_registry.model_config import ModelInfo
+
+
+def _example_model_info(filename: str) -> ModelInfo:
+  """The record of one file in multiverse/model_registry/configs/examples/."""
+  path = MODEL_CONFIG_DIR / "examples" / filename
+  ((_, registration),) = _load_model_registrations(path.parent, paths=[path])
+  return registration.to_model_info()
 
 
 def _assert_unresolved_failure(
@@ -131,9 +140,15 @@ class TestBuildHermesConfig(unittest.TestCase):
     self.assertNotIn("max_tokens", cfg["model"])
 
   def test_flash_context_and_compression_reasoning(self):
-    for version in ("3.6", "3.7", "3.8"):
-      with self.subTest(version=version):
-        model = f"google/gemini-{version}-flash"
+    # gemini-3.8-flash declares the ladder low/medium/high and
+    # gemini-3-flash-preview declares minimal/low/medium/high (Google's
+    # thinking page); efforts outside it are refused, never silently
+    # remapped to low/high.
+    for model, refused in (
+        ("google/gemini-3-flash-preview", ("xhigh",)),
+        ("google/gemini-3.8-flash", ("minimal", "xhigh")),
+    ):
+      with self.subTest(model=model):
         cfg = build_hermes_config(model=model, mcp_url="http://localhost/sse")
         self.assertEqual(cfg["model"]["context_length"], 1048576)
         self.assertNotIn("max_tokens", cfg["model"])
@@ -146,10 +161,6 @@ class TestBuildHermesConfig(unittest.TestCase):
                 }
             },
         )
-        # 3.7/3.8 declare the ladder low/medium/high and 3.6 declares
-        # minimal/low/medium/high (Google's thinking page); efforts outside
-        # it are refused, never silently remapped to low/high.
-        refused = ("xhigh",) if version == "3.6" else ("minimal", "xhigh")
         for effort in refused:
           with self.assertRaisesRegex(ValueError, "outside the .*ladder"):
             build_hermes_config(
@@ -2113,9 +2124,14 @@ class TestSetupHermesContainer(unittest.TestCase):
     mock_run.return_value = MagicMock(returncode=0, stdout=b"", stderr=b"")
     # These models have no reasoning support in their selected JSON record.
     # The runtime patch must not inject its default HIGH effort into them.
-    for alias in ("open_ai", "gpt_4o"):
-      with self.subTest(alias=alias), tempfile.TemporaryDirectory() as profile:
-        info = get_model_configuration(alias)
+    # The two records are the ones of configs/examples/.
+    for example in ("openai-standard.json", "anthropic-standard.json"):
+      with (
+          self.subTest(example=example),
+          tempfile.TemporaryDirectory() as profile,
+      ):
+        info = _example_model_info(example)
+        self.assertFalse(info.supports_thinking)
         setup_hermes_container(
             container_name="hermes-no-reasoning",
             profile_dir=profile,

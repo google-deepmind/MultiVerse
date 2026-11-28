@@ -323,7 +323,7 @@ def test_policy_rejects_invalid_levels(levels):
         ("gemini_3_1_pro_high", None, "high"),
         ("gemini_3_1_pro_low", None, "low"),
         # Levels on the declared ladder pass unchanged.
-        ("gemini_3_6_flash", "low", "low"),
+        ("gemini_3_flash", "low", "low"),
         ("gemini_3_5_flash", None, "high"),
         # Not declared thinking-capable.
         (_NON_THINKING_GOOGLE, None, None),

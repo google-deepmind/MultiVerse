@@ -64,7 +64,7 @@ def test_installed_variants_do_not_break_unrelated_launches(
   registry.update(primary=primary, variant=variant)
   monkeypatch.setattr(ModelConfig, "MODEL_CONFIGS", registry)
   for selected, expected in (
-      (get_model_configuration("gpt_4o"), primary.max_tokens),
+      (get_model_configuration("gpt_5_4"), primary.max_tokens),
       (primary, primary.max_tokens),
       (variant, 8000),
   ):
@@ -81,7 +81,7 @@ def test_installed_variants_do_not_break_unrelated_launches(
     "wire, alias",
     [
         ("google/gemini-3.1-pro-preview", "gemini_3_1_pro_high"),
-        ("anthropic/claude-sonnet-4-5-20250929", "claude_sonnet_4_5"),
+        ("anthropic/claude-opus-4-6", "claude_opus_4_6"),
     ],
 )
 def test_qualified_multi_alias_models_keep_primary_contract(
@@ -96,7 +96,52 @@ def test_qualified_multi_alias_models_keep_primary_contract(
   assert selected.betas == primary.betas
 
 
-@pytest.mark.parametrize("alias", ["gpt_5", "gpt_6_astra", "gpt_5_6_sol"])
+@pytest.mark.parametrize("prefix", ["", "litellm/"])
+def test_qualified_reference_does_not_take_the_betas_of_a_variant(
+    prefix, tmp_path, monkeypatch
+):
+  # No built-in configuration has a variant that adds a beta header, so the
+  # test registers one: Sonnet 4.5 with a variant for the 1M-token context.
+  document = {
+      "alias": "manual_budget_primary",
+      "name": "claude-sonnet-4-5-20250929",
+      "provider": "anthropic",
+      "capabilities": {
+          "context_window": 200000,
+          "max_output_tokens": 64000,
+          "thinking_contract": "manual_budget",
+      },
+      "generation": {"thinking_budget_tokens": 48000},
+      "variants": {
+          "manual_budget_1m": {
+              "generation": {"betas": ["context-1m-2025-08-07"]}
+          }
+      },
+  }
+  path = tmp_path / "candidate.json"
+  path.write_text(json.dumps(document))
+  primary, variant = [r.to_model_info() for _, r in load(path)]
+  assert primary.betas is None
+  assert list(variant.betas) == ["context-1m-2025-08-07"]
+  registry = dict(ModelConfig.MODEL_CONFIGS)
+  registry.update(primary=primary, variant=variant)
+  monkeypatch.setattr(ModelConfig, "MODEL_CONFIGS", registry)
+  get_model_configuration.cache_clear()
+  try:
+    selected = get_model_configuration(
+        prefix + "anthropic/claude-sonnet-4-5-20250929"
+    )
+    assert selected_opencode_catalog_row(
+        selected
+    ) == selected_opencode_catalog_row(primary)
+    assert selected.thinking_contract == "manual_budget"
+    assert selected.thinking_level == primary.thinking_level
+    assert selected.betas == primary.betas
+  finally:
+    get_model_configuration.cache_clear()
+
+
+@pytest.mark.parametrize("alias", ["gpt_5_nano", "gpt_6_astra", "gpt_5_6_sol"])
 def test_openclaw_policy_separates_context_and_input_limits(alias):
   info = get_model_configuration(alias)
   policy = build_model_policy(selected_model=info)["models"][info.name]
@@ -217,7 +262,7 @@ def test_checker_candidate_variants_no_network_credentials_or_writes(tmp_path):
         ),
         (
             json.dumps({
-                "alias": "gpt_4o",
+                "alias": "gpt_5_4",
                 "name": "different",
                 "provider": "openai",
                 "capabilities": {
@@ -231,7 +276,7 @@ def test_checker_candidate_variants_no_network_credentials_or_writes(tmp_path):
         (
             json.dumps({
                 "alias": "other",
-                "name": "gpt-4o",
+                "name": "gpt-5.4",
                 "provider": "openai",
                 "capabilities": {
                     "supports_thinking": False,

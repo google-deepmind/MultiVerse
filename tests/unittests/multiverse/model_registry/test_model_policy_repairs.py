@@ -378,16 +378,16 @@ def test_changed_thinking_budget_changes_resume_behavior_identity(monkeypatch):
       next(
           member
           for member in ModelConfig.MODEL_CONFIGS
-          if member.value == "claude_sonnet_4_5"
+          if member.value == "claude_haiku_4_5"
       )
   ]
   before = runner._model_behavior_identity(
-      "claude_sonnet_4_5", vllm_profile=None
+      "claude_haiku_4_5", vllm_profile=None
   )
   member = next(
       member
       for member in ModelConfig.MODEL_CONFIGS
-      if member.value == "claude_sonnet_4_5"
+      if member.value == "claude_haiku_4_5"
   )
   monkeypatch.setitem(
       ModelConfig.MODEL_CONFIGS,
@@ -397,7 +397,7 @@ def test_changed_thinking_budget_changes_resume_behavior_identity(monkeypatch):
   get_model_configuration.cache_clear()
   try:
     after = runner._model_behavior_identity(
-        "claude_sonnet_4_5", vllm_profile=None
+        "claude_haiku_4_5", vllm_profile=None
     )
     assert before["thinking_budget_tokens"] == 48_000
     assert after["thinking_budget_tokens"] == 1024

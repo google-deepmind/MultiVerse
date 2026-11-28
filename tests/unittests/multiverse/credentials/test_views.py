@@ -1148,7 +1148,7 @@ def test_openai_route_identity_matches_custom_or_standard_fallback(
   from multiverse.providers.model_factory import _resolve_native_openai_base
 
   info = replace(
-      get_model_configuration("gpt_4o"),
+      get_model_configuration("gpt_5_4"),
       api_base_env="SELECTED_BASE",
       transport=transport,
   )

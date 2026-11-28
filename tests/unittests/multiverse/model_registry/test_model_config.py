@@ -87,10 +87,12 @@ class TestModelConfig(unittest.TestCase):
     self.assertEqual(name, "gemini-3.1-pro-preview")
 
   def test_recent_gemini_flash_refs_preserve_evaluation_policy(self):
-    for minor in (6, 7, 8):
-      model = f"gemini-3.{minor}-flash"
+    for alias, model in (
+        ("gemini_3_8_flash", "gemini-3.8-flash"),
+        ("gemini_4_argon", "gemini-4-argon"),
+    ):
       for ref in (
-          f"gemini_3_{minor}_flash",
+          alias,
           f"google/{model}",
           f"gemini/{model}",
           f"litellm/gemini/{model}",
@@ -157,7 +159,7 @@ class TestModelConfig(unittest.TestCase):
             get_model_api_key(Model.CLAUDE.value), "test_claude_key"
         )
         self.assertEqual(
-            get_model_api_key(Model.OPEN_AI.value), "test_openai_key"
+            get_model_api_key(Model.GPT_5_4.value), "test_openai_key"
         )
 
   @patch("os.getenv")
@@ -170,11 +172,11 @@ class TestModelConfig(unittest.TestCase):
     # is shared through an lru_cache, so a test must swap the map entry rather
     # than edit the record every other caller in the process is holding.
     unmapped = replace(
-        ModelConfig.MODEL_CONFIGS[Model.OPEN_AI],
+        ModelConfig.MODEL_CONFIGS[Model.GPT_5_4],
         api_key_env="UNMAPPED_OPENAI_KEY",
     )
     with patch.dict(
-        ModelConfig.MODEL_CONFIGS, {Model.OPEN_AI: unmapped}, clear=False
+        ModelConfig.MODEL_CONFIGS, {Model.GPT_5_4: unmapped}, clear=False
     ):
       # The resolution cache holds records built from the real map.
       get_model_configuration.cache_clear()
@@ -183,7 +185,7 @@ class TestModelConfig(unittest.TestCase):
             "multiverse.credentials.views.get_active_credential_snapshot",
             return_value=None,
         ):
-          key = get_model_api_key(Model.OPEN_AI.value)
+          key = get_model_api_key(Model.GPT_5_4.value)
         self.assertEqual(key, "os_fallback_key")
         mock_getenv.assert_called_with("UNMAPPED_OPENAI_KEY")
       finally:
@@ -207,7 +209,11 @@ class TestModelConfig(unittest.TestCase):
     self.assertTrue(
         ModelConfig.get_model_info(Model.GEMINI_3_FLASH).supports_thinking
     )
-    self.assertFalse(ModelConfig.get_model_info(Model.GPT_4O).supports_thinking)
+    self.assertFalse(
+        ModelConfig.get_model_info(
+            Model.OPENROUTER_CLAUDE_HAIKU_4_5
+        ).supports_thinking
+    )
 
   def test_get_max_tokens(self):
     """Test getting max tokens for a model."""
@@ -256,15 +262,19 @@ class TestModelConfig(unittest.TestCase):
         ModelConfig.get_model_info(Model.GEMINI_3_1_PRO_HIGH).thinking_level,
         "HIGH",
     )
-    self.assertIsNone(ModelConfig.get_model_info(Model.GPT_4O).thinking_level)
+    self.assertIsNone(
+        ModelConfig.get_model_info(
+            Model.OPENROUTER_CLAUDE_HAIKU_4_5
+        ).thinking_level
+    )
     with self.assertRaisesRegex(ValueError, "must declare generation.thinking"):
       ModelInfo("model", "openai", "KEY", supports_thinking=True)
 
   def test_openai_reasoning_models_explicitly_use_high_effort(self):
     for model in (
-        Model.OPEN_AI_O3,
-        Model.GPT_5,
-        Model.GPT_5_2,
+        Model.GPT_5_NANO,
+        Model.GPT_5_4,
+        Model.GPT_5_6_SOL,
     ):
       with self.subTest(model=model):
         info = ModelConfig.get_model_info(model)
@@ -387,12 +397,12 @@ class TestGetModelConfiguration(unittest.TestCase):
     self.assertEqual(info.litellm_model_name, "openai/gpt-5.4-mini")
 
   def test_litellm_wrapper_reuses_underlying_model_capabilities(self):
-    native = get_model_configuration("openai/gpt-4o")
-    wrapped = get_model_configuration("litellm/openai/gpt-4o")
+    native = get_model_configuration("openai/gpt-5.4")
+    wrapped = get_model_configuration("litellm/openai/gpt-5.4")
 
     self.assertEqual(native.transport, "native")
     self.assertEqual(wrapped.transport, "litellm")
-    self.assertEqual(wrapped.litellm_model_name, "openai/gpt-4o")
+    self.assertEqual(wrapped.litellm_model_name, "openai/gpt-5.4")
     self.assertEqual(wrapped.default_temperature, native.default_temperature)
     self.assertEqual(wrapped.supports_thinking, native.supports_thinking)
     self.assertEqual(wrapped.max_tokens, native.max_tokens)
@@ -400,12 +410,12 @@ class TestGetModelConfiguration(unittest.TestCase):
   def test_explicit_litellm_inherits_matching_provider_model_configuration(
       self,
   ):
-    native = get_model_configuration("openai/gpt-4o")
-    explicit_litellm = get_model_configuration("litellm/openai/gpt-4o")
+    native = get_model_configuration("openai/gpt-5.4")
+    explicit_litellm = get_model_configuration("litellm/openai/gpt-5.4")
 
     self.assertEqual(native.transport, "native")
     self.assertEqual(explicit_litellm.transport, "litellm")
-    self.assertEqual(explicit_litellm.litellm_model_name, "openai/gpt-4o")
+    self.assertEqual(explicit_litellm.litellm_model_name, "openai/gpt-5.4")
     for attribute in (
         "name",
         "provider",
