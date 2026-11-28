@@ -16,6 +16,13 @@ dependencies even if you already installed MultiVerse for Docker evaluations.
 > fix or improve them are welcome; see the
 > [contribution guide](../CONTRIBUTING.md).
 
+The animation shows one task carried out in the desktop GUI, with the
+corresponding tool call under each step.
+
+<p align="center">
+  <img src="../docs/assets/multiverse-gui-task.gif" alt="One MultiVerse task carried out in the desktop GUI of the simulated services. A strip under the desktop names the tool call that corresponds to each step, and a caption states that the agent acts through tool calls and does not use the GUI in the evaluation." width="100%">
+</p>
+
 ## Quick start
 
 Start from the repository root with [uv](../README.md#prerequisites), Python

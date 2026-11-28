@@ -233,7 +233,12 @@ Omit `--toolset` to load all toolsets, use a comma-separated list to select
 several, or set `--port` to change the port.
 
 For a GUI that executes and replays uploaded tasks, see the
-[task visualizer](visualizer/README.md).
+[task visualizer](visualizer/README.md). The animation shows one task carried
+out in its desktop GUI, with the corresponding tool call under each step.
+
+<p align="center">
+  <img src="docs/assets/multiverse-gui-task.gif" alt="One MultiVerse task carried out in the desktop GUI of the simulated services. A strip under the desktop names the tool call that corresponds to each step, and a caption states that the agent acts through tool calls and does not use the GUI in the evaluation." width="100%">
+</p>
 
 ## Task schema and API runtime
 
