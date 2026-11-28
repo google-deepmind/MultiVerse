@@ -27,6 +27,7 @@ from multiverse_cli.route_policy import is_vertex_provider
 from multiverse_cli.route_policy import VERTEX_PROVIDER_ALIASES
 
 from multiverse.credentials.environment import VertexRoutingUnsupportedError
+from multiverse.credentials.views import LOCAL_VLLM_BASE_SETTING
 from multiverse.model_registry import model_config
 from multiverse.model_registry.model_config import canonical_model_dir_name
 from multiverse.model_registry.model_config import get_model_api_key
@@ -769,7 +770,7 @@ class TestGetModelConfiguration(unittest.TestCase):
     self.assertEqual(info.name, "Qwen/CaseSensitive-ID")
     self.assertEqual(info.provider, "vllm")
     self.assertEqual(info.api_key_env, "LOCAL_VLLM_API_KEY")
-    self.assertEqual(info.api_base_env, "LOCAL_VLLM_API_BASE")
+    self.assertEqual(info.api_base_env, LOCAL_VLLM_BASE_SETTING)
     self.assertEqual(info.default_temperature, 1.0)
     self.assertFalse(info.supports_thinking)
     self.assertIsNone(info.max_tokens)
@@ -784,7 +785,7 @@ class TestGetModelConfiguration(unittest.TestCase):
           self.assertEqual(info.transport, "vllm")
           self.assertEqual(info.vllm_profile, "local")
           self.assertEqual(info.api_key_env, "LOCAL_VLLM_API_KEY")
-          self.assertEqual(info.api_base_env, "LOCAL_VLLM_API_BASE")
+          self.assertEqual(info.api_base_env, LOCAL_VLLM_BASE_SETTING)
           self.assertEqual(
               info, get_model_configuration(reference, vllm_profile="local")
           )

@@ -1508,7 +1508,7 @@ def validate_vllm_selection(
 
 def _vllm_route_settings(profile: str) -> tuple[str, str]:
   if profile == "local":
-    return ("LOCAL_VLLM_API_KEY", "LOCAL_VLLM_API_BASE")
+    return ("LOCAL_VLLM_API_KEY", "MULTIVERSE_LOCAL_VLLM_BASE")
   if profile == "hosted":
     return ("HOSTED_VLLM_API_KEY", "HOSTED_VLLM_API_BASE")
   raise ValueError(

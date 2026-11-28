@@ -21,6 +21,7 @@ from pathlib import Path
 
 import pytest
 
+from multiverse.credentials.views import LOCAL_VLLM_BASE_SETTING
 from multiverse.model_registry import model_config as models
 from multiverse.model_registry.harness_artifacts import build_model_policy
 from multiverse.model_registry.model_documents import model_document_paths
@@ -130,7 +131,9 @@ def test_both_readers_reject_invalid_declarations(tmp_path, update, field):
 @pytest.mark.parametrize(
     "profile,key,base",
     [
-        ("local", "LOCAL_VLLM_API_KEY", "LOCAL_VLLM_API_BASE"),
+        # The local profile has no endpoint setting of a user: the record
+        # names the setting under which a run carries the server's address.
+        ("local", "LOCAL_VLLM_API_KEY", LOCAL_VLLM_BASE_SETTING),
         ("hosted", "HOSTED_VLLM_API_KEY", "HOSTED_VLLM_API_BASE"),
     ],
 )
@@ -298,7 +301,7 @@ def test_examples_cover_both_deployment_forms(tmp_path):
   ]
   for alias in records:
     info = models._bind_vllm_route(records[alias].to_model_info(), "local")
-    assert info.api_base_env == "LOCAL_VLLM_API_BASE"
+    assert info.api_base_env == LOCAL_VLLM_BASE_SETTING
 
 
 def test_cli_alias_discovery_uses_checkout_not_cwd_or_benchmark_imports(

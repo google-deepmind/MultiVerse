@@ -4288,6 +4288,9 @@ class TestSamplesCliOverride(unittest.TestCase):
     mock_args.user_simulator_model = "gemini_3_1_pro_high"
     mock_args.verifier_model = None
     mock_args.image_name = "sha256:" + "a" * 64
+    # As the argument parser leaves them when no vLLM address is given.
+    mock_args.vllm_host = None
+    mock_args.vllm_port = None
     # load_dataset_tasks is mocked, but main() still digests the dataset to
     # name the content-addressed sample dir. Point --input at a real file and
     # redirect SAMPLES_DIR so the written sample lands in a temp dir.
@@ -4449,6 +4452,9 @@ class TestSamplesCliOverride(unittest.TestCase):
     mock_args.user_simulator_model = "gemini_3_1_pro_high"
     mock_args.verifier_model = None
     mock_args.image_name = "sha256:" + "a" * 64
+    # As the argument parser leaves them when no vLLM address is given.
+    mock_args.vllm_host = None
+    mock_args.vllm_port = None
     # load_dataset_tasks is mocked, but main() still digests the dataset to
     # name the content-addressed sample dir. Point --input at a real file and
     # redirect SAMPLES_DIR so the written sample lands in a temp dir.
@@ -4489,6 +4495,219 @@ class TestSamplesCliOverride(unittest.TestCase):
     # No --samples: filter_samples is asked for every task.
     mock_filter_samples.assert_called_once()
     self.assertIsNone(mock_filter_samples.call_args[0][1])
+
+
+class _ReachedCredentialSnapshot(Exception):
+  """Stops a scripted run at the point where it resolves its credentials."""
+
+
+class TestLocalVllmAddressArguments(unittest.TestCase):
+  """The address of the user's own vLLM server is two runner arguments."""
+
+  def _run_to_credential_snapshot(self, *, environment=None, **arguments):
+    """Run the runner until it asks for its credential snapshot.
+
+    Returns the stand-in for `create_credential_snapshot`, which ends the run
+    when it is called, and the error that ended the run.
+    """
+    args = SimpleNamespace(
+        action_models=["vllm/served-model"],
+        user_simulator_model="gemini_3_1_pro_high",
+        verifier_model="gemini_3_1_pro_high",
+        input="/datasets/tasks.parquet",
+        agent="llm_agent",
+        harness=None,
+        eval_name="vllm-address-test",
+        image_name="sha256:" + "a" * 64,
+        samples=None,
+        limit=None,
+        force=False,
+        force_score=False,
+        **arguments,
+    )
+    with (
+        tempfile.TemporaryDirectory() as results_dir,
+        patch.dict(os.environ, environment or {}),
+        patch.object(
+            runner_mod.sample_extraction,
+            "resolve_input_reference",
+            return_value=args.input,
+        ),
+        patch.object(runner_mod, "_preflight_sample_selection"),
+        patch.object(runner_mod, "_hold_eval_run_lock"),
+        patch.object(runner_mod, "RESULTS_DIR", results_dir),
+        patch.object(
+            runner_mod,
+            "create_credential_snapshot",
+            side_effect=_ReachedCredentialSnapshot(),
+        ) as create,
+        patch.object(runner_mod, "install_credential_snapshot") as install,
+    ):
+      try:
+        runner_mod.main(args)
+      except (Exception, SystemExit) as error:  # pylint: disable=broad-except
+        # Nothing of a run follows the snapshot that was never made.
+        install.assert_not_called()
+        return create, error
+    raise AssertionError("the runner went past its credential snapshot")
+
+  def _credential_snapshot_call(self, **options):
+    create, error = self._run_to_credential_snapshot(**options)
+    self.assertIsInstance(error, _ReachedCredentialSnapshot, repr(error))
+    create.assert_called_once()
+    return create.call_args
+
+  def test_runner_gives_the_address_of_its_arguments_to_the_snapshot(self):
+    from multiverse.credentials.views import DEFAULT_LOCAL_VLLM_BASE
+
+    cases = (
+        ({}, DEFAULT_LOCAL_VLLM_BASE),
+        ({"vllm_host": None, "vllm_port": None}, DEFAULT_LOCAL_VLLM_BASE),
+        (
+            {"vllm_host": "gpu.example", "vllm_port": 31255},
+            "http://gpu.example:31255/v1",
+        ),
+        (
+            {"vllm_host": "203.0.113.5", "vllm_port": None},
+            "http://203.0.113.5:8777/v1",
+        ),
+        (
+            {"vllm_host": None, "vllm_port": 18777},
+            "http://127.0.0.1:18777/v1",
+        ),
+        (
+            {"vllm_host": "2001:db8::5", "vllm_port": 8777},
+            "http://[2001:db8::5]:8777/v1",
+        ),
+    )
+    for arguments, expected in cases:
+      with self.subTest(arguments=arguments):
+        snapshot_call = self._credential_snapshot_call(**arguments)
+        self.assertEqual(
+            snapshot_call.args,
+            (
+                (
+                    "vllm/served-model",
+                    "gemini_3_1_pro_high",
+                ),
+            ),
+        )
+        self.assertEqual(
+            snapshot_call.kwargs,
+            {
+                "env_path": runner_mod.env_path,
+                "vllm_profile": "local",
+                "local_vllm_base": expected,
+            },
+        )
+
+  def test_runner_takes_the_address_from_its_arguments_and_not_the_shell(self):
+    """The name that carries the address to workers is no input of a run."""
+    from multiverse.credentials.views import DEFAULT_LOCAL_VLLM_BASE
+    from multiverse.credentials.views import LOCAL_VLLM_BASE_SETTING
+
+    shell = {LOCAL_VLLM_BASE_SETTING: "http://127.0.0.1:18002/v1"}
+    for arguments, expected in (
+        ({}, DEFAULT_LOCAL_VLLM_BASE),
+        (
+            {"vllm_host": "gpu.example", "vllm_port": 31255},
+            "http://gpu.example:31255/v1",
+        ),
+    ):
+      with self.subTest(arguments=arguments):
+        snapshot_call = self._credential_snapshot_call(
+            environment=shell, **arguments
+        )
+        self.assertEqual(snapshot_call.kwargs["local_vllm_base"], expected)
+
+  def test_runner_refuses_an_address_that_is_not_a_host_and_a_port(self):
+    for arguments, message in (
+        ({"vllm_host": "http://x"}, "the vLLM host must be a host name"),
+        ({"vllm_host": "host:1"}, "the vLLM host must be a host name"),
+        ({"vllm_host": "beef:1"}, "the vLLM host must be a host name"),
+        ({"vllm_port": 0}, "the vLLM port must be between 1 and 65535"),
+        ({"vllm_port": 65536}, "the vLLM port must be between 1 and 65535"),
+    ):
+      with self.subTest(arguments=arguments):
+        create, error = self._run_to_credential_snapshot(**arguments)
+        self.assertIsInstance(error, (ValueError, SystemExit), repr(error))
+        self.assertIn(message, str(error))
+        # No credential is resolved for an address that is refused.
+        create.assert_not_called()
+
+  def test_key_report_of_a_keyless_local_server_names_no_loopback(self):
+    """The user's own server may be on any host, so the report of a run
+    without a key says only that the server is called without one."""
+    for key, expected in (
+        (
+            "",
+            (
+                "[api_key:action] vllm/served-model: optional"
+                " LOCAL_VLLM_API_KEY is not set; calling the vLLM server"
+                " without a key"
+            ),
+        ),
+        (
+            "local-key",
+            (
+                "[api_key:action] vllm/served-model:"
+                " env_var=LOCAL_VLLM_API_KEY → configured"
+            ),
+        ),
+    ):
+      with (
+          self.subTest(key=bool(key)),
+          patch.object(runner_mod, "get_model_api_key", return_value=key),
+          patch("builtins.print") as printer,
+      ):
+        runner_mod._print_api_key_for_model(
+            "action", "vllm/served-model", vllm_profile="local"
+        )
+      # The report is the last line; resolving the model may print before it.
+      self.assertEqual(printer.call_args_list[-1], call(expected))
+      self.assertEqual(
+          [
+              printed
+              for printed in printer.call_args_list
+              if "[api_key:" in str(printed)
+          ],
+          [call(expected)],
+      )
+      self.assertNotIn("loopback", str(printer.call_args_list))
+
+  def test_runner_parser_takes_a_host_and_a_numeric_port(self):
+    """Every call ends in --help, so the parser is all that ever runs."""
+    command = [sys.executable, "-m", "multiverse.benchmark.runner"]
+    accepted = subprocess.run(
+        [
+            *command,
+            "--vllm_host",
+            "gpu.example",
+            "--vllm_port",
+            "31255",
+            "--help",
+        ],
+        cwd=str(runner_mod.PROJECT_ROOT),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    self.assertEqual(accepted.returncode, 0, accepted.stderr)
+    help_text = " ".join(accepted.stdout.split())
+    self.assertIn("--vllm_host VLLM_HOST", help_text)
+    self.assertIn("--vllm_port VLLM_PORT", help_text)
+    self.assertIn("(default 127.0.0.1)", help_text)
+    self.assertIn("(default 8777)", help_text)
+
+    refused = subprocess.run(
+        [*command, "--vllm_port", "http", "--help"],
+        cwd=str(runner_mod.PROJECT_ROOT),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    self.assertEqual(refused.returncode, 2, refused.stdout)
+    self.assertIn("argument --vllm_port: invalid int value", refused.stderr)
 
 
 class TestCorruptedResultRetryLimit(unittest.TestCase):

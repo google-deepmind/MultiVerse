@@ -22,7 +22,8 @@ from types import SimpleNamespace
 import pytest
 
 from multiverse.credentials.views import create_credential_snapshot
-from multiverse.credentials.views import DEFAULT_LOCAL_VLLM_API_BASE
+from multiverse.credentials.views import DEFAULT_LOCAL_VLLM_BASE
+from multiverse.credentials.views import LOCAL_VLLM_BASE_SETTING
 from multiverse.exceptions import SetupInfrastructureError
 from multiverse.harnesses.common.vllm_route import resolve_vllm_harness_route
 from multiverse.harnesses.common.vllm_route import VLLM_HARNESS_KEY_ENV
@@ -60,11 +61,9 @@ def test_openhands_vllm_uses_selected_endpoint_and_key(tmp_path, monkeypatch):
   snapshot = create_credential_snapshot(
       ["vllm/qwen3-1.7b-e2e"],
       env_path=tmp_path / "absent.env",
-      environ={
-          "LOCAL_VLLM_API_BASE": "http://127.0.0.1:8777/v1",
-          "LOCAL_VLLM_API_KEY": "selected-vllm-key",
-      },
+      environ={"LOCAL_VLLM_API_KEY": "selected-vllm-key"},
       vllm_profile="local",
+      local_vllm_base="http://127.0.0.1:8777/v1",
   )
   try:
     environment = build_openhands_eval_environment(
@@ -90,7 +89,7 @@ def test_openhands_vllm_uses_selected_endpoint_and_key(tmp_path, monkeypatch):
 
 def test_openhands_vllm_temperature_survives_container_policy(monkeypatch):
   monkeypatch.setenv("MULTIVERSE_VLLM_PROFILE", "local")
-  monkeypatch.setenv("LOCAL_VLLM_API_BASE", "http://127.0.0.1:8777/v1")
+  monkeypatch.setenv(LOCAL_VLLM_BASE_SETTING, "http://127.0.0.1:8777/v1")
   monkeypatch.setenv("LOCAL_VLLM_API_KEY", "selected-key")
   selected = get_model_configuration("vllm/qwen3-1.7b-e2e")
   environment = build_openhands_eval_environment(
@@ -129,7 +128,7 @@ def test_opencode_policy_pins_json_temperature_for_vllm():
 
 
 def test_keyless_local_model_and_relay_share_capacity_pool(monkeypatch):
-  monkeypatch.setenv("LOCAL_VLLM_API_BASE", "http://127.0.0.1:8777/v1/")
+  monkeypatch.setenv(LOCAL_VLLM_BASE_SETTING, "http://127.0.0.1:8777/v1/")
   monkeypatch.delenv("LOCAL_VLLM_API_KEY", raising=False)
   monkeypatch.delenv("LOCAL_VLLM_API_KEYS", raising=False)
   model = "vllm/qwen3-1.7b-e2e"
@@ -137,7 +136,7 @@ def test_keyless_local_model_and_relay_share_capacity_pool(monkeypatch):
   route = resolve_vllm_harness_route(
       model,
       model_info=direct.model_info,
-      provider_environment={"LOCAL_VLLM_API_BASE": direct.api_base},
+      provider_environment={LOCAL_VLLM_BASE_SETTING: direct.api_base},
   )
   relay = SimpleNamespace(
       model_name="vllm/harness-attempt",
@@ -160,7 +159,9 @@ def test_existing_vllm_json_profiles_configure_native_adapters(
   monkeypatch.setenv("MULTIVERSE_VLLM_PROFILE", "local")
   route = resolve_vllm_harness_route(
       f"vllm/{served_name}",
-      provider_environment={"LOCAL_VLLM_API_BASE": "http://127.0.0.1:8777/v1"},
+      provider_environment={
+          LOCAL_VLLM_BASE_SETTING: "http://127.0.0.1:8777/v1"
+      },
   )
   assert 0 < route.model.context_window <= max_model_len
   config = build_opencode_config(
@@ -196,7 +197,9 @@ def test_opencode_custom_provider_reaches_the_selected_vllm_route(monkeypatch):
   monkeypatch.setenv("MULTIVERSE_VLLM_PROFILE", "local")
   route = resolve_vllm_harness_route(
       "vllm/qwen3-1.7b-e2e",
-      provider_environment={"LOCAL_VLLM_API_BASE": "http://127.0.0.1:8777/v1"},
+      provider_environment={
+          LOCAL_VLLM_BASE_SETTING: "http://127.0.0.1:8777/v1"
+      },
   )
   config = build_opencode_config(
       model="vllm/qwen3-1.7b-e2e",
@@ -228,7 +231,7 @@ def test_hermes_main_and_compression_stay_on_the_selected_route(monkeypatch):
   route = resolve_vllm_harness_route(
       "vllm/qwen3-1.7b-e2e",
       provider_environment={
-          "LOCAL_VLLM_API_BASE": "http://127.0.0.1:8777/v1",
+          LOCAL_VLLM_BASE_SETTING: "http://127.0.0.1:8777/v1",
           "LOCAL_VLLM_API_KEY": "private-hosted-key",
       },
   )
@@ -259,7 +262,7 @@ def test_openclaw_vllm_catalog_uses_relay_and_scoped_env_key(monkeypatch):
   route = resolve_vllm_harness_route(
       "vllm/qwen3-1.7b-e2e",
       provider_environment={
-          "LOCAL_VLLM_API_BASE": "http://127.0.0.1:8777/v1",
+          LOCAL_VLLM_BASE_SETTING: "http://127.0.0.1:8777/v1",
       },
   )
   commands = build_openclaw_config_commands(
@@ -326,14 +329,14 @@ def test_openclaw_vllm_temperature_reaches_native_agent_params(
 
 def test_frozen_vllm_route_never_borrows_ambient_credentials(monkeypatch):
   monkeypatch.setenv("MULTIVERSE_VLLM_PROFILE", "local")
-  monkeypatch.setenv("LOCAL_VLLM_API_BASE", "http://127.0.0.1:9999/v1")
+  monkeypatch.setenv(LOCAL_VLLM_BASE_SETTING, "http://127.0.0.1:9999/v1")
   monkeypatch.setenv("LOCAL_VLLM_API_KEY", "ambient-key")
   # A frozen environment without the endpoint gets the default endpoint and
   # no key, never the ambient ones.
   route = resolve_vllm_harness_route(
       "vllm/qwen3-1.7b-e2e", provider_environment={}
   )
-  assert route.api_base == DEFAULT_LOCAL_VLLM_API_BASE
+  assert route.api_base == DEFAULT_LOCAL_VLLM_BASE
   assert route.api_key == "local-vllm-keyless"
 
 
@@ -355,14 +358,14 @@ def test_local_default_endpoint_is_one_route_on_every_path(
   model = "vllm/qwen3-1.7b-e2e"
   for name in (
       "MULTIVERSE_VLLM_PROFILE",
-      "LOCAL_VLLM_API_BASE",
+      LOCAL_VLLM_BASE_SETTING,
       "LOCAL_VLLM_API_KEY",
       "LOCAL_VLLM_API_KEYS",
   ):
     monkeypatch.delenv(name, raising=False)
 
   # Model factory (built-in agent, user simulator, verifier).
-  assert ModelFactory.get_llm(model).api_base == DEFAULT_LOCAL_VLLM_API_BASE
+  assert ModelFactory.get_llm(model).api_base == DEFAULT_LOCAL_VLLM_BASE
   # Harness paths: process environment, frozen view, and frozen snapshot.
   ambient = resolve_vllm_harness_route(model)
   frozen = resolve_vllm_harness_route(model, provider_environment={})
@@ -372,8 +375,9 @@ def test_local_default_endpoint_is_one_route_on_every_path(
   explicit = create_credential_snapshot(
       [model],
       env_path=tmp_path / "absent.env",
-      environ={"LOCAL_VLLM_API_BASE": DEFAULT_LOCAL_VLLM_API_BASE},
+      environ={},
       vllm_profile="local",
+      local_vllm_base=DEFAULT_LOCAL_VLLM_BASE,
   )
   try:
     from_snapshot = resolve_vllm_harness_route(
@@ -393,9 +397,9 @@ def test_local_default_endpoint_is_one_route_on_every_path(
     snapshot.cleanup()
     explicit.cleanup()
   routes = (ambient, frozen, from_snapshot, from_view, written_out)
-  assert {route.api_base for route in routes} == {DEFAULT_LOCAL_VLLM_API_BASE}
+  assert {route.api_base for route in routes} == {DEFAULT_LOCAL_VLLM_BASE}
   assert {route.model.vllm_profile for route in routes} == {"local"}
-  assert openhands["OPENHANDS_BASE_URL"] == DEFAULT_LOCAL_VLLM_API_BASE
+  assert openhands["OPENHANDS_BASE_URL"] == DEFAULT_LOCAL_VLLM_BASE
   # Hermes and OpenCode write the endpoint into their own configuration.
   opencode = build_opencode_config(
       model=model,
@@ -404,7 +408,7 @@ def test_local_default_endpoint_is_one_route_on_every_path(
       vllm_route=frozen,
   )
   assert opencode["provider"]["vllm"]["options"]["baseURL"] == (
-      DEFAULT_LOCAL_VLLM_API_BASE
+      DEFAULT_LOCAL_VLLM_BASE
   )
   hermes = build_hermes_config(
       model=model,
@@ -412,7 +416,134 @@ def test_local_default_endpoint_is_one_route_on_every_path(
       model_info=frozen.model,
       vllm_route=frozen,
   )
-  assert hermes["model"]["base_url"] == DEFAULT_LOCAL_VLLM_API_BASE
+  assert hermes["model"]["base_url"] == DEFAULT_LOCAL_VLLM_BASE
+
+
+@pytest.mark.parametrize(
+    "api_base",
+    [
+        "http://127.0.0.1:18777/v1",
+        "http://203.0.113.5:31255/v1",
+        "http://gpu.example:8777/v1",
+        "http://[2001:db8::5]:8777/v1",
+    ],
+)
+def test_local_address_of_the_run_is_one_route_on_every_path(
+    tmp_path, monkeypatch, api_base
+):
+  """The address a run was started with reaches every client of the model.
+
+  It may be on another machine. A worker reads it from the process
+  environment, a harness from the frozen settings of the run, both under the
+  name that carries it.
+  """
+  model = "vllm/qwen3-1.7b-e2e"
+  for name in (
+      "MULTIVERSE_VLLM_PROFILE",
+      "LOCAL_VLLM_API_KEY",
+      "LOCAL_VLLM_API_KEYS",
+  ):
+    monkeypatch.delenv(name, raising=False)
+  # The process environment of a worker of this run.
+  monkeypatch.setenv(LOCAL_VLLM_BASE_SETTING, api_base)
+
+  # Model factory (built-in agent, user simulator, verifier).
+  assert ModelFactory.get_llm(model).api_base == api_base
+  # Harness paths: process environment, frozen view, and frozen snapshot.
+  ambient = resolve_vllm_harness_route(model)
+  frozen = resolve_vllm_harness_route(
+      model, provider_environment={LOCAL_VLLM_BASE_SETTING: api_base}
+  )
+  snapshot = create_credential_snapshot(
+      [model],
+      env_path=tmp_path / "absent.env",
+      environ={},
+      local_vllm_base=api_base,
+  )
+  try:
+    from_snapshot = resolve_vllm_harness_route(
+        model, credential_snapshot=snapshot
+    )
+    from_view = resolve_vllm_harness_route(
+        model,
+        provider_environment=dict(snapshot.view_for_model(model).environment),
+    )
+    openhands = build_openhands_eval_environment(
+        action_model=model, mcp_port=7101, credential_snapshot=snapshot
+    )
+  finally:
+    snapshot.cleanup()
+  routes = (ambient, frozen, from_snapshot, from_view)
+  assert {route.api_base for route in routes} == {api_base}
+  assert {route.model.vllm_profile for route in routes} == {"local"}
+  assert {route.api_key for route in routes} == {"local-vllm-keyless"}
+  assert openhands["OPENHANDS_BASE_URL"] == api_base
+  opencode = build_opencode_config(
+      model=model,
+      mcp_url="http://127.0.0.1:7101/mcp",
+      model_info=frozen.model,
+      vllm_route=frozen,
+  )
+  assert opencode["provider"]["vllm"]["options"]["baseURL"] == api_base
+  hermes = build_hermes_config(
+      model=model,
+      mcp_url="http://127.0.0.1:7101/sse",
+      model_info=frozen.model,
+      vllm_route=frozen,
+  )
+  assert hermes["model"]["base_url"] == api_base
+
+
+@pytest.mark.parametrize(
+    "api_base",
+    [
+        "http://203.0.113.5:31255/v1",
+        "http://gpu.example:8777/v1",
+        "http://localhost:8777/v1",
+        "http://0.0.0.0:8777/v1",
+    ],
+)
+def test_another_host_is_a_local_route_and_never_a_hosted_one(
+    monkeypatch, api_base
+):
+  monkeypatch.setenv("MULTIVERSE_VLLM_PROFILE", "local")
+  local = resolve_vllm_harness_route(
+      "vllm/qwen3-1.7b-e2e",
+      provider_environment={LOCAL_VLLM_BASE_SETTING: api_base},
+  )
+  assert local.api_base == api_base
+
+  monkeypatch.setenv("MULTIVERSE_VLLM_PROFILE", "hosted")
+  with pytest.raises(ValueError, match="HOSTED_VLLM_API_BASE must be"):
+    resolve_vllm_harness_route(
+        "vllm/qwen3-1.7b-e2e",
+        provider_environment={
+            "HOSTED_VLLM_API_BASE": api_base,
+            "HOSTED_VLLM_API_KEY": "frozen-key",
+        },
+    )
+
+
+@pytest.mark.parametrize(
+    "api_base",
+    [
+        "https://gpu.example:8777/v1",
+        "http://gpu.example/v1",
+        "http://user:password@gpu.example:8777/v1",
+        "http://gpu.example:8777/v1?route=other",
+        "http://gpu.example:8777/v1#fragment",
+        "http://gpu.example:8777/other",
+    ],
+)
+def test_local_route_keeps_the_form_of_its_address(monkeypatch, api_base):
+  monkeypatch.setenv("MULTIVERSE_VLLM_PROFILE", "local")
+  with pytest.raises(
+      ValueError, match="the vLLM server address must be http://HOST:PORT/v1"
+  ):
+    resolve_vllm_harness_route(
+        "vllm/qwen3-1.7b-e2e",
+        provider_environment={LOCAL_VLLM_BASE_SETTING: api_base},
+    )
 
 
 def test_hosted_vllm_route_requires_its_own_key(monkeypatch):
@@ -432,7 +563,7 @@ def test_vllm_route_uses_first_key_from_frozen_rotation_pool(monkeypatch):
   route = resolve_vllm_harness_route(
       "vllm/qwen3-1.7b-e2e",
       provider_environment={
-          "LOCAL_VLLM_API_BASE": "http://127.0.0.1:8777/v1",
+          LOCAL_VLLM_BASE_SETTING: "http://127.0.0.1:8777/v1",
           "LOCAL_VLLM_API_KEY": " first , second ",
       },
   )
@@ -445,7 +576,7 @@ def _launch_runner_owned_vllm_gateway(monkeypatch, **relay):
   return launch_runner_owned_openclaw_gateway(
       model="vllm/qwen3-1.7b-e2e",
       provider_environment={
-          "LOCAL_VLLM_API_BASE": "http://127.0.0.1:8777/v1",
+          LOCAL_VLLM_BASE_SETTING: "http://127.0.0.1:8777/v1",
           "LOCAL_VLLM_API_KEY": "upstream-secret",
       },
       env_file_contents=(
@@ -508,7 +639,7 @@ def test_runner_owned_openclaw_gateway_omits_a_custom_upstream_key(
       model="vllm/qwen3-1.7b-e2e",
       model_info=info,
       provider_environment={
-          "LOCAL_VLLM_API_BASE": "http://127.0.0.1:8777/v1",
+          LOCAL_VLLM_BASE_SETTING: "http://127.0.0.1:8777/v1",
           "AUDIT_ROUTE_KEY": "custom-upstream-secret",
       },
       env_file_contents=(
@@ -539,7 +670,9 @@ def test_vllm_sampling_restriction_overrides_a_default_temperature():
   route = resolve_vllm_harness_route(
       "vllm/qwen3-1.7b-e2e",
       model_info=info,
-      provider_environment={"LOCAL_VLLM_API_BASE": "http://127.0.0.1:8777/v1"},
+      provider_environment={
+          LOCAL_VLLM_BASE_SETTING: "http://127.0.0.1:8777/v1"
+      },
   )
   config = build_hermes_config(
       model="vllm/qwen3-1.7b-e2e",
@@ -565,7 +698,9 @@ def test_hermes_omits_absent_vllm_temperature(sampling, temperature):
   route = resolve_vllm_harness_route(
       "vllm/qwen3-1.7b-e2e",
       model_info=info,
-      provider_environment={"LOCAL_VLLM_API_BASE": "http://127.0.0.1:8777/v1"},
+      provider_environment={
+          LOCAL_VLLM_BASE_SETTING: "http://127.0.0.1:8777/v1"
+      },
   )
   config = build_hermes_config(
       model="vllm/qwen3-1.7b-e2e",

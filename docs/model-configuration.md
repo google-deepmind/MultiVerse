@@ -202,8 +202,9 @@ multiverse eval --eval_name example-self-hosted-model --action_models example_se
 ```
 
 A vLLM model runs with the `local` access profile unless `--vllm_profile
-hosted` is given. The `local` endpoint is `LOCAL_VLLM_API_BASE`; when that
-variable is unset or empty it is `http://127.0.0.1:8777/v1`. Set
+hosted` is given. The `local` endpoint is your own server at
+`http://127.0.0.1:8777/v1`, or at the address that `--vllm_host` and
+`--vllm_port` of `multiverse eval` give. Set
 `LOCAL_VLLM_API_KEY` only for a server started with `--api-key`. The `hosted`
 profile reads the `HOSTED_VLLM_*` variables and has no default endpoint (see
 [Secured vLLM deployment](../tools/vllm/secured-deployment.md)). The
@@ -280,16 +281,12 @@ curl -s http://127.0.0.1:8777/v1/models
 multiverse eval --eval_name example-self-hosted-model --action_models example_self_hosted_model
 ```
 
-When the GPU machine is another machine, `--gpu_host USER@HOST[:PORT]` adds
-the SSH command that forwards the server's port to the evaluation machine:
-
-```sh
-ssh -NT -L 8777:127.0.0.1:8777 -p 22 user@gpu-host
-```
-
-`--port` selects another loopback port than 8777. The output then also sets
-`LOCAL_VLLM_API_BASE` before the evaluation. The command works for a managed
-file too, and for `vllm/<name>` in place of the alias.
+When the GPU machine is another machine, `--vllm_host HOST` names it. The
+printed server command then binds `0.0.0.0`, and the printed evaluation
+command ends with `--vllm_host HOST`. `--port` makes the server listen on
+another port than 8777, and `--vllm_port` is the port under which the
+evaluation machine reaches it when that is another number. The command works
+for a managed file too, and for `vllm/<name>` in place of the alias.
 
 ### Managed form
 

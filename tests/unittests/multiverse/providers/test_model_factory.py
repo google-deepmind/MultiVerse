@@ -27,8 +27,9 @@ import pytest
 from multiverse.credentials.environment import VERTEX_RUNTIME_SETTING_NAMES
 from multiverse.credentials.environment import VERTEX_SELECTOR_NAMES
 from multiverse.credentials.views import create_credential_snapshot
-from multiverse.credentials.views import DEFAULT_LOCAL_VLLM_API_BASE
+from multiverse.credentials.views import DEFAULT_LOCAL_VLLM_BASE
 from multiverse.credentials.views import install_credential_snapshot
+from multiverse.credentials.views import LOCAL_VLLM_BASE_SETTING
 from multiverse.exceptions import SetupInfrastructureError
 from multiverse.model_registry.exceptions import APIKeyMissingError
 from multiverse.model_registry.exceptions import ModelNotSupportedError
@@ -525,7 +526,7 @@ class TestModelFactoryGetLLM(unittest.TestCase):
         ) as resolve_keys,
         patch.dict(
             "os.environ",
-            {"LOCAL_VLLM_API_BASE": "http://127.0.0.1:8777/v1"},
+            {LOCAL_VLLM_BASE_SETTING: "http://127.0.0.1:8777/v1"},
             clear=True,
         ),
         patch(
@@ -558,15 +559,25 @@ class TestModelFactoryGetLLM(unittest.TestCase):
         ) as resolve_keys,
         patch.dict(
             "os.environ",
-            {"LOCAL_VLLM_API_BASE": "http://[::1]:8777/v1"},
+            {LOCAL_VLLM_BASE_SETTING: "http://[::1]:8777/v1"},
             clear=True,
         ),
         patch(
             "multiverse.providers.model_factory.LiteLLMClient"
         ) as litellm_client,
+        self.assertLogs(
+            "multiverse.providers.model_factory", level="INFO"
+        ) as logged,
     ):
       ModelFactory.get_llm("vllm/locally-served-model", vllm_profile="local")
 
+    # The server may be on any host: the message names no loopback endpoint.
+    self.assertIn(
+        "INFO:multiverse.providers.model_factory:No LOCAL_VLLM_API_KEY"
+        " configured; calling the vLLM server without a key",
+        logged.output,
+    )
+    self.assertNotIn("loopback", "\n".join(logged.output))
     resolve_keys.assert_called_once_with("LOCAL_VLLM_API_KEY")
     litellm_client.assert_called_once_with(
         model_name="openai/locally-served-model",
@@ -594,7 +605,7 @@ class TestModelFactoryGetLLM(unittest.TestCase):
         ),
         patch.dict(
             "os.environ",
-            {"LOCAL_VLLM_API_BASE": "http://127.0.0.1:8777/v1"},
+            {LOCAL_VLLM_BASE_SETTING: "http://127.0.0.1:8777/v1"},
             clear=True,
         ),
         patch(
@@ -609,32 +620,118 @@ class TestModelFactoryGetLLM(unittest.TestCase):
     self.assertTrue(kwargs["replay_reasoning"])
     self.assertEqual(kwargs["max_tokens"], 81920)
 
-  def test_vllm_local_rejects_non_loopback_base_before_client_creation(self):
-    with (
-        patch(
-            "multiverse.providers.model_factory.resolve_api_keys",
-            return_value=[],
-        ),
-        patch.dict(
-            "os.environ",
-            {"LOCAL_VLLM_API_BASE": "http://0.0.0.0:8777/v1"},
-            clear=True,
-        ),
-        patch(
-            "multiverse.providers.model_factory.LiteLLMClient"
-        ) as litellm_client,
+  def test_vllm_local_accepts_another_host_and_hosted_refuses_it(self):
+    """A host that is no numeric loopback address is the user's own server
+    for the local profile, and no address of the hosted deployment."""
+    hosted_info = _info(
+        name="locally-served-model",
+        provider="vllm",
+        api_key_env="HOSTED_VLLM_API_KEY",
+        api_base_env="HOSTED_VLLM_API_BASE",
+        transport="vllm",
+        vllm_profile="hosted",
+    )
+    for api_base in (
+        "http://0.0.0.0:8777/v1",
+        "http://localhost:8777/v1",
+        "http://203.0.113.5:31255/v1",
+        "http://gpu.example:8777/v1",
+        "http://[2001:db8::5]:8777/v1",
     ):
-      with self.assertRaises(SetupInfrastructureError) as caught:
+      with (
+          self.subTest(api_base=api_base, profile="local"),
+          patch(
+              "multiverse.providers.model_factory.resolve_api_keys",
+              return_value=[],
+          ),
+          # The process environment of a worker of a run with this address.
+          patch.dict(
+              "os.environ", {LOCAL_VLLM_BASE_SETTING: api_base}, clear=True
+          ),
+          patch(
+              "multiverse.providers.model_factory.LiteLLMClient"
+          ) as litellm_client,
+      ):
         ModelFactory.get_llm("vllm/locally-served-model", vllm_profile="local")
+        litellm_client.assert_called_once()
+        kwargs = litellm_client.call_args.kwargs
+        self.assertEqual(kwargs["api_base"], api_base)
+        self.assertEqual(kwargs["model_info"].vllm_profile, "local")
+        self.assertEqual(kwargs["api_keys"], ["not-needed"])
 
-    self.assertEqual(caught.exception.error_kind, "invalid_endpoint")
-    self.assertEqual(caught.exception.phase, "vllm_local_client")
-    litellm_client.assert_not_called()
+      with (
+          self.subTest(api_base=api_base, profile="hosted"),
+          patch(
+              "multiverse.providers.model_factory.get_model_configuration",
+              return_value=hosted_info,
+          ),
+          patch(
+              "multiverse.providers.model_factory.resolve_api_keys",
+              return_value=["scoped-inference-key"],
+          ),
+          patch.dict(
+              "os.environ", {"HOSTED_VLLM_API_BASE": api_base}, clear=True
+          ),
+          patch(
+              "multiverse.providers.model_factory.LiteLLMClient"
+          ) as litellm_client,
+      ):
+        with self.assertRaises(SetupInfrastructureError) as caught:
+          ModelFactory.get_llm(
+              "vllm/locally-served-model", vllm_profile="hosted"
+          )
+        self.assertEqual(caught.exception.error_kind, "invalid_endpoint")
+        self.assertEqual(caught.exception.phase, "vllm_hosted_client")
+        self.assertIn("HOSTED_VLLM_API_BASE must be", str(caught.exception))
+        litellm_client.assert_not_called()
+
+  def test_vllm_local_rejects_another_address_form_before_client_creation(
+      self,
+  ):
+    """The host of the user's own server is free; the rest of the form is
+    not: plain HTTP, a port, the path /v1, and nothing else."""
+    for api_base in (
+        "https://127.0.0.1:8777/v1",
+        "https://gpu.example:8777/v1",
+        "http://gpu.example/v1",
+        "http://127.0.0.1:0/v1",
+        "http://user:password@gpu.example:8777/v1",
+        "http://user@127.0.0.1:8777/v1",
+        "http://gpu.example:8777/v1?route=other",
+        "http://gpu.example:8777/v1#fragment",
+        "http://gpu.example:8777/other",
+        "http://gpu.example:8777",
+    ):
+      with (
+          self.subTest(api_base=api_base),
+          patch(
+              "multiverse.providers.model_factory.resolve_api_keys",
+              return_value=[],
+          ),
+          patch.dict(
+              "os.environ", {LOCAL_VLLM_BASE_SETTING: api_base}, clear=True
+          ),
+          patch(
+              "multiverse.providers.model_factory.LiteLLMClient"
+          ) as litellm_client,
+      ):
+        with self.assertRaises(SetupInfrastructureError) as caught:
+          ModelFactory.get_llm(
+              "vllm/locally-served-model", vllm_profile="local"
+          )
+
+        self.assertEqual(caught.exception.error_kind, "invalid_endpoint")
+        self.assertEqual(caught.exception.phase, "vllm_local_client")
+        self.assertIn(
+            "the vLLM server address must be http://HOST:PORT/v1",
+            str(caught.exception),
+        )
+        litellm_client.assert_not_called()
 
   def test_vllm_local_endpoint_defaults_when_the_setting_is_unset_or_empty(
       self,
   ):
-    for environment in ({}, {"LOCAL_VLLM_API_BASE": ""}):
+    for environment in ({}, {LOCAL_VLLM_BASE_SETTING: ""}):
       for profile in ("local", None):
         with (
             self.subTest(environment=environment, profile=profile),
@@ -652,7 +749,7 @@ class TestModelFactoryGetLLM(unittest.TestCase):
           )
 
           kwargs = litellm_client.call_args.kwargs
-          self.assertEqual(kwargs["api_base"], DEFAULT_LOCAL_VLLM_API_BASE)
+          self.assertEqual(kwargs["api_base"], DEFAULT_LOCAL_VLLM_BASE)
           self.assertEqual(kwargs["model_info"].vllm_profile, "local")
 
   def test_vllm_local_record_with_its_own_endpoint_setting_has_no_default(self):

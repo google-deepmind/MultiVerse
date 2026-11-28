@@ -715,7 +715,7 @@ def create_vllm_capacity_proxy(
     credential_pool_id: str,
     upstream_timeout_seconds: float = DEFAULT_PROXY_REQUEST_TIMEOUT_SECONDS,
 ) -> ThreadingHTTPServer:
-  """Relay one frozen loopback vLLM route onto the gateway's trusted bridge.
+  """Relay the run's frozen vLLM route onto the gateway's trusted bridge.
 
   The lifecycle derives the listener address from its owned bridge. The
   endpoint is never taken from a client request; only inference and catalog

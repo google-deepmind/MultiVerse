@@ -25,7 +25,8 @@ from unittest.mock import Mock
 
 import pytest
 
-from multiverse.credentials.views import DEFAULT_LOCAL_VLLM_API_BASE
+from multiverse.credentials.views import DEFAULT_LOCAL_VLLM_BASE
+from multiverse.credentials.views import LOCAL_VLLM_BASE_SETTING
 from multiverse.harnesses.common.vllm_route import resolve_vllm_harness_route
 from multiverse.harnesses.openclaw import vllm_relay
 from multiverse.providers.provider_proxy import create_vllm_capacity_proxy
@@ -88,7 +89,17 @@ def test_relay_rejects_untrusted_network_before_opening_a_listener(
 @pytest.mark.parametrize(
     "api_base,profile",
     [
-        ("http://10.0.0.5:8777/v1", "local"),
+        # The user's own server may be on any host; the rest of the address
+        # keeps its form.
+        ("https://10.0.0.5:8777/v1", "local"),
+        ("http://10.0.0.5/v1", "local"),
+        ("http://user:password@10.0.0.5:8777/v1", "local"),
+        ("http://10.0.0.5:8777/v1?route=other", "local"),
+        ("http://10.0.0.5:8777/v1#fragment", "local"),
+        ("http://10.0.0.5:8777/other", "local"),
+        # The hosted deployment is reached on a loopback port only.
+        ("http://10.0.0.5:8777/v1", "hosted"),
+        ("http://gpu.example:8777/v1", "hosted"),
         ("https://api.example.com/v1", "hosted"),
         ("http://127.0.0.1:8777/v1", "staging"),
     ],
@@ -187,7 +198,7 @@ def test_relay_forwards_to_the_default_local_endpoint_when_none_is_set(
   server.close_active_requests = lambda timeout_seconds: None
   create = Mock(return_value=server)
   monkeypatch.setattr(vllm_relay, "create_vllm_capacity_proxy", create)
-  # The frozen environment of a run that left LOCAL_VLLM_API_BASE unset.
+  # A frozen environment that carries no address of the run.
   route = resolve_vllm_harness_route(
       "vllm/qwen3-1.7b-e2e", provider_environment={}
   )
@@ -197,7 +208,51 @@ def test_relay_forwards_to_the_default_local_endpoint_when_none_is_set(
       port=7104,
   )
   try:
-    assert create.call_args.kwargs["api_base"] == DEFAULT_LOCAL_VLLM_API_BASE
+    assert create.call_args.kwargs["api_base"] == DEFAULT_LOCAL_VLLM_BASE
+  finally:
+    relay.close()
+
+
+@pytest.mark.parametrize(
+    "api_base",
+    [
+        "http://10.0.0.5:8777/v1",
+        "http://203.0.113.5:31255/v1",
+        "http://gpu.example:8777/v1",
+        "http://[2001:db8::5]:8777/v1",
+    ],
+)
+def test_relay_forwards_to_the_local_server_on_another_host(
+    monkeypatch, api_base
+):
+  """The user's own server may be on another machine: the relay on the
+  gateway bridge forwards to the address that the run carries."""
+  monkeypatch.setenv("MULTIVERSE_VLLM_PROFILE", "local")
+  monkeypatch.setattr(
+      vllm_relay,
+      "run_docker",
+      lambda *a, **k: SimpleNamespace(stdout=json.dumps([_network()])),
+  )
+  server = ThreadingHTTPServer(("127.0.0.1", 0), lambda *args: None)
+  server.close_active_requests = lambda timeout_seconds: None
+  create = Mock(return_value=server)
+  monkeypatch.setattr(vllm_relay, "create_vllm_capacity_proxy", create)
+  # The frozen environment of a run that was started with this address.
+  route = resolve_vllm_harness_route(
+      "vllm/qwen3-1.7b-e2e",
+      provider_environment={LOCAL_VLLM_BASE_SETTING: api_base},
+  )
+  assert route.api_base == api_base
+  relay = vllm_relay.start_vllm_bridge_relay(
+      isolation=SimpleNamespace(trusted_network_id="owned-network"),
+      route=route,
+      port=7104,
+  )
+  try:
+    create.assert_called_once()
+    assert create.call_args.kwargs["api_base"] == api_base
+    # The relay itself still listens on the owned bridge gateway only.
+    assert create.call_args.kwargs["host"] == "172.20.0.1"
   finally:
     relay.close()
 

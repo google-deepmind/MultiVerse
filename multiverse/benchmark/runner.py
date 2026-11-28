@@ -68,6 +68,7 @@ from multiverse.credentials.views import create_credential_snapshot
 from multiverse.credentials.views import credential_snapshot_scope
 from multiverse.credentials.views import CredentialSnapshot
 from multiverse.credentials.views import install_credential_snapshot
+from multiverse.credentials.views import local_vllm_api_base
 from multiverse.exceptions import SetupInfrastructureError
 from multiverse.execution.prompt_composition import developer_instruction_placement
 from multiverse.execution.prompt_composition import DEVELOPER_INSTRUCTION_PLACEMENT_USER
@@ -1319,7 +1320,7 @@ def _print_api_key_for_model(
     if info.provider.lower() == "vllm" and info.vllm_profile == "local":
       print(
           f"[api_key:{role}] {model_name}: optional {env_var} is not set;"
-          " using a keyless loopback endpoint"
+          " calling the vLLM server without a key"
       )
       return
     print(
@@ -1929,9 +1930,9 @@ def _scoring_identity_projection(
           ),
       }
     elif routing["profile"] == "local":
-      # A user-managed local endpoint has no deployment attestation. Its
-      # model-specific non-secret route fingerprint is therefore the only
-      # evidence that two verifier routes identify the same local deployment.
+      # A user-managed local endpoint has no deployment attestation, and its
+      # address is not part of its route: the model-specific route fingerprint
+      # says that the verifier is a model of the user's own server.
       # Do not use the run-global vLLM fingerprint here: it also changes when an
       # unrelated action/user simulator endpoint is added to the same invocation.
       verifier_route = (metadata.get("model_route_fingerprints") or {}).get(
@@ -2802,10 +2803,19 @@ def _main_impl(args):
   # isolated worktrees and CI; normal runs continue to use this checkout's
   # .env. Later EnvConfig/key-rotator loads are bound to this snapshot and
   # cannot observe edits to either source.
+  # The address of the user's own vLLM server comes from the command line and
+  # from nowhere else.
+  try:
+    local_vllm_base = local_vllm_api_base(
+        getattr(args, "vllm_host", None), getattr(args, "vllm_port", None)
+    )
+  except ValueError as error:
+    raise SystemExit(f"Error: --vllm_host / --vllm_port: {error}") from error
   credential_snapshot = create_credential_snapshot(
       plan.credential_models,
       env_path=env_path,
       vllm_profile=plan.vllm_profile,
+      local_vllm_base=local_vllm_base,
   )
   install_credential_snapshot(credential_snapshot)
   model_route_fingerprints = _model_route_fingerprints(
@@ -4147,6 +4157,20 @@ if __name__ == "__main__":
           " local when an action, user simulator, or verifier model is a vLLM"
           " model. hosted is used only when given."
       ),
+  )
+  parser.add_argument(
+      "--vllm_host",
+      default=None,
+      help=(
+          "Host name or IP address of your own vLLM server, on this machine"
+          " or on another one (default 127.0.0.1)."
+      ),
+  )
+  parser.add_argument(
+      "--vllm_port",
+      type=int,
+      default=None,
+      help="Port of your own vLLM server (default 8777).",
   )
   parser.add_argument(
       "--user_simulator_model",

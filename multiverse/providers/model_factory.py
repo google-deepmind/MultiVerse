@@ -200,8 +200,8 @@ class ModelFactory:
         and not keys
     ):
       logger.info(
-          "No LOCAL_VLLM_API_KEY configured; using the selected keyless"
-          " loopback endpoint"
+          "No LOCAL_VLLM_API_KEY configured; calling the vLLM server without"
+          " a key"
       )
       return []
     _log_api_key_resolution(

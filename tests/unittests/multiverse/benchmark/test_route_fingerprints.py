@@ -16,10 +16,12 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 
 from multiverse.credentials.views import create_credential_snapshot
+from multiverse.credentials.views import DEFAULT_LOCAL_VLLM_BASE
 
 
 def _route_fingerprints(snapshot, model_names):
@@ -291,8 +293,7 @@ def test_vllm_keeps_its_profile_scoped_route_identity(tmp_path):
   source = tmp_path / ".env"
   source.write_text(
       "GEMINI_API_KEY=framework-key\n"
-      "OPENAI_BASE_URL=https://must-not-route-vllm.example/v1\n"
-      "LOCAL_VLLM_API_BASE=http://127.0.0.1:8877/v1\n",
+      "OPENAI_BASE_URL=https://must-not-route-vllm.example/v1\n",
       encoding="utf-8",
   )
 
@@ -301,6 +302,7 @@ def test_vllm_keeps_its_profile_scoped_route_identity(tmp_path):
       env_path=source,
       environ={},
       vllm_profile="local",
+      local_vllm_base="http://127.0.0.1:8877/v1",
   )
   try:
     fingerprints = _route_fingerprints(snapshot, ("vllm/qwen3.6-35b-a3b",))
@@ -312,3 +314,81 @@ def test_vllm_keeps_its_profile_scoped_route_identity(tmp_path):
     assert "must-not-route-vllm" not in serialized
   finally:
     snapshot.cleanup()
+
+
+def _local_vllm_route_fingerprint(tmp_path, model_name, local_vllm_base):
+  snapshot = create_credential_snapshot(
+      [model_name],
+      env_path=tmp_path / "absent.env",
+      environ={},
+      vllm_profile="local",
+      local_vllm_base=local_vllm_base,
+  )
+  try:
+    assert snapshot.api_base_for_model(model_name) == (
+        local_vllm_base or DEFAULT_LOCAL_VLLM_BASE
+    )
+    return snapshot.route_fingerprint_for_model(model_name)
+  finally:
+    snapshot.cleanup()
+
+
+def test_local_vllm_address_is_not_part_of_inference_identity(tmp_path):
+  """Two runs against two addresses of the user's own server are one route.
+
+  A rented machine has a new address each time, and a resumed evaluation must
+  still find the results it stored under the route fingerprint.
+  """
+  model_name = "vllm/qwen3.6-35b-a3b"
+  fingerprints = {
+      local_vllm_base: _local_vllm_route_fingerprint(
+          tmp_path, model_name, local_vllm_base
+      )
+      for local_vllm_base in (
+          None,
+          DEFAULT_LOCAL_VLLM_BASE,
+          "http://127.0.0.1:18777/v1",
+          "http://203.0.113.5:31255/v1",
+          "http://gpu.example:8777/v1",
+          "http://[2001:db8::5]:8777/v1",
+      )
+  }
+
+  assert len(set(fingerprints.values())) == 1
+  # The identity of the local profile is the profile alone.
+  assert set(fingerprints.values()) == {
+      hashlib.sha256(b'{"vllm_profile":"local"}').hexdigest()
+  }
+
+
+def test_local_and_hosted_vllm_have_different_inference_identities(tmp_path):
+  """The same model at the same address is another route under `hosted`."""
+  model_name = "vllm/qwen3.6-35b-a3b"
+  api_base = "http://127.0.0.1:8777/v1"
+  source = tmp_path / ".env"
+  hosted_fingerprints = []
+  for hosted_base in (api_base, "http://127.0.0.1:18777/v1"):
+    source.write_text(
+        "HOSTED_VLLM_API_KEY=inference-token\n"
+        f"HOSTED_VLLM_API_BASE={hosted_base}\n",
+        encoding="utf-8",
+    )
+    hosted = create_credential_snapshot(
+        [model_name], env_path=source, environ={}, vllm_profile="hosted"
+    )
+    try:
+      assert hosted.api_base_for_model(model_name) == hosted_base
+      hosted_fingerprints.append(hosted.route_fingerprint_for_model(model_name))
+    finally:
+      hosted.cleanup()
+  local = _local_vllm_route_fingerprint(tmp_path, model_name, api_base)
+
+  assert re.fullmatch(r"[0-9a-f]{64}", local or "")
+  for hosted_fingerprint in hosted_fingerprints:
+    assert re.fullmatch(r"[0-9a-f]{64}", hosted_fingerprint or "")
+    assert hosted_fingerprint != local
+  # The address of the attested deployment stays part of its identity.
+  assert hosted_fingerprints[0] != hosted_fingerprints[1]
+  serialized = json.dumps([local, *hosted_fingerprints])
+  assert "127.0.0.1" not in serialized
+  assert "inference-token" not in serialized

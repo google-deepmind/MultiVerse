@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Runner-owned bridge listener for an isolated gateway's loopback model."""
+"""Runner-owned bridge listener for an isolated gateway's vLLM model."""
 
 from dataclasses import dataclass
 from dataclasses import field
@@ -52,7 +52,7 @@ class VllmBridgeRelay:
 def start_vllm_bridge_relay(
     *, isolation, route: VllmHarnessRoute, port: int
 ) -> VllmBridgeRelay:
-  """Bind only the gateway's owned bridge address, keeping upstream loopback.
+  """Bind only the gateway's owned bridge address; upstream is the run's server.
 
   The runner and Docker daemon must share a Linux network namespace. Docker
   Desktop users need to run the runner inside that namespace, rather than
@@ -92,7 +92,7 @@ def start_vllm_bridge_relay(
   ):
     raise RuntimeError("vLLM relay bridge address is invalid")
   # Host-side only: reject any endpoint other than the selected profile's
-  # loopback vLLM base before a relay is bound to the gateway bridge.
+  # vLLM address before a relay is bound to the gateway bridge.
   validate_vllm_base(route.api_base, route.model.vllm_profile)
   client_key = secrets.token_urlsafe(32)
   server = create_vllm_capacity_proxy(

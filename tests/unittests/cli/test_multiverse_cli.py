@@ -19,6 +19,7 @@ exercised via --help / arg-validation paths only — they shell out to
 subprocess and docker which we don't want to invoke in unit tests.
 """
 
+from contextlib import nullcontext
 import hashlib
 import json
 import os
@@ -714,31 +715,73 @@ class TestDockerImageIdentity(unittest.TestCase):
     self.assertEqual(command[command.index("--vllm_profile") + 1], "local")
     model_index = command.index("--action_models") + 1
     self.assertEqual(command[model_index], "vllm/CaseSensitive-Model")
+    # The address of the local profile goes with it, here the default one.
+    self.assertEqual(command[command.index("--vllm_host") + 1], "127.0.0.1")
+    self.assertEqual(command[command.index("--vllm_port") + 1], "8777")
 
-  def _runner_commands(self, arguments):
-    """The runner commands of one `multiverse eval` call, one per run."""
+  def _invoke_patched_eval(self, arguments, *, stub_model_check=False):
+    """One `multiverse eval` call with every step that acts stubbed.
+
+    Returns the result and the stubs by name. Nothing is built, synchronized
+    or started, whatever the command line is. The check of the default
+    settings starts nothing for an alias or a vLLM reference; a test that
+    counts the steps stubs it as well.
+    """
     evaluator_id = "sha256:" + "e" * 64
     with (
-        patch.object(multiverse_cli, "_preflight_dataset_or_exit"),
-        patch.object(multiverse_cli, "check_uv_installed"),
+        patch.object(multiverse_cli, "_preflight_dataset_or_exit") as dataset,
+        patch.object(multiverse_cli, "check_uv_installed") as check_uv,
         patch.object(
             multiverse_cli, "resolve_content_tar", return_value="content.tar"
-        ),
-        patch.object(multiverse_cli, "_preflight_samples_or_exit"),
+        ) as content_tar,
+        patch.object(multiverse_cli, "_preflight_samples_or_exit") as samples,
+        (
+            patch.object(
+                multiverse_cli,
+                "_check_default_settings_or_exit",
+                return_value=None,
+            )
+            if stub_model_check
+            else nullcontext()
+        ) as model_check,
         patch.object(
             multiverse_cli, "_sync_host_environment", return_value=False
-        ),
+        ) as sync,
         patch.object(
             multiverse_cli, "_build_docker_image", return_value=evaluator_id
-        ),
+        ) as build,
         patch.object(
             multiverse_cli, "_run_evaluation_process", return_value=(0, None)
         ) as run,
     ):
       result = CliRunner().invoke(multiverse_cli.cli, ["eval", *arguments])
+    stubs = {
+        "dataset": dataset,
+        "check_uv": check_uv,
+        "content_tar": content_tar,
+        "samples": samples,
+        "model_check": model_check,
+        "sync": sync,
+        "build": build,
+        "run": run,
+    }
+    return result, {
+        name: stub for name, stub in stubs.items() if stub is not None
+    }
+
+  def _runner_commands(self, arguments):
+    """The runner commands of one `multiverse eval` call, one per run."""
+    result, stubs = self._invoke_patched_eval(arguments)
 
     self.assertEqual(result.exit_code, 0, result.output)
-    return [call.args[0] for call in run.call_args_list]
+    return [call.args[0] for call in stubs["run"].call_args_list]
+
+  def _assert_vllm_address(self, command, host, port):
+    """The runner command names the address once, as two arguments."""
+    self.assertEqual(command.count("--vllm_host"), 1, command)
+    self.assertEqual(command.count("--vllm_port"), 1, command)
+    self.assertEqual(command[command.index("--vllm_host") + 1], host)
+    self.assertEqual(command[command.index("--vllm_port") + 1], port)
 
   def test_eval_without_a_vllm_profile_runs_every_setting_as_local(self):
     """A vLLM model with no --vllm_profile is the user's own endpoint."""
@@ -769,6 +812,102 @@ class TestDockerImageIdentity(unittest.TestCase):
           self.assertEqual(
               command[command.index("--vllm_profile") + 1], "local"
           )
+          # No address is given: each runner gets the default one.
+          self._assert_vllm_address(command, "127.0.0.1", "8777")
+
+  def test_eval_hands_the_vllm_address_to_every_runner(self):
+    """--vllm_host and --vllm_port reach the runner of each task setting."""
+    cases = (
+        (
+            ["--vllm_host", "203.0.113.5", "--vllm_port", "31255"],
+            ("203.0.113.5", "31255"),
+        ),
+        # Each option has its own default.
+        (
+            ["--vllm_host", "gpu-host.example.org"],
+            ("gpu-host.example.org", "8777"),
+        ),
+        (["--vllm_port", "18777"], ("127.0.0.1", "18777")),
+        # The default written out is the default.
+        (
+            ["--vllm_host", "127.0.0.1", "--vllm_port", "8777"],
+            ("127.0.0.1", "8777"),
+        ),
+        (["--vllm_host", "::1"], ("::1", "8777")),
+        (["--vllm_host", "[2001:db8::5]"], ("[2001:db8::5]", "8777")),
+        # Surrounding spaces are not part of a host.
+        (["--vllm_host", "  gpu-host  "], ("gpu-host", "8777")),
+        # With the profile written out, the address goes with it as well.
+        (
+            ["--vllm_profile", "local", "--vllm_host", "10.0.0.5"],
+            ("10.0.0.5", "8777"),
+        ),
+    )
+    selections = (
+        ["--action_models", "vllm/served-model"],
+        ["--action_models", "vllm_qwen3_6_35b_a3b_fp8_a40"],
+        [
+            "--action_models",
+            "gemini_3_1_pro_high",
+            "--verifier_model",
+            "vllm/served-model",
+        ],
+        [
+            "--action_models",
+            "gemini_3_1_pro_high",
+            "--user_simulator_model",
+            "vllm_qwen3_1_7b_e2e",
+        ],
+    )
+    for address, (host, port) in cases:
+      for selection in selections:
+        with self.subTest(address=address, selection=selection):
+          commands = self._runner_commands(
+              ["--eval_name", "vllm-address-test", *selection, *address]
+          )
+          self.assertEqual(len(commands), len(multiverse_cli._TASK_SETTINGS))
+          for command in commands:
+            self.assertEqual(
+                command[:3],
+                [sys.executable, "-m", "multiverse.benchmark.runner"],
+            )
+            self.assertEqual(
+                command[command.index("--vllm_profile") + 1], "local"
+            )
+            self._assert_vllm_address(command, host, port)
+
+  def test_eval_address_builds_the_address_that_the_runner_freezes(self):
+    """What the CLI hands over is what the evaluation package turns into the
+    address of the run."""
+    from multiverse.credentials.views import local_vllm_api_base
+
+    for address, expected in (
+        ([], "http://127.0.0.1:8777/v1"),
+        (
+            ["--vllm_host", "203.0.113.5", "--vllm_port", "31255"],
+            "http://203.0.113.5:31255/v1",
+        ),
+        (["--vllm_host", "gpu-host"], "http://gpu-host:8777/v1"),
+        (["--vllm_host", "::1"], "http://[::1]:8777/v1"),
+        (["--vllm_host", "[::1]"], "http://[::1]:8777/v1"),
+    ):
+      with self.subTest(address=address):
+        (command,) = self._runner_commands([
+            "--eval_name",
+            "vllm-address-test",
+            "--settings",
+            "ST",
+            "--action_models",
+            "vllm/served-model",
+            *address,
+        ])
+        self.assertEqual(
+            local_vllm_api_base(
+                command[command.index("--vllm_host") + 1],
+                command[command.index("--vllm_port") + 1],
+            ),
+            expected,
+        )
 
   def test_eval_uses_hosted_only_when_it_is_given(self):
     commands = self._runner_commands([
@@ -779,28 +918,144 @@ class TestDockerImageIdentity(unittest.TestCase):
         "--vllm_profile",
         "hosted",
     ])
+    self.assertEqual(len(commands), len(multiverse_cli._TASK_SETTINGS))
     for command in commands:
       self.assertEqual(command[command.index("--vllm_profile") + 1], "hosted")
+      # The hosted profile has its own endpoint setting: no address of the
+      # user's own server is handed over.
+      self.assertNotIn("--vllm_host", command)
+      self.assertNotIn("--vllm_port", command)
+
+  def test_eval_hands_no_vllm_address_over_for_the_hosted_profile(self):
+    """An address given next to --vllm_profile hosted does not reach a run."""
+    commands = self._runner_commands([
+        "--eval_name",
+        "hosted-profile-test",
+        "--action_models",
+        "vllm/served-model",
+        "--vllm_profile",
+        "hosted",
+        "--vllm_host",
+        "203.0.113.5",
+        "--vllm_port",
+        "31255",
+    ])
+    self.assertEqual(len(commands), len(multiverse_cli._TASK_SETTINGS))
+    for command in commands:
+      self.assertEqual(command[command.index("--vllm_profile") + 1], "hosted")
+      self.assertNotIn("--vllm_host", command)
+      self.assertNotIn("--vllm_port", command)
+      self.assertNotIn("203.0.113.5", command)
+      self.assertNotIn("31255", command)
 
   def test_eval_without_a_vllm_model_forwards_no_profile(self):
     commands = self._runner_commands(
         ["--eval_name", "api-test", "--action_models", "gemini_3_1_pro_high"]
     )
+    self.assertEqual(len(commands), len(multiverse_cli._TASK_SETTINGS))
     for command in commands:
       self.assertNotIn("--vllm_profile", command)
+      self.assertNotIn("--vllm_host", command)
+      self.assertNotIn("--vllm_port", command)
+
+  def test_eval_without_a_vllm_model_hands_no_vllm_address_over(self):
+    """An address given without a vLLM model does not reach a run."""
+    commands = self._runner_commands([
+        "--eval_name",
+        "api-test",
+        "--action_models",
+        "gemini_3_1_pro_high",
+        "--vllm_host",
+        "203.0.113.5",
+        "--vllm_port",
+        "31255",
+    ])
+    self.assertEqual(len(commands), len(multiverse_cli._TASK_SETTINGS))
+    for command in commands:
+      self.assertNotIn("--vllm_profile", command)
+      self.assertNotIn("--vllm_host", command)
+      self.assertNotIn("--vllm_port", command)
+      self.assertNotIn("203.0.113.5", command)
+      self.assertNotIn("31255", command)
+
+  def test_eval_refuses_a_vllm_address_that_is_not_a_host_and_a_port(self):
+    """A URL, a host with a port, or a port that is no port is a usage error
+    before anything is checked, built, synchronized or started."""
+    host_message = (
+        "Invalid value for '--vllm_host': a host name or an IP address,"
+        " without a scheme, a port or a path; the port goes in --vllm_port"
+    )
+    cases = (
+        ("--vllm_host=http://x", host_message),
+        ("--vllm_host=http://203.0.113.5:8777/v1", host_message),
+        ("--vllm_host=host:1", host_message),
+        ("--vllm_host=beef:1", host_message),
+        ("--vllm_host=10:8777", host_message),
+        ("--vllm_host=203.0.113.5:8777", host_message),
+        ("--vllm_host=[::1]:8777", host_message),
+        ("--vllm_host=a/b", host_message),
+        ("--vllm_host=user@h", host_message),
+        ("--vllm_host=gpu host", host_message),
+        ("--vllm_host=", host_message),
+        ("--vllm_port=0", "Invalid value for '--vllm_port'"),
+        ("--vllm_port=65536", "Invalid value for '--vllm_port'"),
+        ("--vllm_port=http", "Invalid value for '--vllm_port'"),
+        ("--vllm_port=8777/v1", "Invalid value for '--vllm_port'"),
+    )
+    selections = (
+        ["--action_models", "vllm/served-model"],
+        # The options are checked as given, also where no run would use them.
+        ["--action_models", "gemini_3_1_pro_high"],
+        ["--action_models", "vllm/served-model", "--vllm_profile", "hosted"],
+    )
+    for option, message in cases:
+      for selection in selections:
+        with self.subTest(option=option, selection=selection):
+          result, stubs = self._invoke_patched_eval(
+              ["--eval_name", "vllm-address-test", *selection, option],
+              stub_model_check=True,
+          )
+          self.assertEqual(result.exit_code, 2, result.output)
+          self.assertIn(message, " ".join(result.output.split()))
+          self.assertEqual(len(stubs), 8)
+          for name, stub in stubs.items():
+            self.assertEqual(stub.call_count, 0, name)
 
   def test_cli_vllm_defaults_match_the_evaluation_package(self):
     """The CLI cannot import the evaluation package at start, so its help
-    text and default repeat two constants; they must not drift."""
-    from multiverse.credentials.views import DEFAULT_LOCAL_VLLM_API_BASE
+    text and defaults repeat three constants; they must not drift."""
+    from multiverse.credentials.views import DEFAULT_LOCAL_VLLM_BASE
+    from multiverse.credentials.views import DEFAULT_LOCAL_VLLM_HOST
+    from multiverse.credentials.views import DEFAULT_LOCAL_VLLM_PORT
+    from multiverse.credentials.views import local_vllm_api_base
     from multiverse.model_registry.model_config import DEFAULT_VLLM_PROFILE
 
     self.assertEqual(multiverse_cli._DEFAULT_VLLM_PROFILE, DEFAULT_VLLM_PROFILE)
+    options = {option.name: option for option in multiverse_cli.eval.params}
+    self.assertEqual(options["vllm_host"].default, DEFAULT_LOCAL_VLLM_HOST)
+    self.assertEqual(options["vllm_port"].default, DEFAULT_LOCAL_VLLM_PORT)
+    self.assertEqual(
+        local_vllm_api_base(
+            options["vllm_host"].default, options["vllm_port"].default
+        ),
+        DEFAULT_LOCAL_VLLM_BASE,
+    )
     result = CliRunner().invoke(multiverse_cli.cli, ["eval", "--help"])
     self.assertEqual(result.exit_code, 0, result.output)
     help_text = " ".join(result.output.split())
-    self.assertIn(f"(default {DEFAULT_LOCAL_VLLM_API_BASE})", help_text)
+    self.assertIn(f"[default: {DEFAULT_LOCAL_VLLM_HOST}]", help_text)
+    self.assertIn(f"[default: {DEFAULT_LOCAL_VLLM_PORT};", help_text)
     self.assertIn(f"Default: {DEFAULT_VLLM_PROFILE}", help_text)
+    self.assertIn(
+        "your own vLLM server at --vllm_host and --vllm_port", help_text
+    )
+    # The `multiverse vllm_commands` help repeats the default port as well.
+    commands_help = " ".join(
+        CliRunner()
+        .invoke(multiverse_cli.cli, ["vllm_commands", "--help"])
+        .output.split()
+    )
+    self.assertIn(f"(default: {DEFAULT_LOCAL_VLLM_PORT})", commands_help)
 
   def _invoke_eval(self, extra_arguments):
     evaluator_id = "sha256:" + "e" * 64

@@ -99,13 +99,20 @@ _HOSTED_VLLM_RUNTIME_SETTING_NAMES = (
     "HOSTED_VLLM_API_BASE",
     "MULTIVERSE_VLLM_DEPLOYMENT_REPORT",
 )
-LOCAL_VLLM_API_BASE_ENV = "LOCAL_VLLM_API_BASE"
-# The endpoint of the local vLLM profile when LOCAL_VLLM_API_BASE is unset or
-# empty: `vllm serve --host 127.0.0.1 --port 8777` on this machine, or the
-# local end of an SSH forward to it. The hosted profile has no default.
+# The name under which a run's frozen settings carry the address of the
+# user's own vLLM server to its workers and containers. It is not a setting
+# that a user writes: the address comes from `--vllm_host` and `--vllm_port`
+# of `multiverse eval`, is given to `create_credential_snapshot` as an
+# argument, and is never read from `.env` or the shell.
+LOCAL_VLLM_BASE_SETTING = "MULTIVERSE_LOCAL_VLLM_BASE"
+# The address when neither option is given: `vllm serve --host 127.0.0.1
+# --port 8777` on this machine. The hosted profile has no default.
+DEFAULT_LOCAL_VLLM_HOST = "127.0.0.1"
 DEFAULT_LOCAL_VLLM_PORT = 8777
-DEFAULT_LOCAL_VLLM_API_BASE = f"http://127.0.0.1:{DEFAULT_LOCAL_VLLM_PORT}/v1"
-_LOCAL_VLLM_RUNTIME_SETTING_NAMES = (LOCAL_VLLM_API_BASE_ENV,)
+DEFAULT_LOCAL_VLLM_BASE = (
+    f"http://{DEFAULT_LOCAL_VLLM_HOST}:{DEFAULT_LOCAL_VLLM_PORT}/v1"
+)
+_LOCAL_VLLM_RUNTIME_SETTING_NAMES = (LOCAL_VLLM_BASE_SETTING,)
 _VLLM_PROFILE_SETTING_NAME = "MULTIVERSE_VLLM_PROFILE"
 _RUNTIME_SETTING_NAMES = (
     *_SHARED_RUNTIME_SETTING_NAMES,
@@ -171,7 +178,7 @@ def _route_settings_fingerprint(route_settings: Mapping[str, str]) -> str:
 
 
 def _validate_vllm_loopback_base(value: str, setting_name: str) -> None:
-  """Require a vLLM route to use an explicit local or SSH-forwarded port."""
+  """Require the route of the hosted profile to use an explicit loopback port."""
   try:
     parsed = urlsplit(value)
     address = ipaddress.ip_address(parsed.hostname or "")
@@ -194,14 +201,96 @@ def _validate_vllm_loopback_base(value: str, setting_name: str) -> None:
     )
 
 
+_VLLM_HOST_RE = re.compile(r"[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?")
+
+
+def local_vllm_api_base(host: str | None, port: int | str | None) -> str:
+  """The address of the user's own vLLM server, from a host and a port.
+
+  `host` is a host name or an IP address, on this machine or on another one,
+  and `port` the port that `vllm serve` listens on. Either may be None for
+  its default. The server is called over plain HTTP at `/v1`.
+  """
+  host = DEFAULT_LOCAL_VLLM_HOST if host is None else str(host).strip()
+  port = DEFAULT_LOCAL_VLLM_PORT if port is None else port
+  if isinstance(port, bool) or (
+      not isinstance(port, int) and not str(port).strip().isdigit()
+  ):
+    raise ValueError("the vLLM port must be a number")
+  port = int(port)
+  if not 1 <= port <= 65535:
+    raise ValueError("the vLLM port must be between 1 and 65535")
+  host = vllm_host_for_address(host)
+  return f"http://{host}:{port}/v1"
+
+
+def vllm_host_for_address(host: str) -> str:
+  """Return `host` as it is written in an address, or raise ValueError.
+
+  A host is a host name, an IPv4 address, or an IPv6 address with or without
+  its brackets; the result has the brackets that an address needs. Anything
+  else is refused, so a URL or a host with a port cannot pass as a host.
+  """
+  problem = ValueError(
+      "the vLLM host must be a host name or an IP address, without a scheme,"
+      " a port or a path"
+  )
+  host = host.strip()
+  bracketed = host.startswith("[") and host.endswith("]")
+  if not bracketed and ("[" in host or "]" in host):
+    raise problem
+  try:
+    address = ipaddress.ip_address(host[1:-1] if bracketed else host)
+  except ValueError:
+    address = None
+  if address is not None and address.version == 6:
+    return f"[{address.compressed}]"
+  if bracketed or (address is None and not _VLLM_HOST_RE.fullmatch(host)):
+    raise problem
+  return host
+
+
+def _validate_local_vllm_base(value: str) -> None:
+  """Require the address form that `local_vllm_api_base` builds.
+
+  The user's own server may be on this machine or on another one, so the host
+  is not restricted. The rest of the form is: plain HTTP, an explicit port,
+  the path `/v1`, and no credentials, query or fragment in the address.
+  """
+  try:
+    parsed = urlsplit(value)
+    port = parsed.port
+  except (ValueError, TypeError) as error:
+    raise ValueError("the vLLM server address must be an HTTP URL") from error
+  if (
+      parsed.scheme != "http"
+      or not parsed.hostname
+      or port is None
+      or port == 0
+      or parsed.username is not None
+      or parsed.password is not None
+      or parsed.query
+      or parsed.fragment
+      or parsed.path.rstrip("/") != "/v1"
+  ):
+    raise ValueError(
+        "the vLLM server address must be http://HOST:PORT/v1, as --vllm_host"
+        " and --vllm_port give it"
+    )
+
+
 def validate_vllm_base(value: str, profile: str | None) -> None:
-  """Validate the selected local or hosted vLLM loopback endpoint."""
+  """Validate the endpoint of the selected vLLM profile.
+
+  The local profile is the user's own server, on any host. The hosted profile
+  is the attested deployment, which is reached on a loopback port only.
+  """
   if profile not in {"local", "hosted"}:
     raise ValueError("vLLM profile must be 'local' or 'hosted'")
-  setting_name = (
-      LOCAL_VLLM_API_BASE_ENV if profile == "local" else "HOSTED_VLLM_API_BASE"
-  )
-  _validate_vllm_loopback_base(value, setting_name)
+  if profile == "local":
+    _validate_local_vllm_base(value)
+  else:
+    _validate_vllm_loopback_base(value, "HOSTED_VLLM_API_BASE")
 
 
 def resolve_vllm_api_base(
@@ -209,17 +298,17 @@ def resolve_vllm_api_base(
 ) -> str:
   """Return the endpoint a vLLM model uses: the configured one, or a default.
 
-  `configured` is the value of the setting named `setting_name`, read by the
-  caller from its own source (a frozen snapshot, an env file, or the process
-  environment). A non-empty value is returned unchanged. Only the local
-  profile's own setting, LOCAL_VLLM_API_BASE, has a default,
-  `DEFAULT_LOCAL_VLLM_API_BASE`; every other unset endpoint stays empty, so
-  the caller reports it as missing. Pure: nothing is read, written or printed.
+  `configured` is the value carried under `setting_name`, read by the caller
+  from its own source (the frozen settings of a run, or the environment that
+  a run gave its worker). A non-empty value is returned unchanged. Only the
+  local profile has a default, `DEFAULT_LOCAL_VLLM_BASE`; every other
+  unset endpoint stays empty, so the caller reports it as missing. Pure:
+  nothing is read, written or printed.
   """
   if configured is not None and configured.strip():
     return configured
-  if profile == "local" and setting_name == LOCAL_VLLM_API_BASE_ENV:
-    return DEFAULT_LOCAL_VLLM_API_BASE
+  if profile == "local" and setting_name == LOCAL_VLLM_BASE_SETTING:
+    return DEFAULT_LOCAL_VLLM_BASE
   return ""
 
 
@@ -299,14 +388,26 @@ class CredentialSnapshot:
     base_name = self.model_base_names.get(model_name, "")
     return self.environment.get(base_name, "") if base_name else ""
 
+  def _is_local_vllm(self, model_name: str) -> bool:
+    """Whether the model is served by the user's own vLLM server."""
+    return (
+        self.model_transports.get(model_name) == "vllm"
+        and self.environment.get(_VLLM_PROFILE_SETTING_NAME) == "local"
+    )
+
   def route_fingerprint_for_model(self, model_name: str) -> str | None:
     """Hash effective non-secret routing selected for one model.
 
-    API keys and credential locators are intentionally absent.
+    API keys and credential locators are intentionally absent. So is the
+    address of the user's own vLLM server: a rented machine gets a new one
+    each time, and a resumed evaluation must still find its stored results.
+    What that server serves is recorded with each run.
     """
     route_settings = {}
     api_base = self.api_base_for_model(model_name)
-    if api_base:
+    if self._is_local_vllm(model_name):
+      route_settings["vllm_profile"] = "local"
+    elif api_base:
       route_settings["api_base"] = api_base.rstrip("/")
 
     if not route_settings:
@@ -338,6 +439,10 @@ class CredentialSnapshot:
       effective_base = api_base or "https://api.anthropic.com"
       if effective_base not in _APPROVED_ANTHROPIC_SCORING_BASE_EQUIVALENCE:
         route_settings["api_base"] = effective_base
+    elif self._is_local_vllm(model_name):
+      # As for inference: the address of the user's own server is not part
+      # of the route.
+      route_settings["vllm_profile"] = "local"
     elif api_base:
       route_settings["api_base"] = api_base
 
@@ -474,12 +579,15 @@ def create_credential_snapshot(
     env_path: str | os.PathLike[str],
     environ: Mapping[str, str] | None = None,
     vllm_profile: str | None = None,
+    local_vllm_base: str | None = None,
 ) -> CredentialSnapshot:
   """Resolve credentials for the selected models exactly once.
 
   A value in ``.env`` takes precedence over the process environment.
   Custom model ``api_key_env`` names are accepted after strict
-  environment-name validation.
+  environment-name validation. `local_vllm_base` is the address of the user's
+  own vLLM server (see `local_vllm_api_base`); without it the default address
+  is used. It is never read from ``.env`` or the process environment.
   """
   from multiverse.model_registry.model_config import get_model_configuration
   from multiverse.model_registry.model_config import validate_vllm_selection
@@ -618,8 +726,12 @@ def create_credential_snapshot(
       selected_runtime_setting_names.add(base_name)
       model_base_names[model_name] = base_name
       if is_vllm:
-        base_value = resolve_vllm_api_base(
-            route_profile, base_name, read(base_name)
+        base_value = (
+            local_vllm_base or DEFAULT_LOCAL_VLLM_BASE
+            if route_profile == "local"
+            else resolve_vllm_api_base(
+                route_profile, base_name, read(base_name)
+            )
         )
         if not base_value:
           raise ValueError(

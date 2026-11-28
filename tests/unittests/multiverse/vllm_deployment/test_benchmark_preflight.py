@@ -21,6 +21,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import traceback
 from types import SimpleNamespace
 from unittest.mock import MagicMock
@@ -30,6 +31,7 @@ import pytest
 import requests
 
 from multiverse.benchmark.run_plan import RunPlan
+from multiverse.credentials.views import LOCAL_VLLM_BASE_SETTING
 from multiverse.exceptions import SetupInfrastructureError
 from multiverse.exceptions import TransientInfrastructureError
 from multiverse.vllm_deployment.benchmark_preflight import preflight_selected_vllm
@@ -213,17 +215,24 @@ def _preflight_local(model_names, credential_snapshot, **kwargs):
 
 
 def _assert_canonical_fingerprint(routing: dict) -> None:
-  """The fingerprint covers the record without its `served_models`."""
+  """The fingerprint covers the record without what is only recorded.
+
+  That is `served_models` and, in a record of the local profile, the hash of
+  the address of the user's own server: the address is recorded with each
+  endpoint, and it is no part of the route's identity.
+  """
+  outside = {"served_models"}
+  if routing["profile"] == "local":
+    outside.add("api_base_sha256")
+    for endpoint in routing["endpoints"]:
+      # Still recorded, with every endpoint.
+      assert re.fullmatch(r"[0-9a-f]{64}", endpoint["api_base_sha256"])
   retained = {
       key: value for key, value in routing.items() if key != "fingerprint"
   }
   if "endpoints" in retained:
     retained["endpoints"] = [
-        {
-            key: value
-            for key, value in endpoint.items()
-            if key != "served_models"
-        }
+        {key: value for key, value in endpoint.items() if key not in outside}
         for endpoint in retained["endpoints"]
     ]
   canonical = json.dumps(
@@ -695,8 +704,9 @@ def test_served_models_never_change_a_route_identity_or_result_folder(
     snapshot = create_credential_snapshot(
         [QWEN_ALIAS],
         env_path=tmp_path / "absent.env",
-        environ={"LOCAL_VLLM_API_BASE": API_BASE},
+        environ={},
         vllm_profile="local",
+        local_vllm_base=API_BASE,
     )
     try:
       routing = _local_routing_for(
@@ -730,13 +740,30 @@ def test_served_models_never_change_a_route_identity_or_result_folder(
   # No served_models at all: what was recorded before the object existed.
   bare, reference = recorded(..., ..., deployment=lambda _model: None)
   assert "served_models" not in json.dumps(bare)
+  assert reference["api_base_sha256"] == [
+      hashlib.sha256(API_BASE.encode()).hexdigest()
+  ]
+  # The identity of the bare record: the record without the hash of the
+  # server's address, which is recorded and is not covered by the fingerprint.
+  bare_identity = {
+      **bare,
+      "endpoints": [
+          {
+              key: value
+              for key, value in endpoint.items()
+              if key != "api_base_sha256"
+          }
+          for endpoint in bare["endpoints"]
+      ],
+  }
+  assert bare_identity != bare
   assert (
       reference["fingerprint"]
       == hashlib.sha256(
           json.dumps(
               {
                   key: value
-                  for key, value in bare.items()
+                  for key, value in bare_identity.items()
                   if key != "fingerprint"
               },
               sort_keys=True,
@@ -778,14 +805,176 @@ def test_served_models_never_change_a_route_identity_or_result_folder(
     assert _served_models(routing), name
     assert derived == reference, name
     # Without the object, the record is the reference record, byte for byte.
-    assert routing_identity(routing) == bare, name
-    assert json.dumps(routing_identity(routing), sort_keys=True) == json.dumps(
+    without_served_models = {
+        **routing,
+        "endpoints": [
+            {
+                key: value
+                for key, value in endpoint.items()
+                if key != "served_models"
+            }
+            for endpoint in routing["endpoints"]
+        ],
+    }
+    assert without_served_models == bare, name
+    assert json.dumps(without_served_models, sort_keys=True) == json.dumps(
         bare, sort_keys=True
+    ), name
+    # Its identity is the identity of the reference record, byte for byte.
+    assert routing_identity(routing) == bare_identity, name
+    assert json.dumps(routing_identity(routing), sort_keys=True) == json.dumps(
+        bare_identity, sort_keys=True
     ), name
     _assert_canonical_fingerprint(routing)
     # routing_identity returns a copy and leaves its argument alone.
     assert "served_models" in routing["endpoints"][0], name
-  assert routing_identity(bare) == bare
+    assert "api_base_sha256" in routing["endpoints"][0], name
+  assert routing_identity(bare) == bare_identity
+  assert "api_base_sha256" in bare["endpoints"][0]
+  assert routing_identity(bare_identity) == bare_identity
+
+
+@pytest.mark.parametrize("deployment", ["declared", "not-declared"])
+def test_local_server_address_never_changes_a_route_identity_or_result_folder(
+    tmp_path, monkeypatch, deployment
+):
+  """One route and one result folder, whatever address the server has.
+
+  A rented machine has a new address each time. The address is asked for the
+  models, and its hash is recorded with the endpoint; the routing fingerprint,
+  the route fingerprint of the model and the result folder stay the same, so
+  a resumed evaluation finds its stored results.
+  """
+  from multiverse.benchmark import runner as runner_mod
+  from multiverse.credentials.views import create_credential_snapshot
+  from multiverse.credentials.views import DEFAULT_LOCAL_VLLM_BASE
+  from multiverse.model_registry.model_config import canonical_model_dir_name
+  from multiverse.vllm_deployment import benchmark_preflight
+  from multiverse.vllm_deployment.benchmark_preflight import routing_identity
+
+  monkeypatch.delenv("MULTIVERSE_VLLM_PROFILE", raising=False)
+  if deployment == "not-declared":
+    monkeypatch.setattr(
+        benchmark_preflight, "get_vllm_deployment", lambda _model: None
+    )
+  addresses = (
+      None,
+      DEFAULT_LOCAL_VLLM_BASE,
+      "http://127.0.0.1:18777/v1",
+      "http://203.0.113.5:8777/v1",
+      "http://203.0.113.5:31255/v1",
+      "http://gpu.example:31255/v1",
+      "http://[2001:db8::5]:8777/v1",
+  )
+
+  def recorded(local_vllm_base):
+    """One invocation against one address: its record and what follows."""
+    sessions = []
+
+    def session_factory():
+      sessions.append(
+          _Session(
+              response=_Response(
+                  payload=_vllm_models_payload({QWEN_SERVED: 262144}),
+                  headers={},
+              ),
+              version={"version": VLLM_VERSION},
+          )
+      )
+      return sessions[-1]
+
+    snapshot = create_credential_snapshot(
+        [QWEN_ALIAS],
+        env_path=tmp_path / "absent.env",
+        environ={},
+        vllm_profile="local",
+        local_vllm_base=local_vllm_base,
+    )
+    try:
+      routing = _preflight_local(
+          [QWEN_ALIAS], snapshot, session_factory=session_factory
+      )
+      return {
+          "routing": routing,
+          "asked": [url for session in sessions for url, _ in session.calls],
+          "model_route_fingerprints": runner_mod._model_route_fingerprints(
+              snapshot, (QWEN_ALIAS,)
+          ),
+          "result_folder": canonical_model_dir_name(
+              QWEN_ALIAS,
+              vllm_profile="local",
+              vllm_routing_fingerprint=routing["fingerprint"],
+          ),
+      }
+    finally:
+      snapshot.cleanup()
+
+  runs = {address: recorded(address) for address in addresses}
+
+  for address, run in runs.items():
+    api_base = address or DEFAULT_LOCAL_VLLM_BASE
+    # The server at this address is the one that is asked.
+    assert run["asked"] == [
+        f"{api_base}/models",
+        f"{api_base.removesuffix('/v1')}/version",
+    ], address
+    # The address is recorded with the endpoint, as its hash.
+    (endpoint,) = run["routing"]["endpoints"]
+    assert endpoint["api_base_sha256"] == (
+        hashlib.sha256(api_base.encode()).hexdigest()
+    ), address
+    assert api_base not in json.dumps(run["routing"]), address
+    _assert_canonical_fingerprint(run["routing"])
+    # The identity has neither the address hash nor the served models.
+    identity = routing_identity(run["routing"])
+    assert identity["endpoints"] == [
+        {"configured_models": [QWEN_SERVED], "reported_model_count": 1}
+    ], address
+    assert identity["fingerprint"] == run["routing"]["fingerprint"], address
+
+  # Seven invocations, six addresses: the default one is given two ways.
+  recorded_addresses = {
+      run["routing"]["endpoints"][0]["api_base_sha256"] for run in runs.values()
+  }
+  assert len(recorded_addresses) == len(addresses) - 1
+  reference = runs[None]
+  for address, run in runs.items():
+    assert run["routing"]["fingerprint"] == (
+        reference["routing"]["fingerprint"]
+    ), address
+    assert routing_identity(run["routing"]) == (
+        routing_identity(reference["routing"])
+    ), address
+    assert json.dumps(
+        routing_identity(run["routing"]), sort_keys=True
+    ) == json.dumps(
+        routing_identity(reference["routing"]), sort_keys=True
+    ), address
+    assert run["model_route_fingerprints"] == (
+        reference["model_route_fingerprints"]
+    ), address
+    assert run["result_folder"] == reference["result_folder"], address
+  assert reference["result_folder"] == (
+      f"vllm_local_{QWEN_SERVED}__{reference['routing']['fingerprint'][:12]}"
+  )
+  assert set(reference["model_route_fingerprints"]) == {QWEN_ALIAS}
+  assert reference["model_route_fingerprints"][QWEN_ALIAS] is not None
+  # Records of two addresses differ as records, and only in the address.
+  first, second = (
+      runs["http://203.0.113.5:31255/v1"]["routing"],
+      runs["http://gpu.example:31255/v1"]["routing"],
+  )
+  assert first != second
+  assert first["endpoints"][0]["api_base_sha256"] != (
+      second["endpoints"][0]["api_base_sha256"]
+  )
+  assert {
+      **first,
+      "endpoints": [{**first["endpoints"][0], "api_base_sha256": None}],
+  } == {
+      **second,
+      "endpoints": [{**second["endpoints"][0], "api_base_sha256": None}],
+  }
 
 
 def test_served_models_lists_only_configured_models_with_something_to_record():
@@ -854,7 +1043,19 @@ def test_served_models_stay_with_their_endpoint_when_endpoints_are_sorted():
     session.get = get
     return session
 
-  for order in (list(bases), list(reversed(bases))):
+  # Endpoints are ordered by their configured models. The address is no part
+  # of the order: here the hashes of the three addresses are in another one.
+  address_hashes = [
+      hashlib.sha256(bases[f"vllm/{served}"].encode()).hexdigest()
+      for served in ("model-a", "model-b", "model-c")
+  ]
+  assert address_hashes != sorted(address_hashes)
+  fingerprints = set()
+  for order in (
+      list(bases),
+      list(reversed(bases)),
+      ["vllm/model-b", "vllm/model-c", "vllm/model-a"],
+  ):
     routing = preflight_selected_vllm(
         order,
         _PerModelSnapshot(api_key=""),
@@ -862,9 +1063,15 @@ def test_served_models_stay_with_their_endpoint_when_endpoints_are_sorted():
         report_path=None,
         session_factory=session_factory,
     )
+    fingerprints.add(routing["fingerprint"])
     assert len(routing["endpoints"]) == 3
-    assert [e["api_base_sha256"] for e in routing["endpoints"]] == sorted(
-        hashlib.sha256(base.encode()).hexdigest() for base in bases.values()
+    assert [e["configured_models"] for e in routing["endpoints"]] == [
+        ["model-a"],
+        ["model-b"],
+        ["model-c"],
+    ]
+    assert [e["api_base_sha256"] for e in routing["endpoints"]] == (
+        address_hashes
     )
     for endpoint in routing["endpoints"]:
       (served,) = endpoint["configured_models"]
@@ -880,6 +1087,8 @@ def test_served_models_stay_with_their_endpoint_when_endpoints_are_sorted():
             served: {"max_model_len": window, "vllm_version": version}
         }
     _assert_canonical_fingerprint(routing)
+  # One route, in whatever order its models are selected.
+  assert len(fingerprints) == 1
 
 
 def test_hosted_routing_record_has_no_served_models(tmp_path):
@@ -1227,7 +1436,7 @@ def test_default_profile_and_endpoint_are_the_written_out_local_route(
 ):
   """No profile and no endpoint give the route of `local` at the default."""
   from multiverse.credentials.views import create_credential_snapshot
-  from multiverse.credentials.views import DEFAULT_LOCAL_VLLM_API_BASE
+  from multiverse.credentials.views import DEFAULT_LOCAL_VLLM_BASE
   from multiverse.model_registry.model_config import canonical_model_dir_name
 
   monkeypatch.delenv("MULTIVERSE_VLLM_PROFILE", raising=False)
@@ -1250,8 +1459,9 @@ def test_default_profile_and_endpoint_are_the_written_out_local_route(
   written_out = create_credential_snapshot(
       [model],
       env_path=tmp_path / "absent.env",
-      environ={"LOCAL_VLLM_API_BASE": DEFAULT_LOCAL_VLLM_API_BASE},
+      environ={},
       vllm_profile="local",
+      local_vllm_base=DEFAULT_LOCAL_VLLM_BASE,
   )
   try:
     routing = preflight_selected_vllm(
@@ -1281,7 +1491,7 @@ def test_default_profile_and_endpoint_are_the_written_out_local_route(
   assert routing["trust"] == "user_managed_unattested"
   assert routing["endpoints"] == [{
       "api_base_sha256": (
-          hashlib.sha256(DEFAULT_LOCAL_VLLM_API_BASE.encode()).hexdigest()
+          hashlib.sha256(DEFAULT_LOCAL_VLLM_BASE.encode()).hexdigest()
       ),
       "configured_models": ["qwen3-1.7b-e2e"],
       "reported_model_count": 1,
@@ -1304,22 +1514,56 @@ def test_default_profile_and_endpoint_are_the_written_out_local_route(
   }
 
 
-def test_local_not_listening_message_names_the_setting_and_its_default(
+def test_local_not_listening_message_names_the_options_and_the_default(
     tmp_path,
 ):
+  from multiverse.credentials.views import DEFAULT_LOCAL_VLLM_BASE
+
   refused = requests.ConnectionError()
   refused.__cause__ = ConnectionRefusedError(
       errno.ECONNREFUSED, "connection refused"
   )
-  with pytest.raises(TransientInfrastructureError) as local:
+  expected = (
+      "no vLLM server is listening at the address of this run; start the"
+      " server, or pass --vllm_host and --vllm_port when it is not at the"
+      " default http://127.0.0.1:8777/v1"
+  )
+  assert DEFAULT_LOCAL_VLLM_BASE in expected
+  # The message is the same wherever the server of the run is: it names the
+  # two options and the public default, and never the address that was given.
+  for api_base in (API_BASE, "http://203.0.113.5:31255/v1"):
+    with pytest.raises(TransientInfrastructureError) as local:
+      _preflight_local(
+          ["vllm/model-a"],
+          _Snapshot(api_base=api_base, api_key=""),
+          session_factory=lambda: _Session(error=refused),
+      )
+    assert local.value.error_kind == "endpoint_unavailable"
+    assert local.value.phase == "vllm_local_preflight"
+    assert str(local.value) == (
+        "transient infrastructure (vllm_local_preflight/endpoint_unavailable):"
+        f" {expected}"
+    )
+    assert "--vllm_host" in str(local.value)
+    assert "--vllm_port" in str(local.value)
+    assert "http://127.0.0.1:8777/v1" in str(local.value)
+    assert "203.0.113.5" not in str(local.value)
+    assert "31255" not in str(local.value)
+
+  # A socket error that no retry mends has the same words, as a setup error.
+  unavailable = requests.ConnectionError()
+  unavailable.__cause__ = OSError(errno.EADDRNOTAVAIL, "address not available")
+  with pytest.raises(SetupInfrastructureError) as setup:
     _preflight_local(
         ["vllm/model-a"],
-        _Snapshot(api_key=""),
-        session_factory=lambda: _Session(error=refused),
+        _Snapshot(api_base="http://203.0.113.5:31255/v1", api_key=""),
+        session_factory=lambda: _Session(error=unavailable),
     )
-  assert local.value.error_kind == "endpoint_unavailable"
-  assert "LOCAL_VLLM_API_BASE" in str(local.value)
-  assert "http://127.0.0.1:8777/v1" in str(local.value)
+  assert setup.value.error_kind == "endpoint_unavailable"
+  assert str(setup.value) == (
+      "setup infrastructure (vllm_local_preflight/endpoint_unavailable):"
+      f" {expected}"
+  )
 
   report_path = _write_report(tmp_path / "report.json")
   with (
@@ -1335,8 +1579,96 @@ def test_local_not_listening_message_names_the_setting_and_its_default(
         report_path=report_path,
         session_factory=lambda: _Session(error=refused),
     )
-  assert "LOCAL_VLLM_API_BASE" not in str(hosted.value)
+  # The hosted profile has no address options and no default.
+  assert str(hosted.value) == (
+      "transient infrastructure (vllm_hosted_preflight/endpoint_unavailable):"
+      " the configured hosted vLLM loopback endpoint is not listening"
+  )
+  assert "--vllm_host" not in str(hosted.value)
+  assert "--vllm_port" not in str(hosted.value)
   assert "8777" not in str(hosted.value)
+
+
+@pytest.mark.parametrize(
+    "api_base",
+    [
+        "http://203.0.113.5:31255/v1",
+        "http://gpu.example:8777/v1",
+        "http://localhost:8777/v1",
+        "http://[2001:db8::5]:8777/v1",
+    ],
+)
+def test_another_host_is_asked_for_the_local_profile_and_never_for_hosted(
+    tmp_path, api_base
+):
+  """The user's own server may be on any host; the attested deployment is
+  reached on a loopback port only."""
+  local_session = _Session(
+      response=_Response(payload=_models_payload("model-a"), headers={})
+  )
+  routing = _preflight_local(
+      ["vllm/model-a"],
+      _Snapshot(api_base=api_base, api_key=""),
+      session_factory=lambda: local_session,
+  )
+  assert local_session.urls("/models") == [api_base + "/models"]
+  assert routing["endpoints"] == [{
+      "api_base_sha256": hashlib.sha256(api_base.encode()).hexdigest(),
+      "configured_models": ["model-a"],
+      "reported_model_count": 1,
+  }]
+  assert api_base not in json.dumps(routing)
+  _assert_canonical_fingerprint(routing)
+
+  report_path = _write_report(tmp_path / "report.json")
+  hosted_session = _Session()
+  with (
+      patch(
+          "multiverse.vllm_deployment.benchmark_preflight.get_model_configuration",
+          return_value=_hosted_configuration(),
+      ),
+      pytest.raises(SetupInfrastructureError) as hosted,
+  ):
+    _preflight_hosted(
+        [MODEL_ALIAS],
+        _Snapshot(api_base=api_base),
+        report_path=report_path,
+        session_factory=lambda: hosted_session,
+    )
+  assert hosted.value.error_kind == "invalid_endpoint"
+  assert hosted.value.phase == "vllm_hosted_preflight"
+  assert hosted_session.calls == []
+  assert api_base not in str(hosted.value)
+
+
+@pytest.mark.parametrize(
+    "api_base",
+    [
+        "https://127.0.0.1:8777/v1",
+        "https://gpu.example:8777/v1",
+        "http://gpu.example/v1",
+        "http://user:password@gpu.example:8777/v1",
+        "http://gpu.example:8777/v1?route=other",
+        "http://gpu.example:8777/v1#fragment",
+        "http://gpu.example:8777/other",
+    ],
+)
+def test_local_preflight_refuses_another_address_form_before_network(api_base):
+  """A frozen address is checked again before anything is asked of it."""
+  session = _Session()
+  with pytest.raises(SetupInfrastructureError) as refused:
+    _preflight_local(
+        ["vllm/model-a"],
+        _Snapshot(api_base=api_base, api_key=""),
+        session_factory=lambda: session,
+    )
+  assert refused.value.error_kind == "invalid_endpoint"
+  assert refused.value.phase == "vllm_local_preflight"
+  assert str(refused.value) == (
+      "setup infrastructure (vllm_local_preflight/invalid_endpoint): the"
+      " frozen local vLLM endpoint is invalid"
+  )
+  assert session.calls == []
 
 
 def _local_identities(tmp_path, monkeypatch, document):
@@ -2052,7 +2384,8 @@ def test_runner_persists_unattested_local_routing_without_runtime_secrets():
       patch.dict(
           os.environ,
           {
-              "LOCAL_VLLM_API_BASE": API_BASE,
+              # The address of the run, as its frozen settings carry it.
+              LOCAL_VLLM_BASE_SETTING: API_BASE,
               "LOCAL_VLLM_API_KEY": API_KEY,
               "MULTIVERSE_VLLM_DEPLOYMENT_REPORT": report_path,
           },

@@ -23,6 +23,7 @@ from unittest.mock import patch
 
 import pytest
 
+from multiverse.credentials.views import LOCAL_VLLM_BASE_SETTING
 from multiverse.model_registry.harness_artifacts import build_hermes_policy
 from multiverse.model_registry.harness_artifacts import build_model_policy
 from multiverse.model_registry.harness_artifacts import selected_opencode_catalog_row
@@ -158,7 +159,9 @@ def test_json_only_templates_reach_adapters_without_advanced(path, monkeypatch):
     info = registration.to_model_info()
     if info.transport == "vllm":
       info = _bind_vllm_route(info, "local")
-      monkeypatch.setenv("LOCAL_VLLM_API_BASE", "http://127.0.0.1:18789/v1")
+      # The address of the run, as a worker finds it in its environment.
+      assert info.api_base_env == LOCAL_VLLM_BASE_SETTING
+      monkeypatch.setenv(LOCAL_VLLM_BASE_SETTING, "http://127.0.0.1:18789/v1")
     wire = f"{info.provider}/{info.name}"
     catalog = selected_opencode_catalog_row(info)
     assert catalog["limit"]["context"] == info.capabilities.context_window

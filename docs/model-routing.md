@@ -43,25 +43,25 @@ multiverse eval --input "$MULTIVERSE_DATASET" \
 
 A vLLM model has one of two access profiles, selected with `--vllm_profile`:
 
-- `local` is the default. The endpoint is a vLLM server that you run, read
-  from `LOCAL_VLLM_API_BASE`. When that variable is unset or empty, the
-  endpoint is `http://127.0.0.1:8777/v1`. It must be a loopback URL: the server
-  on this machine, or the local end of an SSH forward to the GPU machine. Set
+- `local` is the default. The endpoint is a vLLM server that you run, on this
+  machine or on another one. `--vllm_host` and `--vllm_port` give its address,
+  `http://HOST:PORT/v1`; their defaults are `127.0.0.1` and `8777`. Set
   `LOCAL_VLLM_API_KEY` only when the server was started with `--api-key`.
 - `hosted` is the managed, attested deployment. It is used only when
   `--vllm_profile hosted` is given, and its endpoint, `HOSTED_VLLM_API_BASE`,
   has no default.
 
-A run records the profile and a fingerprint of the endpoint, so leaving
-`LOCAL_VLLM_API_BASE` unset and setting it to the default value are the same
-route. `--vllm_profile` without a vLLM model in the run is an error.
+A run records the profile. The address of your own server is not part of what
+identifies a run, so an evaluation that is continued against the server at a
+new address keeps its finished cases. `--vllm_profile` without a vLLM model in
+the run is an error.
 
 ```bash
 # On the GPU machine (or this one): serve the model on the default port.
 vllm serve Qwen/Qwen3.5-0.8B --host 127.0.0.1 --port 8777 \
   --served-model-name qwen3.5-0.8b
 
-# On the evaluation machine: no profile and no endpoint variable are needed.
+# On the evaluation machine: no profile and no address are needed.
 multiverse eval --action_models vllm/qwen3.5-0.8b --eval_name qwen3.5-0.8b
 ```
 
@@ -71,8 +71,8 @@ here the model of the
 no model file.
 
 `multiverse vllm_commands <alias>` prints these commands for a model file with
-a `deployment` section, with the SSH port forward when `--gpu_host` names
-another machine. It starts nothing. See the
+a `deployment` section, for a server on another machine when `--vllm_host`
+names it. It starts nothing. See the
 [model configuration guide](model-configuration.md#vllm-models-in-the-same-directory).
 The [vLLM guide](../tools/vllm/README.md) walks through serving a model
 yourself and evaluating it. For the attested deployment, see

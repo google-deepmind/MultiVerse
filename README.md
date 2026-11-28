@@ -229,17 +229,49 @@ multiverse eval \
 ```
 
 `qwen3_5_0_8b` is the `alias` of the file. The file's provider is `vllm`, so
-the evaluation calls your server at `http://127.0.0.1:8777/v1` and asks it for
-the model by the file's `name`.
+the evaluation calls your server and asks it for the model by the file's
+`name`. It looks for the server at `127.0.0.1:8777`; `--vllm_host` and
+`--vllm_port` name another address.
 
 ### The server on another machine
 
 The server and the evaluation are separate commands, so they run on one
-machine or on two:
+machine or on two: the **GPU machine** runs `vllm serve`, and the **evaluation
+machine** runs `multiverse eval` and needs Docker. When they are two, start
+the server so that it listens on the network, and give the evaluation its
+address:
 
-- The **GPU machine** runs `vllm serve`.
-- The **evaluation machine** runs `multiverse eval` and needs Docker. It
-  reaches the server on a loopback port, directly or through an SSH forward.
+```bash
+# On the GPU machine: the command above, with --host 0.0.0.0
+vllm serve Qwen/Qwen3.5-0.8B \
+  --host 0.0.0.0 \
+  --port 8777 \
+  --served-model-name qwen3.5-0.8b \
+  --max-model-len 262144 \
+  --enable-auto-tool-choice \
+  --tool-call-parser qwen3_coder \
+  --reasoning-parser qwen3
+
+# On the evaluation machine
+multiverse eval \
+  --eval_name qwen3.5-0.8b-debug \
+  --action_models qwen3_5_0_8b \
+  --vllm_host gpu-host \
+  --vllm_port 8777 \
+  --settings ST \
+  --limit 1
+```
+
+`--vllm_host` is the name or the IP address of the GPU machine, and
+`--vllm_port` the port under which the evaluation machine reaches the server.
+A rented machine may map the server's port to another number; `--vllm_port`
+is then that number. `multiverse vllm_commands qwen3_5_0_8b --vllm_host
+gpu-host` prints both commands for the model's file.
+
+The requests travel over plain HTTP, and a server that listens on the network
+answers anyone who reaches its port. Start it with `--api-key KEY` and set
+`LOCAL_VLLM_API_KEY=KEY` in `.env` on the evaluation machine. The key keeps
+others from using the server; it does not encrypt the requests.
 
 Rented GPUs that are containers themselves, such as RunPod Pods, cannot run
 Docker. They can serve the model, and the evaluation then runs on another

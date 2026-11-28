@@ -21,13 +21,13 @@ user runs.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 from pathlib import Path
 import re
 import shlex
 
+from multiverse.credentials.views import DEFAULT_LOCAL_VLLM_HOST
 from multiverse.credentials.views import DEFAULT_LOCAL_VLLM_PORT
-from multiverse.credentials.views import LOCAL_VLLM_API_BASE_ENV
+from multiverse.credentials.views import local_vllm_api_base
 from multiverse.vllm_deployment.config import ModelProfile
 from multiverse.vllm_deployment.config import parse_deployment
 from multiverse.vllm_deployment.server_options import PYTORCH_CUDA_ALLOC_CONF_ENV
@@ -37,54 +37,16 @@ from multiverse.vllm_deployment.server_options import server_option_groups
 EXAMPLE_CONFIG = (
     "multiverse/model_registry/configs/examples/vllm-self-hosted.json"
 )
-LOOPBACK_HOST = "127.0.0.1"
+LOOPBACK_HOST = DEFAULT_LOCAL_VLLM_HOST
+# The address that `vllm serve` binds when the evaluation runs on another
+# machine: every interface, so that the other machine can reach the port.
+ALL_INTERFACES = "0.0.0.0"
 
-# The parts of USER@HOST[:PORT]. Neither can start with "-", so ssh can never
-# read one as an option, and neither holds whitespace or a shell character.
-_SSH_USER_RE = re.compile(r"[A-Za-z0-9_][A-Za-z0-9._-]{0,63}\Z")
-_SSH_HOST_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9.-]{0,252}\Z")
 _EVAL_NAME_UNSAFE_RE = re.compile(r"[^A-Za-z0-9._-]+")
 
 
 class SelfHostedCommandError(ValueError):
   """The commands of a model cannot be printed; the message says why."""
-
-
-@dataclass(frozen=True)
-class GpuHost:
-  """The SSH destination of a GPU machine that is not this machine."""
-
-  user: str | None
-  host: str
-  port: int | None
-
-  @property
-  def destination(self) -> str:
-    return self.host if self.user is None else f"{self.user}@{self.host}"
-
-
-def parse_gpu_host(value: str) -> GpuHost:
-  """Parse `USER@HOST[:PORT]`, the SSH destination of the GPU machine."""
-  problem = SelfHostedCommandError(
-      "--gpu_host must be USER@HOST or USER@HOST:PORT (the user may be left"
-      f" out), not {value!r}"
-  )
-  if not isinstance(value, str):
-    raise problem
-  user, separator, rest = value.rpartition("@")
-  if separator and not _SSH_USER_RE.fullmatch(user):
-    raise problem
-  host, separator, port_text = rest.partition(":")
-  port = None
-  if separator:
-    if not port_text.isascii() or not port_text.isdigit():
-      raise problem
-    port = int(port_text)
-    if not 1 <= port <= 65535:
-      raise problem
-  if not _SSH_HOST_RE.fullmatch(host):
-    raise problem
-  return GpuHost(user=user or None, host=host, port=port)
 
 
 def _validate_port(port: int) -> int:
@@ -98,21 +60,25 @@ def _validate_port(port: int) -> int:
 
 
 def serve_command_groups(
-    profile: ModelProfile, *, port: int = DEFAULT_LOCAL_VLLM_PORT
+    profile: ModelProfile,
+    *,
+    port: int = DEFAULT_LOCAL_VLLM_PORT,
+    bind: str = LOOPBACK_HOST,
 ) -> tuple[tuple[str, ...], ...]:
   """Return the `vllm serve` command of a model, one flag per group.
 
   The model options come from the mapping that the secured container runtime
   uses, so a deployment field is the same flag in both. The command has none
-  of the container's own arguments: it names the repository, binds loopback,
-  and has no inference guard.
+  of the container's own arguments: it names the repository, binds `bind`
+  (loopback unless the evaluation runs on another machine), and has no
+  inference guard.
   """
   port = _validate_port(port)
   groups: list[tuple[str, ...]] = [("vllm", "serve", profile.repository)]
   if profile.revision is not None:
     groups.append(("--revision", profile.revision))
   groups.extend((
-      ("--host", LOOPBACK_HOST),
+      ("--host", bind),
       ("--port", str(port)),
       ("--served-model-name", profile.served_model_name),
   ))
@@ -140,11 +106,15 @@ def serve_environment(profile: ModelProfile) -> dict[str, str]:
 
 
 def render_serve_command(
-    profile: ModelProfile, *, port: int = DEFAULT_LOCAL_VLLM_PORT
+    profile: ModelProfile,
+    *,
+    port: int = DEFAULT_LOCAL_VLLM_PORT,
+    bind: str = LOOPBACK_HOST,
 ) -> str:
   """Return the `vllm serve` command as shell text, one flag per line."""
   lines = [
-      shlex.join(group) for group in serve_command_groups(profile, port=port)
+      shlex.join(group)
+      for group in serve_command_groups(profile, port=port, bind=bind)
   ]
   assignments = [
       f"{name}={shlex.quote(value)}"
@@ -152,15 +122,6 @@ def render_serve_command(
   ]
   lines[0] = " ".join((*assignments, lines[0]))
   return " \\\n  ".join(lines)
-
-
-def render_forward_command(gpu_host: GpuHost, *, port: int) -> str:
-  """Return the SSH command that forwards the server's port to this machine."""
-  argv = ["ssh", "-NT", "-L", f"{port}:{LOOPBACK_HOST}:{port}"]
-  if gpu_host.port is not None:
-    argv.extend(("-p", str(gpu_host.port)))
-  argv.append(gpu_host.destination)
-  return shlex.join(argv)
 
 
 def _find_registration(model: str):
@@ -260,51 +221,71 @@ def eval_name_for(profile: ModelProfile) -> str:
 
 
 def render_commands(
-    model: str, *, gpu_host: str | None = None, port: int | None = None
+    model: str,
+    *,
+    port: int | None = None,
+    vllm_host: str | None = None,
+    vllm_port: int | None = None,
 ) -> str:
   """Return the labelled commands that serve `model` and evaluate it.
 
-  The first block starts the server on the GPU machine. With `gpu_host`, the
-  second block forwards the server's port to the evaluation machine. The last
-  block checks the endpoint and starts the evaluation; it sets
-  LOCAL_VLLM_API_BASE only when `port` is not the default one.
+  The first block starts the server on the GPU machine, on `port`. The second
+  checks the server and starts the evaluation. `vllm_host` and `vllm_port`
+  are the address and the port under which the evaluation machine reaches the
+  server. Without `vllm_host` the two machines are one, and the port is the
+  server's. With it, the server listens on every interface, and `vllm_port`
+  is given on its own where the two numbers differ, as on a rented machine
+  that maps the server's port to another one.
   """
   port = _validate_port(DEFAULT_LOCAL_VLLM_PORT if port is None else port)
-  remote = None if gpu_host is None else parse_gpu_host(gpu_host)
-  alias, profile = resolve_self_hosted_model(model)
-  api_base = f"http://{LOOPBACK_HOST}:{port}/v1"
-
-  if remote is None:
-    where = "On the GPU machine (this machine)"
-    evaluation = "On the evaluation machine (this machine, another terminal)"
-  else:
-    where = f"On the GPU machine ({remote.destination})"
-    evaluation = "On the evaluation machine"
-  blocks = [
-      f"# {where}: start the vLLM server and leave it running.\n"
-      + render_serve_command(profile, port=port)
-  ]
-  if remote is not None:
-    blocks.append(
-        f"# {evaluation}: forward port {port} to the GPU machine and leave it"
-        " running.\n"
-        + render_forward_command(remote, port=port)
+  remote = vllm_host is not None
+  try:
+    api_base = local_vllm_api_base(
+        vllm_host, port if vllm_port is None else vllm_port
     )
-  lines = [
-      f"# {evaluation}: check that the server answers, then evaluate.",
-      shlex.join(("curl", "-s", f"{api_base}/models")),
+  except ValueError as error:
+    raise SelfHostedCommandError(str(error)) from error
+  if vllm_port is not None and not remote:
+    raise SelfHostedCommandError(
+        "--vllm_port is the port under which another machine reaches the"
+        " server, so it needs --vllm_host; on one machine the evaluation"
+        " uses the server's own port, --port"
+    )
+  dial_port = int(api_base.rsplit(":", 1)[1].split("/", 1)[0])
+  alias, profile = resolve_self_hosted_model(model)
+
+  if remote:
+    blocks = [
+        "# On the GPU machine: start the vLLM server and leave it running. It"
+        " listens on\n# every interface, so add `--api-key KEY` and set"
+        " LOCAL_VLLM_API_KEY=KEY in .env\n# on the evaluation machine.\n"
+        + render_serve_command(profile, port=port, bind=ALL_INTERFACES)
+    ]
+    evaluation = "On the evaluation machine"
+  else:
+    blocks = [
+        "# On the GPU machine (this machine): start the vLLM server and leave"
+        " it running.\n"
+        + render_serve_command(profile, port=port)
+    ]
+    evaluation = "On the evaluation machine (this machine, another terminal)"
+  command = [
+      "multiverse",
+      "eval",
+      "--eval_name",
+      eval_name_for(profile),
+      "--action_models",
+      alias,
   ]
-  if port != DEFAULT_LOCAL_VLLM_PORT:
-    lines.append(f"export {LOCAL_VLLM_API_BASE_ENV}={shlex.quote(api_base)}")
-  lines.append(
-      shlex.join((
-          "multiverse",
-          "eval",
-          "--eval_name",
-          eval_name_for(profile),
-          "--action_models",
-          alias,
+  if remote:
+    command += ["--vllm_host", vllm_host.strip()]
+  if dial_port != DEFAULT_LOCAL_VLLM_PORT:
+    command += ["--vllm_port", str(dial_port)]
+  blocks.append(
+      "\n".join((
+          f"# {evaluation}: check that the server answers, then evaluate.",
+          shlex.join(("curl", "-s", f"{api_base}/models")),
+          shlex.join(command),
       ))
   )
-  blocks.append("\n".join(lines))
   return "\n\n".join(blocks)

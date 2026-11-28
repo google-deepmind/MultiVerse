@@ -29,8 +29,7 @@ from urllib.parse import urlsplit
 import requests
 
 from multiverse.credentials.views import CredentialSnapshot
-from multiverse.credentials.views import DEFAULT_LOCAL_VLLM_API_BASE
-from multiverse.credentials.views import LOCAL_VLLM_API_BASE_ENV
+from multiverse.credentials.views import DEFAULT_LOCAL_VLLM_BASE
 from multiverse.credentials.views import validate_vllm_base
 from multiverse.exceptions import SetupInfrastructureError
 from multiverse.exceptions import TransientInfrastructureError
@@ -51,6 +50,11 @@ MODELS_RESPONSE_LIMIT_BYTES = 64 * 1024
 # not identity: it is attached after the routing fingerprint is computed and
 # is never part of anything that is hashed.
 SERVED_MODELS_FIELD = "served_models"
+# The SHA-256 of the address of the user's own vLLM server. It is recorded
+# with a local endpoint and is not part of the route's identity: a rented
+# machine has a new address each time, and the results of an evaluation stay
+# the results of the same route.
+ENDPOINT_ADDRESS_FIELD = "api_base_sha256"
 # The `deployment` fields copied into a served-model record as declared.
 DECLARED_DEPLOYMENT_FIELDS = (
     "repository",
@@ -83,18 +87,18 @@ def _endpoint_label(phase: str) -> str:
 
 def _not_listening_detail(phase: str) -> str:
   """Say that nothing answers, and for the local profile where it looked."""
-  detail = (
+  if phase == _phase("local"):
+    # The option names and the public default are not secrets; the address a
+    # user gave is never copied into a message.
+    return (
+        "no vLLM server is listening at the address of this run; start the"
+        " server, or pass --vllm_host and --vllm_port when it is not at the"
+        f" default {DEFAULT_LOCAL_VLLM_BASE}"
+    )
+  return (
       f"the configured {_endpoint_label(phase)} loopback endpoint is not"
       " listening"
   )
-  if phase == _phase("local"):
-    # The setting name and the public default are not secrets; the endpoint
-    # a user configured is never copied into a message.
-    detail += (
-        f"; start the vLLM server, or set {LOCAL_VLLM_API_BASE_ENV} when it is"
-        f" not at the default {DEFAULT_LOCAL_VLLM_API_BASE}"
-    )
-  return detail
 
 
 def _setup(
@@ -538,14 +542,14 @@ def routing_identity(routing: dict[str, Any]) -> dict[str, Any]:
   the fingerprint alone, and never the whole record.
   """
   identity = dict(routing)
+  # Neither is covered by the fingerprint of a local record.
+  outside = {SERVED_MODELS_FIELD}
+  if identity.get("profile") == "local":
+    outside.add(ENDPOINT_ADDRESS_FIELD)
   endpoints = identity.get("endpoints")
   if isinstance(endpoints, list):
     identity["endpoints"] = [
-        {
-            key: value
-            for key, value in endpoint.items()
-            if key != SERVED_MODELS_FIELD
-        }
+        {key: value for key, value in endpoint.items() if key not in outside}
         if isinstance(endpoint, dict)
         else endpoint
         for endpoint in endpoints
@@ -566,7 +570,7 @@ def _probe_server_version(
   value is recorded in the run metadata and decides nothing, so this request
   never fails the preflight: any error, status other than 200, body that is
   not JSON, or value that is not a version string gives None. It follows the
-  rules of the readiness probe: the validated loopback endpoint only, no
+  rules of the readiness probe: the validated endpoint of the run only, no
   redirects, and no proxy settings from the environment. No credential is
   sent, and a string that repeats a credential is not recorded.
   """
@@ -784,8 +788,9 @@ def preflight_selected_vllm(
     if declared.get(configuration.name) is None:
       declared[configuration.name] = get_vllm_deployment(model_name)
 
-  # Each endpoint's identity record, paired with its served-model records.
-  endpoint_records: list[tuple[dict[str, Any], dict[str, Any]]] = []
+  # Each endpoint's identity record, with its served-model records and the
+  # hash of its address.
+  endpoint_records: list[tuple[dict[str, Any], dict[str, Any], str]] = []
   for (api_base, api_keys), expected_models in endpoints.items():
     endpoint_models = sorted(expected_models)
     reported_models = _probe_models_with_key_pool(
@@ -828,9 +833,6 @@ def preflight_selected_vllm(
     }
     endpoint_records.append((
         {
-            "api_base_sha256": (
-                hashlib.sha256(api_base.encode("utf-8")).hexdigest()
-            ),
             "configured_models": endpoint_models,
             # Model IDs are server-authored and therefore untrusted.  Persist
             # the configured identities whose membership was verified plus
@@ -839,27 +841,27 @@ def preflight_selected_vllm(
             "reported_model_count": len(reported_models),
         },
         served_models,
+        hashlib.sha256(api_base.encode("utf-8")).hexdigest(),
     ))
-  endpoint_records.sort(
-      key=lambda pair: (
-          pair[0]["api_base_sha256"],
-          tuple(pair[0]["configured_models"]),
-      )
-  )
+  endpoint_records.sort(key=lambda entry: tuple(entry[0]["configured_models"]))
   routing = _with_routing_fingerprint({
       "schema_version": 1,
       "provider": "vllm",
       "profile": "local",
       "trust": "user_managed_unattested",
       "configured_models": configured_models,
-      "endpoints": [record for record, _ in endpoint_records],
+      "endpoints": [record for record, _, _ in endpoint_records],
   })
   # Attached after the fingerprint. It describes the models as this server
   # serves them now. A server restarted with another context window or vLLM
   # version, or a model file with an edited `deployment` section, is the same
   # route, with the same fingerprint and the same result folder.
   routing["endpoints"] = [
-      {**record, SERVED_MODELS_FIELD: served} if served else record
-      for record, served in endpoint_records
+      {
+          **record,
+          ENDPOINT_ADDRESS_FIELD: address,
+          **({SERVED_MODELS_FIELD: served} if served else {}),
+      }
+      for record, served, address in endpoint_records
   ]
   return routing

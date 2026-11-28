@@ -15,9 +15,11 @@
 """Commands of the multiverse command-line interface."""
 
 import importlib.util
+import ipaddress
 import json
 import os
 from pathlib import Path
+import re
 import shlex
 import signal
 import subprocess
@@ -207,6 +209,33 @@ def _api_version_option(function):
       show_default=True,
       help="API release matching the dataset: v1.0.0 or v1.1.0.",
   )(function)
+
+
+_VLLM_HOST_NAME_RE = re.compile(
+    r"[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?"
+)
+
+
+def _vllm_host(ctx, param, value):
+  """Refuse a URL or a host with a port where a host alone is asked for."""
+  if value is None:
+    return None
+  host = value.strip()
+  if _VLLM_HOST_NAME_RE.fullmatch(host):
+    return host
+  # An IPv6 address has colons, which a host name cannot have, and may be in
+  # brackets; nothing else may.
+  bracketed = host.startswith("[") and host.endswith("]")
+  try:
+    address = ipaddress.ip_address(host[1:-1] if bracketed else host)
+  except ValueError:
+    address = None
+  if address is None or address.version != 6:
+    raise click.BadParameter(
+        "a host name or an IP address, without a scheme, a port or a path;"
+        " the port goes in --vllm_port"
+    )
+  return host
 
 
 _UNSUPPORTED_VLLM_PREFIXES = frozenset({"local_vllm", "hosted_vllm"})
@@ -614,9 +643,26 @@ def cli():
     help=(
         "Routing/trust profile for every vLLM model in this run (action, user"
         " simulator, or verifier). Default: local, your own vLLM server at"
-        " LOCAL_VLLM_API_BASE (default http://127.0.0.1:8777/v1). hosted is"
-        " the attested deployment and is used only when given."
+        " --vllm_host and --vllm_port. hosted is the attested deployment and"
+        " is used only when given."
     ),
+)
+@click.option(
+    "--vllm_host",
+    default="127.0.0.1",
+    show_default=True,
+    callback=_vllm_host,
+    help=(
+        "Host name or IP address of your own vLLM server, on this machine or"
+        " on another one. The server is called over plain HTTP."
+    ),
+)
+@click.option(
+    "--vllm_port",
+    type=click.IntRange(1, 65535),
+    default=8777,
+    show_default=True,
+    help="Port under which this machine reaches your own vLLM server.",
 )
 @click.option(
     "--user_simulator_model",
@@ -794,6 +840,8 @@ def eval(
     eval_name,
     action_models,
     vllm_profile,
+    vllm_host,
+    vllm_port,
     user_simulator_model,
     verifier_model,
     force,
@@ -1003,6 +1051,8 @@ def eval(
 
     if vllm_profile:
       command.extend(["--vllm_profile", vllm_profile])
+    if vllm_profile == "local":
+      command.extend(["--vllm_host", vllm_host, "--vllm_port", str(vllm_port)])
 
     command.extend(["--verifier_model", verifier_model])
 
@@ -1695,30 +1745,38 @@ def harness_serve(
 @cli.command("vllm_commands")
 @click.argument("model")
 @click.option(
-    "--gpu_host",
-    default=None,
-    metavar="USER@HOST[:PORT]",
-    help=(
-        "SSH destination of the GPU machine, when it is not this machine. The"
-        " output then includes the command that forwards the server's port."
-    ),
-)
-@click.option(
     "--port",
     type=click.IntRange(1, 65535),
     default=None,
+    help="Port that the vLLM server listens on (default: 8777).",
+)
+@click.option(
+    "--vllm_host",
+    default=None,
+    callback=_vllm_host,
     help=(
-        "Loopback port of the vLLM server, on the GPU machine and on this"
-        " one (default: 8777, the port of the default local endpoint)."
+        "Host name or IP address of the GPU machine, when it is not this"
+        " machine. The server then listens on every interface, and the"
+        " evaluation command names the host."
     ),
 )
-def vllm_commands(model, gpu_host, port):
+@click.option(
+    "--vllm_port",
+    type=click.IntRange(1, 65535),
+    default=None,
+    help=(
+        "Port under which the evaluation machine reaches the server, when it"
+        " differs from --port: a rented machine may map the server's port to"
+        " another one."
+    ),
+)
+def vllm_commands(model, port, vllm_host, vllm_port):
   """Print the commands that serve a vLLM model yourself and evaluate it.
 
   MODEL is the alias of a vLLM model file that has a deployment section, or
-  vllm/<name>. The output is three blocks to copy: the `vllm serve` command
-  for the GPU machine, with --gpu_host the SSH command that forwards its
-  port, and the check and `multiverse eval` command for this machine.
+  vllm/<name>. The output is two blocks to copy: the `vllm serve` command for
+  the GPU machine, and the check and `multiverse eval` command for the
+  evaluation machine. With --vllm_host the two are different machines.
 
   Nothing is started. The server and the evaluation stay separate commands
   that you run.
@@ -1739,7 +1797,11 @@ def vllm_commands(model, gpu_host, port):
         f" dependencies installed ({error})"
     ) from error
   try:
-    click.echo(render_commands(model, gpu_host=gpu_host, port=port))
+    click.echo(
+        render_commands(
+            model, port=port, vllm_host=vllm_host, vllm_port=vllm_port
+        )
+    )
   except SelfHostedCommandError as error:
     raise click.ClickException(str(error)) from error
 

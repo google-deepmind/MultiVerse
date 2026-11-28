@@ -15,9 +15,8 @@ starts or stops your server.
 | GPU machine | `vllm serve` | a GPU and a vLLM version that supports the model |
 | Evaluation machine | `multiverse eval` | Docker, this repository, and a Gemini key for the user simulator and the verifiers |
 
-The two roles can be one machine. When they are two, the evaluation machine
-reaches the server through an SSH port forward, because MultiVerse only talks
-to a vLLM server on a loopback address.
+The two roles can be one machine. When they are two, the evaluation is given
+the address of the GPU machine with `--vllm_host` and `--vllm_port`.
 
 Rented GPUs that are containers themselves, such as RunPod Pods, cannot run
 Docker. They can serve the model, and the evaluation then runs on another
@@ -104,14 +103,16 @@ settings and no reasoning.
 ## 2. Print the commands
 
 ```bash
-multiverse vllm_commands qwen3_5_0_8b --gpu_host user@gpu-host
+multiverse vllm_commands qwen3_5_0_8b --vllm_host gpu-host
 ```
 
-This prints the `vllm serve` command for the GPU machine, the SSH command that
-forwards its port, a check, and the evaluation command. It starts nothing.
-Leave out `--gpu_host` when the GPU is in the evaluation machine. Write
-`user@gpu-host:2222` when SSH listens on another port, and add `--port N` to
-use a loopback port other than 8777.
+This prints the `vllm serve` command for the GPU machine, a check, and the
+evaluation command. It starts nothing. `--vllm_host` is the name or the IP
+address of the GPU machine; leave it out when the GPU is in the evaluation
+machine. `--port N` makes the server listen on a port other than 8777, and
+`--vllm_port N` is the port under which the evaluation machine reaches the
+server when that is another number, as on a rented machine that maps the
+server's port.
 
 ## 3. Start the server
 
@@ -124,23 +125,30 @@ example in `tmux`. The server is ready when this answers with the model's name:
 curl -s http://127.0.0.1:8777/v1/models
 ```
 
-The command binds the server to `127.0.0.1`. If you start it with vLLM's
-`--api-key` option, set the same value as `LOCAL_VLLM_API_KEY` on the
-evaluation machine.
+Without `--vllm_host` the command binds the server to `127.0.0.1`, and only
+this machine reaches it. With `--vllm_host` it binds `0.0.0.0`, so that the
+evaluation machine reaches it over the network.
 
-## 4. Connect the two machines
+## 4. Two machines
 
-Skip this step when the GPU is in the evaluation machine. Otherwise run the
-printed forward on the evaluation machine and leave it running:
+Skip this step when the GPU is in the evaluation machine.
 
-```bash
-ssh -NT -L 8777:127.0.0.1:8777 user@gpu-host
-```
-
-A vLLM model uses `http://127.0.0.1:8777/v1` unless `LOCAL_VLLM_API_BASE` names
-another address. The address must be a loopback one of the form
-`http://127.0.0.1:PORT/v1`; network addresses, redirects, credentials in the
-address, query strings and fragments are rejected.
+- **The address.** `multiverse eval --vllm_host HOST --vllm_port PORT` calls
+  the server at `http://HOST:PORT/v1`. The defaults are `127.0.0.1` and
+  `8777`. `HOST` is a name or an IP address, without a scheme or a path.
+- **The port.** `PORT` is the port under which the evaluation machine reaches
+  the server. A rented machine often maps the server's port to another
+  number; use the number that the provider shows for the server's port.
+- **The key.** A server that listens on the network answers anyone who
+  reaches its port. Start it with vLLM's `--api-key KEY` and set
+  `LOCAL_VLLM_API_KEY=KEY` in `.env` on the evaluation machine.
+- **No encryption.** The requests travel over plain HTTP, so the key and the
+  task text can be read on the way. Use a private network between the two
+  machines when that matters.
+- **A new address.** A rented machine gets a new address each time, and
+  often a new port number when it is restarted. Run the same evaluation
+  command with the new `--vllm_host` and `--vllm_port`: the finished cases are
+  kept.
 
 ## 5. Evaluate
 
@@ -226,7 +234,7 @@ A vLLM model can be the action model of the built-in agent and of Hermes,
 OpenClaw, OpenCode and OpenHands, and it can be the user simulator or the
 verifier alongside any of them. Each harness uses the selected model's own key
 variable; the generic OpenAI credentials are not redirected. Hermes, OpenCode
-and OpenHands call the loopback endpoint directly. OpenClaw's isolated gateway
+and OpenHands call the server's address directly. OpenClaw's isolated gateway
 reaches it through a relay on its trusted bridge, which accepts only a per-run
 token. The pinned Hermes rejects context windows below 64,000 tokens.
 
@@ -247,17 +255,20 @@ python tools/vllm/verify_e2e_result.py output/results/<eval-name>
   was started without `--enable-auto-tool-choice` and the model's
   `--tool-call-parser`. Use the command that `multiverse vllm_commands`
   prints.
-- **`multiverse eval` stops at once with "endpoint" in the message.** Nothing
-  answers on the loopback port. Check the server with `curl`, and the SSH
-  forward if the GPU is another machine.
+- **`multiverse eval` stops at once and says that no vLLM server is
+  listening.** Nothing answers at the address of the run. Check the server
+  with `curl`, and `--vllm_host` and `--vllm_port` if the GPU is another
+  machine.
 - **Cases end with `context_window`.** The conversation outgrew the served
   window. Serve a larger `max_model_len` if the GPU can hold it, and state the
   same number as `capabilities.context_window`.
 - **Cases are skipped with a timeout.** See [Slow responses](#slow-responses).
 - **`vllm` is installed in a virtual environment.** Put its `bin` directory
   first on `PATH` when starting the server; FlashInfer runs `ninja` by name.
-- **RunPod.** Its `ssh.runpod.io` gateway cannot forward ports. Use the Pod's
-  direct TCP SSH address for `ssh -L`.
+- **RunPod.** Expose the server's port as a TCP port of the Pod, and use the
+  Pod's public address and the external port number as `--vllm_host` and
+  `--vllm_port`. The Pod's HTTPS proxy address ends a request after about 100
+  seconds and cannot be used.
 
 ## Operating an attested endpoint
 

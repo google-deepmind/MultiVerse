@@ -54,9 +54,10 @@ def resolve_vllm_harness_route(
 ) -> VllmHarnessRoute | None:
   """Use the selected model's frozen endpoint and credential, or fail closed.
 
-  A local keyless server still needs a nonempty placeholder for native SDKs.
-  It is safe only after validating an explicit loopback URL. Hosted routes
-  always require their selected credential. Generic OPENAI_* settings are
+  A keyless server of the user still needs a nonempty placeholder for native
+  SDKs. Its address is the one the run was started with (`--vllm_host`,
+  `--vllm_port`), validated before use. Hosted routes always require their
+  selected credential and a loopback address. Generic OPENAI_* settings are
   deliberately absent from this resolution.
   """
   info = model_info or get_model_configuration(action_model)
