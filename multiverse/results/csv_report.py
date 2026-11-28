@@ -629,6 +629,18 @@ def _build_wide_summary(
     print(f"Warning: No evaluation logs found in {eval_dir}")
     print("Skipping CSV generation.")
     return None
+  return wide_summary_of_results(df)
+
+
+def wide_summary_of_results(
+    df: pd.DataFrame,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+  """Returns the wide per-sample table of results and the frame behind it.
+
+  `df` has one row for each result file and is not empty. The outcome and
+  status columns of the summary are added to it before it is pivoted to one
+  row for each sample with the columns of each model.
+  """
 
   # Active outcome columns are derived with the SAME verdict parsers the
   # scorer uses (multiverse.verification.verdicts) — tri-state semantics throughout: a

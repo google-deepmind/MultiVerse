@@ -123,6 +123,25 @@ def summarize_results_from_csv(csv_path: str):
       f" {csv_path.split('/')[-2] if '/' in csv_path else 'Report'}"
   )
 
+  statistics = model_statistics(df)
+  if not statistics:
+    print(f"{YELLOW}No relevant model metrics found in CSV.{RESET}")
+    return
+
+  for model, stats in statistics.items():
+    print_model_stats(model, stats)
+
+  print(f"\n{BOLD}{CYAN}{'='*60}{RESET}\n")
+
+
+def model_statistics(df: pd.DataFrame) -> dict[str, dict]:
+  """Returns the counts of the summary for each model of a results table.
+
+  `df` has the columns of result_summary.csv. The counts of a model are the
+  ones `print_model_stats` prints: the fully scored cases (`total`), the ones
+  among them that pass (`overall_pass`), the skipped and the unscored cases,
+  and for each check the cases it applies to and the ones that pass it.
+  """
   # Metrics map for display
   metrics_map = {
       "assertion": "final_assertion_outcome",
@@ -160,10 +179,7 @@ def summarize_results_from_csv(csv_path: str):
         models.add(col[: -len(f"_{suffix}")])
         break
 
-  if not models:
-    print(f"{YELLOW}No relevant model metrics found in CSV.{RESET}")
-    return
-
+  statistics = {}
   for model in sorted(list(models)):
     model_columns = [
         f"{model}_{suffix}"
@@ -298,9 +314,8 @@ def summarize_results_from_csv(csv_path: str):
         pass_mask &= ~is_explicit_fail
 
     stats["overall_pass"] = pass_mask.sum()
-    print_model_stats(model, stats)
-
-  print(f"\n{BOLD}{CYAN}{'='*60}{RESET}\n")
+    statistics[model] = stats
+  return statistics
 
 
 def main():
