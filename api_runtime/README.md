@@ -15,9 +15,11 @@ a file that the list does not name is not part of the release. `manifest.json`
 in this folder lists both releases; each version's manifest records the
 SHA256, size, and file count of the release archive.
 
-Every Python file of a release has the benchmark marker of the
-[training exclusion notice](../CANARY.md) in a comment after its license
-header. Databases, schemas, and the other data files do not carry it.
+Every Python file of a release has the tool canary of the
+[canary notice](../CANARY.md) in a comment after its license header. The tool
+canary differs from the canary of the tasks: it asks for no exclusion from
+training and makes training on the tool code detectable. Databases, schemas,
+and the other data files do not carry it.
 
 ## Select a release
 

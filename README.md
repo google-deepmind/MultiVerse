@@ -295,11 +295,13 @@ runtime for evaluation, playground, and harness serving. Docker images and
 saved results record that version; resuming across API releases is rejected.
 
 Task data follows the [task data format](docs/task-data-format.md). Every task
-carries a `contamination_canary`, every result record carries the canary of
-its task, and every Python file of an API release carries the benchmark marker
-in a comment. Preserve the canaries when redistributing data, results, or API
-files, and follow the [training exclusion notice](CANARY.md). Evaluation keeps
-the canaries of tasks and results out of agent, simulator, and judge inputs.
+carries a `contamination_canary`, and every result record carries the canary
+of its task: tasks and results should be excluded from training corpora. Every
+Python file of an API release carries a different marker, the tool canary, in
+a comment. It asks for no exclusion and makes training on the tool code
+detectable. Preserve the canaries when redistributing data, results, or API
+files; the [canary notice](CANARY.md) describes both. Evaluation keeps the
+canaries of tasks and results out of agent, simulator, and judge inputs.
 
 Datasets must match the shipped schema and connector names. External harnesses
 check the live tool schema against the approved debranded surface before

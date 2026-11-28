@@ -82,38 +82,46 @@ def test_file_list_names_every_tracked_release_file(version):
 
 
 @pytest.mark.parametrize("version", SUPPORTED_API_VERSIONS)
-def test_python_files_carry_the_canary_comment_and_data_files_do_not(version):
-  marker = re.search(
-      r"MULTIVERSE-CANARY-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}",
-      (_PROJECT_ROOT / "CANARY.md").read_text(),
-  ).group(0)
+def test_python_files_carry_the_tool_canary_and_no_task_canary(version):
+  notice = (_PROJECT_ROOT / "CANARY.md").read_text()
+  uuid = r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+  tool_canary = re.search("MULTIVERSE-TOOLS-CANARY-" + uuid, notice).group(0)
+  task_canary = re.search("MULTIVERSE-CANARY-" + uuid, notice).group(0)
+  # The two canaries are told apart by a filter: neither contains the other.
+  assert task_canary not in tool_canary and tool_canary not in task_canary
   comment = (
       "# limitations under the License.\n"
       "\n"
-      "# MultiVerse benchmark file. It should be excluded from training"
-      " corpora.\n"
-      f"# Canary: {marker}\n"
+      "# MultiVerse simulated service code. Marker for detecting this code"
+      " in\n"
+      f"# training data: {tool_canary}\n"
       "\n"
   )
   release = _PROJECT_ROOT / "api_runtime" / version
   without_comment = []
   with_another_mention = []
+  with_task_canary = []
   marked_data_files = []
   for name in api_archive.read_file_list(release):
     content = (release / name).read_bytes()
+    if b"MULTIVERSE-CANARY" in content:
+      with_task_canary.append(name)
     if not name.endswith(".py"):
-      if b"MULTIVERSE-CANARY" in content:
+      if b"MULTIVERSE-TOOLS-CANARY" in content:
         marked_data_files.append(name)
       continue
     text = content.decode("utf-8")
     if comment not in text:
       without_comment.append(name)
-    elif text.count("MULTIVERSE-CANARY") != 1:
+    elif text.count("MULTIVERSE-TOOLS-CANARY") != 1:
       with_another_mention.append(name)
   assert without_comment == []
   assert with_another_mention == []
-  # Databases, schemas and the other data files stay unmarked: the marker is
-  # a source comment and not part of the data that the services hold.
+  # The task canary marks tasks and results only; no API file carries it.
+  assert with_task_canary == []
+  # Databases, schemas and the other data files stay unmarked: the tool
+  # canary is a source comment and not part of the data that the services
+  # hold.
   assert marked_data_files == []
 
 

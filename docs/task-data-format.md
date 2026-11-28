@@ -97,9 +97,11 @@ published trajectory is marked like the task it attempts. The host adds the
 field when it publishes the result, after inference and scoring of the task
 have finished. Verifiers read named fields of a result and never this one.
 
-The Python files of an API release carry the shared marker in a comment after
-the license header. The comment is not part of a tool name, description,
-schema, or database.
+The Python files of an API release carry a different marker, the tool canary
+(`MULTIVERSE-TOOLS-CANARY-<UUID>`), in a comment after the license header. It
+does not contain the marker of the tasks, so the two are filtered and detected
+separately. The comment is not part of a tool name, description, schema, or
+database.
 
 ## Task JSON and results
 

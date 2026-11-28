@@ -80,7 +80,7 @@ For the dev container (`dev/run_dev.sh`) and harness debugging, see [DEV_GUIDE.m
 
 The release uses one task schema, documented in [docs/task-schema.md](docs/task-schema.md), and two debranded API snapshots under [`api_runtime/`](api_runtime/README.md). See [README.md](README.md#task-schema-and-api-runtime) and [DEV_GUIDE.md](DEV_GUIDE.md#api-runtime).
 
-A pull request may change the files of an API release (`api_runtime/<version>/`). In the same pull request, run `uv run python -m multiverse_cli.api_archive update <version>`, which rewrites the release's `SHA256SUMS` and the manifests for the changed files; continuous integration fails when the files, the file list, and the manifests disagree. Describe in the pull request how the behavior of the API changes, because results from before and after the change come from different API files. A Python file added to a release starts like the existing ones: the license header, then the comment with the benchmark marker of [CANARY.md](CANARY.md), then the module docstring.
+A pull request may change the files of an API release (`api_runtime/<version>/`). In the same pull request, run `uv run python -m multiverse_cli.api_archive update <version>`, which rewrites the release's `SHA256SUMS` and the manifests for the changed files; continuous integration fails when the files, the file list, and the manifests disagree. Describe in the pull request how the behavior of the API changes, because results from before and after the change come from different API files. A Python file added to a release starts like the existing ones: the license header, then the comment with the tool canary of [CANARY.md](CANARY.md), then the module docstring.
 
 ## PR guidelines
 
