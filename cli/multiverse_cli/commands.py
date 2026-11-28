@@ -28,6 +28,7 @@ import tempfile
 
 import click
 from dotenv import dotenv_values
+from multiverse_cli import notify as _notify
 from multiverse_cli import viewer_process as _viewer_process
 from multiverse_cli import visualizer as _visualizer
 from multiverse_cli.display import console_log_path as _console_log_path
@@ -533,6 +534,29 @@ def _reject_vertex_cli_environment():
       os.environ.pop(setting_name, None)
 
 
+def _slack_webhook_url():
+  """Returns the Slack webhook of the user, or None when there is none.
+
+  `SLACK_WEBHOOK_URL` is read from the env file first and then from the
+  process environment, as the credentials are.
+  """
+  env_file = os.environ.get("MULTIVERSE_ENV_FILE") or os.path.join(
+      os.getcwd(), ".env"
+  )
+  found, file_value = _env_assignment(env_file, _notify.WEBHOOK_URL_ENV)
+  value = file_value if found else os.environ.get(_notify.WEBHOOK_URL_ENV)
+  url = str(value or "").strip()
+  if not url:
+    return None
+  problem = _notify.webhook_url_problem(url)
+  if problem is not None:
+    # Said now, and not at the end of a run that took hours.
+    raise click.UsageError(
+        f"{_notify.WEBHOOK_URL_ENV} is not a Slack webhook URL: {problem}"
+    )
+  return url
+
+
 def _load_model_documents(checkout: Path):
   """Load the dependency-free model document reader from ``checkout``.
 
@@ -924,6 +948,7 @@ def eval(
         "--max_retries evaluates the cases that are not scored again, and"
         " --force_score evaluates no case; the two are not combined"
     )
+  slack_webhook_url = _slack_webhook_url()
   runs = _evaluation_runs(
       eval_name, input_path, settings, data_version, samples
   )
@@ -983,6 +1008,20 @@ def eval(
       )
 
   context = click.get_current_context()
+  # With a Slack webhook, one message says how this call ended. It is entered
+  # before the display and so left after it, when the summary is printed and
+  # the state of the call is final.
+  notification = None
+  if slack_webhook_url:
+    notification = context.with_resource(
+        _notify.EvaluationNotification(
+            slack_webhook_url,
+            eval_name=eval_name,
+            action_model=action_model,
+            harness=harness,
+        )
+    )
+
   # In a terminal the output from here on goes to a console log and the
   # progress display is shown; with --full_output, or without a terminal,
   # nothing is drawn and everything is printed.
@@ -1004,6 +1043,8 @@ def eval(
         f"### Result viewer: {viewer.address} (it stops when this command"
         " ends) ###"
     )
+  if notification is not None:
+    notification.watch(display)
 
   click.echo(f"### Building Docker image (content: {content_tar})... ###")
   try:
@@ -1184,6 +1225,9 @@ def eval(
   # Every request of the run uses what the check request found. The value is
   # set by this command only, never taken from the shell.
   run_env.pop(_RESOLVED_DEFAULT_SETTINGS_ENV, None)
+  # The webhook is used by this command alone; the runner and what it starts
+  # do not get it.
+  run_env.pop(_notify.WEBHOOK_URL_ENV, None)
   if resolved_default_settings:
     run_env[_RESOLVED_DEFAULT_SETTINGS_ENV] = resolved_default_settings
   if developer_instruction_placement:

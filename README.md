@@ -343,6 +343,15 @@ name. A setting that ends with an error does not stop the settings after it.
 These four evaluations are the ones that `multiverse submit` takes for a
 [submission to the validation set leaderboard](#submitting-to-the-validation-set-leaderboard).
 
+A full evaluation can take hours. To get a Slack message when the command
+ends, with what each setting scored, create a
+[Slack incoming webhook](https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks/)
+and put its URL in `.env`:
+
+```bash
+SLACK_WEBHOOK_URL=https://hooks.slack.com/services/...
+```
+
 ## Inspecting the results in real time while an evaluation is running
 
 `multiverse eval` starts the result viewer of its evaluation and shows the

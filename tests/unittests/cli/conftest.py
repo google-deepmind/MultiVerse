@@ -54,3 +54,14 @@ def no_result_viewer_is_started():
   """
   with mock.patch.object(commands._viewer_process, "ResultViewer", _NoViewer):
     yield
+
+
+@pytest.fixture(autouse=True)
+def no_slack_message_is_sent():
+  """`multiverse eval` reads SLACK_WEBHOOK_URL from the .env of the checkout.
+
+  A developer may have a real webhook there, and no test may post to it. A
+  test that is about the message replaces this stand-in with its own.
+  """
+  with mock.patch.object(commands, "_slack_webhook_url", return_value=None):
+    yield
