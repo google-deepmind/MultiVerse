@@ -271,20 +271,20 @@ def _exit_status(error) -> int:
   return 1
 
 
-def _viewer_line(address: str) -> str:
-  """The line with the address of the result viewer of a call.
+def _viewer_lines(address: str) -> list[str]:
+  """The lines about the address of the result viewer of a call.
 
   The viewer runs as long as the call does. An address of the machine itself
-  cannot be opened from where the message is read, and the line says so.
+  cannot be opened from where the message is read, and a second line says so.
   """
-  line = f"{_RESULTS} Results, while it runs: {address}"
+  lines = [f"{_RESULTS} Results, while it runs: {address}"]
   host = urllib.parse.urlsplit(address).hostname or ""
   if host in ("localhost", "::1") or host.startswith("127."):
-    line += (
-        " (it opens on the evaluation machine only; with --viewer_host"
-        " 0.0.0.0 it opens from other machines)"
+    lines.append(
+        "(opens on the evaluation machine only; add --viewer_host 0.0.0.0"
+        " for other machines)"
     )
-  return line
+  return lines
 
 
 def start_message(
@@ -311,7 +311,7 @@ def start_message(
     details.append(" ".join(settings))
   lines = [f"{_STARTED} {subject}: started", ", ".join(details)]
   if viewer_address:
-    lines.append(_viewer_line(viewer_address))
+    lines.extend(_viewer_lines(viewer_address))
   return _escape("\n".join(lines))
 
 

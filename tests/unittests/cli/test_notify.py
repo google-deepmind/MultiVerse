@@ -493,18 +493,22 @@ def test_the_start_names_the_address_of_the_result_viewer():
 def test_a_viewer_address_of_the_machine_itself_is_said_to_open_only_there(
     address,
 ):
-  (line,) = notify.start_message(
+  lines = notify.start_message(
       eval_name="name",
       action_model="some_model",
       harness=None,
       viewer_address=address,
   ).split("\n")[2:]
 
-  assert line == (
-      f"📊 Results, while it runs: {address} (it opens on the evaluation"
-      " machine only; with --viewer_host 0.0.0.0 it opens from other"
-      " machines)"
-  )
+  # The note has a line of its own, so that neither line is long.
+  assert lines == [
+      f"📊 Results, while it runs: {address}",
+      (
+          "(opens on the evaluation machine only; add --viewer_host 0.0.0.0 for"
+          " other machines)"
+      ),
+  ]
+  assert all(len(line) < 90 for line in lines)
 
 
 class _Viewer:

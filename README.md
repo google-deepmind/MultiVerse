@@ -413,7 +413,8 @@ message when it starts, which shows that the connection works:
 ```text
 🎬 MultiVerse evaluation inkling-2-mini: started
 inkling_2_mini, bare harness, ST IF MT MTIF
-📊 Results, while it runs: http://127.0.0.1:5000 (it opens on the evaluation machine only; with --viewer_host 0.0.0.0 it opens from other machines)
+📊 Results, while it runs: http://127.0.0.1:5000
+(opens on the evaluation machine only; add --viewer_host 0.0.0.0 for other machines)
 ```
 
 and one when it ends, which says how it ended and, for each setting, how many
