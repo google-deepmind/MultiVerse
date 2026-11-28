@@ -36,6 +36,8 @@ EARLIER_RUN_TS = "20261127_090000_000000-0badc0de"
 COMMIT = "1f" * 20
 EARLIER_COMMIT = "2e" * 20
 SCORED_AT = "2026-11-28T12:30:00.000000Z"
+# The model of the results, as a result file names it (`model_name`) and as
+# an outcome report does (`model_dir`).
 MODEL_DIR = "trial-model"
 MODEL_URL = "https://example.org/trial-model"
 # What a result file records about its action model, and the part of it that
@@ -376,9 +378,9 @@ def tar_gz(entries):
   return buffer.getvalue()
 
 
-def write_result(eval_dir, record, *, model_dir=MODEL_DIR, run_ts=RUN_TS):
+def write_result(eval_dir, record, *, run_ts=RUN_TS):
   """Write one result file of an evaluation folder; return its path."""
-  folder = Path(eval_dir) / model_dir
+  folder = Path(eval_dir)
   folder.mkdir(parents=True, exist_ok=True)
   path = folder / f"{record['sample_id']}.{run_ts}.json"
   path.write_text(json.dumps(record), encoding="utf-8")
@@ -405,7 +407,6 @@ def write_evaluation(
     *,
     name=None,
     task_ids=None,
-    model_dir=MODEL_DIR,
     run_ts=RUN_TS,
     commit=COMMIT,
     dirty=False,
@@ -424,7 +425,7 @@ def write_evaluation(
     record = result_record(task_id, position, reference=reference)
     if change is not None:
       change(record)
-    write_result(eval_dir, record, model_dir=model_dir, run_ts=run_ts)
+    write_result(eval_dir, record, run_ts=run_ts)
   write_metadata(eval_dir, [invocation(run_ts, commit, dirty)])
   return str(eval_dir)
 

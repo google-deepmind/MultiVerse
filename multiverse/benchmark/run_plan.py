@@ -101,11 +101,14 @@ class RunPlan:
         not isinstance(self.harness, str) or not self.harness.strip()
     ):
       raise ValueError("RunPlan harness must be None or a non-empty string")
-    if not self.action_models or any(
-        not isinstance(model, str) or not model.strip()
-        for model in self.action_models
+    # An evaluation is tied to one model: the result files of a run are saved
+    # in one folder and are named by their sample alone.
+    if (
+        len(self.action_models) != 1
+        or not isinstance(self.action_models[0], str)
+        or not self.action_models[0].strip()
     ):
-      raise ValueError("RunPlan action_models must contain non-empty strings")
+      raise ValueError("RunPlan action_models must be one non-empty string")
     normalized_profile = validate_vllm_selection(
         self.credential_models, self.vllm_profile
     )
@@ -129,7 +132,7 @@ class RunPlan:
         ),
         agent=str(args.agent),
         harness=args.harness,
-        action_models=tuple(args.action_models),
+        action_models=(str(args.action_model),),
         user_simulator_model=str(args.user_simulator_model),
         verifier_model=str(args.verifier_model),
         image_name=str(args.image_name),

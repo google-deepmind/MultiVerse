@@ -2146,19 +2146,20 @@ def get_vllm_deployment(model_name: str) -> Optional[dict]:
   return copy.deepcopy(registration.deployment)
 
 
-def canonical_model_dir_name(
+def canonical_model_name(
     model: str,
     *,
     vllm_profile: Optional[str] = None,
     vllm_routing_fingerprint: Optional[str] = None,
 ) -> str:
-  """Single source of truth for the on-disk dir / stamped name for a model.
+  """Single source of truth for the name a result records as its model.
 
-  Runner, container, and host-side scorer all resolve to the same directory
-  for a given action_model, even when the input is provider-qualified
-  (e.g. ``gemini/gemini-2.5-pro``). Falls back to the raw input (with
-  slashes sanitized) when config lookup fails — unknown models still get a
-  stable path instead of crashing the run.
+  This is the identity of the model of an evaluation (`model_name` in a
+  result file). Runner, container, and host-side scorer all resolve to the
+  same name for a given action_model, even when the input is
+  provider-qualified (e.g. ``gemini/gemini-2.5-pro``). Falls back to the raw
+  input (with slashes replaced) when config lookup fails, so an unknown model
+  still gets a stable name instead of crashing the run.
   """
 
   def bind_vllm_route(identity: str, *, action_is_vllm: bool) -> str:
@@ -2178,7 +2179,7 @@ def canonical_model_dir_name(
     info = get_model_configuration(model, vllm_profile=vllm_profile)
   except ValueError:
     # Reserved or unsupported prefixes are configuration errors. Never turn
-    # them into apparently valid result directories.
+    # them into apparently valid model names.
     raise
   except Exception:
     return bind_vllm_route(model.replace("/", "_"), action_is_vllm=False)

@@ -17,6 +17,7 @@
 import contextlib
 import fcntl
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -591,5 +592,29 @@ def preflight_samples_or_exit(samples, input_path) -> None:
       click.echo(f"Error: --samples preflight failed: {error}", err=True)
       raise SystemExit(1) from None
     if type(error).__name__ == "DatasetUnavailableError":
+      click.echo(f"Error: {error}", err=True)
+      raise SystemExit(1) from None
+
+
+def preflight_evaluation_model_or_exit(eval_name, action_model) -> None:
+  """Stop before the image build when the name holds results of another model.
+
+  `eval_name` is the name of a run of the call, and its evaluation is every
+  run under the same --eval_name. The runner makes the same check before it
+  writes anything.
+  """
+  try:
+    sys.path.insert(0, os.getcwd())
+    from multiverse.config import RESULTS_DIR
+    from multiverse.model_registry.model_config import canonical_model_name
+    from multiverse.results.run_layout import check_evaluation_model
+
+    # The model registry prints a line for each name it resolves, which the
+    # runner prints again when it starts.
+    with contextlib.redirect_stdout(io.StringIO()):
+      model = canonical_model_name(action_model)
+    check_evaluation_model(RESULTS_DIR, eval_name, model)
+  except Exception as error:  # noqa: BLE001
+    if type(error).__name__ == "RunFolderConflictError":
       click.echo(f"Error: {error}", err=True)
       raise SystemExit(1) from None

@@ -16,10 +16,12 @@
 
 from __future__ import annotations
 
+import json
 import os
 
 from multiverse_cli.runtime import TASK_SETTINGS
 
+from multiverse.results.paths import latest_results_in_dir
 from multiverse.results.paths import split_result_filename
 
 # A run is saved in the folder that its name gives under the results
@@ -27,63 +29,62 @@ from multiverse.results.paths import split_result_filename
 # (`qwen3.5-0.8b/ST`): a task setting of the released dataset is saved as
 # `<eval_name>/<SETTING>`, so the folder `<eval_name>` is the group of the
 # runs of one evaluation. A folder is a run or a group of runs, never both.
+#
+# The folder of a run holds its result files (`<sample_id>.<run_ts>.json`)
+# and, beside them, the records of the run. An evaluation is tied to one
+# model: all its result files are of the same model.
 
-# The records a run writes beside its model folders: `run_metadata.json`,
+# The records a run writes beside its result files: `run_metadata.json`,
 # `run_metadata.<run_ts>.json` and `outcome_report.<run_ts>.json`.
 _RUN_RECORD_PREFIXES = ("run_metadata.", "outcome_report.")
 
 
 class RunFolderConflictError(ValueError):
-  """A run would be saved where a folder is already a run or a group."""
+  """A run cannot be saved under its name.
 
-
-def _has_run_records(folder: str) -> bool:
-  try:
-    names = os.listdir(folder)
-  except OSError:
-    return False
-  return any(
-      name.startswith(_RUN_RECORD_PREFIXES) and name.endswith(".json")
-      for name in names
-  )
-
-
-def _has_result_files(folder: str) -> bool:
-  """Whether a folder holds result files as a run stamps them."""
-  try:
-    names = os.listdir(folder)
-  except OSError:
-    return False
-  # Only `<sample>.<run_ts>.json`: any other JSON file has the form of a
-  # result file without a timestamp, so it marks nothing.
-  return any((split_result_filename(name) or (None, None))[1] for name in names)
+  Its folder is already a run or a group of runs of another kind, or its
+  evaluation holds results of another model.
+  """
 
 
 def is_run_folder(folder: str) -> bool:
   """Whether a folder is the folder of one run.
 
-  A run folder holds the records a run writes beside its model folders: its
-  run metadata (`run_metadata.json`, `run_metadata.<run_ts>.json`) or an
-  outcome report (`outcome_report.<run_ts>.json`). A run writes its metadata
-  before anything else, and an outcome report before it starts a task, so a
-  run that was started has them. Results kept without these records are a run
-  folder as well: a folder with a model folder that holds result files
-  (`<model>/<sample>.<run_ts>.json`).
+  A run folder holds result files (`<sample_id>.<run_ts>.json`) or the
+  records a run writes beside them: its run metadata (`run_metadata.json`,
+  `run_metadata.<run_ts>.json`) or an outcome report
+  (`outcome_report.<run_ts>.json`). A run writes its metadata before anything
+  else, and an outcome report before it starts a task, so a run that was
+  started has them.
   """
-  if _has_run_records(folder):
-    return True
   try:
-    entries = list(os.scandir(folder))
+    names = os.listdir(folder)
   except OSError:
     return False
-  # A folder with run records is a run of its own, not a model folder: its
-  # reports have the form of result files.
   return any(
-      entry.is_dir()
-      and not _has_run_records(entry.path)
-      and _has_result_files(entry.path)
-      for entry in entries
+      (name.startswith(_RUN_RECORD_PREFIXES) and name.endswith(".json"))
+      or split_result_filename(name) is not None
+      for name in names
   )
+
+
+def run_model(folder: str) -> str | None:
+  """The model whose results a run folder holds, or None when it holds none.
+
+  A result file names its model in `model_name`: the resolved name of the
+  action model, such as `gemini-3.5-flash`. The result files of a run are of
+  one model, so the first one that can be read answers for the folder.
+  """
+  for path in sorted(latest_results_in_dir(folder).values()):
+    try:
+      with open(path, encoding="utf-8") as result_file:
+        result = json.load(result_file)
+    except (OSError, ValueError):
+      continue
+    model = result.get("model_name") if isinstance(result, dict) else None
+    if isinstance(model, str) and model:
+      return model
+  return None
 
 
 def group_settings(folder: str) -> tuple[str, ...]:
@@ -176,3 +177,33 @@ def check_run_folder_is_free(
         " cannot be a run itself. A folder under the results directory is one"
         " run or a group of runs. Use a different --eval_name."
     )
+
+
+def check_evaluation_model(
+    results_dir: str | os.PathLike[str], eval_name: str, model: str
+) -> None:
+  """Raise when the evaluation of a run holds results of another model.
+
+  `model` is the resolved name of the action model of the run named
+  `eval_name`. The evaluation of `<eval_name>/<SETTING>` is every run in the
+  folder `<eval_name>`; the evaluation of a name with one component is that
+  run. Nothing is written here; the check reads the results directory only.
+  """
+  group, _, member = eval_name.partition("/")
+  group_dir = os.path.join(results_dir, group)
+  folders = [group_dir]
+  if member:
+    try:
+      folders = sorted(
+          entry.path for entry in os.scandir(group_dir) if entry.is_dir()
+      )
+    except OSError:
+      return
+  for folder in folders:
+    held = run_model(folder)
+    if held is not None and held != model:
+      raise RunFolderConflictError(
+          f"The evaluation {group!r} holds results of the model {held}, in"
+          f" {folder}. An evaluation is tied to one model. Use a different"
+          f" --eval_name to evaluate {model}."
+      )

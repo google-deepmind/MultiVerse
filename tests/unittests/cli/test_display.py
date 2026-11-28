@@ -63,7 +63,7 @@ def test_the_display_is_shown_in_a_terminal_only():
 
 def test_the_plain_output_draws_and_redirects_nothing(capfd):
   runs = [("ST", runtime.released_dataset_reference("ST", "v1.1.0"), "a-ST")]
-  options = dict(eval_name="a", action_models=["m"], harness=None)
+  options = dict(eval_name="a", action_model="m", harness=None)
 
   with patch.dict(os.environ, {"TERM": "xterm"}):
     with patch.object(display.sys, "stdout", _Stream(True)):
@@ -95,7 +95,7 @@ def test_the_command_line_does_not_load_rich_for_the_plain_output():
           (
               "import sys; from multiverse_cli import commands, display;"
               " shown = display.evaluation_display([(None, 'd', 'n')],"
-              " eval_name='n', action_models=['m'], harness=None,"
+              " eval_name='n', action_model='m', harness=None,"
               " full_output=True);"
               " shown.__enter__(); shown.run_started(1); shown.run_finished(0,"
               " None); shown.__exit__(None, None, None);"
@@ -127,7 +127,7 @@ def test_the_header_names_the_released_dataset_or_the_input():
 
 def test_the_console_log_is_next_to_the_logs_of_the_runs(tmp_path):
   runs = [(None, "/data/tasks.parquet", "name")]
-  options = dict(eval_name="name", action_models=["m"], harness=None)
+  options = dict(eval_name="name", action_model="m", harness=None)
 
   with patch.object(
       display.sys, "argv", ["multiverse", "eval", "--limit", "2"]
@@ -286,7 +286,7 @@ def test_an_error_of_the_display_gives_the_terminal_back(tmp_path):
 
       shown = display.ProgressDisplay(
           [("ST", "hf://datasets/google/MultiVerse@v1.1.0/data/ST", "a-ST")],
-          eval_name="a", action_models=["m"], harness=None,
+          eval_name="a", action_model="m", harness=None,
           log_directory={str(tmp_path / "logs")!r})
       with shown:
         print("to the log")
@@ -328,7 +328,7 @@ def test_a_log_that_cannot_be_written_leaves_the_plain_output(tmp_path, capfd):
   shown = display.ProgressDisplay(
       [(None, "/data/tasks.parquet", "name")],
       eval_name="name",
-      action_models=["m"],
+      action_model="m",
       harness=None,
       log_directory=blocked / "logs",
   )

@@ -696,7 +696,7 @@ class TestRunPlanPreflight(unittest.TestCase):
         harness=harness,
         input=plan.input_path,
         eval_name=plan.eval_name,
-        action_models=list(plan.action_models),
+        action_model=plan.action_models[0],
         user_simulator_model=plan.user_simulator_model,
         verifier_model=plan.verifier_model,
         samples=None,
@@ -797,7 +797,7 @@ class TestRunPlanPreflight(unittest.TestCase):
           ),
           patch.object(
               runner_mod,
-              "canonical_model_dir_name",
+              "canonical_model_name",
               return_value="gemini-3.1-pro-preview",
           ),
           patch.object(runner_mod, "_update_run_snapshot"),
@@ -962,7 +962,7 @@ class TestRunPlanPreflight(unittest.TestCase):
         harness="hermes",
         input=plan.input_path,
         eval_name=plan.eval_name,
-        action_models=list(plan.action_models),
+        action_model=plan.action_models[0],
         user_simulator_model=plan.user_simulator_model,
         verifier_model=plan.verifier_model,
         samples=None,
@@ -1095,7 +1095,7 @@ class TestRunPlanPreflight(unittest.TestCase):
               return_value=str(Path(td) / "sample.json"),
           ),
           patch.object(
-              runner_mod, "canonical_model_dir_name", return_value="model"
+              runner_mod, "canonical_model_name", return_value="model"
           ),
           patch.object(runner_mod, "build_schedule", return_value=schedule),
           patch.object(
@@ -1208,7 +1208,7 @@ class TestRunPlanPreflight(unittest.TestCase):
         harness=None,
         input=plan.input_path,
         eval_name=plan.eval_name,
-        action_models=list(plan.action_models),
+        action_model=plan.action_models[0],
         user_simulator_model=plan.user_simulator_model,
         verifier_model=plan.verifier_model,
         samples=None,
@@ -1382,7 +1382,7 @@ class TestRunPlanPreflight(unittest.TestCase):
               return_value=os.path.join(td, "sample.json"),
           ),
           patch.object(
-              runner_mod, "canonical_model_dir_name", return_value="model"
+              runner_mod, "canonical_model_name", return_value="model"
           ),
           patch.object(runner_mod, "build_schedule", return_value=schedule),
           patch.object(
@@ -2031,7 +2031,7 @@ class TestEvalNameDeveloperInstructionFlag(unittest.TestCase):
   def _args(self):
     return SimpleNamespace(
         input="/datasets/tasks.parquet",
-        action_models=["gemini_3_1_pro_high"],
+        action_model="gemini_3_1_pro_high",
         agent="harness_agent",
         harness="opencode",
         vllm_profile=None,
@@ -4112,20 +4112,12 @@ class TestFilterSamples(unittest.TestCase):
     self.assertEqual(sorted(ctx.exception.missing), ["missing_a", "missing_b"])
     self.assertEqual(ctx.exception.matched, ["sample_1"])
 
-  def test_action_model_alias_collision_fails_preflight(self):
-    from multiverse.benchmark import runner
-
-    with self.assertRaisesRegex(ValueError, "same result directory"):
-      runner._reject_action_model_collisions(
-          ["gemini_3_1_pro_low", "gemini_3_1_pro_high"]
-      )
-
   def test_generated_eval_name_distinguishes_vllm_profile(self):
     from multiverse.benchmark import runner
 
     base = {
         "input": "/datasets/tasks.parquet",
-        "action_models": ["vllm/model"],
+        "action_model": "vllm/model",
         "harness": None,
         "agent": "llm_agent",
     }
@@ -4184,7 +4176,7 @@ class TestSamplesCliOverride(unittest.TestCase):
     from multiverse.benchmark import runner as runner_mod
 
     args = SimpleNamespace(
-        action_models=["gemini_3_flash"],
+        action_model="gemini_3_flash",
         user_simulator_model="gemini_3_1_pro_high",
         verifier_model=None,
         vllm_profile=None,
@@ -4278,7 +4270,7 @@ class TestSamplesCliOverride(unittest.TestCase):
 
     mock_args = MagicMock()
     mock_args.samples = "sample_1"
-    mock_args.action_models = ["gemini_3_1_pro_high"]
+    mock_args.action_model = "gemini_3_1_pro_high"
     mock_args.limit = None
     mock_args.force = False
     mock_args.force_score = False
@@ -4442,7 +4434,7 @@ class TestSamplesCliOverride(unittest.TestCase):
 
     mock_args = MagicMock()
     mock_args.samples = None
-    mock_args.action_models = ["gemini_3_1_pro_high"]
+    mock_args.action_model = "gemini_3_1_pro_high"
     mock_args.limit = None
     mock_args.force = False
     mock_args.force_score = False
@@ -4511,7 +4503,7 @@ class TestLocalVllmAddressArguments(unittest.TestCase):
     when it is called, and the error that ended the run.
     """
     args = SimpleNamespace(
-        action_models=["vllm/served-model"],
+        action_model="vllm/served-model",
         user_simulator_model="gemini_3_1_pro_high",
         verifier_model="gemini_3_1_pro_high",
         input="/datasets/tasks.parquet",
@@ -4998,7 +4990,7 @@ class TestUpdateRunSnapshot(unittest.TestCase):
           "image_id": "sha256:" + char * 64,
       }
 
-    plan = _run_plan(action_models=("model", "other-model"))
+    plan = _run_plan(action_models=("model",))
     metadata = {
         **plan.metadata_identity(),
         "dataset_sha256": "d" * 64,
@@ -6663,17 +6655,6 @@ class TestUpdateRunSnapshot(unittest.TestCase):
               persistent_skills_dir=None,
           ),
           25,
-      )
-
-  def test_hermes_si_rejects_multiple_action_models(self):
-    from multiverse.benchmark import runner as runner_mod
-
-    plan = replace(
-        _run_plan(action_models=("model-a", "model-b")), harness="hermes"
-    )
-    with self.assertRaisesRegex(ValueError, "exactly one action model"):
-      runner_mod._validate_hermes_si_causal_preflight(
-          plan, hermes_self_improving=True
       )
 
   def test_hermes_si_accepts_completed_prefix_and_new_inference_suffix(self):

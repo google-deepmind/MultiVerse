@@ -52,12 +52,7 @@ def _task(task_id, action_model="gemini_3_flash", model_dir="gemini-3-flash"):
 
 
 def _write_result(root, task, payload, run_ts=RUN_TS):
-  path = (
-      Path(root)
-      / "exp"
-      / task["model_dir"]
-      / result_filename(task["sample_id"], run_ts)
-  )
+  path = Path(root) / "exp" / result_filename(task["sample_id"], run_ts)
   path.parent.mkdir(parents=True, exist_ok=True)
   path.write_text(json.dumps(payload), encoding="utf-8")
   return path

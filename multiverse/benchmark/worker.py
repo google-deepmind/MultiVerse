@@ -502,7 +502,7 @@ def run_docker_for_sample(
       "--env",
       f"MULTIVERSE_API_VERSION={get_api_version()}",
       # One shared run timestamp for every sample of this runner invocation:
-      # the container stamps result filenames with it (evaluator._result_path)
+      # the container stamps result filenames with it (results.paths.result_path)
       # so re-runs append `<sample>.<run_ts>.json` instead of overwriting.
       "--env",
       f"{RUN_TS_ENV}={RUN_TIMESTAMP}",
@@ -864,7 +864,7 @@ def _write_skeleton_result(
   is absent/invalid or the write fails. Untyped failures must remain unresolved
   so scheduled-outcome accounting blocks aggregate publication.
   """
-  model_safe_name = resolved_model_names.get(
+  resolved_model_name = resolved_model_names.get(
       action_model, action_model.replace("/", "_")
   )
   results_dir = (
@@ -873,9 +873,8 @@ def _write_skeleton_result(
   if result_path:
     result_path = os.fspath(result_path)
   else:
-    eval_results_dir = os.path.join(results_dir, eval_name, model_safe_name)
     result_path = os.path.join(
-        eval_results_dir, result_filename(sample_id, RUN_TIMESTAMP)
+        results_dir, eval_name, result_filename(sample_id, RUN_TIMESTAMP)
     )
   os.makedirs(os.path.dirname(result_path), exist_ok=True)
 
@@ -907,7 +906,7 @@ def _write_skeleton_result(
       "sample_id": sample_id,
       "api_version": get_api_version(),
       "agent": agent_type,
-      "model_name": model_safe_name,
+      "model_name": resolved_model_name,
       "query": query,
       "skip_kind": skip_kind,
       "skipped": True,
@@ -946,8 +945,6 @@ def _write_skeleton_result(
 def _run_autoraters_on_host(
     eval_name: str,
     sample_id: str,
-    action_model: str,
-    resolved_model_names: dict,
     verifier_model: Optional[str],
     agent_type: str,
     sample_file: Optional[str] = None,
@@ -962,14 +959,11 @@ def _run_autoraters_on_host(
   --force_score paths). Skipped samples short-circuit inside
   run_autoraters.
   """
-  model_safe_name = resolved_model_names.get(
-      action_model, action_model.replace("/", "_")
-  )
   # Latest-run-wins: score the newest result for this sample (the one the
   # container just wrote on the inference path; the most recent prior run on
   # the --score / --force_score paths).
   result_path = result_path or find_latest_result(
-      f"{RESULTS_DIR}/{eval_name}/{model_safe_name}", sample_id
+      f"{RESULTS_DIR}/{eval_name}", sample_id
   )
   if not result_path:
     return (
@@ -1313,8 +1307,6 @@ def run_task_worker(
           scored, score_err, scorer_failure = _run_autoraters_on_host(
               eval_name,
               sample_id,
-              action_model,
-              resolved_model_names,
               verifier_model,
               agent,
               sample_file=sample_file,

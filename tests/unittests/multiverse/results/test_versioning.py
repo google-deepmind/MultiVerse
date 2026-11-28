@@ -84,15 +84,53 @@ class TestResultFilenames(unittest.TestCase):
     self.assertEqual(name, "00009_abchash.json")
     self.assertEqual(split_result_filename(name), ("00009_abchash", None))
 
-  def test_run_metadata_and_non_json_excluded(self):
-    self.assertIsNone(split_result_filename("run_metadata.json"))
-    self.assertIsNone(split_result_filename("00009_abchash.retry"))
+  def test_the_records_of_a_run_are_not_result_files(self):
+    # A run keeps these beside its result files. Those with a timestamp have
+    # the form `<name>.<run_ts>.json` of a result file.
+    run_ts = "20260611_090000_123456-a1b2c3d4"
+    for name in (
+        "run_metadata.json",
+        f"run_metadata.{run_ts}.json",
+        "run_metadata.20260611_090000.json",
+        f"outcome_report.{run_ts}.json",
+        "outcome_report.20260611_090000.json",
+        f"skip_report.{run_ts}.md",
+        "result_summary.csv",
+        "scoring_disagreements.json",
+        "run_metadata.lock",
+        "hermes_skills",
+    ):
+      self.assertIsNone(split_result_filename(name), name)
 
-  def test_run_metadata_snapshot_excluded(self):
-    # Per-run metadata snapshots must never be mistaken for a result.
-    self.assertIsNone(
-        split_result_filename("run_metadata.20260611_090000.json")
-    )
+  def test_a_result_file_is_named_by_a_sample_id(self):
+    # A sample ID is a position of five digits, an underscore and a task ID.
+    for name in (
+        "notes.json",
+        "notes.20260611_090000.json",
+        "abchash.20260611_090000.json",
+        "0009_abchash.json",
+        "00009abchash.json",
+        "x00009_abchash.json",
+        "00009_abchash.retry",
+        "00009_abchash.20260611_090000.json.tmp.123",
+        ".json",
+    ):
+      self.assertIsNone(split_result_filename(name), name)
+    for name, parsed in (
+        ("00009_abchash.json", ("00009_abchash", None)),
+        ("100000_abchash.json", ("100000_abchash", None)),
+        ("00009_case.v1.json", ("00009_case.v1", None)),
+        (
+            "00009_case.v1.20260611_090000.json",
+            ("00009_case.v1", "20260611_090000"),
+        ),
+        # The task ID of a sample may hold the name of a record.
+        (
+            "00009_run_metadata.20260611_090000.json",
+            ("00009_run_metadata", "20260611_090000"),
+        ),
+    ):
+      self.assertEqual(split_result_filename(name), parsed, name)
 
   def test_round_trip_with_seconds_and_nonce_timestamp(self):
     # A timestamp without the fractional component is a valid result stamp.
@@ -137,7 +175,22 @@ class TestLatestWins(unittest.TestCase):
     self.untimestamped_only = _touch_json(
         self.dir, "00010_def.json", {"tag": "solo"}
     )
-    _touch_json(self.dir, "run_metadata.json", {"eval_name": "x"})
+    # The records of the run are in the same folder, and its skills pool.
+    for record in (
+        "run_metadata.json",
+        "run_metadata.20260612_090000.json",
+        "outcome_report.20260612_090000.json",
+        "scoring_disagreements.json",
+        "skip_report.20260612_090000.md",
+        "result_summary.csv",
+        "run_metadata.lock",
+    ):
+      _touch_json(self.dir, record, {"eval_name": "x"})
+    os.mkdir(os.path.join(self.dir, "hermes_skills"))
+    _touch_json(
+        os.path.join(self.dir, "hermes_skills"),
+        "00009_abc.20260613_090000.json",
+    )
     open(os.path.join(self.dir, "00009_abc.retry"), "w").close()
 
   def test_find_latest_prefers_max_timestamp(self):
@@ -198,20 +251,18 @@ class TestLatestWins(unittest.TestCase):
     from multiverse.results.csv_report import list_json_files
 
     with tempfile.TemporaryDirectory() as eval_dir:
-      model_dir = os.path.join(eval_dir, "model")
-      os.makedirs(model_dir)
-      _touch_json(model_dir, "00009_abc.json", {"sample_id": "00009_abc"})
+      _touch_json(eval_dir, "00009_abc.json", {"sample_id": "00009_abc"})
       _touch_json(
-          model_dir,
+          eval_dir,
           "00009_abc.20260610_120000.json",
           {"sample_id": "00009_abc"},
       )
       _touch_json(
-          model_dir,
+          eval_dir,
           "00009_abc.20260611_090000.json",
           {"sample_id": "00009_abc"},
       )
-      _touch_json(model_dir, "00010_def.json", {"sample_id": "00010_def"})
+      _touch_json(eval_dir, "00010_def.json", {"sample_id": "00010_def"})
       files = sorted(
           os.path.basename(path) for path in list_json_files(eval_dir)
       )
@@ -223,12 +274,10 @@ class TestLatestWins(unittest.TestCase):
     from multiverse.results.csv_report import list_json_files
 
     with tempfile.TemporaryDirectory() as eval_dir:
-      model_dir = os.path.join(eval_dir, "model")
-      os.makedirs(model_dir)
       earlier = "00009_abc.20260611_090000_000001-ffffffff.json"
       later = "00009_abc.20260611_090000_000002-00000000.json"
-      _touch_json(model_dir, earlier, {"sample_id": "00009_abc"})
-      _touch_json(model_dir, later, {"sample_id": "00009_abc"})
+      _touch_json(eval_dir, earlier, {"sample_id": "00009_abc"})
+      _touch_json(eval_dir, later, {"sample_id": "00009_abc"})
 
       files = list_json_files(eval_dir)
 
@@ -242,11 +291,9 @@ class TestLatestWins(unittest.TestCase):
     from multiverse.results.csv_report import list_json_files
 
     with tempfile.TemporaryDirectory() as eval_dir:
-      model_dir = os.path.join(eval_dir, "model")
-      os.makedirs(model_dir)
       name = result_filename("00001_case.v1", "20260812_120000")
       self.assertEqual(name, "00001_case.v1.20260812_120000.json")
-      _touch_json(model_dir, name, {"sample_id": "00001_case.v1"})
+      _touch_json(eval_dir, name, {"sample_id": "00001_case.v1"})
 
       files = [os.path.basename(path) for path in list_json_files(eval_dir)]
       self.assertEqual(files, [name])
@@ -288,19 +335,33 @@ class TestResultPathStamping(unittest.TestCase):
 
   def test_stamped_when_env_set(self):
     with mock.patch.dict(os.environ, {RUN_TS_ENV: "20260611_115500"}):
-      _, path = _result_path("ev", "gemini-3-flash-preview", "00009_abc.ipynb")
+      _, path = _result_path("ev", "00009_abc.ipynb")
     self.assertTrue(path.endswith("00009_abc.20260611_115500.json"))
+
+  def test_a_result_is_saved_in_the_folder_of_its_run(self):
+    with mock.patch.dict(os.environ, {RUN_TS_ENV: "20260611_115500"}):
+      self.assertEqual(
+          _result_path("ev/ST", "00009_abc", "/out/results"),
+          (
+              "/out/results/ev/ST",
+              "/out/results/ev/ST/00009_abc.20260611_115500.json",
+          ),
+      )
+      self.assertEqual(
+          _result_path("ev", "00009_abc"),
+          ("results/ev", "results/ev/00009_abc.20260611_115500.json"),
+      )
 
   def test_high_resolution_stamp_is_accepted(self):
     run_ts = "20260611_115500_123456-00000000"
     with mock.patch.dict(os.environ, {RUN_TS_ENV: run_ts}):
-      _, path = _result_path("ev", "gemini-3-flash-preview", "00009_abc")
+      _, path = _result_path("ev", "00009_abc")
     self.assertEqual(split_result_filename(os.path.basename(path))[1], run_ts)
 
   def test_untimestamped_when_env_absent(self):
     env = {k: v for k, v in os.environ.items() if k != RUN_TS_ENV}
     with mock.patch.dict(os.environ, env, clear=True):
-      _, path = _result_path("ev", "gemini-3-flash-preview", "00009_abc")
+      _, path = _result_path("ev", "00009_abc")
     self.assertTrue(path.endswith("00009_abc.json"))
 
 

@@ -38,7 +38,13 @@ _RUN_TS_RE = re.compile(
 _RESULT_TS_RE = re.compile(
     r"^(?P<sample>.+)\." r"(?P<ts>\d{8}_\d{6}(?:_\d{6})?(?:-[0-9a-f]{8})?)$"
 )
-RUN_METADATA_BASENAME = "run_metadata"
+# A sample ID is the position of the task in its dataset, written with five
+# digits (more from position 100000 on), an underscore and the task ID
+# (`assign_sample_ids` in multiverse/benchmark/tasks.py). The records that a
+# run keeps beside its result files (`run_metadata.<run_ts>.json`,
+# `outcome_report.<run_ts>.json`, `scoring_disagreements.json`) do not start
+# this way.
+_SAMPLE_ID_RE = re.compile(r"\d{5,}_.*")
 
 
 _SUPPORTED_SOURCE_EXTENSION = ".ipynb"
@@ -90,7 +96,12 @@ def result_filename(sample_id: str, run_ts: Optional[str]) -> str:
 def split_result_filename(filename: str):
   """Parse a result filename into ``(sample_id, run_ts | None)``.
 
-  Non-JSON files and eval-level run metadata are not sample results.
+  This is the one place that decides whether a file is a result file. A
+  result file is `<sample_id>.<run_ts>.json`, or `<sample_id>.json` when it
+  was written without a run timestamp, and its sample ID has the form
+  `<position>_<task_id>`. Every other name gives None: a file that is not
+  JSON, and a record that a run keeps in the same folder, such as
+  `outcome_report.<run_ts>.json`.
   """
   if not filename.endswith(".json"):
     return None
@@ -99,7 +110,7 @@ def split_result_filename(filename: str):
   sample, timestamp = (
       (match.group("sample"), match.group("ts")) if match else (base, None)
   )
-  if sample == RUN_METADATA_BASENAME:
+  if _SAMPLE_ID_RE.fullmatch(sample) is None:
     return None
   return sample, timestamp
 
@@ -182,13 +193,11 @@ def wipe_sample_results(out_dir: str, sample_id: str) -> int:
 
 def result_path(
     eval_name: str,
-    resolved_model_name: str,
     sample_id: str,
     results_dir: Optional[str] = None,
 ):
-  """Compute the exact output directory and result path for one run."""
+  """Compute the folder of a run and the path of one of its result files."""
   base = str(results_dir) if results_dir else "results"
-  model_safe = resolved_model_name.replace("/", "_")
-  out_dir = os.path.join(base, eval_name, model_safe)
+  out_dir = os.path.join(base, eval_name)
   run_ts = os.environ.get(RUN_TS_ENV)
   return out_dir, os.path.join(out_dir, result_filename(sample_id, run_ts))

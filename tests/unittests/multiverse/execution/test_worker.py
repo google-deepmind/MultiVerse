@@ -567,9 +567,9 @@ class TestMainErrorRouting(unittest.TestCase):
     )
 
   def test_unknown_model_falls_back_and_proceeds(self):
-    """canonical_model_dir_name falls back to a sanitized raw name instead of
+    """canonical_model_name falls back to a sanitized raw name instead of
     validating. Unknown models therefore do not short-circuit at the entry:
-    inference still runs (and writes a file under the raw name)."""
+    inference still runs (and writes a result of the raw name)."""
     exit_code, mocks = _run_main(
         ["--action_model", "not_a_model", "--eval_name", "y"],
     )

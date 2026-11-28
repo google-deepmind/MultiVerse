@@ -37,7 +37,7 @@ from multiverse.utils.misc_utils import extract_evaluation
 from multiverse.verification.scoring import SCORING_SEMANTICS_VERSION
 
 
-def _stamped_scored_result(*, sample_id="sample-1", model_name="gemini"):
+def _stamped_scored_result(*, sample_id="00001_sample", model_name="gemini"):
   return {
       "sample_id": sample_id,
       "model_name": model_name,
@@ -93,13 +93,12 @@ def _scheduled_task(sample_id, result_path):
 def _resumed_pending_gate(tmp_path, run_ts="run"):
   """Close a summary-pending gate over one resumed, fully scored case."""
   eval_dir = tmp_path / "exp"
-  model_dir = eval_dir / "gemini"
-  model_dir.mkdir(parents=True, exist_ok=True)
-  result_path = model_dir / result_filename("sample-1", "20260727_000000")
+  eval_dir.mkdir(parents=True, exist_ok=True)
+  result_path = eval_dir / result_filename("00001_sample", "20260727_000000")
   result_path.write_text(json.dumps(_stamped_scored_result()), encoding="utf-8")
   report = write_outcome_accounting(str(tmp_path), "exp", run_ts, [])
   selected = [{
-      "sample_id": "sample-1",
+      "sample_id": "00001_sample",
       "action_model": "gemini",
       "model_dir": "gemini",
       "scheduled": False,
@@ -138,10 +137,10 @@ def _resumed_final_gate(tmp_path, run_ts="run"):
 
 
 def test_csv_preserves_structured_failure_fields(tmp_path, monkeypatch):
-  model_dir = tmp_path / "exp" / "gemini"
-  model_dir.mkdir(parents=True)
+  eval_dir = tmp_path / "exp"
+  eval_dir.mkdir(parents=True)
   payload = {
-      "sample_id": "sample-1",
+      "sample_id": "00001_sample",
       "model_name": "gemini",
       "query": "q",
       "skipped": True,
@@ -155,7 +154,7 @@ def test_csv_preserves_structured_failure_fields(tmp_path, monkeypatch):
           "phase": "model_call",
       },
   }
-  (model_dir / result_filename("sample-1", "20260727_000000")).write_text(
+  (eval_dir / result_filename("00001_sample", "20260727_000000")).write_text(
       json.dumps(payload), encoding="utf-8"
   )
   monkeypatch.setattr(generate_csv_module, "RESULTS_DIR", str(tmp_path))
@@ -181,11 +180,12 @@ def test_explicit_eval_dir_overrides_configured_results_dir(
   monkeypatch.setattr(generate_csv_module, "RESULTS_DIR", str(configured_root))
 
   explicit_dir = tmp_path / "arbitrary" / "named-eval"
-  model_dir = explicit_dir / "gemini"
-  model_dir.mkdir(parents=True)
-  (model_dir / result_filename("sample-1", "20260727_000000")).write_text(
+  explicit_dir.mkdir(parents=True)
+  (
+      explicit_dir / result_filename("00001_sample", "20260727_000000")
+  ).write_text(
       json.dumps(
-          {"sample_id": "sample-1", "model_name": "gemini", "query": "q"}
+          {"sample_id": "00001_sample", "model_name": "gemini", "query": "q"}
       ),
       encoding="utf-8",
   )
@@ -201,89 +201,21 @@ def test_explicit_eval_dir_overrides_configured_results_dir(
   assert not (configured_root / "named-eval").exists()
 
 
-def _write_plain_result(eval_dir, model_name, sample_id="sample-1"):
-  model_dir = eval_dir / model_name
-  model_dir.mkdir(parents=True, exist_ok=True)
-  path = model_dir / result_filename(sample_id, "20260727_000000")
-  path.write_text(
-      json.dumps(
-          {"sample_id": sample_id, "model_name": model_name, "query": "q"}
-      ),
-      encoding="utf-8",
-  )
-  return str(path)
-
-
-def test_summary_warns_when_models_on_disk_are_outside_it(tmp_path, capsys):
-  eval_dir = tmp_path / "exp"
-  covered = _write_plain_result(eval_dir, "gpt")
-  _write_plain_result(eval_dir, "deepseek")
-  _write_plain_result(eval_dir, "glm")
-
-  generate_csv_module._warn_models_outside_summary(str(eval_dir), [covered])
-
-  out = capsys.readouterr().out
-  assert "covers 1 model(s), but 2 other model(s) have results" in out
-  assert "deepseek, glm" in out
-  assert "--all_models" in out
-
-
-def test_summary_does_not_warn_when_every_model_is_covered(tmp_path, capsys):
-  eval_dir = tmp_path / "exp"
-  paths = [
-      _write_plain_result(eval_dir, "gpt"),
-      _write_plain_result(eval_dir, "glm"),
-  ]
-
-  generate_csv_module._warn_models_outside_summary(str(eval_dir), paths)
-
-  assert capsys.readouterr().out == ""
-
-
-def test_summary_warning_ignores_non_result_folders(tmp_path, capsys):
-  eval_dir = tmp_path / "exp"
-  covered = _write_plain_result(eval_dir, "gpt")
-  (eval_dir / "hermes_skills").mkdir()
-  (eval_dir / "hermes_skills" / "skill.json").write_text("{}")
-  (eval_dir / "empty_model").mkdir()
-
-  generate_csv_module._warn_models_outside_summary(str(eval_dir), [covered])
-
-  assert capsys.readouterr().out == ""
-
-
-def test_full_csv_spans_every_model_without_touching_gated_summary(
-    tmp_path, monkeypatch
-):
-  eval_dir = tmp_path / "exp"
-  _write_plain_result(eval_dir, "gpt")
-  _write_plain_result(eval_dir, "glm")
-  monkeypatch.setattr(generate_csv_module, "RESULTS_DIR", str(tmp_path))
-
-  result = generate_csv_module.generate_full_csv("exp")
-
-  assert "gpt_skipped" in result.columns
-  assert "glm_skipped" in result.columns
-  assert (eval_dir / "result_summary_all_models.csv").exists()
-  assert not (eval_dir / "result_summary.csv").exists()
-
-
 def test_latest_failed_outcome_report_blocks_direct_csv_regeneration(
     tmp_path, monkeypatch
 ):
   eval_dir = tmp_path / "exp"
-  model_dir = eval_dir / "gemini"
-  model_dir.mkdir(parents=True)
-  scored_path = model_dir / result_filename("sample-1", "20260727_000000")
+  eval_dir.mkdir(parents=True)
+  scored_path = eval_dir / result_filename("00001_sample", "20260727_000000")
   scored_path.write_text(json.dumps(_stamped_scored_result()), encoding="utf-8")
-  missing_path = model_dir / result_filename("sample-2", "20260727_000000")
+  missing_path = eval_dir / result_filename("00002_sample", "20260727_000000")
   write_outcome_accounting(
       str(tmp_path),
       "exp",
       "20260727_000000",
       [
-          _scheduled_task("sample-1", scored_path),
-          _scheduled_task("sample-2", missing_path),
+          _scheduled_task("00001_sample", scored_path),
+          _scheduled_task("00002_sample", missing_path),
       ],
   )
   monkeypatch.setattr(generate_csv_module, "RESULTS_DIR", str(tmp_path))
@@ -296,11 +228,10 @@ def test_preworker_pending_report_blocks_csv_after_partial_publication(
     tmp_path, monkeypatch
 ):
   eval_dir = tmp_path / "exp"
-  model_dir = eval_dir / "gemini"
-  model_dir.mkdir(parents=True)
-  (model_dir / result_filename("sample-1", "20260727_000000")).write_text(
+  eval_dir.mkdir(parents=True)
+  (eval_dir / result_filename("00001_sample", "20260727_000000")).write_text(
       json.dumps({
-          "sample_id": "sample-1",
+          "sample_id": "00001_sample",
           "model_name": "gemini",
           "model_logs": [{"type": "ai"}],
           "autorater_dblevel_outcome": True,
@@ -312,7 +243,7 @@ def test_preworker_pending_report_blocks_csv_after_partial_publication(
       "exp",
       "20260727_000000",
       [{
-          "sample_id": "sample-1",
+          "sample_id": "00001_sample",
           "selection_ordinal": 1,
           "action_model": "gemini",
           "model_dir": "gemini",
@@ -331,7 +262,7 @@ def test_newest_successful_outcome_report_supersedes_older_failed_run(tmp_path):
       "exp",
       "20260726_000000",
       [{
-          "sample_id": "sample-1",
+          "sample_id": "00001_sample",
           "selection_ordinal": 1,
           "action_model": "gemini",
           "model_dir": "gemini",
@@ -352,7 +283,7 @@ def test_same_second_outcome_report_uses_fraction_before_nonce(tmp_path):
       "exp",
       "20260727_000000_000001-ffffffff",
       [{
-          "sample_id": "sample-1",
+          "sample_id": "00001_sample",
           "selection_ordinal": 1,
           "action_model": "gemini",
           "model_dir": "gemini",
@@ -420,7 +351,7 @@ def test_final_gate_rejects_declared_inputs_only_result(tmp_path):
   eval_dir, result_path, _ = _resumed_final_gate(tmp_path)
   result_path.write_text(
       json.dumps({
-          "sample_id": "sample-1",
+          "sample_id": "00001_sample",
           "model_name": "gemini",
           "model_logs": [{"type": "ai"}],
       }),
@@ -467,16 +398,15 @@ def test_runner_can_publish_csv_behind_exact_summary_pending_gate(
     tmp_path, monkeypatch
 ):
   eval_dir = tmp_path / "exp"
-  model_dir = eval_dir / "gemini"
-  model_dir.mkdir(parents=True)
-  result_path = model_dir / result_filename("sample-1", "20260727_000000")
+  eval_dir.mkdir(parents=True)
+  result_path = eval_dir / result_filename("00001_sample", "20260727_000000")
   result_path.write_text(
       json.dumps(_stamped_scored_result()),
       encoding="utf-8",
   )
   report = write_outcome_accounting(str(tmp_path), "exp", "run", [])
   selected = [{
-      "sample_id": "sample-1",
+      "sample_id": "00001_sample",
       "action_model": "gemini",
       "model_dir": "gemini",
       "scheduled": False,
@@ -494,9 +424,9 @@ def test_runner_can_publish_csv_behind_exact_summary_pending_gate(
 
   result = generate_csv_module.generate_csv_for_pending_gate("exp", gate_path)
 
-  assert result["sample_id"].tolist() == ["sample-1"]
+  assert result["sample_id"].tolist() == ["00001_sample"]
   assert pd.read_csv(eval_dir / "result_summary.csv")["sample_id"].tolist() == [
-      "sample-1"
+      "00001_sample"
   ]
   with pytest.raises(RuntimeError, match="publication is blocked"):
     generate_csv_module.generate_csv("exp")
@@ -506,9 +436,8 @@ def test_assertion_recheck_publishes_labeled_bound_csv(tmp_path, monkeypatch):
   from multiverse.benchmark import runner as runner_module
 
   eval_dir = tmp_path / "exp"
-  model_dir = eval_dir / "gemini"
-  model_dir.mkdir(parents=True)
-  result_path = model_dir / result_filename("sample-1", "20260727_000000")
+  eval_dir.mkdir(parents=True)
+  result_path = eval_dir / result_filename("00001_sample", "20260727_000000")
   payload = _stamped_scored_result()
   payload["multiverse_inference_identity"] = {
       "schema_version": 0,
@@ -517,7 +446,7 @@ def test_assertion_recheck_publishes_labeled_bound_csv(tmp_path, monkeypatch):
   }
   result_path.write_text(json.dumps(payload), encoding="utf-8")
   scheduled = [{
-      "sample_id": "sample-1",
+      "sample_id": "00001_sample",
       "selection_ordinal": 1,
       "action_model": "gemini",
       "model_dir": "gemini",
@@ -526,7 +455,7 @@ def test_assertion_recheck_publishes_labeled_bound_csv(tmp_path, monkeypatch):
   }]
   report = write_outcome_accounting(str(tmp_path), "exp", "run", scheduled)
   selected = [{
-      "sample_id": "sample-1",
+      "sample_id": "00001_sample",
       "action_model": "gemini",
       "model_dir": "gemini",
       "scheduled": True,
@@ -572,7 +501,7 @@ def test_assertion_recheck_publishes_labeled_bound_csv(tmp_path, monkeypatch):
       publication_gate_passed=True,
   )
 
-  assert generated["sample_id"].tolist() == ["sample-1"]
+  assert generated["sample_id"].tolist() == ["00001_sample"]
   assert finalized["publication_gate_passed"] is True
   assert finalized["declared_matrix_publication_compatible"] is True
   assert finalized["declared_matrix_identity_certified"] is False
@@ -600,16 +529,15 @@ def test_resumed_only_zero_zero_scheduled_gate_publishes_declared_csv(
     tmp_path, monkeypatch
 ):
   eval_dir = tmp_path / "exp"
-  model_dir = eval_dir / "gemini"
-  model_dir.mkdir(parents=True)
-  result_path = model_dir / result_filename("sample-1", "20260727_000000")
+  eval_dir.mkdir(parents=True)
+  result_path = eval_dir / result_filename("00001_sample", "20260727_000000")
   result_path.write_text(
       json.dumps(_stamped_scored_result()),
       encoding="utf-8",
   )
   report = write_outcome_accounting(str(tmp_path), "exp", "run", [])
   selected = [{
-      "sample_id": "sample-1",
+      "sample_id": "00001_sample",
       "action_model": "gemini",
       "model_dir": "gemini",
       "scheduled": False,
@@ -643,7 +571,7 @@ def test_resumed_only_zero_zero_scheduled_gate_publishes_declared_csv(
   assert finalized["scored"] == 0
   assert finalized["declared_attempted"] == 1
   assert finalized["declared_scored"] == 1
-  assert generated["sample_id"].tolist() == ["sample-1"]
+  assert generated["sample_id"].tolist() == ["00001_sample"]
   assert generate_csv_module.require_latest_outcome_gate(str(eval_dir))
 
 
@@ -666,7 +594,7 @@ def test_pending_gate_does_not_substitute_a_newer_same_identity_result(
   replacement = _stamped_scored_result()
   replacement["query"] = "newer replacement"
   newer_path = result_path.parent / result_filename(
-      "sample-1", "20991231_235959"
+      "00001_sample", "20991231_235959"
   )
   newer_path.write_text(json.dumps(replacement), encoding="utf-8")
   monkeypatch.setattr(generate_csv_module, "RESULTS_DIR", str(tmp_path))
@@ -706,7 +634,7 @@ def test_final_gate_force_regeneration_keeps_certified_bytes(
 
   generated = generate_csv_module.generate_csv("exp", force=True)
 
-  assert generated["sample_id"].tolist() == ["sample-1"]
+  assert generated["sample_id"].tolist() == ["00001_sample"]
   assert summary_path.read_bytes() == original_summary
   assert disagreement_path.read_bytes() == original_disagreements
   render.assert_not_called()

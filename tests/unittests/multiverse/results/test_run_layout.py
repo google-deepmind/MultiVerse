@@ -14,6 +14,7 @@
 
 """Tests for multiverse.results.run_layout."""
 
+import json
 import os
 
 from multiverse_cli import runtime as cli_runtime
@@ -50,17 +51,18 @@ def test_a_folder_with_a_run_record_is_a_run_folder(tmp_path, record):
   assert run_layout.is_run_folder(str(make_run(tmp_path / "run", record)))
 
 
-def test_a_folder_with_result_files_of_a_model_is_a_run_folder(tmp_path):
+@pytest.mark.parametrize(
+    "result_file", (f"00001_case.{RUN_TS}.json", "00001_case.json")
+)
+def test_a_folder_with_result_files_is_a_run_folder(tmp_path, result_file):
   """Results that are kept without the records of their run."""
   run = tmp_path / "copied-run"
-  (run / "model").mkdir(parents=True)
-  (run / "model" / f"00001_case.{RUN_TS}.json").write_text("{}")
+  run.mkdir()
+  (run / result_file).write_text("{}")
   (run / "result_summary.csv").write_text("")
 
   assert run_layout.is_run_folder(str(run))
   assert run_layout.group_settings(str(run)) == ()
-  # A model folder is no run.
-  assert not run_layout.is_run_folder(str(run / "model"))
 
 
 def test_folders_without_a_mark_of_a_run_are_no_run_folders(tmp_path):
@@ -71,14 +73,16 @@ def test_folders_without_a_mark_of_a_run_are_no_run_folders(tmp_path):
   locked = tmp_path / "locked"
   locked.mkdir()
   (locked / "run_metadata.lock").write_text("")
-  # Any JSON file has the form of a result file without a timestamp, so only
-  # a file with the timestamp of a run marks a model folder.
+  # Files that are neither result files nor the metadata or the outcome
+  # report of a run, and a subfolder with a file named as a result.
   other_files = tmp_path / "other-files"
   (other_files / "notes").mkdir(parents=True)
-  (other_files / "notes" / "analysis.json").write_text("{}")
-  (other_files / "notes" / "00001_case.json").write_text("{}")
-  (other_files / "notes" / f"00001_case.{RUN_TS}.txt").write_text("")
-  (other_files / f"00001_case.{RUN_TS}.json").write_text("{}")
+  (other_files / "notes" / f"00001_case.{RUN_TS}.json").write_text("{}")
+  (other_files / "analysis.json").write_text("{}")
+  (other_files / "scoring_disagreements.json").write_text("{}")
+  (other_files / f"skip_report.{RUN_TS}.md").write_text("")
+  (other_files / f"00001_case.{RUN_TS}.txt").write_text("")
+  (other_files / f"0001_case.{RUN_TS}.json").write_text("{}")
   (other_files / "result_summary.csv").write_text("")
   a_file = tmp_path / "file"
   a_file.write_text("")
@@ -102,17 +106,16 @@ def test_a_group_holds_the_run_folders_of_its_settings(tmp_path):
   assert run_layout.group_settings(str(group / "ST")) == ()
 
 
-def test_the_reports_of_a_setting_do_not_make_its_group_a_run(tmp_path):
-  """The outcome reports of a run have the form of result files. A folder
-  that holds them is a run of its own, not a model folder of its group."""
+def test_the_files_of_a_setting_do_not_make_its_group_a_run(tmp_path):
+  """The result files and the records of a setting are in its own folder, so
+  the folder of the group holds no mark of a run."""
   group = tmp_path / "my-model"
   for setting in ("ST", "IF"):
     run = make_run(group / setting)
     (run / f"run_metadata.{RUN_TS}.json").write_text("{}")
     (run / f"outcome_report.{RUN_TS}.json").write_text("{}")
     (run / "scoring_disagreements.json").write_text("{}")
-    (run / "model").mkdir()
-    (run / "model" / f"00001_case.{RUN_TS}.json").write_text("{}")
+    (run / f"00001_case.{RUN_TS}.json").write_text("{}")
     (run / "hermes_skills" / ".curator_backups" / RUN_TS).mkdir(parents=True)
     (run / "hermes_skills" / ".usage.json").write_text("{}")
 
@@ -124,20 +127,19 @@ def test_the_reports_of_a_setting_do_not_make_its_group_a_run(tmp_path):
 
 def test_a_group_of_settings_kept_without_their_records(tmp_path):
   group = tmp_path / "copied"
-  (group / "MT" / "model").mkdir(parents=True)
-  (group / "MT" / "model" / f"00001_case.{RUN_TS}.json").write_text("{}")
-  (group / "ST" / "model").mkdir(parents=True)
+  (group / "MT").mkdir(parents=True)
+  (group / "MT" / f"00001_case.{RUN_TS}.json").write_text("{}")
+  (group / "ST").mkdir()
 
   assert not run_layout.is_run_folder(str(group))
   assert run_layout.group_settings(str(group)) == ("MT",)
 
 
 def test_a_folder_is_decided_by_what_it_holds_not_by_its_name(tmp_path):
-  # A run folder whose name ends like the name of a setting, with a model
-  # folder that has the name of a setting.
+  # A run folder whose name ends like the name of a setting, with a subfolder
+  # that has the name of a setting.
   flat = make_run(tmp_path / "my-model-ST")
   (flat / "ST").mkdir()
-  (flat / "ST" / f"00001_case.{RUN_TS}.json").write_text("{}")
   # A folder that is a run and also holds the run of a setting is a run.
   both = make_run(tmp_path / "both")
   make_run(both / "ST")
@@ -280,10 +282,8 @@ def test_no_run_is_saved_inside_the_folder_of_a_run(tmp_path):
 
 def test_no_run_is_saved_inside_results_kept_without_their_records(tmp_path):
   results = tmp_path / "results"
-  (results / "copied-run" / "model").mkdir(parents=True)
-  (results / "copied-run" / "model" / f"00001_case.{RUN_TS}.json").write_text(
-      "{}"
-  )
+  (results / "copied-run").mkdir(parents=True)
+  (results / "copied-run" / f"00001_case.{RUN_TS}.json").write_text("{}")
 
   with pytest.raises(run_layout.RunFolderConflictError, match="result files"):
     run_layout.check_run_folder_is_free(str(results), "copied-run/ST")
@@ -317,3 +317,113 @@ def test_a_folder_that_holds_any_run_is_no_place_for_a_run(tmp_path):
   with pytest.raises(run_layout.RunFolderConflictError, match="lab/debug"):
     run_layout.check_run_folder_is_free(str(results), "lab")
   run_layout.check_run_folder_is_free(str(results), "lab/other")
+
+
+def write_result(folder, sample, model, run_ts=RUN_TS):
+  """Write a result file of `model` into the folder of a run."""
+  folder.mkdir(parents=True, exist_ok=True)
+  path = folder / f"{sample}.{run_ts}.json"
+  path.write_text(json.dumps({"sample_id": sample, "model_name": model}))
+  return path
+
+
+def test_the_model_of_a_run_is_the_one_its_result_files_name(tmp_path):
+  run = tmp_path / "run"
+  write_result(run, "00002_b", "gemini-3.5-flash")
+  # The first result file cannot be read, so the next one answers.
+  (run / f"00001_a.{RUN_TS}.json").write_text("{")
+  # A record of the run is no result file, whatever it holds.
+  for record in ("run_metadata.json", f"outcome_report.{RUN_TS}.json"):
+    (run / record).write_text(json.dumps({"model_name": "another-model"}))
+
+  assert run_layout.run_model(str(run)) == "gemini-3.5-flash"
+
+
+def test_a_folder_without_a_readable_result_file_has_no_model(tmp_path):
+  missing = tmp_path / "missing"
+  started = make_run(tmp_path / "started")
+  unreadable = tmp_path / "unreadable"
+  unreadable.mkdir()
+  (unreadable / f"00001_a.{RUN_TS}.json").write_text("{")
+  (unreadable / f"00002_b.{RUN_TS}.json").write_text("[]")
+  (unreadable / f"00003_c.{RUN_TS}.json").write_text('{"model_name": ""}')
+
+  for folder in (missing, started, unreadable):
+    assert run_layout.run_model(str(folder)) is None, folder
+
+
+def test_an_evaluation_continues_with_the_model_of_its_results(tmp_path):
+  results = tmp_path / "results"
+  # Nothing exists yet, not even the results directory.
+  run_layout.check_evaluation_model(str(results), "flat-run", "model-a")
+  run_layout.check_evaluation_model(str(results), "my-model/ST", "model-a")
+  write_result(results / "flat-run", "00001_a", "model-a")
+  write_result(results / "my-model" / "ST", "00001_a", "model-a")
+  # A run that was started and has no result yet is of no model.
+  make_run(results / "my-model" / "IF")
+
+  run_layout.check_evaluation_model(str(results), "flat-run", "model-a")
+  for setting in ("ST", "IF", "MT"):
+    run_layout.check_evaluation_model(
+        str(results), f"my-model/{setting}", "model-a"
+    )
+  # The check wrote nothing.
+  assert sorted(os.listdir(results / "my-model")) == ["IF", "ST"]
+  assert os.listdir(results / "my-model" / "IF") == ["run_metadata.json"]
+
+
+def test_a_run_of_another_model_is_refused(tmp_path):
+  results = tmp_path / "results"
+  write_result(results / "flat-run", "00001_a", "gemini-3.5-flash")
+
+  with pytest.raises(run_layout.RunFolderConflictError) as raised:
+    run_layout.check_evaluation_model(
+        str(results), "flat-run", "gemini-3.1-pro-preview"
+    )
+
+  assert str(raised.value) == (
+      "The evaluation 'flat-run' holds results of the model gemini-3.5-flash,"
+      f" in {results / 'flat-run'}. An evaluation is tied to one model. Use a"
+      " different --eval_name to evaluate gemini-3.1-pro-preview."
+  )
+  assert os.listdir(results / "flat-run") == [f"00001_a.{RUN_TS}.json"]
+
+
+def test_a_setting_of_another_model_than_the_other_settings_is_refused(
+    tmp_path,
+):
+  results = tmp_path / "results"
+  write_result(results / "my-model" / "ST", "00001_a", "model-a")
+
+  # The folder of the setting itself is empty or does not exist.
+  (results / "my-model" / "IF").mkdir()
+  for setting in ("ST", "IF", "MT"):
+    with pytest.raises(run_layout.RunFolderConflictError) as raised:
+      run_layout.check_evaluation_model(
+          str(results), f"my-model/{setting}", "model-b"
+      )
+    assert str(raised.value) == (
+        "The evaluation 'my-model' holds results of the model model-a, in"
+        f" {results / 'my-model' / 'ST'}. An evaluation is tied to one model."
+        " Use a different --eval_name to evaluate model-b."
+    )
+  assert sorted(os.listdir(results / "my-model")) == ["IF", "ST"]
+
+
+def test_the_route_of_a_self_hosted_model_is_part_of_its_name(tmp_path):
+  """The resolved name of a self-hosted model ends with the fingerprint of
+  its vLLM route, so the same served model on another route is another one."""
+  results = tmp_path / "results"
+  write_result(
+      results / "qwen3.5-0.8b" / "ST",
+      "00001_a",
+      "vllm_local_qwen3.5-0.8b__aaaaaaaaaaaa",
+  )
+
+  run_layout.check_evaluation_model(
+      str(results), "qwen3.5-0.8b/IF", "vllm_local_qwen3.5-0.8b__aaaaaaaaaaaa"
+  )
+  with pytest.raises(run_layout.RunFolderConflictError):
+    run_layout.check_evaluation_model(
+        str(results), "qwen3.5-0.8b/IF", "vllm_local_qwen3.5-0.8b__bbbbbbbbbbbb"
+    )

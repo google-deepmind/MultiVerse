@@ -203,7 +203,7 @@ def _header(progress: EvaluationProgress, info: CallInfo) -> Panel:
       Text.assemble(
           (_title(progress, info), "bold"),
           "    ",
-          (", ".join(info.action_models), "mv.accent"),
+          (info.action_model, "mv.accent"),
           no_wrap=True,
           overflow="ellipsis",
       ),
@@ -276,7 +276,7 @@ def _count(number: int, noun: str, style: str) -> tuple[str, str]:
   return (f"{number} {noun}", style if number else "mv.secondary")
 
 
-def _counts_line(run, info: CallInfo) -> Text:
+def _counts_line(run) -> Text:
   """The cases of this call by result, and the pass rate so far."""
   live = run.live_counts()
   parts = [
@@ -287,13 +287,6 @@ def _counts_line(run, info: CallInfo) -> Text:
   if run.failed:
     parts.append(_count(run.failed, "with an error", "mv.fail"))
   parts.append((f"pass rate {_rate(live.passed, live.scored)}", "bold"))
-  if info.several_models:
-    for model in run.models():
-      counts = run.live.get(model)
-      if counts is not None:
-        parts.append(
-            (f"{model} {counts.passed}/{counts.scored}", "mv.secondary")
-        )
   if run.reused:
     parts.append(
         (f"{run.reused} results of earlier runs are kept", "mv.secondary")
@@ -301,32 +294,24 @@ def _counts_line(run, info: CallInfo) -> Text:
   return Text("   ").join(Text(text, style=style) for text, style in parts)
 
 
-def _case_columns(table: Table, info: CallInfo) -> None:
-  table.add_column("case", no_wrap=True, overflow="ellipsis")
-  if info.several_models:
-    table.add_column("model", no_wrap=True, overflow="ellipsis")
-
-
-def _case_cells(case, info: CallInfo) -> list[str]:
+def _case_cell(case) -> str:
   # A case is named by its number in the dataset and its task ID; the start
   # of the two tells the cases of a run apart.
   sample_id = case.sample_id
   if len(sample_id) > _CASE_ID_CHARACTERS:
     sample_id = sample_id[: _CASE_ID_CHARACTERS - 1] + "…"
-  if info.several_models:
-    return [sample_id, case.action_model]
-  return [sample_id]
+  return sample_id
 
 
-def _running_table(run, info: CallInfo, now: float, rows: int) -> Table:
+def _running_table(run, now: float, rows: int) -> Table:
   table = plain_table(title="Running now")
-  _case_columns(table, info)
+  table.add_column("case", no_wrap=True, overflow="ellipsis")
   table.add_column("state", no_wrap=True)
   table.add_column("elapsed", no_wrap=True, justify="right")
   cases = sorted(run.running.values(), key=lambda case: case.started_at)
   for case in cases[:rows]:
     table.add_row(
-        *_case_cells(case, info),
+        _case_cell(case),
         Text("verifiers") if case.verifying else Text("agent", "mv.accent"),
         _duration(now - case.started_at),
     )
@@ -356,9 +341,9 @@ def _result_cell(case, screen: _Screen) -> Text:
   return Text.assemble((label, style), (f" ({reason})", "mv.secondary"))
 
 
-def _finished_table(run, info: CallInfo, rows: int, screen: _Screen) -> Table:
+def _finished_table(run, rows: int, screen: _Screen) -> Table:
   table = plain_table(title="Finished", collapse_padding=screen.compact)
-  _case_columns(table, info)
+  table.add_column("case", no_wrap=True, overflow="ellipsis")
   for name in CHECKS:
     table.add_column(screen.check_title(name), justify="center", no_wrap=True)
   table.add_column("result", no_wrap=True, overflow="ellipsis")
@@ -366,7 +351,7 @@ def _finished_table(run, info: CallInfo, rows: int, screen: _Screen) -> Table:
   # The newest case first.
   for case in list(run.recent)[::-1][:rows]:
     table.add_row(
-        *_case_cells(case, info),
+        _case_cell(case),
         *[
             check_mark(case.checks.get(name), screen.ascii_only)
             for name in CHECKS
@@ -397,7 +382,7 @@ def _notices(run) -> list[Text]:
   return [Text(notice.text, style="mv.warning") for notice in run.notices]
 
 
-def _run_view(run, info: CallInfo, now: float, screen: _Screen) -> list:
+def _run_view(run, now: float, screen: _Screen) -> list:
   if run.scheduled is None:
     return [
         Text.assemble(
@@ -421,11 +406,11 @@ def _run_view(run, info: CallInfo, now: float, screen: _Screen) -> list:
       len(run.recent),
       _LINES_AROUND_TABLES + _LINES_OF_A_NOTICE * len(notices),
   )
-  parts = [_progress_line(run, now), _counts_line(run, info), Text("")]
+  parts = [_progress_line(run, now), _counts_line(run), Text("")]
   if running:
-    parts += [_running_table(run, info, now, running), Text("")]
+    parts += [_running_table(run, now, running), Text("")]
   if recent:
-    parts += [_finished_table(run, info, recent, screen), Text("")]
+    parts += [_finished_table(run, recent, screen), Text("")]
   return parts + notices
 
 
@@ -474,7 +459,7 @@ def progress_view(
   screen = _screen(console)
   parts = [_header(progress, info)]
   if progress.current is not None:
-    parts += _run_view(progress.current, info, now, screen)
+    parts += _run_view(progress.current, now, screen)
   elif progress.phase != "runs":
     parts.append(_setup_line(progress, info, now, screen))
   if not isinstance(parts[-1], Text) or parts[-1].plain:
@@ -488,10 +473,8 @@ def _check_cell(count) -> str:
   return f"{count[0]}/{count[1]}"
 
 
-def _summary_table(
-    progress: EvaluationProgress, info: CallInfo, screen: _Screen
-) -> Table:
-  """One row for each run, or for each run and action model."""
+def _summary_table(progress: EvaluationProgress, screen: _Screen) -> Table:
+  """One row for each run."""
   styles = {
       "complete": "mv.pass",
       "incomplete": "mv.warning",
@@ -501,8 +484,6 @@ def _summary_table(
   named = any(run.setting for run in progress.runs)
   table = plain_table(collapse_padding=screen.compact)
   table.add_column("setting" if named else "run", no_wrap=True)
-  if info.several_models:
-    table.add_column("model", no_wrap=True, overflow="ellipsis")
   for title in ("scored", "passed", "rate" if screen.compact else "pass rate"):
     table.add_column(title, justify="right", no_wrap=True)
   for name in CHECKS:
@@ -510,29 +491,26 @@ def _summary_table(
   table.add_column("skipped", justify="right", no_wrap=True)
   for run in progress.runs:
     label = Text(run.label, style=styles.get(run.status, "mv.secondary"))
-    for model in info.action_models if info.several_models else (None,):
-      counts = run.counts(model)
-      if counts is None:
-        cells = ["–"] * 7
-      else:
-        scored = str(counts.scored)
-        if model is None and run.totals is not None:
-          scored += f"/{run.totals['declared']}"
-        cells = [
-            scored,
-            _or_dash(counts.passed),
-            _rate(counts.passed, counts.scored),
-            *[_check_cell(counts.checks.get(name)) for name in CHECKS],
-        ]
-      if model is None and run.totals is not None:
-        skipped = str(run.totals["skipped"])
-      elif run.scheduled is None:
-        skipped = "–"
-      else:
-        skipped = str(
-            sum(run.skipped.values()) if model is None else run.skipped[model]
-        )
-      table.add_row(label, *([model] if model else []), *cells, skipped)
+    counts = run.counts()
+    if counts is None:
+      cells = ["–"] * 7
+    else:
+      scored = str(counts.scored)
+      if run.totals is not None:
+        scored += f"/{run.totals['declared']}"
+      cells = [
+          scored,
+          _or_dash(counts.passed),
+          _rate(counts.passed, counts.scored),
+          *[_check_cell(counts.checks.get(name)) for name in CHECKS],
+      ]
+    if run.totals is not None:
+      skipped = str(run.totals["skipped"])
+    elif run.scheduled is None:
+      skipped = "–"
+    else:
+      skipped = str(sum(run.skipped.values()))
+    table.add_row(label, *cells, skipped)
   return table
 
 
@@ -586,9 +564,7 @@ def _notes(progress: EvaluationProgress) -> list[Text]:
   return notes
 
 
-def result_commands(
-    eval_name: str | None, run_names, several_models: bool = False
-) -> tuple[str, str]:
+def result_commands(eval_name: str | None, run_names) -> tuple[str, str]:
   """Returns the commands that view and that submit the results of a call.
 
   This is the one place that knows how the results of a call are named. The
@@ -601,8 +577,6 @@ def result_commands(
     eval_name: The --eval_name of the call, or None when the runner named
       its runs.
     run_names: The names that the runs of the call are saved under.
-    several_models: Whether the call has more than one action model, of
-      which a submission takes one.
   """
   run_names = list(run_names)
   if eval_name and all(name.startswith(f"{eval_name}/") for name in run_names):
@@ -619,8 +593,6 @@ def result_commands(
       '--model_url "<https page of the model>"',
       '--submitter "<your name>"',
   ]
-  if several_models:
-    submit.append('--action_model "<action model>"')
   return f"multiverse view {evaluations}", " ".join(submit)
 
 
@@ -641,7 +613,7 @@ def next_steps(
   ]
   if not run_names:
     return steps
-  view, submit = result_commands(info.eval_name, run_names, info.several_models)
+  view, submit = result_commands(info.eval_name, run_names)
   steps.append(("View the results", view))
   # A submission is the four task settings of one model, all complete.
   if (
@@ -692,7 +664,7 @@ def print_summary(
       )
       _print_output_lines(console, run.log_tail)
       console.print()
-  console.print(_summary_table(progress, info, _screen(console)))
+  console.print(_summary_table(progress, _screen(console)))
   console.print()
   notes = _notes(progress)
   for note in notes:

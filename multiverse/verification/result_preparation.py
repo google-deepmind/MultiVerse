@@ -106,7 +106,6 @@ def save_inference_result(
 
   out_dir, output_path = result_path(
       eval_name,
-      resolved_model_name,
       evaluation_data.get("sample_id", ""),
       results_dir,
   )

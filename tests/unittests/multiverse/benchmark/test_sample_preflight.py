@@ -300,7 +300,7 @@ def test_runner_exits_when_the_dataset_cannot_be_read(tmp_path, selector):
 def test_runner_names_the_run_after_the_dataset():
   args = SimpleNamespace(
       input="hf://datasets/google/MultiVerse@v1.1.0/data/ST",
-      action_models=["provider/model"],
+      action_model="provider/model",
       harness="openhands",
       agent="harness_agent",
   )

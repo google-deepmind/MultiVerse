@@ -215,7 +215,6 @@ def test_a_complete_run_has_the_counts_of_its_summary():
   assert (counts.scored, counts.passed) == (4, 3)
   assert counts.checks["db_state"] == (3, 4)
   assert counts.checks["inspection"] == (0, 0)
-  assert run.counts("model").checks["inspection"] is None
   assert run.unscored() == {}
   # The second setting has not run, so the same command has work left.
   assert progress.needs_resume
@@ -250,7 +249,6 @@ def test_pass_counts_are_unknown_when_results_of_earlier_runs_are_reused():
   counts = run.counts()
   assert (counts.scored, counts.passed) == (9, None)
   assert counts.checks == dict.fromkeys(CHECKS)
-  assert run.counts("model") is None
 
 
 def test_a_runner_that_fails_for_another_reason_keeps_its_last_output():
@@ -337,20 +335,6 @@ def test_a_run_without_events_has_no_counts():
   assert run.status == "complete"
   assert run.counts() is None
   assert run.label == "ST"
-
-
-def test_each_action_model_has_its_own_counts():
-  progress = _progress()
-  run = _started(progress, scheduled=4)
-  _finish_case(progress, "a", 20, passed=True, action_model="first")
-  _finish_case(progress, "a", 21, passed=False, action_model="second")
-  _finish_case(progress, "b", 22, outcome="skipped", action_model="second")
-
-  assert run.models() == ["model", "first", "second"]
-  assert (run.counts("first").scored, run.counts("first").passed) == (1, 1)
-  assert (run.counts("second").scored, run.counts("second").passed) == (1, 0)
-  assert run.skipped["second"] == 1
-  assert (run.counts().scored, run.counts().passed) == (2, 1)
 
 
 def test_an_input_run_is_named_by_its_run_name():

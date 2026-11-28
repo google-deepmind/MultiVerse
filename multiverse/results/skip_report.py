@@ -358,12 +358,7 @@ def collect_current_run_skips(
   for task in scheduled_tasks:
     task_id = str(task["sample_id"])
     action_model = str(task["action_model"])
-    path = (
-        Path(results_dir)
-        / eval_name
-        / str(task["model_dir"])
-        / result_filename(task_id, run_ts)
-    )
+    path = Path(results_dir) / eval_name / result_filename(task_id, run_ts)
     try:
       result = json.loads(path.read_text(encoding="utf-8"))
     except (FileNotFoundError, OSError, json.JSONDecodeError):

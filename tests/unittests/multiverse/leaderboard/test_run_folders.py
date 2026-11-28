@@ -618,73 +618,6 @@ def test_a_number_of_votes_shared_by_all_cases_is_stated_not_judged(tmp_path):
   )
 
 
-def other_model_folders(root):
-  """Write four evaluations that each hold the results of two models."""
-  folders = builders.write_evaluations(root, per_setting=2)
-
-  def of_other_model(record):
-    record["final_assertion_outcome"] = False
-    record["model_name"] = "other-model"
-    for identity in (
-        "multiverse_inference_identity",
-        "multiverse_scoring_identity",
-    ):
-      record[identity]["action_model"] = "other_model"
-      record[identity]["resolved_model_name"] = "other-model-002"
-
-  builders.write_evaluations(
-      root, per_setting=2, model_dir="other-model", change=of_other_model
-  )
-  return folders
-
-
-def test_two_model_folders_need_a_choice(tmp_path):
-  folders = other_model_folders(tmp_path)
-
-  document, _, collected = build(folders)
-
-  assert document is None
-  assert collected.errors == [
-      f"trial-{setting}: expected the results of one model, found 2"
-      " (other-model, trial-model); select one with --action_model"
-      for setting in fmt.SETTINGS
-  ]
-
-
-@pytest.mark.parametrize(
-    "action_model, passed, resolved",
-    [
-        ("trial_model", 8, "trial-model-001"),
-        ("other_model", 0, "other-model-002"),
-        # The name of the folder also selects it.
-        ("other-model", 0, "other-model-002"),
-    ],
-)
-def test_action_model_selects_one_of_two_model_folders(
-    tmp_path, action_model, passed, resolved
-):
-  folders = other_model_folders(tmp_path)
-
-  document, members, collected = build(folders, action_model=action_model)
-
-  assert collected.errors == []
-  assert document["summary"]["Average"] == {"passed": passed, "scored": 8}
-  assert document["run"]["resolved_model_name"] == resolved
-  assert len(members) == 8
-
-
-def test_an_action_model_that_no_folder_holds(tmp_path):
-  folder = builders.write_evaluation(tmp_path, "ST", task_ids=ST_TASKS[:1])
-
-  setting, collected = collect(folder, action_model="another_model")
-
-  assert setting is None
-  assert only_error(collected) == (
-      "trial-ST: expected the results of one model, found 0 (none); select"
-      " one with --action_model"
-  )
-
-
 @pytest.mark.parametrize("newest_passes", [True, False])
 def test_the_newest_of_two_result_files_of_a_sample_is_used(
     tmp_path, newest_passes
@@ -712,8 +645,8 @@ def test_the_newest_of_two_result_files_of_a_sample_is_used(
           builders.invocation(),
       ],
   )
-  model_folder = Path(folders[0]) / builders.MODEL_DIR
-  assert len(list(model_folder.glob(f"00001_{task_id}.*.json"))) == 2
+  run_folder = Path(folders[0])
+  assert len(list(run_folder.glob(f"00001_{task_id}.*.json"))) == 2
 
   document, members, collected = build(folders)
 
@@ -729,10 +662,10 @@ def test_the_newest_of_two_result_files_of_a_sample_is_used(
 def test_the_commits_of_every_invocation_with_a_result_are_listed(tmp_path):
   folders = builders.write_evaluations(tmp_path, per_setting=2)
   # An evaluation that was resumed: one case from each invocation.
-  model_folder = Path(folders[1]) / builders.MODEL_DIR
+  run_folder = Path(folders[1])
   sample = sample_of("IF", 1)
-  (model_folder / f"{sample}.{builders.RUN_TS}.json").rename(
-      model_folder / f"{sample}.{builders.EARLIER_RUN_TS}.json"
+  (run_folder / f"{sample}.{builders.RUN_TS}.json").rename(
+      run_folder / f"{sample}.{builders.EARLIER_RUN_TS}.json"
   )
   builders.write_metadata(
       folders[1],
@@ -753,10 +686,10 @@ def test_the_commits_of_every_invocation_with_a_result_are_listed(tmp_path):
 
 def test_an_earlier_dirty_invocation_with_a_result_in_use_is_dirty(tmp_path):
   folders = builders.write_evaluations(tmp_path, per_setting=2)
-  model_folder = Path(folders[1]) / builders.MODEL_DIR
+  run_folder = Path(folders[1])
   sample = sample_of("IF", 1)
-  (model_folder / f"{sample}.{builders.RUN_TS}.json").rename(
-      model_folder / f"{sample}.{builders.EARLIER_RUN_TS}.json"
+  (run_folder / f"{sample}.{builders.RUN_TS}.json").rename(
+      run_folder / f"{sample}.{builders.EARLIER_RUN_TS}.json"
   )
   builders.write_metadata(
       folders[1],
@@ -779,10 +712,10 @@ def test_a_result_of_an_invocation_the_metadata_does_not_list_is_refused(
 ):
   # Without its invocation, the code that produced a case is unknown.
   folders = builders.write_evaluations(tmp_path, per_setting=2)
-  model_folder = Path(folders[0]) / builders.MODEL_DIR
+  run_folder = Path(folders[0])
   sample = sample_of("ST", 2)
-  (model_folder / f"{sample}.{builders.RUN_TS}.json").rename(
-      model_folder / f"{sample}.{builders.EARLIER_RUN_TS}.json"
+  (run_folder / f"{sample}.{builders.RUN_TS}.json").rename(
+      run_folder / f"{sample}.{builders.EARLIER_RUN_TS}.json"
   )
 
   document, _, collected = build(folders)
@@ -798,10 +731,10 @@ def test_a_result_of_an_invocation_the_metadata_does_not_list_is_refused(
 def test_an_invocation_is_also_read_from_its_own_snapshot(tmp_path):
   # An invocation missing from the index is found in the file it wrote.
   folders = builders.write_evaluations(tmp_path, per_setting=2)
-  model_folder = Path(folders[0]) / builders.MODEL_DIR
+  run_folder = Path(folders[0])
   sample = sample_of("ST", 2)
-  (model_folder / f"{sample}.{builders.RUN_TS}.json").rename(
-      model_folder / f"{sample}.{builders.EARLIER_RUN_TS}.json"
+  (run_folder / f"{sample}.{builders.RUN_TS}.json").rename(
+      run_folder / f"{sample}.{builders.EARLIER_RUN_TS}.json"
   )
   snapshot = Path(folders[0]) / f"run_metadata.{builders.EARLIER_RUN_TS}.json"
   snapshot.write_text(
@@ -815,20 +748,26 @@ def test_an_invocation_is_also_read_from_its_own_snapshot(tmp_path):
   assert "b" * 40 in document["run"]["code"]["commits"]
 
 
-def write_outcome_report(eval_dir, run_ts=builders.RUN_TS, digests=None):
+def write_outcome_report(
+    eval_dir, run_ts=builders.RUN_TS, digests=None, named_under=None
+):
   """Write the outcome report of an invocation over the files in the folder.
 
   `digests` replaces the recorded sha256 of the named result files.
+  `named_under` is a folder that the report names before each file.
   """
   declared = []
-  for path in sorted((Path(eval_dir) / builders.MODEL_DIR).glob("*.json")):
-    identifier = f"{builders.MODEL_DIR}/{path.name}"
+  # The result files, which the records of the run lie beside.
+  for path in sorted(Path(eval_dir).glob("[0-9]*_*.json")):
+    identifier = path.name
     declared.append({
         "schema_version": 1,
         "sample_id": path.name.split(".")[0],
         "model_dir": builders.MODEL_DIR,
         "result_artifact": {
-            "identifier": identifier,
+            "identifier": (
+                f"{named_under}/{identifier}" if named_under else identifier
+            ),
             "sha256": (
                 (digests or {}).get(
                     identifier, fmt.sha256_hex(path.read_bytes())
@@ -879,9 +818,34 @@ def test_a_result_file_changed_after_its_outcome_report_cannot_be_submitted(
   ]
 
 
+def test_a_report_that_names_a_folder_before_the_file_is_compared_as_well(
+    tmp_path,
+):
+  """A report may name a result file as `<folder>/<file>`; the file name
+  alone identifies the file in the folder of the run."""
+  folder = builders.write_evaluation(tmp_path, "ST", task_ids=ST_TASKS[:2])
+  write_outcome_report(folder, named_under=builders.MODEL_DIR)
+
+  _, collected = collect(folder)
+  assert collected.errors == []
+
+  rewrite(
+      folder,
+      "ST",
+      1,
+      lambda record: record.update(final_assertion_outcome=False),
+  )
+
+  _, collected = collect(folder)
+  assert collected.errors == [
+      "trial-ST: 1 cases differ from the files their outcome report recorded"
+      f" (for example {sample_of('ST', 1)})"
+  ]
+
+
 def test_the_newest_outcome_report_of_a_result_file_decides(tmp_path):
   folder = builders.write_evaluation(tmp_path, "ST", task_ids=ST_TASKS[:2])
-  name = f"{builders.MODEL_DIR}/{sample_of('ST', 1)}.{builders.RUN_TS}.json"
+  name = f"{sample_of('ST', 1)}.{builders.RUN_TS}.json"
   later = "20261129_080000_000000-0badc0de"
   write_outcome_report(folder, builders.EARLIER_RUN_TS, {name: "0" * 64})
   write_outcome_report(folder, later)
@@ -928,35 +892,29 @@ def test_cases_an_outcome_report_does_not_describe_are_not_compared(tmp_path):
   assert len(collected.tasks) == 2
 
 
-def test_a_subfolder_without_result_files_is_not_a_model_folder(tmp_path):
+def test_only_the_result_files_of_the_folder_are_cases(tmp_path):
   folder = builders.write_evaluation(tmp_path, "ST", task_ids=ST_TASKS[:2])
-  (Path(folder) / "logs").mkdir()
-  (Path(folder) / "logs" / "worker.log").write_text("started\n")
-  (Path(folder) / "result_summary.csv").write_text("task\n")
+  # The records a run keeps beside its result files. Those with a timestamp
+  # have the form `<name>.<run_ts>.json` of a result file.
+  for name in (
+      f"run_metadata.{builders.RUN_TS}.json",
+      f"skip_report.{builders.RUN_TS}.md",
+      "result_summary.csv",
+      "scoring_disagreements.json",
+      "run_metadata.lock",
+  ):
+    (Path(folder) / name).write_text("{}")
+  write_outcome_report(folder)
+  # A subfolder is not read, also when a file in it is named as a result.
+  skills = Path(folder) / "hermes_skills"
+  skills.mkdir()
+  (skills / f"{sample_of('ST', 1)}.{builders.RUN_TS}.json").write_text("{")
 
   setting, collected = collect(folder)
 
   assert setting == "ST"
   assert collected.errors == []
-
-
-def test_a_model_folder_whose_result_cannot_be_read_is_not_selected(tmp_path):
-  folder = builders.write_evaluation(tmp_path, "ST", task_ids=ST_TASKS[:1])
-  broken = Path(folder) / "broken-model"
-  broken.mkdir()
-  (broken / f"{sample_of('ST', 1)}.{builders.RUN_TS}.json").write_text("{")
-
-  # By the model of its results the folder cannot be told; by name it can.
-  setting, collected = collect(folder, action_model=builders.ACTION_MODEL)
-  assert setting == "ST"
-  assert collected.errors == []
-
-  setting, collected = collect(folder, action_model="broken-model")
-  assert setting is None
-  assert collected.errors == [
-      "trial-ST: 1 cases cannot be read as result files (for example"
-      f" {sample_of('ST', 1)})"
-  ]
+  assert sorted(collected.tasks) == sorted(ST_TASKS[:2])
 
 
 SENSITIVE = {"the home directory of this machine": b"/home/trial"}
@@ -1128,20 +1086,16 @@ def test_a_folder_without_results_is_reported(tmp_path):
   setting, collected = collect(tmp_path / "trial-ST")
 
   assert setting is None
-  assert only_error(collected).startswith(
-      "trial-ST: expected the results of one model, found 0 (none)"
-  )
+  assert only_error(collected) == "trial-ST: no result files in its folder"
 
 
 def test_a_result_file_that_cannot_be_read_is_reported(tmp_path):
   folder = builders.write_evaluation(tmp_path, "ST", task_ids=ST_TASKS[:3])
-  model_folder = Path(folder) / builders.MODEL_DIR
-  (model_folder / f"{sample_of('ST', 1)}.{builders.RUN_TS}.json").write_text(
+  run_folder = Path(folder)
+  (run_folder / f"{sample_of('ST', 1)}.{builders.RUN_TS}.json").write_text(
       '{"schema_version": 1, "sample_id"'
   )
-  (model_folder / f"{sample_of('ST', 3)}.{builders.RUN_TS}.json").write_text(
-      "[]"
-  )
+  (run_folder / f"{sample_of('ST', 3)}.{builders.RUN_TS}.json").write_text("[]")
 
   setting, collected = collect(folder)
 
@@ -1154,11 +1108,14 @@ def test_a_result_file_that_cannot_be_read_is_reported(tmp_path):
 
 def test_a_file_that_is_not_a_sample_of_the_dataset_is_reported(tmp_path):
   folder = builders.write_evaluation(tmp_path, "ST", task_ids=ST_TASKS[:1])
-  (Path(folder) / builders.MODEL_DIR / "notes.json").write_text("{}")
+  # A result file of a task whose ID is not one of the released dataset.
+  (Path(folder) / "00002_Own-Task.json").write_text("{}")
 
   _, collected = collect(folder)
 
-  assert collected.errors == ["trial-ST: notes: not a sample of the dataset"]
+  assert collected.errors == [
+      "trial-ST: 00002_Own-Task: not a sample of the dataset"
+  ]
 
 
 def test_results_of_a_task_file_that_is_not_released_are_reported(tmp_path):

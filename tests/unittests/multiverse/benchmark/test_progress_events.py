@@ -389,18 +389,19 @@ def test_the_verdict_of_a_result(name):
 
 def test_verdicts_add_up_to_the_counts_of_the_end_of_run_summary(tmp_path):
   """A case passes for the display exactly when the summary counts it."""
-  model_dir = tmp_path / "run" / _MODEL
-  model_dir.mkdir(parents=True)
+  run_dir = tmp_path / "run"
+  run_dir.mkdir(parents=True)
   verdicts = []
-  for name, (changes, _, _) in _VERDICT_CASES.items():
-    result = _result(name, **changes)
-    (model_dir / f"{name}.json").write_text(json.dumps(result))
+  for position, (name, (changes, _, _)) in enumerate(_VERDICT_CASES.items()):
+    sample_id = f"{position:05d}_{name}"
+    result = _result(sample_id, **changes)
+    (run_dir / f"{sample_id}.json").write_text(json.dumps(result))
     verdicts.append(progress_events.result_verdict(result))
 
   output = io.StringIO()
   with contextlib.redirect_stdout(output):
-    csv_report.generate_full_csv("run", eval_dir=str(tmp_path / "run"))
-    csv_path = tmp_path / "run" / "result_summary_all_models.csv"
+    csv_report.generate_csv("run", eval_dir=str(run_dir))
+    csv_path = run_dir / "result_summary.csv"
     summary.summarize_results_from_csv(str(csv_path))
   counts = summary.model_statistics(pd.read_csv(csv_path))[_MODEL]
 
@@ -509,13 +510,13 @@ def test_case_finished_reports_the_published_result(pipe, tmp_path):
 def _selection(tmp_path):
   """A run with one reused case and four scheduled ones, one of each end."""
   eval_dir = tmp_path / "run"
-  reused = _write(eval_dir / _MODEL / "reused.json", _result("reused"))
+  reused = _write(eval_dir / "reused.json", _result("reused"))
   scored = _write(
-      eval_dir / _MODEL / "scored.json",
+      eval_dir / "scored.json",
       _result("scored", final_assertion_outcome=False),
   )
   skipped = _write(
-      eval_dir / _MODEL / "skipped.json",
+      eval_dir / "skipped.json",
       _result(
           "skipped",
           skipped=True,
@@ -530,14 +531,14 @@ def _selection(tmp_path):
       _task(scored, "scored", worker_status="success"),
       _task(skipped, "skipped", worker_status="error"),
       _task(
-          eval_dir / _MODEL / "failed.json",
+          eval_dir / "failed.json",
           "failed",
           worker_status="error",
           publication_status="not_attempted",
       ),
       # No worker took this case: it has no worker status.
       _task(
-          eval_dir / _MODEL / "waiting.json",
+          eval_dir / "waiting.json",
           "waiting",
           publication_status="not_attempted",
       ),
@@ -628,13 +629,14 @@ def test_a_complete_run_reports_the_counts_of_its_summary(pipe, tmp_path):
       if passed is not None
   ]
   selected_cases = []
-  for name in scored_names:
+  for position, name in enumerate(scored_names):
+    sample_id = f"{position:05d}_{name}"
     path = _write(
-        eval_dir / _MODEL / f"{name}.json",
-        _result(name, **_VERDICT_CASES[name][0]),
+        eval_dir / f"{sample_id}.json",
+        _result(sample_id, **_VERDICT_CASES[name][0]),
     )
     selected_cases.append({
-        "sample_id": name,
+        "sample_id": sample_id,
         "action_model": "alias",
         "model_dir": _MODEL,
         "scheduled": False,
@@ -643,8 +645,8 @@ def test_a_complete_run_reports_the_counts_of_its_summary(pipe, tmp_path):
         "result_path_at_start": str(path),
     })
   with contextlib.redirect_stdout(io.StringIO()):
-    csv_report.generate_full_csv("run", eval_dir=str(eval_dir))
-  csv_path = eval_dir / "result_summary_all_models.csv"
+    csv_report.generate_csv("run", eval_dir=str(eval_dir))
+  csv_path = eval_dir / "result_summary.csv"
   counts = summary.model_statistics(pd.read_csv(csv_path))[_MODEL]
 
   events.run_finished(
@@ -657,7 +659,7 @@ def test_a_complete_run_reports_the_counts_of_its_summary(pipe, tmp_path):
   finished = _lines(read_fd)[0]
   assert finished["declared"] == finished["scored"] == 7
   assert finished["models"] == [{
-      # The summary names a model by its result folder; the events name it as
+      # The summary names a model by its resolved name; the events name it as
       # the command did.
       "action_model": "alias",
       "scored": counts["total"],

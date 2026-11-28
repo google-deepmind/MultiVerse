@@ -49,6 +49,7 @@ class TestVerifierDimensions(unittest.TestCase):
     }]
     content = {
         "query": "Example task",
+        "model_name": model,
         "model_logs": [{
             "type": "ai",
             "data": {"content": "Traceback: retained execution diagnostic"},
@@ -69,9 +70,7 @@ class TestVerifierDimensions(unittest.TestCase):
         f"{model}_autorater_dblevel_votes": "3/3",
     }
     with tempfile.TemporaryDirectory() as directory:
-      model_dir = os.path.join(directory, model)
-      os.mkdir(model_dir)
-      result_path = os.path.join(model_dir, f"{sample_id}.json")
+      result_path = os.path.join(directory, f"{sample_id}.json")
       raw_result = json.dumps(content)
       with open(result_path, "w") as output:
         output.write(raw_result)
@@ -165,7 +164,7 @@ class TestLazyResultLoading(unittest.TestCase):
     self.addCleanup(temporary.cleanup)
     self.directory = temporary.name
     self.eval_dir = os.path.join(self.directory, "eval")
-    os.makedirs(os.path.join(self.eval_dir, "model"))
+    os.makedirs(self.eval_dir)
     environment = mock.patch.dict(
         os.environ,
         {
@@ -180,6 +179,7 @@ class TestLazyResultLoading(unittest.TestCase):
   def write_result(self, sample_id, **changes):
     content = {
         "query": "Read the message",
+        "model_name": "model",
         "available_apis": ["mail"],
         "model_logs": [
             {"type": "human", "data": {"content": "Read the message"}},
@@ -216,7 +216,7 @@ class TestLazyResultLoading(unittest.TestCase):
         "autorater_votes": [{"pass": 1, "dblevel": {"outcome": True}}],
         **changes,
     }
-    path = os.path.join(self.eval_dir, "model", sample_id + ".json")
+    path = os.path.join(self.eval_dir, sample_id + ".json")
     with open(path, "w") as output:
       json.dump(content, output)
     return path, content
@@ -229,7 +229,7 @@ class TestLazyResultLoading(unittest.TestCase):
     }
 
   def test_summary_does_not_materialize_large_json_fields(self):
-    path, original = self.write_result("first")
+    path, original = self.write_result("00001_first")
     with mock.patch.object(
         v.json, "load", side_effect=AssertionError("Full JSON load")
     ):
@@ -248,7 +248,7 @@ class TestLazyResultLoading(unittest.TestCase):
     )
     self.assertEqual(model["_function_calls"], [{"name": "mail_read"}] * 2)
     self.assertEqual(
-        data["csv_summary"]["first"]["model"]["autorater_votes"],
+        data["csv_summary"]["00001_first"]["model"]["autorater_votes"],
         original["autorater_votes"],
     )
     with open(path) as source:
@@ -264,8 +264,8 @@ class TestLazyResultLoading(unittest.TestCase):
         {"type": "ai", "data": {"content": "done"}},
         {"type": "human", "data": {"content": ""}},
     ]
-    self.write_result("recorded", model_logs=dialogue, number_of_turns=2)
-    self.write_result("unrecorded", model_logs=dialogue)
+    self.write_result("00001_recorded", model_logs=dialogue, number_of_turns=2)
+    self.write_result("00002_unrecorded", model_logs=dialogue)
 
     data = v.load_eval_data(self.eval_dir)
 
@@ -273,13 +273,13 @@ class TestLazyResultLoading(unittest.TestCase):
         sample["sample_id"]: sample["models"]["model"]["number_of_turns"]
         for sample in data["samples"]
     }
-    self.assertEqual(turns, {"recorded": 2, "unrecorded": 3})
+    self.assertEqual(turns, {"00001_recorded": 2, "00002_unrecorded": 3})
 
   def test_details_read_only_selected_files_and_preserve_display_overlay(self):
-    selected_path, selected = self.write_result("selected")
-    self.write_result("unselected")
+    selected_path, selected = self.write_result("00001_selected")
+    self.write_result("00002_unselected")
     data = self.full_data(v.load_eval_data(self.eval_dir))
-    cached = data["sample_index"]["selected"]["models"]["model"]
+    cached = data["sample_index"]["00001_selected"]["models"]["model"]
     cached["skipped"] = (
         True  # A published-display adapter can override metadata.
     )
@@ -290,7 +290,7 @@ class TestLazyResultLoading(unittest.TestCase):
         ),
         mock.patch.object(v.json, "load", wraps=json.load) as read,
     ):
-      response = v.app.test_client().get("/api/sample/selected")
+      response = v.app.test_client().get("/api/sample/00001_selected")
     self.assertEqual(response.status_code, 200)
     self.assertEqual(
         [call.args[0].name for call in read.call_args_list], [selected_path]
@@ -304,10 +304,10 @@ class TestLazyResultLoading(unittest.TestCase):
     self.assertEqual(detail["gold"], {"logs": ["gold"]})
     self.assertFalse(any(key.startswith("_") for key in model))
     self.assertNotIn("logs", cached)
-    self.assertNotIn("gold", data["sample_index"]["selected"])
+    self.assertNotIn("gold", data["sample_index"]["00001_selected"])
 
   def test_persistent_summary_reuse_and_source_invalidation(self):
-    self.write_result("first")
+    self.write_result("00001_first")
     first = v.load_eval_data(self.eval_dir)
     with mock.patch.object(
         v,
@@ -315,7 +315,7 @@ class TestLazyResultLoading(unittest.TestCase):
         side_effect=AssertionError("Rescanned result"),
     ):
       self.assertEqual(v.load_eval_data(self.eval_dir), first)
-    self.write_result("first", number_of_model_calls=12345)
+    self.write_result("00001_first", number_of_model_calls=12345)
     with mock.patch.object(
         v, "_read_result_summary", wraps=v._read_result_summary
     ) as scan:
@@ -326,9 +326,9 @@ class TestLazyResultLoading(unittest.TestCase):
     )
 
   def test_compact_analytics_match_original_trajectory_semantics(self):
-    self.write_result("first")
+    self.write_result("00001_first")
     data = self.full_data(v.load_eval_data(self.eval_dir))
-    data["csv_summary"]["first"]["model"].update({
+    data["csv_summary"]["00001_first"]["model"].update({
         "final_assertion_outcome": True,
         "autorater_dblevel_outcome": True,
     })
@@ -359,18 +359,22 @@ class TestLazyResultLoading(unittest.TestCase):
     )
 
   def test_csv_and_run_metadata_changes_invalidate_live_and_disk_cache(self):
-    self.write_result("first")
+    self.write_result("00001_first")
     v.load_eval_data(self.eval_dir)
     with mock.patch.object(v, "EVAL_DIRS", [self.eval_dir]):
       before = v._combined_signature()
       csv_path = os.path.join(self.eval_dir, "result_summary.csv")
       with open(csv_path, "w") as output:
-        output.write("sample_id,model_final_assertion_outcome\nfirst,False\n")
+        output.write(
+            "sample_id,model_final_assertion_outcome\n00001_first,False\n"
+        )
       after_csv = v._combined_signature()
       self.assertNotEqual(before, after_csv)
       updated = v.load_eval_data(self.eval_dir)
       self.assertIs(
-          updated["csv_summary"]["first"]["model"]["final_assertion_outcome"],
+          updated["csv_summary"]["00001_first"]["model"][
+              "final_assertion_outcome"
+          ],
           False,
       )
       with open(
@@ -384,7 +388,9 @@ class TestLazyResultLoading(unittest.TestCase):
       with open(
           os.path.join(self.eval_dir, "result_summary.csv"), "w"
       ) as output:
-        output.write("sample_id,model_final_assertion_outcome\nfirst,True\n")
+        output.write(
+            "sample_id,model_final_assertion_outcome\n00001_first,True\n"
+        )
       return {"samples": [], "csv_summary": {}}
 
     with (
@@ -459,12 +465,15 @@ class TestTerminationDisplay(unittest.TestCase):
 
     with tempfile.TemporaryDirectory() as directory:
       eval_dir = os.path.join(directory, "eval")
-      model_dir = os.path.join(eval_dir, "model")
-      os.makedirs(model_dir)
-      with open(os.path.join(model_dir, "readable.json"), "w") as output:
+      os.makedirs(eval_dir)
+      # The file that cannot be read is the first of the run. It is a result
+      # of the model that the readable file names.
+      with open(os.path.join(eval_dir, "00001_unreadable.json"), "w") as output:
+        output.write('{"sample_id": "00001_unreadable", ')
+      with open(os.path.join(eval_dir, "00002_readable.json"), "w") as output:
         json.dump(
             {
-                "sample_id": "readable",
+                "sample_id": "00002_readable",
                 "model_name": "model",
                 "query": "Task",
                 "final_assertion_outcome": True,
@@ -472,8 +481,6 @@ class TestTerminationDisplay(unittest.TestCase):
             },
             output,
         )
-      with open(os.path.join(model_dir, "unreadable.json"), "w") as output:
-        output.write('{"sample_id": "unreadable", ')
       environment = {
           "MULTIVERSE_VIEWER_CACHE_DIR": os.path.join(directory, "cache")
       }
@@ -481,17 +488,22 @@ class TestTerminationDisplay(unittest.TestCase):
         generate_csv("eval", force=True, eval_dir=eval_dir)
         data = v.load_eval_data(eval_dir)
 
-    metrics = data["csv_summary"]["unreadable"]["model"]
+    metrics = data["csv_summary"]["00001_unreadable"]["model"]
     self.assertIs(metrics["skipped"], True)
     self.assertEqual(metrics["termination_category"], "untyped_skip")
     self.assertEqual(metrics["termination_source"], "csv:untyped_skip")
     self.assertEqual(
-        data["csv_summary"]["readable"]["model"]["termination_category"],
+        data["csv_summary"]["00002_readable"]["model"]["termination_category"],
         "completed",
     )
-    models = {s["sample_id"]: s["models"]["model"] for s in data["samples"]}
-    self.assertIs(models["unreadable"]["skipped"], True)
-    self.assertNotIn("termination_category", models["unreadable"])
+    models = {s["sample_id"]: s["models"] for s in data["samples"]}
+    self.assertEqual(
+        {sample: list(columns) for sample, columns in models.items()},
+        {"00001_unreadable": ["model"], "00002_readable": ["model"]},
+    )
+    unreadable = models["00001_unreadable"]["model"]
+    self.assertIs(unreadable["skipped"], True)
+    self.assertNotIn("termination_category", unreadable)
 
   def test_typed_failure_classifies_skeleton_without_termination_reason(self):
     display = v._termination_display_fields({
@@ -822,10 +834,8 @@ class TestDbDiffView(unittest.TestCase):
     from unittest import mock
 
     eval_dir = tempfile.mkdtemp()
-    model_dir = os.path.join(eval_dir, "model-x")
-    os.makedirs(model_dir)
     for name, marker in files.items():
-      with open(os.path.join(model_dir, name), "w") as f:
+      with open(os.path.join(eval_dir, name), "w") as f:
         json.dump({"db_diff": marker}, f)
     meta = {"col": {"dir": eval_dir, "model_name": "model-x"}}
     with (
@@ -867,7 +877,7 @@ class TestIncompleteRun(unittest.TestCase):
     directory = tempfile.TemporaryDirectory()
     self.addCleanup(directory.cleanup)
     self.eval_dir = os.path.join(directory.name, "run")
-    os.makedirs(os.path.join(self.eval_dir, "model"))
+    os.makedirs(self.eval_dir)
     patches = (
         mock.patch.dict(
             os.environ,
@@ -893,9 +903,7 @@ class TestIncompleteRun(unittest.TestCase):
         "autorater_dblevel_outcome": True,
         "termination_reason": "completed",
     }
-    with open(
-        os.path.join(self.eval_dir, "model", "00001_scored.json"), "w"
-    ) as output:
+    with open(os.path.join(self.eval_dir, "00001_scored.json"), "w") as output:
       json.dump(result, output)
     self.report_path = os.path.join(
         self.eval_dir, "outcome_report.20261128_000000_000000-aaaaaaaa.json"
@@ -936,6 +944,38 @@ class TestIncompleteRun(unittest.TestCase):
     self.assertIs(
         data["csv_summary"]["00001_scored"]["model"]["final_assertion_outcome"],
         True,
+    )
+
+  def test_the_records_of_the_run_are_not_cases(self):
+    # The run keeps its records in the folder of its result files. Those with
+    # a timestamp have the form `<name>.<run_ts>.json` of a result file.
+    run_ts = "20261128_000000_000000-aaaaaaaa"
+    for record in (
+        "run_metadata.json",
+        f"run_metadata.{run_ts}.json",
+        "scoring_disagreements.json",
+        f"skip_report.{run_ts}.md",
+        "run_metadata.lock",
+    ):
+      with open(os.path.join(self.eval_dir, record), "w") as output:
+        output.write("{}")
+    skills = os.path.join(self.eval_dir, "hermes_skills")
+    os.makedirs(skills)
+    with open(
+        os.path.join(skills, f"00003_skill.{run_ts}.json"), "w"
+    ) as output:
+      json.dump({"sample_id": "00003_skill", "model_name": "model"}, output)
+
+    data = v._load_combined()
+
+    self.assertEqual(
+        [sample["sample_id"] for sample in data["samples"]],
+        ["00001_scored", "00002_lost"],
+    )
+    # The run is one column, under the model that its result file names.
+    self.assertEqual(
+        {key: meta["model_name"] for key, meta in data["models_meta"].items()},
+        {"model": "model"},
     )
 
   def test_case_without_result_file_is_shown_as_an_error(self):
@@ -1064,7 +1104,7 @@ class TestIncompleteRun(unittest.TestCase):
     self.assertNotIn("user_goals", scored)
 
   def test_user_goals_text_of_a_result_file_reaches_the_sample(self):
-    path = os.path.join(self.eval_dir, "model", "00001_scored.json")
+    path = os.path.join(self.eval_dir, "00001_scored.json")
     with open(path) as source:
       result = json.load(source)
     result["multiturn_info"] = "Get the deck assembled.\nDeck title: T-2"
@@ -1175,7 +1215,8 @@ class TestViewerAddress(unittest.TestCase):
         mock.patch.object(v.app, "run") as run,
         mock.patch.object(v, "EVAL_DIRS", []),
     ):
-      os.makedirs(os.path.join(directory, "model"))
+      with open(os.path.join(directory, "run_metadata.json"), "w") as output:
+        output.write("{}")
       v.main()
     return run.call_args.kwargs
 
@@ -1193,7 +1234,9 @@ class TestRunsNamedBeforeTheyStart(unittest.TestCase):
       started = os.path.join(directory, "started")
       later = os.path.join(directory, "later")
       if make_started:
-        os.makedirs(os.path.join(started, "model"))
+        os.makedirs(started)
+        with open(os.path.join(started, "run_metadata.json"), "w") as output:
+          output.write("{}")
       named = [f"{started},{later}"] if joined_by_comma else [started, later]
       with (
           mock.patch.object(sys, "argv", ["viewer", *named]),
@@ -1261,7 +1304,7 @@ class TestGroupsOfRuns(unittest.TestCase):
   def write_run(self, name, sample_id):
     """Write a started run with one scored case under the results directory."""
     run_dir = os.path.join(self.results, name)
-    os.makedirs(os.path.join(run_dir, "model"))
+    os.makedirs(run_dir)
     with open(os.path.join(run_dir, "run_metadata.json"), "w") as output:
       json.dump({"eval_name": name}, output)
     result = {
@@ -1274,7 +1317,7 @@ class TestGroupsOfRuns(unittest.TestCase):
         "autorater_dblevel_outcome": True,
         "termination_reason": "completed",
     }
-    path = os.path.join(run_dir, "model", f"{sample_id}.json")
+    path = os.path.join(run_dir, f"{sample_id}.json")
     with open(path, "w") as output:
       json.dump(result, output)
     return run_dir
@@ -1332,9 +1375,29 @@ class TestGroupsOfRuns(unittest.TestCase):
     self.assertEqual(
         payload["not_started_runs"], ["my-model/MT", "my-model/MTIF"]
     )
+    # Each run is one column: the model of its results in that run.
     self.assertEqual(
-        sorted(meta["eval_name"] for meta in payload["models_meta"].values()),
-        ["my-model/IF", "my-model/ST"],
+        payload["models_meta"],
+        {
+            "model · my-model/ST": {
+                "eval_name": "my-model/ST",
+                "model_name": "model",
+            },
+            "model · my-model/IF": {
+                "eval_name": "my-model/IF",
+                "model_name": "model",
+            },
+        },
+    )
+    self.assertEqual(
+        {
+            sample["sample_id"]: list(sample["models"])
+            for sample in payload["samples"]
+        },
+        {
+            "00001_st": ["model · my-model/ST"],
+            "00001_if": ["model · my-model/IF"],
+        },
     )
     self.assertEqual(
         {sample["sample_id"]: sample["runs"] for sample in payload["samples"]},

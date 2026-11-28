@@ -87,7 +87,7 @@ def _sample(tmp_path: Path, sample_id: str = "00012_case") -> str:
   return str(path)
 
 
-def _scored_payload(sample_id: str, model_name: str = "action-dir") -> dict:
+def _scored_payload(sample_id: str, model_name: str = "action-name") -> dict:
   return {
       "sample_id": sample_id,
       "model_name": model_name,
@@ -126,7 +126,7 @@ def _state_fetch_skip(
 ) -> dict:
   return {
       "sample_id": "00012_case",
-      "model_name": "action-dir",
+      "model_name": "action-name",
       "skipped": True,
       "skip_kind": "transient_infra",
       "failure_disposition": {
@@ -147,7 +147,7 @@ def _build(tmp_path: Path, *, sample_files=None, **overrides):
   stage_root = tmp_path / "stage"
   stage_root.mkdir()
   options = {
-      "resolved_model_names": {"action": "action-dir"},
+      "resolved_model_names": {"action": "action-name"},
       "results_dir": str(tmp_path / "results"),
       "stage_run_root": str(stage_root),
       "run_timestamp": "20260728_010203",
@@ -173,13 +173,13 @@ def _build(tmp_path: Path, *, sample_files=None, **overrides):
     )
 
 
-def test_resume_scans_each_model_directory_once(tmp_path):
+def test_resume_scans_the_folder_of_the_run_once(tmp_path):
   samples = []
   for index in range(12):
     directory = tmp_path / str(index)
     directory.mkdir()
     samples.append(_sample(directory, f"{index:05d}_case"))
-  result_dir = tmp_path / "results" / "eval" / "action-dir"
+  result_dir = tmp_path / "results" / "eval"
   result_dir.mkdir(parents=True)
   with mock.patch("os.listdir", wraps=os.listdir) as listdir:
     schedule = _build(tmp_path, sample_files=samples)
@@ -200,7 +200,7 @@ def test_missing_result_schedules_inference_and_exact_private_public_paths(
           "sample_file": schedule.tasks[0].sample_file,
           "sample_id": "00012_case",
           "action_model": "action",
-          "model_dir": "action-dir",
+          "model_dir": "action-name",
           "harness": "opencode",
           "agent": "harness_agent",
           "state_at_start": "retry_required",
@@ -229,10 +229,10 @@ def test_missing_result_schedules_inference_and_exact_private_public_paths(
   assert task.source_result_path is None
   assert case["publication"] is task.publication
   assert task.publication.stage_result_path.endswith(
-      "/results/eval/action-dir/00012_case.20260728_010203.json"
+      "/results/eval/00012_case.20260728_010203.json"
   )
   assert task.publication.final_result_path.endswith(
-      "/results/eval/action-dir/00012_case.20260728_010203.json"
+      "/results/eval/00012_case.20260728_010203.json"
   )
 
 
@@ -240,7 +240,7 @@ def test_identical_state_fetch_failure_across_passes_stops_requeueing(
     tmp_path,
 ):
   sample_file = _sample(tmp_path)
-  result_dir = tmp_path / "results" / "eval" / "action-dir"
+  result_dir = tmp_path / "results" / "eval"
   result_dir.mkdir(parents=True)
   payload = _state_fetch_skip(sample_file)
   for timestamp in ("20260727_000000", "20260728_000000"):
@@ -259,7 +259,7 @@ def test_state_fetch_failure_is_retried_until_a_second_matching_pass(
     tmp_path,
 ):
   sample_file = _sample(tmp_path)
-  result_dir = tmp_path / "results" / "eval" / "action-dir"
+  result_dir = tmp_path / "results" / "eval"
   result_dir.mkdir(parents=True)
   payload = _state_fetch_skip(sample_file)
   (result_dir / result_filename("00012_case", "20260727_000000")).write_text(
@@ -279,7 +279,7 @@ def test_state_fetch_failures_only_stabilize_for_matching_current_evidence(
     tmp_path, changed_evidence
 ):
   sample_file = _sample(tmp_path)
-  result_dir = tmp_path / "results" / "eval" / "action-dir"
+  result_dir = tmp_path / "results" / "eval"
   result_dir.mkdir(parents=True)
   older = _state_fetch_skip(sample_file)
   newer = _state_fetch_skip(sample_file)
@@ -344,7 +344,7 @@ def test_scheduled_identity_binds_task_without_api_archive_digest(tmp_path):
 
 
 def test_completed_result_is_not_scheduled(tmp_path):
-  result_dir = tmp_path / "results" / "eval" / "action-dir"
+  result_dir = tmp_path / "results" / "eval"
   result_dir.mkdir(parents=True)
   payload = _scored_payload("00012_case")
   (result_dir / result_filename("00012_case", "20260727_000000")).write_text(
@@ -366,7 +366,7 @@ def test_completed_result_is_not_scheduled(tmp_path):
 
 
 def test_current_score_identity_is_skipped_and_attested(tmp_path):
-  result_dir = tmp_path / "results" / "eval" / "action-dir"
+  result_dir = tmp_path / "results" / "eval"
   result_dir.mkdir(parents=True)
   (result_dir / result_filename("00012_case", "20260727_000000")).write_text(
       json.dumps(_scored_payload("00012_case")),
@@ -389,7 +389,7 @@ def test_current_score_identity_is_skipped_and_attested(tmp_path):
 
 
 def test_changed_scoring_inputs_rescore_without_repeating_inference(tmp_path):
-  result_dir = tmp_path / "results" / "eval" / "action-dir"
+  result_dir = tmp_path / "results" / "eval"
   result_dir.mkdir(parents=True)
   source = result_dir / result_filename("00012_case", "20260727_000000")
   source.write_text(json.dumps(_scored_payload("00012_case")), encoding="utf-8")
@@ -423,12 +423,12 @@ def test_changed_scoring_inputs_rescore_without_repeating_inference(tmp_path):
 def test_score_without_identity_is_rescored_without_new_inference(
     tmp_path,
 ):
-  result_dir = tmp_path / "results" / "eval" / "action-dir"
+  result_dir = tmp_path / "results" / "eval"
   result_dir.mkdir(parents=True)
   (result_dir / result_filename("00012_case", "20260727_000000")).write_text(
       json.dumps({
           "sample_id": "00012_case",
-          "model_name": "action-dir",
+          "model_name": "action-name",
           "model_logs": [{"type": "ai"}],
           "scored_at": "2026-07-27T00:00:00Z",
           "autorater_dblevel_result": "PASS",
@@ -458,17 +458,12 @@ def test_score_without_identity_is_rescored_without_new_inference(
 
 def test_vllm_profiles_cannot_resume_each_others_results(tmp_path):
   model = "vllm/CaseSensitive-Model"
-  local_dir = "vllm_local_CaseSensitive-Model__aaaaaaaaaaaa"
-  hosted_dir = "vllm_hosted_CaseSensitive-Model__bbbbbbbbbbbb"
-  result_dir = tmp_path / "results" / "eval" / local_dir
+  local_name = "vllm_local_CaseSensitive-Model__aaaaaaaaaaaa"
+  hosted_name = "vllm_hosted_CaseSensitive-Model__bbbbbbbbbbbb"
+  result_dir = tmp_path / "results" / "eval"
   result_dir.mkdir(parents=True)
   (result_dir / result_filename("00012_case", "20260727_000000")).write_text(
-      json.dumps({
-          "sample_id": "00012_case",
-          "model_logs": [{"type": "ai"}],
-          "scored_at": "2026-07-27T00:00:00Z",
-          "autorater_dblevel_outcome": True,
-      }),
+      json.dumps(_scored_payload("00012_case", model_name=local_name)),
       encoding="utf-8",
   )
   plan = RunPlan(
@@ -494,7 +489,7 @@ def test_vllm_profiles_cannot_resume_each_others_results(tmp_path):
     schedule = build_schedule(
         [_sample(tmp_path)],
         plan,
-        resolved_model_names={model: hosted_dir},
+        resolved_model_names={model: hosted_name},
         results_dir=str(tmp_path / "results"),
         stage_run_root=str(stage_root),
         run_timestamp="20260728_010203",
@@ -513,13 +508,12 @@ def test_vllm_profiles_cannot_resume_each_others_results(tmp_path):
   assert len(schedule.tasks) == 1
   assert schedule.tasks[0].do_inference is True
   assert schedule.tasks[0].source_result_path is None
-  assert hosted_dir in schedule.tasks[0].publication.final_result_path
-  assert local_dir not in schedule.tasks[0].publication.final_result_path
+  assert schedule.selected_cases[0]["model_dir"] == hosted_name
 
 
 def test_resumed_task_keeps_ordinal_from_complete_declared_selection(tmp_path):
   sample_files = []
-  result_dir = tmp_path / "results" / "eval" / "action-dir"
+  result_dir = tmp_path / "results" / "eval"
   result_dir.mkdir(parents=True)
   for ordinal in range(1, 6):
     sample_id = f"{ordinal:05d}_case"
@@ -543,7 +537,7 @@ def test_resumed_task_keeps_ordinal_from_complete_declared_selection(tmp_path):
     schedule = build_schedule(
         sample_files,
         _plan(),
-        resolved_model_names={"action": "action-dir"},
+        resolved_model_names={"action": "action-name"},
         results_dir=str(tmp_path / "results"),
         stage_run_root=str(stage_root),
         run_timestamp="20260728_010203",
@@ -565,7 +559,7 @@ def test_resumed_task_keeps_ordinal_from_complete_declared_selection(tmp_path):
 
 
 def test_identityless_resume_source_fails_closed_to_fresh_inference(tmp_path):
-  result_dir = tmp_path / "results" / "eval" / "action-dir"
+  result_dir = tmp_path / "results" / "eval"
   result_dir.mkdir(parents=True)
   (result_dir / result_filename("00012_case", "20260727_000000")).write_text(
       json.dumps(_scored_payload("00012_case")), encoding="utf-8"
@@ -589,7 +583,7 @@ def test_identityless_resume_source_fails_closed_to_fresh_inference(tmp_path):
 
 
 def test_successful_two_field_validator_is_rejected_for_reuse(tmp_path):
-  result_dir = tmp_path / "results" / "eval" / "action-dir"
+  result_dir = tmp_path / "results" / "eval"
   result_dir.mkdir(parents=True)
   (result_dir / result_filename("00012_case", "20260727_000000")).write_text(
       json.dumps(_scored_payload("00012_case")), encoding="utf-8"
@@ -615,7 +609,7 @@ def test_successful_two_field_validator_is_rejected_for_reuse(tmp_path):
 def test_compatible_provenance_drift_keeps_source_identity_through_worker(
     tmp_path,
 ):
-  result_dir = tmp_path / "results" / "eval" / "action-dir"
+  result_dir = tmp_path / "results" / "eval"
   result_dir.mkdir(parents=True)
   source_path = result_dir / result_filename("00012_case", "20260727_000000")
   source_identity = {
@@ -625,7 +619,7 @@ def test_compatible_provenance_drift_keeps_source_identity_through_worker(
   source_path.write_text(
       json.dumps({
           "sample_id": "00012_case",
-          "model_name": "action-dir",
+          "model_name": "action-name",
           "model_logs": [{"type": "ai"}],
           "final_assertion_outcome": True,
           "multiverse_inference_identity": source_identity,
@@ -662,7 +656,7 @@ def test_compatible_provenance_drift_keeps_source_identity_through_worker(
       mock.patch.object(task_worker, "stamp_inference_identity") as stamp,
   ):
     task_worker.run_task_worker(
-        task_queue, results_queue, 0, {"action": "action-dir"}
+        task_queue, results_queue, 0, {"action": "action-name"}
     )
 
   assert results_queue.get()[:3] == ("success", "00012_case", "action")
@@ -677,26 +671,70 @@ def test_compatible_provenance_drift_keeps_source_identity_through_worker(
   assert staged["multiverse_inference_identity"] != _INFERENCE_IDENTITY
 
 
+def _write_run_records(result_dir: Path) -> list[str]:
+  """Write the records a run keeps beside its result files; return them.
+
+  Those with a timestamp have the form `<name>.<run_ts>.json` of a result
+  file, and each holds what a scored result of the sample would hold.
+  """
+  names = [
+      "outcome_report.20260727_000000.json",
+      "result_summary.csv",
+      "run_metadata.20260727_000000.json",
+      "run_metadata.json",
+      "run_metadata.lock",
+      "scoring_disagreements.json",
+      "skip_report.20260727_000000.md",
+  ]
+  for name in names:
+    (result_dir / name).write_text(
+        json.dumps(_scored_payload("00012_case")), encoding="utf-8"
+    )
+  (result_dir / "hermes_skills").mkdir()
+  return sorted([*names, "hermes_skills"])
+
+
 def test_force_deletes_every_old_version_before_scheduling(tmp_path):
-  result_dir = tmp_path / "results" / "eval" / "action-dir"
+  result_dir = tmp_path / "results" / "eval"
   result_dir.mkdir(parents=True)
   for timestamp in ("20260726_000000", "20260727_000000"):
     (result_dir / result_filename("00012_case", timestamp)).write_text(
         json.dumps(_scored_payload("00012_case")),
         encoding="utf-8",
     )
+  # The result of a sample that this run does not select.
+  kept = result_filename("00013_other", "20260727_000000")
+  (result_dir / kept).write_text(
+      json.dumps(_scored_payload("00013_other")), encoding="utf-8"
+  )
+  records = _write_run_records(result_dir)
 
   schedule = _build(tmp_path, force=True)
 
   assert len(schedule.tasks) == 1
   assert schedule.tasks[0].do_inference is True
   assert list(result_dir.glob("00012_case*.json")) == []
+  # Only result files of the selected sample are deleted.
+  assert sorted(os.listdir(result_dir)) == sorted([kept, *records])
+
+
+def test_the_records_of_a_run_are_not_resumed_as_results(tmp_path):
+  result_dir = tmp_path / "results" / "eval"
+  result_dir.mkdir(parents=True)
+  _write_run_records(result_dir)
+
+  schedule = _build(tmp_path)
+
+  assert len(schedule.tasks) == 1
+  assert schedule.tasks[0].do_inference is True
+  assert schedule.selected_cases[0]["result_path_at_start"] is None
+  assert schedule.selected_cases[0]["state_at_start"] == "retry_required"
 
 
 def test_force_score_schedules_assertion_patch_without_touching_source(
     tmp_path,
 ):
-  result_dir = tmp_path / "results" / "eval" / "action-dir"
+  result_dir = tmp_path / "results" / "eval"
   result_dir.mkdir(parents=True)
   path = result_dir / result_filename("00012_case", "20260727_000000")
   source_identity = {
@@ -726,7 +764,7 @@ def test_force_score_schedules_assertion_patch_without_touching_source(
 def test_force_score_does_not_compare_old_and_current_inference_identity(
     tmp_path,
 ):
-  result_dir = tmp_path / "results" / "eval" / "action-dir"
+  result_dir = tmp_path / "results" / "eval"
   result_dir.mkdir(parents=True)
   path = result_dir / result_filename("00012_case", "20260727_000000")
   source_identity = {
@@ -751,7 +789,7 @@ def test_force_score_does_not_compare_old_and_current_inference_identity(
 
 
 def test_force_score_accepts_unattested_source_without_mutating_it(tmp_path):
-  result_dir = tmp_path / "results" / "eval" / "action-dir"
+  result_dir = tmp_path / "results" / "eval"
   result_dir.mkdir(parents=True)
   path = result_dir / result_filename("00012_case", "20260727_000000")
   path.write_text(json.dumps(_scored_payload("00012_case")), encoding="utf-8")
@@ -775,7 +813,7 @@ def test_force_score_accepts_unattested_source_without_mutating_it(tmp_path):
 def test_force_score_rejects_mismatched_payload_identity(
     tmp_path,
 ):
-  result_dir = tmp_path / "results" / "eval" / "action-dir"
+  result_dir = tmp_path / "results" / "eval"
   result_dir.mkdir(parents=True)
   path = result_dir / result_filename("00012_case", "20260727_000000")
   payload = _scored_payload("other-sample", model_name="other-model")
@@ -789,66 +827,59 @@ def test_force_score_rejects_mismatched_payload_identity(
   assert schedule.skipped_count == 1
 
 
+def _samples(tmp_path: Path, *sample_ids: str) -> list[str]:
+  """Write one sample file for each ID, each in a folder of its own."""
+  files = []
+  for sample_id in sample_ids:
+    directory = tmp_path / f"sample-{sample_id}"
+    directory.mkdir()
+    files.append(_sample(directory, sample_id))
+  return files
+
+
 def test_force_score_ignores_missing_and_typed_skipped_cells(tmp_path):
-  sample_id = "00012_case"
-  model_names = {
-      "action": "action-dir",
-      "skipped-action": "skipped-dir",
-      "missing-action": "missing-dir",
-  }
-  for action_model, model_dir in tuple(model_names.items())[:2]:
-    result_dir = tmp_path / "results" / "eval" / model_dir
-    result_dir.mkdir(parents=True)
-    payload = _scored_payload(sample_id, model_name=model_dir)
-    if action_model == "skipped-action":
-      payload = {
-          "sample_id": sample_id,
-          "model_name": model_dir,
-          "skipped": True,
-          "skip_kind": "setup_infrastructure",
-      }
+  result_dir = tmp_path / "results" / "eval"
+  result_dir.mkdir(parents=True)
+  for sample_id, payload in (
+      ("00012_case", _scored_payload("00012_case")),
+      (
+          "00013_skipped",
+          {
+              "sample_id": "00013_skipped",
+              "model_name": "action-name",
+              "skipped": True,
+              "skip_kind": "setup_infrastructure",
+          },
+      ),
+  ):
     (result_dir / result_filename(sample_id, "20260727_000000")).write_text(
         json.dumps(payload), encoding="utf-8"
     )
-
-  plan = RunPlan(**{
-      **_plan().__dict__,
-      "action_models": tuple(model_names),
-  })
-  stage_root = tmp_path / "stage"
-  stage_root.mkdir()
   messages = []
-  with mock.patch(
-      "multiverse.benchmark.scheduler.get_provider_for_model_ref",
-      return_value="provider",
-  ):
-    schedule = build_schedule(
-        [_sample(tmp_path, sample_id)],
-        plan,
-        resolved_model_names=model_names,
-        results_dir=str(tmp_path / "results"),
-        stage_run_root=str(stage_root),
-        run_timestamp="20260728_010203",
-        force=False,
-        force_score=True,
-        limit=None,
-        inference_identities={
-            action_model: _INFERENCE_IDENTITY for action_model in model_names
-        },
-        output=messages.append,
-    )
 
-  assert [task.action_model for task in schedule.tasks] == ["action"]
-  assert [case["action_model"] for case in schedule.selected_cases] == [
-      "action"
+  schedule = _build(
+      tmp_path,
+      sample_files=_samples(
+          tmp_path, "00012_case", "00013_skipped", "00014_missing"
+      ),
+      force_score=True,
+      output=messages.append,
+  )
+
+  assert [task.sample_id for task in schedule.tasks] == ["00012_case"]
+  assert [case["sample_id"] for case in schedule.selected_cases] == [
+      "00012_case"
   ]
   assert schedule.skipped_count == 2
   assert any("setup_infrastructure" in message for message in messages)
-  assert any("missing-action (missing)" in message for message in messages)
+  assert any(
+      "(00014_missing) and model action (missing)" in message
+      for message in messages
+  )
 
 
 def test_normal_resume_rejects_mismatched_payload_names(tmp_path):
-  result_dir = tmp_path / "results" / "eval" / "action-dir"
+  result_dir = tmp_path / "results" / "eval"
   result_dir.mkdir(parents=True)
   path = result_dir / result_filename("00012_case", "20260727_000000")
   payload = _scored_payload("other-sample", model_name="other-model")
@@ -864,53 +895,32 @@ def test_normal_resume_rejects_mismatched_payload_names(tmp_path):
 def test_force_score_schedules_all_scoreable_cells_without_mutating_sources(
     tmp_path,
 ):
-  sample_id = "00012_case"
-  model_names = {"action": "action-dir", "other-action": "other-dir"}
+  sample_ids = ("00012_case", "00013_other")
+  result_dir = tmp_path / "results" / "eval"
+  result_dir.mkdir(parents=True)
   before = {}
-  for action_model, model_dir in model_names.items():
-    result_dir = tmp_path / "results" / "eval" / model_dir
-    result_dir.mkdir(parents=True)
+  for sample_id in sample_ids:
     path = result_dir / result_filename(sample_id, "20260727_000000")
     path.write_text(
-        json.dumps(_scored_payload(sample_id, model_name=model_dir)),
+        json.dumps(_scored_payload(sample_id)),
         encoding="utf-8",
     )
-    before[action_model] = (path, path.read_bytes())
-
-  plan = RunPlan(**{
-      **_plan().__dict__,
-      "action_models": tuple(model_names),
-  })
-  stage_root = tmp_path / "stage"
-  stage_root.mkdir()
+    before[sample_id] = (path, path.read_bytes())
+  sample_files = _samples(tmp_path, *sample_ids)
 
   def validate(
-      _path: str, action_model: str, _sample_file: str
+      _path: str, _action_model: str, sample_file: str
   ) -> tuple[bool, str] | tuple[bool, str, dict]:
-    if action_model == "other-action":
+    if sample_file == sample_files[1]:
       return False, "inference identity differs in harness"
     return True, "", _INFERENCE_IDENTITY
 
-  with mock.patch(
-      "multiverse.benchmark.scheduler.get_provider_for_model_ref",
-      return_value="provider",
-  ):
-    schedule = build_schedule(
-        [_sample(tmp_path, sample_id)],
-        plan,
-        resolved_model_names=model_names,
-        results_dir=str(tmp_path / "results"),
-        stage_run_root=str(stage_root),
-        run_timestamp="20260728_010203",
-        force=False,
-        force_score=True,
-        limit=None,
-        inference_identities={
-            action_model: _INFERENCE_IDENTITY for action_model in model_names
-        },
-        resume_source_validator=validate,
-        output=mock.Mock(),
-    )
+  schedule = _build(
+      tmp_path,
+      sample_files=sample_files,
+      force_score=True,
+      resume_source_validator=validate,
+  )
 
   assert len(schedule.tasks) == 2
   assert all(task.recheck_assertion for task in schedule.tasks)
@@ -919,7 +929,7 @@ def test_force_score_schedules_all_scoreable_cells_without_mutating_sources(
 
 
 def test_result_with_wrong_or_missing_identity_is_retried(tmp_path):
-  result_dir = tmp_path / "results" / "eval" / "action-dir"
+  result_dir = tmp_path / "results" / "eval"
   result_dir.mkdir(parents=True)
   path = result_dir / result_filename("00012_case", "20260727_000000")
 
@@ -941,7 +951,7 @@ def test_result_with_wrong_or_missing_identity_is_retried(tmp_path):
 
 
 def test_non_object_result_is_retried_as_corrupt(tmp_path):
-  result_dir = tmp_path / "results" / "eval" / "action-dir"
+  result_dir = tmp_path / "results" / "eval"
   result_dir.mkdir(parents=True)
   path = result_dir / result_filename("00012_case", "20260727_000000")
   path.write_text("[]", encoding="utf-8")
@@ -954,45 +964,16 @@ def test_non_object_result_is_retried_as_corrupt(tmp_path):
   assert any("Corrupted or unreadable result" in line for line in messages)
 
 
-def test_limit_counts_samples_not_model_cells(tmp_path):
-  sample_a = _sample(tmp_path, "00012_case")
-  sample_b_path = tmp_path / "sample-b.json"
-  sample_b_path.write_text(
-      json.dumps({"sample_id": "00013_other"}), encoding="utf-8"
+def test_limit_counts_samples(tmp_path):
+  schedule = _build(
+      tmp_path,
+      sample_files=_samples(tmp_path, "00012_case", "00013_other"),
+      limit=1,
   )
-  plan = _plan()
-  plan = RunPlan(**{
-      **plan.__dict__,
-      "action_models": ("action", "other-action"),
-  })
-  stage_root = tmp_path / "stage"
-  stage_root.mkdir()
-  with mock.patch(
-      "multiverse.benchmark.scheduler.get_provider_for_model_ref",
-      return_value="provider",
-  ):
-    schedule = build_schedule(
-        [sample_a, str(sample_b_path)],
-        plan,
-        resolved_model_names={
-            "action": "action-dir",
-            "other-action": "other-dir",
-        },
-        results_dir=str(tmp_path / "results"),
-        stage_run_root=str(stage_root),
-        run_timestamp="20260728_010203",
-        force=False,
-        force_score=False,
-        limit=1,
-        output=mock.Mock(),
-    )
 
-  assert [task.sample_id for task in schedule.tasks] == [
-      "00012_case",
-      "00012_case",
-  ]
-  assert len(schedule.selected_cases) == 2
-  assert [task.selection_ordinal for task in schedule.tasks] == [1, 2]
+  assert [task.sample_id for task in schedule.tasks] == ["00012_case"]
+  assert len(schedule.selected_cases) == 1
+  assert [task.selection_ordinal for task in schedule.tasks] == [1]
 
 
 def test_published_inference_only_result_resumes_as_score_only(tmp_path):
@@ -1000,7 +981,7 @@ def test_published_inference_only_result_resumes_as_score_only(tmp_path):
   The next run must re-score it rather than repeat inference."""
   from multiverse.results.inference_identity import SCORING_IDENTITY_FIELD
 
-  result_dir = tmp_path / "results" / "eval" / "action-dir"
+  result_dir = tmp_path / "results" / "eval"
   result_dir.mkdir(parents=True)
   source = result_dir / result_filename("00012_case", "20260727_000000")
   inference_only = {

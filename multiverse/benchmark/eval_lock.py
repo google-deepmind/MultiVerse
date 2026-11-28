@@ -16,7 +16,7 @@
 
 An eval directory has one outcome gate and one set of aggregate files, owned by
 whichever invocation wrote the newest ``outcome_report``. Two invocations that
-share an eval name (even with disjoint ``--action_models``) supersede each
+share an eval name (even with disjoint ``--samples``) supersede each
 other's gate and interleave logs, so the loser fails with "summary publication
 gate was superseded" and its results are left unpublished. Hold an advisory
 lock for the life of the process so the second invocation stops at the start

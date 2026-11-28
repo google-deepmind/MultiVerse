@@ -464,32 +464,6 @@ def test_a_name_of_no_folder_is_reported_as_before(
     )
 
 
-def test_action_model_selects_the_model_to_submit(tmp_path, capsys, no_git):
-  folders = []
-  for setting in fmt.SETTINGS:
-    folders.append(builders.write_evaluation(tmp_path, setting))
-
-    def of_other_model(record):
-      for identity in (
-          "multiverse_inference_identity",
-          "multiverse_scoring_identity",
-      ):
-        record[identity]["action_model"] = "other_model"
-
-    builders.write_evaluation(
-        tmp_path, setting, model_dir="other-model", change=of_other_model
-    )
-
-  assert run_main(folders, tmp_path / "none") == 1
-  assert "select one with --action_model" in capsys.readouterr().out
-  assert not (tmp_path / "none").exists()
-
-  status = run_main(folders, tmp_path / "one", "--action_model", "other_model")
-
-  assert status == 0
-  assert score_file(tmp_path / "one")["run"]["action_model"] == "other_model"
-
-
 # ---------------------------------------------------------------------------
 # Evaluations that cannot be submitted.
 # ---------------------------------------------------------------------------
@@ -645,7 +619,6 @@ def test_help_describes_the_command(capsys, monkeypatch):
       "--model_developer",
       "--model_access",
       "--submitter",
-      "--action_model",
       "--output",
       "--publish",
       "--leaderboard_repo",

@@ -274,7 +274,7 @@ def render_commands(
       "eval",
       "--eval_name",
       eval_name_for(profile),
-      "--action_models",
+      "--action_model",
       alias,
   ]
   if remote:

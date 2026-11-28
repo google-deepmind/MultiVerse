@@ -82,7 +82,7 @@ from multiverse.harnesses.common.lifecycle import MULTIVERSE_RUN_STARTTIME
 from multiverse.harnesses.common.lifecycle import runtime_image_metadata
 from multiverse.harnesses.common.registry import HARNESS_NAMES
 from multiverse.harnesses.common.startup_admission import admission_policy_metadata
-from multiverse.model_registry.model_config import canonical_model_dir_name
+from multiverse.model_registry.model_config import canonical_model_name
 from multiverse.model_registry.model_config import capture_model_catalog_snapshot
 from multiverse.model_registry.model_config import get_model_api_key
 from multiverse.model_registry.model_config import get_model_configuration
@@ -106,6 +106,7 @@ from multiverse.results.metadata import git_head_info as _git_head_info
 from multiverse.results.metadata import run_snapshot_path as _run_snapshot_path
 from multiverse.results.metadata import update_run_snapshot as _update_run_snapshot
 from multiverse.results.publication import finalize_staged_tasks as _finalize_staged_tasks
+from multiverse.results.run_layout import check_evaluation_model
 from multiverse.results.run_layout import check_run_folder_is_free
 from multiverse.results.run_layout import RunFolderConflictError
 from multiverse.results.scoring_failure import PUBLISHED_INFERENCE_ONLY_STATUS
@@ -748,12 +749,6 @@ def _validate_hermes_si_causal_preflight(
   """Reject shared-pool configurations that cannot preserve causal order."""
   if plan.harness != "hermes" or not hermes_self_improving:
     return
-  if len(plan.action_models) != 1:
-    raise ValueError(
-        "Hermes self-improving mode requires exactly one action model because"
-        " every task in the run shares one persistent skills pool. Run each"
-        " action model in a separate eval with a separate pool."
-    )
   if selected_cases is None:
     return
 
@@ -1273,29 +1268,6 @@ def _preflight_sample_selection(args) -> None:
     sys.exit(1)
 
 
-def _reject_action_model_collisions(
-    action_models, *, vllm_profile: str | None = None
-) -> None:
-  """Reject aliases that would write into the same model result directory."""
-  by_directory = {}
-  for model in action_models:
-    directory = canonical_model_dir_name(model, vllm_profile=vllm_profile)
-    by_directory.setdefault(directory, []).append(model)
-  collisions = {
-      directory: models
-      for directory, models in by_directory.items()
-      if len(models) > 1
-  }
-  if collisions:
-    details = "; ".join(
-        f"{directory}: {', '.join(models)}"
-        for directory, models in sorted(collisions.items())
-    )
-    raise ValueError(
-        "Action models resolve to the same result directory: " + details
-    )
-
-
 def _print_api_key_for_model(
     role: str, model_name: str, *, vllm_profile: str | None = None
 ) -> None:
@@ -1339,9 +1311,9 @@ def _sanitize_eval_part(s):
 def generate_eval_name(args):
   """Build a default eval_name when --eval_name is not supplied.
 
-  Format: ``YYMMDD-{dataset}-{models}-{harness}[-{flags}]`` where:
+  Format: ``YYMMDD-{dataset}-{model}-{harness}[-{flags}]`` where:
     - dataset: short name of the --input dataset reference
-    - models:  action models, ``/`` -> ``-``, multiple joined by ``_``
+    - model:   the action model, ``/`` -> ``_``
     - harness: --harness value if set, else --agent with a trailing ``_agent``
                removed (``llm_agent`` -> ``llm``)
     - flags:   ``diuser`` when developer instructions go in the user turn
@@ -1354,9 +1326,7 @@ def generate_eval_name(args):
   )
   dataset = _sanitize_eval_part(sample_extraction.dataset_name(input_path))
 
-  models = "_".join(
-      _sanitize_eval_part(m.replace("/", "_")) for m in args.action_models
-  )
+  model = _sanitize_eval_part(args.action_model.replace("/", "_"))
 
   harness = getattr(args, "harness", None)
   if not harness:
@@ -1374,7 +1344,7 @@ def generate_eval_name(args):
     # of an A/B must be distinguishable from its directory name alone.
     flags.append("diuser")
 
-  return "-".join(p for p in [date, dataset, models, harness, *flags] if p)
+  return "-".join(p for p in [date, dataset, model, harness, *flags] if p)
 
 
 def _model_route_fingerprints(
@@ -2688,8 +2658,8 @@ def _main_impl(args):
     raw_vllm_profile = None
   try:
     args.vllm_profile = validate_vllm_selection(
-        tuple(args.action_models)
-        + (
+        (
+            str(args.action_model),
             str(args.user_simulator_model),
             str(
                 getattr(args, "verifier_model", None)
@@ -2731,16 +2701,6 @@ def _main_impl(args):
   # Resolve every role against one custom-catalog revision. Worker threads
   # inherit this value and evaluator containers receive the same snapshot.
   capture_model_catalog_snapshot()
-
-  # Distinct CLI aliases can resolve to the same model directory. Reject that
-  # before either task writes results into the shared location.
-  try:
-    _reject_action_model_collisions(
-        args.action_models, vllm_profile=args.vllm_profile
-    )
-  except ValueError as e:
-    logger.error(str(e))
-    sys.exit(1)
 
   sample_type = args.samples or None
 
@@ -2837,6 +2797,26 @@ def _main_impl(args):
       action_model_names=plan.action_models,
   )
 
+  # The name that every result of the run records as its model. Runner,
+  # container, and host-side scorer all use the canonical helper.
+  resolved_model_names = {
+      m: canonical_model_name(
+          m,
+          vllm_profile=plan.vllm_profile,
+          vllm_routing_fingerprint=(
+              vllm_routing.get("fingerprint") if vllm_routing else None
+          ),
+      )
+      for m in plan.action_models
+  }
+  # An evaluation is tied to one model. Stop before anything is written when
+  # its folder holds results of another one.
+  try:
+    for resolved_model_name in resolved_model_names.values():
+      check_evaluation_model(RESULTS_DIR, plan.eval_name, resolved_model_name)
+  except RunFolderConflictError as error:
+    raise SystemExit(str(error)) from error
+
   primary_runtime_images = _freeze_primary_runtime_images(args)
   # Do not rebuild every image a second time merely to attest it. The exact
   # IDs supplied by the launcher remain audit metadata.
@@ -2913,18 +2893,6 @@ def _main_impl(args):
   curator_usage_queue = Queue()
   curator_usage_events: list[dict] = []
 
-  # Pre-resolve model names via the canonical helper so runner, container,
-  # and host-side scorer all agree on the per-model results directory.
-  resolved_model_names = {
-      m: canonical_model_dir_name(
-          m,
-          vllm_profile=plan.vllm_profile,
-          vllm_routing_fingerprint=(
-              vllm_routing.get("fingerprint") if vllm_routing else None
-          ),
-      )
-      for m in plan.action_models
-  }
   inference_identities = {
       action_model: _resume_inference_identity_projection(
           run_metadata,
@@ -4117,7 +4085,7 @@ if __name__ == "__main__":
   _install_latched_termination_handlers()
   _start_launcher_watchdog_from_environment()
   parser = argparse.ArgumentParser(
-      description="Launch Docker evals for multiple models"
+      description="Evaluate one model on a dataset in Docker containers"
   )
   parser.add_argument(
       "--api_version",
@@ -4139,12 +4107,11 @@ if __name__ == "__main__":
       ),
   )
   parser.add_argument(
-      "--action_models",
-      nargs="+",
+      "--action_model",
       required=True,
       help=(
-          "Action models to evaluate: model aliases such as 'gpt_5_6_sol', or"
-          " provider/model references such as 'openai/gpt-5.6-sol'."
+          "The action model to evaluate: a model alias such as 'gpt_5_6_sol',"
+          " or a provider/model reference such as 'openai/gpt-5.6-sol'."
       ),
   )
   parser.add_argument(
@@ -4190,7 +4157,7 @@ if __name__ == "__main__":
       default=None,
       help=(
           "Name of the evaluation run. If omitted, a name is auto-generated as"
-          " YYMMDD-{dataset}-{models}-{harness}[-{flags}]."
+          " YYMMDD-{dataset}-{model}-{harness}[-{flags}]."
       ),
   )
   rerun_mode = parser.add_mutually_exclusive_group()

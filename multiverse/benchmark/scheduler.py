@@ -260,7 +260,9 @@ def build_schedule(
   cases: list[dict] = []
   selected_cases: list[dict] = []
   skipped_count = 0
-  result_indexes = {}
+  # The result files of the run are in its folder, indexed once.
+  result_dir = os.path.join(results_dir, plan.eval_name)
+  versions = result_versions_in_dir(result_dir)
 
   for queue_index, sample_file in enumerate(sample_files):
     if limit is not None and queue_index >= limit:
@@ -273,7 +275,7 @@ def build_schedule(
     )
     contamination_canary = _sample_contamination_canary(sample_file)
     for action_model in plan.action_models:
-      model_dir = resolved_model_names[action_model]
+      resolved_model_name = resolved_model_names[action_model]
       inference_identity = (
           {
               **inference_identities.get(action_model, {}),
@@ -290,15 +292,9 @@ def build_schedule(
           if scoring_identities is not None
           else None
       )
-      result_model_dir = os.path.join(results_dir, plan.eval_name, model_dir)
-      if result_model_dir not in result_indexes:
-        result_indexes[result_model_dir] = result_versions_in_dir(
-            result_model_dir
-        )
-      versions = result_indexes[result_model_dir]
 
       if force:
-        removed = wipe_sample_results(result_model_dir, sample_id)
+        removed = wipe_sample_results(result_dir, sample_id)
         versions.pop(sample_id, None)
         if removed:
           output(
@@ -311,7 +307,7 @@ def build_schedule(
       result_state, existing = _existing_result_state(
           source_result,
           expected_sample_id=sample_id,
-          expected_model_name=model_dir,
+          expected_model_name=resolved_model_name,
       )
       if (
           not force
@@ -433,7 +429,8 @@ def build_schedule(
           "sample_file": sample_file,
           "sample_id": sample_id,
           "action_model": action_model,
-          "model_dir": model_dir,
+          # The records name the resolved model `model_dir`.
+          "model_dir": resolved_model_name,
           "harness": plan.harness,
           "agent": plan.agent,
           "state_at_start": result_state or "retry_required",
@@ -493,7 +490,10 @@ def build_schedule(
       )
 
       stage_dir = tempfile.mkdtemp(
-          prefix=f"{_safe_path_part(model_dir)}-{_safe_path_part(sample_id)}-",
+          prefix=(
+              f"{_safe_path_part(resolved_model_name)}-"
+              f"{_safe_path_part(sample_id)}-"
+          ),
           dir=stage_run_root,
       )
       stage_results_dir = os.path.join(stage_dir, "results")
@@ -506,9 +506,9 @@ def build_schedule(
           stage_results_dir=stage_results_dir,
           stage_log_dir=stage_log_dir,
           stage_result_path=os.path.join(
-              stage_results_dir, plan.eval_name, model_dir, filename
+              stage_results_dir, plan.eval_name, filename
           ),
-          final_result_path=os.path.join(result_model_dir, filename),
+          final_result_path=os.path.join(result_dir, filename),
       )
       tasks.append(
           ScheduledTask(
@@ -536,7 +536,7 @@ def build_schedule(
           "sample_id": sample_id,
           "sample_index": sample_index,
           "action_model": action_model,
-          "model_dir": model_dir,
+          "model_dir": resolved_model_name,
           "verifier_model": plan.verifier_model,
           "verifier_provider": get_provider_for_model_ref(plan.verifier_model),
           "harness": plan.harness,

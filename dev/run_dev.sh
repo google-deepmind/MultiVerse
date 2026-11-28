@@ -214,11 +214,13 @@ echo "Extracting sample: $TASK_ID from $DATASET..."
 $PYTHON_CMD - "$DATASET" "$TASK_ID" "$TMP_SAMPLE_HOST" <<'PY'
 import sys
 import json
+from multiverse.benchmark.tasks import assign_sample_ids
 from multiverse.benchmark.tasks import parse_samples
 
 dataset, task_id_to_find, output_file = sys.argv[1:]
 
-all_tasks = parse_samples(dataset)
+# A result file is named by the sample ID: <position>_<task_id>.
+all_tasks = assign_sample_ids(parse_samples(dataset))
 
 found_task = None
 for task in all_tasks:
@@ -313,7 +315,7 @@ if [ "$AUTO_MODE" = true ]; then
     echo "============================================================"
     echo ""
     echo "Running evaluation..."
-    echo "Results will be saved to: ${HOST_PROJECT_ROOT}/output/dev_results/$CONTAINER_NAME/$MODEL_NAME/"
+    echo "Results will be saved to: ${HOST_PROJECT_ROOT}/output/dev_results/$EVAL_NAME/"
     echo ""
     
     docker exec "$CONTAINER_NAME" python -m multiverse.execution.worker \
@@ -333,10 +335,10 @@ if [ "$AUTO_MODE" = true ]; then
         echo "============================================================"
         echo ""
         echo "Results location:"
-        echo "  ${HOST_PROJECT_ROOT}/output/dev_results/$CONTAINER_NAME/<MODEL_NAME>/*.json"
+        echo "  ${HOST_PROJECT_ROOT}/output/dev_results/$EVAL_NAME/*.json"
         echo ""
         echo "View results:"
-        echo "  ls -lh ${HOST_PROJECT_ROOT}/output/dev_results/$CONTAINER_NAME"
+        echo "  ls -lh ${HOST_PROJECT_ROOT}/output/dev_results/$EVAL_NAME"
     else
         echo ""
         echo "============================================================"
@@ -361,7 +363,7 @@ echo "Your source code is mounted as volumes. Edit files on your host"
 echo "and changes will be reflected immediately inside the container."
 echo ""
 echo "Results will be saved to:"
-echo "  ${HOST_PROJECT_ROOT}/output/dev_results/$CONTAINER_NAME/$MODEL_NAME/*.json"
+echo "  ${HOST_PROJECT_ROOT}/output/dev_results/$EVAL_NAME/*.json"
 echo ""
 echo "Next steps:"
 echo ""
@@ -374,7 +376,7 @@ echo -e "       ${YELLOW}--action_model $MODEL_NAME \\\\${NC}"
 echo -e "       ${YELLOW}--eval_name $EVAL_NAME${NC}"
 echo ""
 echo "  3. View results on your host:"
-echo -e "     ${YELLOW}ls -lh ${HOST_PROJECT_ROOT}/output/dev_results/$CONTAINER_NAME/$MODEL_NAME/${NC}"
+echo -e "     ${YELLOW}ls -lh ${HOST_PROJECT_ROOT}/output/dev_results/$EVAL_NAME/${NC}"
 echo ""
 echo "  4. Stop the container when done:"
 echo -e "     ${YELLOW}docker stop $CONTAINER_NAME${NC}"

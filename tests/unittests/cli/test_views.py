@@ -329,7 +329,7 @@ def test_the_summary_has_a_row_for_each_setting_and_says_what_is_left():
       (
           "Evaluate the cases that are not scored; finished cases are reused",
           (
-              "multiverse eval --eval_name sol-validation --action_models"
+              "multiverse eval --eval_name sol-validation --action_model"
               " gpt_5_6_sol"
           ),
       ),
@@ -345,7 +345,7 @@ def test_the_commands_after_a_call_take_the_name_of_every_run():
   names = [f"my-model-{setting}" for setting in _SETTINGS]
 
   view, submit = views.result_commands("my-model", names)
-  quoted_view, with_model = views.result_commands(None, ["a b"], True)
+  quoted_view, _ = views.result_commands(None, ["a b"])
 
   assert view == (
       "multiverse view my-model-ST my-model-IF my-model-MT my-model-MTIF"
@@ -354,10 +354,8 @@ def test_the_commands_after_a_call_take_the_name_of_every_run():
       "multiverse submit my-model-ST my-model-IF my-model-MT my-model-MTIF"
       " --model_name "
   )
-  assert "--action_model" not in submit
-  # A name is quoted for the shell, and several action models need a choice.
+  # A name is quoted for the shell.
   assert quoted_view == "multiverse view 'a b'"
-  assert with_model.endswith(' --action_model "<action model>"')
 
 
 def test_four_complete_settings_can_be_viewed_and_submitted():
@@ -513,66 +511,10 @@ def test_results_of_earlier_runs_leave_the_pass_rate_open():
   ) in " ".join(text.split())
 
 
-def test_several_action_models_get_a_row_each():
-  info = preview.call_info(action_models=("first", "second"))
-  progress = EvaluationProgress([("ST", "a-ST")], 0.0)
-  progress.start_run(1, 1.0)
-  progress.apply(
-      _event(
-          "run_started",
-          eval_name="a-ST",
-          action_models=["first", "second"],
-          scheduled=4,
-          reused=0,
-          workers=2,
-      ),
-      1.0,
-  )
-  checks = {"final_assertion": True, "db_state": True}
-  for model, sample, passed in (
-      ("first", "00001_a", True),
-      ("second", "00001_a", False),
-      ("first", "00002_b", True),
-  ):
-    progress.apply(
-        _event(
-            "case_finished",
-            sample_id=sample,
-            action_model=model,
-            outcome="scored",
-            passed=passed,
-            checks=checks,
-            seconds=5,
-        ),
-        2.0,
-    )
-  progress.apply(
-      _event("case_started", sample_id="00002_b", action_model="second"), 3.0
-  )
-
-  live = _drawn(progress, 10.0, info=info)
-
-  assert "first, second" in live
-  assert "first 2/2   second 0/1" in live
-  assert re.search(r"00002_b\s+second\s+agent\s+0:07", live)
-  assert re.search(r"00001_a\s+second\s+✓\s+✓\s+·\s+·\s+fail", live)
-
-  progress.finish_run(130, True, 11.0)
-  progress.finish()
-  text = _summary(progress, info=info)
-
-  rows = [line.split() for line in text.splitlines() if line.startswith("ST ")]
-  assert [row[:5] for row in rows] == [
-      ["ST", "first", "2", "2", "100.0%"],
-      ["ST", "second", "1", "0", "0.0%"],
-  ]
-  assert "ST: interrupted after 3 of 4 cases." in text
-
-
 def test_an_input_dataset_is_one_run_without_setting_names():
   info = CallInfo(
       eval_name="my-run",
-      action_models=("model",),
+      action_model="model",
       dataset="dataset /data/tasks.parquet",
       harness=None,
       log_path="output/logs/eval_console.log",

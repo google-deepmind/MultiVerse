@@ -1,0 +1,30 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+"""Keep the command-line tests away from the results of this checkout."""
+
+from unittest import mock
+
+from multiverse_cli import commands
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def no_results_directory_is_read():
+  """`multiverse eval` reads the results directory for the model of a name.
+
+  A test that is about that check replaces this stand-in with its own.
+  """
+  with mock.patch.object(commands, "_preflight_evaluation_model_or_exit"):
+    yield

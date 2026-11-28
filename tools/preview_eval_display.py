@@ -73,15 +73,15 @@ _RUNNER_OUTPUT = (
 )
 
 
-def call_info(action_models=(_MODEL,)) -> CallInfo:
+def call_info() -> CallInfo:
   """Returns the fixed description of the scripted call."""
   return CallInfo(
       eval_name=_NAME,
-      action_models=tuple(action_models),
+      action_model=_MODEL,
       dataset="MultiVerse v1.1.0 validation",
       harness=None,
       log_path="output/logs/eval_console_20261128_101502_114201.log",
-      command=f"multiverse eval --eval_name {_NAME} --action_models {_MODEL}",
+      command=f"multiverse eval --eval_name {_NAME} --action_model {_MODEL}",
   )
 
 

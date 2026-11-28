@@ -28,9 +28,8 @@ from multiverse.results import csv_report as generate_csv
 def _write_result_json(
     directory: str, sample_id: str, model_name: str, **extra
 ):
-  """Write a result JSON under <directory>/<model>/<sample>.json."""
-  model_dir = os.path.join(directory, model_name)
-  os.makedirs(model_dir, exist_ok=True)
+  """Write a result JSON of `model_name` as <directory>/<sample>.json."""
+  os.makedirs(directory, exist_ok=True)
   payload = {
       "sample_id": sample_id,
       "query": f"query for {sample_id}",
@@ -38,54 +37,61 @@ def _write_result_json(
       "final_assertion_outcome": True,
       **extra,
   }
-  with open(os.path.join(model_dir, f"{sample_id}.json"), "w") as f:
+  with open(os.path.join(directory, f"{sample_id}.json"), "w") as f:
     json.dump(payload, f)
 
 
 class TestListJsonFiles(unittest.TestCase):
 
-  def test_finds_nested_json(self):
+  def test_finds_the_result_files_of_the_folder(self):
     with tempfile.TemporaryDirectory() as td:
-      target = os.path.join(td, "model", "x.json")
-      os.makedirs(os.path.dirname(target))
+      target = os.path.join(td, "00001_x.json")
       with open(target, "w") as file:
-        json.dump({"sample_id": "x", "model_name": "model"}, file)
+        json.dump({"sample_id": "00001_x", "model_name": "model"}, file)
       with open(os.path.join(td, "run_report.json"), "w") as file:
         json.dump({"publication_gate_passed": True}, file)
       open(os.path.join(td, "not_json.txt"), "w").close()
       results = generate_csv.list_json_files(td)
-      self.assertIn(target, results)
-      self.assertNotIn(os.path.join(td, "run_report.json"), results)
-      # non-json filtered out
-      self.assertTrue(all(r.endswith(".json") for r in results))
+      self.assertEqual(results, [target])
 
-  def test_excludes_timestamped_run_reports_and_non_sample_json(self):
+  def test_excludes_the_records_of_the_run_and_the_files_of_subfolders(self):
     with tempfile.TemporaryDirectory() as td:
-      _write_result_json(td, "sample-1", "modelA")
-      with open(
-          os.path.join(td, "outcome_report.20260731_120000.json"), "w"
-      ) as file:
-        json.dump(
-            {"publication_gate_passed": True, "attempted": 1, "scored": 1},
-            file,
-        )
-      os.makedirs(os.path.join(td, "modelA", "_sessions"))
-      with open(
-          os.path.join(td, "modelA", "_sessions", "trace.json"), "w"
-      ) as file:
+      _write_result_json(td, "00001_sample", "modelA")
+      # The records a run keeps beside its result files. Those with a
+      # timestamp have the form `<name>.<run_ts>.json` of a result file.
+      for record in (
+          "outcome_report.20260731_120000.json",
+          "run_metadata.20260731_120000.json",
+          "run_metadata.json",
+          "scoring_disagreements.json",
+      ):
+        with open(os.path.join(td, record), "w") as file:
+          json.dump(
+              {
+                  "publication_gate_passed": True,
+                  "attempted": 1,
+                  "scored": 1,
+                  "sample_id": record.split(".")[0],
+              },
+              file,
+          )
+      os.makedirs(os.path.join(td, "_sessions"))
+      with open(os.path.join(td, "_sessions", "trace.json"), "w") as file:
         json.dump({"session_id": "trace-only"}, file)
+      # A file in a subfolder is no result file, whatever its name.
+      _write_result_json(
+          os.path.join(td, "another-folder"), "00002_sample", "modelA"
+      )
 
       results = generate_csv.list_json_files(td)
 
       self.assertEqual(
-          [os.path.basename(path) for path in results], ["sample-1.json"]
+          [os.path.basename(path) for path in results], ["00001_sample.json"]
       )
 
   def test_excludes_json_whose_sample_id_disagrees_with_filename(self):
     with tempfile.TemporaryDirectory() as td:
-      model_dir = os.path.join(td, "modelA")
-      os.makedirs(model_dir)
-      with open(os.path.join(model_dir, "not-a-sample.json"), "w") as file:
+      with open(os.path.join(td, "00001_not-a-sample.json"), "w") as file:
         json.dump({"sample_id": "different", "model_name": "modelA"}, file)
 
       self.assertEqual(generate_csv.list_json_files(td), [])
@@ -126,40 +132,46 @@ class TestGenerateCsvEmptyDir(unittest.TestCase):
 
 class TestGenerateCsvHappyPath(unittest.TestCase):
 
-  def test_pivots_multiple_models_into_wide_format(self):
+  def test_one_row_for_each_sample_with_the_columns_of_the_model(self):
     with tempfile.TemporaryDirectory() as td:
       eval_dir = os.path.join(td, "my-eval")
       _write_result_json(
           eval_dir,
-          "s1",
+          "00001_s1",
           "modelA",
           autorater_dblevel_outcome=True,
       )
       _write_result_json(
           eval_dir,
-          "s1",
-          "modelB",
+          "00002_s2",
+          "modelA",
           autorater_dblevel_outcome=False,
       )
       with patch.object(generate_csv, "RESULTS_DIR", td):
         df = generate_csv.generate_csv("my-eval")
-      # one row per sample_id, columns suffixed by model name
-      self.assertEqual(len(df), 1)
-      self.assertEqual(df.iloc[0]["sample_id"], "s1")
-      cols = list(df.columns)
-      self.assertTrue(any("modelA_" in c for c in cols))
-      self.assertTrue(any("modelB_" in c for c in cols))
-      # both outcome columns exist (regex format details covered in
+      # one row per sample_id, columns prefixed by the name of the model
+      self.assertEqual(list(df["sample_id"]), ["00001_s1", "00002_s2"])
+      value_columns = [
+          column
+          for column in df.columns
+          if column not in ("sample_id", "query")
+      ]
+      self.assertTrue(value_columns)
+      self.assertTrue(
+          all(column.startswith("modelA_") for column in value_columns)
+      )
+      # the outcome column exists (regex format details covered in
       # test_csv_report.py).
-      self.assertIn("modelA_autorater_dblevel_outcome", cols)
-      self.assertIn("modelB_autorater_dblevel_outcome", cols)
+      self.assertEqual(
+          list(df["modelA_autorater_dblevel_outcome"]), [True, False]
+      )
 
   def test_skipped_skeleton_preserved(self):
     with tempfile.TemporaryDirectory() as td:
       eval_dir = os.path.join(td, "skip-eval")
       _write_result_json(
           eval_dir,
-          "s1",
+          "00001_s1",
           "modelA",
           skipped=True,
           skip_reason="timeout",
@@ -177,7 +189,7 @@ class TestGenerateCsvHappyPath(unittest.TestCase):
       eval_dir = os.path.join(td, "status-eval")
       _write_result_json(
           eval_dir,
-          "s1",
+          "00001_s1",
           "modelA",
           autorater_dimension_status={
               "dblevel": "scored",
@@ -207,41 +219,46 @@ class TestGenerateCsvHappyPath(unittest.TestCase):
       eval_dir = os.path.join(td, "ledger-eval")
       _write_result_json(
           eval_dir,
-          "hard-fail",
+          "00001_hard-fail",
           "modelA",
           final_assertion_outcome=False,
           autorater_dblevel_outcome=True,
       )
       _write_result_json(
           eval_dir,
-          "db-fail",
+          "00002_db-fail",
           "modelA",
           autorater_dblevel_outcome=False,
       )
       _write_result_json(
           eval_dir,
-          "rubrics-fail",
-          "modelB",
+          "00003_rubrics-fail",
+          "modelA",
           autorater_dblevel_outcome=True,
           autorater_rubrics_outcome=False,
       )
       _write_result_json(
           eval_dir,
-          "inspection-fail",
-          "modelB",
+          "00004_inspection-fail",
+          "modelA",
           autorater_dblevel_outcome=True,
           autorater_inspection_outcome=False,
       )
       _write_result_json(
           eval_dir,
-          "agrees",
-          "modelB",
+          "00005_agrees",
+          "modelA",
           autorater_dblevel_outcome=True,
           autorater_inspection_outcome=True,
       )
 
       with patch.object(generate_csv, "RESULTS_DIR", td):
         generate_csv.generate_csv("ledger-eval")
+        # The ledger that the summary wrote into the folder of the run is
+        # no result file of the next summary.
+        self.assertEqual(
+            len(generate_csv.generate_csv("ledger-eval", force=True)), 5
+        )
 
       with open(
           os.path.join(eval_dir, "scoring_disagreements.json"),
@@ -263,34 +280,35 @@ class TestGenerateCsvHappyPath(unittest.TestCase):
         },
     )
     self.assertEqual(
-        {(row["model_name"], row["sample_id"]) for row in ledger["records"]},
-        {
-            ("modelA", "hard-fail"),
-            ("modelA", "db-fail"),
-            ("modelB", "rubrics-fail"),
-            ("modelB", "inspection-fail"),
-        },
+        [(row["model_name"], row["sample_id"]) for row in ledger["records"]],
+        [
+            ("modelA", "00001_hard-fail"),
+            ("modelA", "00002_db-fail"),
+            ("modelA", "00003_rubrics-fail"),
+            ("modelA", "00004_inspection-fail"),
+        ],
     )
 
   def test_corrupted_json_surfaces_as_skipped_row(self):
     with tempfile.TemporaryDirectory() as td:
       eval_dir = os.path.join(td, "corrupt-eval")
-      _write_result_json(eval_dir, "s1", "modelA")
-      bad_dir = os.path.join(eval_dir, "modelA")
-      with open(os.path.join(bad_dir, "bad.json"), "w") as f:
+      _write_result_json(eval_dir, "00001_s1", "modelA")
+      with open(os.path.join(eval_dir, "00002_bad.json"), "w") as f:
         f.write("not json {")
       with patch.object(generate_csv, "RESULTS_DIR", td):
         df = generate_csv.generate_csv("corrupt-eval")
       # The unreadable file must stay VISIBLE as a skipped skeleton row —
       # silently dropping it would remove the sample from every denominator,
-      # quietly inflating pass rates.
+      # quietly inflating pass rates. It is a row of the model of the run,
+      # which the readable result names.
       self.assertEqual(len(df), 2)
       df = df.set_index("sample_id")
-      self.assertTrue(bool(df.loc["bad", "modelA_skipped"]))
+      self.assertTrue(bool(df.loc["00002_bad", "modelA_skipped"]))
       self.assertIn(
-          "unreadable result file", str(df.loc["bad", "modelA_skip_reason"])
+          "unreadable result file",
+          str(df.loc["00002_bad", "modelA_skip_reason"]),
       )
-      self.assertFalse(bool(df.loc["s1", "modelA_skipped"]))
+      self.assertFalse(bool(df.loc["00001_s1", "modelA_skipped"]))
 
 
 class TestDblevelOutcomeDerivation(unittest.TestCase):
@@ -311,7 +329,7 @@ class TestDblevelOutcomeDerivation(unittest.TestCase):
       # stored outcome wins, even over disagreeing text
       _write_result_json(
           eval_dir,
-          "s_stored",
+          "00001_stored",
           "m",
           autorater_dblevel_result="reasoning\nEvaluation: CORRECT_CHANGES",
           autorater_dblevel_outcome=False,
@@ -319,34 +337,34 @@ class TestDblevelOutcomeDerivation(unittest.TestCase):
       # no stored outcome: recompute from rater text
       _write_result_json(
           eval_dir,
-          "s_text_pass",
+          "00002_text_pass",
           "m",
           autorater_dblevel_result="reasoning\nEvaluation: CORRECT_CHANGES",
       )
       _write_result_json(
           eval_dir,
-          "s_text_fail",
+          "00003_text_fail",
           "m",
           autorater_dblevel_result="reasoning\nEvaluation: INCORRECT_CHANGES",
       )
       # inputs-only: never scored — must stay NaN, not False
-      _write_result_json(eval_dir, "s_unscored", "m")
+      _write_result_json(eval_dir, "00004_unscored", "m")
       # rater error text instead of a verdict (e.g. a timeout message): NaN,
       # not a DB-state failure
       _write_result_json(
           eval_dir,
-          "s_error_text",
+          "00005_error_text",
           "m",
           autorater_dblevel_result="ERROR: Database level evaluation timed out",
       )
 
       df = self._generate(td).set_index("sample_id")
       col = "m_autorater_dblevel_outcome"
-      self.assertEqual(df.loc["s_stored", col], False)
-      self.assertEqual(df.loc["s_text_pass", col], True)
-      self.assertEqual(df.loc["s_text_fail", col], False)
-      self.assertTrue(pd.isna(df.loc["s_unscored", col]))
-      self.assertTrue(pd.isna(df.loc["s_error_text", col]))
+      self.assertEqual(df.loc["00001_stored", col], False)
+      self.assertEqual(df.loc["00002_text_pass", col], True)
+      self.assertEqual(df.loc["00003_text_fail", col], False)
+      self.assertTrue(pd.isna(df.loc["00004_unscored", col]))
+      self.assertTrue(pd.isna(df.loc["00005_error_text", col]))
 
   def test_inspection_and_rubrics_error_text_is_nan_not_false(self):
     import pandas as pd
@@ -355,7 +373,7 @@ class TestDblevelOutcomeDerivation(unittest.TestCase):
       eval_dir = os.path.join(td, "eval")
       _write_result_json(
           eval_dir,
-          "s_ok",
+          "00001_ok",
           "m",
           autorater_inspection_result='{"responses_are_same": true}',
           autorater_rubrics_result="Evaluation: SATISFIES_ALL_EXPECTATIONS",
@@ -364,7 +382,7 @@ class TestDblevelOutcomeDerivation(unittest.TestCase):
       # must be excluded (NaN), not an explicit fail
       _write_result_json(
           eval_dir,
-          "s_err",
+          "00002_err",
           "m",
           autorater_inspection_result=(
               "Gemini API call timed out after 240s for model x"
@@ -373,12 +391,16 @@ class TestDblevelOutcomeDerivation(unittest.TestCase):
       )
 
       df = self._generate(td).set_index("sample_id")
-      self.assertEqual(df.loc["s_ok", "m_autorater_inspection_outcome"], True)
-      self.assertEqual(df.loc["s_ok", "m_autorater_rubrics_outcome"], True)
-      self.assertTrue(
-          pd.isna(df.loc["s_err", "m_autorater_inspection_outcome"])
+      self.assertEqual(
+          df.loc["00001_ok", "m_autorater_inspection_outcome"], True
       )
-      self.assertTrue(pd.isna(df.loc["s_err", "m_autorater_rubrics_outcome"]))
+      self.assertEqual(df.loc["00001_ok", "m_autorater_rubrics_outcome"], True)
+      self.assertTrue(
+          pd.isna(df.loc["00002_err", "m_autorater_inspection_outcome"])
+      )
+      self.assertTrue(
+          pd.isna(df.loc["00002_err", "m_autorater_rubrics_outcome"])
+      )
 
 
 if __name__ == "__main__":

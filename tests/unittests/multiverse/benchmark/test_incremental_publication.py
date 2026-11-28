@@ -149,13 +149,7 @@ def test_fifty_completed_results_survive_interrupt_and_resume_only_unfinished(
     tmp_path, schedule_factory
 ):
   tasks, _, stage_root = schedule_factory(51)
-  older = (
-      tmp_path
-      / "results"
-      / "eval"
-      / "model"
-      / "00000_case.20260918_120000.json"
-  )
+  older = tmp_path / "results" / "eval" / "00000_case.20260918_120000.json"
   older.parent.mkdir(parents=True)
   older.write_bytes(b'{"older": "published result"}')
   old_bytes = older.read_bytes()
@@ -294,8 +288,11 @@ def test_resumed_interruption_preserves_full_declared_selection(
   assert persisted["declared_matrix_fully_scored"] is False
   assert persisted["publication_gate_passed"] is False
   assert persisted["interruption"]["reason"] == "operator_interrupt"
+  # The result files; the outcome reports of the two invocations lie beside
+  # them.
   assert (
-      len(list((tmp_path / "results" / "eval" / "model").glob("*.json"))) == 18
+      len(list((tmp_path / "results" / "eval").glob("[0-9]*_case.*.json")))
+      == 18
   )
 
 

@@ -855,7 +855,7 @@ def preflight_selected_vllm(
   # Attached after the fingerprint. It describes the models as this server
   # serves them now. A server restarted with another context window or vLLM
   # version, or a model file with an edited `deployment` section, is the same
-  # route, with the same fingerprint and the same result folder.
+  # route, with the same fingerprint and the same model name.
   routing["endpoints"] = [
       {
           **record,

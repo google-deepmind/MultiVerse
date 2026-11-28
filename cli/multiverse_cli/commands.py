@@ -48,6 +48,7 @@ from multiverse_cli.runtime import normalize_data_version as _normalize_data_ver
 from multiverse_cli.runtime import normalize_input_reference as _normalize_input_reference
 from multiverse_cli.runtime import parse_task_settings as _parse_task_settings
 from multiverse_cli.runtime import preflight_dataset_or_exit as _preflight_dataset_or_exit
+from multiverse_cli.runtime import preflight_evaluation_model_or_exit as _preflight_evaluation_model_or_exit
 from multiverse_cli.runtime import preflight_samples_or_exit as _preflight_samples_or_exit
 from multiverse_cli.runtime import released_dataset_reference as _released_dataset_reference
 from multiverse_cli.runtime import require_docker_image_id as _require_docker_image_id
@@ -155,9 +156,9 @@ def _check_default_settings_or_exit(model_names, opencode_models=()):
   same way. The check decides which references have no configuration, so
   nothing is started for a run that names aliases only.
 
-  `opencode_models` are the action models of a run under OpenCode. OpenCode
-  needs the limits of a model, which have no default, so one of them without
-  a configuration stops the command here as well.
+  `opencode_models` holds the action model of a run under OpenCode. OpenCode
+  needs the limits of a model, which have no default, so an action model
+  without a configuration stops the command here as well.
 
   Returns what the check found that the run has to use (for example that a
   provider takes no temperature), as JSON text, or None when there is nothing.
@@ -622,18 +623,18 @@ def cli():
     "--eval_name",
     default=None,
     help=(
-        "Name for the evaluation run. A task setting of the released dataset"
-        " is saved as <eval_name>/<SETTING>. If omitted, an auto-generated"
-        " name is used: YYMMDD-{dataset}-{models}-{harness}[-{flags}]."
+        "Name for the evaluation, which holds the results of one model. A"
+        " task setting of the released dataset is saved as"
+        " <eval_name>/<SETTING>. If omitted, an auto-generated name is used:"
+        " YYMMDD-{dataset}-{model}-{harness}[-{flags}]."
     ),
 )
 @click.option(
-    "--action_models",
+    "--action_model",
     required=True,
     help=(
-        "Comma-separated action models to evaluate: model aliases such as"
-        " 'gpt_5_6_sol', or provider/model references such as"
-        " 'openai/gpt-5.6-sol'."
+        "The action model to evaluate: a model alias such as 'gpt_5_6_sol',"
+        " or a provider/model reference such as 'openai/gpt-5.6-sol'."
     ),
 )
 @click.option(
@@ -838,7 +839,7 @@ def cli():
 @_api_version_option
 def eval(
     eval_name,
-    action_models,
+    action_model,
     vllm_profile,
     vllm_host,
     vllm_port,
@@ -874,9 +875,8 @@ def eval(
   runs = _evaluation_runs(
       eval_name, input_path, settings, data_version, samples
   )
-  models_list = [model.strip() for model in action_models.split(",")]
   vllm_profile = _validate_vllm_cli_selection(
-      [*models_list, user_simulator_model, verifier_model], vllm_profile
+      [action_model, user_simulator_model, verifier_model], vllm_profile
   )
   if not no_sync:
     check_uv_installed()
@@ -896,13 +896,19 @@ def eval(
       _preflight_dataset_or_exit(reference)
     _preflight_samples_or_exit(samples, reference)
 
+  # An evaluation is tied to one model. The resolved name of a run with a
+  # self-hosted model contains the fingerprint of its vLLM route, which the
+  # runner computes, so the runner makes the check for such a run.
+  if eval_name and vllm_profile is None:
+    _preflight_evaluation_model_or_exit(runs[0][2], action_model)
+
   # The check asks the provider itself, so it also holds for a model that a
   # harness calls: the harness reads the same default settings.
   resolved_default_settings = None
   if not no_model_check:
     resolved_default_settings = _check_default_settings_or_exit(
-        [*models_list, user_simulator_model, verifier_model],
-        opencode_models=models_list if harness == "opencode" else (),
+        [action_model, user_simulator_model, verifier_model],
+        opencode_models=[action_model] if harness == "opencode" else (),
     )
 
   # In a terminal the output from here on goes to a console log and the
@@ -912,7 +918,7 @@ def eval(
       _evaluation_display(
           runs,
           eval_name=eval_name,
-          action_models=models_list,
+          action_model=action_model,
           harness=harness,
           full_output=full_output,
       )
@@ -1045,8 +1051,8 @@ def eval(
         agent,
         "--user_simulator_model",
         user_simulator_model,
-        "--action_models",
-        *models_list,
+        "--action_model",
+        action_model,
     ]
 
     if vllm_profile:

@@ -29,7 +29,7 @@ from multiverse_cli.route_policy import VERTEX_PROVIDER_ALIASES
 from multiverse.credentials.environment import VertexRoutingUnsupportedError
 from multiverse.credentials.views import LOCAL_VLLM_BASE_SETTING
 from multiverse.model_registry import model_config
-from multiverse.model_registry.model_config import canonical_model_dir_name
+from multiverse.model_registry.model_config import canonical_model_name
 from multiverse.model_registry.model_config import get_model_api_key
 from multiverse.model_registry.model_config import get_model_configuration
 from multiverse.model_registry.model_config import get_provider_for_model_ref
@@ -885,13 +885,13 @@ class TestGetModelConfiguration(unittest.TestCase):
     finally:
       get_model_configuration.cache_clear()
 
-  def test_transport_aware_result_directory_names_do_not_collide(self):
-    native = canonical_model_dir_name("openai/gpt-new")
-    litellm = canonical_model_dir_name("litellm/openai/gpt-new")
-    local = canonical_model_dir_name(
+  def test_transport_aware_model_names_do_not_collide(self):
+    native = canonical_model_name("openai/gpt-new")
+    litellm = canonical_model_name("litellm/openai/gpt-new")
+    local = canonical_model_name(
         "vllm/gpt-new", vllm_profile="local", vllm_routing_fingerprint="a" * 64
     )
-    hosted = canonical_model_dir_name(
+    hosted = canonical_model_name(
         "vllm/gpt-new", vllm_profile="hosted", vllm_routing_fingerprint="b" * 64
     )
 
@@ -901,12 +901,12 @@ class TestGetModelConfiguration(unittest.TestCase):
     self.assertEqual(hosted, "vllm_hosted_gpt-new__bbbbbbbbbbbb")
     self.assertEqual(len({native, litellm, local, hosted}), 4)
 
-  def test_vllm_framework_route_binds_native_action_result_directory(self):
-    without_route = canonical_model_dir_name("openai/gpt-new")
-    profile_without_fingerprint = canonical_model_dir_name(
+  def test_vllm_framework_route_binds_native_action_model_name(self):
+    without_route = canonical_model_name("openai/gpt-new")
+    profile_without_fingerprint = canonical_model_name(
         "openai/gpt-new", vllm_profile="hosted"
     )
-    with_route = canonical_model_dir_name(
+    with_route = canonical_model_name(
         "openai/gpt-new",
         vllm_profile="hosted",
         vllm_routing_fingerprint="c" * 64,
@@ -916,49 +916,43 @@ class TestGetModelConfiguration(unittest.TestCase):
     self.assertEqual(profile_without_fingerprint, without_route)
     self.assertEqual(with_route, "openai_gpt-new__vllm_hosted__cccccccccccc")
 
-  def test_result_directory_without_vllm_route_keeps_canonical_identity(self):
+  def test_model_name_without_vllm_route_keeps_canonical_identity(self):
+    self.assertEqual(canonical_model_name("openai/gpt-new"), "openai_gpt-new")
     self.assertEqual(
-        canonical_model_dir_name("openai/gpt-new"), "openai_gpt-new"
-    )
-    self.assertEqual(
-        canonical_model_dir_name("litellm/openai/gpt-new"),
+        canonical_model_name("litellm/openai/gpt-new"),
         "litellm_openai_gpt-new",
     )
 
-  def test_result_directory_rejects_invalid_vllm_route_identity(self):
+  def test_model_name_rejects_invalid_vllm_route_identity(self):
     with self.assertRaisesRegex(ValueError, "requires a vLLM profile"):
-      canonical_model_dir_name(
-          "openai/gpt-new", vllm_routing_fingerprint="a" * 64
-      )
+      canonical_model_name("openai/gpt-new", vllm_routing_fingerprint="a" * 64)
     with self.assertRaisesRegex(ValueError, "profile must be one of"):
-      canonical_model_dir_name(
+      canonical_model_name(
           "openai/gpt-new",
           vllm_profile="remote",
           vllm_routing_fingerprint="a" * 64,
       )
     with self.assertRaisesRegex(ValueError, "SHA-256"):
-      canonical_model_dir_name(
+      canonical_model_name(
           "openai/gpt-new",
           vllm_profile="local",
           vllm_routing_fingerprint="not-a-digest",
       )
 
-  def test_invalid_vllm_references_never_become_result_directories(self):
+  def test_invalid_vllm_references_never_become_model_names(self):
     with self.assertRaisesRegex(ValueError, "unsupported vLLM prefix"):
-      canonical_model_dir_name("local_vllm/model", vllm_profile="local")
+      canonical_model_name("local_vllm/model", vllm_profile="local")
     with self.assertRaisesRegex(ValueError, "must be 'vllm/<model>'"):
-      canonical_model_dir_name("vllm/")
+      canonical_model_name("vllm/")
 
-  def test_vllm_result_directory_without_a_profile_is_the_local_one(self):
+  def test_vllm_model_name_without_a_profile_is_the_local_one(self):
     with patch.dict(os.environ):
       os.environ.pop("MULTIVERSE_VLLM_PROFILE", None)
       self.assertEqual(
-          canonical_model_dir_name("vllm/model"),
-          canonical_model_dir_name("vllm/model", vllm_profile="local"),
+          canonical_model_name("vllm/model"),
+          canonical_model_name("vllm/model", vllm_profile="local"),
       )
-      self.assertEqual(
-          canonical_model_dir_name("vllm/model"), "vllm_local_model"
-      )
+      self.assertEqual(canonical_model_name("vllm/model"), "vllm_local_model")
 
   def test_validate_vllm_selection_defaults_to_local(self):
     self.assertEqual(validate_vllm_selection(["vllm/model"], None), "local")

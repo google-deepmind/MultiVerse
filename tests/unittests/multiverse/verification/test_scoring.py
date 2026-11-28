@@ -778,7 +778,7 @@ class TestSaveInferenceResult(unittest.TestCase):
     as scored on a follow-up run."""
     with tempfile.TemporaryDirectory() as td:
       eval_data = {
-          "sample_id": "S001",
+          "sample_id": "00001_task",
           "query": "test query",
           "model_logs": [{
               "execution_successful": True,
@@ -791,18 +791,23 @@ class TestSaveInferenceResult(unittest.TestCase):
           # gold_diff omitted — the DiffCalculator format isn't this test's
           # subject, and without it preparation skips gold_final.
       }
-      out = save_inference_result(
-          eval_name="eval1",
-          resolved_model_name="some-model",
-          evaluation_data=eval_data,
-          user_simulator_model="user-sim-model",
-          results_dir=td,
-          agent_type="harness_agent",
+      with patch.dict(os.environ, {"MULTIVERSE_RUN_TS": "20260101_000000"}):
+        out = save_inference_result(
+            eval_name="eval1/ST",
+            resolved_model_name="some-model",
+            evaluation_data=eval_data,
+            user_simulator_model="user-sim-model",
+            results_dir=td,
+            agent_type="harness_agent",
+        )
+      # The result is saved in the folder of the run, named by its sample.
+      self.assertEqual(
+          out,
+          os.path.join(td, "eval1", "ST", "00001_task.20260101_000000.json"),
       )
-      self.assertIsNotNone(out)
       with open(out) as f:
         payload = json.load(f)
-      self.assertEqual(payload["sample_id"], "S001")
+      self.assertEqual(payload["sample_id"], "00001_task")
       self.assertEqual(payload["model_name"], "some-model")
       self.assertEqual(payload["api_version"], APPROVED_TOOL_VERSION)
       self.assertEqual(payload["agent"], "harness_agent")
@@ -1603,28 +1608,58 @@ class TestWipeHelpers(unittest.TestCase):
   def test_wipe_removes_all_versions_of_only_that_sample(self):
     from multiverse.results.paths import wipe_sample_results
 
+    # The records that a run keeps in the folder of its result files.
+    records = [
+        "outcome_report.20260101_000000.json",
+        "result_summary.csv",
+        "run_metadata.20260101_000000.json",
+        "run_metadata.json",
+        "run_metadata.lock",
+        "scoring_disagreements.json",
+        "skip_report.20260101_000000.md",
+    ]
     with tempfile.TemporaryDirectory() as td:
       for name in (
-          "S1.json",  # un-timestamped
-          "S1.20260101_000000.json",
-          "S1.20260102_000000.json",
-          "S2.20260101_000000.json",
-          "run_metadata.json",
-          "run_metadata.20260101_000000.json",
+          "00001_a.json",  # un-timestamped
+          "00001_a.20260101_000000.json",
+          "00001_a.20260102_000000.json",
+          "00002_b.20260101_000000.json",
+          *records,
       ):
         with open(os.path.join(td, name), "w") as f:
           json.dump({}, f)
-      removed = wipe_sample_results(td, "S1")
+      os.mkdir(os.path.join(td, "hermes_skills"))
+      removed = wipe_sample_results(td, "00001_a")
       self.assertEqual(removed, 3)
       remaining = sorted(os.listdir(td))
       self.assertEqual(
           remaining,
-          [
-              "S2.20260101_000000.json",
-              "run_metadata.20260101_000000.json",
-              "run_metadata.json",
-          ],
+          sorted(["00002_b.20260101_000000.json", "hermes_skills", *records]),
       )
+
+  def test_wipe_never_removes_a_record_of_the_run(self):
+    from multiverse.results.paths import wipe_sample_results
+
+    # The name of a record with a timestamp has the form of a result file of
+    # a sample named after the record.
+    with tempfile.TemporaryDirectory() as td:
+      for name in (
+          "outcome_report.20260101_000000.json",
+          "run_metadata.20260101_000000.json",
+          "run_metadata.json",
+          "scoring_disagreements.json",
+      ):
+        with open(os.path.join(td, name), "w") as f:
+          json.dump({}, f)
+      before = sorted(os.listdir(td))
+      for sample in (
+          "outcome_report",
+          "run_metadata",
+          "scoring_disagreements",
+          "run_metadata.20260101_000000",
+      ):
+        self.assertEqual(wipe_sample_results(td, sample), 0)
+      self.assertEqual(sorted(os.listdir(td)), before)
 
   def test_wipe_missing_dir_returns_zero(self):
     from multiverse.results.paths import wipe_sample_results
@@ -1633,13 +1668,13 @@ class TestWipeHelpers(unittest.TestCase):
     # exist with mode 0700, which turns ENOENT into EACCES.
     with tempfile.TemporaryDirectory() as td:
       missing_dir = os.path.join(td, "missing")
-      self.assertEqual(wipe_sample_results(missing_dir, "S1"), 0)
+      self.assertEqual(wipe_sample_results(missing_dir, "00001_a"), 0)
 
   def test_wipe_fails_closed_when_result_cannot_be_deleted(self):
     from multiverse.results.paths import wipe_sample_results
 
     with tempfile.TemporaryDirectory() as td:
-      path = os.path.join(td, "S1.20260101_000000.json")
+      path = os.path.join(td, "00001_a.20260101_000000.json")
       with open(path, "w") as f:
         json.dump({}, f)
       with patch("multiverse.results.paths.os.remove") as remove:
@@ -1647,7 +1682,7 @@ class TestWipeHelpers(unittest.TestCase):
         with self.assertRaisesRegex(
             RuntimeError, "could not remove prior result"
         ):
-          wipe_sample_results(td, "S1")
+          wipe_sample_results(td, "00001_a")
       self.assertTrue(os.path.exists(path))
 
   def test_wipe_fails_closed_when_result_directory_is_unreadable(self):
@@ -1658,7 +1693,7 @@ class TestWipeHelpers(unittest.TestCase):
       with self.assertRaisesRegex(
           RuntimeError, "could not inspect prior results"
       ):
-        wipe_sample_results("/results/model", "S1")
+        wipe_sample_results("/results/eval", "00001_a")
 
   def test_strip_demotes_scored_file_to_inputs_only(self):
     from multiverse.verification.score_outputs import strip_autorater_outputs

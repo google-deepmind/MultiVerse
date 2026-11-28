@@ -47,6 +47,7 @@ from multiverse.results.csv_report import generate_csv
 from multiverse.results.paths import clean_sample_id
 from multiverse.results.paths import find_latest_result
 from multiverse.results.paths import latest_results_in_dir
+from multiverse.results.paths import result_versions_in_dir
 from multiverse.results.run_layout import group_settings
 from multiverse.results.run_layout import is_run_name
 from multiverse.results.run_layout import run_name
@@ -82,13 +83,14 @@ _data_cache_lock = threading.Lock()
 
 # Cache only small metadata on disk; trajectories and DB snapshots remain in
 # their original result files and are read only for a selected sample.
-_SUMMARY_CACHE_VERSION = 2
+_SUMMARY_CACHE_VERSION = 3
 # What a result file says about its task, shown above the trajectories: the
 # query, the expected approach, and the user goals of a multi-turn task with
 # the information only the simulated user knows, as one text.
 _TASK_TEXT_FIELDS = ('query', 'case_description', 'multiturn_info')
 _SUMMARY_ROOT_FIELDS = frozenset({
     *_TASK_TEXT_FIELDS,
+    'model_name',
     'available_apis',
     'environment_config',
     'developer_instructions',
@@ -205,8 +207,8 @@ def _summary_cache_info(base_dir):
   """Fingerprint all input files, including CSV score updates, without reading them."""
   entries = []
   for root, dirs, files in os.walk(base_dir, followlinks=True):
-    if root != base_dir:
-      dirs[:] = []
+    # The inputs are in the folder of the run itself; a subfolder holds none.
+    dirs[:] = []
     for name in sorted(files):
       if not name.endswith('.json') and name != 'result_summary.csv':
         continue
@@ -300,30 +302,23 @@ def _model_key(eval_name, model_name, multi):
 
 
 def _input_signature(base_dir):
-  """Returns (count, max_mtime) over `.json` files one level under
-  `base_dir` (i.e. each `<model>/<sample>.json`). A change in either
-  field means a file was added, deleted, or modified, so the cache
-  should be invalidated. Excludes `result_summary.csv` because we
-  rewrite it ourselves and don't want our own write to self-invalidate."""
+  """Returns (count, max_mtime) over the result files in `base_dir`.
+
+  A change in either field means a result file was added, deleted, or
+  modified, so the summary should be built again. The records of the run in
+  the same folder are left out: the run rewrites its metadata after the
+  summary, and `result_summary.csv` is what this viewer writes itself."""
   count = 0
   max_mtime = 0.0
-  try:
-    with os.scandir(base_dir) as it:
-      for entry in it:
-        if not entry.is_dir(follow_symlinks=False):
-          continue
-        try:
-          with os.scandir(entry.path) as sub_it:
-            for sub in sub_it:
-              if sub.name.endswith('.json'):
-                st = sub.stat(follow_symlinks=False)
-                count += 1
-                if st.st_mtime > max_mtime:
-                  max_mtime = st.st_mtime
-        except FileNotFoundError:
-          pass
-  except FileNotFoundError:
-    pass
+  for versions in result_versions_in_dir(base_dir).values():
+    for path in versions:
+      try:
+        st = os.stat(path, follow_symlinks=False)
+      except FileNotFoundError:
+        continue
+      count += 1
+      if st.st_mtime > max_mtime:
+        max_mtime = st.st_mtime
   return (count, max_mtime)
 
 
@@ -1503,16 +1498,15 @@ def db_diff_view(sample_id):
   if not model:
     return 'Missing required ?model= parameter.', 400
 
-  # `model` is the combined-dataset column key; resolve it to the owning eval
-  # dir + bare model subdir via the authoritative column registry.
+  # `model` is the combined-dataset column key; resolve it to the folder of
+  # its run via the authoritative column registry.
   meta = get_fresh_data().get('models_meta', {}).get(model)
   if not meta:
     return f'Unknown model column: {model}', 404
   # Published results are named <sample_id>.<run_ts>.json; read the newest.
-  model_dir = os.path.join(meta['dir'], meta['model_name'])
-  json_path = find_latest_result(model_dir, sample_id)
+  json_path = find_latest_result(meta['dir'], sample_id)
   if not json_path:
-    return f'No result file found for {sample_id} in {model_dir}', 404
+    return f'No result file found for {sample_id} in {meta["dir"]}', 404
   try:
     with open(json_path, 'r') as f:
       content = json.load(f)
@@ -1636,15 +1630,15 @@ def _termination_display_fields(content, *, source='result_json'):
 
 
 def load_eval_data(base_dir, summary_frame=None):
-  """Walks the directory structure:
+  """Reads the folder of one run:
 
   base_dir/
     result_summary.csv
-    model_A/
-      sample_1.json
-      sample_2.json
-    model_B/
-      sample_1.json
+    00000_<task_id>.<run_ts>.json
+    00001_<task_id>.<run_ts>.json
+
+  A run is the results of one model, so it is one column, under the name of
+  that model.
 
   `summary_frame` stands in for result_summary.csv when the run has no
   certified summary (see `_load_combined`); the file on disk is then not read
@@ -1782,233 +1776,233 @@ def load_eval_data(base_dir, summary_frame=None):
     except Exception as e:
       print(f'Error loading CSV: {e}')
 
-  # 2. Walk Directories for JSONs
-  # List subdirectories (models)
-  try:
-    subdirs = [
-        d
-        for d in os.listdir(base_dir)
-        if os.path.isdir(os.path.join(base_dir, d))
-    ]
-  except FileNotFoundError:
+  # 2. Read the result files of the run
+  if not os.path.isdir(base_dir):
     raise ValueError(f'Directory not found: {base_dir}')
+  # Newest result per sample (latest-run-wins): results are stamped per run
+  # as <sample>.<run_ts>.json, so the folder can hold several runs of the same
+  # sample. Show only the most recent one.
+  summaries = []
+  for view_sample_id, fpath in sorted(latest_results_in_dir(base_dir).items()):
+    try:
+      content = _read_result_summary(fpath)
+      summaries.append((view_sample_id, fpath, content, None))
+    except Exception as e:
+      print(f'ERROR: Corrupted JSON in file: {fpath} - {e}')
+      summaries.append((view_sample_id, fpath, None, e))
+  # The column of the run: the model that its result files name. A file that
+  # cannot be read is a result of the same model.
+  model_name = next(
+      (
+          content['model_name']
+          for _, _, content, _ in summaries
+          if content and content.get('model_name')
+      ),
+      'unknown_model',
+  )
 
-  for model_name in subdirs:
-    model_dir = os.path.join(base_dir, model_name)
-    # Newest result per sample (latest-run-wins): results are stamped per run
-    # as <sample>.<run_ts>.json, so a dir can hold several runs of the same
-    # sample. Show only the most recent one.
-
-    for view_sample_id, fpath in sorted(
-        latest_results_in_dir(model_dir).items()
-    ):
-      fname = os.path.basename(fpath)
-      try:
-        try:
-          content = _read_result_summary(fpath)
-        except Exception as e:
-          print(f'ERROR: Corrupted JSON in file: {fpath} - {e}')
-          sample_id = view_sample_id
-          if sample_id not in samples_map:
-            samples_map[sample_id] = {
-                'sample_id': sample_id,
-                'query': None,
-                'models': {},
-                'tool_apis': set(),
-                'tool_api_model_counts': {},
-            }
-          samples_map[sample_id]['models'][model_name] = {
-              'logs': [],
-              'initial_db': None,
-              'final_db': None,
-              'success': False,
-              'skipped': True,
-              'skip_reason': f'Corrupted JSON: {e}',
-          }
-          continue
-
-        # Sample id from the filename, with any per-run timestamp suffix
-        # already stripped by latest_results_in_dir.
+  for view_sample_id, fpath, content, read_error in summaries:
+    try:
+      if content is None:
         sample_id = view_sample_id
-
-        # Extract actually-used tool APIs from tool call names in logs
-        available_apis = [
-            api.lower() for api in content.get('available_apis') or [] if api
-        ]
-        environment = normalize_task(
-            {'environment_config': content.get('environment_config', {})}
-        )['environment_config']
-        connectors = [
-            t.get('connector', '').lower()
-            for t in environment.get('available_services', [])
-            if t.get('connector')
-        ]
-        known_apis = set(available_apis or connectors)
-
-        # Collect tool call names from logs
-        called_tool_names = set()
-        for log_entry in content.get('model_logs', []):
-          if isinstance(log_entry, dict):
-            data = log_entry.get('data', log_entry)
-            for tc in data.get('tool_calls', []):
-              name = tc.get('name', '')
-              if name:
-                called_tool_names.add(name.lower())
-
-        # Match tool call names against known API prefixes
-        if called_tool_names and known_apis:
-          tool_apis = sorted(
-              api
-              for api in known_apis
-              if any(name.startswith(api + '_') for name in called_tool_names)
-          )
-        elif called_tool_names:
-          # No known API list; deduce prefixes from tool call names
-          tool_apis = sorted(
-              set(
-                  name.rsplit('_', 1)[0]
-                  for name in called_tool_names
-                  if '_' in name
-              )
-          )
-        else:
-          tool_apis = []
-
-        is_multiturn = bool(content.get('multiturn_info'))
-        # An instruction-following sample carries developer instructions the
-        # model is expected to obey (the structured chunks rendered in the
-        # popup); mirror is_multiturn's truthiness test on the source field.
-        has_instructions = bool(content.get('developer_instructions'))
-
         if sample_id not in samples_map:
           samples_map[sample_id] = {
               'sample_id': sample_id,
-              **{field: content.get(field) for field in _TASK_TEXT_FIELDS},
+              'query': None,
               'models': {},
-              'tool_apis': set(tool_apis),
+              'tool_apis': set(),
               'tool_api_model_counts': {},
-              'is_multiturn': is_multiturn,
-              'has_instructions': has_instructions,
           }
-        else:
-          for field in _TASK_TEXT_FIELDS:
-            if not samples_map[sample_id].get(field):
-              samples_map[sample_id][field] = content.get(field)
-          # Union tool_apis across models
-          samples_map[sample_id]['tool_apis'].update(tool_apis)
-          # Set multiturn if any model file indicates it
-          if is_multiturn:
-            samples_map[sample_id]['is_multiturn'] = True
-          # Set instruction-following if any model file indicates it
-          if has_instructions:
-            samples_map[sample_id]['has_instructions'] = True
+        samples_map[sample_id]['models'][model_name] = {
+            'logs': [],
+            'initial_db': None,
+            'final_db': None,
+            'success': False,
+            'skipped': True,
+            'skip_reason': f'Corrupted JSON: {read_error}',
+        }
+        continue
 
-        # Track per-tool model counts
-        for api in tool_apis:
-          counts = samples_map[sample_id]['tool_api_model_counts']
-          counts[api] = counts.get(api, 0) + 1
+      # Sample id from the filename, with any per-run timestamp suffix
+      # already stripped by latest_results_in_dir.
+      sample_id = view_sample_id
 
-        # Check execution success from JSON
-        # Sometimes logs are inside a list or dict
-        logs = content.get('model_logs', [])
-        success = False
-        time_taken = None
-        # The engine records the number of agent turns. Counting `human`
-        # entries instead gives one too many for a multi-turn case, whose
-        # trajectory ends with the empty entry of the finished dialogue, so
-        # the count is only the fallback for a record without the number.
-        number_of_turns = content.get('number_of_turns')
-        if isinstance(number_of_turns, bool) or not isinstance(
-            number_of_turns, int
-        ):
-          number_of_turns = (
-              sum(
+      # Extract actually-used tool APIs from tool call names in logs
+      available_apis = [
+          api.lower() for api in content.get('available_apis') or [] if api
+      ]
+      environment = normalize_task(
+          {'environment_config': content.get('environment_config', {})}
+      )['environment_config']
+      connectors = [
+          t.get('connector', '').lower()
+          for t in environment.get('available_services', [])
+          if t.get('connector')
+      ]
+      known_apis = set(available_apis or connectors)
+
+      # Collect tool call names from logs
+      called_tool_names = set()
+      for log_entry in content.get('model_logs', []):
+        if isinstance(log_entry, dict):
+          data = log_entry.get('data', log_entry)
+          for tc in data.get('tool_calls', []):
+            name = tc.get('name', '')
+            if name:
+              called_tool_names.add(name.lower())
+
+      # Match tool call names against known API prefixes
+      if called_tool_names and known_apis:
+        tool_apis = sorted(
+            api
+            for api in known_apis
+            if any(name.startswith(api + '_') for name in called_tool_names)
+        )
+      elif called_tool_names:
+        # No known API list; deduce prefixes from tool call names
+        tool_apis = sorted(
+            set(
+                name.rsplit('_', 1)[0]
+                for name in called_tool_names
+                if '_' in name
+            )
+        )
+      else:
+        tool_apis = []
+
+      is_multiturn = bool(content.get('multiturn_info'))
+      # An instruction-following sample carries developer instructions the
+      # model is expected to obey (the structured chunks rendered in the
+      # popup); mirror is_multiturn's truthiness test on the source field.
+      has_instructions = bool(content.get('developer_instructions'))
+
+      if sample_id not in samples_map:
+        samples_map[sample_id] = {
+            'sample_id': sample_id,
+            **{field: content.get(field) for field in _TASK_TEXT_FIELDS},
+            'models': {},
+            'tool_apis': set(tool_apis),
+            'tool_api_model_counts': {},
+            'is_multiturn': is_multiturn,
+            'has_instructions': has_instructions,
+        }
+      else:
+        for field in _TASK_TEXT_FIELDS:
+          if not samples_map[sample_id].get(field):
+            samples_map[sample_id][field] = content.get(field)
+        # Union tool_apis across models
+        samples_map[sample_id]['tool_apis'].update(tool_apis)
+        # Set multiturn if any model file indicates it
+        if is_multiturn:
+          samples_map[sample_id]['is_multiturn'] = True
+        # Set instruction-following if any model file indicates it
+        if has_instructions:
+          samples_map[sample_id]['has_instructions'] = True
+
+      # Track per-tool model counts
+      for api in tool_apis:
+        counts = samples_map[sample_id]['tool_api_model_counts']
+        counts[api] = counts.get(api, 0) + 1
+
+      # Check execution success from JSON
+      # Sometimes logs are inside a list or dict
+      logs = content.get('model_logs', [])
+      success = False
+      time_taken = None
+      # The engine records the number of agent turns. Counting `human`
+      # entries instead gives one too many for a multi-turn case, whose
+      # trajectory ends with the empty entry of the finished dialogue, so
+      # the count is only the fallback for a record without the number.
+      number_of_turns = content.get('number_of_turns')
+      if isinstance(number_of_turns, bool) or not isinstance(
+          number_of_turns, int
+      ):
+        number_of_turns = (
+            sum(
+                1
+                for e in logs
+                if isinstance(e, dict) and e.get('type') == 'human'
+            )
+            if isinstance(logs, list)
+            else 0
+        )
+
+      # Try to find execution result in logs or root
+      # Based on provided sample: last item in model_logs list has "execution_successful"
+      if isinstance(logs, list) and len(logs) > 0:
+        last_entry = logs[-1]
+        if isinstance(last_entry, dict):
+          if 'execution_successful' in last_entry:
+            success = last_entry['execution_successful']
+          time_taken = last_entry.get('time_taken')
+
+      model_entry = {
+          '_result_path': os.path.abspath(fpath),
+          '_function_calls': (
+              logs[-1].get('function_calls', [])
+              if logs and isinstance(logs[-1], dict)
+              else []
+          ),
+          '_verbosity': {
+              'total_chars': sum(
+                  e.get('_chars', 0)
+                  for e in logs
+                  if isinstance(e, dict) and e.get('type') == 'ai'
+              ),
+              'num_responses': sum(
                   1
                   for e in logs
-                  if isinstance(e, dict) and e.get('type') == 'human'
-              )
-              if isinstance(logs, list)
-              else 0
-          )
+                  if isinstance(e, dict) and e.get('type') == 'ai'
+              ),
+          },
+          'success': success,
+          'time_taken': time_taken,
+          'number_of_turns': number_of_turns,
+          'number_of_steps': content.get('number_of_steps'),
+          'number_of_model_calls': content.get('number_of_model_calls'),
+          'number_of_api_calls': content.get('number_of_api_calls'),
+          'skipped': content.get('skipped', False),
+          'skip_reason': content.get('skip_reason'),
+          'skip_kind': content.get('skip_kind'),
+          'failure_disposition': content.get('failure_disposition'),
+          'unresolved_failure': content.get('unresolved_failure'),
+          'termination_error': content.get('termination_error'),
+          # Authoritative termination reason recorded by the execution
+          # engine.
+          'termination_reason': content.get('termination_reason'),
+          'tool_apis': tool_apis,
+          'available_apis': content.get('available_apis') or [],
+      }
 
-        # Try to find execution result in logs or root
-        # Based on provided sample: last item in model_logs list has "execution_successful"
-        if isinstance(logs, list) and len(logs) > 0:
-          last_entry = logs[-1]
-          if isinstance(last_entry, dict):
-            if 'execution_successful' in last_entry:
-              success = last_entry['execution_successful']
-            time_taken = last_entry.get('time_taken')
+      model_entry.update(_termination_display_fields(content))
 
-        model_entry = {
-            '_result_path': os.path.abspath(fpath),
-            '_function_calls': (
-                logs[-1].get('function_calls', [])
-                if logs and isinstance(logs[-1], dict)
-                else []
-            ),
-            '_verbosity': {
-                'total_chars': sum(
-                    e.get('_chars', 0)
-                    for e in logs
-                    if isinstance(e, dict) and e.get('type') == 'ai'
-                ),
-                'num_responses': sum(
-                    1
-                    for e in logs
-                    if isinstance(e, dict) and e.get('type') == 'ai'
-                ),
-            },
-            'success': success,
-            'time_taken': time_taken,
-            'number_of_turns': number_of_turns,
-            'number_of_steps': content.get('number_of_steps'),
-            'number_of_model_calls': content.get('number_of_model_calls'),
-            'number_of_api_calls': content.get('number_of_api_calls'),
-            'skipped': content.get('skipped', False),
-            'skip_reason': content.get('skip_reason'),
-            'skip_kind': content.get('skip_kind'),
-            'failure_disposition': content.get('failure_disposition'),
-            'unresolved_failure': content.get('unresolved_failure'),
-            'termination_error': content.get('termination_error'),
-            # Authoritative termination reason recorded by the execution
-            # engine.
-            'termination_reason': content.get('termination_reason'),
-            'tool_apis': tool_apis,
-            'available_apis': content.get('available_apis') or [],
-        }
+      samples_map[sample_id]['models'][model_name] = model_entry
 
-        model_entry.update(_termination_display_fields(content))
+      # Attach the structured `developer_instructions` list (chunks with
+      # their rubrics) onto csv_summary, bypassing the CSV's repr-encoding
+      # so the React popup can render it natively. Initialize the slot if
+      # the CSV pass didn't already cover this (sample_id, model_name).
+      di = content.get('developer_instructions')
+      if di:
+        csv_summary.setdefault(sample_id, {}).setdefault(model_name, {})
+        csv_summary[sample_id][model_name]['developer_instructions'] = di
 
-        samples_map[sample_id]['models'][model_name] = model_entry
+      # Attach the structured per-pass verifier votes (majority-voting
+      # scoring) natively as well — the CSV only carries the flat "2/3"
+      # tallies; the popup renders each pass's verdict + rationale from
+      # this list. autorater_<dim>_majority_pass identifies the canonical
+      # rationale.
+      votes = content.get('autorater_votes')
+      if isinstance(votes, list) and votes:
+        slot = csv_summary.setdefault(sample_id, {}).setdefault(model_name, {})
+        slot['autorater_votes'] = votes
+        for dim in AUTORATER_DIMS:
+          majority_pass = content.get(f'autorater_{dim}_majority_pass')
+          if majority_pass is not None:
+            slot[f'autorater_{dim}_majority_pass'] = majority_pass
 
-        # Attach the structured `developer_instructions` list (chunks with
-        # their rubrics) onto csv_summary, bypassing the CSV's repr-encoding
-        # so the React popup can render it natively. Initialize the slot if
-        # the CSV pass didn't already cover this (sample_id, model_name).
-        di = content.get('developer_instructions')
-        if di:
-          csv_summary.setdefault(sample_id, {}).setdefault(model_name, {})
-          csv_summary[sample_id][model_name]['developer_instructions'] = di
-
-        # Attach the structured per-pass verifier votes (majority-voting
-        # scoring) natively as well — the CSV only carries the flat "2/3"
-        # tallies; the popup renders each pass's verdict + rationale from
-        # this list. autorater_<dim>_majority_pass identifies the canonical
-        # rationale.
-        votes = content.get('autorater_votes')
-        if isinstance(votes, list) and votes:
-          slot = csv_summary.setdefault(sample_id, {}).setdefault(
-              model_name, {}
-          )
-          slot['autorater_votes'] = votes
-          for dim in AUTORATER_DIMS:
-            majority_pass = content.get(f'autorater_{dim}_majority_pass')
-            if majority_pass is not None:
-              slot[f'autorater_{dim}_majority_pass'] = majority_pass
-
-      except Exception as e:
-        print(f'Failed to process {fpath}: {e}')
+    except Exception as e:
+      print(f'Failed to process {fpath}: {e}')
 
   # Convert tool_apis sets to sorted lists for JSON serialization
   for s in samples_map.values():

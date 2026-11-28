@@ -46,7 +46,7 @@ from multiverse.exceptions import UnscoredExecutionError
 from multiverse.execution.engine import start_evaluation
 from multiverse.execution.evaluation_state import evaluation_data
 from multiverse.execution.record import ExecutionRecord
-from multiverse.model_registry.model_config import canonical_model_dir_name
+from multiverse.model_registry.model_config import canonical_model_name
 from multiverse.model_registry.model_config import validate_vllm_selection
 from multiverse.model_registry.model_config import VLLM_PROFILE_ENV
 from multiverse.results.paths import clean_sample_id
@@ -167,9 +167,9 @@ if __name__ == "__main__":
       "--result_model_name",
       default=None,
       help=(
-          "Trusted host-resolved result directory identity. Benchmark"
-          " orchestration uses this to bind vLLM results to preflight"
-          " provenance."
+          "Trusted host-resolved name that the result records as its model."
+          " Benchmark orchestration uses this to bind vLLM results to"
+          " preflight provenance."
       ),
   )
   parser.add_argument(
@@ -238,22 +238,15 @@ if __name__ == "__main__":
   # with open(os.path.join(PROJECT_ROOT, "tmp_samples", "sample_348.json"), 'r') as f:
   #     sample_task = json.loads(f.read())
 
-  # Canonical dir-safe name. Matches what the host-side runner computes for
-  # this model, so the runner, container, and score step all agree on the
-  # on-disk results path.
-  expected_result_model_name = canonical_model_dir_name(
+  # The canonical name of the model. It matches what the host-side runner
+  # computes, so the runner, container, and score step all record the same
+  # model in a result.
+  expected_result_model_name = canonical_model_name(
       args.action_model,
       vllm_profile=args.vllm_profile,
       vllm_routing_fingerprint=args.vllm_routing_fingerprint,
   )
   if args.result_model_name is not None:
-    if (
-        not args.result_model_name
-        or args.result_model_name in {".", ".."}
-        or os.path.basename(args.result_model_name) != args.result_model_name
-        or "\x00" in args.result_model_name
-    ):
-      parser.error("--result_model_name must be one safe directory segment")
     if args.result_model_name != expected_result_model_name:
       parser.error(
           "--result_model_name does not match the selected model and vLLM"

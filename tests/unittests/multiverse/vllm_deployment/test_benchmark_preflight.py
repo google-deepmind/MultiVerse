@@ -681,17 +681,17 @@ def test_served_models_over_a_real_loopback_connection(
   _assert_canonical_fingerprint(routing)
 
 
-def test_served_models_never_change_a_route_identity_or_result_folder(
+def test_served_models_never_change_a_route_identity_or_model_name(
     tmp_path, monkeypatch
 ):
-  """Whatever the server reports and the file declares, one route and folder.
+  """Whatever the server reports and the file declares, one route and name.
 
   The values recorded before the object existed are the reference: a record
   made with nothing to report and nothing declared is that record.
   """
   from multiverse.benchmark import runner as runner_mod
   from multiverse.credentials.views import create_credential_snapshot
-  from multiverse.model_registry.model_config import canonical_model_dir_name
+  from multiverse.model_registry.model_config import canonical_model_name
   from multiverse.vllm_deployment import benchmark_preflight
   from multiverse.vllm_deployment.benchmark_preflight import routing_identity
 
@@ -728,7 +728,7 @@ def test_served_models_never_change_a_route_identity_or_result_folder(
                   snapshot, (QWEN_ALIAS,)
               )
           ),
-          "result_folder": canonical_model_dir_name(
+          "model_name": canonical_model_name(
               QWEN_ALIAS,
               vllm_profile="local",
               vllm_routing_fingerprint=routing["fingerprint"],
@@ -772,7 +772,7 @@ def test_served_models_never_change_a_route_identity_or_result_folder(
           ).encode("utf-8")
       ).hexdigest()
   )
-  assert reference["result_folder"] == (
+  assert reference["model_name"] == (
       f"vllm_local_{QWEN_SERVED}__{reference['fingerprint'][:12]}"
   )
 
@@ -835,20 +835,20 @@ def test_served_models_never_change_a_route_identity_or_result_folder(
 
 
 @pytest.mark.parametrize("deployment", ["declared", "not-declared"])
-def test_local_server_address_never_changes_a_route_identity_or_result_folder(
+def test_local_server_address_never_changes_a_route_identity_or_model_name(
     tmp_path, monkeypatch, deployment
 ):
-  """One route and one result folder, whatever address the server has.
+  """One route and one model name, whatever address the server has.
 
   A rented machine has a new address each time. The address is asked for the
   models, and its hash is recorded with the endpoint; the routing fingerprint,
-  the route fingerprint of the model and the result folder stay the same, so
-  a resumed evaluation finds its stored results.
+  the route fingerprint of the model and the model name stay the same, so a
+  resumed evaluation is of the same model and finds its stored results.
   """
   from multiverse.benchmark import runner as runner_mod
   from multiverse.credentials.views import create_credential_snapshot
   from multiverse.credentials.views import DEFAULT_LOCAL_VLLM_BASE
-  from multiverse.model_registry.model_config import canonical_model_dir_name
+  from multiverse.model_registry.model_config import canonical_model_name
   from multiverse.vllm_deployment import benchmark_preflight
   from multiverse.vllm_deployment.benchmark_preflight import routing_identity
 
@@ -900,7 +900,7 @@ def test_local_server_address_never_changes_a_route_identity_or_result_folder(
           "model_route_fingerprints": runner_mod._model_route_fingerprints(
               snapshot, (QWEN_ALIAS,)
           ),
-          "result_folder": canonical_model_dir_name(
+          "model_name": canonical_model_name(
               QWEN_ALIAS,
               vllm_profile="local",
               vllm_routing_fingerprint=routing["fingerprint"],
@@ -953,8 +953,8 @@ def test_local_server_address_never_changes_a_route_identity_or_result_folder(
     assert run["model_route_fingerprints"] == (
         reference["model_route_fingerprints"]
     ), address
-    assert run["result_folder"] == reference["result_folder"], address
-  assert reference["result_folder"] == (
+    assert run["model_name"] == reference["model_name"], address
+  assert reference["model_name"] == (
       f"vllm_local_{QWEN_SERVED}__{reference['routing']['fingerprint'][:12]}"
   )
   assert set(reference["model_route_fingerprints"]) == {QWEN_ALIAS}
@@ -1129,7 +1129,7 @@ def test_hosted_routing_record_has_no_served_models(tmp_path):
 def test_changed_served_models_do_not_stop_a_resume_or_a_rescore(tmp_path):
   """Two invocations of one eval, with the server restarted in between."""
   from multiverse.benchmark import runner as runner_mod
-  from multiverse.model_registry.model_config import canonical_model_dir_name
+  from multiverse.model_registry.model_config import canonical_model_name
   from multiverse.results.inference_identity import INFERENCE_IDENTITY_FIELD
 
   model = "vllm/inkling-2-mini"
@@ -1156,22 +1156,22 @@ def test_changed_served_models_do_not_stop_a_resume_or_a_rescore(tmp_path):
         "model_route_fingerprints": {model: "1" * 64},
         "vllm_routing": routing,
     }
-    folder = canonical_model_dir_name(
+    model_name = canonical_model_name(
         model,
         vllm_profile="local",
         vllm_routing_fingerprint=routing["fingerprint"],
     )
-    return metadata, folder
+    return metadata, model_name
 
-  first_metadata, first_folder = invocation(262144, VLLM_VERSION)
-  later_metadata, later_folder = invocation(400000, "0.35.0")
+  first_metadata, first_name = invocation(262144, VLLM_VERSION)
+  later_metadata, later_name = invocation(400000, "0.35.0")
   assert _served_models(first_metadata["vllm_routing"]) == {
       "inkling-2-mini": {"max_model_len": 262144, "vllm_version": VLLM_VERSION}
   }
   assert _served_models(later_metadata["vllm_routing"]) == {
       "inkling-2-mini": {"max_model_len": 400000, "vllm_version": "0.35.0"}
   }
-  assert first_folder == later_folder
+  assert first_name == later_name
 
   # The identity stamped into a result file names the route by fingerprint
   # only, so the served models are in run metadata and in no result file.
@@ -1179,7 +1179,7 @@ def test_changed_served_models_do_not_stop_a_resume_or_a_rescore(tmp_path):
       first_metadata,
       plan,
       model,
-      first_folder,
+      first_name,
       sample_inference_sha256=digest,
   )
   assert stamped["vllm_routing"] == {
@@ -1190,7 +1190,7 @@ def test_changed_served_models_do_not_stop_a_resume_or_a_rescore(tmp_path):
   for recorded_only_in_metadata in ("served_models", "262144", VLLM_VERSION):
     assert recorded_only_in_metadata not in json.dumps(stamped)
   scoring = runner_mod._scoring_identity_projection(
-      first_metadata, plan, model, first_folder
+      first_metadata, plan, model, first_name
   )
   assert "served_models" not in json.dumps(scoring)
   result_path = tmp_path / "result.json"
@@ -1204,7 +1204,7 @@ def test_changed_served_models_do_not_stop_a_resume_or_a_rescore(tmp_path):
       model,
       plan=plan,
       current_metadata=later_metadata,
-      resolved_model_name=later_folder,
+      resolved_model_name=later_name,
       sample_inference_sha256=digest,
   )
   assert valid, reason
@@ -1213,12 +1213,12 @@ def test_changed_served_models_do_not_stop_a_resume_or_a_rescore(tmp_path):
       model,
       plan=plan,
       current_metadata=later_metadata,
-      resolved_model_name=later_folder,
+      resolved_model_name=later_name,
       sample_inference_sha256=digest,
   )
   # The score of a local vLLM verifier is reused too.
   assert scoring == runner_mod._scoring_identity_projection(
-      later_metadata, plan, model, later_folder
+      later_metadata, plan, model, later_name
   )
   # One invocation's metadata, written and read back, is still itself: the
   # runner's check that its own snapshot was persisted holds with the object.
@@ -1437,7 +1437,7 @@ def test_default_profile_and_endpoint_are_the_written_out_local_route(
   """No profile and no endpoint give the route of `local` at the default."""
   from multiverse.credentials.views import create_credential_snapshot
   from multiverse.credentials.views import DEFAULT_LOCAL_VLLM_BASE
-  from multiverse.model_registry.model_config import canonical_model_dir_name
+  from multiverse.model_registry.model_config import canonical_model_name
 
   monkeypatch.delenv("MULTIVERSE_VLLM_PROFILE", raising=False)
   model = "vllm/qwen3-1.7b-e2e"
@@ -1498,18 +1498,18 @@ def test_default_profile_and_endpoint_are_the_written_out_local_route(
   }]
   _assert_canonical_fingerprint(routing)
   # One route: the same run metadata record, model route fingerprint, and
-  # result folder whether the default was written out or left unset.
+  # model name whether the default was written out or left unset.
   assert routing == explicit
   assert len(route_fingerprints) == 1 and None not in route_fingerprints
-  folders = {
-      canonical_model_dir_name(
+  model_names = {
+      canonical_model_name(
           model,
           vllm_profile=record["profile"],
           vllm_routing_fingerprint=record["fingerprint"],
       )
       for record in (routing, explicit)
   }
-  assert folders == {
+  assert model_names == {
       f"vllm_local_qwen3-1.7b-e2e__{routing['fingerprint'][:12]}"
   }
 
@@ -1722,7 +1722,7 @@ def _local_identities(tmp_path, monkeypatch, document):
         # The record without its description of the served models, which is
         # where the declared deployment fields are written.
         "vllm_routing": benchmark_preflight.routing_identity(routing),
-        "result_folder": model_config.canonical_model_dir_name(
+        "model_name": model_config.canonical_model_name(
             model,
             vllm_profile="local",
             vllm_routing_fingerprint=routing["fingerprint"],
@@ -1740,8 +1740,8 @@ def test_deployment_section_is_not_part_of_a_local_result_identity(
 
   A local run records the model's client settings, the endpoint, and the
   configured model names. How the user started the server is not known to
-  the run, so the section must not move results to another folder or stop
-  a resume.
+  the run, so the section must not change the model name of the results or
+  stop a resume.
   """
   monkeypatch.delenv("MULTIVERSE_VLLM_PROFILE", raising=False)
   client_only = {
@@ -1790,7 +1790,7 @@ def test_deployment_section_is_not_part_of_a_local_result_identity(
       for document in documents
   ))
 
-  assert recorded[0]["result_folder"] == (
+  assert recorded[0]["model_name"] == (
       "vllm_local_identity-probe__"
       + recorded[0]["vllm_routing"]["fingerprint"][:12]
   )
@@ -2422,7 +2422,7 @@ def test_runner_plumbs_unified_vllm_routing_into_run_metadata(monkeypatch):
       harness=None,
       input=plan.input_path,
       eval_name=plan.eval_name,
-      action_models=list(plan.action_models),
+      action_model=plan.action_models[0],
       user_simulator_model=plan.user_simulator_model,
       verifier_model=plan.verifier_model,
       samples=plan.sample_selector,
@@ -2520,7 +2520,7 @@ def test_runner_resolves_the_vllm_profile_before_it_builds_the_plan(
       agent="llm_agent",
       input="/datasets/tasks.parquet",
       eval_name="local-eval",
-      action_models=[LOCAL_MODEL_ALIAS],
+      action_model=LOCAL_MODEL_ALIAS,
       user_simulator_model="gemini_3_5_flash",
       verifier_model="gemini_3_5_flash",
       samples=None,
@@ -2554,7 +2554,7 @@ def test_runner_preflight_failure_happens_before_cleanup_metadata_or_schedule():
       harness=None,
       input="/datasets/tasks.parquet",
       eval_name="eval",
-      action_models=[MODEL_ALIAS],
+      action_model=MODEL_ALIAS,
       user_simulator_model="gemini_3_5_flash",
       verifier_model="gemini_3_5_flash",
       samples=None,

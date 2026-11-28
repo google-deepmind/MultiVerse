@@ -226,7 +226,12 @@ def count_attempts(
 
 
 def _recorded_hashes(reports: list[dict]) -> dict[str, str]:
-  """Map each result file an outcome report names to its recorded sha256."""
+  """Map each result file an outcome report names to its recorded sha256.
+
+  The key is the name of the file. It holds the sample ID and the timestamp
+  of the run, so it is unique in the folder of a run, whatever folder the
+  report names before it.
+  """
   recorded: dict[str, tuple[tuple, str]] = {}
   for report in reports:
     order = result_paths.run_timestamp_sort_key(report.get("run_ts"))
@@ -237,6 +242,7 @@ def _recorded_hashes(reports: list[dict]) -> dict[str, str]:
         continue
       name, digest = artifact.get("identifier"), artifact.get("sha256")
       if isinstance(name, str) and isinstance(digest, str):
+        name = os.path.basename(name)
         if name not in recorded or recorded[name][0] < order:
           recorded[name] = (order, digest)
   return {name: digest for name, (_, digest) in recorded.items()}
@@ -303,21 +309,6 @@ def serving_settings(invocation: dict, model_name: Any) -> dict:
   }
 
 
-def _model_folders(eval_dir: str) -> dict[str, dict[str, tuple[str, ...]]]:
-  """Map each model folder of an evaluation to its result files.
-
-  The files of a sample are in order, the newest first.
-  """
-  folders = {}
-  for name in sorted(os.listdir(eval_dir)):
-    path = os.path.join(eval_dir, name)
-    if os.path.isdir(path):
-      versions = result_paths.result_versions_in_dir(path)
-      if versions:
-        folders[name] = versions
-  return folders
-
-
 def as_json_text(text: str) -> bytes:
   """Return a string as it appears inside the JSON of an archive member."""
   return json.dumps(text, ensure_ascii=True)[1:-1].encode("ascii")
@@ -358,7 +349,6 @@ def collect_evaluation(
     reference: dict,
     collected: Collected,
     *,
-    action_model: str | None = None,
     sensitive: dict[str, bytes] | None = None,
     progress: Callable[[str], None] | None = None,
 ) -> str | None:
@@ -380,21 +370,13 @@ def collect_evaluation(
   except (OSError, ValueError):
     fail("no readable run_metadata.json; is this an evaluation folder?")
     return None
-  folders = _model_folders(eval_dir)
-  if action_model is not None:
-    folders = {
-        name: files
-        for name, files in folders.items()
-        if name == action_model or _folder_model(files) == action_model
-    }
-  if len(folders) != 1:
-    fail(
-        "expected the results of one model, found"
-        f" {len(folders)} ({', '.join(folders) or 'none'}); select one with"
-        " --action_model"
-    )
+  # The result files of the run, for each sample the newest first, and the
+  # model they are of, which an outcome report names `model_dir`.
+  versions = result_paths.result_versions_in_dir(eval_dir)
+  if not versions:
+    fail("no result files in its folder")
     return None
-  ((model_dir, versions),) = folders.items()
+  model_dir = run_layout.run_model(eval_dir)
   latest = {sample: paths[0] for sample, paths in versions.items()}
   reports = _outcome_reports(eval_dir)
   recorded = _recorded_hashes(reports)
@@ -426,7 +408,7 @@ def collect_evaluation(
     except (OSError, ValueError, RecursionError):
       count("unreadable", sample_id)
       continue
-    identifier = f"{model_dir}/{os.path.basename(path)}"
+    identifier = os.path.basename(path)
     if identifier in recorded and recorded[identifier] != fmt.sha256_hex(raw):
       count("changed", sample_id)
       continue
@@ -561,17 +543,6 @@ def collect_evaluation(
     return setting
   collected.datasets[setting] = reference["datasets"][setting]["sha256"]
   return setting
-
-
-def _folder_model(files: dict[str, tuple[str, ...]]) -> str | None:
-  """Return the action model of a model folder, from one of its result files."""
-  for versions in files.values():
-    try:
-      record = _read_json(versions[0])
-    except (OSError, ValueError):
-      return None
-    return _dig(record, "multiverse_inference_identity", ("action_model",))
-  return None
 
 
 def shared_settings(collected: Collected) -> dict[str, Any]:

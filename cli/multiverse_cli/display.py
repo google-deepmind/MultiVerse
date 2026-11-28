@@ -319,7 +319,7 @@ class ProgressDisplay:
       runs,
       *,
       eval_name,
-      action_models,
+      action_model,
       harness,
       log_directory=None,
       clock=time.monotonic,
@@ -329,7 +329,7 @@ class ProgressDisplay:
     Args:
       runs: The (task setting, dataset reference, run name) of each run.
       eval_name: The --eval_name of the call, if one was given.
-      action_models: The action models of the call.
+      action_model: The action model of the call.
       harness: The harness of the call, or None for the built-in agent.
       log_directory: Where the console log goes, by default output/logs of
         the checkout, next to the log directories of the runs.
@@ -344,7 +344,7 @@ class ProgressDisplay:
     )
     self._info = CallInfo(
         eval_name=eval_name,
-        action_models=tuple(action_models),
+        action_model=action_model,
         dataset=_dataset_label(runs),
         harness=harness,
         log_path=log_path if shown_path.startswith("..") else shown_path,
@@ -533,21 +533,21 @@ def progress_display_selected(
 
 
 def evaluation_display(
-    runs, *, eval_name, action_models, harness, full_output: bool
+    runs, *, eval_name, action_model, harness, full_output: bool
 ):
   """Returns the display of one `multiverse eval` call.
 
   Args:
     runs: The (task setting, dataset reference, run name) of each run.
     eval_name: The --eval_name of the call, if one was given.
-    action_models: The action models of the call.
+    action_model: The action model of the call.
     harness: The harness of the call, or None for the built-in agent.
     full_output: Whether --full_output was given.
   """
   if not progress_display_selected(full_output):
     return PlainOutput()
   return ProgressDisplay(
-      runs, eval_name=eval_name, action_models=action_models, harness=harness
+      runs, eval_name=eval_name, action_model=action_model, harness=harness
   )
 
 

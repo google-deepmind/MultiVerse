@@ -102,7 +102,6 @@ def build_submission(
     model_url: str,
     model_id: str | None = None,
     submitter_url: str | None = None,
-    action_model: str | None = None,
     repository: str | None = None,
     today: str | None = None,
     progress=None,
@@ -149,7 +148,6 @@ def build_submission(
         eval_dir,
         reference,
         collected,
-        action_model=action_model,
         sensitive=sensitive,
         progress=progress,
     )
@@ -453,13 +451,6 @@ def _parser() -> argparse.ArgumentParser:
   )
   parser.add_argument("--submitter_url", help="Public page of the submitter.")
   parser.add_argument(
-      "--action_model",
-      help=(
-          "The model to submit, when an evaluation folder holds results of"
-          " several models."
-      ),
-  )
-  parser.add_argument(
       "--output",
       help=(
           "Folder for the score file and the trajectory archive. Default:"
@@ -509,7 +500,6 @@ def main(argv: list[str] | None = None) -> int:
       model_id=args.model_id,
       model_url=args.model_url,
       submitter_url=args.submitter_url,
-      action_model=args.action_model,
       repository=str(config.PROJECT_ROOT),
       progress=read,
   )

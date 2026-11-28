@@ -110,9 +110,9 @@ def test_preparing_a_result_does_not_add_a_text_copy_of_the_trajectory():
 
 
 def test_summary_has_no_trajectory_column(tmp_path):
-  model_dir = tmp_path / "run" / "model"
-  model_dir.mkdir(parents=True)
-  (model_dir / "00001_task.json").write_text(
+  run_dir = tmp_path / "run"
+  run_dir.mkdir(parents=True)
+  (run_dir / "00001_task.json").write_text(
       json.dumps({
           "sample_id": "00001_task",
           "model_name": "model",

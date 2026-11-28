@@ -28,7 +28,7 @@ def _args(**updates):
       "eval_name": "eval",
       "agent": "harness_agent",
       "harness": "opencode",
-      "action_models": ["action-a", "action-b"],
+      "action_model": "action",
       "user_simulator_model": "user-simulator",
       "verifier_model": "verifier",
       "image_name": "eval-image",
@@ -45,16 +45,12 @@ def test_from_args_normalizes_immutable_identity():
       sample_selector="sample-a",
       tool_version="v1.0.0",
   )
-  args.action_models.append("late-mutation")
+  args.action_model = "late-mutation"
 
-  assert plan.action_models == ("action-a", "action-b")
+  # The one action model of the run, as the list of one that the runner uses.
+  assert plan.action_models == ("action",)
   assert plan.verifier_model == "verifier"
-  assert plan.credential_models == (
-      "action-a",
-      "action-b",
-      "user-simulator",
-      "verifier",
-  )
+  assert plan.credential_models == ("action", "user-simulator", "verifier")
   with pytest.raises(FrozenInstanceError):
     plan.eval_name = "changed"
 
@@ -74,7 +70,7 @@ def test_openclaw_run_plan_has_no_trace_mode_switch():
 def test_credential_models_preserve_order_and_remove_role_duplicates():
   plan = RunPlan.from_args(
       _args(
-          action_models=["user-simulator", "action"],
+          action_model="user-simulator",
           verifier_model="verifier",
       ),
       input_path="datasets/tasks.parquet",
@@ -82,7 +78,7 @@ def test_credential_models_preserve_order_and_remove_role_duplicates():
       tool_version="v1.0.0",
   )
 
-  assert plan.credential_models == ("user-simulator", "action", "verifier")
+  assert plan.credential_models == ("user-simulator", "verifier")
 
 
 def test_metadata_identity_contains_the_same_normalized_values():
@@ -99,7 +95,7 @@ def test_metadata_identity_contains_the_same_normalized_values():
       "sample_selector": "task-a,task-b",
       "agent": "harness_agent",
       "harness": "opencode",
-      "action_models": ["action-a", "action-b"],
+      "action_models": ["action"],
       "user_simulator_model": "user-simulator",
       "verifier_model": "verifier",
       "image_name": "eval-image",
@@ -111,7 +107,7 @@ def test_metadata_identity_contains_the_same_normalized_values():
 def test_vllm_profile_is_frozen_and_applies_to_every_model_role():
   plan = RunPlan.from_args(
       _args(
-          action_models=["action"],
+          action_model="action",
           user_simulator_model="vllm/user-simulator-model",
           verifier_model="verifier",
           vllm_profile="local",
@@ -170,6 +166,9 @@ def test_vllm_selection_is_part_of_run_plan_validation(
         ("image_name", ""),
         ("tool_version", ""),
         ("action_models", ()),
+        ("action_models", ("",)),
+        # An evaluation is tied to one model.
+        ("action_models", ("action", "another-action")),
     ),
 )
 def test_invalid_identity_is_rejected(field, value):

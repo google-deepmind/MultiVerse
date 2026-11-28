@@ -27,7 +27,9 @@ from multiverse.config import RESULTS_DIR
 from multiverse.exceptions import DISPOSITION_RECORD_FIELDS
 from multiverse.results.accounting import OUTCOME_SCHEMA_VERSION
 from multiverse.results.accounting import validate_outcome_bindings
+from multiverse.results.paths import latest_results_in_dir
 from multiverse.results.paths import run_timestamp_sort_key
+from multiverse.results.paths import split_result_filename
 from multiverse.results.persistence import atomic_write_json
 from multiverse.verification.score_outputs import AUTORATER_DIMS
 from multiverse.verification.verdicts import dblevel_outcome_from_result
@@ -65,59 +67,27 @@ def _tri_state(parse):
 
 
 def list_json_files(directory_path) -> list[str]:
-  """Newest result file per sample, recursively (latest-run-wins).
+  """Newest result file of each sample of a run (latest-run-wins).
 
-  Results are stamped per run as `<sample>.<run_ts>.json` (see
-  multiverse.verification.scoring); a re-run adds a sibling file instead of
-  overwriting. For each (model dir, sample) keep only the newest run;
-  un-timestamped `<sample>.json` files count as oldest.
+  Results are stamped per run as `<sample>.<run_ts>.json` in the folder of
+  the run; a re-run adds a sibling file instead of overwriting. For each
+  sample keep only the newest run; un-timestamped `<sample>.json` files count
+  as oldest. The records of the run in the same folder and the files of its
+  subfolders (the skills pool of a Hermes run) are not result files.
   Only JSON objects carrying a non-empty ``sample_id`` that agrees with the
-  result filename are admitted.  Eval-level reports and other JSON artifacts
-  therefore cannot become phantom samples merely because their names happen
-  to resemble a timestamped result.  A malformed JSON file in the canonical
-  ``<eval>/<model>/<sample>.json`` position is retained so aggregate
-  generation can surface it as a visible skipped row.
+  result filename are admitted.  A malformed JSON file with the name of a
+  result file is retained so aggregate generation can surface it as a visible
+  skipped row.
   """
-  from multiverse.results.paths import split_result_filename
-
-  root = Path(directory_path)
-  best: dict[tuple[str, str], tuple[str, str]] = {}
-  for file_path in root.rglob("*.json"):
-    # A hermes self-improving run defaults its persistent skills pool to
-    # <eval>/hermes_skills/, so the pool's .usage.json and
-    # .curator_backups/<ts>/manifest.json sit inside the results tree. They
-    # are NOT per-sample results — skip the whole subtree so they don't
-    # become phantom rows / inject spurious columns (the count also grows as
-    # the curator writes more backups).
-    if "hermes_skills" in file_path.parts:
-      continue
-    try:
-      relative_parts = file_path.relative_to(root).parts
-    except ValueError:
-      continue
-    # Canonical sample results are exactly <eval>/<model>/<sample>.json.
-    # This structural boundary rejects eval-level reports and nested harness
-    # state before opening potentially large JSON artifacts.
-    if len(relative_parts) != 2:
-      continue
-    parsed = split_result_filename(file_path.name)
-    if not parsed:
-      continue
-    sample, ts = parsed
-    key = (str(file_path.parent), sample)
-    stamp = ts or ""
-    cur = best.get(key)
-    if cur is None or stamp >= cur[0]:
-      best[key] = (stamp, str(file_path))
-
   admitted = []
-  for (_, sample), (_, path) in best.items():
-    file_path = Path(path)
+  for sample, path in sorted(
+      latest_results_in_dir(str(directory_path)).items()
+  ):
     try:
-      with file_path.open(encoding="utf-8") as file:
+      with open(path, encoding="utf-8") as file:
         payload = json.load(file)
     except (OSError, UnicodeDecodeError, json.JSONDecodeError):
-      # A corrupt file in the exact model/sample position is still a sample
+      # A corrupt file with the name of a result file is still a sample
       # candidate. generate_csv turns it into a visible skipped skeleton.
       admitted.append(path)
       continue
@@ -522,7 +492,6 @@ def _generate_csv(
       print(f"CSV summary up-to-date, skipping regeneration: {output_path}")
       return pd.read_csv(output_path)
 
-  _warn_models_outside_summary(eval_dir, paths)
   built = _build_wide_summary(paths, eval_dir)
   if built is None:
     return pd.DataFrame()
@@ -533,76 +502,12 @@ def _generate_csv(
   return result
 
 
-def _model_dirs_with_results(eval_dir: str) -> set[str]:
-  """Names of model folders that hold at least one sample result file."""
-  from multiverse.results.paths import split_result_filename
-
-  names: set[str] = set()
-  try:
-    entries = list(os.scandir(eval_dir))
-  except OSError:
-    return names
-  for entry in entries:
-    if not entry.is_dir() or entry.name == "hermes_skills":
-      continue
-    try:
-      children = os.listdir(entry.path)
-    except OSError:
-      continue
-    if any(split_result_filename(child) for child in children):
-      names.add(entry.name)
-  return names
-
-
-def _warn_models_outside_summary(eval_dir: str, paths: list[str]) -> None:
-  """Say so when result_summary.csv leaves out models that have results.
-
-  A gated summary covers exactly the declared cases of the latest invocation.
-  After a resume pass for one model, the CSV therefore holds only that model
-  even though every earlier model's results are still in the eval directory.
-  Readers of the CSV or of the log tail would take it for the whole matrix.
-  """
-  summarized = {Path(path).parent.name for path in paths}
-  missing = sorted(_model_dirs_with_results(eval_dir) - summarized)
-  if not missing:
-    return
-  print(
-      f"WARNING: result_summary.csv covers {len(summarized)} model(s), but"
-      f" {len(missing)} other model(s) have results in {eval_dir}:"
-      f" {', '.join(missing)}."
-      " The summary reflects only the latest invocation; run"
-      " `python -m multiverse.results.csv_report <eval_name> --all_models`"
-      " for a summary of every model."
-  )
-
-
-def generate_full_csv(
-    eval_name: str, eval_dir: str | None = None
-) -> pd.DataFrame:
-  """Write ``result_summary_all_models.csv`` with the newest result per model.
-
-  Unlike ``result_summary.csv`` this is not tied to an outcome gate and is
-  never read back by the runner, so it can span several invocations. It makes
-  no completeness claim: it summarizes whatever results are on disk now.
-  """
-  eval_dir = eval_dir or f"{RESULTS_DIR}/{eval_name}"
-  built = _build_wide_summary(list_json_files(eval_dir), eval_dir)
-  if built is None:
-    return pd.DataFrame()
-  result, _ = built
-  output_path = f"{eval_dir}/result_summary_all_models.csv"
-  _atomic_write_csv(result, output_path)
-  print(f"All-models CSV summary saved to: {output_path}")
-  return result
-
-
 def _build_wide_summary(
     paths: list[str], eval_dir: str
 ) -> tuple[pd.DataFrame, pd.DataFrame] | None:
   """Build the wide per-sample table and the raw frame it was pivoted from."""
-  from multiverse.results.paths import split_result_filename
-
   all_logs = []
+  unreadable = []
   for json_file in paths:
     try:
       with open(json_file) as f:
@@ -615,12 +520,24 @@ def _build_wide_summary(
       # row marked skipped so it shows up in the summary instead.
       print(f"WARNING: unreadable result file {json_file}: {e}")
       parsed = split_result_filename(Path(json_file).name)
-      all_logs.append({
+      unreadable.append({
           "sample_id": parsed[0] if parsed else Path(json_file).stem,
-          "model_name": Path(json_file).parent.name,
           "skipped": True,
           "skip_reason": f"unreadable result file: {e}",
       })
+  # The results of a run are of one model, which the readable ones name.
+  model_name = next(
+      (
+          log["model_name"]
+          for log in all_logs
+          if isinstance(log, dict) and log.get("model_name")
+      ),
+      None,
+  )
+  for row in unreadable:
+    if model_name:
+      row["model_name"] = model_name
+    all_logs.append(row)
 
   print(f"Found {len(all_logs)} logs")
   df = pd.DataFrame(all_logs)
@@ -864,19 +781,8 @@ def main():
       description="Generate a CSV summary from MultiVerse evaluation results."
   )
   parser.add_argument("eval_name", help="Name of the evaluation run")
-  parser.add_argument(
-      "--all_models",
-      action="store_true",
-      help=(
-          "Write result_summary_all_models.csv with the newest result of every"
-          " model on disk, instead of the gated result_summary.csv."
-      ),
-  )
   args = parser.parse_args()
-  if args.all_models:
-    generate_full_csv(args.eval_name)
-  else:
-    generate_csv(args.eval_name)
+  generate_csv(args.eval_name)
 
 
 if __name__ == "__main__":

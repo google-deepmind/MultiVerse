@@ -44,15 +44,11 @@ class CallInfo:
   """What stays the same during one `multiverse eval` call."""
 
   eval_name: str | None
-  action_models: tuple[str, ...]
+  action_model: str
   dataset: str
   harness: str | None
   log_path: str
   command: str
-
-  @property
-  def several_models(self) -> bool:
-    return len(self.action_models) > 1
 
 
 @dataclasses.dataclass
@@ -126,7 +122,6 @@ class Run:
     self.started_at: float | None = None
     self.ended_at: float | None = None
     self.return_code: int | None = None
-    self.action_models: list[str] = []
     self.scheduled: int | None = None
     self.reused = 0
     self.workers: int | None = None
@@ -159,7 +154,7 @@ class Run:
     return self.return_code == _ENDPOINT_UNREACHABLE_EXIT_CODE
 
   def live_counts(self) -> Counts:
-    """Counts of the cases scored in this call, over all action models."""
+    """Counts of the cases scored in this call."""
     total = Counts()
     for counts in self.live.values():
       total.scored += counts.scored
@@ -170,16 +165,8 @@ class Run:
         )
     return total
 
-  def models(self) -> list[str]:
-    """The action models of the run, in the order they were given."""
-    names = list(self.action_models)
-    for name in [*(self.summary or {}), *self.live]:
-      if name not in names:
-        names.append(name)
-    return names
-
-  def counts(self, action_model: str | None = None) -> Counts | None:
-    """Counts of the whole run for one action model, or for all of them.
+  def counts(self) -> Counts | None:
+    """Counts of the whole run.
 
     A complete run has the counts of its end-of-run summary. A run without a
     summary has the counts of this call when they cover every scored case of
@@ -187,8 +174,6 @@ class Run:
     is returned when nothing is known about the run.
     """
     if self.summary is not None:
-      if action_model is not None:
-        return self.summary.get(action_model)
       total = Counts()
       for counts in self.summary.values():
         total.scored += counts.scored
@@ -199,17 +184,11 @@ class Run:
                 a + b for a, b in zip(total.checks[name], counts.checks[name])
             )
       return total
-    live = (
-        self.live_counts()
-        if action_model is None
-        else self.live.get(action_model, Counts())
-    )
+    live = self.live_counts()
     if self.totals is None:
       return live if self.scheduled is not None else None
-    if self.live_counts().scored == self.totals["scored"]:
+    if live.scored == self.totals["scored"]:
       return live
-    if action_model is not None:
-      return None
     return Counts(
         scored=self.totals["scored"],
         passed=None,
@@ -347,9 +326,6 @@ def _number(event: dict, key: str) -> int:
 def _on_run_started(run: Run, event: dict, now: float) -> None:
   del now
   run.name = _text(event, "eval_name") or run.name
-  models = event.get("action_models")
-  if isinstance(models, list):
-    run.action_models = [str(model) for model in models]
   run.scheduled = _number(event, "scheduled")
   run.reused = _number(event, "reused")
   run.workers = _number(event, "workers")

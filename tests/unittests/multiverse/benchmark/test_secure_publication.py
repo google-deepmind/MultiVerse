@@ -1510,8 +1510,6 @@ def test_host_scorer_requires_authoritative_exact_source(tmp_path):
     task_worker._run_autoraters_on_host(
         "eval",
         "sample",
-        "action",
-        {"action": "model"},
         "verifier",
         "llm_agent",
         sample_file=str(source_path),
