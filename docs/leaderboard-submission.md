@@ -24,8 +24,9 @@ multiverse eval \
 
 `--action_models` takes a model configuration or a `provider/model` reference
 such as `openai/gpt-6-luna`, and `--eval_name` is a name that you choose for
-the results. Each setting is an evaluation of its own, saved as `<eval_name>/<SETTING>`:
-here `qwen3.5-0.8b/ST`, `qwen3.5-0.8b/IF`, `qwen3.5-0.8b/MT`, and `qwen3.5-0.8b/MTIF`. The
+the results. Each setting is an evaluation of its own, saved as
+`<eval_name>/<SETTING>`: here `qwen3.5-0.8b/ST`, `qwen3.5-0.8b/IF`,
+`qwen3.5-0.8b/MT`, and `qwen3.5-0.8b/MTIF`. The
 defaults of `--data_version` and `--api_version` are the release of the
 leaderboard, `v1.1.0`. `--settings` limits a call to the settings you name,
 for example to resume one of them.

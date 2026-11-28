@@ -152,7 +152,8 @@ multiverse eval --eval_name qwen3.5-0.8b --action_models qwen3_5_0_8b
 ```
 
 The second command evaluates the four task settings one after another and
-saves them as `qwen3.5-0.8b/ST`, `qwen3.5-0.8b/IF`, `qwen3.5-0.8b/MT` and `qwen3.5-0.8b/MTIF`.
+saves them as `qwen3.5-0.8b/ST`, `qwen3.5-0.8b/IF`, `qwen3.5-0.8b/MT` and
+`qwen3.5-0.8b/MTIF`.
 
 `MULTIVERSE_MAX_THREADS` sets how many tasks run in parallel (default 4). More
 is not always faster: all parallel conversations share the server's cache, and

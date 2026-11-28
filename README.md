@@ -290,9 +290,10 @@ Open `http://localhost:5000` to inspect the trajectories, scores, and errors of
 the four evaluations on one page. Results are saved under
 `output/results/<eval_name>/<SETTING>/`. The viewer listens on `127.0.0.1`;
 pass `--host 0.0.0.0` to reach it from another machine. A single evaluation is
-opened by its name with the setting, for example `multiverse view qwen3.5-0.8b/ST`.
-The first evaluation of step 4 is opened with `multiverse view debug-run`,
-which shows the settings it did not run as "Not started".
+opened by its name with the setting, for example
+`multiverse view qwen3.5-0.8b/ST`. The first evaluation of step 4 is opened
+with `multiverse view debug-run`, which shows the settings it did not run as
+"Not started".
 
 The viewer also opens runs that are still in progress and writes nothing into
 their folders, so you can use it to monitor a full evaluation while it runs.
