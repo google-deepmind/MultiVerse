@@ -753,8 +753,6 @@ _ACTIVITIES = {
     "writing": (
         "Writing the score file and the trajectory archive, and checking them"
     ),
-    "uploading": "Uploading the trajectory archive to {repository}",
-    "checking_archive": "Checking the trajectory archive at {url}",
     "opening_pull_request": "Opening the pull request on {repository}",
 }
 _REFUSALS = {
@@ -1084,8 +1082,6 @@ def print_submission(console: Console, progress: SubmissionProgress) -> None:
       Text(f"  Score file:          {checked['score_file']}"),
       Text(f"  Trajectory archive:  {checked['archive']} ({megabytes:.1f} MB)"),
   ]
-  if progress.archive_url:
-    files.append(Text(f"  Archive address:     {progress.archive_url}"))
   closing = _publication(progress.publication)
 
   for panel in panels:

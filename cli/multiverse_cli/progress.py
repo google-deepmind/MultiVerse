@@ -459,7 +459,6 @@ class SubmissionProgress:
     """Creates the state of a call that started at `now`."""
     self.started_at = now
     self.activity: dict = {}
-    self.archive_url: str | None = None
     self.refused: dict | None = None
     self.checked: dict | None = None
     self.publication: dict | None = None
@@ -471,7 +470,6 @@ class SubmissionProgress:
     name = event.get("event")
     if name == "submission_activity":
       self.activity = event
-      self.archive_url = event.get("url") or self.archive_url
     elif name in (
         "submission_refused",
         "submission_checked",
