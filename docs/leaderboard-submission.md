@@ -236,7 +236,7 @@ A score file is one JSON object with `"format":
 | `run.model_call_timeout_seconds` | The limits on one model request that the cases ran under, in ascending order; `[240]` for a run under the default |
 | `run.action_model_behavior` | The settings of the action model that the cases ran under: a list of `{tasks, settings}`, the most frequent first; one entry when every case ran under the same settings |
 | `run.developer_instruction_placement` | `system` or `user`: the message that carried the developer instructions |
-| `run.code` | `commits` of the invocations, `dirty` (always `false`), and `changed_paths`: the paths that differ from the public code, with a model file of your own that no commit holds among them, or `null` when the checkout that ran `multiverse submit` does not have the commits |
+| `run.code` | `commits` of the invocations, `dirty` (always `false`), and `changed_paths`: the paths that differ from the public code, with a model file of your own that no commit holds among them, or `null` when the checkout that ran `multiverse submit` does not have the commits. Required for a run completed on or after 2026-11-30 |
 | `run.datasets` | The sha256 of the task file of each setting |
 | `tasks.<task_id>` | `setting`, `passed`, `checks`, `termination`, `model_calls`, `tool_calls`, `turns`, and `trajectory_sha256` of the task's file in the archive |
 | `tasks.<task_id>.attempts` | `scored` and `skipped`: how often the task reached a score and how often it was skipped in its evaluation |

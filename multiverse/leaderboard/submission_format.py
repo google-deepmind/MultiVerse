@@ -74,6 +74,9 @@ MAX_UNPACKED_BYTES = 4 * 1024 * 1024 * 1024
 MAX_SCORE_FILE_BYTES = 2 * 1024 * 1024
 # A longer list of changed paths ends with one entry that counts the rest.
 MAX_CHANGED_PATHS = 500
+# A run completed on or after this day records the commits of the code it ran
+# from (`run.code`); for an earlier run the record is optional.
+CODE_RECORD_REQUIRED_FROM = "2026-11-30"
 # The settings of the action model that a submission states, under the names
 # the result files use (`multiverse_inference_identity.action_model_behavior`).
 # They decide what the model is asked to do, so a reader needs them to compare
@@ -791,11 +794,10 @@ def _check_run(run: Any, reference: dict, errors: list[str]) -> None:
           "model_call_timeout_seconds",
           "action_model_behavior",
           "developer_instruction_placement",
-          "code",
           "datasets",
           "completed_at",
       ),
-      ("resolved_model_name", "token_usage"),
+      ("resolved_model_name", "token_usage", "code"),
       errors,
   ):
     return
@@ -862,8 +864,22 @@ def _check_run(run: Any, reference: dict, errors: list[str]) -> None:
       and _UTC_TIME.fullmatch(run["completed_at"])
   ):
     errors.append("run.completed_at must be a UTC time ending in Z")
-  code = run["code"]
-  if _keys(code, "run.code", ("commits", "dirty"), ("changed_paths",), errors):
+  if "code" not in run:
+    if not (
+        isinstance(run["completed_at"], str)
+        and run["completed_at"] < CODE_RECORD_REQUIRED_FROM
+    ):
+      errors.append(
+          "run.code is required for a run completed on or after"
+          f" {CODE_RECORD_REQUIRED_FROM}"
+      )
+  elif _keys(
+      code := run["code"],
+      "run.code",
+      ("commits", "dirty"),
+      ("changed_paths",),
+      errors,
+  ):
     commits = code["commits"]
     if not (
         isinstance(commits, list)

@@ -1380,6 +1380,24 @@ def test_several_commits_and_unknown_changed_paths_are_accepted(valid):
   assert submission_errors(document) == []
 
 
+def test_a_run_before_the_code_record_date_may_omit_the_code(valid):
+  document, _ = valid
+  del document["run"]["code"]
+  document["run"]["completed_at"] = "2026-11-29T23:59:59Z"
+
+  assert submission_errors(document) == []
+
+
+def test_a_run_from_the_code_record_date_must_record_the_code(valid):
+  document, _ = valid
+  del document["run"]["code"]
+  document["run"]["completed_at"] = "2026-11-30T00:00:00Z"
+
+  assert only(submission_errors(document)) == (
+      "run.code is required for a run completed on or after 2026-11-30"
+  )
+
+
 @pytest.mark.parametrize(
     "paths",
     [
