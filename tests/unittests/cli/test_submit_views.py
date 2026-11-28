@@ -447,11 +447,18 @@ def test_a_submission_that_passed_shows_everything_the_command_prints(
       "Average",
       *fmt.SETTINGS,
   ]
-  assert _line_with(entry, "100.0%").split()[1:-1] == ["100.0%"] * 5
+  # Each row of numbers says what it holds, as the plain output does.
+  assert _line_with(entry, "100.0%").split()[1:-1] == [
+      "Success",
+      "rate",
+      *["100.0%"] * 5,
+  ]
   assert _line_with(entry, "400/400").split()[1:-1] == [
+      *"Passed of scored tasks".split(),
       "400/400",
       *["100/100"] * 4,
   ]
+  assert "Success rate (passed of scored tasks):" in printed
   assert "  Average  100.0%  (400 of 400)" in printed
   # The settings of the action model, every one the plain output prints.
   assert "Settings of the action model, as the cases recorded them" in lines
@@ -506,6 +513,25 @@ def test_a_narrow_terminal_keeps_every_check_inside_its_frame(checked):
   # A line that is wrapped goes on under its text, not under its mark.
   assert "│ ✓ The 4 evaluations hold a scored result for each of the" in text
   assert "│   400 validation tasks of v1.1.0." in text
+
+
+@pytest.mark.parametrize("width", [80, 60, 50])
+def test_a_narrow_terminal_keeps_every_number_of_the_entry(checked, width):
+  checked["summary"]["Average"] = {"passed": 183, "scored": 400}
+
+  text = _drawn(checked, width=width)
+
+  entry = text[text.index("╭─ Entry as the board will show it") :]
+  entry = entry[: entry.index("╰")]
+  # The names of the rows give way; a number is never cut.
+  assert _line_with(entry, "45.8%").split()[-6:-1] == [
+      "45.8%",
+      *["100.0%"] * 4,
+  ]
+  assert _line_with(entry, "183/400").split()[-6:-1] == [
+      "183/400",
+      *["100/100"] * 4,
+  ]
 
 
 def test_the_facts_off_their_default_are_lines_of_the_checks(checked):

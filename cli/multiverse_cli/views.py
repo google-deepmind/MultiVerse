@@ -929,18 +929,27 @@ def _entry(checked: dict, screen: _Screen) -> Panel:
           for reason in checked["warnings"].values()
       ],
   ]
-  scores = plain_table()
+  # Each row says what its numbers are: a bare 183/400 reads as progress. In
+  # a narrow terminal the names of the rows are wrapped, never the numbers.
+  scores = plain_table(collapse_padding=screen.compact)
   cells = checked["summary"]
+  scores.add_column("")
   for name in cells:
     scores.add_column(name, justify="right", no_wrap=True)
-  scores.add_row(*[
-      Text(_rate(cell["passed"], cell["scored"]), style="bold")
-      for cell in cells.values()
-  ])
-  scores.add_row(*[
-      Text(f"{cell['passed']}/{cell['scored']}", style="mv.secondary")
-      for cell in cells.values()
-  ])
+  scores.add_row(
+      "Success rate",
+      *[
+          Text(_rate(cell["passed"], cell["scored"]), style="bold")
+          for cell in cells.values()
+      ],
+  )
+  scores.add_row(
+      Text("Passed of scored tasks", style="mv.secondary"),
+      *[
+          Text(f"{cell['passed']}/{cell['scored']}", style="mv.secondary")
+          for cell in cells.values()
+      ],
+  )
   content = Group(*lines, Text(""), scores)
   if checked["warnings"]:
     mark = Text("!" if screen.ascii_only else "⚠", style="mv.warning")
