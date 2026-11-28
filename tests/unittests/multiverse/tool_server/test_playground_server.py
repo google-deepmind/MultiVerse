@@ -18,6 +18,7 @@ from fastapi.testclient import TestClient
 from multiverse_cli.runtime import resolve_api_runtime_root
 import pytest
 
+from multiverse.tool_server import playground_server
 from multiverse.tool_server.playground_server import API_STRUCTURE
 from multiverse.tool_server.playground_server import app
 from multiverse.tool_server.playground_server import generate_json_example
@@ -38,6 +39,58 @@ def test_playground_html():
   response = client.get("/playground")
   assert response.status_code == 200
   assert "MultiVerse Playground" in response.text
+
+
+def test_playground_page_loads_nothing_from_other_hosts():
+  """The page works in a sandbox without network access."""
+  text = client.get("/playground").text
+  assert "https://" not in text
+  assert "http://" not in text
+  assert "__STYLE__" not in text and "__SCRIPT__" not in text
+
+
+def test_root_leads_to_the_playground():
+  response = client.get("/", follow_redirects=False)
+  assert response.status_code in (302, 307)
+  assert response.headers["location"] == "/playground"
+
+
+def test_playground_logo_is_served():
+  response = client.get("/playground/logo.svg")
+  assert response.status_code == 200
+  assert response.headers["content-type"].startswith("image/svg+xml")
+  assert response.text.lstrip().startswith("<svg")
+
+
+def test_api_info_counts_the_registered_tools(monkeypatch):
+  structure = {
+      "alpha": {"tools": [{"name": "a"}, {"name": "b"}], "has_db": True},
+      "beta": {"tools": [{"name": "c"}], "has_db": False},
+  }
+  monkeypatch.setattr(playground_server, "API_STRUCTURE", structure)
+  monkeypatch.setenv("MULTIVERSE_API_VERSION", "v1.1.0")
+  assert client.get("/api/info").json() == {
+      "api_version": "v1.1.0",
+      "toolsets": 2,
+      "tools": 3,
+  }
+
+
+@pytest.mark.parametrize(
+    "published_port, expected", [(None, "8000"), ("7090", "7090")]
+)
+def test_banner_names_the_published_port(
+    monkeypatch, capsys, published_port, expected
+):
+  if published_port is None:
+    monkeypatch.delenv(playground_server.PUBLIC_PORT_ENV, raising=False)
+  else:
+    monkeypatch.setenv(playground_server.PUBLIC_PORT_ENV, published_port)
+  with TestClient(app):
+    pass
+  output = capsys.readouterr().out
+  assert f"http://localhost:{expected}/playground" in output
+  assert f"http://localhost:{expected}/docs" in output
 
 
 def test_get_api_structure_empty():
@@ -257,6 +310,11 @@ def test_register_tool_endpoint_and_invoke():
   # 4. Verify API_STRUCTURE update
   assert toolset in API_STRUCTURE
   assert API_STRUCTURE[toolset]["tools"][0]["name"] == "add_numbers"
+  # The page documents the parameters from the schema the tool was given.
+  assert (
+      API_STRUCTURE[toolset]["tools"][0]["parameters"]
+      == add_numbers.spec["parameters"]
+  )
 
   # 5. Test the endpoint via TestClient
   response = client.post(f"/{toolset}/add_numbers", json={"a": 10, "b": 20})

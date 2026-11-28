@@ -230,10 +230,12 @@ To explore the simulated APIs without a dataset:
 multiverse playground --api_version v1.1.0 --toolset notes_and_lists
 ```
 
-The playground runs in Docker. Open `http://localhost:8000/playground` for tool
-calls and database state, or `http://localhost:8000/docs` for API documentation.
-Omit `--toolset` to load all toolsets, use a comma-separated list to select
-several, or set `--port` to change the port.
+The playground runs in Docker. Open `http://localhost:8000/playground`: choose a
+toolset or filter the tools by name, read a tool's parameters, call it, and see
+which entries of the service's database the call changed. The page loads
+nothing from other hosts. `http://localhost:8000/docs` lists the HTTP endpoints
+behind it. Omit `--toolset` to load all toolsets, use a comma-separated list to
+select several, or set `--port` to change the port.
 
 For a GUI that executes and replays uploaded tasks, see the
 [task visualizer](visualizer/README.md). The animation shows one task carried

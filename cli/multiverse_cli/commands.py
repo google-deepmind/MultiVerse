@@ -903,6 +903,10 @@ def playground(toolset, port, api_version=DEFAULT_API_VERSION):
       "run",
       "-p",
       f"{port}:8000",
+      # The server listens on 8000 inside the container; its banner names the
+      # port it is published on.
+      "-e",
+      f"MULTIVERSE_PLAYGROUND_PORT={port}",
       playground_image_id,
   ]
 
@@ -910,7 +914,10 @@ def playground(toolset, port, api_version=DEFAULT_API_VERSION):
     # Forward the optional toolset filter to the playground server.
     command.extend(["--toolset", toolset])
 
-  click.echo(f"### Launching Playground on port {port}... ###")
+  click.echo(
+      f"### Launching Playground: http://localhost:{port}/playground"
+      " (ready when the banner appears) ###"
+  )
   try:
     subprocess.run(command, check=True)
   except subprocess.CalledProcessError as e:
