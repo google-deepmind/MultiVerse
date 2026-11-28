@@ -324,7 +324,8 @@ tasks in each setting.
 ```bash
 uv run multiverse eval \
   --eval_name inkling-2-mini \
-  --action_model inkling_2_mini
+  --action_model inkling_2_mini \
+  --max_retries 10
 ```
 
 `--action_model` names the model as in the two debug runs: `inkling_2_mini` is
@@ -341,12 +342,20 @@ another and builds the Docker image once. Each setting is a run of its own,
 saved as `<eval_name>/<SETTING>`: here `inkling-2-mini/ST`, `inkling-2-mini/IF`,
 `inkling-2-mini/MT`, and `inkling-2-mini/MTIF`.
 
+`--max_retries` spares you from running the command again by hand. An
+evaluation of several hours can end with cases that were skipped for an
+infrastructure failure, such as a provider's rate limit, and a skipped case is
+not scored. With the option, a setting that ends with cases that are not
+scored is run again, up to that many times, and the retries end as soon as
+every case is scored. Cases that are still not scored after the last retry,
+for example because an API quota is used up, stay as they are.
+
 Run the same command again to [resume](#resuming-evaluations) an evaluation
-that was interrupted, or to retry cases that were skipped for an
-infrastructure failure; with `--settings`, it does so for the settings you
-name. A setting that ends with an error does not stop the settings after it.
-These four evaluations are the ones that `multiverse submit` takes for a
-[submission to the validation set leaderboard](#submitting-to-the-validation-set-leaderboard).
+that was interrupted, or to evaluate the cases that are left; with
+`--settings`, it does so for the settings you name. A setting that ends with an
+error does not stop the settings after it. These four evaluations are the ones
+that `multiverse submit` takes for a [submission to the validation set
+leaderboard](#submitting-to-the-validation-set-leaderboard).
 
 ### Getting notified on Slack
 
@@ -642,20 +651,8 @@ Run the same evaluation command again to resume. MultiVerse reuses fully scored
 cases, retries missing, corrupt, and skipped results, and finishes scoring
 inference records that have not yet been scored.
 
-With `--max_retries`, the command does this by itself: a setting that ends
-with cases that are not scored is run again, up to that many times, and the
-retries end as soon as every case is scored.
-
-```bash
-uv run multiverse eval \
-  --eval_name inkling-2-mini \
-  --action_model inkling_2_mini \
-  --max_retries 10
-```
-
-Cases that are still not scored after the last retry, for example because an
-API quota is used up, stay as they are, and the command ends as it does
-without the option.
+With `--max_retries`, the command runs again by itself for the cases that are
+not scored; see [running a full evaluation](#running-a-full-evaluation).
 
 Reuse depends on the task's executable inputs, schema identity, agent and
 harness, the non-secret settings of the action model, the simulator model and
@@ -700,7 +697,8 @@ the [full evaluation](#running-a-full-evaluation), here for the model of
 ```bash
 uv run multiverse eval \
   --eval_name inkling-2-mini \
-  --action_model inkling_2_mini
+  --action_model inkling_2_mini \
+  --max_retries 10
 ```
 
 The command saves one evaluation for each setting: `inkling-2-mini/ST`,
@@ -709,8 +707,9 @@ defaults of `--data_version` and `--api_version` are the release of the
 validation set leaderboard, `v1.1.0`.
 
 Every case has to be scored. A case skipped for an infrastructure failure is
-not a model failure: run the same command again to
-[resume](#resuming-evaluations) until none is left.
+not a model failure: `--max_retries` evaluates such cases again, and if some
+are left, run the same command again to [resume](#resuming-evaluations) until
+none is.
 
 **2. Check and pack.** Hand the four evaluations to `multiverse submit`, by
 the name they were saved under:

@@ -20,7 +20,8 @@ Inkling 2 Mini with the model configuration `inkling_2_mini`:
 ```bash
 uv run multiverse eval \
   --eval_name inkling-2-mini \
-  --action_model inkling_2_mini
+  --action_model inkling_2_mini \
+  --max_retries 10
 ```
 
 `--action_model` takes a model configuration or a `provider/model` reference
@@ -50,9 +51,10 @@ run must meet these conditions. `multiverse submit` checks each of them.
   file among them, and the settings the model ran under, whether they come
   from a model file or from the defaults of a `provider/model` reference.
 - **Every case scored.** All 100 tasks of each setting need a scored result.
-  Skipped cases are infrastructure failures, not model failures: run the same
+  Skipped cases are infrastructure failures, not model failures:
+  `--max_retries` evaluates them again, and if some are left, run the same
   `multiverse eval` command again to [resume](../README.md#resuming-evaluations)
-  until none is left.
+  until none is.
 - **A limit on one model request that the model can meet.** One request to a
   model may take 240 seconds by default; a request that keeps running past
   the limit is retried, and then the case is skipped. A model that generates

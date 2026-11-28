@@ -160,12 +160,14 @@ Run one task first, then everything:
 ```bash
 uv run multiverse eval --eval_name inkling-2-mini-debug --action_model inkling_2_mini \
   --settings ST --limit 1
-uv run multiverse eval --eval_name inkling-2-mini --action_model inkling_2_mini
+uv run multiverse eval --eval_name inkling-2-mini --action_model inkling_2_mini \
+  --max_retries 10
 ```
 
 The second command evaluates the four task settings one after another and
 saves them as `inkling-2-mini/ST`, `inkling-2-mini/IF`, `inkling-2-mini/MT` and
-`inkling-2-mini/MTIF`.
+`inkling-2-mini/MTIF`. With `--max_retries`, a setting that ends with cases
+that are not scored is run again by the command, up to that many times.
 
 `--max_concurrency` sets how many tasks run in parallel (default 4). More
 is not always faster: all parallel conversations share the server's cache, and
