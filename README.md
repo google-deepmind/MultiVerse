@@ -349,7 +349,8 @@ a run records about the server.
 evaluation runs every task of each. To run a subset of one setting, pass that
 setting and `--samples` with one `task_id` or a comma-separated list of them.
 
-Use the [task browser](#browsing-tasks-and-apis) to find `task_id` values.
+Use the [task explorer](https://multiverse-benchmark.com/deep-dive.html#explorer)
+to find `task_id` values.
 The generated `sample_id` adds a file-position prefix,
 `NNNNN_<task_id>`; use the underlying `task_id` for `--samples`. `--limit N`
 limits the selected tasks of each setting, for each action model separately.
@@ -596,18 +597,12 @@ conditions, the checks, what becomes public, and both files.
 
 ## Browsing tasks and APIs
 
-Browse a dataset's instructions, tools, and reference answers:
-
-```bash
-multiverse samples --input hf://datasets/google/MultiVerse@v1.1.0/data/ST
-```
-
-Open `http://localhost:5000`. Filters include turn type, reference-answer
-availability, developer instructions, connectors, and full-text search. An
-opened task shows its query, user goals, and developer instructions, the
-reference answer step by step, the rubrics and assertion code, and the raw
-JSON. The browser defaults to `127.0.0.1`; use `--port 7082` if port 5000 is
-already in use.
+The [task explorer](https://multiverse-benchmark.com/deep-dive.html#explorer)
+on the project page lists the validation tasks of both data releases and needs
+no installation. It filters the tasks by setting and service and searches
+their text and task IDs. An opened task shows its query, user goals, and
+developer instructions, the reference trajectory step by step, the rubrics and
+assertion code, and the states of the services.
 
 To explore the simulated APIs without a dataset:
 
@@ -622,9 +617,10 @@ nothing from other hosts. `http://localhost:8000/docs` lists the HTTP endpoints
 behind it. Omit `--toolset` to load all toolsets, use a comma-separated list to
 select several, or set `--port` to change the port.
 
-For a GUI that executes and replays uploaded tasks, see the
-[task visualizer](visualizer/README.md). The animation shows one task carried
-out in its desktop GUI, with the corresponding tool call under each step.
+For a GUI that executes and replays uploaded tasks, including tasks of your
+own, see the [task visualizer](visualizer/README.md). The animation shows one
+task carried out in its desktop GUI, with the corresponding tool call under
+each step.
 
 <p align="center">
   <img src="docs/assets/multiverse-gui-task.gif" alt="One MultiVerse task carried out in the desktop GUI of the simulated services. A strip under the desktop names the tool call that corresponds to each step, and a caption states that the agent acts through tool calls and does not use the GUI in the evaluation." width="100%">

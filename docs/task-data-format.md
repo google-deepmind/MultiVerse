@@ -33,7 +33,8 @@ directory:
 ```bash
 hf download google/MultiVerse --repo-type dataset --revision v1.1.0 \
   --local-dir MultiVerse-v1.1.0
-multiverse samples --input MultiVerse-v1.1.0/data/ST
+multiverse eval --input MultiVerse-v1.1.0/data/ST \
+  --eval_name my-model-ST --action_models my_model
 ```
 
 ## Rows and task JSON

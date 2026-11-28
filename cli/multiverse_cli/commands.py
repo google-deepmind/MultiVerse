@@ -1177,36 +1177,6 @@ def playground(toolset, port, api_version=DEFAULT_API_VERSION):
     sys.exit(1)
 
 
-@cli.command()
-@click.option(
-    "--port", default=5000, help="Port to serve the sample viewer on."
-)
-@click.option("--host", default="127.0.0.1", help="Host to bind to.")
-@click.option(
-    "--input",
-    "input_path",
-    callback=_validate_input_reference,
-    default=None,
-    help=f"Dataset to load. {_INPUT_HELP}",
-)
-def samples(port, host, input_path):
-  """Browse and filter the tasks of a dataset in a web UI.
-
-  Launches a web interface that lists the tasks with filters for turn type,
-  developer instructions, reference answers, connectors, and full-text
-  search. An opened task shows its query, instructions, reference answer,
-  and verification.
-  """
-  from sample_viewer import run_server
-
-  _require_explicit_input(input_path)
-  reference = _normalize_input_reference(input_path)
-  click.echo(
-      f"### Launching Task Browser ({reference}) on {host}:{port}... ###"
-  )
-  run_server(host, port, dataset=reference)
-
-
 @cli.command(
     context_settings={
         "ignore_unknown_options": True,
@@ -1234,13 +1204,16 @@ def _resolve_sample_path(sample_id, input_path):
   import json
   import tempfile
 
-  from sample_viewer import load_tasks
-
+  from multiverse.benchmark import tasks as sample_extraction
   from multiverse.schema.task_schema import normalize_task
 
   reference = _normalize_input_reference(input_path)
   click.echo(f"### Loading samples from {reference}... ###")
-  tasks = load_tasks(dataset=reference)
+  try:
+    tasks = sample_extraction.parse_samples(reference)
+  except FileNotFoundError as error:
+    click.echo(f"Error: {error}", err=True)
+    sys.exit(1)
 
   sample = None
   for task in tasks:

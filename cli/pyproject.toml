@@ -9,7 +9,6 @@ description = "MultiVerse CLI for running evaluations"
 requires-python = ">=3.12"
 dependencies = [
     "click",
-    "flask",
     "python-dotenv==1.1.0",
 ]
 

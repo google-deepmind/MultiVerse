@@ -16,10 +16,11 @@
 
 import json
 from pathlib import Path
-import sys
-from types import SimpleNamespace
 
 from multiverse_cli import commands
+import pytest
+
+from multiverse.benchmark import tasks as sample_extraction
 
 
 def test_harness_sample_selection_keeps_task_fields(monkeypatch):
@@ -27,10 +28,8 @@ def test_harness_sample_selection_keeps_task_fields(monkeypatch):
       'task_id': 'wanted-task',
       'environment_config': {'available_services': [{'connector': 'CLOCK'}]},
   }
-  monkeypatch.setitem(
-      sys.modules,
-      'sample_viewer',
-      SimpleNamespace(load_tasks=lambda **kwargs: [task]),
+  monkeypatch.setattr(
+      sample_extraction, 'parse_samples', lambda reference: [task]
   )
   path = Path(commands._resolve_sample_path('wanted-task', 'fixture.parquet'))
   try:
@@ -41,3 +40,11 @@ def test_harness_sample_selection_keeps_task_fields(monkeypatch):
     ]
   finally:
     path.unlink()
+
+
+def test_harness_sample_selection_names_a_missing_dataset(tmp_path, capsys):
+  missing = str(tmp_path / 'data' / 'ST')
+  with pytest.raises(SystemExit) as stopped:
+    commands._resolve_sample_path('wanted-task', missing)
+  assert stopped.value.code == 1
+  assert f'Dataset not found: {missing}' in capsys.readouterr().err

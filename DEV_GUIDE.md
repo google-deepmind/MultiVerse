@@ -187,13 +187,16 @@ Set an explicit dataset before starting a development container:
 ```bash
 export MULTIVERSE_API_VERSION=v1.1.0
 export MULTIVERSE_DATASET=hf://datasets/google/MultiVerse@v1.1.0/data/ST
-multiverse samples --input "$MULTIVERSE_DATASET"
 ```
 
-Choose a task from the sample browser and copy its `task_id` into a shell
-variable for the examples below:
+Choose a task and copy its `task_id` into a shell variable for the examples
+below. The
+[task explorer](https://multiverse-benchmark.com/deep-dive.html#explorer)
+shows the tasks of the released dataset. For any dataset, this command prints
+the task IDs:
 
 ```bash
+python -c 'import sys; from multiverse.benchmark import tasks; print("\n".join(tasks.dataset_task_ids(sys.argv[1])))' "$MULTIVERSE_DATASET"
 task_id='replace-with-a-task-id-from-your-dataset'
 ```
 
@@ -403,8 +406,10 @@ For developing and debugging harness integrations, use the manual three-terminal
 
 Complete the [setup](README.md#setup-and-installation-of-dependencies) first and
 run each terminal from the repository root with the virtual environment active.
-Choose a task from `multiverse samples --input "$MULTIVERSE_DATASET"` and use its
-`task_id` below. For scored runs and harness configuration, see the
+Choose a task in the
+[task explorer](https://multiverse-benchmark.com/deep-dive.html#explorer), or
+print the task IDs of your dataset as under [API runtime](#api-runtime), and
+use its `task_id` below. For scored runs and harness configuration, see the
 [harness guide](docs/harnesses.md).
 
 ### Terminal 1: Start the harness server

@@ -158,10 +158,7 @@ def resolve_pricing(
 
 # === Dataset loading ========================================================
 def load_tasks(dataset: str) -> List[Dict[str, Any]]:
-  """Read a dataset reference into a list of task dicts.
-
-  Mirrors cli/sample_viewer.load_tasks but without the Flask import chain.
-  """
+  """Read a dataset reference into a list of task dicts."""
   from multiverse.benchmark.tasks import parse_samples
 
   return [normalize_task(task) for task in parse_samples(str(dataset))]

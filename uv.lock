@@ -3067,14 +3067,12 @@ version = "0.1.0"
 source = { editable = "cli" }
 dependencies = [
     { name = "click" },
-    { name = "flask" },
     { name = "python-dotenv" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "click" },
-    { name = "flask" },
     { name = "python-dotenv", specifier = "==1.1.0" },
 ]
 

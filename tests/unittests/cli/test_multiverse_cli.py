@@ -2294,8 +2294,10 @@ class TestReleasedApiRuntimes(unittest.TestCase):
     self.assertIn(f"Cannot download {reference}", result.output)
     build.assert_not_called()
 
-  def test_samples_require_explicit_dataset(self):
-    result = CliRunner().invoke(multiverse_cli.cli, ["samples"])
+  def test_harness_serve_sample_requires_explicit_dataset(self):
+    result = CliRunner().invoke(
+        multiverse_cli.cli, ["harness_serve", "wanted-task"]
+    )
     self.assertEqual(result.exit_code, 1, result.output)
     self.assertIn("pass --input", result.output)
 
@@ -2318,7 +2320,8 @@ class TestReleasedApiRuntimes(unittest.TestCase):
       )
       missing = os.path.join(directory, "data", "ST")
       result = CliRunner().invoke(
-          multiverse_cli.cli, ["samples", "--input", missing]
+          multiverse_cli.cli,
+          ["harness_serve", "wanted-task", "--input", missing],
       )
     self.assertEqual(result.exit_code, 2, result.output)
     self.assertIn("does not exist", result.output)
@@ -2837,9 +2840,10 @@ class TestCliHelp(unittest.TestCase):
     res = self.runner.invoke(multiverse_cli.cli, ["playground", "--help"])
     self.assertEqual(res.exit_code, 0)
 
-  def test_samples_help(self):
+  def test_samples_command_is_not_offered(self):
     res = self.runner.invoke(multiverse_cli.cli, ["samples", "--help"])
-    self.assertEqual(res.exit_code, 0)
+    self.assertEqual(res.exit_code, 2, res.output)
+    self.assertIn("No such command 'samples'", res.output)
 
   def test_run_dev_requires_dataset(self):
     root = Path(multiverse_cli.__file__).resolve().parents[2]
