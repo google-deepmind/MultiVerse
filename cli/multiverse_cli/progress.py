@@ -12,16 +12,20 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""What `multiverse eval` knows about its runs from their progress events."""
+"""What a command knows from the progress events of the process it started.
+
+`EvaluationProgress` is the state of one `multiverse eval` call and
+`SubmissionProgress` the state of one `multiverse submit` call.
+"""
 
 from __future__ import annotations
 
 import collections
 import dataclasses
 
-# Version of the event lines this module reads. The runner defines the same
-# number in `multiverse.benchmark.progress_events`; this package does not
-# import the evaluation code, and a test compares the two.
+# Version of the event lines this module reads. The processes that write them
+# take the same number from `multiverse.utils.progress_pipe`; this package
+# does not import the evaluation code, and a test compares the two.
 EVENT_VERSION = 1
 
 # The checks of a case, in the order they are shown.
@@ -439,3 +443,54 @@ _HANDLERS = {
     "notice": _on_notice,
     "run_finished": _on_run_finished,
 }
+
+
+class SubmissionProgress:
+  """The state of one `multiverse submit` call, built from progress events.
+
+  `multiverse.leaderboard.submit` reports what it is doing
+  (`submission_activity`) and what it found: evaluations or a submission
+  that cannot be submitted (`submission_refused`), a submission that passed
+  its checks (`submission_checked`), and with --publish whether it was sent
+  (`submission_publication`). Each of the three is kept as it was reported.
+  """
+
+  def __init__(self, now: float):
+    """Creates the state of a call that started at `now`."""
+    self.started_at = now
+    self.activity: dict = {}
+    self.archive_url: str | None = None
+    self.refused: dict | None = None
+    self.checked: dict | None = None
+    self.publication: dict | None = None
+
+  def apply(self, event: dict) -> None:
+    """Applies one event line; unknown lines are ignored."""
+    if not isinstance(event, dict) or event.get("v") != EVENT_VERSION:
+      return
+    name = event.get("event")
+    if name == "submission_activity":
+      self.activity = event
+      self.archive_url = event.get("url") or self.archive_url
+    elif name in (
+        "submission_refused",
+        "submission_checked",
+        "submission_publication",
+    ):
+      setattr(self, name.removeprefix("submission_"), event)
+
+  def tells_the_outcome(self, return_code: int) -> bool:
+    """Whether the events account for the exit status of the command.
+
+    They do not when the command ended on its own before it reported an
+    outcome: a usage error, its --help, or an error of the program itself.
+    """
+    if self.refused is not None:
+      return return_code == 1
+    if self.checked is None:
+      return False
+    if not self.checked.get("publish"):
+      return return_code == 0
+    if self.publication is None:
+      return False
+    return return_code == (0 if self.publication.get("pull_request") else 1)

@@ -42,6 +42,8 @@ from multiverse.leaderboard import publish
 from multiverse.leaderboard import run_folders
 from multiverse.leaderboard import submission_format as fmt
 from multiverse.results import run_layout
+from multiverse.utils.progress_pipe import ProgressPipe
+from multiverse.utils.progress_pipe import reporting
 
 RELEASE = "v1.1.0"
 SPLIT = "validation"
@@ -267,6 +269,76 @@ def _print_summary(document: dict) -> None:
     )
 
 
+class _Events(ProgressPipe):
+  """Reports what `main` does and finds to the display of `multiverse submit`.
+
+  In a terminal the command draws these events, and the lines `main` prints
+  go to its console log. Elsewhere there is no pipe and nothing is reported.
+  """
+
+  @reporting
+  def checked(
+      self,
+      document: dict,
+      collected: run_folders.Collected,
+      score_path: str,
+      archive_path: str,
+      *,
+      evaluations: int,
+      publish: bool,
+  ) -> None:
+    """Reports a submission that passed its checks, with what `main` prints.
+
+    Args:
+      document: The score file.
+      collected: What the evaluations hold.
+      score_path: Where the score file was written.
+      archive_path: Where the trajectory archive was written.
+      evaluations: Number of evaluations that were read.
+      publish: Whether the submission is sent next.
+    """
+    entry, run = document["entry"], document["run"]
+    changed = run["code"]["changed_paths"]
+    harness = entry["harness"]
+    self._write(
+        "submission_checked",
+        evaluations=evaluations,
+        publish=publish,
+        release=document["release"],
+        split=document["split"],
+        entry_id=entry["id"],
+        model=entry["model"],
+        harness=None if harness == fmt.BARE_HARNESS else harness,
+        submitter=entry["submitter"]["name"],
+        summary=document["summary"],
+        # The reasons the entry gets a warning mark on the leaderboard.
+        warnings=fmt.run_warnings(document),
+        notes=collected.warnings[:10],
+        left_out=sorted(collected.dropped.items()),
+        changed_paths=changed if changed is None else changed[:20],
+        model_settings=[
+            {
+                "tasks": group["tasks"],
+                "settings": {
+                    field: group["settings"][field]
+                    for field in fmt.MODEL_SETTING_FIELDS
+                    if field in group["settings"]
+                },
+            }
+            for group in run["action_model_behavior"]
+        ],
+        developer_instruction_placement=run["developer_instruction_placement"],
+        attempts=fmt.attempt_totals(document["tasks"]),
+        model_call_timeout_seconds=run["model_call_timeout_seconds"],
+        default_model_call_timeout_seconds=(
+            fmt.DEFAULT_MODEL_CALL_TIMEOUT_SECONDS
+        ),
+        score_file=score_path,
+        archive=archive_path,
+        archive_bytes=document["trajectories"]["bytes"],
+    )
+
+
 def _parser() -> argparse.ArgumentParser:
   parser = argparse.ArgumentParser(
       prog="multiverse submit",
@@ -384,10 +456,16 @@ def main(argv: list[str] | None = None) -> int:
     return 2
   reference = load_reference()
   eval_dirs, not_evaluations = _evaluation_dirs(args.evaluations)
+  events = _Events.from_environment()
   print(
       f"Checking {len(eval_dirs)} evaluations against the"
       f" {reference['split']} set of {reference['release']} ..."
   )
+
+  def read(message: str) -> None:
+    print(f"  {message}", flush=True)
+    events.report("submission_activity", activity="reading", text=message)
+
   document, members, collected = build_submission(
       eval_dirs,
       reference,
@@ -400,7 +478,7 @@ def main(argv: list[str] | None = None) -> int:
       submitter_url=args.submitter_url,
       action_model=args.action_model,
       repository=str(config.PROJECT_ROOT),
-      progress=lambda message: print(f"  {message}", flush=True),
+      progress=read,
   )
   if not_evaluations:
     # A named folder without an evaluation fails the submission, like an
@@ -413,11 +491,18 @@ def main(argv: list[str] | None = None) -> int:
     print("\nThese evaluations cannot be submitted:")
     for error in collected.errors:
       print(f"  - {error}")
+    events.report(
+        "submission_refused",
+        stage="evaluations",
+        reasons=collected.errors,
+        notes=collected.warnings[:10],
+    )
     return 1
 
   output_dir = args.output or os.path.join(
       str(config.OUTPUT_DIR), "submissions", document["entry"]["id"]
   )
+  events.report("submission_activity", activity="writing")
   score_path, archive_path = write_submission(document, members, output_dir)
   errors = fmt.check_submission(document, reference, require_url=False)
   with open(archive_path, "rb") as handle:
@@ -431,6 +516,12 @@ def main(argv: list[str] | None = None) -> int:
     print("\nThe submission does not pass the leaderboard's checks:")
     for error in errors:
       print(f"  - {error}")
+    events.report(
+        "submission_refused",
+        stage="checks",
+        reasons=errors,
+        notes=collected.warnings[:10],
+    )
     return 1
 
   for what, number in sorted(collected.dropped.items()):
@@ -473,6 +564,14 @@ def main(argv: list[str] | None = None) -> int:
   print(f"\nAll checks passed for {document['entry']['id']}.")
   print(f"  Score file:          {score_path}")
   print(f"  Trajectory archive:  {archive_path} ({megabytes:.1f} MB)")
+  events.checked(
+      document,
+      collected,
+      score_path,
+      archive_path,
+      evaluations=len(eval_dirs),
+      publish=args.publish,
+  )
 
   if not args.publish:
     print(
@@ -482,10 +581,17 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
   try:
+    if not args.trajectories_url:
+      events.report(
+          "submission_activity",
+          activity="uploading",
+          repository=args.trajectories_repo,
+      )
     url = args.trajectories_url or publish.upload_archive(
         archive_path, args.trajectories_repo, document["entry"]["id"]
     )
     print(f"\nChecking the trajectory archive at {url} ...")
+    events.report("submission_activity", activity="checking_archive", url=url)
     publish.verify_archive_url(
         url,
         document["trajectories"]["sha256"],
@@ -505,17 +611,24 @@ def main(argv: list[str] | None = None) -> int:
           f" https://github.com/{args.leaderboard_repo} as"
           f" {publish.submission_path(document['release'], document['entry']['id'])}."
       )
+    events.report(
+        "submission_activity",
+        activity="opening_pull_request",
+        repository=args.leaderboard_repo,
+    )
     pull = publish.open_pull_request(
         document, score_file_bytes(document), args.leaderboard_repo, token
     )
   except publish.PublishError as error:
     print(f"\nThe submission was not sent: {error}")
+    events.report("submission_publication", error=str(error))
     return 1
   print(f"\nSubmitted. Pull request: {pull}")
   print(
       "The repository checks it automatically; a maintainer then merges it and"
       " the leaderboard is rebuilt."
   )
+  events.report("submission_publication", pull_request=pull)
   return 0
 
 

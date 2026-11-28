@@ -12,12 +12,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""What `multiverse eval` draws on a terminal, and the styles it draws with.
+"""What the multiverse commands draw on a terminal, and their styles.
 
 The first part is shared: the styles, the marks of a check and the table
-style, for any command that draws. The rest draws the state of one
+style, for any command that draws. The second part draws the state of one
 `multiverse eval` call: `progress_view` while it goes on, `print_summary`
-when it has ended.
+when it has ended. The third part does the same for one `multiverse submit`
+call: `submission_view` and `print_submission`.
 
 This module imports rich. A command loads it when it draws something, so the
 plain output of a command does not need it.
@@ -31,10 +32,12 @@ import shlex
 from multiverse_cli.progress import CallInfo
 from multiverse_cli.progress import CHECKS
 from multiverse_cli.progress import EvaluationProgress
+from multiverse_cli.progress import SubmissionProgress
 from multiverse_cli.runtime import TASK_SETTINGS
 from rich import box
 from rich.console import Console
 from rich.console import Group
+from rich.padding import Padding
 from rich.panel import Panel
 from rich.progress_bar import ProgressBar
 from rich.rule import Rule
@@ -737,3 +740,361 @@ def print_setup_failure(
     )
     _print_output_lines(console, lines)
   _print_log_path(console, info)
+
+
+# What `multiverse submit` draws.
+
+# What the command is doing, by the name its events give the activity.
+_ACTIVITIES = {
+    "reading": "Reading the evaluations",
+    "writing": (
+        "Writing the score file and the trajectory archive, and checking them"
+    ),
+    "uploading": "Uploading the trajectory archive to {repository}",
+    "checking_archive": "Checking the trajectory archive at {url}",
+    "opening_pull_request": "Opening the pull request on {repository}",
+}
+_REFUSALS = {
+    "evaluations": "These evaluations cannot be submitted",
+    "checks": "The submission does not pass the leaderboard's checks",
+}
+_NOT_RECORDED = "not recorded"
+
+
+def submission_view(
+    console: Console, progress: SubmissionProgress, now: float
+) -> Text:
+  """Returns the one line the display shows while the command goes on.
+
+  Args:
+    console: The rich console the line is drawn on.
+    progress: The state of the call.
+    now: The current time, on the clock of the state.
+  """
+  activity = progress.activity
+  label = _ACTIVITIES.get(activity.get("activity"), _ACTIVITIES["reading"])
+  return Text.assemble(
+      (_spinner(now, console.options.ascii_only), "mv.accent"),
+      " ",
+      label.format(
+          repository=activity.get("repository"), url=activity.get("url")
+      ),
+      (f"  {activity.get('text') or ''}".rstrip(), "mv.secondary"),
+      (f"  {_duration(now - progress.started_at)}", "mv.secondary"),
+      no_wrap=True,
+      overflow="ellipsis",
+  )
+
+
+def _marked(rows) -> Table:
+  """Lines that each start with a mark; a long line wraps under its text."""
+  grid = Table.grid(padding=(0, 1))
+  grid.add_column(no_wrap=True)
+  grid.add_column()
+  for mark, text in rows:
+    grid.add_row(mark, text)
+  return grid
+
+
+def _panel(content, title: str, style: str) -> Panel:
+  # rich reads a style of the theme by its name alone, so the weight of the
+  # title is added to the text.
+  heading = Text(title, style=style)
+  heading.stylize("bold")
+  return Panel(
+      content,
+      box=box.ROUNDED,
+      border_style=style,
+      title=heading,
+      title_align="left",
+      padding=(0, 1),
+  )
+
+
+def _task_count(number: int) -> str:
+  return f"{number} {'task' if number == 1 else 'tasks'}"
+
+
+def _checks(checked: dict, screen: _Screen) -> Panel:
+  """What was checked and passed, the facts of the run, and the notes.
+
+  A fact that puts a warning mark on the entry is stated with the entry, as
+  the reason for the mark, and is left out here.
+  """
+  passed = check_mark(True, screen.ascii_only)
+  fact = check_mark(None, screen.ascii_only)
+  note = Text("!", style="mv.warning")
+  warnings, attempts = checked["warnings"], checked["attempts"]
+  tasks = checked["summary"]["Average"]["scored"]
+  rows = [
+      (
+          passed,
+          (
+              f"The {checked['evaluations']} evaluations hold a scored result"
+              f" for each of the {tasks} {checked['split']} tasks of"
+              f" {checked['release']}."
+          ),
+      ),
+      (passed, "Every case ran with the same action model and the same agent."),
+      (
+          passed,
+          (
+              "The API version, user simulator, verifier, number of verifier"
+              " votes and limit on model calls are the ones the leaderboard"
+              " requires."
+          ),
+      ),
+      (passed, "The run comes from committed code."),
+      (
+          passed,
+          "No result file differs from the one its outcome report recorded.",
+      ),
+      (
+          passed,
+          (
+              "The trajectory archive holds the trajectory of every task, and"
+              " the verifier votes in it give the verdicts of the score file."
+          ),
+      ),
+      (
+          passed,
+          (
+              "Neither file contains the home directory of this machine or a"
+              " credential from its environment."
+          ),
+      ),
+  ]
+  if "developer_instruction_placement" not in warnings:
+    rows.append((
+        fact,
+        (
+            "Developer instructions were placed in the"
+            f" {checked['developer_instruction_placement']} message."
+        ),
+    ))
+  run_again = (
+      "Tasks retried after an infrastructure failure:"
+      f" {attempts['retried_after_skip']}. The newest result of a task is the"
+      " one submitted."
+  )
+  if "rerun_after_score" not in warnings:
+    run_again = f"No task was run again after a scored result. {run_again}"
+  rows.append((fact, run_again))
+  limits = checked["model_call_timeout_seconds"]
+  default = checked["default_model_call_timeout_seconds"]
+  if limits != [default]:
+    rows.append((
+        fact,
+        (
+            "Limits on one model request that the cases ran under:"
+            f" {', '.join(f'{limit} s' for limit in limits)}. The default is"
+            f" {default} s."
+        ),
+    ))
+  rows += [(note, text) for text in checked["notes"]]
+  rows += [
+      (note, f"Left out of the archive: {number} x {what}.")
+      for what, number in checked["left_out"]
+  ]
+  if checked["changed_paths"] is None:
+    rows.append((
+        note,
+        (
+            "This checkout does not have the commit of the run, so the"
+            " submission does not list how its code differs from the public"
+            " code."
+        ),
+    ))
+  return _panel(_marked(rows), "Checks", "mv.accent")
+
+
+def _entry(checked: dict, screen: _Screen) -> Panel:
+  """The entry as a row of the leaderboard, with the reasons for its mark."""
+  model = checked["model"]
+  agent = (
+      f"{checked['harness']} harness"
+      if checked["harness"]
+      else "built-in agent"
+  )
+  separator = " - " if screen.ascii_only else " · "
+  lines = [
+      Text.assemble(
+          (model["name"], "bold"),
+          "   ",
+          separator.join([model["developer"], model["access"], agent]),
+      ),
+      Text(f"Submitted by {checked['submitter']}", style="mv.secondary"),
+      *[
+          Text(reason, style="mv.warning")
+          for reason in checked["warnings"].values()
+      ],
+  ]
+  scores = plain_table()
+  cells = checked["summary"]
+  for name in cells:
+    scores.add_column(name, justify="right", no_wrap=True)
+  scores.add_row(*[
+      Text(_rate(cell["passed"], cell["scored"]), style="bold")
+      for cell in cells.values()
+  ])
+  scores.add_row(*[
+      Text(f"{cell['passed']}/{cell['scored']}", style="mv.secondary")
+      for cell in cells.values()
+  ])
+  content = Group(*lines, Text(""), scores)
+  if checked["warnings"]:
+    mark = Text("!" if screen.ascii_only else "⚠", style="mv.warning")
+    content = _marked([(mark, content)])
+  return _panel(content, "Entry as the board will show it", "mv.secondary")
+
+
+def differing_settings(settings: dict, largest: dict) -> dict:
+  """Returns the settings of a group that differ from the largest group.
+
+  A setting differs when the two groups record different values for it, or
+  when one of them does not record it. Each is given with the value of the
+  group, or as not recorded.
+  """
+  fields = [*settings, *[field for field in largest if field not in settings]]
+  return {
+      field: settings.get(field, _NOT_RECORDED)
+      for field in fields
+      if field not in settings
+      or field not in largest
+      or settings[field] != largest[field]
+  }
+
+
+def _settings_grid(settings: dict, name_width: int) -> Padding:
+  grid = Table.grid(padding=(0, 2))
+  grid.add_column(style="mv.secondary", no_wrap=True, min_width=name_width)
+  grid.add_column()
+  for field, value in settings.items():
+    shown = ", ".join(value) if isinstance(value, list) else str(value)
+    grid.add_row(field, shown)
+  return Padding(grid, (0, 0, 0, 4), expand=False)
+
+
+def _model_settings(checked: dict) -> list:
+  """The largest group of settings in full, and what differs in the others."""
+  largest, *others = checked["model_settings"]
+  differing = [
+      differing_settings(group["settings"], largest["settings"])
+      for group in others
+  ]
+  # The values of every group start in the same column.
+  name_width = max(
+      len(field)
+      for settings in (largest["settings"], *differing)
+      for field in settings
+  )
+  parts = [
+      Text(
+          "Settings of the action model, as the cases recorded them",
+          style="bold",
+      ),
+      Text(f"  {_task_count(largest['tasks'])}"),
+      _settings_grid(largest["settings"], name_width),
+  ]
+  for group, settings in zip(others, differing):
+    differ = "differs" if group["tasks"] == 1 else "differ"
+    parts += [
+        Text(
+            f"  {_task_count(group['tasks'])}, which {differ} from the"
+            f" {largest['tasks']} in"
+        ),
+        _settings_grid(settings, name_width),
+    ]
+  return parts
+
+
+def _refusal(refused: dict) -> list:
+  notes = [
+      Text.assemble(("! ", "mv.warning"), text) for text in refused["notes"]
+  ]
+  reasons = _marked([("-", reason) for reason in refused["reasons"]])
+  return notes + [_panel(reasons, _REFUSALS[refused["stage"]], "mv.fail")]
+
+
+def _publication(publication: dict | None) -> list:
+  """What follows the files: the next step, or how the sending went."""
+  if publication is None:
+    return [
+        Text(
+            "Nothing was sent. To submit, run the same command with --publish"
+            " and --trajectories_repo OWNER/NAME (or --trajectories_url URL)."
+        )
+    ]
+  if publication.get("pull_request"):
+    return [
+        Text.assemble(
+            ("Submitted.", "mv.pass"),
+            f" Pull request: {publication['pull_request']}",
+        ),
+        Text(
+            "The repository checks it automatically; a maintainer then merges"
+            " it and the leaderboard is rebuilt."
+        ),
+    ]
+  return [
+      _panel(
+          Text(str(publication["error"])),
+          "The submission was not sent",
+          "mv.fail",
+      )
+  ]
+
+
+def print_submission(console: Console, progress: SubmissionProgress) -> None:
+  """Prints what stays on the terminal when `multiverse submit` has ended.
+
+  Everything is built before the first line is printed. The paths and the
+  addresses are printed as plain lines that the terminal wraps, so one that
+  is copied is whole.
+
+  Args:
+    console: The rich console to print on.
+    progress: The state of the call, which tells its outcome.
+  """
+  screen = _screen(console)
+  if progress.refused is not None:
+    for part in _refusal(progress.refused):
+      console.print(part)
+    return
+  checked = progress.checked
+  megabytes = checked["archive_bytes"] / (1024 * 1024)
+  panels = [
+      _checks(checked, screen),
+      _entry(checked, screen),
+      *_model_settings(checked),
+  ]
+  paths = [Text(f"  {path}") for path in checked["changed_paths"] or ()]
+  files = [
+      Text(f"  Score file:          {checked['score_file']}"),
+      Text(f"  Trajectory archive:  {checked['archive']} ({megabytes:.1f} MB)"),
+  ]
+  if progress.archive_url:
+    files.append(Text(f"  Archive address:     {progress.archive_url}"))
+  closing = _publication(progress.publication)
+
+  for panel in panels:
+    console.print(panel)
+  if paths:
+    console.print()
+    console.print(
+        Text(
+            "Paths in which the code of the run differs from the public code",
+            style="bold",
+        )
+    )
+  for path in paths:
+    console.print(path, soft_wrap=True)
+  console.print()
+  console.print(
+      Text(f"All checks passed for {checked['entry_id']}.", style="mv.pass")
+  )
+  for line in files:
+    console.print(line, soft_wrap=True)
+  console.print()
+  for part in closing:
+    console.print(part)
