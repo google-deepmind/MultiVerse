@@ -104,6 +104,13 @@ writes no files.
 
 ## 3. Publish
 
+Publish under the names of your own model. The identifier of an entry is its
+model identifier and its harness, so a submission under the names of an entry
+that is on the leaderboard replaces that entry's files; that is how its
+submitter corrects it. The names in this example, `inkling_2_mini-bare`, are
+those of such an entry. Running the example without `--publish` sends
+nothing.
+
 ```bash
 multiverse submit inkling-2-mini \
   --model_name "Inkling 2 Mini" --model_developer "Thinking Machines Lab" \
