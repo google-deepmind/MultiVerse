@@ -143,14 +143,14 @@ def test_eval_tells_the_display_what_it_does_and_hands_on_its_pipe():
   shown = _RecordingDisplay()
 
   result, run, created = _invoke_eval(
-      ["--eval_name", "name", "--settings", "ST,MT"], shown=shown
+      ["--eval_name", "name", "--settings", "ST", "MT"], shown=shown
   )
 
   assert result.exit_code == 0, result.output
   created.assert_called_once_with(
       [
-          ("ST", runtime.released_dataset_reference("ST", "v1.1.0"), "name-ST"),
-          ("MT", runtime.released_dataset_reference("MT", "v1.1.0"), "name-MT"),
+          ("ST", runtime.released_dataset_reference("ST", "v1.1.0"), "name/ST"),
+          ("MT", runtime.released_dataset_reference("MT", "v1.1.0"), "name/MT"),
       ],
       eval_name="name",
       action_models=["some_model"],
@@ -534,9 +534,7 @@ def test_eval_in_a_terminal_shows_the_display_and_logs_the_output(tmp_path):
   assert "  multiverse eval --eval_name demo --action_models some_model" in (
       summary.splitlines()
   )
-  assert "  multiverse view demo-ST demo-IF demo-MT demo-MTIF" in (
-      summary.splitlines()
-  )
+  assert "  multiverse view demo" in summary.splitlines()
   # The cursor that the display hid is shown again.
   assert raw.rindex("\x1b[?25h") > raw.rindex("\x1b[?25l")
 

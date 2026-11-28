@@ -581,10 +581,11 @@ def result_commands(
 ) -> tuple[str, str]:
   """Returns the commands that view and that submit the results of a call.
 
-  This is the one place that knows how the results of a call are named. Each
-  run is saved as an evaluation of its own, so both commands take the name
-  of every run. If the runs of a call are saved under its evaluation name
-  one day, `evaluations` below is that one name.
+  This is the one place that knows how the results of a call are named. The
+  task settings of an evaluation are saved inside one folder, as
+  `<eval_name>/<SETTING>`, and both commands take that one name. Runs that
+  are not saved this way (one run of `--input`, or runs the runner named) are
+  given by their own names.
 
   Args:
     eval_name: The --eval_name of the call, or None when the runner named
@@ -593,8 +594,11 @@ def result_commands(
     several_models: Whether the call has more than one action model, of
       which a submission takes one.
   """
-  del eval_name  # Not part of the names while each run is saved by itself.
-  evaluations = " ".join(shlex.quote(name) for name in run_names)
+  run_names = list(run_names)
+  if eval_name and all(name.startswith(f"{eval_name}/") for name in run_names):
+    evaluations = shlex.quote(eval_name)
+  else:
+    evaluations = " ".join(shlex.quote(name) for name in run_names)
   # The fields are the ones `multiverse submit` requires, in the order of
   # the README. A test reads both lines with the parsers of the commands.
   submit = [
