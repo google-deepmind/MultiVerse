@@ -50,6 +50,9 @@ from rich.theme import Theme
 # the colours out when NO_COLOR is set.
 STYLES = {
     "mv.accent": "cyan",
+    # A style of its own: rich does not read "bold mv.accent", a theme name
+    # with an attribute, and draws such text without any style.
+    "mv.running": "bold cyan",
     "mv.pass": "green",
     "mv.fail": "red",
     "mv.warning": "yellow",
@@ -184,7 +187,7 @@ def _settings_line(progress: EvaluationProgress) -> Text | None:
     text, style = {
         "pending": (run.setting, "mv.secondary"),
         "not_started": (f"{run.setting} not started", "mv.secondary"),
-        "running": (f"{run.setting} running", "bold mv.accent"),
+        "running": (f"{run.setting} running", "mv.running"),
         "complete": (f"{run.setting}{score}", "mv.pass"),
         "incomplete": (f"{run.setting}{score}, incomplete", "mv.warning"),
         "interrupted": (f"{run.setting} interrupted", "mv.warning"),

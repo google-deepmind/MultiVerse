@@ -245,9 +245,11 @@ def test_colours_follow_no_color():
 
   coloured, plain = written({}), written({"NO_COLOR": "1"})
 
-  # Green for the passed cases. Without colours the text is the same, and
-  # bold and dim still tell the parts apart.
+  # Green for the passed cases, and the setting that runs in the accent
+  # colour. Without colours the text is the same, and bold and dim still tell
+  # the parts apart.
   assert "\x1b[32m16 passed\x1b[0m" in coloured
+  assert "\x1b[1;36mIF running\x1b[0m" in coloured
   assert not re.search(r"\x1b\[[0-9;]*3[0-7]m", plain)
   assert "16 passed" in plain
   assert "\x1b[2m" in plain
