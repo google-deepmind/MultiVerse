@@ -18,7 +18,9 @@ The command owns the terminal and the runner only reports events. In a
 terminal, `evaluation_display` gives a `ProgressDisplay`: it sends the output
 of the call to a console log, reads the events of each runner from a pipe and
 draws their state. Elsewhere, and with --full_output, it gives a
-`PlainOutput`, which does nothing, so everything is printed as it is produced.
+`PlainOutput`, which reads the same events and draws nothing, so everything is
+printed as it is produced. Both keep the state of the call in `progress`,
+which tells the command how each run ended.
 
 `submission_display` does the same for `multiverse submit`: in a terminal it
 gives a `SubmissionDisplay`, and elsewhere nothing, so the command prints as
@@ -264,26 +266,67 @@ class PlainOutput:
   """The display of a call that prints the full output of the evaluation.
 
   Nothing is drawn and nothing is redirected: the image build and the runners
-  write to the terminal, a file or a pipe as they always have.
+  write to the terminal, a file or a pipe as they always have. The events of
+  the runners are still read, so that the command knows how each run ended.
   """
+
+  def __init__(self, runs, *, max_retries=0, clock=time.monotonic):
+    """Creates the display of a call.
+
+    Args:
+      runs: The (task setting, dataset reference, run name) of each run.
+      max_retries: The --max_retries of the call.
+      clock: Monotonic time source.
+    """
+    self._clock = clock
+    self._lock = threading.Lock()
+    self.progress = EvaluationProgress(
+        [(setting, name) for setting, _, name in runs], clock(), max_retries
+    )
+    self._pipe = None
 
   def __enter__(self) -> PlainOutput:
     return self
 
   def __exit__(self, *exc_info) -> None:
+    if self._pipe is not None:
+      pipe, self._pipe = self._pipe, None
+      pipe.close()
+    with self._lock:
+      # A call that ended before its first run stays in the phase it ended in.
+      if self.progress.phase == "runs":
+        self.progress.finish()
     return None
+
+  def _on_event(self, event) -> None:
+    with self._lock:
+      self.progress.apply(event, self._clock())
 
   def images_built(self) -> None:
-    """The images are built."""
+    """The images are built; the host dependencies are checked next."""
+    with self._lock:
+      self.progress.images_built(self._clock())
 
-  def run_started(self, position: int) -> None:
-    """A run starts; its runner gets no progress pipe."""
-    del position
-    return None
+  def run_started(self, position: int) -> int:
+    """Starts the run at the one-based `position` of the call.
+
+    Returns:
+      The descriptor that the runner of this run writes its events to. It
+      stays open in this process until `run_finished`.
+    """
+    self._pipe = _EventPipe(self._on_event, lambda: None)
+    with self._lock:
+      self.progress.start_run(position, self._clock())
+    return self._pipe.write_fd
 
   def run_finished(self, return_code: int, requested_signal) -> None:
-    """The runner of the current run has ended."""
-    del return_code, requested_signal
+    """Ends the current run with the exit status of its runner."""
+    pipe, self._pipe = self._pipe, None
+    pipe.close()
+    with self._lock:
+      self.progress.finish_run(
+          return_code, requested_signal is not None, self._clock()
+      )
 
 
 def _contained(method):
@@ -323,6 +366,7 @@ class ProgressDisplay:
       action_model,
       harness,
       viewer_address=None,
+      max_retries=0,
       log_directory=None,
       clock=time.monotonic,
   ):
@@ -335,6 +379,7 @@ class ProgressDisplay:
       harness: The harness of the call, or None for the built-in agent.
       viewer_address: The address of the result viewer of the call, if one
         runs.
+      max_retries: The --max_retries of the call.
       log_directory: Where the console log goes, by default output/logs of
         the checkout, next to the log directories of the runs.
       clock: Monotonic time source.
@@ -344,7 +389,7 @@ class ProgressDisplay:
     self._clock = clock
     self._lock = threading.Lock()
     self._progress = EvaluationProgress(
-        [(setting, name) for setting, _, name in runs], clock()
+        [(setting, name) for setting, _, name in runs], clock(), max_retries
     )
     self._info = CallInfo(
         eval_name=eval_name,
@@ -361,6 +406,15 @@ class ProgressDisplay:
     self._pipe = None
     self._run_output_start = 0
     self._abandoned = False
+
+  @property
+  def progress(self) -> EvaluationProgress | None:
+    """The state of the call, as the events of the runners gave it.
+
+    None once the display stopped after an internal error: it reads no
+    events from then on, so the state no longer says how the runs ended.
+    """
+    return None if self._abandoned else self._progress
 
   def __enter__(self) -> ProgressDisplay:
     try:
@@ -545,6 +599,7 @@ def evaluation_display(
     harness,
     full_output: bool,
     viewer_address=None,
+    max_retries: int = 0,
 ):
   """Returns the display of one `multiverse eval` call.
 
@@ -556,15 +611,17 @@ def evaluation_display(
     full_output: Whether --full_output was given.
     viewer_address: The address of the result viewer of the call, if one
       runs.
+    max_retries: The --max_retries of the call.
   """
   if not progress_display_selected(full_output):
-    return PlainOutput()
+    return PlainOutput(runs, max_retries=max_retries)
   return ProgressDisplay(
       runs,
       eval_name=eval_name,
       action_model=action_model,
       harness=harness,
       viewer_address=viewer_address,
+      max_retries=max_retries,
   )
 
 

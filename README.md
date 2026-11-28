@@ -614,6 +614,21 @@ Run the same evaluation command again to resume. MultiVerse reuses fully scored
 cases, retries missing, corrupt, and skipped results, and finishes scoring
 inference records that have not yet been scored.
 
+With `--max_retries`, the command does this by itself: a setting that ends
+with cases that are not scored is run again, up to that many times, and the
+retries end as soon as every case is scored.
+
+```bash
+multiverse eval \
+  --eval_name qwen3.5-0.8b \
+  --action_model qwen3_5_0_8b \
+  --max_retries 10
+```
+
+Cases that are still not scored after the last retry, for example because an
+API quota is used up, stay as they are, and the command ends as it does
+without the option.
+
 Reuse depends on the task's executable inputs, schema identity, agent and
 harness, the non-secret settings of the action model, the simulator model and
 its settings, call budget, and harness execution settings. Changing these

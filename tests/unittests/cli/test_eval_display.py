@@ -158,6 +158,7 @@ def test_eval_tells_the_display_what_it_does_and_hands_on_its_pipe():
       harness=None,
       full_output=False,
       viewer_address=None,
+      max_retries=0,
   )
   # The display is entered before the build, so the build output is its to
   # keep, and it is left when the command ends.
@@ -178,14 +179,18 @@ def test_eval_tells_the_display_what_it_does_and_hands_on_its_pipe():
 
 
 @pytest.mark.parametrize("arguments", [[], ["--full_output"]])
-def test_eval_gives_the_runner_no_pipe_for_the_plain_output(arguments):
+def test_eval_follows_the_runner_of_the_plain_output_and_prints_everything(
+    arguments,
+):
   result, run, created = _invoke_eval(
       ["--eval_name", "name", "--settings", "ST", *arguments]
   )
 
   assert result.exit_code == 0, result.output
   assert created.call_args.kwargs["full_output"] is bool(arguments)
-  assert run.call_args.kwargs["progress_fd"] is None
+  # The runner reports its events here too: the command reads how the run
+  # ended from them, and draws nothing.
+  assert isinstance(run.call_args.kwargs["progress_fd"], int)
   # Everything is printed, as without the display.
   assert "### Building Docker image (content: content.tar)... ###" in (
       result.output
@@ -282,7 +287,7 @@ def test_the_runner_inherits_the_progress_pipe_of_a_display(popen):
 
 
 @patch("multiverse_cli.commands.subprocess.Popen")
-def test_the_runner_of_a_plain_run_gets_no_progress_pipe(popen):
+def test_a_runner_started_without_a_progress_pipe_gets_none(popen):
   process = MagicMock(pid=7402)
   process.wait.return_value = 0
   popen.return_value = process

@@ -254,6 +254,13 @@ def _setup_line(
   )
 
 
+def _run_title(run) -> str:
+  """The label of a run, and which retry it is when it was started again."""
+  if not run.retry:
+    return run.label
+  return f"{run.label}, retry {run.retry} of {run.max_retries}"
+
+
 def _progress_line(run, now: float) -> Table:
   elapsed = _duration(now - run.started_at)
   left = run.seconds_left(now)
@@ -265,7 +272,7 @@ def _progress_line(run, now: float) -> Table:
   grid.add_column(ratio=1)
   grid.add_column(no_wrap=True, justify="right")
   grid.add_row(
-      Text(run.label, style="bold"),
+      Text(_run_title(run), style="bold"),
       ProgressBar(
           total=run.scheduled,
           completed=run.finished,
@@ -396,8 +403,8 @@ def _run_view(run, now: float, screen: _Screen) -> list:
     return [
         Text.assemble(
             (_spinner(now, screen.ascii_only), "mv.accent"),
-            f" Starting {run.label}: reading the dataset and scheduling the"
-            " cases  ",
+            f" Starting {_run_title(run)}: reading the dataset and scheduling"
+            " the cases  ",
             (_duration(now - run.started_at), "mv.secondary"),
         )
     ]
@@ -523,6 +530,13 @@ def _summary_table(progress: EvaluationProgress, screen: _Screen) -> Table:
   return table
 
 
+def _after_retries(run) -> str:
+  """Says how often an incomplete run was started again, if it was."""
+  if not run.retry:
+    return ""
+  return f" after {run.retry} {'retry' if run.retry == 1 else 'retries'}"
+
+
 def _notes(progress: EvaluationProgress) -> list[Text]:
   """One line for every run that is not complete, and the runner's notices."""
   notes = []
@@ -539,7 +553,8 @@ def _notes(progress: EvaluationProgress) -> list[Text]:
       )
       text = (
           f"{run.label}: {run.totals['declared'] - run.totals['scored']} of"
-          f" {run.totals['declared']} cases are not scored ({detail})."
+          f" {run.totals['declared']} cases are not scored ({detail})"
+          f"{_after_retries(run)}."
       )
       if run.counts().passed is None:
         text += (

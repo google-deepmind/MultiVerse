@@ -81,9 +81,11 @@ def test_the_plain_output_draws_and_redirects_nothing(capfd):
     assert isinstance(plain, display.PlainOutput)
     with plain as entered:
       entered.images_built()
-      assert entered.run_started(1) is None
+      # The runner gets a pipe for its events, which are read and not drawn.
+      assert isinstance(entered.run_started(1), int)
       os.write(1, b"printed as always\n")
       entered.run_finished(0, None)
+    assert entered.progress.runs[0].status == "complete"
   assert capfd.readouterr().out == "printed as always\n" * 3
 
 

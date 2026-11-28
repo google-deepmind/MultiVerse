@@ -115,11 +115,17 @@ class Run:
   process ends. Then it is "complete" (every case scored), "incomplete" (the
   runner accounted for cases that are not scored), "failed" (the runner ended
   with an error of another kind), "interrupted", or "not_started".
+
+  With --max_retries an incomplete run is started again. `retry` is the
+  number of that start, 0 for the first one, and the other fields are those
+  of the newest start only.
   """
 
   def __init__(self, setting: str | None, name: str | None):
     self.setting = setting
     self.name = name
+    self.retry = 0
+    self.max_retries = 0
     self.status = "pending"
     self.started_at: float | None = None
     self.ended_at: float | None = None
@@ -207,6 +213,16 @@ class Run:
         if self.totals[kind]
     }
 
+  @property
+  def retry_evaluates_cases(self) -> bool:
+    """Whether starting the run again has cases to evaluate.
+
+    It has when the run ended with cases that are not scored and its runner
+    scheduled cases this time. A runner that scheduled none found only cases
+    it does not evaluate again, and would find the same ones the next time.
+    """
+    return self.status == "incomplete" and bool(self.scheduled)
+
   def seconds_left(self, now: float) -> float | None:
     """An estimate of the time until the scheduled cases are finished."""
     if not self.finished or not self.scheduled or self.started_at is None:
@@ -222,7 +238,7 @@ class EvaluationProgress:
   scripted sequence of events gives the same state every time.
   """
 
-  def __init__(self, runs, now: float):
+  def __init__(self, runs, now: float, max_retries: int = 0):
     """Creates the state before the images are built.
 
     Args:
@@ -230,8 +246,10 @@ class EvaluationProgress:
         run of an --input dataset has no setting, and a run without
         --eval_name has no name until its runner reports one.
       now: The current time, in seconds of a monotonic clock.
+      max_retries: The --max_retries of the call.
     """
     self.runs = [Run(setting, name) for setting, name in runs]
+    self.max_retries = max_retries
     self.phase = "images"
     self.phase_started_at = now
     self.current: Run | None = None
@@ -243,11 +261,21 @@ class EvaluationProgress:
     self.phase_started_at = now
 
   def start_run(self, position: int, now: float) -> None:
-    """Starts the run at the one-based `position`."""
+    """Starts the run at the one-based `position`.
+
+    A run that has ended is started again, as a retry: what its runner
+    reported before is dropped, and its name is kept.
+    """
+    run = self.runs[position - 1]
+    if run.ended:
+      retry = run.retry + 1
+      run = self.runs[position - 1] = Run(run.setting, run.name)
+      run.retry = retry
+    run.max_retries = self.max_retries
     self.phase = "runs"
-    self.current = self.runs[position - 1]
-    self.current.status = "running"
-    self.current.started_at = now
+    self.current = run
+    run.status = "running"
+    run.started_at = now
 
   def apply(self, event: dict, now: float) -> None:
     """Applies one event line of the current run; unknown lines are ignored."""

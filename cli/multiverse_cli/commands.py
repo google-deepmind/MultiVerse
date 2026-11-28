@@ -803,6 +803,17 @@ def cli():
     ),
 )
 @click.option(
+    "--max_retries",
+    type=click.IntRange(min=0),
+    default=0,
+    help=(
+        "Number of times a run is started again while it has cases that are"
+        " not scored, for example cases skipped for an infrastructure"
+        " failure (default: 0). A retry is the same command run again:"
+        " scored cases are reused. It ends early when every case is scored."
+    ),
+)
+@click.option(
     "--max_concurrency",
     type=click.IntRange(min=1),
     default=None,
@@ -889,6 +900,7 @@ def eval(
     full_output,
     viewer_host,
     viewer_port,
+    max_retries,
     max_concurrency,
     model_call_timeout_seconds,
     no_sync,
@@ -907,6 +919,11 @@ def eval(
   """
   if force and force_score:
     raise click.UsageError("--force and --force_score are mutually exclusive")
+  if max_retries and force_score:
+    raise click.UsageError(
+        "--max_retries evaluates the cases that are not scored again, and"
+        " --force_score evaluates no case; the two are not combined"
+    )
   runs = _evaluation_runs(
       eval_name, input_path, settings, data_version, samples
   )
@@ -965,10 +982,11 @@ def eval(
           f"The result viewer was not started: {viewer.problem}", err=True
       )
 
+  context = click.get_current_context()
   # In a terminal the output from here on goes to a console log and the
-  # progress display is shown; with --full_output, or without a terminal, the
-  # display does nothing and everything is printed.
-  display = click.get_current_context().with_resource(
+  # progress display is shown; with --full_output, or without a terminal,
+  # nothing is drawn and everything is printed.
+  display = context.with_resource(
       _evaluation_display(
           runs,
           eval_name=eval_name,
@@ -976,6 +994,7 @@ def eval(
           harness=harness,
           full_output=full_output,
           viewer_address=viewer.address if viewer else None,
+          max_retries=max_retries,
       )
   )
   if viewer is not None and viewer.address:
@@ -1093,8 +1112,11 @@ def eval(
       click.echo(f"Error syncing dependencies: {e}", err=True)
       sys.exit(1)
 
-  def runner_command(run_eval_name, reference):
-    """The runner invocation of one run: one dataset, one results folder."""
+  def runner_command(run_eval_name, reference, wipe):
+    """The runner invocation of one run: one dataset, one results folder.
+
+    `wipe` says whether this start of the run has --force.
+    """
     # Use sys.executable to run with the current Python interpreter (from activated venv)
     command = [
         sys.executable,
@@ -1124,7 +1146,7 @@ def eval(
 
     command.extend(["--verifier_model", verifier_model])
 
-    if force:
+    if wipe:
       command.append("--force")
 
     if force_score:
@@ -1195,40 +1217,68 @@ def eval(
   # The runs share the images built above. A run that ends with an error does
   # not stop the task settings after it; an interrupt stops everything, and so
   # does a model endpoint that stopped answering.
+  #
+  # With --max_retries, a run that ended with cases that are not scored is
+  # started again before the next task setting, until every case is scored or
+  # the retries are used up. A retry is the same runner call, which reuses the
+  # scored cases and evaluates the others.
   failed_settings = []
   for position, (setting, reference, run_eval_name) in enumerate(runs, 1):
-    command = runner_command(run_eval_name, reference)
     if setting is not None:
       click.echo(
           f"### Task setting {setting} ({position} of {len(runs)}):"
           f" {reference} ###"
       )
-    click.echo(f"### Running evaluation: {' '.join(command)} ###")
-    progress_fd = display.run_started(position)
-    return_code, requested_signal = _run_evaluation_process(
-        command,
-        env=run_env,
-        runtime_build_attestation=runtime_build_attestation,
-        progress_fd=progress_fd,
-    )
-    display.run_finished(return_code, requested_signal)
-    if requested_signal is not None:
-      raise click.exceptions.Exit(128 + requested_signal)
-    if return_code == _MODEL_ENDPOINT_UNREACHABLE_EXIT_CODE:
-      # The runner has said why and how to continue. The task settings after
-      # this one would fail the same endpoint check, so none of them is run.
-      not_started = [
-          later_setting
-          for later_setting, _, _ in runs[position:]
-          if later_setting is not None
-      ]
-      if not_started:
-        click.echo(
-            f"The task settings {', '.join(not_started)} were not started,"
-            " because the model endpoint stopped answering.",
-            err=True,
-        )
-      sys.exit(_MODEL_ENDPOINT_UNREACHABLE_EXIT_CODE)
+    retry = 0
+    while True:
+      # --force deletes the results of the run, so only its first start has
+      # it; a retry with it would delete what the start before it scored.
+      command = runner_command(
+          run_eval_name, reference, wipe=force and not retry
+      )
+      click.echo(f"### Running evaluation: {' '.join(command)} ###")
+      progress_fd = display.run_started(position)
+      return_code, requested_signal = _run_evaluation_process(
+          command,
+          env=run_env,
+          runtime_build_attestation=runtime_build_attestation,
+          progress_fd=progress_fd,
+      )
+      display.run_finished(return_code, requested_signal)
+      if requested_signal is not None:
+        raise click.exceptions.Exit(128 + requested_signal)
+      if return_code == _MODEL_ENDPOINT_UNREACHABLE_EXIT_CODE:
+        # The runner has said why and how to continue. The task settings
+        # after this one would fail the same endpoint check, and so would a
+        # retry, so nothing more is run.
+        not_started = [
+            later_setting
+            for later_setting, _, _ in runs[position:]
+            if later_setting is not None
+        ]
+        if not_started:
+          click.echo(
+              f"The task settings {', '.join(not_started)} were not started,"
+              " because the model endpoint stopped answering.",
+              err=True,
+          )
+        sys.exit(_MODEL_ENDPOINT_UNREACHABLE_EXIT_CODE)
+      if retry >= max_retries:
+        break
+      progress = display.progress
+      run = None if progress is None else progress.runs[position - 1]
+      if run is None or not run.retry_evaluates_cases:
+        break
+      retry += 1
+      # A run without --eval_name was named by its runner, after the date
+      # among other things. The retry names that run, so that it continues
+      # the same results folder on any day.
+      run_eval_name = run.name or run_eval_name
+      unscored = run.totals["declared"] - run.totals["scored"]
+      click.echo(
+          f"### {run.label}: {unscored} of {run.totals['declared']} cases are"
+          f" not scored. Retry {retry} of {max_retries}. ###"
+      )
     if return_code != 0:
       click.echo(
           "Evaluation script failed: "
