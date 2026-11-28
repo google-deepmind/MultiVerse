@@ -1455,7 +1455,9 @@ def another_run(record):
 
 
 def skip_record(record):
+  """Make a result the record of a skipped case, which holds no trajectory."""
   record.update(skipped=True, skip_kind="transient_infra")
+  del record["model_logs"]
 
 
 def write_attempt_report(eval_dir, run_ts, cases, modes=None, model_dir=None):
@@ -1607,6 +1609,84 @@ def test_an_unreadable_earlier_file_counts_as_a_skipped_attempt(tmp_path):
       folders[0], "ST", 1, another_run, run_ts=builders.EARLIER_RUN_TS
   )
   earlier.write_text("{", encoding="utf-8")
+  two_invocations(folders[0])
+
+  assert attempts_of(folders) == {"scored": 1, "skipped": 1}
+
+
+@pytest.mark.parametrize("category", ["unresolved", "worker_failed", None])
+def test_a_case_that_an_invocation_did_not_bring_to_an_end_is_no_attempt(
+    tmp_path, category
+):
+  # An invocation that stops early lists the cases it never started, or never
+  # finished, as unresolved. They left no result and are not counted.
+  folders = builders.write_evaluations(tmp_path, per_setting=1)
+  write_attempt_report(
+      folders[0], builders.EARLIER_RUN_TS, [(sample_of("ST", 1), category)]
+  )
+
+  assert attempts_of(folders) == {"scored": 1, "skipped": 0}
+
+
+@pytest.mark.parametrize(
+    "category", ["transient_infra", "setup_infra", "security_invalid"]
+)
+def test_every_kind_of_skip_in_a_report_is_a_skipped_attempt(
+    tmp_path, category
+):
+  folders = builders.write_evaluations(tmp_path, per_setting=1)
+  write_attempt_report(
+      folders[0], builders.EARLIER_RUN_TS, [(sample_of("ST", 1), category)]
+  )
+
+  assert attempts_of(folders) == {"scored": 1, "skipped": 1}
+
+
+def without_scores(record):
+  """Leave the trajectory of a result and take its scores away."""
+  record["final_assertion_outcome"] = None
+
+
+def test_a_trajectory_that_was_scored_by_a_later_invocation_is_one_attempt(
+    tmp_path,
+):
+  # An invocation stopped after the model had run; a resume scored the stored
+  # trajectory and wrote it again.
+  folders = builders.write_evaluations(tmp_path, per_setting=1)
+  rewrite(folders[0], "ST", 1, without_scores, run_ts=builders.EARLIER_RUN_TS)
+  two_invocations(folders[0])
+
+  assert attempts_of(folders) == {"scored": 1, "skipped": 0}
+
+
+def test_a_run_that_never_got_a_score_is_a_skipped_attempt(tmp_path):
+  folders = builders.write_evaluations(tmp_path, per_setting=1)
+
+  def another_run_without_scores(record):
+    another_run(record)
+    without_scores(record)
+
+  rewrite(
+      folders[0],
+      "ST",
+      1,
+      another_run_without_scores,
+      run_ts=builders.EARLIER_RUN_TS,
+  )
+  two_invocations(folders[0])
+
+  assert attempts_of(folders) == {"scored": 1, "skipped": 1}
+
+
+def test_a_skip_record_is_a_skipped_attempt_whatever_else_it_holds(tmp_path):
+  folders = builders.write_evaluations(tmp_path, per_setting=1)
+  rewrite(
+      folders[0],
+      "ST",
+      1,
+      lambda record: record.update(skipped=True, skip_kind="setup_infra"),
+      run_ts=builders.EARLIER_RUN_TS,
+  )
   two_invocations(folders[0])
 
   assert attempts_of(folders) == {"scored": 1, "skipped": 1}

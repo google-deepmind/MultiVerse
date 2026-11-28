@@ -71,6 +71,10 @@ _SECRET_NAME = re.compile(r"KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL", re.I)
 # that ran the model for a case.
 _SCORED_CATEGORY = "ordinary_model_outcome"
 _FRESH_INFERENCE = "fresh_inference"
+# How an outcome report names a case that ended as skipped. A case under any
+# other name, such as `unresolved`, did not end: the invocation stopped before
+# it was started or finished, and it is no attempt.
+_SKIPPED_CATEGORIES = ("security_invalid", "setup_infra", "transient_infra")
 
 
 @dataclasses.dataclass
@@ -124,7 +128,9 @@ def _attempted_cases(
   """Map each sample to the invocations that attempted it: (run_ts, scored).
 
   An invocation that reached a score without running the model again, by
-  scoring a stored trajectory, made no attempt and is left out.
+  scoring a stored trajectory, made no attempt and is left out. So is a case
+  that the invocation did not bring to an end, for example because it stopped
+  before the case was started.
   """
   attempted: dict[str, list[tuple[str, bool]]] = {}
   for report in reports:
@@ -140,6 +146,8 @@ def _attempted_cases(
         continue
       sample = case.get("sample_id")
       scored = case.get("category") == _SCORED_CATEGORY
+      if not scored and case.get("category") not in _SKIPPED_CATEGORIES:
+        continue
       if scored and modes.get(sample) not in (None, _FRESH_INFERENCE):
         continue
       attempted.setdefault(str(sample), []).append((run_ts, scored))
@@ -164,10 +172,11 @@ def count_attempts(
   `versions` are the result files of the case, newest first, with `newest`
   the content of the first, and `attempted` is what the outcome reports say
   about the case. Two files with the same trajectory are one attempt that was
-  scored twice. An attempt whose result file is gone, as after `--force`, is
-  counted from the outcome report of its invocation.
+  scored twice, and a file with a trajectory that was scored later is that
+  attempt before its score. An attempt whose result file is gone, as after
+  `--force`, is counted from the outcome report of its invocation.
   """
-  scored_records, skipped, seen = [], 0, set()
+  scored_records, unscored_records, skipped, seen = [], [], 0, set()
   for at, path in enumerate(versions):
     seen.add(str(result_paths.split_result_filename(os.path.basename(path))[1]))
     record = newest
@@ -178,14 +187,25 @@ def count_attempts(
         record = None
     if _is_scored(record):
       scored_records.append(record)
+    elif (
+        isinstance(record, dict)
+        and not record.get("skipped")
+        and record.get("model_logs")
+    ):
+      unscored_records.append(record)
     else:
       skipped += 1
   scored = len(scored_records)
-  if scored > 1:
-    scored = len({
-        fmt.sha256_hex(fmt.canonical_json(record.get("model_logs")))
-        for record in scored_records
-    })
+  if scored > 1 or unscored_records:
+    trajectory = lambda record: fmt.sha256_hex(
+        fmt.canonical_json(record.get("model_logs"))
+    )
+    with_score = {trajectory(record) for record in scored_records}
+    scored = len(with_score)
+    # A run that ended without a score and was not scored later.
+    skipped += len(
+        {trajectory(record) for record in unscored_records} - with_score
+    )
   for run_ts, was_scored in attempted:
     if run_ts in seen:
       continue

@@ -162,7 +162,9 @@ the leaderboard how many tasks were run again after a scored result.
 reports of the evaluation, and prints both totals. A result that was scored
 again without running the model (`--force_score`) is one attempt. An attempt
 whose result file was deleted by `--force` is counted from the outcome report
-of its invocation. Like the scores, the counts are the submitter's own.
+of its invocation. A case that an invocation did not bring to an end, because
+the invocation stopped before the case was started or finished, is no attempt.
+Like the scores, the counts are the submitter's own.
 
 ## The score file
 
