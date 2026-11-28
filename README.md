@@ -84,16 +84,64 @@ use Gemini, so every evaluation needs a Gemini key, whichever model it
 evaluates. Gemini uses Google AI Studio; Vertex providers and
 `GEMINI_USE_VERTEX` / `GOOGLE_GENAI_USE_VERTEXAI` settings are not supported.
 
-A model that you serve yourself needs no other key. A model of an API provider
-needs that provider's key as well, such as `OPENAI_API_KEY` or
-`ANTHROPIC_API_KEY`.
+A model of an API provider needs that provider's key as well:
+`OPENAI_API_KEY`, `ANTHROPIC_API_KEY` or `OPENROUTER_API_KEY`. The first
+evaluation below uses an OpenAI model. A model that you serve yourself needs
+no key of its own.
 
-### 4. Serve the model to evaluate
+### 4. Run a first evaluation
 
-The steps below evaluate a model that you serve yourself with
-[vLLM](https://docs.vllm.ai), for example an open-weight model on one GPU. To
-evaluate a model of an API provider, skip this step and read
-[evaluating a model of an API provider](#evaluating-a-model-of-an-api-provider).
+The quickest way to see a whole evaluation, and the files it writes, is one
+task with a model of an API provider. It needs no GPU and no configuration.
+
+```bash
+multiverse eval \
+  --eval_name debug-run \
+  --action_models openai/gpt-6-luna \
+  --settings ST \
+  --limit 1
+```
+
+`--action_models` names the model to evaluate as `provider/model`, here
+OpenAI's `gpt-6-luna`. Any model of a supported provider can be named this
+way. Nothing has to be configured: the model runs with the default settings,
+which are reasoning at high effort, temperature 1.0, and the longest output
+that the model allows. Before the image is built, the command sends the
+provider one check request with these settings and stops with the provider's
+answer if it does not accept the reasoning setting. See
+[selecting tasks and models](#selecting-tasks-and-models).
+
+`--settings ST` selects the single-turn tasks and `--limit 1` the first of
+them. The run goes through every part of an evaluation once: the Docker
+image, the dataset download, the calls to the model, and the verifiers. The
+CLI builds the required Docker image automatically, using Docker's normal
+layer cache. Model calls use your configured provider accounts. The result is
+saved as `debug-run-ST`, and `multiverse view debug-run-ST` opens it, as
+described in step 7. [Outputs and metrics](#outputs-and-metrics) describes the
+files of a result.
+
+The tasks are read from the Hugging Face dataset
+[`google/MultiVerse`](https://huggingface.co/datasets/google/MultiVerse),
+which has one directory for each task setting (`ST`, `IF`, `MT`, `MTIF`). The
+files are downloaded once into the Hugging Face cache; if the dataset
+repository is private or gated, set `HF_TOKEN` to an access token that can
+read it. `--data_version` selects the data release and `--api_version` the API
+release, each on its own. Both default to `v1.1.0`, and the API version can
+also come from `MULTIVERSE_API_VERSION` in the shell. For data release
+`v1.0.0`, pass `--data_version v1.0.0 --api_version v1.0.0`.
+
+To evaluate a local copy of the dataset, or tasks of your own, pass `--input`
+with a dataset reference in place of `--settings`: a Parquet task file, a
+directory such as `MultiVerse-v1.1.0/data/ST`, or a Hugging Face reference.
+Such an evaluation is one run, saved under `--eval_name` as given. See the
+[task data format](docs/task-data-format.md) for the reference forms. The
+tasks must use the shipped schema and debranded connector names.
+
+### 5. Serve your own model
+
+To evaluate a model of your own, for example an open-weight model on one GPU,
+serve it with [vLLM](https://docs.vllm.ai). To evaluate a model of an API
+provider, skip this step and name it in step 6 as in the first evaluation.
 
 1. Describe the model in one file under `multiverse/model_registry/configs/`. Copy
    [`examples/vllm-self-hosted.json`](multiverse/model_registry/configs/examples/vllm-self-hosted.json)
@@ -116,52 +164,24 @@ evaluate a model of an API provider, skip this step and read
    curl -s http://127.0.0.1:8777/v1/models
    ```
 
+4. Evaluate one task with it, as in the first evaluation:
+
+   ```bash
+   multiverse eval \
+     --eval_name my-model-debug \
+     --action_models my_model \
+     --settings ST \
+     --limit 1
+   ```
+
+   A vLLM model uses your own server at `http://127.0.0.1:8777/v1` unless
+   `LOCAL_VLLM_API_BASE` names another loopback address.
+
 The server and the evaluation are separate commands, so the GPU machine and
 the machine that runs `multiverse eval` can be one machine or two. Read
 [evaluating a model you host yourself](#evaluating-a-model-you-host-yourself)
 before a long run: it says what the benchmark needs from the server, above all
 a large context length.
-
-### 5. Run a debug evaluation
-
-A debug run evaluates one task, to check the setup before a full evaluation.
-
-```bash
-multiverse eval \
-  --eval_name debug-run \
-  --action_models my_model \
-  --settings ST \
-  --limit 1
-```
-
-`--action_models` names the model to evaluate, here by the alias of its file.
-A vLLM model uses your own server at `http://127.0.0.1:8777/v1` unless
-`LOCAL_VLLM_API_BASE` names another loopback address.
-
-`--settings ST` selects the single-turn tasks and `--limit 1` the first of
-them. The run goes through every part of an evaluation once: the Docker
-image, the dataset download, the calls to the model, and the verifiers. The
-CLI builds the required Docker image automatically, using Docker's normal
-layer cache. The calls of the user simulator and the verifiers use your Gemini
-key. The result is saved as `debug-run-ST`, and `multiverse view debug-run-ST`
-opens it, as described in step 7.
-
-The tasks are read from the Hugging Face dataset
-[`google/MultiVerse`](https://huggingface.co/datasets/google/MultiVerse),
-which has one directory for each task setting (`ST`, `IF`, `MT`, `MTIF`). The
-files are downloaded once into the Hugging Face cache; if the dataset
-repository is private or gated, set `HF_TOKEN` to an access token that can
-read it. `--data_version` selects the data release and `--api_version` the API
-release, each on its own. Both default to `v1.1.0`, and the API version can
-also come from `MULTIVERSE_API_VERSION` in the shell. For data release
-`v1.0.0`, pass `--data_version v1.0.0 --api_version v1.0.0`.
-
-To evaluate a local copy of the dataset, or tasks of your own, pass `--input`
-with a dataset reference in place of `--settings`: a Parquet task file, a
-directory such as `MultiVerse-v1.1.0/data/ST`, or a Hugging Face reference.
-Such an evaluation is one run, saved under `--eval_name` as given. See the
-[task data format](docs/task-data-format.md) for the reference forms. The
-tasks must use the shipped schema and debranded connector names.
 
 ### 6. Run a full evaluation
 
@@ -179,9 +199,9 @@ another and builds the Docker image once. Each setting is a run of its own,
 saved as `<eval_name>-<SETTING>`: here `my-model-ST`, `my-model-IF`,
 `my-model-MT`, and `my-model-MTIF`.
 
-`my_model` is the model to evaluate: the alias of a model file, as in the
-debug run, or a `provider/model` reference for a model of an API provider.
-Both are described under
+`my_model` is the model to evaluate: the alias of your model's file from
+step 5, or a `provider/model` reference such as `openai/gpt-6-luna` for a
+model of an API provider. Both are described under
 [selecting tasks and models](#selecting-tasks-and-models).
 Run the same command again to [resume](#resuming-evaluations) an evaluation
 that was interrupted, or to retry cases that were skipped for an
@@ -219,9 +239,9 @@ comparing runs and frontend development.
 
 ## Evaluating a model you host yourself
 
-The setup above serves a model with [vLLM](https://docs.vllm.ai) and evaluates
-it. The server and the evaluation are separate commands, so they run on one
-machine or on two:
+Step 5 of the setup serves a model with [vLLM](https://docs.vllm.ai). The
+server and the evaluation are separate commands, so they run on one machine or
+on two:
 
 - The **GPU machine** runs `vllm serve`.
 - The **evaluation machine** runs `multiverse eval` and needs Docker. It
@@ -248,28 +268,6 @@ and run the same command again: finished cases are kept.
 The [vLLM guide](tools/vllm/README.md) covers each step, running the server
 and the evaluation on two machines, what to do when the server stops, and what
 a run records about the server.
-
-## Evaluating a model of an API provider
-
-A model of OpenAI, Anthropic, Google or OpenRouter needs no server and no
-file. Set the provider's key in `.env` and name the model as `provider/model`:
-
-```bash
-multiverse eval \
-  --eval_name debug-run \
-  --action_models openai/gpt-6-luna \
-  --settings ST \
-  --limit 1
-```
-
-Any model of a supported provider can be named this way. Nothing has to be
-configured: the model runs with the default settings, which are reasoning at
-high effort, temperature 1.0, and the longest output that the model allows.
-Before the image is built, the command sends the provider one check request
-with these settings and stops with the provider's answer if it does not accept
-the reasoning setting. The full evaluation, the results viewer and the
-submission then work as in steps 6 and 7, with the same reference in place of
-`my_model`. See [selecting tasks and models](#selecting-tasks-and-models).
 
 ## Selecting tasks and models
 
