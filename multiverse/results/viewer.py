@@ -273,7 +273,8 @@ def _expand_groups(eval_dirs):
 
   A group stands for its four task settings, in their order. A setting whose
   folder does not exist yet is kept: it is shown as a run that has not
-  started.
+  started. A folder that is named twice, for example as a group and as one of
+  its settings, is kept once.
   """
   expanded = []
   for base_dir in eval_dirs:
@@ -283,7 +284,7 @@ def _expand_groups(eval_dirs):
       )
     else:
       expanded.append(base_dir)
-  return expanded
+  return list(dict.fromkeys(expanded))
 
 
 def _model_key(eval_name, model_name, multi):
@@ -817,9 +818,11 @@ def get_fresh_data():
   global EVAL_DIRS
   # A name given before its evaluation started is one run that has not
   # started. Once its folder is a group of runs, the settings take its place.
-  expanded = _expand_groups(EVAL_DIRS)
-  if expanded != EVAL_DIRS:
-    EVAL_DIRS = expanded
+  # The list changes under the lock of the load, which reads it.
+  with _data_cache_lock:
+    expanded = _expand_groups(EVAL_DIRS)
+    if expanded != EVAL_DIRS:
+      EVAL_DIRS = expanded
   current_sig = _combined_signature()
   cache_key = tuple(EVAL_DIRS)
   with _data_cache_lock:
@@ -2154,12 +2157,13 @@ def main():
       continue
     # An existing directory is used as-is; otherwise a run name of one or two
     # components (`debug-run`, `qwen3.5-0.8b/ST`) is a folder under the default
-    # results directory. Any other path that names no directory yet is kept
-    # as that path.
+    # results directory, also with a separator at its end (`qwen3.5-0.8b/`).
+    # Any other path that names no directory yet is kept as that path.
+    plain_name = name.rstrip(os.sep)
     base_dir = (
         name
-        if os.path.isdir(name) or not is_run_name(name)
-        else os.path.join(RESULTS_DIR, name)
+        if os.path.isdir(name) or not is_run_name(plain_name)
+        else os.path.join(RESULTS_DIR, plain_name)
     )
     resolved.append(os.path.normpath(base_dir))
   # The name or the path of a group of runs stands for its task settings.

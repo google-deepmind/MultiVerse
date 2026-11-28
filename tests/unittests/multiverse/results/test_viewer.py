@@ -20,6 +20,7 @@ import io
 import json
 import os
 import re
+import shutil
 import sys
 import tempfile
 import unittest
@@ -1473,6 +1474,69 @@ class TestGroupsOfRuns(unittest.TestCase):
     eval_dirs, _ = self.view("empty-group", "flat-ST")
 
     self.assertEqual(eval_dirs, self.folders("empty-group", "flat-ST"))
+    # It is read as one run without results, and nothing is written into it.
+    data = v.get_fresh_data()
+    self.assertEqual(
+        [sample["sample_id"] for sample in data["samples"]], ["00001_flat"]
+    )
+    self.assertEqual(
+        os.listdir(os.path.join(self.results, "empty-group")), ["ST"]
+    )
+    # Once the setting has started, the folder is the group of its settings.
+    shutil.rmtree(os.path.join(self.results, "empty-group", "ST"))
+    self.write_run("empty-group/ST", "00001_started")
+    data = v.get_fresh_data()
+    self.assertEqual(
+        data["eval_names"],
+        [
+            "empty-group/ST",
+            "empty-group/IF",
+            "empty-group/MT",
+            "empty-group/MTIF",
+            "flat-ST",
+        ],
+    )
+    self.assertEqual(
+        [sample["sample_id"] for sample in data["samples"]],
+        ["00001_flat", "00001_started"],
+    )
+
+  def test_name_with_a_separator_at_its_end_is_still_a_name(self):
+    """A shell completes the name of a folder with a separator."""
+    self.assertEqual(
+        self.view("my-model/")[0],
+        self.folders(
+            "my-model/ST", "my-model/IF", "my-model/MT", "my-model/MTIF"
+        ),
+    )
+    self.assertEqual(
+        self.view("my-model/ST/", "flat-ST/")[0],
+        self.folders("my-model/ST", "flat-ST"),
+    )
+
+  def test_folder_named_twice_is_shown_once(self):
+    eval_dirs, _ = self.view("my-model", "my-model/ST", "flat-ST", "flat-ST")
+
+    self.assertEqual(
+        eval_dirs,
+        self.folders(
+            "my-model/ST",
+            "my-model/IF",
+            "my-model/MT",
+            "my-model/MTIF",
+            "flat-ST",
+        ),
+    )
+    self.assertEqual(
+        v.get_fresh_data()["eval_names"],
+        [
+            "my-model/ST",
+            "my-model/IF",
+            "my-model/MT",
+            "my-model/MTIF",
+            "flat-ST",
+        ],
+    )
 
   def test_name_given_before_its_evaluation_started_becomes_its_settings(self):
     eval_dirs, printed = self.view("flat-ST", "later")
