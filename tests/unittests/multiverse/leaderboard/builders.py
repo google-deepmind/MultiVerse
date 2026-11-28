@@ -279,6 +279,9 @@ def submission(records=None, reference=REFERENCE):
           "verifier_model": reference["verifier_model"],
           "verifier_votes": reference["verifier_votes"],
           "max_model_calls_allowed": reference["max_model_calls_allowed"],
+          "model_call_timeout_seconds": [
+              fmt.DEFAULT_MODEL_CALL_TIMEOUT_SECONDS
+          ],
           "code": {"commits": [COMMIT], "dirty": False, "changed_paths": []},
           "datasets": {
               setting: reference["datasets"][setting]["sha256"]

@@ -33,8 +33,9 @@ def get_client_timeout(env_var: str) -> float:
   """Get timeout in seconds for an LLM client.
 
   Reads the provider-specific env var (e.g. LLM_REQUEST_TIMEOUT_OPENAI).
-  Falls back to _DEFAULT_TIMEOUT_SECONDS (240s) if not set, not
-  parseable as a number, or outside the allowed range [1, 3600].
+  Falls back to _DEFAULT_TIMEOUT_SECONDS, the limit on one model request of
+  the run (config.LLM_CALL_TIMEOUT_SECONDS), if not set, not parseable as a
+  number, or outside the allowed range [1, 3600].
   """
   val = os.environ.get(env_var)
   if val:

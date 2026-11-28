@@ -769,6 +769,49 @@ class TestDockerImageIdentity(unittest.TestCase):
 
     self.assertNotIn("MULTIVERSE_DEVELOPER_INSTRUCTION_PLACEMENT", environment)
 
+  def test_eval_forwards_the_limit_on_a_model_request(self):
+    """multiverse.config reads this variable in the runner, which hands it to
+    the evaluation container."""
+    environment = self._invoke_eval(["--model_call_timeout_seconds", "1500"])
+
+    self.assertEqual(
+        environment["MULTIVERSE_MODEL_CALL_TIMEOUT_SECONDS"], "1500"
+    )
+
+  def test_eval_leaves_the_limit_unset_when_not_asked(self):
+    """Unset means the default, and keeps a limit that the environment sets."""
+    with patch.dict(os.environ, {}, clear=False):
+      os.environ.pop("MULTIVERSE_MODEL_CALL_TIMEOUT_SECONDS", None)
+      environment = self._invoke_eval([])
+
+    self.assertNotIn("MULTIVERSE_MODEL_CALL_TIMEOUT_SECONDS", environment)
+
+    with patch.dict(
+        os.environ, {"MULTIVERSE_MODEL_CALL_TIMEOUT_SECONDS": "900"}
+    ):
+      environment = self._invoke_eval([])
+
+    self.assertEqual(
+        environment["MULTIVERSE_MODEL_CALL_TIMEOUT_SECONDS"], "900"
+    )
+
+  def test_eval_rejects_a_limit_outside_the_allowed_range(self):
+    for value in ("0", "3601", "12.5", "soon"):
+      with self.subTest(value=value):
+        result = CliRunner().invoke(
+            multiverse_cli.cli,
+            [
+                "eval",
+                "--action_models",
+                "gemini_3_1_pro_high",
+                "--model_call_timeout_seconds",
+                value,
+            ],
+        )
+
+        self.assertNotEqual(result.exit_code, 0)
+        self.assertIn("--model_call_timeout_seconds", result.output)
+
   def test_eval_rejects_an_unknown_developer_instruction_placement(self):
     result = CliRunner().invoke(
         multiverse_cli.cli,

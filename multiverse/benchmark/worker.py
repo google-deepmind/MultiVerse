@@ -38,6 +38,8 @@ from multiverse.benchmark.docker import docker_inspect_proves_absent
 from multiverse.benchmark.docker import run_docker
 from multiverse.benchmark.scheduler import ScheduledTask
 from multiverse.config import EVAL_CONTAINER_DEADLINE_SECONDS
+from multiverse.config import LLM_CALL_TIMEOUT_SECONDS
+from multiverse.config import MODEL_CALL_TIMEOUT_ENV
 from multiverse.config import RESULTS_DIR
 from multiverse.config import RUN_TIMESTAMP
 from multiverse.credentials.environment import VERTEX_RUNTIME_SETTING_NAMES
@@ -473,6 +475,12 @@ def run_docker_for_sample(
       "--env",
       f"{DEVELOPER_INSTRUCTION_PLACEMENT_ENV}={developer_instruction_placement()}",
   ]
+  # The limit on one model request that this run selected: the container
+  # applies and records the same value as the host.
+  model_call_timeout_env_args = [
+      "--env",
+      f"{MODEL_CALL_TIMEOUT_ENV}={LLM_CALL_TIMEOUT_SECONDS}",
+  ]
 
   cmd = [
       "docker",
@@ -514,6 +522,7 @@ def run_docker_for_sample(
       f"MULTIVERSE_PROVIDER_CAPACITY_DIR={CONTAINER_CAPACITY_DIRECTORY}",
       *capacity_env_args,
       *developer_instruction_env_args,
+      *model_call_timeout_env_args,
       "-v",
       f"{provider_capacity_dir}:{CONTAINER_CAPACITY_DIRECTORY}",
       "-v",

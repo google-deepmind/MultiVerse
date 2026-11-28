@@ -151,6 +151,7 @@ def build_submission(
       "verifier_model": shared["verifier_model"],
       "verifier_votes": shared["verifier_votes"],
       "max_model_calls_allowed": shared["max_model_calls_allowed"],
+      "model_call_timeout_seconds": sorted(collected.model_call_timeouts),
       "code": {
           "commits": commits,
           "dirty": False,
@@ -392,6 +393,12 @@ def main(argv: list[str] | None = None) -> int:
     print("Paths in which the code of the run differs from the public code:")
     for path in changed[:20]:
       print(f"  {path}")
+  limits = document["run"]["model_call_timeout_seconds"]
+  if limits != [fmt.DEFAULT_MODEL_CALL_TIMEOUT_SECONDS]:
+    print(
+        "Limits on one model request that the cases ran under:"
+        f" {', '.join(f'{limit} s' for limit in limits)}"
+    )
   _print_summary(document)
   megabytes = document["trajectories"]["bytes"] / (1024 * 1024)
   print(f"\nAll checks passed for {document['entry']['id']}.")

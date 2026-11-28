@@ -147,6 +147,15 @@ multiverse eval --input hf://datasets/google/MultiVerse@v1.1.0/data/MT \
 tasks (default `gemini_3_5_flash`), and `--verifier_model` selects the model of
 the evaluation verifiers (default `gemini_3_1_pro_high`). Each is set on its
 own.
+
+`--model_call_timeout_seconds` sets the limit on one request to a model
+(default 240, at most 3600). A request that runs past it is retried, and then
+the case is skipped as an infrastructure failure, not scored. A model that
+generates slowly, such as a self-hosted one, may therefore need a longer limit
+to finish its longest responses. The limit is recorded in the run metadata and
+in every result file, and it does not decide whether a stored result is reused:
+a run can be resumed under a longer limit, which retries its skipped cases and
+keeps its scored ones.
 See the [model-routing guide](docs/model-routing.md) for provider names and
 transports, and the [model configuration guide](multiverse/models/configs/README.md)
 for adding a model. For OpenCode, OpenClaw, OpenHands, and Hermes, use the

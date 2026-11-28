@@ -1692,6 +1692,22 @@ class TestDeveloperInstructionPlacementForwarding(unittest.TestCase):
             f"MULTIVERSE_DEVELOPER_INSTRUCTION_PLACEMENT={expected}", command
         )
 
+  def test_the_limit_on_a_model_request_is_exported_into_the_eval_container(
+      self,
+  ):
+    """The container makes the model requests and records the limit, so it
+    has to be told the one the host selected."""
+    self.assertIn(
+        "MULTIVERSE_MODEL_CALL_TIMEOUT_SECONDS=240", self._docker_command()
+    )
+    with patch.object(worker_mod, "LLM_CALL_TIMEOUT_SECONDS", 1500):
+      command = self._docker_command()
+
+    at = command.index("MULTIVERSE_MODEL_CALL_TIMEOUT_SECONDS=1500")
+    self.assertEqual(command[at - 1], "--env")
+    # A Docker setting has to come before the image.
+    self.assertLess(at, command.index("test-image"))
+
 
 class TestEvalNameDeveloperInstructionFlag(unittest.TestCase):
   """Placement moves instruction-following scores, so the non-default arm of an

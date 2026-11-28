@@ -638,6 +638,14 @@ def test_the_recorded_placement_is_published_for_every_agent_type(monkeypatch):
   assert "developer_instruction_placement" in evaluation_data
 
 
+def test_the_limit_on_a_model_request_is_published_with_every_result():
+  """A request that runs past the limit ends a case as skipped, so a finished
+  result says which limit it ran under. The key has to exist in the published
+  template, or the engine's write is dropped before the result file."""
+  assert "model_call_timeout_seconds" in evaluation_data
+  assert evaluation_data["model_call_timeout_seconds"] is None
+
+
 def test_initialize_user_simulation_agent_interaction(orchestrator):
   """Tests the initialization of the user agent history for MT."""
   # Act

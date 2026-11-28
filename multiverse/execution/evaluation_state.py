@@ -61,6 +61,8 @@ evaluation_data = {
     # Harness runs only: hashes and booleans proving this sample's developer
     # instructions reached the harness's own system prompt. Never prompt text.
     "developer_instruction_injection": None,
+    # The limit on one model request, in seconds, that the case ran under.
+    "model_call_timeout_seconds": None,
     "autorater_rubrics_result": None,
     "autorater_rubrics_error": None,
     "api_version": None,

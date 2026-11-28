@@ -51,6 +51,7 @@ from multiverse.benchmark.run_plan import RunPlan
 from multiverse.benchmark.scheduler import build_schedule
 from multiverse.benchmark.worker import run_task_worker
 from multiverse.benchmark.worker import WorkerOutcome
+from multiverse.config import LLM_CALL_TIMEOUT_SECONDS
 from multiverse.config import LOGS_DIR
 from multiverse.config import MAX_MODEL_CALLS_ALLOWED
 from multiverse.config import OUTPUT_DIR
@@ -1592,6 +1593,7 @@ def _write_run_metadata(
       "harness_execution": harness_execution,
       "model_behavior_identities": _model_behavior_identities(plan),
       "max_model_calls_allowed": MAX_MODEL_CALLS_ALLOWED,
+      "model_call_timeout_seconds": LLM_CALL_TIMEOUT_SECONDS,
       "model_route_fingerprints": model_route_fingerprints or {},
       "model_scoring_route_fingerprints": (
           model_scoring_route_fingerprints or {}

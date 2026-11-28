@@ -39,12 +39,15 @@ run must meet these conditions. `multiverse submit` checks each of them.
 - **Every case scored.** All 100 tasks of each setting need a scored result.
   Skipped cases are infrastructure failures, not model failures: run the same
   `multiverse eval` command again to [resume](../README.md#resuming-evaluations)
-  until none is left. One request to the model may take at most 240 seconds;
-  a request that keeps running past it is retried, and then the case is
-  skipped. A self-hosted model therefore has to finish its longest response
-  within that time: compare `capabilities.max_output_tokens` of its
-  configuration with the speed it generates at. A case that is skipped on
-  every attempt keeps the evaluation incomplete.
+  until none is left.
+- **A limit on one model request that the model can meet.** One request to a
+  model may take 240 seconds by default; a request that keeps running past
+  the limit is retried, and then the case is skipped. A model that generates
+  slowly has to finish its longest response within the limit: compare
+  `capabilities.max_output_tokens` of its configuration with the speed it
+  generates at, and set a longer limit with `--model_call_timeout_seconds`
+  where needed, also when resuming. The limits the cases ran under are part of
+  the submission.
 - **One model per submission.** If an evaluation holds several models, select
   one with `--action_model`.
 
@@ -153,6 +156,7 @@ A score file is one JSON object with `"format":
 | `entry.submitter` | `name`, optional `url` |
 | `entry.submitted_on` | The date of the submission |
 | `run` | `api_version`, `agent`, `action_model`, `resolved_model_name`, `user_simulator_model`, `verifier_model`, `verifier_votes`, `max_model_calls_allowed`, `completed_at`, and `token_usage` when every case reports it |
+| `run.model_call_timeout_seconds` | The limits on one model request that the cases ran under, in ascending order; `[240]` for a run under the default |
 | `run.code` | `commits` of the invocations, `dirty` (always `false`), and `changed_paths`: the paths that differ from the public code, or `null` when the checkout that ran `multiverse submit` does not have the commits |
 | `run.datasets` | The sha256 of the task file of each setting |
 | `tasks.<task_id>` | `setting`, `passed`, `checks`, `termination`, `model_calls`, `tool_calls`, `turns`, and `trajectory_sha256` of the task's file in the archive |
@@ -171,7 +175,7 @@ these fields of the task's [result file](result-files.md):
 | Group | Fields |
 | --- | --- |
 | The case | `schema_version`, `sample_id`, `model_name`, `agent`, `api_version`, `user_simulator_model`, `verifier_model`, `scored_at`, `contamination_canary` |
-| The run | `model_logs`, `final_response_text`, `termination_reason`, `number_of_model_calls`, `number_of_api_calls`, `number_of_turns`, `agent_token_usage`, `time_taken_minutes`, `db_diff` |
+| The run | `model_logs`, `final_response_text`, `termination_reason`, `number_of_model_calls`, `number_of_api_calls`, `number_of_turns`, `agent_token_usage`, `time_taken_minutes`, `model_call_timeout_seconds`, `db_diff` |
 | The scores | `final_assertion_outcome`, `final_assertion_errors`, `assertion_failing_line`, `setup_errors`, `autorater_dimension_status`, `autorater_votes`, and `autorater_<verifier>_outcome`, `_result` and `_majority_pass` of each verifier |
 
 Every other field of a result file is left out, among them the database

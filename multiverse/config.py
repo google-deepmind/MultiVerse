@@ -57,7 +57,47 @@ MAX_MODEL_CALLS_ALLOWED = 320
 #
 # A retry chain can take multiple request windows plus backoff. The separate
 # turn/container deadlines below are liveness backstops, not scoring rules.
-LLM_CALL_TIMEOUT_SECONDS = 240
+#
+# `multiverse eval --model_call_timeout_seconds` sets it for a run through
+# MODEL_CALL_TIMEOUT_ENV. The runner forwards the setting to the evaluation
+# container, and it is recorded in the run metadata and in every result file,
+# because a request that runs past it ends as a skipped case, never a score.
+DEFAULT_LLM_CALL_TIMEOUT_SECONDS = 240
+MIN_LLM_CALL_TIMEOUT_SECONDS = 1
+MAX_LLM_CALL_TIMEOUT_SECONDS = 3600
+MODEL_CALL_TIMEOUT_ENV = "MULTIVERSE_MODEL_CALL_TIMEOUT_SECONDS"
+
+
+def model_call_timeout_seconds(environment=None) -> int:
+  """Return the limit on one model request that the environment selects.
+
+  An unset or empty setting selects the default. Any other value must be a
+  whole number of seconds within the allowed range: a setting that is recorded
+  with the results is never replaced silently.
+  """
+  environment = os.environ if environment is None else environment
+  configured = str(environment.get(MODEL_CALL_TIMEOUT_ENV, "")).strip()
+  if not configured:
+    return DEFAULT_LLM_CALL_TIMEOUT_SECONDS
+  try:
+    seconds = int(configured)
+  except ValueError:
+    seconds = None
+  if (
+      seconds is None
+      or not MIN_LLM_CALL_TIMEOUT_SECONDS
+      <= seconds
+      <= MAX_LLM_CALL_TIMEOUT_SECONDS
+  ):
+    raise ValueError(
+        f"{MODEL_CALL_TIMEOUT_ENV} must be a whole number of seconds from"
+        f" {MIN_LLM_CALL_TIMEOUT_SECONDS} to {MAX_LLM_CALL_TIMEOUT_SECONDS};"
+        f" got {configured!r}"
+    )
+  return seconds
+
+
+LLM_CALL_TIMEOUT_SECONDS = model_call_timeout_seconds()
 
 # One per-tool-call budget for every harness. A call that runs past it ends the
 # attempt at once as transient infrastructure; it is never scored.

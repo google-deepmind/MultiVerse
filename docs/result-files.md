@@ -33,7 +33,8 @@ A case is one task run by one model.
 `run_metadata` records what is needed to tell runs apart: the command, the
 action, user simulator and verifier models with their routes, the harness, the
 API version, the hash of the input dataset (`dataset_sha256`), the code commit
-(`git_commit`, `git_dirty`), the image ids, and the limit on model calls. Its
+(`git_commit`, `git_dirty`), the image ids, the limit on model calls, and the
+limit on one model request (`model_call_timeout_seconds`). Its
 paths are those of the machine that ran the evaluation.
 
 ## A result file
@@ -63,6 +64,7 @@ version of the format described here (currently `1`).
 | `number_of_model_calls`, `number_of_api_calls`, `number_of_turns` | Model calls, tool calls, and agent turns (1 for a single-turn task) |
 | `agent_token_usage` | Tokens of the agent's model calls. See [token usage](../README.md#token-usage) |
 | `time_taken_minutes` | Minutes spent by the agent and the user simulator, without scoring |
+| `model_call_timeout_seconds` | The limit on one request to a model that the case ran under, in seconds (`--model_call_timeout_seconds`) |
 | `with_thinking`, `developer_instruction_placement`, `developer_instruction_injection` | Whether the model supports reasoning, which message carried the developer instructions, and, for a harness, the evidence that they reached its system prompt |
 | `skipped`, `skip_kind`, `skip_reason`, `failure_disposition` | Present on a skipped case: an infrastructure or security failure, which is not a model failure |
 | **Database states** | |

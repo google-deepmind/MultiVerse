@@ -69,6 +69,11 @@ MAX_UNPACKED_BYTES = 4 * 1024 * 1024 * 1024
 MAX_SCORE_FILE_BYTES = 2 * 1024 * 1024
 # A longer list of changed paths ends with one entry that counts the rest.
 MAX_CHANGED_PATHS = 500
+# The limit on one model request, in seconds: the one a case ran under when
+# its result file states none, and the range a stated one lies in.
+DEFAULT_MODEL_CALL_TIMEOUT_SECONDS = 240
+MIN_MODEL_CALL_TIMEOUT_SECONDS = 1
+MAX_MODEL_CALL_TIMEOUT_SECONDS = 3600
 
 _SHA256 = re.compile(r"[0-9a-f]{64}")
 _COMMIT = re.compile(r"[0-9a-f]{40}")
@@ -101,6 +106,7 @@ TRAJECTORY_FIELDS = (
     "number_of_turns",
     "agent_token_usage",
     "time_taken_minutes",
+    "model_call_timeout_seconds",
     "db_diff",
     "final_assertion_outcome",
     "final_assertion_errors",
@@ -246,6 +252,28 @@ def case_passed(verdicts: dict[str, str]) -> bool:
 
 def _count(value: Any) -> int | None:
   return value if type(value) is int and value >= 0 else None
+
+
+def is_model_call_timeout(value: Any) -> bool:
+  """Whether a value is a limit on one model request, in whole seconds."""
+  return (
+      type(value) is int
+      and MIN_MODEL_CALL_TIMEOUT_SECONDS
+      <= value
+      <= MAX_MODEL_CALL_TIMEOUT_SECONDS
+  )
+
+
+def model_call_timeout_of(record: dict) -> int | None:
+  """Return the limit on one model request that a case ran under.
+
+  A result file that states none ran under the default. Returns None for a
+  stated value that is not a limit.
+  """
+  stated = record.get("model_call_timeout_seconds")
+  if stated is None:
+    return DEFAULT_MODEL_CALL_TIMEOUT_SECONDS
+  return stated if is_model_call_timeout(stated) else None
 
 
 def task_entry(record: dict, setting: str, member: bytes) -> dict:
@@ -604,6 +632,7 @@ def _check_run(
           "verifier_model",
           "verifier_votes",
           "max_model_calls_allowed",
+          "model_call_timeout_seconds",
           "code",
           "datasets",
           "completed_at",
@@ -612,6 +641,17 @@ def _check_run(
       errors,
   ):
     return
+  limits = run["model_call_timeout_seconds"]
+  if not (
+      isinstance(limits, list)
+      and 0 < len(limits) <= 8
+      and all(is_model_call_timeout(limit) for limit in limits)
+      and limits == sorted(set(limits))
+  ):
+    errors.append(
+        "run.model_call_timeout_seconds must list, in ascending order, the"
+        " limits on one model request that the cases ran under"
+    )
   for field in (
       "api_version",
       "user_simulator_model",
@@ -895,6 +935,7 @@ def check_archive(
   tasks = document["tasks"]
   entry_id = document["entry"]["id"]
   seen = set()
+  limits = set()
 
   def problem(message: str) -> None:
     if len(errors) < 40:
@@ -941,6 +982,11 @@ def check_archive(
               f"{task_id}: {field} is {record.get(field)!r}; the leaderboard"
               f" requires {reference[field]!r}"
           )
+      limit = model_call_timeout_of(record)
+      if limit is None:
+        problem(f"{task_id}: model_call_timeout_seconds is not a limit")
+      else:
+        limits.add(limit)
       try:
         derived = task_entry(record, record.get("setting"), data)
       except SubmissionError as error:
@@ -973,5 +1019,11 @@ def check_archive(
     errors.append(
         f"the archive lacks {len(missing)} trajectories, for example"
         f" {missing[0]}"
+    )
+  stated = document["run"].get("model_call_timeout_seconds")
+  if not errors and sorted(limits) != stated:
+    errors.append(
+        "run.model_call_timeout_seconds does not list the limits the"
+        f" trajectories ran under ({', '.join(map(str, sorted(limits)))})"
     )
   return errors

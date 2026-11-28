@@ -186,6 +186,13 @@ def pull_request_body(document: dict) -> str:
           "| Code |"
           f" {', '.join(commit[:12] for commit in run['code']['commits'])} |"
       ),
+      (
+          "| Limit on one model request | "
+          + ", ".join(
+              f"{limit} s" for limit in run["model_call_timeout_seconds"]
+          )
+          + " |"
+      ),
       f"| Trajectories | {document['trajectories']['url']} |",
       "",
       "| Average | " + " | ".join(fmt.SETTINGS) + " |",

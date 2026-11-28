@@ -543,6 +543,17 @@ def cli():
     help=f"Dataset to evaluate (required). {_INPUT_HELP}",
 )
 @click.option(
+    "--model_call_timeout_seconds",
+    type=click.IntRange(1, 3600),
+    default=None,
+    help=(
+        "Limit on one request to a model, in seconds (default: 240). A request"
+        " that runs past it is retried and then ends the case as skipped, so a"
+        " slow self-hosted model may need a longer limit. The limit is"
+        " recorded in the run metadata and in every result file."
+    ),
+)
+@click.option(
     "--no_sync",
     is_flag=True,
     help="Skip host dependency synchronization for this launch.",
@@ -593,6 +604,7 @@ def eval(
     harness,
     developer_instruction_placement,
     input_path,
+    model_call_timeout_seconds,
     no_sync,
     hermes_self_improving,
     hermes_curator_cadence,
@@ -795,6 +807,12 @@ def eval(
     # the evaluator composes.
     run_env["MULTIVERSE_DEVELOPER_INSTRUCTION_PLACEMENT"] = (
         developer_instruction_placement
+    )
+  if model_call_timeout_seconds is not None:
+    # Read by multiverse.config in the runner and, forwarded by the runner, in
+    # the evaluation container.
+    run_env["MULTIVERSE_MODEL_CALL_TIMEOUT_SECONDS"] = str(
+        model_call_timeout_seconds
     )
   if harness_image_id:
     run_env["MULTIVERSE_HARNESS_IMAGE"] = harness_image_id

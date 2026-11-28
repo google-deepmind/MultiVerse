@@ -122,6 +122,7 @@ def test_the_score_file_of_four_finished_evaluations(evaluation_folders):
       "verifier_model": REFERENCE["verifier_model"],
       "verifier_votes": 3,
       "max_model_calls_allowed": 320,
+      "model_call_timeout_seconds": [240],
       "code": {
           "commits": [builders.COMMIT],
           "dirty": False,
@@ -1389,4 +1390,49 @@ def test_a_sensitive_string_is_found_as_json_writes_it(tmp_path):
 
   assert only_error(collected) == (
       f"trial-ST: {sample_of('ST', 1)}: the trajectory contains a secret"
+  )
+
+
+# ---------------------------------------------------------------------------
+# The limit on one model request that the cases ran under.
+# ---------------------------------------------------------------------------
+
+
+def test_the_limits_on_a_model_request_are_listed_in_ascending_order(
+    tmp_path, monkeypatch
+):
+  # One case was run again under a longer limit; the other files state none
+  # and so ran under the default.
+  monkeypatch.setattr(run_folders, "changed_paths", lambda *_: [])
+  folders = builders.write_evaluations(tmp_path)
+  rewrite(
+      folders[0],
+      "ST",
+      1,
+      lambda record: record.update(model_call_timeout_seconds=1500),
+  )
+
+  document, members, collected = build(folders)
+
+  assert collected.errors == []
+  assert document["run"]["model_call_timeout_seconds"] == [240, 1500]
+  member = json.loads(members[fmt.task_id_of(sample_of("ST", 1))])
+  assert member["model_call_timeout_seconds"] == 1500
+
+
+@pytest.mark.parametrize("stated", [0, 3601, 240.0, "240", True])
+def test_a_stated_limit_that_is_no_limit_is_refused(tmp_path, stated):
+  folders = builders.write_evaluations(tmp_path, per_setting=1)
+  rewrite(
+      folders[0],
+      "ST",
+      1,
+      lambda record: record.update(model_call_timeout_seconds=stated),
+  )
+
+  _, collected = collect(folders[0])
+
+  assert only_error(collected) == (
+      f"trial-ST: {sample_of('ST', 1)}: model_call_timeout_seconds is not a"
+      " limit on a model request"
   )

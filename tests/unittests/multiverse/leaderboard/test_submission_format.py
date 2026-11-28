@@ -2432,3 +2432,77 @@ def test_a_model_id_is_lowercase_letters_digits_and_underscores():
   assert fmt.is_model_id("inkling_2_mini")
   for value in ("", "Inkling", "a-b", "a__b", "_a", "a" * 65, 7, None):
     assert not fmt.is_model_id(value), value
+
+
+# ---------------------------------------------------------------------------
+# The limit on one model request.
+# ---------------------------------------------------------------------------
+
+
+def test_a_result_file_that_states_no_limit_ran_under_the_default():
+  assert fmt.model_call_timeout_of({}) == 240
+  assert fmt.model_call_timeout_of({"model_call_timeout_seconds": None}) == 240
+  assert fmt.model_call_timeout_of({"model_call_timeout_seconds": 1500}) == 1500
+  for stated in (0, 3601, 240.0, "240", True):
+    assert (
+        fmt.model_call_timeout_of({"model_call_timeout_seconds": stated})
+        is None
+    ), stated
+
+
+@pytest.mark.parametrize(
+    "limits", [240, [], [1500, 240], [240, 240], [0], [3601], ["240"], [True]]
+)
+def test_limits_that_are_not_an_ascending_list_of_limits_are_refused(
+    valid, limits
+):
+  document, _ = valid
+  document["run"]["model_call_timeout_seconds"] = limits
+
+  assert only(submission_errors(document)) == (
+      "run.model_call_timeout_seconds must list, in ascending order, the"
+      " limits on one model request that the cases ran under"
+  )
+
+
+def test_a_score_file_without_the_limits_is_refused(valid):
+  document, _ = valid
+  del document["run"]["model_call_timeout_seconds"]
+
+  assert only(submission_errors(document)) == (
+      "run lacks model_call_timeout_seconds"
+  )
+
+
+def test_the_limits_of_the_score_file_are_those_of_the_trajectories(
+    valid, tmp_path
+):
+  document, members = valid
+  builders.replace_member(
+      document,
+      members,
+      IF_TASK,
+      lambda record: record.update(model_call_timeout_seconds=1500),
+  )
+
+  # The score file still says every case ran under the default.
+  assert archive_errors(document, members, tmp_path) == [
+      "run.model_call_timeout_seconds does not list the limits the"
+      " trajectories ran under (240, 1500)"
+  ]
+  document["run"]["model_call_timeout_seconds"] = [240, 1500]
+  assert archive_errors(document, members, tmp_path) == []
+
+
+def test_a_trajectory_with_a_limit_that_is_none_is_reported(valid, tmp_path):
+  document, members = valid
+  builders.replace_member(
+      document,
+      members,
+      IF_TASK,
+      lambda record: record.update(model_call_timeout_seconds=0),
+  )
+
+  assert archive_errors(document, members, tmp_path) == [
+      f"{IF_TASK}: model_call_timeout_seconds is not a limit"
+  ]

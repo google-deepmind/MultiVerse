@@ -26,6 +26,7 @@ from multiverse.agents.agent_factory import create_agent
 from multiverse.agents.harness_agent import HarnessAgent
 from multiverse.config import AGENT_TURN_DEADLINE_SECONDS
 from multiverse.config import FINAL_ASSERTION_BUDGET_SECONDS
+from multiverse.config import LLM_CALL_TIMEOUT_SECONDS
 from multiverse.config import MAX_MODEL_CALLS_ALLOWED
 from multiverse.config import MAX_PROGRAM_EXECUTIONS
 from multiverse.config import PROJECT_ROOT
@@ -1124,6 +1125,9 @@ class EvaluationOrchestrator(
       evaluation_data["developer_instruction_placement"] = (
           developer_instruction_placement()
       )
+      # A request that runs past this limit ends the case as skipped, so the
+      # limit a case ran under is part of what a reader needs to compare runs.
+      evaluation_data["model_call_timeout_seconds"] = LLM_CALL_TIMEOUT_SECONDS
 
       # Harness runs: publish the developer-instruction delivery evidence.
       injection_evidence = getattr(

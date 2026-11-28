@@ -77,6 +77,7 @@ class Collected:
   members: dict[str, bytes] = dataclasses.field(default_factory=dict)
   datasets: dict[str, str] = dataclasses.field(default_factory=dict)
   settings: dict[str, set] = dataclasses.field(default_factory=dict)
+  model_call_timeouts: set = dataclasses.field(default_factory=set)
   commits: set = dataclasses.field(default_factory=set)
   dirty: bool = False
   completed_at: str = ""
@@ -306,6 +307,14 @@ def collect_evaluation(
     for what, needle in (sensitive or {}).items():
       if needle in member:
         errors.append(f"{sample_id}: the trajectory contains {what}")
+    limit = fmt.model_call_timeout_of(record)
+    if limit is None:
+      errors.append(
+          f"{sample_id}: model_call_timeout_seconds is not a limit on a"
+          " model request"
+      )
+      continue
+    collected.model_call_timeouts.add(limit)
     collected.tasks[task_id] = entry
     collected.members[task_id] = member
     _add_usage(collected, record)
