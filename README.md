@@ -119,10 +119,11 @@ multiverse view first-run
 ```
 
 Open `http://localhost:5000` to inspect trajectories, scores, and errors. Results
-are saved under `output/results/first-run/`. See [outputs and metrics](#outputs-and-metrics)
-for the files and how to interpret incomplete runs, and the
-[results viewer guide](results-viewer/README.md) for comparing runs and frontend
-development.
+are saved under `output/results/first-run/`. The viewer listens on `127.0.0.1`;
+pass `--host 0.0.0.0` to reach it from another machine. See
+[outputs and metrics](#outputs-and-metrics) for the files and how to interpret
+incomplete runs, and the [results viewer guide](results-viewer/README.md) for
+comparing runs and frontend development.
 
 ## Selecting tasks and models
 
@@ -130,7 +131,7 @@ development.
 in it. To run a subset, pass `--samples` with one `task_id` or a comma-separated
 list of them.
 
-Use the [sample browser](#browsing-tasks-and-apis) to find `task_id` values.
+Use the [task browser](#browsing-tasks-and-apis) to find `task_id` values.
 The generated `sample_id` adds a file-position prefix,
 `NNNNN_<task_id>`; use the underlying `task_id` for `--samples`. `--limit N`
 limits the selected tasks for each action model separately.
@@ -159,7 +160,7 @@ Evaluation artifacts are written under `output/`:
 | --- | --- |
 | `output/logs/` | Runner, worker, harness, and container diagnostics |
 | `output/samples/` | Materialized tasks used by the evaluation |
-| `output/results/<eval_name>/<model_name>/<simulation_id>.json` | A case's trajectory and scores |
+| `output/results/<eval_name>/<model_name>/<sample_id>.<run_ts>.json` | A case's trajectory, scores, and token usage. Running the case again adds a file; the newest one counts |
 | `output/results/<eval_name>/outcome_report.<run_ts>.json` | Counts of scored, skipped, and unresolved cases for that invocation |
 | `output/results/<eval_name>/result_summary.csv` | Aggregate scores once the selected run is complete |
 
@@ -181,7 +182,37 @@ records, rather than counted as model failures. An unresolved case has not
 reached a trusted terminal classification. A new `result_summary.csv` is written
 only when every selected task/model case has an ordinary scored outcome.
 If a run cannot produce the aggregate summary, inspect its newest outcome
-report, per-case results, and logs before resuming.
+report, per-case results, and logs before resuming. `multiverse view` opens
+such a run as well: it shows the result files that exist, lists a case without
+a result file as an error, and writes no summary.
+
+### Token usage
+
+For the built-in agent, each model call in a case's trajectory (the `ai`
+entries of `model_logs`) records the tokens its provider reported, in
+`usage_metadata`. The case records their sum in `agent_token_usage`, together
+with `model_calls_with_usage`, the number of calls behind the sum.
+
+| Field | Meaning |
+| --- | --- |
+| `input_tokens` | Every prompt token, cached ones included |
+| `uncached_input_tokens` | `input_tokens` minus the two cache counts |
+| `cache_read_tokens` | Prompt tokens read from a cache |
+| `cache_write_tokens` | Prompt tokens written to a cache |
+| `output_tokens` | Every generated token, reasoning included |
+| `reasoning_tokens` | The part of `output_tokens` spent on reasoning |
+| `total_tokens` | The provider's total, otherwise input plus output |
+
+The fields mean the same for every provider, so a cost is the uncached input,
+cache, and output counts times the provider's prices. A value is `null` when
+the provider did not report it and `0` when it reported zero: Anthropic does
+not report reasoning tokens on their own, and a chat-completions server
+reports the cache and reasoning counts only if it supports them.
+
+The counts cover the agent under evaluation. Calls of the user simulator and of
+the verifiers are not included, and a call that was retried after a failure is
+counted once. Runs under an external harness record `null` for
+`agent_token_usage`.
 
 ## Resuming evaluations
 
