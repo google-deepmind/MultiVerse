@@ -3445,20 +3445,12 @@ def _main_impl(args):
             ):
               # Cases already running end on their own; nothing is cancelled.
               unstarted_after_endpoint_loss = drain_unstarted_tasks(task_queue)
-              tqdm.write(
-                  "[Runner] "
-                  + endpoint_unreachable_message(
-                      endpoint_watch.unreachable_detail,
-                      unstarted_after_endpoint_loss,
-                  )
+              endpoint_message = endpoint_unreachable_message(
+                  endpoint_watch.unreachable_detail,
+                  unstarted_after_endpoint_loss,
               )
-              progress.notice(
-                  "warning",
-                  endpoint_unreachable_message(
-                      endpoint_watch.unreachable_detail,
-                      unstarted_after_endpoint_loss,
-                  ),
-              )
+              tqdm.write(f"[Runner] {endpoint_message}")
+              progress.notice("warning", endpoint_message)
           pbar.update(1)
           pbar.set_postfix(ok=success_count, err=error_count)
           progress.case_finished(result, scheduled_by_identity)
