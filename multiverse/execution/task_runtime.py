@@ -125,15 +125,6 @@ class TaskRuntimePreparer:
       final_assertion_cells = prepared.final_assertion_cells
 
       # Set evaluation data
-      evaluation_data["query_domain"] = dataset.get("task_properties", {}).get(
-          "task_domain", None
-      )
-      evaluation_data["sample_category"] = dataset.get(
-          "task_properties", {}
-      ).get("task_category", None)
-      evaluation_data["edge_case_category"] = dataset.get(
-          "task_properties", {}
-      ).get("edge_case_category", None)
       evaluation_data["context_description"] = dataset.get(
           "user_simulation_metadata", {}
       ).get("global_context_variables", None)
@@ -160,12 +151,10 @@ class TaskRuntimePreparer:
           "verification", {}
       ).get("reference_response", None)
 
-      # Set base boolean and sample id on evaluation_data.
       # sample_id is injected by the benchmark runner and is unique per task;
       # task_id is the identifier stored in the dataset.
       task_id = dataset.get("task_id", "")
       evaluation_data["sample_id"] = dataset.get("sample_id", task_id)
-      evaluation_data["base"] = "base" in task_id
 
       # Keep the saved-result gold_diff contract while reading canonical tasks.
       reference_db_diff = dataset.get("verification", {}).get(
@@ -175,9 +164,7 @@ class TaskRuntimePreparer:
           json.loads(reference_db_diff) if reference_db_diff else {}
       )
 
-      # Set available_apis and number_of_api_services
       evaluation_data["available_apis"] = modules
-      evaluation_data["number_of_api_services"] = len(modules)
 
       # Check if thinking was used based on model configuration
       model_info = get_model_configuration(self.model_name)
@@ -190,8 +177,6 @@ class TaskRuntimePreparer:
       if final_assertion_cells:
         evaluation_data["assertion_code"] = final_assertion_cells[0]
 
-      # evaluation_data["final_assertion_with_inspection"] = len(
-      #     final_assertion_cells) > 0
       try:
         self.env_setup.setup_file_system(setup_cells)
       except Exception as e:

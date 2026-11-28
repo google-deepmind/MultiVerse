@@ -15,7 +15,6 @@
 """Run verifier passes, aggregate votes, and persist scored results."""
 
 import copy
-from datetime import datetime
 import json
 import re
 from typing import Any
@@ -26,6 +25,7 @@ from typing import Tuple
 from multiverse.results.inference_identity import get_scoring_identity
 from multiverse.results.inference_identity import SCORING_IDENTITY_SCHEMA_VERSION
 from multiverse.results.persistence import atomic_write_json
+from multiverse.utils.utc_time import utc_timestamp
 
 from .evaluator import setup_llm_evaluator
 from .instruction_following import evaluate_instruction_following_rubrics
@@ -898,7 +898,7 @@ def verify_prepared_result(
   payload = filter_result_payload(candidate)
   payload["model_name"] = resolved_model_name
   payload["verifier_model"] = verifier_model
-  payload[AUTORATER_MARKER] = datetime.utcnow().isoformat() + "Z"
+  payload[AUTORATER_MARKER] = utc_timestamp()
   stamp_valid, stamp_error = validate_scoring_stamp(
       payload,
       declared_verifier_votes=votes,
@@ -989,9 +989,7 @@ def run_autoraters(
   _raise_if_scoring_cancelled(cancel_event)
   # Defensive: rebuild the input-derived fields before scoring runs, so a
   # file that lacks any of them is still scored on complete inputs.
-  prepare_inference_inputs(
-      eval_data, resolved_model_name, agent_type=agent_type
-  )
+  prepare_inference_inputs(eval_data)
 
   record = verify_prepared_result(
       eval_data,

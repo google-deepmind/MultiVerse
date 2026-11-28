@@ -612,7 +612,6 @@ def _load_combined():
     # documents accepting one), so generate_csv must read/write there
     # directly rather than reconstructing a path from eval_name alone.
     summary_path = os.path.join(base_dir, 'result_summary.csv')
-    # generate_csv returns a fully parsed DataFrame, including parsed_logs.
     # A fresh existing summary needs no regeneration or duplicate CSV read.
     blocked = None
     if (
@@ -1545,12 +1544,9 @@ def load_eval_data(base_dir, summary_frame=None):
       # A frame built in memory takes the same path through CSV text as a
       # saved summary, so both are parsed into the same values.
       df = pd.read_csv(
-          (
-              csv_path
-              if summary_frame is None
-              else io.StringIO(summary_frame.to_csv(index=False))
-          ),
-          usecols=lambda name: not name.endswith('_parsed_logs'),
+          csv_path
+          if summary_frame is None
+          else io.StringIO(summary_frame.to_csv(index=False))
       )
       # We need to reconstruct the mapping
       # CSV structure: sample_id, modelA_metric, modelB_metric

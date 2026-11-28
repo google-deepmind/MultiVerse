@@ -273,7 +273,7 @@ def parse_chat_response(
   # prior reasoning passed back on subsequent tool-loop requests, and
   # OpenRouter's canonical replay format is the untouched reasoning_details
   # list. Serialized into model_logs like `summary` (and equally invisible
-  # to the raters — LogFormatter reads only content/tool calls).
+  # to the raters: their trace is built from content and tool calls only).
   reasoning_details = getattr(message, "reasoning_details", None)
   if reasoning_details:
     kwargs["reasoning_details"] = [

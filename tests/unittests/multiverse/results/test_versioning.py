@@ -317,7 +317,10 @@ class TestRunMetadataSnapshots(unittest.TestCase):
     self.tmp = tempfile.mkdtemp()
     self._results_patch = mock.patch.object(runner, "RESULTS_DIR", self.tmp)
     self._results_patch.start()
-    self.d = datetime.datetime
+    # Run times are recorded in UTC whatever the zone of the host.
+    self.d = lambda *moment: datetime.datetime(
+        *moment, tzinfo=datetime.timezone(datetime.timedelta(hours=2))
+    )
 
   def tearDown(self):
     self._results_patch.stop()
@@ -369,7 +372,9 @@ class TestRunMetadataSnapshots(unittest.TestCase):
     )
     # top-level mirrors the newest run
     self.assertEqual(idx["run_ts"], "20260610_203700")
-    self.assertEqual(idx["started_at"], "2026-06-10T20:37:00")
+    # 20:37 at two hours ahead of UTC, written as UTC.
+    self.assertEqual(idx["started_at"], "2026-06-10T18:37:00Z")
+    self.assertEqual(idx["ended_at"], "2026-06-10T23:23:00Z")
 
   def test_same_second_snapshot_index_uses_fraction_before_nonce(self):
     ev = "same-second"

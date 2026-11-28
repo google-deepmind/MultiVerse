@@ -900,7 +900,6 @@ class Evaluator:
             - logs: The execution logs
             - initial_state: Initial database state (optional)
             - final_state: Final database state (optional)
-            - gold_initial: Golden initial state (optional)
             - gold_final: Golden final state (optional)
         row_index: Row index for logging purposes (optional)
         model_diff: Diff already computed from these states in this voting

@@ -29,7 +29,6 @@ from multiverse.llm.messages import messages_to_dict
 from multiverse.llm.messages import ToolMessage
 from multiverse.llm.terminal_outcome import enforce_message_terminal_outcome
 from multiverse.verification.execution_trace import build_execution_trace
-from multiverse.verification.log_formatter import LogFormatter
 
 
 def _client():
@@ -237,7 +236,7 @@ def test_native_parts_do_not_change_output_limit_classification():
 
 
 @pytest.mark.parametrize("rewrap", [False, True])
-def test_both_verifier_renderers_preserve_order_without_duplicate_calls(rewrap):
+def test_verifier_trace_preserves_order_without_duplicate_calls(rewrap):
   message = _client()._parse_gemini_response(_response(_mixed_parts()))
   if rewrap:
     message = rewrap_ai_message(message)
@@ -273,32 +272,11 @@ def test_both_verifier_renderers_preserve_order_without_duplicate_calls(rewrap):
   assert "gemini_replay" not in json.dumps(trace)
   assert "signature" not in json.dumps(trace)
 
-  formatter = LogFormatter()
-  formatted = formatter.format_logs(
-      saved, "gemini-3.6-flash", provider="google"
-  )
-  assert formatted == formatter.format_logs(
-      normalized_only, "gemini-3.6-flash", provider="google"
-  )
-  assert formatted["fnCount"] == 2
-  assert "gemini_replay" not in formatted["logs"]
-  assert "signature" not in formatted["logs"]
   for native_part in _mixed_parts():
     if native_part.thought_signature:
       for encode in (base64.b64encode, base64.urlsafe_b64encode):
         encoded = encode(native_part.thought_signature).decode()
         assert encoded not in json.dumps(trace)
-        assert encoded not in formatted["logs"]
-  ordered_text = [
-      "First I will check both records.",
-      "lookup(record='A')",
-      "The second lookup belongs to the same turn.",
-      "lookup(record='B')",
-      "Now I will wait for the results.",
-  ]
-  offsets = [formatted["logs"].index(text) for text in ordered_text]
-  assert offsets == sorted(offsets)
-  assert formatted["logs"].count("Function call:") == 2
 
 
 def test_inline_calls_without_raw_metadata_preserve_order_and_signatures():

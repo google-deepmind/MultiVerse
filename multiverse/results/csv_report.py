@@ -762,7 +762,6 @@ def _build_wide_summary(
       "scored_at",
       "autorater_dimension_status",
       "setup_errors",
-      "parsed_logs",
       "final_assertion_outcome",
       "final_assertion_errors",
       "autorater_dblevel_outcome",

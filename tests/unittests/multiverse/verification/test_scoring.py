@@ -40,6 +40,7 @@ from multiverse.exceptions import ScoreableModelError
 from multiverse.exceptions import UnscoredExecutionError
 from multiverse.results.inference_identity import sample_input_digests
 from multiverse.results.inference_identity import SCORING_IDENTITY_SCHEMA_VERSION
+from multiverse.results.persistence import RESULT_SCHEMA_VERSION
 from multiverse.results.state import classify_result_state
 from multiverse.verification.record import VerificationRecord
 from multiverse.verification.result_preparation import save_inference_result
@@ -816,8 +817,11 @@ class TestSaveInferenceResult(unittest.TestCase):
       # user_simulator_model is the user-simulator from this inference run; stamped
       # here so the host scoring path doesn't have to know it.
       self.assertEqual(payload["user_simulator_model"], "user-sim-model")
-      # parsed_logs is an input-side derived field, fine to be present.
-      self.assertIn("parsed_logs", payload)
+      # The file states the version of its format, as its first field.
+      self.assertEqual(next(iter(payload)), "schema_version")
+      self.assertEqual(payload["schema_version"], RESULT_SCHEMA_VERSION)
+      # The trajectory is stored once, as model_logs.
+      self.assertNotIn("parsed_logs", payload)
       # Critical: no scoring outputs.
       self.assertNotIn("autorater_dblevel_result", payload)
       self.assertNotIn("autorater_rubrics_result", payload)
@@ -1285,10 +1289,6 @@ class TestMajorityVoting(unittest.TestCase):
             return_value=evaluator,
         ),
         patch(
-            "multiverse.verification.log_formatter.LogFormatter.format_logs",
-            return_value={},
-        ),
-        patch(
             "multiverse.verification.scoring.evaluate_instruction_following_rubrics"
         ) as rubric,
         self.assertRaises(ScoringCancelledError),
@@ -1328,10 +1328,6 @@ class TestMajorityVoting(unittest.TestCase):
         patch(
             "multiverse.verification.scoring.setup_llm_evaluator",
             return_value=evaluator,
-        ),
-        patch(
-            "multiverse.verification.log_formatter.LogFormatter.format_logs",
-            return_value={},
         ),
         patch(
             "multiverse.verification.scoring.evaluate_instruction_following_rubrics",
@@ -1379,10 +1375,6 @@ class TestMajorityVoting(unittest.TestCase):
         patch(
             "multiverse.verification.scoring.setup_llm_evaluator",
             return_value=evaluator,
-        ),
-        patch(
-            "multiverse.verification.log_formatter.LogFormatter.format_logs",
-            return_value={},
         ),
     ):
       self.assertTrue(_run_autoraters_inplace(data, "m"))
@@ -1995,7 +1987,7 @@ class TestRubricFailureNotSilentNA(unittest.TestCase):
     data = {
         "developer_instructions": [{"instruction": "do X"}],
         "query": "q",
-        "parsed_logs": "logs",
+        "model_logs": [{"type": "ai", "data": {"content": "logs"}}],
         "db_diff": "{}",
     }
     evaluator = MagicMock()
@@ -2050,232 +2042,6 @@ class TestTerminationMalformedGuard(unittest.TestCase):
             "context length exceeded ([error_gate] context_window): x"
         ),
         "context_window",
-    )
-
-
-class TestFormatterDefensiveArgs(unittest.TestCase):
-  """Render non-dict tool-call arguments without crashing the formatter
-  or reclassifying the sample as an infrastructure failure."""
-
-  def test_non_dict_args_render(self):
-    from multiverse.verification.log_formatter import LogFormatter
-
-    self.assertEqual(LogFormatter.format_call_args(True), "True")
-    self.assertEqual(LogFormatter.format_call_args(None), "None")
-    self.assertEqual(LogFormatter.format_call_args([1, 2]), "[1, 2]")
-    self.assertEqual(LogFormatter.format_call_args({"a": 1}), "a=1")
-
-  def test_log_openai_with_bool_args_does_not_crash(self):
-    from multiverse.verification.log_formatter import LogFormatter
-
-    entries = [{
-        "type": "ai",
-        "data": {
-            "content": "",
-            "tool_calls": [{"name": "f", "args": True, "id": "c1"}],
-        },
-    }]
-    out = LogFormatter().format_logs(
-        entries, "m", provider=None, is_harness=True
-    )
-    self.assertIn("f(True)", out["logs"])
-
-
-class TestStoredFormattedTrace(unittest.TestCase):
-  """Results retain the formatted transcript for viewers and other readers."""
-
-  def test_prepare_persists_the_formatted_transcript(self):
-    from multiverse.verification.result_preparation import prepare_inference_inputs
-
-    data = {"model_logs": [{"type": "ai", "data": {"content": "final answer"}}]}
-    prepare_inference_inputs(data, "gemini-3.5-flash")
-    self.assertIn("Entry type: ai", data["parsed_logs"])
-    self.assertIn("final answer", data["parsed_logs"])
-    self.assertNotIn("rater_trace", data)
-
-  def test_anthropic_text_and_calls_keep_their_original_order(self):
-    from multiverse.verification.log_formatter import LogFormatter
-
-    out = LogFormatter().format_logs(
-        [{
-            "type": "ai",
-            "data": {
-                "content": [
-                    {"type": "text", "text": "before"},
-                    {
-                        "type": "tool_use",
-                        "id": "call-1",
-                        "name": "lookup",
-                        "input": {"q": "x"},
-                    },
-                    {"type": "text", "text": "after"},
-                ]
-            },
-        }],
-        "claude-sonnet-5",
-        provider="anthropic",
-    )
-    logs = out["logs"]
-    self.assertLess(logs.index("before"), logs.index("Function call:"))
-    self.assertLess(logs.index("Function call:"), logs.index("after"))
-
-  def test_exact_serialized_anthropic_response_emits_each_call_once(self):
-    from types import SimpleNamespace
-
-    from multiverse.llm.anthropic_client import AnthropicClient
-    from multiverse.llm.messages import messages_to_dict
-    from multiverse.verification.log_formatter import LogFormatter
-
-    client = AnthropicClient.__new__(AnthropicClient)
-    client.supports_thinking = False
-    response = SimpleNamespace(
-        content=[
-            SimpleNamespace(type="text", text="before"),
-            SimpleNamespace(
-                type="tool_use",
-                id="call-1",
-                name="lookup",
-                input={"q": "x"},
-            ),
-            SimpleNamespace(type="text", text="after"),
-        ],
-        usage=SimpleNamespace(input_tokens=10, output_tokens=5),
-        stop_reason="tool_use",
-    )
-    saved_entry = messages_to_dict(
-        [client._parse_anthropic_response(response)]
-    )[0]
-
-    # This is the real client shape: the same call exists in the interleaved
-    # Anthropic content stream and the parallel LangChain-compatible list.
-    self.assertEqual(saved_entry["data"]["content"][1]["id"], "call-1")
-    self.assertEqual(saved_entry["data"]["tool_calls"][0]["id"], "call-1")
-
-    out = LogFormatter().format_logs(
-        [saved_entry], "claude-sonnet-5", provider="anthropic"
-    )
-    content_only_entry = json.loads(json.dumps(saved_entry))
-    content_only_entry["data"]["tool_calls"] = []
-    content_only = LogFormatter().format_logs(
-        [content_only_entry], "claude-sonnet-5", provider="anthropic"
-    )
-    self.assertEqual(out["fnCount"], 1)
-    self.assertEqual(out["logs"].count("Function call:"), 1)
-    # Scoring A/B: the real dual-carrier client output must produce exactly
-    # the same verifier transcript as the canonical content-stream-only shape.
-    self.assertEqual(out["logs"], content_only["logs"])
-    self.assertEqual(out["fnCount"], content_only["fnCount"])
-
-  def test_native_activity_is_visible_but_not_counted_as_semantic_call(self):
-    from multiverse.verification.log_formatter import LogFormatter
-
-    out = LogFormatter().format_logs(
-        [{
-            "type": "ai",
-            "data": {
-                "content": [{
-                    "type": "native_activity",
-                    "tool_name": "exec",
-                    "arguments": {"command": "echo unrelated; curl multiverse"},
-                    "result": "shell output",
-                    "native_call_id": "native-1",
-                }],
-                "tool_calls": [{
-                    "name": "gridwell_mail_search",
-                    "args": {"q": "x"},
-                    "id": "semantic-1",
-                }],
-            },
-        }],
-        "gpt-5.4",
-        is_harness=True,
-    )
-
-    self.assertEqual(out["fnCount"], 1)
-    self.assertIn(
-        "Native activity (not counted as function call):", out["logs"]
-    )
-    self.assertIn("echo unrelated", out["logs"])
-    self.assertIn("gridwell_mail_search(q='x')", out["logs"])
-
-  def test_projected_native_activity_is_not_repeated_in_parsed_logs(self):
-    from multiverse.verification.log_formatter import LogFormatter
-
-    out = LogFormatter().format_logs(
-        [
-            {
-                "type": "ai",
-                "data": {
-                    "content": [
-                        {
-                            "type": "native_activity",
-                            "tool_name": "exec",
-                            "arguments": {
-                                "command": "curl multiverse-rest-gate"
-                            },
-                            "result": "raw response",
-                            "native_call_id": "exec-1",
-                        },
-                        {
-                            "type": "native_activity",
-                            "tool_name": "exec",
-                            "arguments": {"command": "printf local-audit"},
-                            "result": "local-audit",
-                            "native_call_id": "unprojected",
-                        },
-                    ],
-                    "tool_calls": [{
-                        "name": "generic_reminders_create_reminder",
-                        "args": {"title": "Follow up"},
-                        "id": "call-1",
-                        "projection_native_call_id": "exec-1",
-                    }],
-                },
-            },
-            {
-                "type": "ai",
-                "data": {
-                    "content": [{
-                        "type": "native_activity",
-                        "result": "later raw response",
-                        "native_call_id": "exec-1",
-                    }],
-                    "tool_calls": [],
-                },
-            },
-        ],
-        "gemini-3.5-flash",
-        is_harness=True,
-    )
-
-    self.assertEqual(out["fnCount"], 1)
-    self.assertNotIn("curl multiverse-rest-gate", out["logs"])
-    self.assertNotIn("raw response", out["logs"])
-    self.assertIn("printf local-audit", out["logs"])
-    self.assertEqual(out["logs"].count("Entry type: ai"), 1)
-
-  def test_parallel_calls_remain_in_one_assistant_entry_and_in_order(self):
-    from multiverse.verification.log_formatter import LogFormatter
-
-    out = LogFormatter().format_logs(
-        [{
-            "type": "ai",
-            "data": {
-                "content": "checking both",
-                "tool_calls": [
-                    {"name": "lookup_a", "args": {"q": "a"}, "id": "a"},
-                    {"name": "lookup_b", "args": {"q": "b"}, "id": "b"},
-                ],
-            },
-        }],
-        "gpt-5.4",
-        is_harness=True,
-    )
-
-    self.assertEqual(out["logs"].count("Entry type: ai"), 1)
-    self.assertEqual(out["logs"].count("Function call:"), 2)
-    self.assertLess(
-        out["logs"].index("lookup_a"), out["logs"].index("lookup_b")
     )
 
 
@@ -2343,14 +2109,19 @@ class TestVerifierPromptDesign260724(unittest.TestCase):
       result, ok = instruction_rater.evaluate_instruction_following_rubrics({
           "developer_instructions": [{"rubrics": []}],
           "query": "do the thing",
-          "parsed_logs": "### Entry",
+          "model_logs": [{"type": "ai", "data": {"content": "Entry"}}],
           "db_diff": {},
           "developer_instruction_text": "",
           "multiturn_info": "Goal line\nhidden key: hidden value",
       })
     self.assertTrue(ok)
     self.assertNotIn("context_text", captured)
-    self.assertEqual(captured["model_logs"], "### Entry")
+    trace = json.loads(captured["model_logs"])
+    self.assertEqual(
+        trace["messages"],
+        [{"role": "assistant", "parts": [{"type": "text", "text": "Entry"}]}],
+    )
+    self.assertNotIn("hidden value", captured["model_logs"])
 
   def test_evaluate_database_level_does_not_pass_case_description(self):
     """The active DB evaluator has no Case Description prompt input."""
@@ -2397,7 +2168,7 @@ class TestH12NoFabricatedVerdict(unittest.TestCase):
     from multiverse.verification.result_preparation import prepare_inference_inputs
 
     data = {"model_logs": logs, "sample_id": "s1"}
-    prepare_inference_inputs(data, "gemini-3.5-flash", agent_type="llm_agent")
+    prepare_inference_inputs(data)
     return data
 
   def test_ai_only_partial_payload_stays_unscored(self):

@@ -17,7 +17,6 @@
 import argparse
 from dataclasses import fields
 from dataclasses import replace
-from datetime import datetime
 import hashlib
 import json
 import logging
@@ -106,6 +105,8 @@ from multiverse.results.skip_report import write_skip_report
 from multiverse.results.summary import summarize_results_from_csv
 from multiverse.utils.model_utils import make_openrouter_provider_routing
 from multiverse.utils.secure_output import redact_credential_text
+from multiverse.utils.utc_time import utc_now
+from multiverse.utils.utc_time import utc_timestamp
 from multiverse.verification.scoring import scoring_semantics_identity
 from multiverse.verification.scoring import validate_scoring_stamp
 from multiverse.vllm_deployment.benchmark_preflight import DEPLOYMENT_REPORT_ENV
@@ -1338,7 +1339,7 @@ def generate_eval_name(args):
     - flags:   ``diuser`` when developer instructions go in the user turn
                rather than the default system prompt
   """
-  date = datetime.now().strftime("%y%m%d")
+  date = utc_now().strftime("%y%m%d")
 
   input_path = sample_extraction.resolve_input_reference(
       getattr(args, "input", None)
@@ -1567,7 +1568,7 @@ def _write_run_metadata(
     pass
   metadata = {
       "run_ts": RUN_TIMESTAMP,
-      "timestamp": datetime.now().isoformat(),
+      "timestamp": utc_timestamp(),
       "command": command,
       "runner_command": runner_command,
       **plan.metadata_identity(),
@@ -2621,18 +2622,18 @@ def _finalize_outcome_gate_after_certification(
 def _record_run_timing(eval_name, started_at, ended_at, elapsed_minutes):
   """Record this run's timing on its snapshot once the eval finishes.
 
-  Adds `started_at` / `ended_at` (ISO) and `elapsed_minutes`; the index
-  rebuild mirrors them to the top level when this is the newest run.
-  Best-effort: a timing-write failure must never fail an otherwise-successful
-  eval.
+  Adds `started_at` / `ended_at` (ISO 8601, in UTC) and `elapsed_minutes`;
+  the index rebuild mirrors them to the top level when this is the newest
+  run. Best-effort: a timing-write failure must never fail an
+  otherwise-successful eval.
   """
   _update_run_snapshot(
       RESULTS_DIR,
       eval_name,
       RUN_TIMESTAMP,
       {
-          "started_at": started_at.isoformat(),
-          "ended_at": ended_at.isoformat(),
+          "started_at": utc_timestamp(started_at),
+          "ended_at": utc_timestamp(ended_at),
           "elapsed_minutes": round(elapsed_minutes, 2),
       },
   )
@@ -2702,7 +2703,7 @@ def _main_impl(args):
   import time as _time
 
   _eval_t0 = _time.monotonic()
-  _eval_started_at = datetime.now()
+  _eval_started_at = utc_now()
 
   # Auto-generate a descriptive eval_name when none was provided.
   if not args.eval_name:
@@ -2989,7 +2990,7 @@ def _main_impl(args):
         str(s), credential_snapshot.credential_values
     )
     try:
-      _runner_log_fp.write(f"[{datetime.now().isoformat()}] {safe_s}{end}")
+      _runner_log_fp.write(f"[{utc_timestamp()}] {safe_s}{end}")
     except Exception:
       pass
     return _orig_tqdm_write(safe_s, file=file, end=end, nolock=nolock)
@@ -3929,7 +3930,7 @@ def _main_impl(args):
     )
     _elapsed_min = (_time.monotonic() - _eval_t0) / 60.0
     _record_run_timing(
-        plan.eval_name, _eval_started_at, datetime.now(), _elapsed_min
+        plan.eval_name, _eval_started_at, utc_now(), _elapsed_min
     )
     raise SystemExit(_aggregate_publication_block_message(declared_matrix))
 
@@ -3994,9 +3995,7 @@ def _main_impl(args):
   _elapsed_min = (_time.monotonic() - _eval_t0) / 60.0
   logger.info(f"✅ Total evaluation wall-clock: {_elapsed_min:.2f} min")
   print(f"\n⏱  Total evaluation wall-clock: {_elapsed_min:.2f} min\n")
-  _record_run_timing(
-      plan.eval_name, _eval_started_at, datetime.now(), _elapsed_min
-  )
+  _record_run_timing(plan.eval_name, _eval_started_at, utc_now(), _elapsed_min)
 
 
 @credential_snapshot_scope()

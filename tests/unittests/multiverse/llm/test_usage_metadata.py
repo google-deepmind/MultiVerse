@@ -756,8 +756,8 @@ class TestOpenRouterReasoningReplay(unittest.TestCase):
 
 class TestServedByProvenance(unittest.TestCase):
   """Preserve OpenRouter's serving-provider field as message provenance.
-  It must not enter verifier input: LogFormatter reads only content and
-  tool calls for the transcript."""
+  It must not enter verifier input: the trace the verifiers read is built
+  from content and tool calls only."""
 
   def _openrouter_msg(self):
     from unittest.mock import MagicMock
@@ -791,12 +791,8 @@ class TestServedByProvenance(unittest.TestCase):
     # And it survives serialization into model_logs.
     self.assertEqual(msg.to_dict()["data"].get("served_by"), "DeepInfra")
 
-  def test_served_by_never_reaches_verifier_logs(self):
-    import os
-    import sys
-
-    sys.path.insert(0, os.path.join(os.path.dirname(__file__), *[".."] * 4))
-    from multiverse.verification.log_formatter import LogFormatter
+  def test_served_by_never_reaches_the_verifier_trace(self):
+    from multiverse.verification.execution_trace import serialize_execution_trace
 
     msg = self._openrouter_msg()
     logs = [
@@ -807,17 +803,15 @@ class TestServedByProvenance(unittest.TestCase):
             "data": {"content": "final answer", "served_by": "DekaLLM"},
         },
     ]
-    formatted = LogFormatter().format_logs(
-        logs,
-        "openrouter/openai/gpt-oss-120b",
-        provider="openrouter",
-        is_harness=False,
-    )
-    text = formatted.get("logs", "")
-    self.assertIn("final answer", text)  # sanity: formatter ran
+    text = serialize_execution_trace(logs)
+    self.assertIn("final answer", text)  # sanity: the trace has the content
     self.assertNotIn("served_by", text)
     self.assertNotIn("DeepInfra", text)
     self.assertNotIn("DekaLLM", text)
+    # Token counts are bookkeeping as well, not something a verifier reads.
+    self.assertIn("usage_metadata", msg.to_dict()["data"])
+    self.assertNotIn("usage_metadata", text)
+    self.assertNotIn("input_tokens", text)
 
 
 class TestTextOnlyAdditionalData(unittest.TestCase):

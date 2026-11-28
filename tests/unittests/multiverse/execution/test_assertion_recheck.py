@@ -109,7 +109,7 @@ def test_recheck_runs_only_current_assertion_and_overwrites_old_verdict(
   assert updated["model_logs"][-1]["final_assertion_errors"] == []
   assert storage == {"recorded": 7}
 
-  prepare_inference_inputs(updated, "model")
+  prepare_inference_inputs(updated)
   assert updated["final_assertion_outcome"] is True
   assert updated["final_assertion_errors"] == []
 

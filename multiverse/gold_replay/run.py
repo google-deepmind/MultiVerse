@@ -597,9 +597,7 @@ def replay_task(
                 ),
             },
         })
-        prepare_inference_inputs(
-            evaluation_data, args.action_model, agent_type="llm_agent"
-        )
+        prepare_inference_inputs(evaluation_data)
         # prepare_inference_inputs may read a terminal metadata item;
         # this standalone trace has an explicit assertion owner.
         evaluation_data["final_assertion_outcome"] = record[

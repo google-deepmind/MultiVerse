@@ -15,6 +15,7 @@
 """Paths, limits and other settings shared across the package."""
 
 from datetime import datetime
+from datetime import timezone
 import os
 from pathlib import Path
 import uuid
@@ -142,12 +143,14 @@ WATCHDOG_INACTIVITY_THRESHOLD = 600  # seconds (10 minutes)
 # === Run Metadata ===
 RUN_ID = uuid.uuid4().hex[:8]  # Short per-process run identifier
 # Microseconds establish chronology between runs started in the same second.
-# The timestamp uses the local clock, so every result timestamp written on
-# one host sorts on the same basis. RUN_ID is a collision tie-breaker for
-# equal clock readings; it is deliberately not treated as an ordering signal.
-# See results/paths.py and results/metadata.py, which parse and order this
-# timestamp.
-RUN_TIMESTAMP = f"{datetime.now().strftime('%Y%m%d_%H%M%S_%f')}-{RUN_ID}"
+# The timestamp is in UTC, so result timestamps sort on the same basis on
+# every host, and a change of the local clock cannot put a later run before
+# an earlier one. RUN_ID is a collision tie-breaker for equal clock readings;
+# it is deliberately not treated as an ordering signal. See results/paths.py
+# and results/metadata.py, which parse and order this timestamp.
+RUN_TIMESTAMP = (
+    f"{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S_%f')}-{RUN_ID}"
+)
 CURRENT_LOG_FILE = LOGS_DIR / f"eval_run_{RUN_TIMESTAMP}.log"
 
 # === Logging ===

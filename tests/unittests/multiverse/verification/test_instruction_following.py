@@ -17,6 +17,7 @@
 import json
 from unittest.mock import patch
 
+import pytest
 from tenacity import Future
 from tenacity import RetryError
 
@@ -525,7 +526,6 @@ def test_instruction_rater_prefers_structured_raw_trace_over_display_logs():
               ],
           },
       }],
-      "parsed_logs": "stale display-only transcript",
       "db_diff": {},
   }
   with patch(
@@ -537,7 +537,6 @@ def test_instruction_rater_prefers_structured_raw_trace_over_display_logs():
 
   assert success
   assert result == "Evaluation: SATISFIES_ALL_EXPECTATIONS"
-  assert "stale display-only transcript" not in captured["model_logs"]
   trace = json.loads(captured["model_logs"])
   assert trace["trace_format"] == "multiverse.execution_trace.v1"
   assert [
@@ -550,30 +549,26 @@ def test_instruction_rater_prefers_structured_raw_trace_over_display_logs():
   ]
 
 
-def test_instruction_rater_falls_back_to_parsed_logs():
-  captured = {}
-
-  class FakeEvaluator:
-
-    def evaluate(self, **kwargs):
-      captured.update(kwargs)
-      return "Evaluation: SATISFIES_ALL_EXPECTATIONS"
+@pytest.mark.parametrize("model_logs", [None, [], "a transcript as text"])
+def test_instruction_rater_needs_the_recorded_trajectory(model_logs):
+  """The trace comes from `model_logs` only; without it nothing is rated."""
+  record = {
+      "developer_instructions": [{"rubrics": []}],
+      "query": "example record",
+      "db_diff": {},
+  }
+  if model_logs is not None:
+    record["model_logs"] = model_logs
 
   with patch(
       "multiverse.verification.instruction_following."
       "setup_instruction_following_evaluator",
-      return_value=FakeEvaluator(),
-  ):
-    result, success = evaluate_instruction_following_rubrics({
-        "developer_instructions": [{"rubrics": []}],
-        "query": "example record",
-        "parsed_logs": "formatted trace text",
-        "db_diff": {},
-    })
+  ) as setup:
+    result, success = evaluate_instruction_following_rubrics(record)
 
   assert success
-  assert result == "Evaluation: SATISFIES_ALL_EXPECTATIONS"
-  assert captured["model_logs"] == "formatted trace text"
+  assert result is None
+  setup.assert_not_called()
 
 
 def test_instruction_rater_none_without_detail_gets_empty_failure_record():
@@ -592,7 +587,7 @@ def test_instruction_rater_none_without_detail_gets_empty_failure_record():
         {
             "developer_instructions": [{"rubrics": []}],
             "query": "do the thing",
-            "parsed_logs": "trace",
+            "model_logs": [{"type": "ai", "data": {"content": "trace"}}],
             "db_diff": {},
         },
         failure_details=failure,
@@ -619,7 +614,7 @@ def test_instruction_rater_setup_exception_records_no_raw_prose():
         {
             "developer_instructions": [{"rubrics": []}],
             "query": "do the thing",
-            "parsed_logs": "trace",
+            "model_logs": [{"type": "ai", "data": {"content": "trace"}}],
             "db_diff": {},
         },
         failure_details=failure,

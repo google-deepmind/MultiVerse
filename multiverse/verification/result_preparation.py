@@ -25,14 +25,13 @@ from multiverse_cli.release import get_api_version
 
 from multiverse.execution.evaluation_state import convert_tuple_keys
 from multiverse.execution.task_preparation import prepare_task
-from multiverse.models.model_config import get_provider_by_model_name
 from multiverse.results.inference_identity import sample_input_digests_from_object
 from multiverse.results.paths import result_path
 from multiverse.results.persistence import atomic_write_json
+from multiverse.results.persistence import with_result_schema_version
 from multiverse.schema.task_schema import normalize_task
 
 from .diff_calculator import DiffCalculator
-from .log_formatter import LogFormatter
 
 # Rubrics and developer_instruction_text are verifier inputs and must survive
 # the inference write. global_context_variables is not consumed by a rater;
@@ -53,11 +52,7 @@ def filter_result_payload(eval_data: Dict[str, Any]) -> Dict[str, Any]:
   return {k: v for k, v in eval_data.items() if k not in _FILTERED_KEYS}
 
 
-def prepare_inference_inputs(
-    eval_data: Dict[str, Any],
-    resolved_model_name: str,
-    agent_type: str = "llm_agent",
-) -> None:
+def prepare_inference_inputs(eval_data: Dict[str, Any]) -> None:
   """Add deterministic input-side fields without making any LLM calls.
 
   This is idempotent and is used both before the inference write and when a
@@ -67,37 +62,26 @@ def prepare_inference_inputs(
   eval_data.clear()
   eval_data.update(converted)
 
-  is_harness = agent_type == "harness_agent"
-  log_provider = get_provider_by_model_name(resolved_model_name) or None
-
   logs_list = eval_data.get("model_logs")
-  if logs_list is not None:
-    formatted_logs = LogFormatter().format_logs(
-        logs_list,
-        resolved_model_name,
-        provider=log_provider,
-        is_harness=is_harness,
-    )
-    eval_data["parsed_logs"] = formatted_logs.get("logs", "").strip()
-    if logs_list:
-      execution_item = logs_list[-1]
-      if (
-          isinstance(execution_item, dict)
-          and "execution_successful" in execution_item
-      ):
-        eval_data["final_assertion_outcome"] = execution_item.get(
-            "execution_successful"
-        )
-      else:
-        # Do not invent False when the terminal execution record is missing.
-        existing_outcome = eval_data.get("final_assertion_outcome")
-        eval_data["final_assertion_outcome"] = (
-            existing_outcome if isinstance(existing_outcome, bool) else None
-        )
-      eval_data["setup_errors"] = execution_item.get("db_setup_errors") or None
-      eval_data["final_assertion_errors"] = execution_item.get(
-          "final_assertion_errors"
+  if logs_list:
+    execution_item = logs_list[-1]
+    if (
+        isinstance(execution_item, dict)
+        and "execution_successful" in execution_item
+    ):
+      eval_data["final_assertion_outcome"] = execution_item.get(
+          "execution_successful"
       )
+    else:
+      # Do not invent False when the terminal execution record is missing.
+      existing_outcome = eval_data.get("final_assertion_outcome")
+      eval_data["final_assertion_outcome"] = (
+          existing_outcome if isinstance(existing_outcome, bool) else None
+      )
+    eval_data["setup_errors"] = execution_item.get("db_setup_errors") or None
+    eval_data["final_assertion_errors"] = execution_item.get(
+        "final_assertion_errors"
+    )
 
   if (
       eval_data.get("initial_db_state") is not None
@@ -118,9 +102,7 @@ def save_inference_result(
     agent_type: str = "llm_agent",
 ) -> Optional[str]:
   """Write one prepared inputs-only inference record atomically."""
-  prepare_inference_inputs(
-      evaluation_data, resolved_model_name, agent_type=agent_type
-  )
+  prepare_inference_inputs(evaluation_data)
 
   out_dir, output_path = result_path(
       eval_name,
@@ -129,7 +111,7 @@ def save_inference_result(
       results_dir,
   )
 
-  payload = filter_result_payload(evaluation_data)
+  payload = with_result_schema_version(filter_result_payload(evaluation_data))
   # Stamp provenance while the inference runtime knows it. Scoring-only runs
   # leave a missing/null value untouched; we must not invent provenance
   # after the fact.

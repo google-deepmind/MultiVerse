@@ -386,7 +386,7 @@ def evaluate_instruction_following_rubrics(
   model_logs = (
       serialize_execution_trace(raw_model_logs)
       if isinstance(raw_model_logs, list) and raw_model_logs
-      else evaluation_data.get("parsed_logs")
+      else None
   )
   db_diff = evaluation_data.get("db_diff")
   developer_instruction_text = evaluation_data.get(

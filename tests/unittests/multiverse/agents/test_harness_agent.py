@@ -1847,7 +1847,7 @@ class TestHarnessAgentMultiMessageFormat(unittest.TestCase):
   @patch("multiverse.agents.harness_agent.requests")
   def test_serialized_format_matches_llm_agent(self, mock_req):
     """After messages_to_dict, the format should produce the same
-    parsed_logs ordering as LLM Agent: Function call before String content."""
+    ordering as LLM Agent: Function call before String content."""
     from multiverse.llm.messages import messages_to_dict
 
     agent = self._make_agent()
@@ -3599,16 +3599,29 @@ class TestAppendTurnsToHistory(unittest.TestCase):
     )
     self.assertEqual(ch[2].content, "")
 
-    from multiverse.verification.log_formatter import LogFormatter
+    from multiverse.verification.execution_trace import build_execution_trace
 
-    rendered = LogFormatter().log_openai([message.to_dict() for message in ch])[
-        "logs"
-    ]
-    self.assertEqual(rendered.count("Entry type: ai"), 2)
-    self.assertEqual(rendered.count("Function call:"), 2)
-    self.assertLess(rendered.index("foo("), rendered.index("R1"))
-    self.assertLess(rendered.index("R1"), rendered.index("bar("))
-    self.assertLess(rendered.index("bar("), rendered.index("R2"))
+    # The trace the verifiers read keeps each call next to its own result.
+    trace = build_execution_trace([message.to_dict() for message in ch])
+    self.assertEqual(
+        [
+            (
+                entry["role"],
+                (
+                    entry["output"]
+                    if entry["role"] == "tool"
+                    else [part["tool_name"] for part in entry["parts"]]
+                ),
+            )
+            for entry in trace["messages"]
+        ],
+        [
+            ("assistant", ["foo"]),
+            ("tool", "R1"),
+            ("assistant", ["bar"]),
+            ("tool", "R2"),
+        ],
+    )
 
   def test_turn_text_becomes_thinking_content_block(self):
     ch = []
@@ -7124,7 +7137,8 @@ if __name__ == "__main__":
 
 class TestTraceVisibilityTyping(unittest.TestCase):
   """User-facing harness narration reaches verifier logs as plain content.
-  Model reasoning remains a thinking block, which LogFormatter excludes."""
+  Model reasoning remains a thinking block, which the verifiers' trace
+  leaves out."""
 
   def _agent(self):
     return HarnessAgent.__new__(HarnessAgent)

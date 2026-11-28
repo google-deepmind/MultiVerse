@@ -114,14 +114,10 @@ def test_votes_reuse_computed_diff_with_fresh_evaluators(retry_first_vote):
           "calculate_database_diff",
           wraps=DiffCalculator.calculate_database_diff,
       ) as diff,
-      patch(
-          "multiverse.verification.log_formatter.LogFormatter.format_logs"
-      ) as format_logs,
   ):
     assert _run_autoraters_voting_inplace(data, "m")
 
   diff.assert_called_once_with({"value": 1}, {"value": 2})
-  format_logs.assert_not_called()
   assert len(evaluators) == 3 + retry_first_vote
   assert len(data["autorater_votes"]) == 3
   assert json.loads(data["db_diff"]) == expected_diff
@@ -676,10 +672,6 @@ def test_context_limit_is_typed_unresolved_not_a_false_verdict():
           "multiverse.verification.scoring.setup_llm_evaluator",
           return_value=_DatabaseContextLimitEvaluator(),
       ),
-      patch(
-          "multiverse.verification.log_formatter.LogFormatter.format_logs",
-          return_value={"logs": "trace"},
-      ),
   ):
     assert not _run_autoraters_inplace(data, "m", failure_details=failure)
 
@@ -832,10 +824,6 @@ def test_single_pass_does_not_call_rubric_rater_when_not_applicable():
           return_value=_DatabasePassEvaluator(),
       ),
       patch(
-          "multiverse.verification.log_formatter.LogFormatter.format_logs",
-          return_value={"logs": "trace"},
-      ),
-      patch(
           "multiverse.verification.scoring.evaluate_instruction_following_rubrics"
       ) as mock_rubric,
   ):
@@ -856,10 +844,6 @@ def test_single_pass_rejects_missing_applicable_rubric_verdict():
       patch(
           "multiverse.verification.scoring.setup_llm_evaluator",
           return_value=_DatabasePassEvaluator(),
-      ),
-      patch(
-          "multiverse.verification.log_formatter.LogFormatter.format_logs",
-          return_value={"logs": "trace"},
       ),
       patch(
           "multiverse.verification.scoring.evaluate_instruction_following_rubrics",

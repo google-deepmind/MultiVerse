@@ -46,6 +46,7 @@ from multiverse.results.inference_identity import INFERENCE_IDENTITY_FIELD
 from multiverse.results.inference_identity import INFERENCE_IDENTITY_SCHEMA_VERSION
 from multiverse.results.inference_identity import SCORING_IDENTITY_FIELD
 from multiverse.results.inference_identity import SCORING_IDENTITY_SCHEMA_VERSION
+from multiverse.results.persistence import RESULT_SCHEMA_VERSION
 from multiverse.results.publication import PublicationPlan
 from multiverse.results.state import classify_result_state
 from multiverse.tool_server.filesystem import FILESYSTEM_PRODUCERS
@@ -719,6 +720,10 @@ def test_typed_failure_replaces_container_authored_partial_with_host_skeleton(
   }
   assert payload[INFERENCE_IDENTITY_FIELD] == _INFERENCE_IDENTITY
   assert payload["model_logs"] == []
+  # A skip record is a result file like any other: it states its format.
+  assert next(iter(payload)) == "schema_version"
+  assert payload["schema_version"] == RESULT_SCHEMA_VERSION
+  assert "parsed_logs" not in payload
 
 
 @pytest.mark.parametrize("worker_status", (None, "unknown"))

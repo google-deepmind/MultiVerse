@@ -195,8 +195,9 @@ class OpenRouterClient(RotatingKeyMixin, BaseLLMClient):
     parsed = parse_chat_response(response, provider="openrouter")
     # Which serving host answered — OpenRouter's `provider` response field.
     # This diagnostic provenance helps identify provider-specific response
-    # failures. It is excluded from verifier input: LogFormatter reads only
-    # content and tool calls, not served_by, usage_metadata, or summary.
+    # failures. It is excluded from verifier input: the verifiers' trace is
+    # built from content and tool calls, not served_by, usage_metadata, or
+    # summary.
     served_by = getattr(response, "provider", None)
     if served_by:
       parsed.served_by = served_by

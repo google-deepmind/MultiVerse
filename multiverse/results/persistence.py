@@ -20,6 +20,26 @@ from typing import Any
 
 from multiverse.utils.json_safe import DatetimeAwareJSONEncoder
 
+# The format of a per-task result file. Every file states the version it
+# follows under this key, so that a change of the format (a field renamed,
+# removed, or given another type or meaning) can be told apart by a reader
+# instead of breaking it. Raise the number with every such change; adding a
+# field does not need a new version.
+RESULT_SCHEMA_VERSION_FIELD = "schema_version"
+RESULT_SCHEMA_VERSION = 1
+
+
+def with_result_schema_version(payload: dict) -> dict:
+  """Return the result with the version of its format as the first field."""
+  return {
+      RESULT_SCHEMA_VERSION_FIELD: RESULT_SCHEMA_VERSION,
+      **{
+          key: value
+          for key, value in payload.items()
+          if key != RESULT_SCHEMA_VERSION_FIELD
+      },
+  }
+
 
 def atomic_write_json(path: str, payload: Any, indent: int = 4) -> None:
   """Replace one JSON file atomically, cleaning a failed temporary write."""

@@ -207,7 +207,6 @@ class TestLazyResultLoading(unittest.TestCase):
         "initial_db_state": {"large": ["source state"] * 1000},
         "final_db_state": {"large": ["changed state"] * 1000},
         "gold_final": {"large": ["gold state"] * 1000},
-        "parsed_logs": "duplicate trajectory body" * 1000,
         "number_of_model_calls": 4,
         "number_of_api_calls": 2,
         "termination_reason": "completed",
@@ -421,20 +420,16 @@ class TestTerminationDisplay(unittest.TestCase):
     self.assertEqual(result["termination_reason"], "wall_clock_limit")
 
   def test_abort_marker_prose_does_not_invent_a_terminal_category(self):
-    for result in (
-        {"parsed_logs": "[run aborted] json decode error"},
-        {
-            "model_logs": [{
-                "type": "system",
-                "data": {"content": "[run aborted] context length exceeded"},
-            }]
-        },
-    ):
-      with self.subTest(result=result):
-        self.assertEqual(
-            v._termination_display_fields(result),
-            {"termination_category": None, "termination_source": None},
-        )
+    result = {
+        "model_logs": [{
+            "type": "system",
+            "data": {"content": "[run aborted] context length exceeded"},
+        }]
+    }
+    self.assertEqual(
+        v._termination_display_fields(result),
+        {"termination_category": None, "termination_source": None},
+    )
 
   def test_model_refusal_prose_does_not_invent_a_terminal_category(self):
     self.assertIsNone(

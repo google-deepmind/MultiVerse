@@ -358,8 +358,8 @@ class HarnessAgent(BaseAgent):
   def developer_instruction_injection(self) -> Dict[str, Any]:
     """Per-sample evidence that the DI was delivered, for the result file.
 
-    Nothing else in a result can prove it: `model_logs`/`parsed_logs` are
-    composed by the evaluator and look identical either way, the native trace
+    Nothing else in a result can prove it: `model_logs` is
+    composed by the evaluator and looks identical either way, the native trace
     readers drop system messages, and the provider proxy logs no content. Only
     hashes and booleans are recorded -- never prompt text.
 

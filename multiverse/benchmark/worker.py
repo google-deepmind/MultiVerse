@@ -14,7 +14,6 @@
 
 """Per-task evaluation-container execution and worker lifecycle."""
 
-from datetime import datetime
 import json
 import logging
 import os
@@ -74,6 +73,8 @@ from multiverse.results.paths import find_latest_result
 from multiverse.results.paths import result_filename
 from multiverse.results.paths import RUN_TS_ENV
 from multiverse.results.persistence import atomic_write_json
+from multiverse.results.persistence import RESULT_SCHEMA_VERSION
+from multiverse.results.persistence import RESULT_SCHEMA_VERSION_FIELD
 from multiverse.results.publication import copy_result_into_staging as _copy_result_into_staging
 from multiverse.results.publication import record_curator_failure as _record_curator_failure
 from multiverse.results.publication import record_teardown_failure as _record_teardown_failure
@@ -82,6 +83,7 @@ from multiverse.results.scoring_failure import safe_scoring_failure_kind
 from multiverse.results.scoring_failure import ScoringFailure
 from multiverse.tool_server.filesystem import FILESYSTEM_PRODUCERS
 from multiverse.utils.secure_output import redact_credential_text
+from multiverse.utils.utc_time import utc_now
 from multiverse.verification.score_outputs import has_any_autorater_output_fields
 from multiverse.verification.score_outputs import strip_autorater_outputs
 from multiverse.verification.scoring import run_autoraters
@@ -394,7 +396,7 @@ def run_docker_for_sample(
         "vLLM profile requires a preflight SHA-256 routing fingerprint"
     )
 
-  timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+  timestamp = utc_now().strftime("%Y%m%d_%H%M%S")
   log_path = f"{log_dir}/sample_{action_model.replace('/', '_')}_{index}.log"
   container_name = (
       f"eval_s{index}_{action_model.replace('/', '_')}_{timestamp}_p{MULTIVERSE_RUN_PID}"
@@ -887,6 +889,7 @@ def _write_skeleton_result(
   # Inputs-only skeleton — host-side scoring is skipped for skipped:True
   # samples by run_autoraters's guard, so we omit autorater_* fields.
   skeleton = {
+      RESULT_SCHEMA_VERSION_FIELD: RESULT_SCHEMA_VERSION,
       "sample_id": sample_id,
       "api_version": get_api_version(),
       "agent": agent_type,
@@ -900,7 +903,6 @@ def _write_skeleton_result(
       "final_db_state": None,
       "final_assertion_outcome": False,
       "final_assertion_errors": None,
-      "parsed_logs": None,
       "setup_errors": None,
   }
   skeleton["failure_disposition"] = failure_disposition

@@ -23,7 +23,6 @@ evaluation_data = {
     "initial_db_state": None,
     "final_db_state": None,
     "gold_diff": None,
-    "gold_initial": None,
     "gold_final": None,
     "reference_response": None,
     # Agent's final response text, compared against reference_response by
@@ -41,29 +40,19 @@ evaluation_data = {
     # evaluation/assertion time is excluded and no score is time-capped.
     "time_taken_minutes": None,
     "with_thinking": False,
-    "final_assertion_with_inspection": None,
-    "requires_assertion_hard_coding": None,
-    "query_domain": None,
     "autorater_dblevel_result": None,
     "autorater_dblevel_error": None,
     "autorater_inspection_result": None,
     "autorater_inspection_error": None,
-    "base": None,
     "query": None,
-    "user_persona": None,
-    "agent_persona": None,
-    "absence_of_action_in_final_assertion": None,
     "available_apis": None,
-    "number_of_api_services": None,
     "sample_id": None,
-    "parsed_logs": None,
     # Machine-readable skip authority captured from a trusted exception or
     # provider/control envelope while its type is still available.
     "failure_disposition": None,
     "final_assertion_outcome": None,
     "setup_errors": None,
     "final_assertion_errors": None,
-    "sample_category": None,
     "developer_instructions": None,
     "developer_instruction_text": None,
     # Which message carried the developer instructions: "system" (default)
@@ -77,9 +66,7 @@ evaluation_data = {
     "api_version": None,
     "context_description": None,
     "global_context_variables": None,
-    "edge_case_category": None,
     "rubrics": None,
-    "intermediate_states": None,
     "assertion_code": None,
     "assertion_failing_line": None,
     # How the run terminated, orthogonal to pass/fail and to `skipped`.

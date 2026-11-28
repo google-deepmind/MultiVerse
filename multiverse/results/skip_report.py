@@ -19,7 +19,6 @@ changes skip classification, scoring, or rerun behavior.
 """
 
 from collections import defaultdict
-from datetime import datetime
 import json
 import os
 from pathlib import Path
@@ -32,6 +31,7 @@ from typing import Sequence
 
 from multiverse.exceptions import EvaluationDisposition
 from multiverse.results.paths import result_filename
+from multiverse.utils.utc_time import utc_timestamp
 
 _TRACE_START = re.compile(
     r"\n(?:Traceback \(most recent call last\):|During handling of the above"
@@ -459,7 +459,7 @@ def render_skip_report(
       "",
       f"- Evaluation: `{eval_name}`",
       f"- Run timestamp: `{run_ts}`",
-      f"- Generated at: `{datetime.now().isoformat()}`",
+      f"- Generated at: `{utc_timestamp()}`",
       f"- Scheduled task/model cases: {scheduled_count}",
       f"- Skipped cases: {skipped_count}",
       f"- Distinct issues: {len(groups)}",
