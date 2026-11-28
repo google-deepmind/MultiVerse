@@ -34,6 +34,19 @@ import multiverse.providers.provider_proxy as provider_proxy_module
 
 _OPENROUTER_CLIENT = SimpleNamespace(model_name="openrouter/direct-client")
 
+
+@pytest.fixture(autouse=True)
+def no_openrouter_key_in_the_environment(monkeypatch):
+  """Keep the tests independent of the keys of the machine they run on.
+
+  The proxy takes the pool of its capacity slots from a fingerprint of the
+  OpenRouter key in the environment. With a key set, the proxy and a client
+  without one hold slots of different pools and never contend.
+  """
+  monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+  monkeypatch.delenv("OPENROUTER_API_KEYS", raising=False)
+
+
 # A spawned interpreter imports this module's full dependency graph. Keep its
 # startup/cleanup allowance separate from the sub-second lock-release contract.
 _SPAWN_PROCESS_TIMEOUT_SECONDS = 15
