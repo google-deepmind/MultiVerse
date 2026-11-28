@@ -41,7 +41,7 @@ jsonpath_ng==1.7.0
 phonenumbers==9.0.12
 litellm==1.80.0
 langchain==0.3.27
-langchain_openai==0.3.30
+langchain_openai==1.1.14
 langchain_anthropic==0.3.19
 deepdiff==8.6.0
 wcmatch==10.1
