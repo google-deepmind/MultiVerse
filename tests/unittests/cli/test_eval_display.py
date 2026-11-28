@@ -515,7 +515,11 @@ def test_eval_in_a_terminal_shows_the_display_and_logs_the_output(tmp_path):
   assert "Building the evaluation image" in text
   assert "Running now" in text
   summary = _last_frame(text)
-  assert "ST 2/3    IF 1/2 incomplete    MT error    MTIF 2/3" in summary
+  assert (
+      "ST 2/3 passed    IF 1/2 passed, incomplete    MT error    MTIF 2/3"
+      " passed"
+      in summary
+  )
   assert "Last lines of the output of MT:" in summary
   assert "  RUNNER CRASH LINE" in summary.splitlines()
   # The run that says which cases have no score does not get its output shown.

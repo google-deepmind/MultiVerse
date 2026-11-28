@@ -120,7 +120,7 @@ def test_a_run_shows_its_progress_its_running_and_its_finished_cases():
   text = _drawn(progress, now)
 
   # The settings of the call: one finished, one running, two to come.
-  assert "ST 48/100    IF running    MT    MTIF" in text
+  assert "ST 48/100 passed    IF running    MT    MTIF" in text
   assert "37/100  19:07 elapsed, about 33 min left" in text
   assert "16 passed   19 failed   2 skipped   pass rate 45.7%" in text
   running = text[text.index("Running now") : text.index("Finished")]
@@ -275,7 +275,8 @@ def test_the_summary_has_a_row_for_each_setting_and_says_what_is_left():
   text = _summary(progress)
 
   assert (
-      "ST 48/100    IF 16/35 incomplete    MT not started    MTIF not started"
+      "ST 48/100 passed    IF 16/35 passed, incomplete    MT not started"
+      "    MTIF not started"
   ) in text
   assert _line_with(text, "pass rate").split() == [
       "setting",
@@ -430,7 +431,9 @@ def test_a_runner_that_failed_shows_the_last_lines_of_its_output():
 
   text = _summary(progress)
 
-  assert "ST error    IF 5/12    MT 5/12    MTIF 5/12" in text
+  assert (
+      "ST error    IF 5/12 passed    MT 5/12 passed    MTIF 5/12 passed" in text
+  )
   tail = text[text.index("Last lines of the output of ST:") :]
   assert (
       "  multiverse.exceptions.SetupInfrastructureError: the current run"

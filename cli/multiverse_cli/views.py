@@ -171,15 +171,19 @@ def _settings_line(progress: EvaluationProgress) -> Text | None:
   parts = []
   for run in progress.runs:
     counts = run.counts() if run.ended else None
+    # Passed of scored, and it says so: beside "running" a bare 48/100 reads
+    # as the number of cases that are done.
     score = (
-        "" if counts is None else f" {_or_dash(counts.passed)}/{counts.scored}"
+        ""
+        if counts is None
+        else f" {_or_dash(counts.passed)}/{counts.scored} passed"
     )
     text, style = {
         "pending": (run.setting, "mv.secondary"),
         "not_started": (f"{run.setting} not started", "mv.secondary"),
         "running": (f"{run.setting} running", "bold mv.accent"),
         "complete": (f"{run.setting}{score}", "mv.pass"),
-        "incomplete": (f"{run.setting}{score} incomplete", "mv.warning"),
+        "incomplete": (f"{run.setting}{score}, incomplete", "mv.warning"),
         "interrupted": (f"{run.setting} interrupted", "mv.warning"),
         "failed": (f"{run.setting} error", "mv.fail"),
     }[run.status]
