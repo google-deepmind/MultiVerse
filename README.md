@@ -659,6 +659,11 @@ Run the same evaluation command again to resume. MultiVerse reuses fully scored
 cases, retries missing, corrupt, and skipped results, and finishes scoring
 inference records that have not yet been scored.
 
+A case whose scoring failed, for example because the API quota of the verifier
+was used up, keeps its finished conversation, and the next run only scores it.
+A run that has no case left to run with the model does not connect to the vLLM
+server, so the server of a self-hosted model can be stopped before that run.
+
 With `--max_retries`, the command runs again by itself for the cases that are
 not scored; see [running a full evaluation](#running-a-full-evaluation).
 

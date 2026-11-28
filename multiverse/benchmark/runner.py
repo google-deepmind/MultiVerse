@@ -31,6 +31,7 @@ import signal
 import stat
 import subprocess
 import sys
+import tempfile
 import threading
 import uuid
 
@@ -105,11 +106,15 @@ from multiverse.results.inference_identity import read_scoring_identity
 from multiverse.results.inference_identity import sample_input_digests
 from multiverse.results.inference_identity import SCORING_IDENTITY_SCHEMA_VERSION
 from multiverse.results.metadata import git_head_info as _git_head_info
+from multiverse.results.metadata import load_run_snapshots as _load_run_snapshots
 from multiverse.results.metadata import run_snapshot_path as _run_snapshot_path
 from multiverse.results.metadata import update_run_snapshot as _update_run_snapshot
+from multiverse.results.paths import clean_sample_id
+from multiverse.results.paths import latest_results_in_dir
 from multiverse.results.publication import finalize_staged_tasks as _finalize_staged_tasks
 from multiverse.results.run_layout import check_evaluation_model
 from multiverse.results.run_layout import check_run_folder_is_free
+from multiverse.results.run_layout import run_model
 from multiverse.results.run_layout import RunFolderConflictError
 from multiverse.results.scoring_failure import PUBLISHED_INFERENCE_ONLY_STATUS
 from multiverse.results.skip_report import write_skip_report
@@ -1509,7 +1514,7 @@ def _model_behavior_identities(plan: RunPlan) -> dict[str, dict]:
   }
 
 
-def _write_run_metadata(
+def _run_metadata_record(
     plan: RunPlan,
     vllm_routing: dict | None = None,
     primary_runtime_images: dict | None = None,
@@ -1518,13 +1523,12 @@ def _write_run_metadata(
     model_route_fingerprints: dict | None = None,
     model_scoring_route_fingerprints: dict | None = None,
     resource_admission: dict | None = None,
-):
-  """Record this launch's command as an immutable per-run snapshot.
+) -> dict:
+  """Describe this launch, without writing anything.
 
-  Writes run_metadata.<run_ts>.json (this run, stamped with RUN_TIMESTAMP)
-  and rebuilds the run_metadata.json index. `command` is the user-facing
-  `multiverse eval ...` form when launched through the CLI (via the MULTIVERSE_EVAL_COMMAND
-  env var), falling back to the raw module invocation.
+  `command` is the user-facing `multiverse eval ...` form when launched
+  through the CLI (via the MULTIVERSE_EVAL_COMMAND env var), falling back to
+  the raw module invocation.
   """
   runner_command = shlex.join([sys.executable] + sys.argv)
   command = os.environ.get("MULTIVERSE_EVAL_COMMAND") or runner_command
@@ -1594,6 +1598,17 @@ def _write_run_metadata(
   metadata.update(runtime_image_metadata())
   if vllm_routing is not None:
     metadata["vllm_routing"] = vllm_routing
+  return metadata
+
+
+def _write_run_metadata(plan: RunPlan, *record_inputs, **named_record_inputs):
+  """Record this launch as an immutable per-run snapshot.
+
+  Writes run_metadata.<run_ts>.json (this run, stamped with RUN_TIMESTAMP)
+  and rebuilds the run_metadata.json index. The arguments are those of
+  `_run_metadata_record`, which builds the record.
+  """
+  metadata = _run_metadata_record(plan, *record_inputs, **named_record_inputs)
   _update_run_snapshot(RESULTS_DIR, plan.eval_name, RUN_TIMESTAMP, metadata)
   return metadata
 
@@ -2607,6 +2622,196 @@ def _record_run_timing(eval_name, started_at, ended_at, elapsed_minutes):
   )
 
 
+def _resolved_model_names(plan: RunPlan, vllm_routing: dict | None) -> dict:
+  """Return the name that every result of the run records as its model.
+
+  The names are by action model. Runner, container, and host-side scorer all
+  use the canonical helper.
+  """
+  fingerprint = vllm_routing.get("fingerprint") if vllm_routing else None
+  return {
+      action_model: canonical_model_name(
+          action_model,
+          vllm_profile=plan.vllm_profile,
+          vllm_routing_fingerprint=fingerprint,
+      )
+      for action_model in plan.action_models
+  }
+
+
+def _resume_checks(
+    plan: RunPlan, run_metadata: dict, resolved_model_names: dict
+) -> dict:
+  """Return what decides which stored results a run reuses.
+
+  The result is the arguments of `build_schedule` that follow from the run
+  metadata: the inference and scoring identities of the run, by action model,
+  and the checks of a stored result against them.
+  """
+  inference_identities = {
+      action_model: _resume_inference_identity_projection(
+          run_metadata,
+          plan,
+          action_model,
+          resolved_model_names[action_model],
+      )
+      for action_model in plan.action_models
+  }
+  scoring_identities = {
+      action_model: _scoring_identity_projection(
+          run_metadata,
+          plan,
+          action_model,
+          resolved_model_names[action_model],
+      )
+      for action_model in plan.action_models
+  }
+
+  def resume_source_validator(
+      result_path: str, action_model: str, sample_file: str
+  ) -> tuple[bool, str, dict | None]:
+    sample_inference_sha256, _ = sample_input_digests(sample_file)
+    return _read_validated_resume_source_identity(
+        result_path,
+        action_model,
+        plan=plan,
+        current_metadata=run_metadata,
+        resolved_model_name=resolved_model_names[action_model],
+        sample_inference_sha256=sample_inference_sha256,
+    )
+
+  def semantic_source_validator(result_path: str, sample_file: str) -> bool:
+    sample_inference_sha256, _ = sample_input_digests(sample_file)
+    return _resume_source_semantic_input_attested(
+        result_path,
+        sample_inference_sha256=sample_inference_sha256,
+    )
+
+  def scoring_source_validator(
+      result_path: str, action_model: str, sample_file: str
+  ) -> tuple[bool, str, bool]:
+    _, sample_scoring_sha256 = sample_input_digests(sample_file)
+    expected = {
+        **scoring_identities[action_model],
+        "sample_scoring_sha256": sample_scoring_sha256,
+    }
+    return _read_validated_scoring_source_identity(
+        result_path, expected=expected
+    )
+
+  return {
+      "inference_identities": inference_identities,
+      "scoring_identities": scoring_identities,
+      "resume_source_validator": resume_source_validator,
+      "semantic_source_validator": semantic_source_validator,
+      "scoring_source_validator": scoring_source_validator,
+  }
+
+
+def _stored_vllm_routing(plan: RunPlan) -> dict | None:
+  """Return the vLLM route that the results in the run folder were made with.
+
+  The record is the one that a run of this evaluation wrote to its metadata
+  after the server had answered. The stored results name its route in their
+  model name, so the record of another route is never returned.
+
+  None when the run uses no vLLM model, when the folder holds no result of a
+  vLLM route, and when a model other than the evaluated one is served by
+  vLLM: the user simulator or the verifier then needs the server too.
+  """
+  if plan.vllm_profile is None:
+    return None
+  for model in plan.credential_models:
+    if model in plan.action_models:
+      continue
+    configuration = get_model_configuration(
+        model, vllm_profile=plan.vllm_profile
+    )
+    if getattr(configuration, "transport", "native") == "vllm":
+      return None
+  held_model = run_model(os.path.join(RESULTS_DIR, plan.eval_name))
+  if held_model is None:
+    return None
+  for snapshot in reversed(_load_run_snapshots(RESULTS_DIR, plan.eval_name)):
+    routing = snapshot.get("vllm_routing")
+    if not (
+        isinstance(routing, dict)
+        and routing.get("provider") == "vllm"
+        and routing.get("profile") == plan.vllm_profile
+        and re.fullmatch(r"[0-9a-f]{64}", str(routing.get("fingerprint") or ""))
+    ):
+      continue
+    if set(_resolved_model_names(plan, routing).values()) == {held_model}:
+      return routing
+  return None
+
+
+def _a_case_needs_the_model(
+    plan: RunPlan, args, vllm_routing: dict, run_metadata_inputs: dict
+) -> bool:
+  """Return whether a run on a stored vLLM route has a case to run.
+
+  Each case is scheduled as `_main_impl` schedules it, in a folder of its own
+  and without printing, and none of it is kept: only whether the case is run
+  with the model. The first case that is ends the search. The cases of a run
+  that has none are scored or reused, which needs no server.
+
+  Args:
+    plan: The plan of the run.
+    args: The arguments of the runner.
+    vllm_routing: The route that the stored results were made with.
+    run_metadata_inputs: What the run metadata records besides the plan and
+      the route, as the arguments of `_run_metadata_record`.
+  """
+  if getattr(args, "force_score", False):
+    # Scoring stored results again runs no case.
+    return False
+  run_metadata = _run_metadata_record(
+      plan, vllm_routing=vllm_routing, **run_metadata_inputs
+  )
+  if not _run_input_evidence_complete(run_metadata, plan):
+    # The run stops on this below, as it does when the server has answered.
+    return True
+  resolved_model_names = _resolved_model_names(plan, vllm_routing)
+  sample_files = _materialize_selected_samples(
+      plan, run_metadata["dataset_sha256"], limit=getattr(args, "limit", None)
+  )
+  resume_checks = _resume_checks(plan, run_metadata, resolved_model_names)
+  newest_results = latest_results_in_dir(
+      os.path.join(RESULTS_DIR, plan.eval_name)
+  )
+
+  def stored_result_size(sample_file: str) -> int:
+    sample_id = os.path.splitext(os.path.basename(sample_file))[0]
+    try:
+      return os.path.getsize(newest_results[clean_sample_id(sample_id)])
+    except (KeyError, OSError):
+      return -1
+
+  # A case without a result, and a case with a small one such as a skip, is
+  # the likely one to need the model. Those are read first, so that a run
+  # with cases left does not read the large results of its finished ones
+  # here. The order changes how long the answer takes and not the answer.
+  with tempfile.TemporaryDirectory(prefix="multiverse-schedule-") as stage_root:
+    for sample_file in sorted(sample_files, key=stored_result_size):
+      schedule = build_schedule(
+          [sample_file],
+          plan,
+          resolved_model_names=resolved_model_names,
+          results_dir=RESULTS_DIR,
+          stage_run_root=stage_root,
+          run_timestamp=RUN_TIMESTAMP,
+          force=False,
+          force_score=False,
+          limit=None,
+          output=lambda _line: None,
+          **resume_checks,
+      )
+      if any(task.do_inference for task in schedule.tasks):
+        return True
+  return False
+
+
 def _hold_eval_run_lock(eval_name: str) -> None:
   """Take this eval's run lock for the life of the process, or exit."""
   global _EVAL_RUN_LOCK_FD
@@ -2774,37 +2979,39 @@ def _main_impl(args):
       credential_snapshot, plan.credential_models
   )
 
+  def check_vllm_server():
+    return preflight_selected_vllm(
+        plan.credential_models,
+        credential_snapshot,
+        vllm_profile=plan.vllm_profile,
+        report_path=credential_snapshot.value(DEPLOYMENT_REPORT_ENV),
+        harness=plan.harness,
+        action_model_names=plan.action_models,
+    )
+
   # A selected vLLM route is gated once at run level before any sample is
   # scheduled. The explicit profile chooses the endpoint/key view and trust
   # policy; the returned non-secret fingerprint becomes result identity.
-  vllm_routing = preflight_selected_vllm(
-      plan.credential_models,
-      credential_snapshot,
-      vllm_profile=plan.vllm_profile,
-      report_path=credential_snapshot.value(DEPLOYMENT_REPORT_ENV),
-      harness=plan.harness,
-      action_model_names=plan.action_models,
+  #
+  # A folder that holds results names the route they were made with. The
+  # server of such a run is asked further below, and only when a case has to
+  # be run with the model. --force runs every case again, so it asks here.
+  stored_vllm_routing = (
+      None if getattr(args, "force", False) else _stored_vllm_routing(plan)
   )
+  vllm_routing = stored_vllm_routing or check_vllm_server()
 
-  # The name that every result of the run records as its model. Runner,
-  # container, and host-side scorer all use the canonical helper.
-  resolved_model_names = {
-      m: canonical_model_name(
-          m,
-          vllm_profile=plan.vllm_profile,
-          vllm_routing_fingerprint=(
-              vllm_routing.get("fingerprint") if vllm_routing else None
-          ),
-      )
-      for m in plan.action_models
-  }
   # An evaluation is tied to one model. Stop before anything is written when
   # its folder holds results of another one.
-  try:
-    for resolved_model_name in resolved_model_names.values():
-      check_evaluation_model(RESULTS_DIR, plan.eval_name, resolved_model_name)
-  except RunFolderConflictError as error:
-    raise SystemExit(str(error)) from error
+  def stop_if_results_of_another_model_are_held():
+    try:
+      for resolved_model_name in resolved_model_names.values():
+        check_evaluation_model(RESULTS_DIR, plan.eval_name, resolved_model_name)
+    except RunFolderConflictError as error:
+      raise SystemExit(str(error)) from error
+
+  resolved_model_names = _resolved_model_names(plan, vllm_routing)
+  stop_if_results_of_another_model_are_held()
 
   primary_runtime_images = _freeze_primary_runtime_images(args)
   # Do not rebuild every image a second time merely to attest it. The exact
@@ -2837,18 +3044,38 @@ def _main_impl(args):
       harness_runtime_images=runtime_image_metadata(),
   )
 
-  # Persist how this run was invoked so the viewer can surface it later.
-  run_metadata = _write_run_metadata(
-      plan,
-      vllm_routing=vllm_routing,
-      primary_runtime_images=primary_runtime_images,
-      runtime_build_attestation=runtime_build_attestation,
-      harness_execution=harness_execution,
-      model_route_fingerprints=model_route_fingerprints,
-      model_scoring_route_fingerprints=model_scoring_route_fingerprints,
-      resource_admission=admission_policy_metadata(
+  # What the run metadata records besides the plan and the vLLM route.
+  run_metadata_inputs = {
+      "primary_runtime_images": primary_runtime_images,
+      "runtime_build_attestation": runtime_build_attestation,
+      "harness_execution": harness_execution,
+      "model_route_fingerprints": model_route_fingerprints,
+      "model_scoring_route_fingerprints": model_scoring_route_fingerprints,
+      "resource_admission": admission_policy_metadata(
           include_openclaw=plan.harness == "openclaw"
       ),
+  }
+
+  # A run that has no case left to run with the model, because only scoring is
+  # left or every case is scored, needs no server and makes no connection to
+  # one: it keeps the route of its stored results. Any other run asks the
+  # server now, and stops as above when the server is another route.
+  if stored_vllm_routing is not None:
+    if _a_case_needs_the_model(
+        plan, args, stored_vllm_routing, run_metadata_inputs
+    ):
+      vllm_routing = check_vllm_server()
+      resolved_model_names = _resolved_model_names(plan, vllm_routing)
+      stop_if_results_of_another_model_are_held()
+    else:
+      print(
+          "[Runner] No case of this run has to be run with the model: the"
+          " vLLM server is not contacted."
+      )
+
+  # Persist how this run was invoked so the viewer can surface it later.
+  run_metadata = _write_run_metadata(
+      plan, vllm_routing=vllm_routing, **run_metadata_inputs
   )
   if not _persisted_run_input_evidence_complete(plan, run_metadata):
     raise SetupInfrastructureError(
@@ -2882,37 +3109,10 @@ def _main_impl(args):
   curator_usage_queue = Queue()
   curator_usage_events: list[dict] = []
 
-  inference_identities = {
-      action_model: _resume_inference_identity_projection(
-          run_metadata,
-          plan,
-          action_model,
-          resolved_model_names[action_model],
-      )
-      for action_model in plan.action_models
-  }
-  scoring_identities = {
-      action_model: _scoring_identity_projection(
-          run_metadata,
-          plan,
-          action_model,
-          resolved_model_names[action_model],
-      )
-      for action_model in plan.action_models
-  }
-
-  def _resume_source_validator(
-      result_path: str, action_model: str, sample_file: str
-  ) -> tuple[bool, str, dict | None]:
-    sample_inference_sha256, _ = sample_input_digests(sample_file)
-    return _read_validated_resume_source_identity(
-        result_path,
-        action_model,
-        plan=plan,
-        current_metadata=run_metadata,
-        resolved_model_name=resolved_model_names[action_model],
-        sample_inference_sha256=sample_inference_sha256,
-    )
+  resume_checks = _resume_checks(plan, run_metadata, resolved_model_names)
+  _resume_source_validator = resume_checks["resume_source_validator"]
+  _semantic_source_validator = resume_checks["semantic_source_validator"]
+  _scoring_source_validator = resume_checks["scoring_source_validator"]
 
   def _exact_resume_source_validator(
       result_path: str, action_model: str, sample_file: str
@@ -2925,25 +3125,6 @@ def _main_impl(args):
         current_metadata=run_metadata,
         resolved_model_name=resolved_model_names[action_model],
         sample_inference_sha256=sample_inference_sha256,
-    )
-
-  def _semantic_source_validator(result_path: str, sample_file: str) -> bool:
-    sample_inference_sha256, _ = sample_input_digests(sample_file)
-    return _resume_source_semantic_input_attested(
-        result_path,
-        sample_inference_sha256=sample_inference_sha256,
-    )
-
-  def _scoring_source_validator(
-      result_path: str, action_model: str, sample_file: str
-  ) -> tuple[bool, str, bool]:
-    _, sample_scoring_sha256 = sample_input_digests(sample_file)
-    expected = {
-        **scoring_identities[action_model],
-        "sample_scoring_sha256": sample_scoring_sha256,
-    }
-    return _read_validated_scoring_source_identity(
-        result_path, expected=expected
     )
 
   # Create a timestamped log directory for this run. Reuse the module-level
@@ -3105,11 +3286,7 @@ def _main_impl(args):
         force=args.force,
         force_score=args.force_score,
         limit=args.limit,
-        inference_identities=inference_identities,
-        scoring_identities=scoring_identities,
-        resume_source_validator=_resume_source_validator,
-        semantic_source_validator=_semantic_source_validator,
-        scoring_source_validator=_scoring_source_validator,
+        **resume_checks,
     )
   except KeyboardInterrupt as error:
     finish_preworker_interrupt(error)
@@ -3266,16 +3443,7 @@ def _main_impl(args):
   # retries and end as one more skip.
   endpoint_watch = None
   if vllm_routing is not None:
-    endpoint_watch = ModelEndpointWatch(
-        lambda: preflight_selected_vllm(
-            plan.credential_models,
-            credential_snapshot,
-            vllm_profile=plan.vllm_profile,
-            report_path=credential_snapshot.value(DEPLOYMENT_REPORT_ENV),
-            harness=plan.harness,
-            action_model_names=plan.action_models,
-        )
-    )
+    endpoint_watch = ModelEndpointWatch(check_vllm_server)
   unstarted_after_endpoint_loss = None
 
   # Start worker threads
