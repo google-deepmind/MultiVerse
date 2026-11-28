@@ -1078,6 +1078,7 @@ def eval(
             action_model=action_model,
             harness=harness,
             settings=[setting for setting, _, _ in runs if setting],
+            viewer_address=viewer.address,
         )
     )
 

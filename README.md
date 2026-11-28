@@ -375,10 +375,13 @@ message when it starts, which shows that the connection works:
 ```text
 🎬 MultiVerse evaluation inkling-2-mini: started
 inkling_2_mini, built-in agent, ST IF MT MTIF
+📊 Results, while it runs: http://203.0.113.7:5000
 ```
 
 and one when it ends, which says how it ended and, for each setting, how many
-cases are scored and how many passed.
+cases are scored and how many passed. The link is the result viewer of the
+evaluation. It opens from other machines when the evaluation is started with
+`--viewer_host 0.0.0.0`, and then has the address of the evaluation machine.
 
 ## Inspecting the results in real time while an evaluation is running
 

@@ -28,6 +28,7 @@ import json
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 # Name of the setting that holds the webhook URL, in .env or the environment.
@@ -87,6 +88,7 @@ _CRASHED = "\N{SKULL AND CROSSBONES}\N{VARIATION SELECTOR-16}"
 _INTERRUPTED = "\N{BLACK SQUARE FOR STOP}\N{VARIATION SELECTOR-16}"
 _NOT_STARTED = "\N{HOURGLASS WITH FLOWING SAND}"
 _ENDPOINT_GONE = "\N{ELECTRIC PLUG}"
+_RESULTS = "\N{BAR CHART}"
 
 
 def _run_line(run) -> str:
@@ -269,7 +271,25 @@ def _exit_status(error) -> int:
   return 1
 
 
-def start_message(*, eval_name, action_model, harness, settings=()) -> str:
+def _viewer_line(address: str) -> str:
+  """The line with the address of the result viewer of a call.
+
+  The viewer runs as long as the call does. An address of the machine itself
+  cannot be opened from where the message is read, and the line says so.
+  """
+  line = f"{_RESULTS} Results, while it runs: {address}"
+  host = urllib.parse.urlsplit(address).hostname or ""
+  if host in ("localhost", "::1") or host.startswith("127."):
+    line += (
+        " (it opens on the evaluation machine only; with --viewer_host"
+        " 0.0.0.0 it opens from other machines)"
+    )
+  return line
+
+
+def start_message(
+    *, eval_name, action_model, harness, settings=(), viewer_address=None
+) -> str:
   """Returns the text of the message about the start of a call.
 
   Args:
@@ -277,6 +297,8 @@ def start_message(*, eval_name, action_model, harness, settings=()) -> str:
     action_model: The action model of the call.
     harness: The harness of the call, or None for the built-in agent.
     settings: The task settings that the call evaluates, in order.
+    viewer_address: The address of the result viewer of the call, if one
+      runs.
   """
   subject = (
       f"MultiVerse evaluation {eval_name}"
@@ -287,7 +309,10 @@ def start_message(*, eval_name, action_model, harness, settings=()) -> str:
   details = [action_model, agent]
   if settings:
     details.append(" ".join(settings))
-  return _escape(f"{_STARTED} {subject}: started\n{', '.join(details)}")
+  lines = [f"{_STARTED} {subject}: started", ", ".join(details)]
+  if viewer_address:
+    lines.append(_viewer_line(viewer_address))
+  return _escape("\n".join(lines))
 
 
 class EvaluationNotification:
@@ -312,6 +337,7 @@ class EvaluationNotification:
       action_model,
       harness,
       settings=(),
+      viewer_address=None,
       clock=time.monotonic,
       send=None,
   ):
@@ -323,6 +349,8 @@ class EvaluationNotification:
       action_model: The action model of the call.
       harness: The harness of the call, or None for the built-in agent.
       settings: The task settings that the call evaluates, in order.
+      viewer_address: The address of the result viewer of the call, if one
+        runs.
       clock: Monotonic time source.
       send: Sends the message and returns why it could not, or None;
         `send_slack_message` by default.
@@ -332,6 +360,7 @@ class EvaluationNotification:
     self._action_model = action_model
     self._harness = harness
     self._settings = tuple(settings)
+    self._viewer_address = viewer_address
     self._clock = clock
     self._send = send_slack_message if send is None else send
     self._display = None
@@ -366,6 +395,7 @@ class EvaluationNotification:
             action_model=self._action_model,
             harness=self._harness,
             settings=self._settings,
+            viewer_address=self._viewer_address,
         ),
         "start",
     )

@@ -472,6 +472,71 @@ def test_an_error_while_sending_is_reported_and_not_raised(capsys):
 # The command.
 
 
+def test_the_start_names_the_address_of_the_result_viewer():
+  lines = notify.start_message(
+      eval_name="name",
+      action_model="some_model",
+      harness=None,
+      settings=("ST",),
+      viewer_address="http://203.0.113.7:5000",
+  ).split("\n")
+
+  assert lines[2:] == ["📊 Results, while it runs: http://203.0.113.7:5000"]
+
+
+@pytest.mark.parametrize(
+    "address",
+    ["http://127.0.0.1:5001", "http://localhost:5000", "http://[::1]:5000"],
+)
+def test_a_viewer_address_of_the_machine_itself_is_said_to_open_only_there(
+    address,
+):
+  (line,) = notify.start_message(
+      eval_name="name",
+      action_model="some_model",
+      harness=None,
+      viewer_address=address,
+  ).split("\n")[2:]
+
+  assert line == (
+      f"📊 Results, while it runs: {address} (it opens on the evaluation"
+      " machine only; with --viewer_host 0.0.0.0 it opens from other"
+      " machines)"
+  )
+
+
+class _Viewer:
+  """Stands in for a result viewer that runs, at a given address."""
+
+  address = "http://203.0.113.7:5003"
+  problem = None
+
+  def __init__(self, *_arguments, **_options):
+    pass
+
+  def __enter__(self):
+    return self
+
+  def __exit__(self, *_exc):
+    return None
+
+
+def test_eval_puts_the_address_of_its_result_viewer_into_the_start_message():
+  with mock.patch.object(commands._viewer_process, "ResultViewer", _Viewer):
+    result, _, send = _eval_with_webhook(
+        ["--eval_name", "name", "--settings", "ST"]
+    )
+
+  assert result.exit_code == 0, result.output
+  start, end = (call.args[1] for call in send.call_args_list)
+  assert start.split("\n")[2] == (
+      "📊 Results, while it runs: http://203.0.113.7:5003"
+  )
+  # The viewer stops with the command, so the message about the end has no
+  # address.
+  assert "203.0.113.7" not in end
+
+
 def _eval_with_webhook(arguments, run_results=None, url=_URL):
   """Runs `multiverse eval` with a webhook and a stand-in for the sender."""
   with (
