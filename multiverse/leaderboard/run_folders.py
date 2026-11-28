@@ -57,6 +57,9 @@ _SHARED_SETTINGS = (
         ("scoring_semantics", "verifier_votes"),
     ),
 )
+# A setting every case must share that a result file records outside its
+# identity records: where the developer instructions went.
+_SHARED_RUN_FIELDS = ("developer_instruction_placement",)
 _TOKEN_FIELDS = (
     "input_tokens",
     "uncached_input_tokens",
@@ -86,6 +89,9 @@ class Collected:
   datasets: dict[str, str] = dataclasses.field(default_factory=dict)
   settings: dict[str, set] = dataclasses.field(default_factory=dict)
   model_call_timeouts: set = dataclasses.field(default_factory=set)
+  # The settings of the action model, as canonical JSON text, with the number
+  # of cases that ran under each.
+  model_settings: dict[str, int] = dataclasses.field(default_factory=dict)
   commits: set = dataclasses.field(default_factory=set)
   dirty: bool = False
   completed_at: str = ""
@@ -401,6 +407,9 @@ def collect_evaluation(
       collected.settings.setdefault(name, set()).add(
           json.dumps(value, sort_keys=True)
       )
+    collected.settings.setdefault("developer_instruction_placement", set()).add(
+        json.dumps(record.get("developer_instruction_placement"))
+    )
     if record.get("skipped"):
       # The archive does not carry `skipped`, so the check of the member
       # below cannot see it.
@@ -429,6 +438,11 @@ def collect_evaluation(
       )
       continue
     collected.model_call_timeouts.add(limit)
+    settings = fmt.canonical_json(member_record["action_model_behavior"])
+    settings = settings.decode("ascii")
+    collected.model_settings[settings] = (
+        collected.model_settings.get(settings, 0) + 1
+    )
     entry["attempts"] = count_attempts(
         versions[sample_id], record, attempted.get(sample_id, [])
     )
@@ -496,7 +510,8 @@ def _folder_model(files: dict[str, tuple[str, ...]]) -> str | None:
 def shared_settings(collected: Collected) -> dict[str, Any]:
   """Return the settings all cases share; report any that differ."""
   shared = {}
-  for name, _, _ in _SHARED_SETTINGS:
+  names = [name for name, _, _ in _SHARED_SETTINGS] + list(_SHARED_RUN_FIELDS)
+  for name in names:
     values = sorted(collected.settings.get(name, ()))
     if len(values) != 1:
       collected.errors.append(

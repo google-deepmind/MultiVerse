@@ -37,6 +37,36 @@ COMMIT = "1f" * 20
 EARLIER_COMMIT = "2e" * 20
 SCORED_AT = "2026-11-28T12:30:00.000000Z"
 MODEL_DIR = "trial-model"
+# What a result file records about its action model, and the part of it that
+# a submission states. The record also holds settings a submission leaves out.
+MODEL_BEHAVIOR = {
+    "effective_policy_version": 5,
+    "name": "trial-model-001",
+    "provider": "vllm",
+    "transport": "vllm",
+    "context_window": 262144,
+    "max_input_tokens": None,
+    "max_tokens": 32768,
+    "supports_sampling": True,
+    "default_temperature": 1.0,
+    "supports_thinking": True,
+    "thinking_level": "HIGH",
+    "thinking_budget_tokens": None,
+    "vllm_profile": "local",
+    "openclaw_gateway_template": "flash",
+}
+MODEL_SETTINGS = {
+    "name": "trial-model-001",
+    "provider": "vllm",
+    "transport": "vllm",
+    "context_window": 262144,
+    "max_tokens": 32768,
+    "supports_sampling": True,
+    "default_temperature": 1.0,
+    "supports_thinking": True,
+    "thinking_level": "HIGH",
+    "vllm_profile": "local",
+}
 ACTION_MODEL = "trial_model"
 MODEL_NAME = "Trial Model"
 ENTRY_ID = "trial_model-bare"
@@ -184,7 +214,9 @@ def result_record(task_id, position=1, *, reference=REFERENCE, **fields):
           "resolved_model_name": "trial-model-001",
           "user_simulator_model": reference["user_simulator_model"],
           "max_model_calls_allowed": reference["max_model_calls_allowed"],
+          "action_model_behavior": dict(MODEL_BEHAVIOR),
       },
+      "developer_instruction_placement": "system",
       "multiverse_scoring_identity": {
           "schema_version": 2,
           "agent": "llm_agent",
@@ -283,6 +315,10 @@ def submission(records=None, reference=REFERENCE):
           "model_call_timeout_seconds": [
               fmt.DEFAULT_MODEL_CALL_TIMEOUT_SECONDS
           ],
+          "action_model_behavior": [
+              {"tasks": len(tasks), "settings": dict(MODEL_SETTINGS)}
+          ],
+          "developer_instruction_placement": "system",
           "code": {"commits": [COMMIT], "dirty": False, "changed_paths": []},
           "datasets": {
               setting: reference["datasets"][setting]["sha256"]

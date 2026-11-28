@@ -123,6 +123,10 @@ def test_the_score_file_of_four_finished_evaluations(evaluation_folders):
       "verifier_votes": 3,
       "max_model_calls_allowed": 320,
       "model_call_timeout_seconds": [240],
+      "action_model_behavior": [
+          {"tasks": 400, "settings": builders.MODEL_SETTINGS}
+      ],
+      "developer_instruction_placement": "system",
       "code": {
           "commits": [builders.COMMIT],
           "dirty": False,
@@ -1690,3 +1694,60 @@ def test_a_skip_record_is_a_skipped_attempt_whatever_else_it_holds(tmp_path):
   two_invocations(folders[0])
 
   assert attempts_of(folders) == {"scored": 1, "skipped": 1}
+
+
+# ---------------------------------------------------------------------------
+# The settings of the action model that the cases ran under.
+# ---------------------------------------------------------------------------
+
+
+def test_cases_run_again_under_a_larger_context_window_are_listed_apart(
+    evaluation_folders, tmp_path, monkeypatch
+):
+  # Ten cases were run again with a larger window; their result files record
+  # it, and the entry lists both settings with their numbers of tasks.
+  monkeypatch.setattr(run_folders, "changed_paths", lambda *_: [])
+  folders = builders.write_evaluations(tmp_path)
+
+  def larger_window(record):
+    behavior = record["multiverse_inference_identity"]["action_model_behavior"]
+    behavior["context_window"] = 524288
+
+  for position in range(1, 11):
+    rewrite(folders[0], "ST", position, larger_window)
+
+  document, members, collected = build(folders)
+
+  assert collected.errors == []
+  assert document["run"]["action_model_behavior"] == [
+      {"tasks": 390, "settings": builders.MODEL_SETTINGS},
+      {
+          "tasks": 10,
+          "settings": {**builders.MODEL_SETTINGS, "context_window": 524288},
+      },
+  ]
+  assert fmt.check_submission(document, REFERENCE, require_url=False) != []
+  score_path, archive_path = submit.write_submission(
+      document, members, str(tmp_path / "out")
+  )
+  assert fmt.check_submission(document, REFERENCE, require_url=False) == []
+  with open(archive_path, "rb") as handle:
+    assert fmt.check_archive(document, handle, REFERENCE) == []
+
+
+def test_cases_under_two_instruction_placements_are_refused(tmp_path):
+  folders = builders.write_evaluations(tmp_path, per_setting=2)
+  rewrite(
+      folders[0],
+      "ST",
+      1,
+      lambda record: record.update(developer_instruction_placement="user"),
+  )
+
+  document, _, collected = build(folders)
+
+  assert document is None
+  assert collected.errors == [
+      "the cases do not share one developer_instruction_placement: found"
+      ' "system", "user"'
+  ]

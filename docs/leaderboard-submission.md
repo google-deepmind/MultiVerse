@@ -145,6 +145,30 @@ numbers follow from the published trajectories:
   and for every task the verifier votes in it give the verdicts of the score
   file.
 
+## Run settings
+
+A submission states the settings of the run that can affect its result, and
+the leaderboard shows them with the entry:
+
+- the settings of the action model, as every result file records them: the
+  model and its provider, the context window and the limits on input and
+  output tokens, whether sampling parameters are sent and the temperature, the
+  reasoning effort or budget, and the route of the requests (`name`,
+  `provider`, `transport`, `context_window`, `max_input_tokens`, `max_tokens`,
+  `supports_sampling`, `default_temperature`, `supports_thinking`,
+  `thinking_level`, `thinking_contract`, `thinking_budget_tokens`,
+  `whole_toolset_discovery`, `openrouter_provider_pin`,
+  `openrouter_quantization_pin`, `vllm_profile`);
+- which message carried the developer instructions;
+- the limit on model calls, and the limits on one model request.
+
+The cases of an entry need not share the settings of the action model. Where
+some cases ran under other settings, for example with a larger context window,
+the score file lists each settings record with its number of tasks. The model,
+the agent and harness, the API version, the user simulator, the verifier, the
+limit on model calls and the placement of the developer instructions are the
+same for every case of an entry.
+
 ## Attempts
 
 For every task, the score file states how often the task was attempted in its
@@ -181,6 +205,8 @@ A score file is one JSON object with `"format":
 | `entry.submitted_on` | The date of the submission |
 | `run` | `api_version`, `agent`, `action_model`, `resolved_model_name`, `user_simulator_model`, `verifier_model`, `verifier_votes`, `max_model_calls_allowed`, `completed_at`, and `token_usage` when every case reports it |
 | `run.model_call_timeout_seconds` | The limits on one model request that the cases ran under, in ascending order; `[240]` for a run under the default |
+| `run.action_model_behavior` | The settings of the action model that the cases ran under: a list of `{tasks, settings}`, the most frequent first; one entry when every case ran under the same settings |
+| `run.developer_instruction_placement` | `system` or `user`: the message that carried the developer instructions |
 | `run.code` | `commits` of the invocations, `dirty` (always `false`), and `changed_paths`: the paths that differ from the public code, or `null` when the checkout that ran `multiverse submit` does not have the commits |
 | `run.datasets` | The sha256 of the task file of each setting |
 | `tasks.<task_id>` | `setting`, `passed`, `checks`, `termination`, `model_calls`, `tool_calls`, `turns`, and `trajectory_sha256` of the task's file in the archive |
@@ -200,12 +226,14 @@ these fields of the task's [result file](result-files.md):
 | Group | Fields |
 | --- | --- |
 | The case | `schema_version`, `sample_id`, `model_name`, `agent`, `api_version`, `user_simulator_model`, `verifier_model`, `scored_at`, `contamination_canary` |
-| The run | `model_logs`, `final_response_text`, `termination_reason`, `number_of_model_calls`, `number_of_api_calls`, `number_of_turns`, `agent_token_usage`, `time_taken_minutes`, `model_call_timeout_seconds`, `db_diff` |
+| The run | `model_logs`, `final_response_text`, `termination_reason`, `number_of_model_calls`, `number_of_api_calls`, `number_of_turns`, `agent_token_usage`, `time_taken_minutes`, `model_call_timeout_seconds`, `developer_instruction_placement`, `db_diff` |
 | The scores | `final_assertion_outcome`, `final_assertion_errors`, `assertion_failing_line`, `setup_errors`, `autorater_dimension_status`, `autorater_votes`, and `autorater_<verifier>_outcome`, `_result` and `_majority_pass` of each verifier |
 
-Every other field of a result file is left out, among them the database
-states (`initial_db_state`, `final_db_state`, `gold_final`), the fields copied
-from the task, and the identity records.
+It also holds `action_model_behavior`: the settings of the action model from
+the inference identity of the result file, as listed under
+[run settings](#run-settings). Every other field of a result file is left out,
+among them the database states (`initial_db_state`, `final_db_state`,
+`gold_final`), the fields copied from the task, and the identity records.
 
 Of each message in `model_logs` the archive keeps `content`, and for a model
 message `tool_calls` (`id`, `name`, `args`), `usage_metadata` and

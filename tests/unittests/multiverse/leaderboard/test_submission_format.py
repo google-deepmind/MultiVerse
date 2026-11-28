@@ -50,8 +50,9 @@ def submission_errors(document, **options):
 
 
 def recount(document):
-  """Make the summary follow the tasks, so a test breaks one rule only."""
+  """Make the counts follow the tasks, so a test breaks one rule only."""
   document["summary"] = fmt.summary_of(document["tasks"])
+  document["run"]["action_model_behavior"][0]["tasks"] = len(document["tasks"])
 
 
 def archive_errors(document, members, folder, **options):
@@ -2571,3 +2572,161 @@ def test_the_attempts_of_a_task_are_no_part_of_its_trajectory(valid, tmp_path):
   document["tasks"][IF_TASK]["attempts"] = {"scored": 4, "skipped": 2}
 
   assert archive_errors(document, members, tmp_path) == []
+
+
+# ---------------------------------------------------------------------------
+# The settings of the action model.
+# ---------------------------------------------------------------------------
+
+
+def test_a_result_file_states_its_model_settings_in_its_identity():
+  record = builders.result_record(IF_TASK)
+
+  # The settings with a value, without what a submission leaves out.
+  assert fmt.model_settings_of(record) == builders.MODEL_SETTINGS
+  assert list(fmt.model_settings_of(record)) == [
+      field
+      for field in fmt.MODEL_SETTING_FIELDS
+      if field in builders.MODEL_SETTINGS
+  ]
+  assert fmt.model_settings_of({}) == {}
+  assert fmt.model_settings_of({"multiverse_inference_identity": None}) == {}
+
+
+def test_a_trajectory_record_carries_the_model_settings_and_the_placement():
+  _, kept, _ = builders.archive_member(builders.result_record(IF_TASK))
+
+  assert kept["action_model_behavior"] == builders.MODEL_SETTINGS
+  assert kept["developer_instruction_placement"] == "system"
+  assert "multiverse_inference_identity" not in kept
+  # Read again from the record of the archive, the settings are the same.
+  assert fmt.model_settings_of(kept) == builders.MODEL_SETTINGS
+
+
+def test_settings_are_listed_with_their_tasks_the_most_frequent_first():
+  small = fmt.canonical_json({"context_window": 262144}).decode()
+  large = fmt.canonical_json({"context_window": 524288}).decode()
+
+  assert fmt.settings_groups({large: 10, small: 390}) == [
+      {"tasks": 390, "settings": {"context_window": 262144}},
+      {"tasks": 10, "settings": {"context_window": 524288}},
+  ]
+  assert fmt.settings_groups({}) == []
+
+
+def two_windows(document, members, larger):
+  """Give some tasks a larger context window, in the archive and the file."""
+  for task_id in larger:
+    builders.replace_member(
+        document,
+        members,
+        task_id,
+        lambda record: record["action_model_behavior"].update(
+            context_window=524288
+        ),
+    )
+  document["run"]["action_model_behavior"] = [
+      {
+          "tasks": len(members) - len(larger),
+          "settings": dict(builders.MODEL_SETTINGS),
+      },
+      {
+          "tasks": len(larger),
+          "settings": {**builders.MODEL_SETTINGS, "context_window": 524288},
+      },
+  ]
+
+
+def test_cases_run_under_two_context_windows_are_one_valid_entry(
+    valid, tmp_path
+):
+  document, members = valid
+  two_windows(document, members, sorted(members)[:10])
+
+  assert submission_errors(document) == []
+  assert archive_errors(document, members, tmp_path) == []
+
+
+def test_the_listed_settings_must_be_those_of_the_trajectories(valid, tmp_path):
+  document, members = valid
+  two_windows(document, members, sorted(members)[:10])
+  # The score file claims one more task under the larger window.
+  document["run"]["action_model_behavior"][0]["tasks"] -= 1
+  document["run"]["action_model_behavior"][1]["tasks"] += 1
+
+  assert submission_errors(document) == []
+  assert archive_errors(document, members, tmp_path) == [
+      "run.action_model_behavior does not list the settings the trajectories"
+      " ran under, with the number of tasks of each"
+  ]
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda groups: groups.clear(),
+        lambda groups: groups.append(groups[0]),
+        lambda groups: groups[0].update(tasks=0),
+        lambda groups: groups[0].update(tasks=True),
+        lambda groups: groups[0].update(extra=1),
+        lambda groups: groups[0]["settings"].update(api_key="k"),
+        lambda groups: groups[0]["settings"].update(context_window={"a": 1}),
+        lambda groups: groups[0]["settings"].update(name="x" * 201),
+    ],
+)
+def test_settings_that_are_no_list_of_model_settings_are_refused(valid, change):
+  document, _ = valid
+  change(document["run"]["action_model_behavior"])
+
+  assert (
+      "run.action_model_behavior must list the settings of the action model"
+      " that the cases ran under, each with its number of tasks, the most"
+      " frequent first"
+  ) in submission_errors(document)
+
+
+def test_settings_listed_least_frequent_first_are_refused(valid):
+  document, members = valid
+  two_windows(document, members, sorted(members)[:10])
+  document["run"]["action_model_behavior"].reverse()
+
+  assert only(submission_errors(document)) == (
+      "run.action_model_behavior must list the settings of the action model"
+      " that the cases ran under, each with its number of tasks, the most"
+      " frequent first"
+  )
+
+
+def test_the_settings_must_cover_the_tasks_of_the_score_file(valid):
+  document, _ = valid
+  document["run"]["action_model_behavior"][0]["tasks"] -= 1
+
+  assert only(submission_errors(document)) == (
+      "run.action_model_behavior does not cover the tasks of the score file:"
+      " its numbers of tasks must add up to their number"
+  )
+
+
+@pytest.mark.parametrize("placement", [None, "developer", 1])
+def test_a_placement_that_is_neither_message_is_refused(valid, placement):
+  document, _ = valid
+  document["run"]["developer_instruction_placement"] = placement
+
+  assert only(submission_errors(document)) == (
+      "run.developer_instruction_placement must be 'system' or 'user'"
+  )
+
+
+def test_a_trajectory_under_another_placement_is_reported(valid, tmp_path):
+  document, members = valid
+  builders.replace_member(
+      document,
+      members,
+      IF_TASK,
+      lambda record: record.update(developer_instruction_placement="user"),
+  )
+
+  assert archive_errors(document, members, tmp_path) == [
+      f"{IF_TASK}: developer_instruction_placement differs from the one the"
+      " score file states for the run"
+  ]

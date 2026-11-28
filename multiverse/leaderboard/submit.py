@@ -152,6 +152,10 @@ def build_submission(
       "verifier_votes": shared["verifier_votes"],
       "max_model_calls_allowed": shared["max_model_calls_allowed"],
       "model_call_timeout_seconds": sorted(collected.model_call_timeouts),
+      "action_model_behavior": fmt.settings_groups(collected.model_settings),
+      "developer_instruction_placement": shared[
+          "developer_instruction_placement"
+      ],
       "code": {
           "commits": commits,
           "dirty": False,
@@ -393,6 +397,16 @@ def main(argv: list[str] | None = None) -> int:
     print("Paths in which the code of the run differs from the public code:")
     for path in changed[:20]:
       print(f"  {path}")
+  print("Settings of the action model, as the cases recorded them:")
+  for group in document["run"]["action_model_behavior"]:
+    print(f"  {group['tasks']} tasks:")
+    for field in fmt.MODEL_SETTING_FIELDS:
+      if field in group["settings"]:
+        print(f"    {field}: {group['settings'][field]}")
+  print(
+      "Developer instructions were placed in the"
+      f" {document['run']['developer_instruction_placement']} message."
+  )
   totals = fmt.attempt_totals(document["tasks"])
   print(
       "Tasks run again after a scored result:"
