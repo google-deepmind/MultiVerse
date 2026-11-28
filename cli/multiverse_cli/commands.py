@@ -37,6 +37,7 @@ from multiverse_cli.runtime import check_uv_installed
 from multiverse_cli.runtime import DEFAULT_DATA_VERSION as _DEFAULT_DATA_VERSION
 from multiverse_cli.runtime import INPUT_HELP as _INPUT_HELP
 from multiverse_cli.runtime import inspect_docker_image_id as _inspect_docker_image_id
+from multiverse_cli.runtime import MODEL_ENDPOINT_UNREACHABLE_EXIT_CODE as _MODEL_ENDPOINT_UNREACHABLE_EXIT_CODE
 from multiverse_cli.runtime import normalize_data_version as _normalize_data_version
 from multiverse_cli.runtime import normalize_input_reference as _normalize_input_reference
 from multiverse_cli.runtime import parse_task_settings as _parse_task_settings
@@ -917,7 +918,8 @@ def eval(
       },
   }
   # The runs share the images built above. A run that ends with an error does
-  # not stop the task settings after it; an interrupt stops everything.
+  # not stop the task settings after it; an interrupt stops everything, and so
+  # does a model endpoint that stopped answering.
   failed_settings = []
   for position, (setting, reference, run_eval_name) in enumerate(runs, 1):
     command = runner_command(run_eval_name, reference)
@@ -934,6 +936,21 @@ def eval(
     )
     if requested_signal is not None:
       raise click.exceptions.Exit(128 + requested_signal)
+    if return_code == _MODEL_ENDPOINT_UNREACHABLE_EXIT_CODE:
+      # The runner has said why and how to continue. The task settings after
+      # this one would fail the same endpoint check, so none of them is run.
+      not_started = [
+          later_setting
+          for later_setting, _, _ in runs[position:]
+          if later_setting is not None
+      ]
+      if not_started:
+        click.echo(
+            f"The task settings {', '.join(not_started)} were not started,"
+            " because the model endpoint stopped answering.",
+            err=True,
+        )
+      sys.exit(_MODEL_ENDPOINT_UNREACHABLE_EXIT_CODE)
     if return_code != 0:
       click.echo(
           "Evaluation script failed: "

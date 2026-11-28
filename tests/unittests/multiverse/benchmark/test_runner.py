@@ -1188,6 +1188,310 @@ class TestRunPlanPreflight(unittest.TestCase):
           certifications[-1]["criteria"]["aggregate_publication_gate_passed"]
       )
 
+  def _run_with_one_vllm_skip(self, second_endpoint_check):
+    """Runs the runner over three waiting cases and one reported vLLM skip.
+
+    The workers are mocks, so no case is taken from the queue. The endpoint
+    check passes at the start of the run; `second_endpoint_check` is what it
+    does when the runner repeats it after the skip.
+
+    Returns the exit status, the task queue, the endpoint check mock and the
+    lines the runner wrote.
+    """
+    plan = replace(
+        _run_plan(action_models=("claude_sonnet_5",)),
+        harness=None,
+        agent="llm_agent",
+    )
+    args = SimpleNamespace(
+        harness=None,
+        input=plan.input_path,
+        eval_name=plan.eval_name,
+        action_models=list(plan.action_models),
+        user_simulator_model=plan.user_simulator_model,
+        verifier_model=plan.verifier_model,
+        samples=None,
+        image_name=plan.image_name,
+        force=False,
+        force_score=False,
+        limit=None,
+        hermes_self_improving=False,
+        hermes_curator_cadence=None,
+        hermes_persistent_skills=None,
+    )
+    snapshot = SimpleNamespace(
+        credential_values=(),
+        value=MagicMock(return_value=None),
+        view_for_model=MagicMock(
+            return_value=SimpleNamespace(env_file="/tmp/model.env")
+        ),
+    )
+    routing = {
+        "schema_version": 1,
+        "provider": "vllm",
+        "profile": "local",
+        "trust": "user_managed_unattested",
+        "configured_models": ["served-model"],
+        "endpoints": [],
+        "fingerprint": "a" * 64,
+    }
+    declared = {
+        "fully_scored": False,
+        "current_input_identity_attested": True,
+        "semantic_input_compatibility_attested": True,
+        "scoring_input_compatibility_attested": True,
+        "exact_current_input_identity_attested": True,
+        "mixed_inference_provenance": False,
+        "model_deployment_attested": False,
+        "publication_compatible": False,
+        "certified": False,
+    }
+    cases = tuple(
+        {
+            "sample_id": f"sample-{index}",
+            "action_model": "claude_sonnet_5",
+            "model_dir": "model",
+            "scheduled": True,
+            "do_inference": True,
+            "state_at_start": "missing",
+            "result_path_at_start": None,
+            "selection_ordinal": index,
+        }
+        for index in range(3)
+    )
+    waiting = tuple(
+        SimpleNamespace(sample_id=case["sample_id"]) for case in cases
+    )
+    schedule = SimpleNamespace(
+        tasks=waiting, cases=cases, selected_cases=cases, skipped_count=0
+    )
+    task_queue = Queue()
+    results_queue = Queue()
+    results_queue.put(
+        worker_mod.WorkerOutcome(
+            "error",
+            "sample-0",
+            "claude_sonnet_5",
+            None,
+            "OUTPUT_DISPOSITION_JSON: "
+            + json.dumps(
+                {
+                    "disposition": "transient_infra",
+                    "error_kind": "upstream_5xx",
+                    "http_status": 500,
+                    "phase": "model_call",
+                    "provider": "vllm",
+                },
+                sort_keys=True,
+            ),
+        )
+    )
+    worker_thread = MagicMock()
+    worker_thread.is_alive.return_value = False
+
+    with tempfile.TemporaryDirectory() as td:
+      outcome_path = os.path.join(td, "outcome.json")
+
+      def write_outcome(*_args, **_kwargs):
+        payload = {
+            "schema_version": 1,
+            "eval_name": plan.eval_name,
+            "run_ts": runner_mod.RUN_TIMESTAMP,
+            "attempted": 0,
+            "scored": 0,
+            "ordinary_model_outcome": 0,
+            "security_invalid": 0,
+            "setup_infra": 0,
+            "transient_infra": 0,
+            "unresolved": 3,
+            "worker_failed": 3,
+            "terminal_total": 0,
+            "reconciled": True,
+            "aggregate_complete": False,
+            "scheduled_publication_gate_passed": False,
+            "publication_gate_passed": False,
+            "publication_gate_state": "provisional",
+            "cells": [],
+            "cases": [],
+        }
+        with open(outcome_path, "w", encoding="utf-8") as handle:
+          json.dump(payload, handle)
+        return {**payload, "path": outcome_path}
+
+      contexts = [
+          patch.object(
+              runner_mod.sample_extraction,
+              "resolve_input_reference",
+              return_value=plan.input_path,
+          ),
+          patch.object(runner_mod, "_preflight_sample_selection"),
+          patch.object(runner_mod.RunPlan, "from_args", return_value=plan),
+          patch.object(
+              runner_mod, "create_credential_snapshot", return_value=snapshot
+          ),
+          patch.object(runner_mod, "install_credential_snapshot"),
+          patch.object(
+              runner_mod, "_freeze_primary_runtime_images", return_value={}
+          ),
+          patch.object(runner_mod, "cleanup_orphan_containers"),
+          patch.object(runner_mod, "configure_runtime_images"),
+          patch.object(
+              runner_mod,
+              "_write_run_metadata",
+              return_value={
+                  "dataset_sha256": "d" * 64,
+                  "git_commit": "f" * 40,
+                  "git_dirty": False,
+              },
+          ),
+          patch.object(
+              runner_mod, "_run_input_evidence_complete", return_value=True
+          ),
+          patch.object(
+              runner_mod,
+              "_persisted_run_input_evidence_complete",
+              return_value=True,
+          ),
+          patch.object(runner_mod, "_print_api_key_for_model"),
+          patch.object(runner_mod, "load_dataset_tasks", return_value=[{}]),
+          patch.object(runner_mod.sample_extraction, "assign_sample_ids"),
+          patch.object(runner_mod, "filter_samples", return_value=[{}]),
+          patch.object(
+              runner_mod.sample_extraction,
+              "dataset_dir",
+              return_value=os.path.join(td, "samples"),
+          ),
+          patch.object(runner_mod, "_record_dataset_sample_dir"),
+          patch.object(
+              runner_mod.sample_extraction,
+              "write_sample",
+              return_value=os.path.join(td, "sample.json"),
+          ),
+          patch.object(
+              runner_mod, "canonical_model_dir_name", return_value="model"
+          ),
+          patch.object(runner_mod, "build_schedule", return_value=schedule),
+          patch.object(
+              runner_mod,
+              "_finalize_staged_tasks",
+              return_value={"published": 0, "failed": 3},
+          ),
+          patch.object(runner_mod, "_attach_runner_log_to_unlogged_failures"),
+          patch.object(
+              runner_mod, "run_docker", return_value=MagicMock(returncode=0)
+          ),
+          patch.object(runner_mod, "write_skip_report", return_value=None),
+          patch.object(
+              runner_mod, "_write_outcome_accounting", side_effect=write_outcome
+          ),
+          patch.object(
+              runner_mod,
+              "_declared_matrix_certification",
+              return_value=declared,
+          ),
+          patch.object(
+              runner_mod,
+              "_persisted_run_certification_matches",
+              return_value=True,
+          ),
+          patch.object(
+              runner_mod,
+              "_finalize_outcome_accounting",
+              side_effect=lambda outcome_report, *_a, **_k: outcome_report,
+          ),
+          patch.object(runner_mod, "_update_run_snapshot"),
+          patch.object(runner_mod, "_record_run_timing"),
+          patch.object(runner_mod, "RESULTS_DIR", os.path.join(td, "results")),
+          patch.object(runner_mod, "OUTPUT_DIR", os.path.join(td, "output")),
+          patch.object(runner_mod, "LOGS_DIR", os.path.join(td, "logs")),
+          patch.object(
+              runner_mod, "SAMPLES_DIR", os.path.join(td, "samples-root")
+          ),
+          patch.object(
+              runner_mod,
+              "Queue",
+              side_effect=[task_queue, results_queue, Queue()],
+          ),
+          patch.object(
+              runner_mod.threading, "Thread", return_value=worker_thread
+          ),
+      ]
+      with ExitStack() as stack:
+        for context in contexts:
+          stack.enter_context(context)
+        endpoint_check = stack.enter_context(
+            patch.object(
+                runner_mod,
+                "preflight_selected_vllm",
+                side_effect=[routing, second_endpoint_check],
+            )
+        )
+        written = stack.enter_context(patch.object(runner_mod.tqdm, "write"))
+        generate_csv = stack.enter_context(
+            patch.object(runner_mod, "_generate_csv_for_pending_gate")
+        )
+        raised = stack.enter_context(self.assertRaises(SystemExit))
+        runner_mod.main(args)
+
+      generate_csv.assert_not_called()
+    lines = [str(call_.args[0]) for call_ in written.call_args_list]
+    return raised.exception.code, task_queue, endpoint_check, lines
+
+  @staticmethod
+  def _waiting_cases(task_queue):
+    """The cases left in the queue, without the shutdown markers."""
+    left = []
+    while True:
+      try:
+        item = task_queue.get_nowait()
+      except Empty:
+        return left
+      if item is not None:
+        left.append(item.sample_id)
+
+  def test_a_lost_model_endpoint_ends_the_run_without_starting_more_cases(
+      self,
+  ):
+    endpoint_gone = TransientInfrastructureError(
+        error_kind="endpoint_unavailable",
+        phase="vllm_local_preflight",
+        detail="connection refused",
+    )
+
+    code, task_queue, endpoint_check, lines = self._run_with_one_vllm_skip(
+        endpoint_gone
+    )
+
+    self.assertEqual(code, runner_mod.MODEL_ENDPOINT_UNREACHABLE_EXIT_CODE)
+    self.assertEqual(code, 74)
+    self.assertEqual(endpoint_check.call_count, 2)
+    self.assertEqual(self._waiting_cases(task_queue), [])
+    stop_lines = [
+        line for line in lines if "no longer passes the check" in line
+    ]
+    self.assertEqual(len(stop_lines), 1, lines)
+    self.assertIn("vllm_local_preflight/endpoint_unavailable", stop_lines[0])
+    self.assertIn("3 scheduled case(s) were not started", stop_lines[0])
+
+  def test_a_skip_from_an_answering_endpoint_does_not_end_the_run(self):
+    still_answering = {"profile": "local"}
+
+    code, task_queue, endpoint_check, lines = self._run_with_one_vllm_skip(
+        still_answering
+    )
+
+    # The run is still incomplete, which is the ordinary non-zero exit with a
+    # message, not the exit status of a lost endpoint.
+    self.assertNotEqual(code, runner_mod.MODEL_ENDPOINT_UNREACHABLE_EXIT_CODE)
+    self.assertIsInstance(code, str)
+    self.assertEqual(endpoint_check.call_count, 2)
+    self.assertEqual(
+        self._waiting_cases(task_queue), ["sample-0", "sample-1", "sample-2"]
+    )
+    self.assertFalse(
+        [line for line in lines if "no longer passes the check" in line]
+    )
+
 
 def _harness_prompt_sample(
     mode="single-turn", developer_instruction="Be terse"

@@ -250,6 +250,12 @@ INPUT_HELP = (
 RELEASED_DATASET = "google/MultiVerse"
 TASK_SETTINGS = ("ST", "IF", "MT", "MTIF")
 DEFAULT_DATA_VERSION = "v1.1.0"
+
+# Exit status of the runner when it ended a run because the model endpoint
+# stopped answering. The runner defines the same number in
+# `multiverse.benchmark.endpoint_watch`; this package does not import the
+# evaluation code, and a test compares the two.
+MODEL_ENDPOINT_UNREACHABLE_EXIT_CODE = 74
 _DATA_VERSION_RE = re.compile(r"[vV]?(\d+\.\d+\.\d+)")
 
 

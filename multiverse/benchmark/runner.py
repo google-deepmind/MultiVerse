@@ -44,6 +44,10 @@ from tqdm import tqdm
 
 from multiverse.benchmark import tasks as sample_extraction
 from multiverse.benchmark.docker import run_docker
+from multiverse.benchmark.endpoint_watch import drain_unstarted_tasks
+from multiverse.benchmark.endpoint_watch import endpoint_unreachable_message
+from multiverse.benchmark.endpoint_watch import MODEL_ENDPOINT_UNREACHABLE_EXIT_CODE
+from multiverse.benchmark.endpoint_watch import ModelEndpointWatch
 from multiverse.benchmark.eval_lock import acquire_eval_run_lock
 from multiverse.benchmark.eval_lock import EvalAlreadyRunningError
 from multiverse.benchmark.eval_lock import release_eval_run_lock
@@ -3270,6 +3274,24 @@ def _main_impl(args):
         " its containers share one curator-managed skills pool"
     )
 
+  # A run that uses a vLLM endpoint repeats the endpoint check of the start of
+  # the run when a case ends as a transient vLLM skip. If the endpoint is gone,
+  # the cases still waiting are not started: each would only use up its
+  # retries and end as one more skip.
+  endpoint_watch = None
+  if vllm_routing is not None:
+    endpoint_watch = ModelEndpointWatch(
+        lambda: preflight_selected_vllm(
+            plan.credential_models,
+            credential_snapshot,
+            vllm_profile=plan.vllm_profile,
+            report_path=credential_snapshot.value(DEPLOYMENT_REPORT_ENV),
+            harness=plan.harness,
+            action_model_names=plan.action_models,
+        )
+    )
+  unstarted_after_endpoint_loss = None
+
   # Start worker threads
   threads = []
   worker_shutdown_event = threading.Event()
@@ -3393,6 +3415,22 @@ def _main_impl(args):
             success_count += 1
           else:
             error_count += 1
+            if (
+                endpoint_watch is not None
+                and unstarted_after_endpoint_loss is None
+                and endpoint_watch.case_shows_endpoint_gone(
+                    result.error_message
+                )
+            ):
+              # Cases already running end on their own; nothing is cancelled.
+              unstarted_after_endpoint_loss = drain_unstarted_tasks(task_queue)
+              tqdm.write(
+                  "[Runner] "
+                  + endpoint_unreachable_message(
+                      endpoint_watch.unreachable_detail,
+                      unstarted_after_endpoint_loss,
+                  )
+              )
           pbar.update(1)
           pbar.set_postfix(ok=success_count, err=error_count)
         except queue.Empty:
@@ -3933,6 +3971,17 @@ def _main_impl(args):
     _record_run_timing(
         plan.eval_name, _eval_started_at, utc_now(), _elapsed_min
     )
+    if unstarted_after_endpoint_loss is not None:
+      # Repeated here so that it is the last line of the run. The exit status
+      # tells `multiverse eval` not to start the remaining task settings.
+      print(
+          endpoint_unreachable_message(
+              endpoint_watch.unreachable_detail,
+              unstarted_after_endpoint_loss,
+          ),
+          file=sys.stderr,
+      )
+      raise SystemExit(MODEL_ENDPOINT_UNREACHABLE_EXIT_CODE)
     raise SystemExit(_aggregate_publication_block_message(declared_matrix))
 
   outcome_report = _finalize_outcome_gate_after_certification(

@@ -1988,6 +1988,30 @@ class TestReleasedApiRuntimes(unittest.TestCase):
     self.assertEqual(result.exit_code, 128 + signal.SIGINT, result.output)
     self.assertEqual([name for name, _ in runs], ["my-model-ST", "my-model-IF"])
 
+  def test_eval_stops_the_remaining_settings_when_the_endpoint_is_gone(self):
+    endpoint_gone = cli_runtime.MODEL_ENDPOINT_UNREACHABLE_EXIT_CODE
+    result, _, runs = self._invoke_released_eval(
+        ["--eval_name", "my-model"],
+        run_results=[(0, None), (endpoint_gone, None)],
+    )
+
+    self.assertEqual(result.exit_code, endpoint_gone, result.output)
+    self.assertEqual([name for name, _ in runs], ["my-model-ST", "my-model-IF"])
+    self.assertIn("The task settings MT, MTIF were not started", result.output)
+    self.assertNotIn("Evaluation script failed", result.output)
+    self.assertNotIn("ended with an error", result.output)
+
+  def test_eval_passes_on_the_endpoint_exit_status_of_the_last_setting(self):
+    endpoint_gone = cli_runtime.MODEL_ENDPOINT_UNREACHABLE_EXIT_CODE
+    result, _, runs = self._invoke_released_eval(
+        ["--eval_name", "my-model", "--settings", "ST"],
+        run_results=[(endpoint_gone, None)],
+    )
+
+    self.assertEqual(result.exit_code, endpoint_gone, result.output)
+    self.assertEqual([name for name, _ in runs], ["my-model-ST"])
+    self.assertNotIn("were not started", result.output)
+
   def test_data_versions_and_task_settings(self):
     self.assertEqual(cli_runtime.normalize_data_version("1.1.0"), "v1.1.0")
     self.assertEqual(cli_runtime.normalize_data_version(" V2.10.3 "), "v2.10.3")
