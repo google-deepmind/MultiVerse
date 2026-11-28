@@ -50,8 +50,10 @@ port can then read the results.
 
 A run with cases that are not scored has no certified CSV summary. The viewer
 opens it from the result files that exist and writes nothing into the run's
-folder, so a run can be watched while it is going: load the page again to see
-new cases. A case that has no result file is shown with what the run's outcome
+folder, so a run can be watched while it is going: the refresh button beside
+the name of the page loads the results again and shows the new cases. The
+filters, the search and the open case stay as they are, and the button says
+when the results on the page were loaded. A case that has no result file is shown with what the run's outcome
 report says about it. A case the run has not finished, because the run is
 still going or was stopped, is marked "Not finished" and is counted neither as
 a result nor as an error. Any other case without a result file is shown as an

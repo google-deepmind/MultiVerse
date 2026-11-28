@@ -132,7 +132,7 @@ function ExpandableField({ className, label, text, onFold, foldTitle }) {
   );
 }
 
-export default function DetailPane({ sampleId, allData, setAllData, csvData, visibleModels, modelsMeta, evalNames, onClose, hasMixedEvaluators }) {
+export default function DetailPane({ sampleId, dataVersion, allData, setAllData, csvData, visibleModels, modelsMeta, evalNames, onClose, hasMixedEvaluators }) {
   const [loading, setLoading] = useState(false);
   const [fetchError, setFetchError] = useState(null);
   // null, 'copied' or 'failed': what the last click on "Copy ID" did.
@@ -175,7 +175,9 @@ export default function DetailPane({ sampleId, allData, setAllData, csvData, vis
       })
       .catch(e => setFetchError(e.message))
       .finally(() => setLoading(false));
-  }, [sampleId]);
+    // A refresh replaces every case by its short form, without the logs, so
+    // the open case is fetched again after it.
+  }, [sampleId, dataVersion]);
 
   if (!sample) return null;
 

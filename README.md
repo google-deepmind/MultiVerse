@@ -426,9 +426,10 @@ evaluation. It opens from other machines when the evaluation is started with
 
 `multiverse eval` starts the result viewer of its evaluation and shows the
 address, `http://127.0.0.1:5000`. If that port is taken, the viewer uses the
-next free one, and the address says which. Open the address in a browser and
-reload the page to see the cases that have finished since. The viewer stops
-when the command ends.
+next free one, and the address says which. Open the address in a browser. The
+refresh button beside the name of the page loads the results again, with the
+cases that have finished since, and keeps your filters and the open case. The
+viewer stops when the command ends.
 
 The address is reachable from the evaluation machine only. To open the page
 from another machine, or to ask for another port:

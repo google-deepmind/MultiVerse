@@ -82,6 +82,15 @@ button, a, input, select, [role="button"] { -webkit-tap-highlight-color: transpa
 .quick-filter-pills .filter-pill { flex: 1; padding: 6px 4px; font-size: 13px; text-align: center; }
 .workspace-brand, .workspace-brand:hover, .workspace-brand:focus, .workspace-brand:active { display: flex; align-items: center; gap: 12px; flex-shrink: 0; color: inherit; background: none; text-decoration: none; border-radius: 8px; }
 .workspace-brand:hover h1 { color: var(--accent); }
+.brand-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+/* The button that loads the results again, to the right of the page's name. */
+.refresh-btn { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 34px; height: 34px; margin: 0; padding: 0; border-radius: 50%; color: var(--text-muted); border-color: var(--border); }
+.refresh-btn:hover:not(:disabled) { background: var(--surface-raised); border-color: #52766d; color: var(--accent); }
+.refresh-btn:disabled { opacity: 1; cursor: progress; }
+.refresh-btn.refreshing svg { animation: refresh-spin .9s linear infinite; }
+.refresh-btn.failed { border-color: var(--fail); color: var(--fail); }
+@keyframes refresh-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .refresh-btn.refreshing svg { animation: none; } }
 .brand-mark { color: var(--accent); flex-shrink: 0; }
 .brand-name { color: var(--accent); font-size: 12px; letter-spacing: .09em; font-weight: 700; text-transform: uppercase; }
 .workspace-brand h1 { color: var(--text); font-size: 21px; line-height: 1.3; font-weight: 500; letter-spacing: -.025em; margin: 2px 0 0; }
@@ -299,7 +308,7 @@ main.has-detail .list-panel { flex-basis: clamp(300px, 28%, 400px); padding: 16p
      beside the buttons, then the search box and the one-click filters, then
      the cards. */
   .header-lead { display: contents; }
-  .workspace-brand { order: 1; }
+  .brand-row { order: 1; }
   .header-actions { order: 2; flex-direction: row; align-items: center; gap: 7px; }
   .header-actions > button { width: auto; }
   .fullscreen-btn span { display: none; }

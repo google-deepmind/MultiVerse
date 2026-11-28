@@ -22,6 +22,7 @@ const paths = {
   filter: <><path d="M4 7h16M4 17h16" /><circle cx="9" cy="7" r="2" /><circle cx="15" cy="17" r="2" /></>,
   search: <><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4.5 4.5" /></>,
   chevron: <path d="m8 10 4 4 4-4" />,
+  refresh: <><path d="M20 12a8 8 0 1 1-2.6-5.9" /><path d="M20 4v5h-5" /></>,
 };
 
 export default function Icon({ name, ...props }) {

@@ -25,7 +25,7 @@ import AnalyticsModal from './components/AnalyticsModal.jsx';
 
 export default function App() {
   const [theme, toggleTheme] = useTheme();
-  const { allData, setAllData, csvData, evalName, evalNames, modelsMeta, evalsMeta, defaultVerifierModel, notStartedRuns, loading, error } = useEvalData();
+  const { allData, setAllData, csvData, evalName, evalNames, modelsMeta, evalsMeta, defaultVerifierModel, notStartedRuns, loading, error, refresh, refreshing, refreshError, loadedAt, dataVersion } = useEvalData();
   const {
     visibleModels,
     effectiveVisibleModels,
@@ -173,6 +173,10 @@ export default function App() {
         onToggleFullscreen={() => setFullscreen(f => !f)}
         onAnalyticsClick={() => setAnalyticsOpen(true)}
         onHome={handleHome}
+        onRefresh={refresh}
+        refreshing={refreshing}
+        refreshError={refreshError}
+        loadedAt={loadedAt}
         theme={theme}
         onToggleTheme={toggleTheme}
       />
@@ -248,6 +252,7 @@ export default function App() {
         {hasDetail && (
           <DetailPane
             sampleId={selectedSampleId}
+            dataVersion={dataVersion}
             allData={allData}
             setAllData={setAllData}
             csvData={csvData}

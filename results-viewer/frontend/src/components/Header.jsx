@@ -19,7 +19,16 @@ import Icon from './Icon.jsx';
 import brandMark from '../assets/multiverse-service-orbit-mark.svg';
 import brandMarkInverse from '../assets/multiverse-service-orbit-mark-inverse.svg';
 
-export default function Header({ evalName, evalNames, modelsMeta, evalsMeta, notStartedRuns, allData, csvData, visibleModels, toggleModel, quickFilters, fullscreen, onToggleFullscreen, onAnalyticsClick, onHome, theme, onToggleTheme }) {
+// What the Refresh button says when the pointer rests on it.
+function refreshTitle(refreshing, refreshError, loadedAt) {
+  if (refreshing) return 'Loading the results again…';
+  if (refreshError) return `The results could not be loaded again: ${refreshError}. Click to try again.`;
+  if (!loadedAt) return 'Refresh the results';
+  const time = loadedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  return `Refresh the results (loaded at ${time})`;
+}
+
+export default function Header({ evalName, evalNames, modelsMeta, evalsMeta, notStartedRuns, allData, csvData, visibleModels, toggleModel, quickFilters, fullscreen, onToggleFullscreen, onAnalyticsClick, onHome, onRefresh, refreshing, refreshError, loadedAt, theme, onToggleTheme }) {
   // The brand is a link to the page itself. A plain click returns to the
   // sample list without loading the data again; a click that opens a new tab
   // or window is left to the browser.
@@ -35,10 +44,23 @@ export default function Header({ evalName, evalNames, modelsMeta, evalsMeta, not
         {/* Three columns: the name of the page over the search box and the
             one-click filters, the model cards, and the buttons in a stack. */}
         <div className="header-lead">
-          <a className="workspace-brand" href="/" onClick={handleHomeClick} title="Back to the sample list">
-            <img className="brand-mark" src={theme === 'dark' ? brandMarkInverse : brandMark} width="38" height="38" alt="" aria-hidden="true" draggable={false} />
-            <div><div className="brand-name">MultiVerse</div><h1>Result explorer</h1></div>
-          </a>
+          {/* Beside the name of the page: the button that loads the results
+              again, for an evaluation that is still running. */}
+          <div className="brand-row">
+            <a className="workspace-brand" href="/" onClick={handleHomeClick} title="Back to the sample list">
+              <img className="brand-mark" src={theme === 'dark' ? brandMarkInverse : brandMark} width="38" height="38" alt="" aria-hidden="true" draggable={false} />
+              <div><div className="brand-name">MultiVerse</div><h1>Result explorer</h1></div>
+            </a>
+            <button
+              className={`refresh-btn outline secondary${refreshing ? ' refreshing' : ''}${refreshError ? ' failed' : ''}`}
+              onClick={onRefresh}
+              disabled={refreshing}
+              aria-label="Refresh the results"
+              title={refreshTitle(refreshing, refreshError, loadedAt)}
+            >
+              <Icon name="refresh" />
+            </button>
+          </div>
           <QuickFilters {...quickFilters} />
         </div>
         {/* One card per model and evaluation run; the card names its run. */}

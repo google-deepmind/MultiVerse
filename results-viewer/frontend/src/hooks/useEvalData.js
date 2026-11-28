@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { API_BASE } from '../constants.js';
 
 export function useEvalData() {
@@ -26,32 +26,59 @@ export function useEvalData() {
   const [notStartedRuns, setNotStartedRuns] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  // The state of the Refresh button: a load that is going, why the last one
+  // failed, when the results on the page were loaded, and a number that
+  // changes with every load.
+  const [refreshing, setRefreshing] = useState(false);
+  const [refreshError, setRefreshError] = useState(null);
+  const [loadedAt, setLoadedAt] = useState(null);
+  const [dataVersion, setDataVersion] = useState(0);
 
-  useEffect(() => {
-    async function init() {
-      try {
-        const res = await fetch(`${API_BASE}/data`);
-        const payload = await res.json();
-        if (!res.ok || !Array.isArray(payload.samples)) {
-          throw new Error(payload.error || `Unable to load evaluation data (${res.status}).`);
-        }
-        setAllData(payload.samples);
-        setCsvData(payload.csv_summary || {});
-        setEvalName(payload.eval_name || 'Unknown Eval');
-        setEvalNames(payload.eval_names || []);
-        setModelsMeta(payload.models_meta || {});
-        setEvalsMeta(payload.evals_meta || {});
-        setDefaultVerifierModel(payload.default_verifier_model || null);
-        setNotStartedRuns(payload.not_started_runs || []);
-      } catch (e) {
-        console.error(e);
-        setError(e.message);
-      } finally {
-        setLoading(false);
-      }
+  // The server reads the result files again for every request, so loading
+  // again shows the cases that an evaluation has finished since.
+  const load = useCallback(async () => {
+    const res = await fetch(`${API_BASE}/data`);
+    const payload = await res.json();
+    if (!res.ok || !Array.isArray(payload.samples)) {
+      throw new Error(payload.error || `Unable to load evaluation data (${res.status}).`);
     }
-    init();
+    setAllData(payload.samples);
+    setCsvData(payload.csv_summary || {});
+    setEvalName(payload.eval_name || 'Unknown Eval');
+    setEvalNames(payload.eval_names || []);
+    setModelsMeta(payload.models_meta || {});
+    setEvalsMeta(payload.evals_meta || {});
+    setDefaultVerifierModel(payload.default_verifier_model || null);
+    setNotStartedRuns(payload.not_started_runs || []);
+    setError(null);
+    setLoadedAt(new Date());
+    setDataVersion(version => version + 1);
   }, []);
 
-  return { allData, setAllData, csvData, evalName, evalNames, modelsMeta, evalsMeta, defaultVerifierModel, notStartedRuns, loading, error };
+  useEffect(() => {
+    load()
+      .catch(e => {
+        console.error(e);
+        setError(e.message);
+      })
+      .finally(() => setLoading(false));
+  }, [load]);
+
+  // Loads the results again without loading the page again, so the filters,
+  // the search and the open case stay. The page keeps what it shows until the
+  // new results are there, and keeps it when they cannot be loaded.
+  const refresh = useCallback(async () => {
+    setRefreshing(true);
+    setRefreshError(null);
+    try {
+      await load();
+    } catch (e) {
+      console.error(e);
+      setRefreshError(e.message);
+    } finally {
+      setRefreshing(false);
+    }
+  }, [load]);
+
+  return { allData, setAllData, csvData, evalName, evalNames, modelsMeta, evalsMeta, defaultVerifierModel, notStartedRuns, loading, error, refresh, refreshing, refreshError, loadedAt, dataVersion };
 }
