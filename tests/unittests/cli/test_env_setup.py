@@ -1,0 +1,409 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+"""Tests of the questions that fill in the .env file.
+
+The first parts answer the questions with a stand-in for the terminal. The
+last part runs `multiverse slack` and `multiverse eval` on a pseudo-terminal
+and types the answers; no message is sent and no evaluation is started.
+"""
+
+import os
+from pathlib import Path
+import pty
+import re
+import select
+import stat
+import subprocess
+import sys
+import termios
+import time
+from unittest import mock
+
+from click.testing import CliRunner
+from multiverse_cli import commands
+from multiverse_cli import env_setup
+import pytest
+
+_URL = "https://hooks.slack.com/services/T000/B000/secret-part"
+_KEYS = (
+    "GEMINI_API_KEY",
+    "GEMINI_API_KEYS",
+    "OPENAI_API_KEY",
+    "OPENAI_API_KEYS",
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_API_KEYS",
+    "OPENROUTER_API_KEY",
+    "OPENROUTER_API_KEYS",
+    "SLACK_WEBHOOK_URL",
+)
+
+
+@pytest.fixture
+def env_file(tmp_path, monkeypatch):
+  """A .env path in an empty folder, with no key in the environment."""
+  for name in _KEYS:
+    monkeypatch.delenv(name, raising=False)
+  path = tmp_path / ".env"
+  monkeypatch.setenv("MULTIVERSE_ENV_FILE", str(path))
+  return path
+
+
+class _Terminal:
+  """Stands in for the terminal: answers in turn, and keeps what is said."""
+
+  def __init__(self, *answers):
+    self._answers = list(answers)
+    self.asked = []
+    self.said = []
+
+  def panel(self, title, lines):
+    self.said.append(title)
+    self.said.extend(lines)
+
+  def say(self, text, style=None):
+    del style
+    self.said.append(text)
+
+  def ask(self, label):
+    self.asked.append(label)
+    return self._answers.pop(0)
+
+  @property
+  def text(self):
+    return "\n".join(self.said)
+
+
+# The .env file.
+
+
+def test_a_new_env_file_holds_the_settings_and_is_private(env_file):
+  env_setup.write_settings(str(env_file), {"GEMINI_API_KEY": "abc123"})
+
+  assert env_file.read_text() == "GEMINI_API_KEY=abc123\n"
+  assert stat.S_IMODE(env_file.stat().st_mode) == 0o600
+  # The file was replaced in one step: nothing else is left in the folder.
+  assert [path.name for path in env_file.parent.iterdir()] == [".env"]
+
+
+def test_a_setting_is_replaced_on_its_line_and_the_rest_is_kept(env_file):
+  env_file.write_text(
+      "GEMINI_API_KEY=...\n"
+      "OPENAI_API_KEY=old\n"
+      "# OPENAI_BASE_URL=https://us.api.openai.com/v1\n"
+      "\n"
+      "# SLACK_WEBHOOK_URL=https://hooks.slack.com/services/...\n"
+      "LOG_LEVEL=INFO\n"
+  )
+  env_file.chmod(0o640)
+
+  env_setup.write_settings(
+      str(env_file), {"GEMINI_API_KEY": "new-key", "SLACK_WEBHOOK_URL": _URL}
+  )
+
+  assert env_file.read_text() == (
+      "GEMINI_API_KEY=new-key\n"
+      "OPENAI_API_KEY=old\n"
+      "# OPENAI_BASE_URL=https://us.api.openai.com/v1\n"
+      "\n"
+      "# SLACK_WEBHOOK_URL=https://hooks.slack.com/services/...\n"
+      "LOG_LEVEL=INFO\n"
+      f"SLACK_WEBHOOK_URL={_URL}\n"
+  )
+  # The mode that the user gave the file stays.
+  assert stat.S_IMODE(env_file.stat().st_mode) == 0o640
+  assert env_setup.read_setting(str(env_file), "SLACK_WEBHOOK_URL") == _URL
+
+
+def test_a_setting_that_is_assigned_twice_is_left_once(env_file):
+  env_file.write_text("A=1\nexport GEMINI_API_KEY=a\nGEMINI_API_KEY = b\nZ=2\n")
+
+  env_setup.write_settings(str(env_file), {"GEMINI_API_KEY": "c"})
+
+  assert env_file.read_text() == "A=1\nGEMINI_API_KEY=c\nZ=2\n"
+
+
+@pytest.mark.parametrize(
+    "value", ["", "two words", "line\nbreak", "a#b", "'q'"]
+)
+def test_a_value_that_would_break_the_file_is_not_written(env_file, value):
+  env_file.write_text("LOG_LEVEL=INFO\n")
+
+  with pytest.raises(ValueError):
+    env_setup.write_settings(str(env_file), {"GEMINI_API_KEY": value})
+
+  assert env_file.read_text() == "LOG_LEVEL=INFO\n"
+
+
+def test_the_env_file_comes_before_the_environment(env_file, monkeypatch):
+  monkeypatch.setenv("GEMINI_API_KEY", "from-the-shell")
+  assert env_setup.read_setting(str(env_file), "GEMINI_API_KEY") == (
+      "from-the-shell"
+  )
+
+  env_file.write_text("GEMINI_API_KEY=from-the-file\n")
+
+  assert env_setup.read_setting(str(env_file), "GEMINI_API_KEY") == (
+      "from-the-file"
+  )
+
+
+def test_the_placeholder_of_the_example_file_is_no_key(env_file):
+  example = Path(__file__).resolve().parents[3] / ".env.example"
+  env_file.write_text(example.read_text())
+
+  assert not env_setup.is_set(str(env_file), "GEMINI_API_KEY")
+  assert not env_setup.is_set(str(env_file), "OPENAI_API_KEY")
+
+
+def test_a_pool_of_keys_counts_as_the_key(env_file):
+  env_file.write_text("GEMINI_API_KEYS=one,two\n")
+
+  assert env_setup.is_set(str(env_file), "GEMINI_API_KEY")
+
+
+def test_a_question_needs_a_terminal_at_both_ends():
+  terminal = mock.Mock(isatty=mock.Mock(return_value=True))
+  file = mock.Mock(isatty=mock.Mock(return_value=False))
+
+  assert env_setup.interactive(terminal, terminal, {"TERM": "xterm"})
+  assert not env_setup.interactive(file, terminal, {})
+  assert not env_setup.interactive(terminal, file, {})
+  assert not env_setup.interactive(terminal, terminal, {"TERM": "dumb"})
+  assert not env_setup.interactive(object(), terminal, {})
+
+
+# The API keys.
+
+
+def test_the_gemini_key_is_asked_for_until_it_is_given(env_file):
+  terminal = _Terminal("", "two words", "gemini-key", "", "", "")
+
+  saved = env_setup.ask_for_api_keys(terminal, str(env_file))
+
+  assert saved == ["GEMINI_API_KEY"]
+  assert env_file.read_text() == "GEMINI_API_KEY=gemini-key\n"
+  assert terminal.asked[:3] == ["GEMINI_API_KEY"] * 3
+  assert "That cannot be the key: it is empty." in terminal.said
+  assert "https://aistudio.google.com/apikey" in terminal.text
+  assert "Saved in " in terminal.said[-1]
+  # No key is ever printed.
+  assert "gemini-key" not in terminal.text
+
+
+def test_the_other_keys_can_be_given_or_skipped(env_file):
+  terminal = _Terminal("gemini-key", "openai-key", "", "openrouter-key")
+
+  saved = env_setup.ask_for_api_keys(terminal, str(env_file))
+
+  assert saved == ["GEMINI_API_KEY", "OPENAI_API_KEY", "OPENROUTER_API_KEY"]
+  assert env_file.read_text() == (
+      "GEMINI_API_KEY=gemini-key\n"
+      "OPENAI_API_KEY=openai-key\n"
+      "OPENROUTER_API_KEY=openrouter-key\n"
+  )
+  assert terminal.asked[1:] == [
+      "OPENAI_API_KEY (for OpenAI models, Enter to skip)",
+      "ANTHROPIC_API_KEY (for Anthropic models, Enter to skip)",
+      "OPENROUTER_API_KEY (for OpenRouter models, Enter to skip)",
+  ]
+
+
+def test_a_key_that_is_set_already_is_not_asked_for(env_file, monkeypatch):
+  env_file.write_text("OPENAI_API_KEY=in-the-file\nANTHROPIC_API_KEY=...\n")
+  monkeypatch.setenv("OPENROUTER_API_KEY", "in-the-shell")
+  terminal = _Terminal("gemini-key", "")
+
+  env_setup.ask_for_api_keys(terminal, str(env_file))
+
+  # The placeholder of the example file is asked for; the two keys are not.
+  assert terminal.asked == [
+      "GEMINI_API_KEY",
+      "ANTHROPIC_API_KEY (for Anthropic models, Enter to skip)",
+  ]
+  assert env_file.read_text() == (
+      "OPENAI_API_KEY=in-the-file\n"
+      "ANTHROPIC_API_KEY=...\n"
+      "GEMINI_API_KEY=gemini-key\n"
+  )
+
+
+# The Slack webhook.
+
+
+def test_the_webhook_is_saved_after_its_test_message_went_through(env_file):
+  terminal = _Terminal(_URL)
+  send = mock.Mock(return_value=None)
+
+  assert env_setup.set_up_slack(terminal, str(env_file), send) is True
+
+  send.assert_called_once_with(_URL, env_setup.SLACK_TEST_MESSAGE)
+  assert env_file.read_text() == f"SLACK_WEBHOOK_URL={_URL}\n"
+  assert "1. Open https://api.slack.com/apps" in terminal.text
+  assert "The test message is in your channel" in terminal.said[-1]
+  assert "secret-part" not in terminal.text
+
+
+def test_a_webhook_that_does_not_work_is_asked_for_again(env_file):
+  terminal = _Terminal("hooks.slack.com/x", "https://wrong.example/x", _URL)
+  send = mock.Mock(side_effect=["Slack answered HTTP 404 (no_service)", None])
+
+  assert env_setup.set_up_slack(terminal, str(env_file), send) is True
+
+  # The value that is no https URL is never sent to.
+  assert [call.args[0] for call in send.call_args_list] == [
+      "https://wrong.example/x",
+      _URL,
+  ]
+  assert (
+      "That cannot be the webhook URL: it has to be an https:// URL."
+      in terminal.said
+  )
+  assert (
+      "The test message was not sent: Slack answered HTTP 404 (no_service)."
+      " Check the URL and paste it again."
+  ) in terminal.said
+  assert env_file.read_text() == f"SLACK_WEBHOOK_URL={_URL}\n"
+
+
+def test_enter_leaves_the_webhook_as_it_is(env_file):
+  env_file.write_text(f"SLACK_WEBHOOK_URL={_URL}\n")
+  terminal = _Terminal("")
+  send = mock.Mock()
+
+  assert env_setup.set_up_slack(terminal, str(env_file), send) is False
+
+  send.assert_not_called()
+  assert env_file.read_text() == f"SLACK_WEBHOOK_URL={_URL}\n"
+  assert "A webhook is set already (it ends in ...part)." in terminal.text
+  assert terminal.said[-1] == "Nothing was changed."
+
+
+# The commands, without a terminal.
+
+
+def test_multiverse_slack_needs_a_terminal(env_file):
+  result = CliRunner().invoke(commands.cli, ["slack"])
+
+  assert result.exit_code == 2
+  assert "SLACK_WEBHOOK_URL=<webhook URL>" in result.output
+  assert not env_file.exists()
+
+
+# The commands on a pseudo-terminal.
+
+# `multiverse slack` as it is, except that the message is not sent.
+_SLACK_LAUNCHER = """
+import sys
+from unittest.mock import patch
+
+from multiverse_cli import commands, notify
+
+def send(url, text):
+  print(f"SENT TO {url[-11:]}: {text}", flush=True)
+  return None
+
+sys.argv[1:] = ["slack"]
+with patch.object(notify, "send_slack_message", send):
+  commands.cli()
+"""
+
+
+def _type_on_a_terminal(tmp_path, launcher, answers):
+  """Runs a launcher on a pseudo-terminal and types an answer at each prompt.
+
+  Args:
+    tmp_path: The folder the command runs in; its .env is the one it fills.
+    launcher: The source of the program to run.
+    answers: In order, the text of a prompt and what is typed after it.
+
+  Returns:
+    The exit status and what the terminal received, without its control
+    sequences.
+  """
+  script = tmp_path / "launcher.py"
+  script.write_text(launcher)
+  environment = {
+      key: value
+      for key, value in os.environ.items()
+      if key not in _KEYS and key not in ("NO_COLOR", "MULTIVERSE_ENV_FILE")
+  }
+  environment.update(
+      TERM="xterm-256color",
+      COLUMNS="100",
+      PYTHONPATH=str(Path(commands.__file__).resolve().parents[1]),
+  )
+  master, slave = pty.openpty()
+  process = subprocess.Popen(
+      [sys.executable, str(script)],
+      stdin=slave,
+      stdout=slave,
+      stderr=slave,
+      cwd=tmp_path,
+      env=environment,
+      start_new_session=True,
+  )
+  os.close(slave)
+  received = b""
+  unread = b""
+  pending = list(answers)
+  deadline = time.monotonic() + 60
+  try:
+    while time.monotonic() < deadline:
+      readable, _, _ = select.select([master], [], [], 0.1)
+      if readable:
+        try:
+          chunk = os.read(master, 65536)
+        except OSError:
+          break
+        if not chunk:
+          break
+        received += chunk
+        unread += chunk
+        if pending and pending[0][0].encode() in unread:
+          unread = b""
+          # The prompt is printed before the terminal stops echoing, and what
+          # is typed before that is discarded. A person types later, and so
+          # does this test.
+          while (
+              termios.tcgetattr(master)[3] & termios.ECHO
+              and time.monotonic() < deadline
+          ):
+            time.sleep(0.01)
+          os.write(master, pending.pop(0)[1].encode() + b"\n")
+      elif process.poll() is not None:
+        break
+    exit_code = process.wait(timeout=10)
+  finally:
+    if process.poll() is None:
+      process.kill()
+      process.wait(timeout=10)
+    os.close(master)
+  text = re.sub(
+      r"\x1b\[[0-9;?]*[A-Za-z]", "", received.decode("utf-8", errors="replace")
+  ).replace("\r", "")
+  return exit_code, text
+
+
+def test_multiverse_slack_on_a_terminal_saves_the_webhook(tmp_path):
+  exit_code, text = _type_on_a_terminal(
+      tmp_path, _SLACK_LAUNCHER, [("without a change", _URL)]
+  )
+
+  assert exit_code == 0, text
+  assert "Slack message when an evaluation ends" in text
+  assert "SENT TO secret-part: MultiVerse: this channel gets a message" in text
+  assert (tmp_path / ".env").read_text() == f"SLACK_WEBHOOK_URL={_URL}\n"
+  # What was pasted is not echoed by the terminal.
+  assert _URL not in text

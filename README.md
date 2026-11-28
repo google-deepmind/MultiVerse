@@ -344,13 +344,16 @@ These four evaluations are the ones that `multiverse submit` takes for a
 [submission to the validation set leaderboard](#submitting-to-the-validation-set-leaderboard).
 
 A full evaluation can take hours. To get a Slack message when the command
-ends, with what each setting scored, create a
-[Slack incoming webhook](https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks/)
-and put its URL in `.env`:
+ends, with what each setting scored, run this once:
 
 ```bash
-SLACK_WEBHOOK_URL=https://hooks.slack.com/services/...
+multiverse slack
 ```
+
+It shows how to create a
+[Slack incoming webhook](https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks/),
+asks for its URL, sends a test message to your channel, and saves the URL in
+`.env` as `SLACK_WEBHOOK_URL`.
 
 ## Inspecting the results in real time while an evaluation is running
 

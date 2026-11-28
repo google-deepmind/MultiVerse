@@ -28,6 +28,7 @@ import tempfile
 
 import click
 from dotenv import dotenv_values
+from multiverse_cli import env_setup as _env_setup
 from multiverse_cli import notify as _notify
 from multiverse_cli import viewer_process as _viewer_process
 from multiverse_cli import visualizer as _visualizer
@@ -1341,6 +1342,21 @@ def eval(
         err=True,
     )
     sys.exit(1)
+
+
+@cli.command()
+def slack():
+  """Set up the Slack message that `multiverse eval` sends when it ends.
+
+  Shows how to create a Slack incoming webhook, asks for its URL, sends a
+  test message to it, and saves it in .env as SLACK_WEBHOOK_URL.
+  """
+  if not _env_setup.interactive():
+    raise click.UsageError(
+        "multiverse slack asks for the webhook on a terminal. Without one,"
+        " put SLACK_WEBHOOK_URL=<webhook URL> in .env."
+    )
+  _env_setup.set_up_slack(_env_setup.Terminal(), _env_setup.env_file_path())
 
 
 @cli.command()
