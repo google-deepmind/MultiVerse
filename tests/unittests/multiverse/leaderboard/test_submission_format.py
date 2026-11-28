@@ -1434,31 +1434,32 @@ def test_datasets_must_be_the_four_settings(valid, change):
 
 
 @pytest.mark.parametrize(
-    "harness, agent, accepted",
+    "harness, agent",
     [
-        ("bare", "llm_agent", True),
-        ("bare", "harness_agent", False),
-        ("hermes", "harness_agent", True),
-        ("hermes", "llm_agent", False),
-        ("openclaw", "harness_agent", True),
-        ("opencode", "llm_agent", False),
-        ("openhands", "harness_agent", True),
+        ("bare", "bare_harness_agent"),
+        ("openhands", "end_user_harness_agent"),
+        # An entry keeps the name that its run recorded: the two agents had
+        # other names before they were named after their harness.
+        ("bare", "an_agent_name_of_an_earlier_release"),
     ],
 )
-def test_the_agent_must_be_the_one_that_runs_the_harness(
-    valid, harness, agent, accepted
-):
+def test_the_agent_is_recorded_as_the_run_named_it(valid, harness, agent):
   document, _ = valid
   document["entry"]["harness"] = harness
   document["entry"]["id"] = f"trial_model-{harness}"
   document["run"]["agent"] = agent
 
-  errors = submission_errors(document)
+  assert submission_errors(document) == []
 
-  if accepted:
-    assert errors == []
-  else:
-    assert only(errors).startswith(f"run.agent is {agent!r}; the {harness}")
+
+@pytest.mark.parametrize("agent", ["", None, 7, "a" * 61])
+def test_the_agent_of_a_run_must_be_a_name(valid, agent):
+  document, _ = valid
+  document["run"]["agent"] = agent
+
+  assert only(submission_errors(document)) == (
+      "run.agent must name the agent of the run"
+  )
 
 
 @pytest.mark.parametrize(

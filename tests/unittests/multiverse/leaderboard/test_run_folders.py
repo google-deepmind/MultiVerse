@@ -117,7 +117,7 @@ def test_the_score_file_of_four_finished_evaluations(evaluation_folders):
   }
   assert document["run"] == {
       "api_version": "v1.1.0",
-      "agent": "llm_agent",
+      "agent": "bare_harness_agent",
       "action_model": "trial_model",
       "resolved_model_name": "trial-model-001",
       "user_simulator_model": REFERENCE["user_simulator_model"],
@@ -245,12 +245,12 @@ def test_failed_cases_are_scored_cases(tmp_path):
 
 def test_a_harness_run_is_an_entry_of_that_harness(tmp_path):
   def under_hermes(record):
-    record["agent"] = "harness_agent"
+    record["agent"] = "end_user_harness_agent"
     for identity in (
         "multiverse_inference_identity",
         "multiverse_scoring_identity",
     ):
-      record[identity]["agent"] = "harness_agent"
+      record[identity]["agent"] = "end_user_harness_agent"
       record[identity]["harness"] = "hermes"
 
   folders = builders.write_evaluations(
@@ -262,7 +262,7 @@ def test_a_harness_run_is_an_entry_of_that_harness(tmp_path):
   assert collected.errors == []
   assert document["entry"]["id"] == "trial_model-hermes"
   assert document["entry"]["harness"] == "hermes"
-  assert document["run"]["agent"] == "harness_agent"
+  assert document["run"]["agent"] == "end_user_harness_agent"
 
 
 def test_optional_links_of_the_entry(tmp_path):

@@ -776,9 +776,7 @@ def is_model_id(value: Any) -> bool:
   )
 
 
-def _check_run(
-    run: Any, harness: Any, reference: dict, errors: list[str]
-) -> None:
+def _check_run(run: Any, reference: dict, errors: list[str]) -> None:
   if not _keys(
       run,
       "run",
@@ -848,12 +846,11 @@ def _check_run(
           f"run.{field} is {run[field]!r}; the leaderboard requires"
           f" {reference[field]!r}"
       )
-  expected_agent = "llm_agent" if harness == BARE_HARNESS else "harness_agent"
-  if harness in HARNESSES and run["agent"] != expected_agent:
-    errors.append(
-        f"run.agent is {run['agent']!r}; the {harness} harness runs as"
-        f" {expected_agent!r}"
-    )
+  # The agent is recorded as the run named it. The harness of the entry
+  # decides which agent runs, so the name is not compared with a list here:
+  # entries made before the agents were renamed keep the name of their time.
+  if not _text(run["agent"], 60):
+    errors.append("run.agent must name the agent of the run")
   if not _text(run["action_model"], 120):
     errors.append("run.action_model must name the model of the run")
   if "resolved_model_name" in run and not _text(
@@ -1073,12 +1070,7 @@ def check_submission(document: Any, reference: dict) -> list[str]:
           f" {reference[field]!r}"
       )
   _check_entry(document["entry"], errors)
-  harness = (
-      document["entry"].get("harness")
-      if isinstance(document["entry"], dict)
-      else None
-  )
-  _check_run(document["run"], harness, reference, errors)
+  _check_run(document["run"], reference, errors)
   _check_tasks(document["tasks"], reference, errors)
   if isinstance(document["tasks"], dict) and all(
       isinstance(task, dict) for task in document["tasks"].values()
