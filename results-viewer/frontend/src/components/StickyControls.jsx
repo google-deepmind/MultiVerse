@@ -22,9 +22,6 @@ export default function StickyControls({
   showFailedOnly,
   showDivergencesOnly,
   showSplitVotesOnly,
-  setShowFailedOnly,
-  setShowDivergencesOnly,
-  setShowSplitVotesOnly,
   activeEvalFilters,
   activeActionModelFilters,
   activeAutoraterFilters,
@@ -40,13 +37,10 @@ export default function StickyControls({
   allToolApis,
   allEvalNames,
   allActionModels,
-  filteredData,
-  filteredStats,
   allData,
   csvData,
   visibleModels,
   searchText,
-  setSearchText,
   sortBy,
   setSortBy,
   clearAllFilters,
@@ -121,18 +115,8 @@ export default function StickyControls({
     { value: 'toolCalls', label: 'Tool APIs' },
   ];
 
-  let counterText = '';
-  if (allData.length > 0) {
-    const showing = filteredData.length === allData.length
-      ? `${allData.length} samples`
-      : `${filteredData.length} / ${allData.length} samples`;
-    const { pass, fail } = filteredStats;
-    const hasStats = (pass + fail) > 0;
-    counterText = hasStats
-      ? `${showing} — ${pass} pass / ${fail} fail`
-      : showing;
-  }
-
+  // The search box and the one-click filters are in the header
+  // (QuickFilters); they still count as active filters here.
   const activeFilterCount =
     (showFailedOnly ? 1 : 0) +
     (showDivergencesOnly ? 1 : 0) +
@@ -151,49 +135,6 @@ export default function StickyControls({
   return (
     <div className="sticky-controls" id="sticky-controls">
 
-      <div className="filter-row filter-row-primary">
-        <label className="search-field">
-        <Icon name="search" />
-        <input
-          type="search"
-          className="search-input"
-          placeholder="Search queries or sample ID…"
-          aria-label="Search queries or sample ID"
-          value={searchText}
-          onChange={e => setSearchText(e.target.value)}
-        />
-        </label>
-
-        <div className="filter-row-divider" />
-
-        <button
-          className={`filter-pill filter-pill--diverge${showDivergencesOnly ? ' active' : ''}`}
-          onClick={() => setShowDivergencesOnly(v => !v)}
-          aria-pressed={showDivergencesOnly}
-          title="Show only samples where models disagree"
-        >
-          Divergences
-        </button>
-
-        <button
-          className={`filter-pill filter-pill--fail${showFailedOnly ? ' active' : ''}`}
-          onClick={() => setShowFailedOnly(v => !v)}
-          aria-pressed={showFailedOnly}
-          title="Show only samples with at least one failure"
-        >
-          Failed only
-        </button>
-
-        <button
-          className={`filter-pill filter-pill--split${showSplitVotesOnly ? ' active' : ''}`}
-          onClick={() => setShowSplitVotesOnly(v => !v)}
-          aria-pressed={showSplitVotesOnly}
-          title="Show only samples where the verifier votes were not unanimous (e.g. 2/3) for some model and dimension"
-        >
-          Split votes
-        </button>
-        <span className="sample-counter" role="status">{counterText}</span>
-      </div>
       <div className="filter-row filter-row-secondary">
         <span className="filter-caption"><Icon name="filter" /> Filters</span>
 

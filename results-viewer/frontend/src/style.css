@@ -389,13 +389,6 @@ main.has-detail .list-panel {
     flex-shrink: 0;
 }
 
-.sample-counter {
-    font-size: 0.82em;
-    white-space: nowrap;
-    color: var(--muted-color);
-    margin-left: auto;
-}
-
 /* Header action buttons (Analytics + fullscreen toggle) */
 .header-actions {
     display: flex;

@@ -130,6 +130,16 @@ export default function App() {
         csvData={csvData}
         visibleModels={effectiveVisibleModels}
         toggleModel={toggleModel}
+        quickFilters={{
+          searchText,
+          setSearchText,
+          showDivergencesOnly,
+          showFailedOnly,
+          showSplitVotesOnly,
+          setShowDivergencesOnly,
+          setShowFailedOnly,
+          setShowSplitVotesOnly,
+        }}
         fullscreen={fullscreen}
         onToggleFullscreen={() => setFullscreen(f => !f)}
         onAnalyticsClick={() => setAnalyticsOpen(true)}
@@ -148,9 +158,6 @@ export default function App() {
         showFailedOnly={showFailedOnly}
         showDivergencesOnly={showDivergencesOnly}
         showSplitVotesOnly={showSplitVotesOnly}
-        setShowFailedOnly={setShowFailedOnly}
-        setShowDivergencesOnly={setShowDivergencesOnly}
-        setShowSplitVotesOnly={setShowSplitVotesOnly}
         activeEvalFilters={activeEvalFilters}
         activeActionModelFilters={activeActionModelFilters}
         activeAutoraterFilters={activeAutoraterFilters}
@@ -166,13 +173,10 @@ export default function App() {
         allToolApis={allToolApis}
         allEvalNames={allEvalNames}
         allActionModels={allActionModels}
-        filteredData={filteredData}
-        filteredStats={filteredStats}
         allData={allData}
         csvData={csvData}
         visibleModels={effectiveVisibleModels}
         searchText={searchText}
-        setSearchText={setSearchText}
         sortBy={sortBy}
         setSortBy={setSortBy}
         clearAllFilters={clearAllFilters}
@@ -193,7 +197,14 @@ export default function App() {
         csvData={csvData}
       />
       <div className="results-toolbar">
-        <h2>Samples <span className="result-count">{filteredData.length.toLocaleString()}{filteredData.length !== allData.length && ` / ${allData.length.toLocaleString()}`}</span></h2>
+        {/* The samples shown and, over the visible models, how many of their
+            results pass and fail. */}
+        <h2 role="status">
+          Samples <span className="result-count">{filteredData.length.toLocaleString()}{filteredData.length !== allData.length && ` / ${allData.length.toLocaleString()}`}</span>
+          {filteredStats.pass + filteredStats.fail > 0 && (
+            <span className="result-count result-verdicts">{filteredStats.pass.toLocaleString()} pass / {filteredStats.fail.toLocaleString()} fail</span>
+          )}
+        </h2>
         <div className="results-legend" aria-label="Score legend">
           <span><i className="legend-swatch pip-pass" />Pass</span>
           <span><i className="legend-swatch pip-fail" />Fail</span>

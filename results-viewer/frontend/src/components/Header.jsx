@@ -14,11 +14,12 @@
 
 import React from 'react';
 import StatsBar from './StatsBar.jsx';
+import QuickFilters from './QuickFilters.jsx';
 import Icon from './Icon.jsx';
 import brandMark from '../assets/multiverse-service-orbit-mark.svg';
 import brandMarkInverse from '../assets/multiverse-service-orbit-mark-inverse.svg';
 
-export default function Header({ evalName, evalNames, modelsMeta, evalsMeta, allData, csvData, visibleModels, toggleModel, fullscreen, onToggleFullscreen, onAnalyticsClick, onHome, theme, onToggleTheme }) {
+export default function Header({ evalName, evalNames, modelsMeta, evalsMeta, allData, csvData, visibleModels, toggleModel, quickFilters, fullscreen, onToggleFullscreen, onAnalyticsClick, onHome, theme, onToggleTheme }) {
   // The brand is a link to the page itself. A plain click returns to the
   // sample list without loading the data again; a click that opens a new tab
   // or window is left to the browser.
@@ -31,10 +32,15 @@ export default function Header({ evalName, evalNames, modelsMeta, evalsMeta, all
   return (
     <header className="workspace-header">
       <div className="header-controls">
-        <a className="workspace-brand" href="/" onClick={handleHomeClick} title="Back to the sample list">
-          <img className="brand-mark" src={theme === 'dark' ? brandMarkInverse : brandMark} width="38" height="38" alt="" aria-hidden="true" draggable={false} />
-          <div><div className="brand-name">MultiVerse</div><h1>Result explorer</h1></div>
-        </a>
+        {/* Three columns: the name of the page over the search box and the
+            one-click filters, the model cards, and the buttons in a stack. */}
+        <div className="header-lead">
+          <a className="workspace-brand" href="/" onClick={handleHomeClick} title="Back to the sample list">
+            <img className="brand-mark" src={theme === 'dark' ? brandMarkInverse : brandMark} width="38" height="38" alt="" aria-hidden="true" draggable={false} />
+            <div><div className="brand-name">MultiVerse</div><h1>Result explorer</h1></div>
+          </a>
+          <QuickFilters {...quickFilters} />
+        </div>
         {/* One card per model and evaluation run; the card names its run. */}
         <section className="model-overview" id="global-stats" aria-label="Model performance">
           <StatsBar
