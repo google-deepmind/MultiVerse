@@ -124,8 +124,8 @@ def render_serve_command(
   return " \\\n  ".join(lines)
 
 
-def _find_registration(model: str):
-  """Return (registration, source path) of a model, or (None, None)."""
+def _registrations():
+  """Return the models of the model files and the file of each alias."""
   from multiverse.model_registry.model_config import _load_model_registrations
   from multiverse.model_registry.model_config import MODEL_CONFIG_DIR
 
@@ -141,6 +141,28 @@ def _find_registration(model: str):
     raise SelfHostedCommandError(
         f"the model files could not be read: {error}"
     ) from error
+  return registrations, sources
+
+
+def _models_with_a_server_command() -> str:
+  """Return a sentence that lists the models this command can be given."""
+  registrations, sources = _registrations()
+  served = sorted(
+      (registration.alias, _relative(sources[registration.alias]))
+      for registration in registrations
+      if registration.provider == "vllm" and registration.deployment is not None
+  )
+  if not served:
+    return "No model file has a server command yet."
+  width = max(len(alias) for alias, _ in served)
+  return "The model files with a server command are:\n" + "\n".join(
+      f"  {alias:<{width}}  {path}" for alias, path in served
+  )
+
+
+def _find_registration(model: str):
+  """Return (registration, source path) of a model, or (None, None)."""
+  registrations, sources = _registrations()
   provider, separator, served_name = model.partition("/")
   for registration in registrations:
     # The loader lists a file's own alias before its variants, so a
@@ -179,7 +201,7 @@ def resolve_self_hosted_model(model: str) -> tuple[str, ModelProfile]:
       raise SelfHostedCommandError(
           f"{model!r} is not a vLLM model. Only a model file with provider"
           ' "vllm" and a deployment section has a server command; see'
-          f" {EXAMPLE_CONFIG}"
+          f" {EXAMPLE_CONFIG}\n{_models_with_a_server_command()}"
       )
     described = (
         f'no model file has provider "vllm" and name {served_name!r}'
@@ -190,14 +212,14 @@ def resolve_self_hosted_model(model: str) -> tuple[str, ModelProfile]:
         f"{described}. To serve a model with vLLM yourself, add a model file"
         ' with provider "vllm" and a deployment section; "repository" and'
         ' "max_model_len" are the required fields of that section. Copy'
-        f" {EXAMPLE_CONFIG}"
+        f" {EXAMPLE_CONFIG}\n{_models_with_a_server_command()}"
     )
   if registration.provider != "vllm":
     raise SelfHostedCommandError(
         f"{registration.alias!r} is not a vLLM model: {_relative(source)} has"
         f" provider {registration.provider!r}. Only a model file with provider"
         ' "vllm" and a deployment section has a server command; see'
-        f" {EXAMPLE_CONFIG}"
+        f" {EXAMPLE_CONFIG}\n{_models_with_a_server_command()}"
     )
   if registration.deployment is None:
     raise SelfHostedCommandError(

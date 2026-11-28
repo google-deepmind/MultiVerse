@@ -27,6 +27,7 @@ from multiverse.credentials.views import local_vllm_api_base
 from multiverse.credentials.views import validate_vllm_base
 from multiverse.model_registry import model_config
 from multiverse.model_registry.model_documents import model_document_paths
+from multiverse.vllm_deployment import self_hosted
 from multiverse.vllm_deployment.config import load_profile_registry
 from multiverse.vllm_deployment.config import ModelProfile
 from multiverse.vllm_deployment.self_hosted import eval_name_for
@@ -718,6 +719,36 @@ def test_models_without_a_server_command_are_refused_with_what_to_add(
   # Every refusal points to the example file, which exists.
   assert EXAMPLE_CONFIG in message
   assert (REPOSITORY_ROOT / EXAMPLE_CONFIG).is_file()
+
+
+@pytest.mark.parametrize(
+    "model", ["no_such_alias", "vllm/not-registered", "gpt_5_6_sol"]
+)
+def test_a_refused_model_gets_the_list_of_the_models_that_can_be_served(model):
+  with pytest.raises(SelfHostedCommandError) as error:
+    render_commands(model)
+  lines = str(error.value).splitlines()
+
+  start = lines.index("The model files with a server command are:")
+  listed = [line.split() for line in lines[start + 1 :]]
+  aliases = [alias for alias, _ in listed]
+  # Each line is an alias that the command accepts and the file it is in.
+  assert aliases == sorted(aliases)
+  assert "vllm_qwen3_6_35b_a3b" in aliases
+  for alias, path in listed:
+    assert (REPOSITORY_ROOT / path).is_file()
+    assert render_commands(alias)
+  # A vLLM model whose file has no deployment section cannot be served.
+  assert "vllm_qwen3_1_7b_e2e" not in aliases
+
+
+def test_no_model_file_with_a_server_command_is_said_so(monkeypatch):
+  monkeypatch.setattr(self_hosted, "_registrations", lambda: ([], {}))
+
+  with pytest.raises(SelfHostedCommandError) as error:
+    render_commands("no_such_alias")
+
+  assert str(error.value).endswith("No model file has a server command yet.")
 
 
 @pytest.mark.parametrize(
