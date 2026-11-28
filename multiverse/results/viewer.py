@@ -17,6 +17,7 @@
 import argparse
 import difflib
 import hashlib
+import io
 import json
 import os
 import shlex
@@ -39,6 +40,8 @@ from multiverse.config import RESULTS_DIR
 from multiverse.config import sample_is_multiturn
 from multiverse.config import SAMPLES_DIR
 from multiverse.exceptions import EvaluationDisposition
+from multiverse.results.csv_report import AggregateBlockedError
+from multiverse.results.csv_report import build_unpublished_summary
 from multiverse.results.csv_report import generate_csv
 from multiverse.results.paths import clean_sample_id
 from multiverse.results.paths import find_latest_result
@@ -600,6 +603,7 @@ def _load_combined():
   combined_csv = {}  # sample_id -> model_key -> metrics
   models_meta = {}  # model_key -> {eval_name, model_name, dir}
   evals_meta = {}  # eval_name -> run_metadata (or None when absent)
+  incomplete_runs = {}  # eval_name -> notice, for runs with unscored cases
 
   for base_dir in EVAL_DIRS:
     eval_name = _eval_name_of(base_dir)
@@ -609,13 +613,29 @@ def _load_combined():
     summary_path = os.path.join(base_dir, 'result_summary.csv')
     # generate_csv returns a fully parsed DataFrame, including parsed_logs.
     # A fresh existing summary needs no regeneration or duplicate CSV read.
+    blocked = None
     if (
         REGENERATE_CSV
         or not os.path.isfile(summary_path)
         or os.path.getmtime(summary_path) < _input_signature(base_dir)[1]
     ):
-      generate_csv(eval_name, force=REGENERATE_CSV, eval_dir=base_dir)
-    data = load_eval_data(base_dir)
+      try:
+        generate_csv(eval_name, force=REGENERATE_CSV, eval_dir=base_dir)
+      except AggregateBlockedError as error:
+        # Some case of the run is not scored, so the run has no certified
+        # summary and none may be written. The run is still worth reading,
+        # above all for its errors: show the result files that exist from a
+        # summary kept in memory.
+        blocked = error
+    if blocked is None:
+      data = load_eval_data(base_dir)
+    else:
+      data = load_eval_data(
+          base_dir, summary_frame=build_unpublished_summary(base_dir)
+      )
+      incomplete_runs[eval_name] = _incomplete_run_notice(
+          base_dir, blocked, data
+      )
     evals_meta[eval_name] = _read_run_metadata(base_dir)
 
     # Authoritative turn-type / instruction-following from the sample defs;
@@ -681,6 +701,7 @@ def _load_combined():
       'csv_summary': combined_csv,
       'models_meta': models_meta,
       'evals_meta': evals_meta,
+      'incomplete_runs': incomplete_runs,
   }
 
 
@@ -767,6 +788,7 @@ def get_data():
         'eval_names': full_data.get('eval_names', []),
         'models_meta': models_meta,
         'evals_meta': full_data.get('evals_meta', {}),
+        'incomplete_runs': full_data.get('incomplete_runs', {}),
     })
   except Exception as e:
     return jsonify({'error': str(e)}), 500
@@ -1491,7 +1513,7 @@ def _termination_display_fields(content, *, source='result_json'):
   return {'termination_category': None, 'termination_source': None}
 
 
-def load_eval_data(base_dir):
+def load_eval_data(base_dir, summary_frame=None):
   """Walks the directory structure:
 
   base_dir/
@@ -1501,21 +1523,33 @@ def load_eval_data(base_dir):
       sample_2.json
     model_B/
       sample_1.json
+
+  `summary_frame` stands in for result_summary.csv when the run has no
+  certified summary (see `_load_combined`); the file on disk is then not read
+  and the loaded data is not cached.
   """
   cache_path, signature = _summary_cache_info(base_dir)
-  cached = _read_cached_summary(cache_path, signature)
-  if cached is not None:
-    return cached
+  if summary_frame is None:
+    cached = _read_cached_summary(cache_path, signature)
+    if cached is not None:
+      return cached
   samples_map = {}  # sample_id -> { sample_id, query, models: {} }
 
   # 1. Load CSV Summary first (for metrics)
   csv_summary = {}  # sample_id -> model -> metrics
   csv_path = os.path.join(base_dir, 'result_summary.csv')
 
-  if os.path.exists(csv_path):
+  if summary_frame is not None or os.path.exists(csv_path):
     try:
+      # A frame built in memory takes the same path through CSV text as a
+      # saved summary, so both are parsed into the same values.
       df = pd.read_csv(
-          csv_path, usecols=lambda name: not name.endswith('_parsed_logs')
+          (
+              csv_path
+              if summary_frame is None
+              else io.StringIO(summary_frame.to_csv(index=False))
+          ),
+          usecols=lambda name: not name.endswith('_parsed_logs'),
       )
       # We need to reconstruct the mapping
       # CSV structure: sample_id, modelA_metric, modelB_metric
@@ -1863,8 +1897,68 @@ def load_eval_data(base_dir):
       'samples': sorted(samples_map.values(), key=lambda s: s['sample_id']),
       'csv_summary': csv_summary,
   }
-  _write_cached_summary(cache_path, signature, data)
+  if summary_frame is None:
+    _write_cached_summary(cache_path, signature, data)
   return data
+
+
+def _incomplete_run_notice(base_dir, blocked, data):
+  """Describe a run without a certified summary and show its missing cases.
+
+  `blocked` is the AggregateBlockedError of the run's latest outcome report.
+  A case that report lists but that has no result file is added to `data` as
+  an error entry, so that it is counted and visible instead of absent.
+  Returns what the report says about the run, for the page and the log.
+  """
+  report = blocked.report if isinstance(blocked.report, dict) else {}
+  by_id = {sample['sample_id']: sample for sample in data['samples']}
+  missing = []
+  for case in report.get('cases') or []:
+    if not isinstance(case, dict):
+      continue
+    sample_id = case.get('sample_id')
+    model_dir = case.get('model_dir')
+    if not isinstance(sample_id, str) or not isinstance(model_dir, str):
+      continue
+    if model_dir in by_id.get(sample_id, {}).get('models', {}):
+      continue
+    category = case.get('category')
+    sample = by_id.get(sample_id)
+    if sample is None:
+      sample = by_id[sample_id] = {
+          'sample_id': sample_id,
+          'query': None,
+          'models': {},
+          'tool_apis': [],
+          'tool_api_model_counts': {},
+      }
+      data['samples'].append(sample)
+    sample['models'][model_dir] = {
+        'logs': [],
+        'initial_db': None,
+        'final_db': None,
+        'success': False,
+        'skipped': True,
+        'skip_reason': (
+            'No result file was written for this case'
+            + (f' (outcome report: {category})' if category else '')
+        ),
+    }
+    missing.append({'sample_id': sample_id, 'model_dir': model_dir})
+  data['samples'].sort(key=lambda sample: sample['sample_id'])
+  notice = {
+      'outcome_report': blocked.report_name,
+      'attempted': report.get('attempted'),
+      'scored': report.get('scored'),
+      'cases_without_result_file': missing,
+  }
+  print(
+      f'[incomplete run] {os.path.basename(os.path.normpath(base_dir))}:'
+      f" {notice['scored']} of {notice['attempted']} cases scored"
+      f' ({blocked.report_name}); {len(missing)} without a result file.'
+      ' Showing the result files that exist; no summary was written.'
+  )
+  return notice
 
 
 def main():
@@ -1879,6 +1973,14 @@ def main():
       ),
   )
   parser.add_argument('--port', type=int, default=5000, help='Port to serve on')
+  parser.add_argument(
+      '--host',
+      default='127.0.0.1',
+      help=(
+          'Address to listen on. The default is reachable from this machine'
+          ' only; use 0.0.0.0 to serve other machines.'
+      ),
+  )
   parser.add_argument(
       '--debug_load',
       action='store_true',
@@ -1952,7 +2054,7 @@ def main():
   # load from blocking other requests. Set MULTIVERSE_VIEW_DEBUG=1 to opt back in.
   debug = os.environ.get('MULTIVERSE_VIEW_DEBUG') == '1'
   app.run(
-      host='0.0.0.0',
+      host=args.host,
       port=args.port,
       debug=debug,
       use_reloader=debug,

@@ -2258,6 +2258,18 @@ class TestCliHelp(unittest.TestCase):
     res = self.runner.invoke(multiverse_cli.cli, ["view", "--help"])
     self.assertEqual(res.exit_code, 0)
 
+  def test_view_serves_this_machine_only_unless_a_host_is_given(self):
+    for arguments, host in (
+        (["view", "run-a"], "127.0.0.1"),
+        (["view", "run-a", "--host", "0.0.0.0"], "0.0.0.0"),
+    ):
+      with self.subTest(host=host):
+        with patch.object(multiverse_cli.subprocess, "run") as run:
+          res = self.runner.invoke(multiverse_cli.cli, arguments)
+        self.assertEqual(res.exit_code, 0, res.output)
+        command = run.call_args.args[0]
+        self.assertEqual(command[command.index("--host") + 1], host)
+
   def test_playground_help(self):
     res = self.runner.invoke(multiverse_cli.cli, ["playground", "--help"])
     self.assertEqual(res.exit_code, 0)

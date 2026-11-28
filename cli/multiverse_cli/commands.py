@@ -831,17 +831,28 @@ def eval(
 @click.argument("eval_arg")
 @click.option("--port", default=5000, help="Port to serve the results view on.")
 @click.option(
+    "--host",
+    default="127.0.0.1",
+    help=(
+        "Host to bind to. The default is reachable from this machine only;"
+        " use 0.0.0.0 to serve other machines."
+    ),
+)
+@click.option(
     "--regenerate",
     is_flag=True,
     help="Force-regenerate each eval's result_summary.csv even if up to date.",
 )
-def view(eval_arg, port, regenerate):
+def view(eval_arg, port, host, regenerate):
   """View evaluation results in a web interface.
 
   EVAL_ARG can be an evaluation name (e.g., 'eval-run-1') or a direct path to
   the results directory. Pass several comma-separated to view multiple runs
   together in one view (e.g. 'run-a,run-b' or 'run-a,/abs/path/to/run-b');
   their columns are lumped into the same UI, conflicting parameters and all.
+
+  A run with cases that are not scored opens as well: its result files are
+  shown, cases without one are listed as errors, and no summary is written.
   """
   # Use sys.executable to run with the current Python interpreter
   command = [
@@ -851,12 +862,14 @@ def view(eval_arg, port, regenerate):
       eval_arg,
       "--port",
       str(port),
+      "--host",
+      host,
   ]
   if regenerate:
     command.append("--regenerate")
 
   click.echo(
-      f"### Launching Result Viewer for '{eval_arg}' on port {port}... ###"
+      f"### Launching Result Viewer for '{eval_arg}' on {host}:{port}... ###"
   )
   try:
     subprocess.run(command, check=True)

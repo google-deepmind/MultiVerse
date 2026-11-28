@@ -839,5 +839,144 @@ class TestDbDiffView(unittest.TestCase):
     build_rows.assert_not_called()
 
 
+class TestIncompleteRun(unittest.TestCase):
+  """A run with unscored cases opens from its result files, read-only."""
+
+  def setUp(self):
+    from multiverse.results.accounting import OUTCOME_SCHEMA_VERSION
+
+    directory = tempfile.TemporaryDirectory()
+    self.addCleanup(directory.cleanup)
+    self.eval_dir = os.path.join(directory.name, "run")
+    os.makedirs(os.path.join(self.eval_dir, "model"))
+    patches = (
+        mock.patch.dict(
+            os.environ,
+            {
+                "MULTIVERSE_VIEWER_CACHE_DIR": os.path.join(
+                    directory.name, "cache"
+                )
+            },
+        ),
+        mock.patch.object(v, "EVAL_DIRS", [self.eval_dir]),
+        mock.patch.object(v, "REGENERATE_CSV", False),
+    )
+    for patch in patches:
+      patch.start()
+      self.addCleanup(patch.stop)
+    result = {
+        "sample_id": "00001_scored",
+        "model_name": "model",
+        "query": "Scored task",
+        "model_logs": [{"type": "ai", "data": {"content": "done"}}],
+        "final_assertion_outcome": True,
+        "autorater_dblevel_result": "Verdict: Yes",
+        "autorater_dblevel_outcome": True,
+        "termination_reason": "completed",
+    }
+    with open(
+        os.path.join(self.eval_dir, "model", "00001_scored.json"), "w"
+    ) as output:
+      json.dump(result, output)
+    self.report_path = os.path.join(
+        self.eval_dir, "outcome_report.20261128_000000_000000-aaaaaaaa.json"
+    )
+    self.report = {
+        "schema_version": OUTCOME_SCHEMA_VERSION,
+        "publication_gate_passed": False,
+        "attempted": 2,
+        "scored": 1,
+        "cases": [
+            {
+                "sample_id": "00001_scored",
+                "model_dir": "model",
+                "category": "scored",
+            },
+            {
+                "sample_id": "00002_lost",
+                "model_dir": "model",
+                "category": "unresolved",
+            },
+        ],
+    }
+    self.write_report()
+
+  def write_report(self):
+    with open(self.report_path, "w") as output:
+      json.dump(self.report, output)
+
+  def test_run_opens_and_nothing_is_written(self):
+    before = sorted(os.listdir(self.eval_dir))
+
+    data = v._load_combined()
+
+    self.assertEqual(sorted(os.listdir(self.eval_dir)), before)
+    samples = {sample["sample_id"]: sample for sample in data["samples"]}
+    self.assertEqual(list(samples), ["00001_scored", "00002_lost"])
+    self.assertFalse(samples["00001_scored"]["models"]["model"]["skipped"])
+    self.assertIs(
+        data["csv_summary"]["00001_scored"]["model"]["final_assertion_outcome"],
+        True,
+    )
+
+  def test_case_without_result_file_is_shown_as_an_error(self):
+    data = v._load_combined()
+
+    lost = {sample["sample_id"]: sample for sample in data["samples"]}[
+        "00002_lost"
+    ]["models"]["model"]
+    self.assertTrue(lost["skipped"])
+    self.assertIn("No result file was written", lost["skip_reason"])
+    self.assertIn("unresolved", lost["skip_reason"])
+    self.assertEqual(
+        data["incomplete_runs"],
+        {
+            "run": {
+                "outcome_report": os.path.basename(self.report_path),
+                "attempted": 2,
+                "scored": 1,
+                "cases_without_result_file": [
+                    {"sample_id": "00002_lost", "model_dir": "model"}
+                ],
+            }
+        },
+    )
+
+  def test_data_route_answers_and_names_the_incomplete_run(self):
+    with mock.patch.dict(v._data_cache, {"key": None, "data": None}):
+      response = v.app.test_client().get("/api/data")
+
+    self.assertEqual(response.status_code, 200, response.get_data(as_text=True))
+    payload = response.get_json()
+    self.assertEqual(payload["incomplete_runs"]["run"]["scored"], 1)
+    self.assertEqual(len(payload["samples"]), 2)
+
+  def test_other_gate_failures_still_stop_the_viewer(self):
+    self.report["schema_version"] = -1
+    self.write_report()
+
+    with self.assertRaisesRegex(RuntimeError, "unsupported schema"):
+      v._load_combined()
+
+
+class TestViewerAddress(unittest.TestCase):
+
+  def _run_main(self, *arguments):
+    with (
+        tempfile.TemporaryDirectory() as directory,
+        mock.patch.object(sys, "argv", ["viewer", directory, *arguments]),
+        mock.patch.object(v.app, "run") as run,
+        mock.patch.object(v, "EVAL_DIRS", []),
+    ):
+      v.main()
+    return run.call_args.kwargs
+
+  def test_listens_on_this_machine_only_by_default(self):
+    self.assertEqual(self._run_main()["host"], "127.0.0.1")
+
+  def test_host_option_is_passed_to_the_server(self):
+    self.assertEqual(self._run_main("--host", "0.0.0.0")["host"], "0.0.0.0")
+
+
 if __name__ == "__main__":
   unittest.main()

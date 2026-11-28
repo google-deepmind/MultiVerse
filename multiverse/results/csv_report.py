@@ -35,6 +35,21 @@ from multiverse.verification.verdicts import inspection_outcome_from_result
 from multiverse.verification.verdicts import rubrics_outcome_from_result
 
 
+class AggregateBlockedError(RuntimeError):
+  """The latest outcome report did not certify an aggregate for this run.
+
+  This is the state of a run in which some case is not scored. Whoever
+  publishes an aggregate must stop here. A reader may still show the result
+  files that exist, as long as it writes no summary and says that the run is
+  incomplete. `report_name` and `report` are the outcome report that blocked.
+  """
+
+  def __init__(self, message: str, *, report_name: str, report: dict):
+    super().__init__(message)
+    self.report_name = report_name
+    self.report = report
+
+
 def _tri_state(parse):
   """Wrap a verdict parser for DataFrame.apply: NaN for missing text AND for
   text with no recognizable verdict (excluded from denominators), True/False
@@ -245,9 +260,11 @@ def require_latest_outcome_gate(directory_path: str) -> Path | None:
   if report.get("publication_gate_passed") is not True:
     attempted = report.get("attempted", "?")
     scored = report.get("scored", "?")
-    raise RuntimeError(
+    raise AggregateBlockedError(
         "aggregate publication is blocked by the latest outcome report"
-        f" ({latest.name}, scored/attempted={scored}/{attempted})"
+        f" ({latest.name}, scored/attempted={scored}/{attempted})",
+        report_name=latest.name,
+        report=report,
     )
   if report.get("publication_gate_state") != "final":
     raise RuntimeError(f"latest outcome report is not final: {latest.name}")
@@ -429,6 +446,21 @@ def generate_csv(
       outcome_gate_path=None,
       eval_dir=eval_dir,
   )
+
+
+def build_unpublished_summary(eval_dir: str) -> pd.DataFrame:
+  """Summarize the result files of a run without writing anything.
+
+  For readers of a run whose aggregate is blocked (AggregateBlockedError). The
+  frame has the columns of result_summary.csv and covers only the result
+  files that exist; it is never saved, so it cannot be taken for the
+  certified summary of a complete run.
+  """
+  paths = list_json_files(eval_dir)
+  built = _build_wide_summary(paths, eval_dir) if paths else None
+  if built is None:
+    return pd.DataFrame()
+  return built[0]
 
 
 def generate_csv_for_pending_gate(

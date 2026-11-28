@@ -25,6 +25,14 @@ paths to compare several runs:
 multiverse view first-run,second-run --port 5000
 ```
 
+The viewer listens on `127.0.0.1`, so it is reachable from the same machine
+only. Pass `--host 0.0.0.0` to serve other machines; anyone who can reach the
+port can then read the results.
+
+A run with cases that are not scored has no certified CSV summary. The viewer
+opens it from the result files that exist, shows a case that has no result
+file as an error, and writes nothing into the run's folder.
+
 The committed frontend assets are ready to serve; Node.js is only needed when
 editing the frontend. `--regenerate` forces each run's CSV summary to rebuild.
 
