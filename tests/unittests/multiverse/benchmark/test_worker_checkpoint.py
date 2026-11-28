@@ -56,7 +56,7 @@ def worker_case(tmp_path, monkeypatch):
       sample_file=task["sample_file"],
       sample_index=1,
       sample_id=task["sample_id"],
-      agent="harness_agent",
+      agent="end_user_harness_agent",
       action_model="action",
       user_simulator_model="framework",
       image_name="unused-image",

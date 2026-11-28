@@ -87,7 +87,7 @@ def _convert(output, bridge=None, **kwargs):
   )
 
 
-def test_preamble_and_parallel_calls_reach_the_llm_agent():
+def test_preamble_and_parallel_calls_reach_the_bare_harness_agent():
   converted = _convert([
       _REASONING,
       _text("Checking both."),

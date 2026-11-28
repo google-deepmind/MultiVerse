@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Tests for HarnessAgent — focuses on the agent contract and the assumptions
+"""Tests for EndUserHarnessAgent — focuses on the agent contract and the assumptions
 the eval pipeline relies on."""
 
 import copy
@@ -31,8 +31,8 @@ from requests import HTTPError
 from requests import ReadTimeout
 
 from multiverse.agents.base import BaseAgent
-from multiverse.agents.harness_agent import _send_failure_owns_terminal_outcome
-from multiverse.agents.harness_agent import HarnessAgent
+from multiverse.agents.end_user_harness_agent import _send_failure_owns_terminal_outcome
+from multiverse.agents.end_user_harness_agent import EndUserHarnessAgent
 from multiverse.config import FINAL_ASSERTION_BUDGET_SECONDS
 from multiverse.exceptions import EvaluationDispositionError
 from multiverse.exceptions import HarnessInternalError
@@ -88,8 +88,8 @@ def _with_system_prompt_digest(config):
   return config
 
 
-def _harness_agent(config, *, tools):
-  return HarnessAgent(_with_system_prompt_digest(config), tools=tools)
+def _end_user_harness_agent(config, *, tools):
+  return EndUserHarnessAgent(_with_system_prompt_digest(config), tools=tools)
 
 
 def test_send_failure_precedence_requires_structured_exception_type():
@@ -130,7 +130,7 @@ class TestRequiredProjectionTransaction(unittest.TestCase):
 
   @staticmethod
   def _agent():
-    agent = object.__new__(HarnessAgent)
+    agent = object.__new__(EndUserHarnessAgent)
     agent._harness_type = "openclaw"
     agent._openclaw_runtime = SimpleNamespace(
         secured=True,
@@ -384,13 +384,13 @@ class TestHarnessToolExecutionContext(unittest.TestCase):
     self.assertEqual(len(ctx.tool_results), 0)
 
 
-class TestHarnessAgentContract(unittest.TestCase):
-  """HarnessAgent must satisfy the agent contract so the engine's
+class TestEndUserHarnessAgentContract(unittest.TestCase):
+  """EndUserHarnessAgent must satisfy the agent contract so the engine's
   isinstance checks work."""
 
   def _make_agent(self, harness_type="opencode", **extra_config):
     config = {
-        "agent_type": "harness_agent",
+        "agent_type": "end_user_harness_agent",
         "model": "gemini_3_1_pro_high",
         "harness_type": harness_type,
         "harness_url": "http://localhost:4096",
@@ -398,18 +398,18 @@ class TestHarnessAgentContract(unittest.TestCase):
         "harness_token": "",
         **extra_config,
     }
-    return _harness_agent(config, tools=["gridwell_mail", "contacts"])
+    return _end_user_harness_agent(config, tools=["gridwell_mail", "contacts"])
 
   def test_is_base_agent(self):
     agent = self._make_agent()
     self.assertIsInstance(agent, BaseAgent)
 
   def test_isinstance_check_for_eval_bypass(self):
-    """The engine uses isinstance(agent, HarnessAgent) to bypass the
+    """The engine uses isinstance(agent, EndUserHarnessAgent) to bypass the
     iterative tool loop."""
     agent = self._make_agent()
     # This is the actual check the engine does
-    self.assertTrue(isinstance(agent, HarnessAgent))
+    self.assertTrue(isinstance(agent, EndUserHarnessAgent))
 
   def test_non_human_input_raises_typed_internal_error(self):
     agent = self._make_agent()
@@ -440,7 +440,7 @@ class TestHarnessAgentContract(unittest.TestCase):
         capacity.assert_not_called()
         runtime.execute.assert_called_once()
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_openhands_native_conversion_diagnostics_reach_response(
       self, mock_requests
   ):
@@ -477,7 +477,7 @@ class TestHarnessAgentContract(unittest.TestCase):
         response.response_diagnostics["native_convertible_events"], 0
     )
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_openhands_conversion_failure_diagnostics_reach_failed_response(
       self, mock_requests
   ):
@@ -527,7 +527,7 @@ class TestHarnessAgentContract(unittest.TestCase):
     self.assertEqual(agent._multiverse_url, "http://localhost:7100")
     self.assertEqual(agent._control_url, "http://localhost:7103")
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_step_returns_ai_message_and_dict(self, mock_requests):
     """step() must return (AIMessage, dict) with tool_calls and function_responses."""
     agent = self._make_agent()
@@ -567,7 +567,7 @@ class TestHarnessAgentContract(unittest.TestCase):
         ai_intermediate.tool_calls[0]["name"], "gridwell_mail_send"
     )
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_step_raises_trusted_tool_provider_failure(self, mock_requests):
     agent = self._make_agent()
     mock_requests.post.return_value = MagicMock(
@@ -616,7 +616,7 @@ class TestHarnessAgentContract(unittest.TestCase):
         history[1].tool_calls[0]["name"], "device_actions_open_app"
     )
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_step_raises_trusted_tool_unresolved_after_preserving_trace(
       self, mock_requests
   ):
@@ -664,7 +664,7 @@ class TestHarnessAgentContract(unittest.TestCase):
         history[1].tool_calls[0]["name"], "device_actions_open_app"
     )
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_retrieve_rejects_call_with_two_outcome_authorities(
       self, mock_requests
   ):
@@ -694,7 +694,7 @@ class TestHarnessAgentContract(unittest.TestCase):
     ):
       agent._retrieve_tool_calls()
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_retrieve_rejects_invalid_trusted_failure_mapping(
       self, mock_requests
   ):
@@ -719,7 +719,7 @@ class TestHarnessAgentContract(unittest.TestCase):
     ):
       agent._retrieve_tool_calls()
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_step_rejects_non_human_message(self, mock_requests):
     agent = self._make_agent()
     history = [AIMessage(content="I am the AI")]
@@ -729,7 +729,7 @@ class TestHarnessAgentContract(unittest.TestCase):
         raised.exception.error_kind, "invalid_conversation_history"
     )
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_step_clears_call_log_before_each_turn(self, mock_requests):
     """Each turn must clear the call log so only that turn's calls are captured."""
     agent = self._make_agent()
@@ -759,7 +759,7 @@ class TestHarnessAgentContract(unittest.TestCase):
     ]
     self.assertGreaterEqual(len(delete_calls), 1)
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_valid_empty_receipt_and_empty_native_trace_can_score(
       self, mock_requests
   ):
@@ -777,7 +777,7 @@ class TestHarnessAgentContract(unittest.TestCase):
     self.assertEqual(response.content, "Done")
     self.assertFalse(response_dict["function_call"])
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_missing_native_trace_blocks_an_otherwise_successful_turn(
       self, mock_requests
   ):
@@ -795,12 +795,12 @@ class TestHarnessAgentContract(unittest.TestCase):
       agent.step([HumanMessage(content="hello")])
 
 
-class TestHarnessAgentOpenClaw(unittest.TestCase):
+class TestEndUserHarnessAgentOpenClaw(unittest.TestCase):
   """OpenClaw-specific behavior."""
 
   def _make_agent(self, **extra):
     config = {
-        "agent_type": "harness_agent",
+        "agent_type": "end_user_harness_agent",
         "model": "gemini_3_1_pro_high",
         "harness_type": "openclaw",
         "harness_url": "http://localhost:18789",
@@ -809,7 +809,7 @@ class TestHarnessAgentOpenClaw(unittest.TestCase):
         "openclaw_side_effect_policy_digest": "f" * 64,
         **extra,
     }
-    return _harness_agent(config, tools=["gridwell_mail"])
+    return _end_user_harness_agent(config, tools=["gridwell_mail"])
 
   def test_secured_run_requires_prebound_session_identity(self):
     with self.assertRaisesRegex(RuntimeError, "session binding is invalid"):
@@ -852,7 +852,7 @@ class TestHarnessAgentOpenClaw(unittest.TestCase):
 
       self.assertEqual(agent._openclaw_runtime.transcript_path(), exact_path)
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_first_turn_scoreable_terminal_retains_native_v2_boundary(
       self, mock_requests
   ):
@@ -914,7 +914,7 @@ class TestHarnessAgentOpenClaw(unittest.TestCase):
     trace = build_execution_trace([message.to_dict() for message in history])
     self.assertEqual(trace["trace_format"], "multiverse.execution_trace.v2")
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_openclaw_sends_auth_header(self, mock_requests):
     agent = self._make_agent()
 
@@ -939,7 +939,7 @@ class TestHarnessAgentOpenClaw(unittest.TestCase):
     self.assertIn("Authorization", headers)
     self.assertEqual(headers["Authorization"], "Bearer test-token")
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_openclaw_pins_session_key_and_sends_only_new_turn(
       self, mock_requests
   ):
@@ -996,7 +996,7 @@ class TestHarnessAgentOpenClaw(unittest.TestCase):
     self.assertEqual(keys[0], keys[1])
     self.assertTrue(keys[0].startswith("multiverse-task-"))
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_openclaw_sends_developer_instruction_as_system_on_every_turn(
       self, mock_requests
   ):
@@ -1055,7 +1055,7 @@ class TestHarnessAgentOpenClaw(unittest.TestCase):
       # Never in the user role.
       self.assertNotIn("[NEEDLE TEST]", messages[1]["content"])
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_openclaw_user_di_follows_system_context_and_precedes_query(
       self, mock_requests
   ):
@@ -1103,7 +1103,7 @@ class TestHarnessAgentOpenClaw(unittest.TestCase):
         first_user.index("[NEEDLE TEST]"), first_user.index("Send an email")
     )
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_openclaw_without_developer_instruction_sends_benchmark_system_prompt(
       self, mock_requests
   ):
@@ -1135,7 +1135,7 @@ class TestHarnessAgentOpenClaw(unittest.TestCase):
     )
 
 
-class TestHarnessAgentSystemPrompt(unittest.TestCase):
+class TestEndUserHarnessAgentSystemPrompt(unittest.TestCase):
   """_build_system_prompt covers every sample type and DI placement.
 
   Benchmark instructions and context always use the native system channel.
@@ -1144,14 +1144,14 @@ class TestHarnessAgentSystemPrompt(unittest.TestCase):
 
   def _agent(self, **config_overrides):
     config = {
-        "agent_type": "harness_agent",
+        "agent_type": "end_user_harness_agent",
         "model": "gemini_3_1_pro_high",
         "harness_type": "opencode",
         "harness_url": "http://localhost:4096",
         "harness_control_url": "http://localhost:7018",
     }
     config.update(config_overrides)
-    return _harness_agent(config, tools=["gridwell_mail"])
+    return _end_user_harness_agent(config, tools=["gridwell_mail"])
 
   def _build(self, **config_overrides):
     return self._agent(**config_overrides)._system_prompt
@@ -1333,14 +1333,14 @@ class TestHarnessAgentSystemPrompt(unittest.TestCase):
       )
 
 
-class TestHarnessAgentDeveloperInstructionUserPayload(unittest.TestCase):
+class TestEndUserHarnessAgentDeveloperInstructionUserPayload(unittest.TestCase):
   """User turns carry DI exactly once only under user placement."""
 
   _DI = "Always output [NEEDLE TEST] at the end of your response."
 
   def _config(self, harness_type, **extra):
     config = {
-        "agent_type": "harness_agent",
+        "agent_type": "end_user_harness_agent",
         "model": "gemini_3_1_pro_high",
         "harness_type": harness_type,
         "harness_url": "http://localhost:4096",
@@ -1353,7 +1353,7 @@ class TestHarnessAgentDeveloperInstructionUserPayload(unittest.TestCase):
     }
     return config
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_user_placement_sends_the_developer_instruction_exactly_once(
       self, mock_req
   ):
@@ -1363,7 +1363,7 @@ class TestHarnessAgentDeveloperInstructionUserPayload(unittest.TestCase):
     ):
       config = self._config("opencode")
       config.pop("developer_instruction_system_digest")
-      agent = _harness_agent(config, tools=["gridwell_mail"])
+      agent = _end_user_harness_agent(config, tools=["gridwell_mail"])
       mock_req.post.return_value = MagicMock(
           status_code=200,
           json=MagicMock(
@@ -1410,7 +1410,7 @@ class TestHarnessAgentDeveloperInstructionUserPayload(unittest.TestCase):
           config = self._config("opencode")
           if placement == "user":
             config.pop("developer_instruction_system_digest")
-          agent = _harness_agent(config, tools=["gridwell_mail"])
+          agent = _end_user_harness_agent(config, tools=["gridwell_mail"])
         self.assertEqual(
             agent._system_prompt.count("[NEEDLE TEST]"),
             int(placement == "system"),
@@ -1420,7 +1420,7 @@ class TestHarnessAgentDeveloperInstructionUserPayload(unittest.TestCase):
             int(placement == "system"),
         )
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_user_placement_does_not_repeat_the_prefix_on_followup(
       self, mock_req
   ):
@@ -1430,7 +1430,7 @@ class TestHarnessAgentDeveloperInstructionUserPayload(unittest.TestCase):
     ):
       config = self._config("opencode")
       config.pop("developer_instruction_system_digest")
-      agent = _harness_agent(config, tools=["gridwell_mail"])
+      agent = _end_user_harness_agent(config, tools=["gridwell_mail"])
       mock_req.post.return_value = MagicMock(
           status_code=200,
           json=MagicMock(
@@ -1458,9 +1458,11 @@ class TestHarnessAgentDeveloperInstructionUserPayload(unittest.TestCase):
         [{"type": "text", "text": "Send an email"}],
     )
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_opencode_user_message_carries_the_task_only(self, mock_req):
-    agent = _harness_agent(self._config("opencode"), tools=["gridwell_mail"])
+    agent = _end_user_harness_agent(
+        self._config("opencode"), tools=["gridwell_mail"]
+    )
     mock_req.post.return_value = MagicMock(
         status_code=200,
         json=MagicMock(
@@ -1488,7 +1490,7 @@ class TestHarnessAgentDeveloperInstructionUserPayload(unittest.TestCase):
       self.assertNotIn("[NEEDLE TEST]", body)
     self.assertIn("Send an email", json.dumps(message_calls[0].kwargs["json"]))
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   @patch("multiverse.harnesses.hermes.backend.run_hermes_one_shot")
   def test_hermes_prompt_carries_the_task_only(self, mock_hermes, mock_req):
     """Hermes' DI lives in SOUL.md, written by the worker; the ACP prompt this
@@ -1507,7 +1509,7 @@ class TestHarnessAgentDeveloperInstructionUserPayload(unittest.TestCase):
         harness_url="http://localhost:7102",
         harness_container="hermes-w0",
     )
-    agent = _harness_agent(config, tools=["gridwell_mail"])
+    agent = _end_user_harness_agent(config, tools=["gridwell_mail"])
     call_log = MagicMock(status_code=200)
     call_log.json.return_value = {"calls": [], "count": 0}
     trace = MagicMock(status_code=200)
@@ -1539,7 +1541,9 @@ class TestHarnessAgentDeveloperInstructionUserPayload(unittest.TestCase):
   def test_evidence_record_is_hashes_and_booleans_only(self):
     """The result file must be auditable for placement without re-running the
     sample, and without ever carrying prompt text."""
-    agent = _harness_agent(self._config("opencode"), tools=["gridwell_mail"])
+    agent = _end_user_harness_agent(
+        self._config("opencode"), tools=["gridwell_mail"]
+    )
 
     record = agent.developer_instruction_injection()
 
@@ -1563,7 +1567,7 @@ class TestHarnessAgentDeveloperInstructionUserPayload(unittest.TestCase):
         harness_url="http://localhost:18789",
         openclaw_side_effect_policy_digest="f" * 64,
     )
-    agent = _harness_agent(config, tools=["gridwell_mail"])
+    agent = _end_user_harness_agent(config, tools=["gridwell_mail"])
 
     record = agent.developer_instruction_injection()
 
@@ -1575,7 +1579,7 @@ class TestHarnessAgentDeveloperInstructionUserPayload(unittest.TestCase):
     config = self._config("opencode")
     config.pop("developer_instruction_text")
     config.pop("developer_instruction_system_digest")
-    agent = _harness_agent(config, tools=["gridwell_mail"])
+    agent = _end_user_harness_agent(config, tools=["gridwell_mail"])
 
     record = agent.developer_instruction_injection()
 
@@ -1588,7 +1592,9 @@ class TestHarnessAgentDeveloperInstructionUserPayload(unittest.TestCase):
     with patch.dict(
         os.environ, {"MULTIVERSE_DEVELOPER_INSTRUCTION_PLACEMENT": "user"}
     ):
-      agent = _harness_agent(self._config("opencode"), tools=["gridwell_mail"])
+      agent = _end_user_harness_agent(
+          self._config("opencode"), tools=["gridwell_mail"]
+      )
 
       record = agent.developer_instruction_injection()
 
@@ -1605,7 +1611,9 @@ class TestHarnessAgentDeveloperInstructionUserPayload(unittest.TestCase):
 
   def test_openhands_runtime_receives_the_full_system_suffix_separately(self):
     """The native runtime receives benchmark instructions/context/DI together."""
-    agent = _harness_agent(self._config("openhands"), tools=["gridwell_mail"])
+    agent = _end_user_harness_agent(
+        self._config("openhands"), tools=["gridwell_mail"]
+    )
 
     self.assertIn(
         "[NEEDLE TEST]", agent._openhands_runtime.system_prompt_suffix
@@ -1629,7 +1637,7 @@ class TestHarnessAgentDeveloperInstructionUserPayload(unittest.TestCase):
     with patch.dict(
         os.environ, {"MULTIVERSE_DEVELOPER_INSTRUCTION_PLACEMENT": "user"}
     ):
-      agent = _harness_agent(
+      agent = _end_user_harness_agent(
           self._config("openhands", global_context_variables="timezone: UTC"),
           tools=["gridwell_mail"],
       )
@@ -1643,19 +1651,19 @@ class TestHarnessAgentDeveloperInstructionUserPayload(unittest.TestCase):
     self.assertNotIn(self._DI, suffix)
 
 
-class TestHarnessAgentDBState(unittest.TestCase):
+class TestEndUserHarnessAgentDBState(unittest.TestCase):
   """get_final_db_state must fetch from harness server."""
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_get_final_db_state_fetches_per_module(self, mock_requests):
     config = {
-        "agent_type": "harness_agent",
+        "agent_type": "end_user_harness_agent",
         "model": "test",
         "harness_type": "opencode",
         "harness_url": "http://localhost:4096",
         "harness_control_url": "http://localhost:7018",
     }
-    agent = _harness_agent(config, tools=["gridwell_mail", "contacts"])
+    agent = _end_user_harness_agent(config, tools=["gridwell_mail", "contacts"])
 
     mock_requests.get.return_value = MagicMock(
         status_code=200,
@@ -1677,23 +1685,23 @@ class TestHarnessAgentDBState(unittest.TestCase):
     self.assertTrue(any("/contacts/_db_state" in u for u in urls))
 
 
-class TestHarnessAgentMultiMessageFormat(unittest.TestCase):
+class TestEndUserHarnessAgentMultiMessageFormat(unittest.TestCase):
   """step() must produce multi-message conversation history matching
-  LLM Agent's iterative format: AI(tool_calls) → Tool(result) → AI(content).
+  bare harness agent's iterative format: AI(tool_calls) → Tool(result) → AI(content).
   This ensures log_openai renders Function call before String content."""
 
   def _make_agent(self, harness_type="opencode"):
     config = {
-        "agent_type": "harness_agent",
+        "agent_type": "end_user_harness_agent",
         "model": "gemini_3_1_pro_high",
         "harness_type": harness_type,
         "harness_url": "http://localhost:4096",
         "harness_control_url": "http://localhost:7018",
         "harness_token": "test-token",
     }
-    return _harness_agent(config, tools=["gridwell_mail", "contacts"])
+    return _end_user_harness_agent(config, tools=["gridwell_mail", "contacts"])
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_step_with_tools_appends_intermediate_messages(self, mock_req):
     """When tool calls exist, step() appends AI(tool_calls) + ToolMessages
     to conversation_history before returning AI(content)."""
@@ -1756,7 +1764,7 @@ class TestHarnessAgentMultiMessageFormat(unittest.TestCase):
     self.assertTrue(response_dict["function_call"])
     self.assertEqual(len(response_dict["function_responses"]), 2)
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_step_without_tools_no_intermediate_messages(self, mock_req):
     """When no tool calls, step() returns AI(content) with no
     intermediate messages appended."""
@@ -1786,7 +1794,7 @@ class TestHarnessAgentMultiMessageFormat(unittest.TestCase):
     self.assertEqual(len(model_response.tool_calls), 0)
     self.assertFalse(response_dict["function_call"])
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_multiturn_keeps_turns_separate(self, mock_req):
     """Each step() call appends only its own turn's intermediate messages.
     Tool calls from turn 1 must not leak into turn 2's messages."""
@@ -1844,10 +1852,10 @@ class TestHarnessAgentMultiMessageFormat(unittest.TestCase):
     self.assertEqual(turn2_ai_c1.tool_calls[0]["name"], "contacts_list")
     self.assertEqual(turn2_ai_c2.tool_calls[0]["name"], "contacts_search")
 
-  @patch("multiverse.agents.harness_agent.requests")
-  def test_serialized_format_matches_llm_agent(self, mock_req):
+  @patch("multiverse.agents.end_user_harness_agent.requests")
+  def test_serialized_format_matches_bare_harness_agent(self, mock_req):
     """After messages_to_dict, the format should produce the same
-    ordering as LLM Agent: Function call before String content."""
+    ordering as bare harness agent: Function call before String content."""
     from multiverse.providers.messages import messages_to_dict
 
     agent = self._make_agent()
@@ -1896,10 +1904,10 @@ class TestHarnessAgentMultiMessageFormat(unittest.TestCase):
     self.assertGreater(ai1_idx, tool0_idx)
 
 
-class TestHarnessAgentOpenCodeTimeout(unittest.TestCase):
+class TestEndUserHarnessAgentOpenCodeTimeout(unittest.TestCase):
   """OpenCode session deadlines retain typed infrastructure evidence."""
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_opencode_structured_unknown_error_is_unscored_without_prose_guessing(
       self, mock_req
   ):
@@ -1907,9 +1915,9 @@ class TestHarnessAgentOpenCodeTimeout(unittest.TestCase):
     import requests as real_requests
 
     mock_req.Timeout = real_requests.Timeout
-    agent = _harness_agent(
+    agent = _end_user_harness_agent(
         {
-            "agent_type": "harness_agent",
+            "agent_type": "end_user_harness_agent",
             "model": "gemini_3_1_pro_high",
             "harness_type": "opencode",
             "harness_url": "http://localhost:4096",
@@ -1957,15 +1965,15 @@ class TestHarnessAgentOpenCodeTimeout(unittest.TestCase):
       agent.step([HumanMessage(content="hello")])
     self.assertEqual(raised.exception.error_kind, "opencode_unknown_error")
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_opencode_structured_summary_tool_denial_is_unscored(self, mock_req):
     """A source-owned failed terminal is unscored even when blame is unclear."""
     import requests as real_requests
 
     mock_req.Timeout = real_requests.Timeout
-    agent = _harness_agent(
+    agent = _end_user_harness_agent(
         {
-            "agent_type": "harness_agent",
+            "agent_type": "end_user_harness_agent",
             "model": "gemini_3_1_pro_high",
             "harness_type": "opencode",
             "harness_url": "http://localhost:4096",
@@ -2014,19 +2022,19 @@ class TestHarnessAgentOpenCodeTimeout(unittest.TestCase):
       agent.step([HumanMessage(content="hello")])
     self.assertEqual(raised.exception.error_kind, "opencode_unknown_error")
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_opencode_timeout_raises(self, mock_req):
     import requests as real_requests
 
     mock_req.Timeout = real_requests.Timeout
     config = {
-        "agent_type": "harness_agent",
+        "agent_type": "end_user_harness_agent",
         "model": "gemini_3_1_pro_high",
         "harness_type": "opencode",
         "harness_url": "http://localhost:4096",
         "harness_control_url": "http://localhost:7018",
     }
-    agent = _harness_agent(config, tools=["gridwell_mail"])
+    agent = _end_user_harness_agent(config, tools=["gridwell_mail"])
 
     # First call (session create) succeeds; message POST raises Timeout.
     session_resp = MagicMock(
@@ -2055,19 +2063,19 @@ class TestHarnessAgentOpenCodeTimeout(unittest.TestCase):
       agent.step([HumanMessage(content="hello")])
     self.assertEqual(ctx.exception.error_kind, "turn_deadline_no_progress")
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_opencode_normal_response_no_raise(self, mock_req):
     import requests as real_requests
 
     mock_req.Timeout = real_requests.Timeout
     config = {
-        "agent_type": "harness_agent",
+        "agent_type": "end_user_harness_agent",
         "model": "gemini_3_1_pro_high",
         "harness_type": "opencode",
         "harness_url": "http://localhost:4096",
         "harness_control_url": "http://localhost:7018",
     }
-    agent = _harness_agent(config, tools=["gridwell_mail"])
+    agent = _end_user_harness_agent(config, tools=["gridwell_mail"])
 
     session_resp = MagicMock(
         status_code=200,
@@ -2105,16 +2113,16 @@ class TestHarnessAgentOpenCodeTimeout(unittest.TestCase):
         {"source": "opencode", "status": "completed", "provider": "google"},
     )
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_opencode_completed_empty_response_keeps_normal_terminal(
       self, mock_req
   ):
     import requests as real_requests
 
     mock_req.Timeout = real_requests.Timeout
-    agent = _harness_agent(
+    agent = _end_user_harness_agent(
         {
-            "agent_type": "harness_agent",
+            "agent_type": "end_user_harness_agent",
             "model": "gemini_3_1_pro_high",
             "harness_type": "opencode",
             "harness_url": "http://localhost:4096",
@@ -2161,14 +2169,14 @@ class TestHarnessAgentOpenCodeTimeout(unittest.TestCase):
     self.assertEqual(response_dict["usage"]["model_calls"], 1)
     self.assertIs(response_dict["usage"]["model_calls_complete"], True)
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_opencode_nonretryable_api_error_is_unscored(self, mock_req):
     import requests as real_requests
 
     mock_req.Timeout = real_requests.Timeout
-    agent = _harness_agent(
+    agent = _end_user_harness_agent(
         {
-            "agent_type": "harness_agent",
+            "agent_type": "end_user_harness_agent",
             "model": "gemini_3_1_pro_high",
             "harness_type": "opencode",
             "harness_url": "http://localhost:4096",
@@ -2217,14 +2225,14 @@ class TestHarnessAgentOpenCodeTimeout(unittest.TestCase):
         raised.exception.error_kind, "opencode_api_error_unclassified"
     )
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_opencode_message_aborted_is_unresolved(self, mock_req):
     import requests as real_requests
 
     mock_req.Timeout = real_requests.Timeout
-    agent = _harness_agent(
+    agent = _end_user_harness_agent(
         {
-            "agent_type": "harness_agent",
+            "agent_type": "end_user_harness_agent",
             "model": "gemini_3_1_pro_high",
             "harness_type": "opencode",
             "harness_url": "http://localhost:4096",
@@ -2270,16 +2278,16 @@ class TestHarnessAgentOpenCodeTimeout(unittest.TestCase):
     self.assertEqual(raised.exception.phase, "opencode_terminal")
     self.assertEqual(raised.exception.provider, "google")
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_opencode_structured_rate_limit_remains_transient(self, mock_req):
     import requests as real_requests
 
     from multiverse.exceptions import ProviderInfrastructureError
 
     mock_req.Timeout = real_requests.Timeout
-    agent = _harness_agent(
+    agent = _end_user_harness_agent(
         {
-            "agent_type": "harness_agent",
+            "agent_type": "end_user_harness_agent",
             "model": "gemini_3_1_pro_high",
             "harness_type": "opencode",
             "harness_url": "http://localhost:4096",
@@ -2327,7 +2335,7 @@ class TestHarnessAgentOpenCodeTimeout(unittest.TestCase):
     self.assertEqual(ctx.exception.disposition, "transient_infra")
     self.assertEqual(ctx.exception.http_status, 429)
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_opencode_unknown_terminal_is_unscored_without_prose_guessing(
       self, mock_req
   ):
@@ -2342,9 +2350,9 @@ class TestHarnessAgentOpenCodeTimeout(unittest.TestCase):
     import requests as real_requests
 
     mock_req.Timeout = real_requests.Timeout
-    agent = _harness_agent(
+    agent = _end_user_harness_agent(
         {
-            "agent_type": "harness_agent",
+            "agent_type": "end_user_harness_agent",
             "model": "gemini_3_1_pro_high",
             "harness_type": "opencode",
             "harness_url": "http://localhost:4096",
@@ -2391,22 +2399,22 @@ class TestHarnessAgentOpenCodeTimeout(unittest.TestCase):
       agent.step([HumanMessage(content="hello")])
     self.assertEqual(raised.exception.error_kind, "opencode_unknown_error")
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_opencode_exact_timeout_terminal_is_transient_infra(self, mock_req):
     """The one narrow, verified exception to the rule above.
 
     Both retained-evidence Kimi UnknownError samples carried this exact,
     unparameterized OpenCode-owned string -- not a substring or a heuristic
-    keyword match. Covering it through the full HarnessAgent.step() path
+    keyword match. Covering it through the full EndUserHarnessAgent.step() path
     (not just OpenCodeTurnRuntime.execute directly) so this integration
     entry point cannot silently regress again.
     """
     import requests as real_requests
 
     mock_req.Timeout = real_requests.Timeout
-    agent = _harness_agent(
+    agent = _end_user_harness_agent(
         {
-            "agent_type": "harness_agent",
+            "agent_type": "end_user_harness_agent",
             "model": "gemini_3_1_pro_high",
             "harness_type": "opencode",
             "harness_url": "http://localhost:4096",
@@ -2450,7 +2458,7 @@ class TestHarnessAgentOpenCodeTimeout(unittest.TestCase):
     self.assertEqual(raised.exception.disposition, "transient_infra")
     self.assertEqual(raised.exception.error_kind, "timeout")
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_opencode_archived_schema_prose_cannot_become_setup_infra(
       self, mock_req
   ):
@@ -2458,9 +2466,9 @@ class TestHarnessAgentOpenCodeTimeout(unittest.TestCase):
     import requests as real_requests
 
     mock_req.Timeout = real_requests.Timeout
-    agent = _harness_agent(
+    agent = _end_user_harness_agent(
         {
-            "agent_type": "harness_agent",
+            "agent_type": "end_user_harness_agent",
             "model": "gemini_3_1_pro_high",
             "harness_type": "opencode",
             "harness_url": "http://localhost:4096",
@@ -2518,23 +2526,23 @@ class TestHarnessAgentOpenCodeTimeout(unittest.TestCase):
     )
 
 
-class TestHarnessAgentOpenClawTimeout(unittest.TestCase):
+class TestEndUserHarnessAgentOpenClawTimeout(unittest.TestCase):
   """OpenClaw session deadlines require trusted progress evidence."""
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_openclaw_timeout_raises(self, mock_req):
     import requests as real_requests
 
     mock_req.Timeout = real_requests.Timeout
     config = {
-        "agent_type": "harness_agent",
+        "agent_type": "end_user_harness_agent",
         "model": "gemini_3_1_pro_high",
         "harness_type": "openclaw",
         "harness_url": "http://localhost:18789",
         "harness_control_url": "http://localhost:7018",
         "harness_token": "tok",
     }
-    agent = _harness_agent(config, tools=["gridwell_mail"])
+    agent = _end_user_harness_agent(config, tools=["gridwell_mail"])
 
     mock_req.post.side_effect = real_requests.Timeout()
     _ack_call_log_reset(mock_req)
@@ -2544,23 +2552,23 @@ class TestHarnessAgentOpenClawTimeout(unittest.TestCase):
     self.assertEqual(ctx.exception.error_kind, "turn_deadline_no_progress")
 
 
-class TestHarnessAgentResponseCannotSelfSkip(unittest.TestCase):
+class TestEndUserHarnessAgentResponseCannotSelfSkip(unittest.TestCase):
   """Model response prose cannot select benchmark infrastructure status."""
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_openclaw_rate_limit_prose_is_not_infra_marked(self, mock_req):
     import requests as real_requests
 
     mock_req.Timeout = real_requests.Timeout
     config = {
-        "agent_type": "harness_agent",
+        "agent_type": "end_user_harness_agent",
         "model": "gemini_3_1_pro_high",
         "harness_type": "openclaw",
         "harness_url": "http://localhost:18789",
         "harness_control_url": "http://localhost:7018",
         "harness_token": "tok",
     }
-    agent = _harness_agent(config, tools=["gridwell_mail"])
+    agent = _end_user_harness_agent(config, tools=["gridwell_mail"])
 
     mock_req.post.return_value = MagicMock(
         status_code=200,
@@ -2589,17 +2597,17 @@ class TestHarnessAgentResponseCannotSelfSkip(unittest.TestCase):
 
     self.assertFalse(is_infra_marked_error(response.content))
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_openclaw_normal_response_no_raise(self, mock_req):
     config = {
-        "agent_type": "harness_agent",
+        "agent_type": "end_user_harness_agent",
         "model": "gemini_3_1_pro_high",
         "harness_type": "openclaw",
         "harness_url": "http://localhost:18789",
         "harness_control_url": "http://localhost:7018",
         "harness_token": "tok",
     }
-    agent = _harness_agent(config, tools=["gridwell_mail"])
+    agent = _end_user_harness_agent(config, tools=["gridwell_mail"])
 
     mock_req.post.return_value = MagicMock(
         status_code=200,
@@ -2615,14 +2623,14 @@ class TestHarnessAgentResponseCannotSelfSkip(unittest.TestCase):
       resp, _ = agent.step([HumanMessage(content="hello")])
     self.assertEqual(resp.content, "Done!")
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_openclaw_bad_request_terminal_is_unscored(self, mock_req):
     import requests as real_requests
 
     mock_req.Timeout = real_requests.Timeout
-    agent = _harness_agent(
+    agent = _end_user_harness_agent(
         {
-            "agent_type": "harness_agent",
+            "agent_type": "end_user_harness_agent",
             "model": "gemini_3_1_pro_high",
             "harness_type": "openclaw",
             "harness_url": "http://localhost:18789",
@@ -2655,16 +2663,16 @@ class TestHarnessAgentResponseCannotSelfSkip(unittest.TestCase):
       agent.step([HumanMessage(content="hello")])
     self.assertEqual(raised.exception.error_kind, "openclaw_error_unclassified")
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_openclaw_structured_rate_limit_remains_transient(self, mock_req):
     import requests as real_requests
 
     from multiverse.exceptions import ProviderInfrastructureError
 
     mock_req.Timeout = real_requests.Timeout
-    agent = _harness_agent(
+    agent = _end_user_harness_agent(
         {
-            "agent_type": "harness_agent",
+            "agent_type": "end_user_harness_agent",
             "model": "gemini_3_1_pro_high",
             "harness_type": "openclaw",
             "harness_url": "http://localhost:18789",
@@ -2699,21 +2707,21 @@ class TestHarnessAgentResponseCannotSelfSkip(unittest.TestCase):
     self.assertEqual(ctx.exception.http_status, 429)
 
 
-class TestHarnessAgentModelProse(unittest.TestCase):
+class TestEndUserHarnessAgentModelProse(unittest.TestCase):
   """Model-authored prose cannot select any benchmark outcome."""
 
   def _make_agent(self, harness_type="openclaw"):
     config = {
-        "agent_type": "harness_agent",
+        "agent_type": "end_user_harness_agent",
         "model": "gemini_3_1_pro_high",
         "harness_type": harness_type,
         "harness_url": "http://localhost:18789",
         "harness_control_url": "http://localhost:7018",
         "harness_token": "tok",
     }
-    return _harness_agent(config, tools=["gridwell_mail"])
+    return _end_user_harness_agent(config, tools=["gridwell_mail"])
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_transient_infra_prose_passes_through(self, mock_req):
     agent = self._make_agent("openclaw")
 
@@ -2739,7 +2747,7 @@ class TestHarnessAgentModelProse(unittest.TestCase):
         response.content, "Some confusing body the gate flags as 503."
     )
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_auth_prose_passes_through(self, mock_req):
     """Even plausible auth prose has no trusted outcome authority."""
     agent = self._make_agent("openclaw")
@@ -2758,7 +2766,7 @@ class TestHarnessAgentModelProse(unittest.TestCase):
       response, _ = agent.step([HumanMessage(content="hello")])
     self.assertEqual(response.content, "auth body")
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_context_window_prose_passes_through(self, mock_req):
     """Only a source-owned terminal marker can prove context exhaustion."""
     agent = self._make_agent("openclaw")
@@ -2787,7 +2795,7 @@ class TestHarnessAgentModelProse(unittest.TestCase):
       response, _ = agent.step([HumanMessage(content="hello")])
     self.assertIn("Context overflow", response.content)
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_normal_prose_passes_through(self, mock_req):
     agent = self._make_agent("openclaw")
 
@@ -2805,7 +2813,7 @@ class TestHarnessAgentModelProse(unittest.TestCase):
       resp, _ = agent.step([HumanMessage(content="hello")])
     self.assertEqual(resp.content, "Done!")
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_response_mentioning_rate_limit_does_not_raise(self, mock_req):
     """A legitimate response mentioning 'rate limit' must NOT raise.
 
@@ -2839,20 +2847,20 @@ class TestHarnessAgentModelProse(unittest.TestCase):
 
 
 class TestAgentFactory(unittest.TestCase):
-  """agent_factory must recognize harness_agent."""
+  """agent_factory must recognize end_user_harness_agent."""
 
-  def test_create_harness_agent(self):
+  def test_create_end_user_harness_agent(self):
     from multiverse.agents.agent_factory import create_agent
 
     config = {
-        "agent_type": "harness_agent",
+        "agent_type": "end_user_harness_agent",
         "model": "test",
         "harness_type": "opencode",
         "harness_url": "http://localhost:4096",
         "harness_control_url": "http://localhost:7018",
     }
     agent = create_agent(_with_system_prompt_digest(config), ["gridwell_mail"])
-    self.assertIsInstance(agent, HarnessAgent)
+    self.assertIsInstance(agent, EndUserHarnessAgent)
 
   def test_unknown_agent_raises(self):
     from multiverse.agents.agent_factory import create_agent
@@ -3199,14 +3207,14 @@ class TestNativeTurnsCoverTrustedCalls(unittest.TestCase):
         )
     )
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_step_fails_closed_when_native_trace_omits_trusted_call(
       self, mock_requests
   ):
     _ack_call_log_reset(mock_requests)
-    agent = _harness_agent(
+    agent = _end_user_harness_agent(
         {
-            "agent_type": "harness_agent",
+            "agent_type": "end_user_harness_agent",
             "model": "gemini_3_1_pro_high",
             "harness_type": "opencode",
             "harness_url": "http://localhost:4096",
@@ -3292,16 +3300,16 @@ class TestNativeTurnsCoverTrustedCalls(unittest.TestCase):
     self.assertEqual(diagnostics["parallel_grouping"], "unavailable")
     self.assertEqual(diagnostics["native_trace_reconciliation"], "refused")
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_step_fails_closed_when_trusted_log_is_incomplete(
       self, mock_requests
   ):
     """A captured-but-unreconciled trace may only fall back to a COMPLETE
     trusted log; a call without its paired result still fails closed."""
     _ack_call_log_reset(mock_requests)
-    agent = _harness_agent(
+    agent = _end_user_harness_agent(
         {
-            "agent_type": "harness_agent",
+            "agent_type": "end_user_harness_agent",
             "model": "gemini_3_1_pro_high",
             "harness_type": "opencode",
             "harness_url": "http://localhost:4096",
@@ -3516,7 +3524,7 @@ class TestNativeTurnsCoverTrustedCalls(unittest.TestCase):
     self.assertEqual(reconciled[0]["calls"], [])
     self.assertEqual(reconciled[0]["native_activity"], turns[0]["calls"])
     history = []
-    HarnessAgent.__new__(HarnessAgent)._append_turns_to_history(
+    EndUserHarnessAgent.__new__(EndUserHarnessAgent)._append_turns_to_history(
         history, reconciled
     )
     self.assertEqual(len(history), 1)
@@ -3549,7 +3557,7 @@ class TestAppendTurnsToHistory(unittest.TestCase):
   """Native turns become scorer-visible semantic call groups."""
 
   def _agent(self):
-    return HarnessAgent.__new__(HarnessAgent)
+    return EndUserHarnessAgent.__new__(EndUserHarnessAgent)
 
   def test_parallel_batch_is_one_ai_message_with_n_calls(self):
     turns = [{
@@ -3697,7 +3705,7 @@ class TestGetTurnsHermes(unittest.TestCase):
     """Build a hermes agent with a stubbed /turn_log response and a call_log
     seeded into the execution context. `call_log` is a list of
     (name, args, id, result) tuples in execution order."""
-    agent = HarnessAgent.__new__(HarnessAgent)
+    agent = EndUserHarnessAgent.__new__(EndUserHarnessAgent)
     agent._harness_type = "hermes"
     from multiverse.harnesses.hermes.backend import HermesTurnRuntime
 
@@ -3720,7 +3728,7 @@ class TestGetTurnsHermes(unittest.TestCase):
     return agent
 
   def _patched_get(self):
-    """Patch harness_agent.requests.get to return self._turn_log as JSON."""
+    """Patch end_user_harness_agent.requests.get to return self._turn_log as JSON."""
     records = []
     for index, item in enumerate(self._turn_log):
       record = dict(item)
@@ -3742,7 +3750,7 @@ class TestGetTurnsHermes(unittest.TestCase):
         "turns": records,
     }
     return patch(
-        "multiverse.agents.harness_agent.requests.get",
+        "multiverse.agents.end_user_harness_agent.requests.get",
         return_value=resp,
     )
 
@@ -4004,7 +4012,7 @@ class TestGetTurnsOpenclaw(unittest.TestCase):
     with open(os.path.join(sdir, "sess.jsonl"), "w") as f:
       for rec in records:
         f.write(json.dumps(rec) + "\n")
-    agent = HarnessAgent.__new__(HarnessAgent)
+    agent = EndUserHarnessAgent.__new__(EndUserHarnessAgent)
     agent._harness_type = "openclaw"
     agent._openclaw_runtime = _openclaw_runtime(config_dir=tmp)
     agent._execution_context = HarnessToolExecutionContext()
@@ -4101,7 +4109,7 @@ class TestGetTurnsOpenclawSecured(unittest.TestCase):
     with open(transcript, "w") as fh:
       for record in records:
         fh.write(json.dumps(record) + "\n")
-    agent = HarnessAgent.__new__(HarnessAgent)
+    agent = EndUserHarnessAgent.__new__(EndUserHarnessAgent)
     agent._harness_type = "openclaw"
     agent._openclaw_runtime = _openclaw_runtime(
         sessions_dir=tmp,
@@ -5316,7 +5324,7 @@ class TestGetTurnsOpenclawSecured(unittest.TestCase):
     with self.assertRaisesRegex(NativeTraceInfraError, "transcript_unreadable"):
       agent._get_turns_openclaw()
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_retrieve_requires_complete_gateway_evidence(self, mock_requests):
     agent = self._agent(self._records())
     mock_requests.get.return_value = MagicMock(
@@ -5354,7 +5362,7 @@ class TestCountOpenclawAssistantMessages(unittest.TestCase):
     with open(os.path.join(sdir, "sess.jsonl"), "w") as f:
       for rec in records:
         f.write(json.dumps(rec) + "\n")
-    agent = HarnessAgent.__new__(HarnessAgent)
+    agent = EndUserHarnessAgent.__new__(EndUserHarnessAgent)
     agent._harness_type = "openclaw"
     agent._openclaw_runtime = _openclaw_runtime(config_dir=tmp)
     agent._execution_context = HarnessToolExecutionContext()
@@ -5393,7 +5401,7 @@ class TestCountOpenclawAssistantMessages(unittest.TestCase):
 
   def test_returns_zero_when_no_transcript(self):
     tmp = tempfile.mkdtemp()
-    agent = HarnessAgent.__new__(HarnessAgent)
+    agent = EndUserHarnessAgent.__new__(EndUserHarnessAgent)
     agent._harness_type = "openclaw"
     agent._openclaw_runtime = _openclaw_runtime(config_dir=tmp)
     self.assertEqual(agent._openclaw_runtime.count_assistant_messages(), 0)
@@ -5403,7 +5411,7 @@ class TestGetTurnsOpencode(unittest.TestCase):
   """_get_turns_opencode groups tool parts by `step-start` markers — tool
   parts within one step are a parallel batch."""
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_step_start_grouping(self, mock_requests):
     messages = [
         {"info": {"role": "user"}, "parts": [{"type": "text", "text": "go"}]},
@@ -5450,7 +5458,7 @@ class TestGetTurnsOpencode(unittest.TestCase):
     resp.json.return_value = messages
     mock_requests.get.return_value = resp
 
-    agent = HarnessAgent.__new__(HarnessAgent)
+    agent = EndUserHarnessAgent.__new__(EndUserHarnessAgent)
     agent._harness_type = "opencode"
     from multiverse.harnesses.opencode.backend import OpenCodeTurnRuntime
 
@@ -5486,7 +5494,7 @@ class TestPartialTrajectoryRecoveryOnTimeout(unittest.TestCase):
   result file ends up with only system+human messages and no record of
   what the agent was doing for the 10 minutes before the budget hit."""
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_opencode_timeout_recovers_trajectory_and_aborts(self, mock_req):
     """OpenCode timeout path: abort the session, then GET /message and
     rebuild per-turn AI/Tool messages from the parts payload."""
@@ -5494,13 +5502,13 @@ class TestPartialTrajectoryRecoveryOnTimeout(unittest.TestCase):
 
     mock_req.Timeout = real_requests.Timeout
     config = {
-        "agent_type": "harness_agent",
+        "agent_type": "end_user_harness_agent",
         "model": "gemini_3_1_pro_high",
         "harness_type": "opencode",
         "harness_url": "http://localhost:4096",
         "harness_control_url": "http://localhost:7018",
     }
-    agent = _harness_agent(config, tools=["gridwell_mail"])
+    agent = _end_user_harness_agent(config, tools=["gridwell_mail"])
 
     session_resp = MagicMock(
         status_code=200,
@@ -5604,7 +5612,7 @@ class TestPartialTrajectoryRecoveryOnTimeout(unittest.TestCase):
     # cannot prove that another generation was not in flight at abort.
     self.assertIs(agent._last_usage["model_calls_complete"], False)
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_openclaw_timeout_recovers_trajectory_and_aborts(self, mock_req):
     """OpenClaw timeout path: POST /budget/abort, then parse the session
     JSONL transcript to recover per-turn AI/Tool messages."""
@@ -5668,7 +5676,7 @@ class TestPartialTrajectoryRecoveryOnTimeout(unittest.TestCase):
         f.write(json.dumps(rec) + "\n")
 
     config = {
-        "agent_type": "harness_agent",
+        "agent_type": "end_user_harness_agent",
         "model": "gemini_3_1_pro_high",
         "harness_type": "openclaw",
         "harness_url": "http://localhost:18789",
@@ -5676,7 +5684,7 @@ class TestPartialTrajectoryRecoveryOnTimeout(unittest.TestCase):
         "harness_token": "tok",
         "openclaw_config_dir": tmp,
     }
-    agent = _harness_agent(config, tools=["gridwell_mail"])
+    agent = _end_user_harness_agent(config, tools=["gridwell_mail"])
 
     # POST sequence: 1) /v1/chat/completions (timeout) 2) /budget/abort
     abort_resp = MagicMock(status_code=200, raise_for_status=MagicMock())
@@ -5716,7 +5724,7 @@ class TestPartialTrajectoryRecoveryOnTimeout(unittest.TestCase):
     self.assertEqual(tool_msgs[0].tool_call_id, "tc1")
     self.assertIn("alice", tool_msgs[0].content)
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_openhands_send_raise_still_recovers_trajectory(self, mock_req):
     """When OpenHands' send raises (timeout / SDK error), step() must
     still call _get_turns_openhands using whatever events its runtime captured
@@ -5736,12 +5744,12 @@ class TestPartialTrajectoryRecoveryOnTimeout(unittest.TestCase):
     )
 
     config = {
-        "agent_type": "harness_agent",
+        "agent_type": "end_user_harness_agent",
         "model": "gemini_3_1_pro_high",
         "harness_type": "openhands",
         "harness_control_url": "http://localhost:7018",
     }
-    agent = _harness_agent(config, tools=["gridwell_mail"])
+    agent = _end_user_harness_agent(config, tools=["gridwell_mail"])
 
     canned_turns = [{
         "text": "drafting the email",
@@ -5902,13 +5910,13 @@ class TestCountsFromHistory(unittest.TestCase):
     self.assertEqual(step_and_api_call_counts_from_history(None), (0, 0))
 
 
-class TestHarnessAgentHermes(unittest.TestCase):
+class TestEndUserHarnessAgentHermes(unittest.TestCase):
   """Hermes runs as a sibling docker container; `_send_to_hermes` invokes
   it via subprocess (`docker exec`)."""
 
   def _make_agent(self, **extra):
     config = {
-        "agent_type": "harness_agent",
+        "agent_type": "end_user_harness_agent",
         "model": "gemini_3_1_pro_high",
         "harness_type": "hermes",
         "harness_control_url": "http://localhost:7018",
@@ -5916,7 +5924,7 @@ class TestHarnessAgentHermes(unittest.TestCase):
         "harness_container": "hermes-w0",
         **extra,
     }
-    return _harness_agent(config, tools=["gridwell_mail"])
+    return _end_user_harness_agent(config, tools=["gridwell_mail"])
 
   def _mock_empty_call_log_and_trace(self, mock_requests):
     call_log = MagicMock(status_code=200)
@@ -5965,7 +5973,7 @@ class TestHarnessAgentHermes(unittest.TestCase):
     ):
       return agent.step([HumanMessage(content="hello")])
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_typed_auth_error_survives_call_log_recovery_failure(
       self, mock_requests
   ):
@@ -5984,7 +5992,7 @@ class TestHarnessAgentHermes(unittest.TestCase):
     self.assertIs(raised.exception, original)
     self.assertEqual(raised.exception.disposition, "setup_infra")
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_typed_rate_limit_survives_native_trace_recovery_failure(
       self, mock_requests
   ):
@@ -6003,7 +6011,7 @@ class TestHarnessAgentHermes(unittest.TestCase):
     self.assertIs(raised.exception, original)
     self.assertEqual(raised.exception.disposition, "transient_infra")
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_typed_internal_failure_survives_trace_recovery_failure(
       self, mock_requests
   ):
@@ -6019,7 +6027,7 @@ class TestHarnessAgentHermes(unittest.TestCase):
     self.assertIs(raised.exception, original)
     self.assertEqual(raised.exception.error_kind, "terminal_record_missing")
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_trace_failure_blocks_successful_send(self, mock_requests):
     with self.assertRaisesRegex(NativeTraceInfraError, "call_log_unavailable"):
       self._step_with_recovery_outcomes(
@@ -6028,7 +6036,7 @@ class TestHarnessAgentHermes(unittest.TestCase):
           retrieve_outcome=NativeTraceInfraError("call_log_unavailable"),
       )
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_typed_unscored_call_log_outcome_survives_successful_send(
       self, mock_requests
   ):
@@ -6047,7 +6055,7 @@ class TestHarnessAgentHermes(unittest.TestCase):
 
     self.assertIs(raised.exception, original)
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_trace_failure_blocks_untyped_send_error(self, mock_requests):
     original = RuntimeError("Harness server failed to start on :7260")
     with self.assertRaisesRegex(
@@ -6059,7 +6067,7 @@ class TestHarnessAgentHermes(unittest.TestCase):
           native_outcome=NativeTraceInfraError("native_trace_unavailable"),
       )
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_security_failure_wins_over_typed_provider_error(self, mock_requests):
     original = ProviderInfrastructureError(
         provider="google",
@@ -6074,7 +6082,7 @@ class TestHarnessAgentHermes(unittest.TestCase):
           retrieve_outcome=HarnessSecurityError("native_trace_mismatch"),
       )
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_untyped_call_log_reset_failure_is_unresolved(self, mock_requests):
     mock_requests.delete.side_effect = OSError("reset unavailable")
     agent = self._make_agent()
@@ -6086,7 +6094,7 @@ class TestHarnessAgentHermes(unittest.TestCase):
     self.assertEqual(agent._last_usage["model_calls"], 0)
     self.assertIs(agent._last_usage["model_calls_complete"], True)
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_successful_but_unacknowledged_call_log_reset_is_unresolved(
       self, mock_requests
   ):
@@ -6103,7 +6111,7 @@ class TestHarnessAgentHermes(unittest.TestCase):
     self.assertEqual(agent._last_usage["model_calls"], 0)
     self.assertIs(agent._last_usage["model_calls_complete"], True)
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_untyped_call_log_fetch_failure_is_unresolved(self, mock_requests):
     mock_requests.get.side_effect = OSError("offline")
     agent = self._make_agent()
@@ -6113,7 +6121,7 @@ class TestHarnessAgentHermes(unittest.TestCase):
     ):
       agent._retrieve_tool_calls()
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_call_log_reset_auth_status_is_setup(self, mock_requests):
     mock_requests.delete.return_value = MagicMock(status_code=401)
     agent = self._make_agent()
@@ -6124,7 +6132,7 @@ class TestHarnessAgentHermes(unittest.TestCase):
     self.assertEqual(raised.exception.error_kind, "control_authentication")
     self.assertEqual(raised.exception.http_status, 401)
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_call_log_fetch_retryable_status_is_transient(self, mock_requests):
     mock_requests.get.return_value = MagicMock(status_code=503)
     agent = self._make_agent()
@@ -6132,7 +6140,7 @@ class TestHarnessAgentHermes(unittest.TestCase):
     with self.assertRaisesRegex(NativeTraceInfraError, "call_log_unavailable"):
       agent._retrieve_tool_calls()
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_call_log_fetch_unknown_4xx_is_unresolved(self, mock_requests):
     mock_requests.get.return_value = MagicMock(status_code=404)
     agent = self._make_agent()
@@ -6142,7 +6150,7 @@ class TestHarnessAgentHermes(unittest.TestCase):
     ):
       agent._retrieve_tool_calls()
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_hermes_rejects_malformed_call_log_entry_before_mutation(
       self, mock_requests
   ):
@@ -6168,7 +6176,7 @@ class TestHarnessAgentHermes(unittest.TestCase):
       agent._retrieve_tool_calls()
     self.assertEqual(agent._execution_context.tool_calls, [])
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_hermes_rejects_missing_duplicate_ids_or_missing_result(
       self, mock_requests
   ):
@@ -6198,7 +6206,7 @@ class TestHarnessAgentHermes(unittest.TestCase):
         agent._retrieve_tool_calls()
       self.assertEqual(agent._execution_context.tool_calls, [])
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_hermes_requires_exact_consistent_call_log_envelope(
       self, mock_requests
   ):
@@ -6217,7 +6225,7 @@ class TestHarnessAgentHermes(unittest.TestCase):
         agent._retrieve_tool_calls()
       self.assertEqual(agent._execution_context.tool_calls, [])
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   @patch("multiverse.harnesses.hermes.backend.run_hermes_one_shot")
   def test_hermes_happy_path_returns_text(self, mock_hermes, mock_req):
     """`_send_to_hermes` returns the final text Hermes prints."""
@@ -6237,7 +6245,7 @@ class TestHarnessAgentHermes(unittest.TestCase):
     self.assertEqual(response_dict["usage"]["model_calls"], 1)
     self.assertIs(response_dict["usage"]["model_calls_complete"], False)
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   @patch("multiverse.harnesses.hermes.backend.run_hermes_one_shot")
   def test_hermes_uses_native_usage_when_bridge_reports(
       self, mock_hermes, mock_req
@@ -6265,7 +6273,7 @@ class TestHarnessAgentHermes(unittest.TestCase):
     self.assertEqual(response_dict["usage"]["model_calls"], 3)
     self.assertIs(response_dict["usage"]["model_calls_complete"], True)
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   @patch("multiverse.harnesses.hermes.backend.run_hermes_one_shot")
   def test_hermes_nonzero_tokens_with_zero_calls_is_incomplete(
       self, mock_hermes, mock_req
@@ -6289,7 +6297,7 @@ class TestHarnessAgentHermes(unittest.TestCase):
     self.assertEqual(response_dict["usage"]["model_calls"], 1)
     self.assertIs(response_dict["usage"]["model_calls_complete"], False)
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   @patch("multiverse.harnesses.hermes.backend.run_hermes_one_shot")
   def test_hermes_positive_calls_without_tokens_are_exact(
       self, mock_hermes, mock_req
@@ -6432,7 +6440,7 @@ class TestHarnessAgentHermes(unittest.TestCase):
     self.assertEqual(runtime.last_usage["model_calls"], 0)
     self.assertIs(runtime.last_usage["model_calls_complete"], True)
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   @patch("multiverse.harnesses.hermes.backend.run_hermes_one_shot")
   def test_hermes_persists_safe_terminal_response_diagnostics(
       self, mock_hermes, mock_req
@@ -6467,7 +6475,7 @@ class TestHarnessAgentHermes(unittest.TestCase):
       "multiverse.harnesses.hermes.backend.get_hermes_usage",
       return_value={},
   )
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   @patch("multiverse.harnesses.hermes.backend.run_hermes_one_shot")
   def test_hermes_timeout_without_usage_is_unresolved(
       self, mock_hermes, mock_req, _mock_usage
@@ -6526,7 +6534,7 @@ class TestHarnessAgentHermes(unittest.TestCase):
     self.assertEqual(agent._last_usage.get("total_tokens"), 1547855)
     self.assertIs(agent._last_usage.get("model_calls_complete"), False)
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   @patch("multiverse.harnesses.hermes.backend.run_hermes_one_shot")
   def test_hermes_non_zero_exit_raises(self, mock_hermes, mock_req):
     """`docker exec` returning non-zero → RuntimeError surfaces to evaluate.py."""
@@ -6538,7 +6546,7 @@ class TestHarnessAgentHermes(unittest.TestCase):
     with self.assertRaises(RuntimeError):
       agent.step([HumanMessage(content="hello")])
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   @patch("multiverse.harnesses.hermes.backend.run_hermes_one_shot")
   def test_hermes_model_authored_503_prose_passes_through(
       self, mock_hermes, mock_req
@@ -6556,7 +6564,7 @@ class TestHarnessAgentHermes(unittest.TestCase):
         response.content, "Some confusing body the gate flags as 503."
     )
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   @patch("multiverse.harnesses.hermes.backend.run_hermes_one_shot")
   def test_self_improving_does_not_prepend_nudge_to_prompt(
       self, mock_hermes, mock_req
@@ -6577,7 +6585,7 @@ class TestHarnessAgentHermes(unittest.TestCase):
     self.assertNotIn(SELF_IMPROVING_NUDGE, kwargs["prompt"])
     self.assertIn("send an email", kwargs["prompt"])
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   @patch("multiverse.harnesses.hermes.backend.run_hermes_one_shot")
   def test_vanilla_prompt_is_not_nudged(self, mock_hermes, mock_req):
     """Vanilla path MUST NOT see the nudge — otherwise the apples-to-apples
@@ -6828,14 +6836,14 @@ class TestOpenclawUsageStashOnAbort(unittest.TestCase):
 
   def _agent(self):
     config = {
-        "agent_type": "harness_agent",
+        "agent_type": "end_user_harness_agent",
         "model": "gemini_3_1_pro_high",
         "harness_type": "openclaw",
         "harness_url": "http://localhost:4096",
         "harness_control_url": "http://localhost:7018",
         "harness_token": "",
     }
-    return _harness_agent(config, tools=["gridwell_mail"])
+    return _end_user_harness_agent(config, tools=["gridwell_mail"])
 
   def test_stash_records_transcript_count_and_tokens(self):
     agent = self._agent()
@@ -7049,19 +7057,19 @@ class TestOpencodeUsageStashOnAbort(unittest.TestCase):
   would report the default model_calls=1 (or 0) against its real
   generations."""
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_timeout_path_stashes_session_counts(self, mock_req):
     import requests as real_requests
 
     mock_req.Timeout = real_requests.Timeout
     config = {
-        "agent_type": "harness_agent",
+        "agent_type": "end_user_harness_agent",
         "model": "gemini_3_1_pro_high",
         "harness_type": "opencode",
         "harness_url": "http://localhost:4096",
         "harness_control_url": "http://localhost:7018",
     }
-    agent = _harness_agent(config, tools=["gridwell_mail"])
+    agent = _end_user_harness_agent(config, tools=["gridwell_mail"])
 
     session_resp = MagicMock(
         status_code=200,
@@ -7091,16 +7099,16 @@ class TestHarnessToolResultCannotSelfSkip(unittest.TestCase):
 
   def _make_agent(self):
     config = {
-        "agent_type": "harness_agent",
+        "agent_type": "end_user_harness_agent",
         "model": "gemini_3_1_pro_high",
         "harness_type": "opencode",
         "harness_url": "http://localhost:4096",
         "harness_control_url": "http://localhost:7018",
         "harness_token": "",
     }
-    return _harness_agent(config, tools=["gridwell_mail"])
+    return _end_user_harness_agent(config, tools=["gridwell_mail"])
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_echoed_service_unavailable_error_does_not_raise(self, mock_requests):
     agent = self._make_agent()
     mock_requests.post.return_value = MagicMock(
@@ -7141,7 +7149,7 @@ class TestTraceVisibilityTyping(unittest.TestCase):
   leaves out."""
 
   def _agent(self):
-    return HarnessAgent.__new__(HarnessAgent)
+    return EndUserHarnessAgent.__new__(EndUserHarnessAgent)
 
   def test_narration_only_becomes_plain_content(self):
     ch = []
@@ -7231,7 +7239,7 @@ class TestTraceVisibilityTyping(unittest.TestCase):
     with open(os.path.join(sdir, "sess.jsonl"), "w") as f:
       for rec in records:
         f.write(json.dumps(rec) + "\n")
-    agent = HarnessAgent.__new__(HarnessAgent)
+    agent = EndUserHarnessAgent.__new__(EndUserHarnessAgent)
     agent._harness_type = "openclaw"
     agent._openclaw_runtime = _openclaw_runtime(config_dir=tmp)
     agent._execution_context = HarnessToolExecutionContext()
@@ -7240,7 +7248,7 @@ class TestTraceVisibilityTyping(unittest.TestCase):
     self.assertEqual(turns[0]["text"], "reason here")
 
   def test_hermes_turn_log_text_becomes_narration(self):
-    agent = HarnessAgent.__new__(HarnessAgent)
+    agent = EndUserHarnessAgent.__new__(EndUserHarnessAgent)
     agent._harness_type = "hermes"
     from multiverse.harnesses.hermes.backend import HermesTurnRuntime
 
@@ -7275,7 +7283,7 @@ class TestTraceVisibilityTyping(unittest.TestCase):
         }],
     }
     with patch(
-        "multiverse.agents.harness_agent.requests.get",
+        "multiverse.agents.end_user_harness_agent.requests.get",
         return_value=resp,
     ):
       turns = agent._get_native_turns()
@@ -7285,7 +7293,7 @@ class TestTraceVisibilityTyping(unittest.TestCase):
     self.assertEqual(turns[0]["text"], "")
 
   def test_old_unversioned_bridge_trace_is_typed_non_scored_infra(self):
-    agent = HarnessAgent.__new__(HarnessAgent)
+    agent = EndUserHarnessAgent.__new__(EndUserHarnessAgent)
     agent._harness_type = "hermes"
     from multiverse.harnesses.hermes.backend import HermesTurnRuntime
 
@@ -7306,7 +7314,7 @@ class TestTraceVisibilityTyping(unittest.TestCase):
         "turns": [{"turn_id": 0, "name": "a", "args": {}}]
     }
     with patch(
-        "multiverse.agents.harness_agent.requests.get",
+        "multiverse.agents.end_user_harness_agent.requests.get",
         return_value=resp,
     ):
       with self.assertRaisesRegex(
@@ -7319,7 +7327,7 @@ class TestOpencodeOpenhandsProvenanceSplit(unittest.TestCase):
   """OpenCode text parts and OpenHands msg.content are visible narration.
   Reasoning parts and reasoning_content remain hidden from the verifier."""
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_opencode_text_and_reasoning_parts_split(self, mock_requests):
     resp = MagicMock()
     resp.status_code = 200
@@ -7338,7 +7346,7 @@ class TestOpencodeOpenhandsProvenanceSplit(unittest.TestCase):
         ],
     }]
     mock_requests.get.return_value = resp
-    agent = HarnessAgent.__new__(HarnessAgent)
+    agent = EndUserHarnessAgent.__new__(EndUserHarnessAgent)
     agent._harness_type = "opencode"
     from multiverse.harnesses.opencode.backend import OpenCodeTurnRuntime
 
@@ -7374,17 +7382,17 @@ class TestVerifierTransportNeverScores(unittest.TestCase):
 
   def _agent(self):
     config = {
-        "agent_type": "harness_agent",
+        "agent_type": "end_user_harness_agent",
         "model": "test",
         "harness_type": "opencode",
         "harness_url": "http://localhost:4096",
         "harness_control_url": "http://localhost:7018",
     }
-    return _harness_agent(config, tools=["gridwell_mail"])
+    return _end_user_harness_agent(config, tools=["gridwell_mail"])
 
   # --- the two outcomes that MAY score ---
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_completed_pass_still_scores(self, mock_requests):
     mock_requests.post.return_value = MagicMock(
         status_code=200,
@@ -7403,7 +7411,7 @@ class TestVerifierTransportNeverScores(unittest.TestCase):
     )
     self.assertEqual(mock_requests.post.call_args.kwargs["timeout"], 300)
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_completed_failure_still_scores_false(self, mock_requests):
     """A REAL assertion failure must remain a scored False — the infra
     handling must not convert genuine model failures into skips."""
@@ -7441,14 +7449,14 @@ class TestVerifierTransportNeverScores(unittest.TestCase):
     mock_requests.post.side_effect = post
     return clock
 
-  @patch("multiverse.agents.harness_agent.time.sleep")
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.time.sleep")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_read_timeout_repolls_until_shared_budget_then_infra(
       self, mock_requests, mock_sleep
   ):
     """A still-running verifier is re-polled, never scored, for one budget."""
     clock = self._fake_clock(mock_requests)
-    with patch("multiverse.agents.harness_agent.real_clock", clock):
+    with patch("multiverse.agents.end_user_harness_agent.real_clock", clock):
       with self.assertRaises(TransientInfrastructureError) as ctx:
         self._agent().run_final_assertions(["assert True"])
     self.assertEqual(
@@ -7469,8 +7477,8 @@ class TestVerifierTransportNeverScores(unittest.TestCase):
     self.assertEqual(len(execution_ids), 1)
     mock_sleep.assert_not_called()
 
-  @patch("multiverse.agents.harness_agent.time.sleep")
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.time.sleep")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_verdict_after_1034s_scores(self, mock_requests, _mock_sleep):
     """A slow assertion run is scored: its cached verdict arrives on a later
     poll, here after about 1034 seconds."""
@@ -7493,15 +7501,15 @@ class TestVerifierTransportNeverScores(unittest.TestCase):
       return posts(*args, **kwargs)
 
     mock_requests.post.side_effect = post
-    with patch("multiverse.agents.harness_agent.real_clock", clock):
+    with patch("multiverse.agents.end_user_harness_agent.real_clock", clock):
       self.assertEqual(
           self._agent().run_final_assertions(["assert True"]),
           (True, "ok", None),
       )
     self.assertEqual(mock_requests.post.call_count, 5)
 
-  @patch("multiverse.agents.harness_agent.time.sleep")
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.time.sleep")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_connection_failures_stay_attempt_bounded(
       self, mock_requests, mock_sleep
   ):
@@ -7513,8 +7521,8 @@ class TestVerifierTransportNeverScores(unittest.TestCase):
     self.assertEqual(mock_requests.post.call_count, 3)
     self.assertEqual([c.args[0] for c in mock_sleep.call_args_list], [5, 10])
 
-  @patch("multiverse.agents.harness_agent.time.sleep")
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.time.sleep")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_non_2xx_raises(self, mock_requests, _mock_sleep):
     resp = MagicMock(status_code=503)
     resp.raise_for_status.side_effect = HTTPError("503 Server Error")
@@ -7523,7 +7531,7 @@ class TestVerifierTransportNeverScores(unittest.TestCase):
       self._agent().run_final_assertions(["assert True"])
     self.assertEqual(mock_requests.post.call_count, 3)
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_control_auth_rejection_is_setup_not_transient(self, mock_requests):
     mock_requests.post.return_value = MagicMock(status_code=401)
 
@@ -7534,7 +7542,7 @@ class TestVerifierTransportNeverScores(unittest.TestCase):
     self.assertEqual(raised.exception.http_status, 401)
     self.assertEqual(mock_requests.post.call_count, 1)
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_unknown_control_4xx_is_unresolved(self, mock_requests):
     mock_requests.post.return_value = MagicMock(status_code=404)
 
@@ -7547,8 +7555,8 @@ class TestVerifierTransportNeverScores(unittest.TestCase):
     self.assertEqual(raised.exception.http_status, 404)
     self.assertEqual(mock_requests.post.call_count, 1)
 
-  @patch("multiverse.agents.harness_agent.time.sleep")
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.time.sleep")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_unparseable_body_raises(self, mock_requests, _mock_sleep):
     mock_requests.post.return_value = MagicMock(
         status_code=200,
@@ -7562,8 +7570,8 @@ class TestVerifierTransportNeverScores(unittest.TestCase):
     )
     self.assertEqual(mock_requests.post.call_count, 1)
 
-  @patch("multiverse.agents.harness_agent.time.sleep")
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.time.sleep")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_missing_success_key_raises(self, mock_requests, _mock_sleep):
     mock_requests.post.return_value = MagicMock(
         status_code=200,
@@ -7577,8 +7585,8 @@ class TestVerifierTransportNeverScores(unittest.TestCase):
     )
     self.assertEqual(mock_requests.post.call_count, 1)
 
-  @patch("multiverse.agents.harness_agent.time.sleep")
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.time.sleep")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_string_false_is_not_coerced_to_pass(
       self, mock_requests, _mock_sleep
   ):
@@ -7596,9 +7604,9 @@ class TestVerifierTransportNeverScores(unittest.TestCase):
     )
     self.assertEqual(mock_requests.post.call_count, 1)
 
-  @patch("multiverse.agents.harness_agent.watchdog.heartbeat")
-  @patch("multiverse.agents.harness_agent.time.sleep")
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.watchdog.heartbeat")
+  @patch("multiverse.agents.end_user_harness_agent.time.sleep")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_transport_retry_reuses_execution_id_then_succeeds(
       self, mock_requests, mock_sleep, mock_heartbeat
   ):
@@ -7634,8 +7642,8 @@ class TestVerifierTransportNeverScores(unittest.TestCase):
     mock_sleep.assert_called_once_with(5)
     mock_heartbeat.assert_called_once_with()
 
-  @patch("multiverse.agents.harness_agent.time.sleep")
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.time.sleep")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_corrupt_payload_is_unresolved_without_retry(
       self, mock_requests, mock_sleep
   ):
@@ -7665,7 +7673,7 @@ class TestVerifierTransportNeverScores(unittest.TestCase):
     self.assertEqual(mock_requests.post.call_count, 1)
     mock_sleep.assert_not_called()
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_inband_assertion_infra_does_not_retry(self, mock_requests):
     mock_requests.post.return_value = MagicMock(
         status_code=200,
@@ -7686,7 +7694,7 @@ class TestVerifierTransportNeverScores(unittest.TestCase):
     )
     self.assertEqual(mock_requests.post.call_count, 1)
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_structured_assertion_setup_infra_preserves_disposition(
       self, mock_requests
   ):
@@ -7726,7 +7734,7 @@ class TestVerifierTransportNeverScores(unittest.TestCase):
     self.assertEqual(raised.exception.provider_reason, "api_key_invalid")
     self.assertEqual(mock_requests.post.call_count, 1)
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_structured_assertion_unresolved_failure_does_not_score(
       self, mock_requests
   ):
@@ -7756,7 +7764,7 @@ class TestVerifierTransportNeverScores(unittest.TestCase):
     self.assertEqual(raised.exception.phase, "assertion")
     self.assertEqual(mock_requests.post.call_count, 1)
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_execution_binding_conflict_does_not_retry(self, mock_requests):
     mock_requests.post.return_value = MagicMock(status_code=409)
     with self.assertRaises(HarnessSecurityError) as ctx:
@@ -7764,8 +7772,8 @@ class TestVerifierTransportNeverScores(unittest.TestCase):
     self.assertEqual(ctx.exception.error_kind, "assertion_binding_conflict")
     self.assertEqual(mock_requests.post.call_count, 1)
 
-  @patch("multiverse.agents.harness_agent.uuid.uuid4")
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.uuid.uuid4")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_mismatched_execution_id_does_not_retry(
       self, mock_requests, mock_uuid4
   ):
@@ -7789,7 +7797,7 @@ class TestVerifierTransportNeverScores(unittest.TestCase):
     )
     self.assertEqual(mock_requests.post.call_count, 1)
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_watchdog_timeout_is_not_swallowed_by_retry(self, mock_requests):
     mock_requests.post.side_effect = WatchdogTimeout("watchdog fired")
     with self.assertRaises(WatchdogTimeout):
@@ -7798,8 +7806,10 @@ class TestVerifierTransportNeverScores(unittest.TestCase):
 
   # --- DB state capture must be all-or-nothing ---
 
-  @patch("multiverse.agents.harness_agent.requests")
-  @patch("multiverse.agents.harness_agent.time.sleep", return_value=None)
+  @patch("multiverse.agents.end_user_harness_agent.requests")
+  @patch(
+      "multiverse.agents.end_user_harness_agent.time.sleep", return_value=None
+  )
   def test_repeated_partial_db_snapshot_remains_transient_within_one_pass(
       self, _sleep, mock_requests
   ):
@@ -7823,8 +7833,10 @@ class TestVerifierTransportNeverScores(unittest.TestCase):
     self.assertEqual(ctx.exception.failure_subtype, "http_response")
     self.assertIn("contacts", str(ctx.exception))
 
-  @patch("multiverse.agents.harness_agent.requests")
-  @patch("multiverse.agents.harness_agent.time.sleep", return_value=None)
+  @patch("multiverse.agents.end_user_harness_agent.requests")
+  @patch(
+      "multiverse.agents.end_user_harness_agent.time.sleep", return_value=None
+  )
   def test_repeated_snapshot_exception_preserves_transport_subtype(
       self, _sleep, mock_requests
   ):
@@ -7839,8 +7851,10 @@ class TestVerifierTransportNeverScores(unittest.TestCase):
     self.assertEqual(raised.exception.failure_scope, "initial.contacts")
     self.assertEqual(raised.exception.failure_subtype, "readtimeout")
 
-  @patch("multiverse.agents.harness_agent.requests")
-  @patch("multiverse.agents.harness_agent.time.sleep", return_value=None)
+  @patch("multiverse.agents.end_user_harness_agent.requests")
+  @patch(
+      "multiverse.agents.end_user_harness_agent.time.sleep", return_value=None
+  )
   def test_db_snapshot_retries_one_transient_transport_failure(
       self, _sleep, mock_requests
   ):
@@ -7856,7 +7870,7 @@ class TestVerifierTransportNeverScores(unittest.TestCase):
     self.assertEqual(state, {"gridwell_mail": {"a": 1}})
     self.assertEqual(mock_requests.get.call_count, 2)
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_complete_db_snapshot_returns_all_modules(self, mock_requests):
     mock_requests.get.return_value = MagicMock(
         status_code=200, json=MagicMock(return_value={"a": 1})
@@ -7864,7 +7878,7 @@ class TestVerifierTransportNeverScores(unittest.TestCase):
     state = self._agent().get_final_db_state(["gridwell_mail", "contacts"])
     self.assertEqual(sorted(state), ["contacts", "gridwell_mail"])
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_db_snapshot_control_auth_is_setup(self, mock_requests):
     mock_requests.get.return_value = MagicMock(status_code=403)
 
@@ -7874,7 +7888,7 @@ class TestVerifierTransportNeverScores(unittest.TestCase):
     self.assertEqual(raised.exception.error_kind, "control_authentication")
     self.assertEqual(raised.exception.http_status, 403)
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_db_snapshot_invalid_shape_is_unresolved(self, mock_requests):
     mock_requests.get.return_value = MagicMock(
         status_code=200, json=MagicMock(return_value=None)
@@ -7894,18 +7908,18 @@ class TestDbSnapshotTimeout(unittest.TestCase):
   configurable and bounded (config.py).
   """
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_snapshot_fetch_uses_the_configured_timeout(self, mock_requests):
     from multiverse.config import DB_STATE_TIMEOUT_SECONDS
 
     config = {
-        "agent_type": "harness_agent",
+        "agent_type": "end_user_harness_agent",
         "model": "test",
         "harness_type": "opencode",
         "harness_url": "http://localhost:4096",
         "harness_control_url": "http://localhost:7018",
     }
-    agent = _harness_agent(config, tools=["gridwell_mail"])
+    agent = _end_user_harness_agent(config, tools=["gridwell_mail"])
     mock_requests.get.return_value = MagicMock(
         status_code=200,
         content=b"{}",
@@ -7927,9 +7941,9 @@ class TestHermesTurnLogFetchFallback(unittest.TestCase):
   30-45 min rollout); an incomplete trusted log fails closed."""
 
   def _agent(self):
-    return _harness_agent(
+    return _end_user_harness_agent(
         {
-            "agent_type": "harness_agent",
+            "agent_type": "end_user_harness_agent",
             "model": "gemini_3_1_pro_high",
             "harness_type": "hermes",
             "harness_url": "http://localhost:7102",
@@ -7947,7 +7961,7 @@ class TestHermesTurnLogFetchFallback(unittest.TestCase):
         status_code=200, json=MagicMock(return_value={"status": "cleared"})
     )
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_fetch_failure_after_completed_turn_scores_from_trusted_log(
       self, mock_requests
   ):
@@ -7998,7 +8012,7 @@ class TestHermesTurnLogFetchFallback(unittest.TestCase):
     self.assertIsNotNone(diagnostics)
     self.assertEqual(diagnostics["native_trace_fetch"], "unavailable")
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_fetch_failure_after_text_only_turn_scores_with_empty_log(
       self, mock_requests
   ):
@@ -8028,7 +8042,7 @@ class TestHermesTurnLogFetchFallback(unittest.TestCase):
     )
     self.assertEqual(model_response.content, "Just an answer")
 
-  @patch("multiverse.agents.harness_agent.requests")
+  @patch("multiverse.agents.end_user_harness_agent.requests")
   def test_fetch_failure_with_incomplete_trusted_log_fails_closed(
       self, mock_requests
   ):

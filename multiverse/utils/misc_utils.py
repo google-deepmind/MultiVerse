@@ -143,7 +143,7 @@ def parse_user_response(response_str):
   # The simulator's system prompt asks for plain text without <response> tags.
   stripped = response_str.strip()
   # An empty generation is not the simulator's explicit completion marker.
-  # Classify it as malformed so LLMAgent uses its existing bounded retry
+  # Classify it as malformed so BareHarnessAgent uses its existing bounded retry
   # path instead of silently ending the multi-turn task.
   if not stripped:
     return "ERROR", response_str

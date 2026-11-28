@@ -48,7 +48,7 @@ def _plan(version):
       eval_name="release-test",
       input_path="tasks.parquet",
       sample_selector=None,
-      agent="llm_agent",
+      agent="bare_harness_agent",
       harness=None,
       action_models=("model",),
       user_simulator_model="framework",

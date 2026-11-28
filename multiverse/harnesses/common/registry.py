@@ -31,7 +31,7 @@ class HarnessDefinition:
   # How the developer instructions reach this harness's own system prompt.
   # "setup_file" is written by the worker before the container starts;
   # "request" rides every chat-completions call; "agent_context" is set on the
-  # in-process SDK agent. Both the worker and HarnessAgent branch on it.
+  # in-process SDK agent. Both the worker and EndUserHarnessAgent branch on it.
   developer_instruction_channel: str = ""
 
 
@@ -72,17 +72,18 @@ _HARNESS_BY_NAME = {
 # harness only, so a run under the bare harness has no harness name (None).
 BARE_HARNESS = "bare"
 
-# The agent that runs the model: the LLM agent under the bare harness, the
-# harness agent under an end-user harness.
-LLM_AGENT = "llm_agent"
-HARNESS_AGENT = "harness_agent"
+# The agent that runs the model, as result files and run metadata record it:
+# `BareHarnessAgent` under the bare harness, `EndUserHarnessAgent` under an
+# end-user harness.
+BARE_HARNESS_AGENT = "bare_harness_agent"
+END_USER_HARNESS_AGENT = "end_user_harness_agent"
 
 
 def agent_type(harness: str | None) -> str:
   """Return the agent type of a run: the harness decides it, nothing else."""
   if not harness or harness == BARE_HARNESS:
-    return LLM_AGENT
-  return HARNESS_AGENT
+    return BARE_HARNESS_AGENT
+  return END_USER_HARNESS_AGENT
 
 
 def get_harness_definition(name: str) -> HarnessDefinition:
@@ -95,10 +96,10 @@ def get_harness_definition(name: str) -> HarnessDefinition:
 
 __all__ = [
     "BARE_HARNESS",
-    "HARNESS_AGENT",
+    "BARE_HARNESS_AGENT",
+    "END_USER_HARNESS_AGENT",
     "END_USER_HARNESS_NAMES",
     "HarnessDefinition",
-    "LLM_AGENT",
     "agent_type",
     "get_harness_definition",
 ]

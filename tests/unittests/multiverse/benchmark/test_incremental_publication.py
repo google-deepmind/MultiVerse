@@ -49,7 +49,7 @@ def schedule_factory(tmp_path, monkeypatch):
       eval_name="eval",
       input_path="dataset.parquet",
       sample_selector=None,
-      agent="harness_agent",
+      agent="end_user_harness_agent",
       harness="opencode",
       action_models=("action",),
       user_simulator_model="framework",

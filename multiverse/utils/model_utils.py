@@ -1034,7 +1034,7 @@ def make_opencode_retry_config():
   against the schema in opencode's `src/config/provider.ts`):
     - timeout: per-request wall-clock, ms. Set to LLM_CALL_TIMEOUT_SECONDS
       so one OpenCode model call matches the 240s per-call window used by
-      the LLM Agent / OpenHands paths.
+      the bare harness agent / OpenHands paths.
     - chunkTimeout: stream-idle watchdog between SSE chunks, ms.
 
   OpenCode's real retry is a separate session-level loop (`SessionRetry`

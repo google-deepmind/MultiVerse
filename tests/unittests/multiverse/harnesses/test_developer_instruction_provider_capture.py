@@ -32,7 +32,7 @@ request body:
 
 Both arms of `--developer_instruction_placement` are covered: `system` per
 harness, and `user` on OpenCode. The shared harness first-turn ordering is
-also covered by the engine and HarnessAgent unit tests.
+also covered by the engine and EndUserHarnessAgent unit tests.
 
 Docker-gated, like `test_discovery_parity.py`: skipped when the images are not
 present, and a hard error when `MULTIVERSE_REQUIRE_DI_CAPTURE=1` demands them:
@@ -674,7 +674,7 @@ def test_openclaw_system_message_becomes_an_appended_extra_system_prompt():
 
   The second turn is deliberate: it sends no system message and proves the
   gateway does NOT persist the instruction for the session. That is why
-  HarnessAgent re-sends it on every turn.
+  EndUserHarnessAgent re-sends it on every turn.
   """
   _require_image(OPENCLAW_IMAGE)
   from multiverse.harnesses.openclaw.backend import setup_openclaw_container

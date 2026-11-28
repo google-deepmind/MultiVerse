@@ -135,8 +135,8 @@ class ModelFactory:
     if model_info.provider == "unknown":
       raise ModelNotSupportedError(
           f"Model '{model_name}' is not a known model and cannot be used by the"
-          " llm_agent. Define it in models.json, use a supported native"
-          " provider/model reference, or use litellm/provider/model."
+          " bare_harness_agent. Define it in models.json, use a supported"
+          " native provider/model reference, or use litellm/provider/model."
       )
 
     # Resolve the full list of configured API keys for this model. A single

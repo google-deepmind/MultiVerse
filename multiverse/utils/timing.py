@@ -186,9 +186,9 @@ class ModelCallBudget:
   (text-only turns dropped).
 
   Agents call `add(n)` after each model call with the number of invocations
-  that call represents (1 for the LLM agent; the per-step total for harness
+  that call represents (1 for the bare harness agent; the per-step total for harness
   step() calls that run many invocations internally); the ST/MT loops call
-  `check()` to abort early when the limit is exceeded. For the harness agent,
+  `check()` to abort early when the limit is exceeded. For the end-user harness agent,
   which runs the whole task inside one step(), an in-agent check on the same
   limit is wired up (OpenHands/OpenCode/OpenClaw watchdogs) so mid-task
   termination is possible rather than only post-hoc.

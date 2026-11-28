@@ -35,7 +35,7 @@ and diagnostic logs to stderr (see acp_adapter/entry.py _setup_logging).
 This keeps those logs separate from the agent's answer, unlike collecting
 the one-shot CLI's stdout as response text.
 
-Why a bridge: the eval container (where HarnessAgent runs) has no docker
+Why a bridge: the eval container (where EndUserHarnessAgent runs) has no docker
 CLI or socket access, so it can't `docker exec` into the hermes container
 directly. The bridge gives us the same HTTP shape as OpenCode/OpenClaw
 and keeps the eval container untouched.

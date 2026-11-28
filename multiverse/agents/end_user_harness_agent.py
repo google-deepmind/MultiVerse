@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Harness agent that delegates execution to an end-user harness (OpenCode or OpenClaw).
+"""Agent that delegates execution to an end-user harness.
 
 The agent runs a whole turn inside one step():
 - Owns conversation context internally (the end-user harness maintains it)
@@ -156,7 +156,7 @@ def _raise_trace_control_request_error(
   ) from error
 
 
-class HarnessAgent(BaseAgent):
+class EndUserHarnessAgent(BaseAgent):
   """Agent that delegates execution to an end-user harness (OpenCode or OpenClaw).
 
   The harness runs in a separate Docker container connected to a harness
@@ -237,7 +237,7 @@ class HarnessAgent(BaseAgent):
     self._trusted_tool_unresolved_failure = None
 
     print(
-        f"HarnessAgent initialized: type={self._harness_type},"
+        f"EndUserHarnessAgent initialized: type={self._harness_type},"
         f" url={self._harness_url}, control={self._control_url}"
     )
     print(f"System prompt length: {len(self._system_prompt)}")

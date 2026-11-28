@@ -165,7 +165,7 @@ class NestedRun:
     hermes = flags.get("hermes_self_improving", False)
     model_name = flags.get("model_name", MODEL_NAME)
     args = SimpleNamespace(
-        agent="harness_agent" if hermes else "llm_agent",
+        agent="end_user_harness_agent" if hermes else "bare_harness_agent",
         harness="hermes" if hermes else None,
         input="/datasets/tasks.parquet",
         eval_name=eval_name,
@@ -315,7 +315,7 @@ def test_the_container_is_given_the_name_of_the_run(tmp_path):
         sample_file_path="/tmp/sample.json",
         index=1,
         sample_id=SAMPLES[0],
-        agent="llm_agent",
+        agent="bare_harness_agent",
         action_model=MODEL,
         user_simulator_model=MODEL,
         docker_image="test-image",

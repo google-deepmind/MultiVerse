@@ -14,7 +14,7 @@
 
 """Canonical execution-record and verification-state finalization."""
 
-from multiverse.agents.harness_agent import HarnessAgent
+from multiverse.agents.end_user_harness_agent import EndUserHarnessAgent
 from multiverse.exceptions import SetupInfrastructureError
 from multiverse.exceptions import UnscoredExecutionError
 from multiverse.execution.connector_registry import loaded_connector_modules
@@ -92,7 +92,7 @@ class FinalizationSupport:
 
   def _capture_db_state(self, modules, label):
     """Capture every requested connector DB from one consistent boundary."""
-    if isinstance(self.agent, HarnessAgent):
+    if isinstance(self.agent, EndUserHarnessAgent):
       snapshot_stage = (
           "initial" if str(label).lower().startswith("initial") else "final"
       )

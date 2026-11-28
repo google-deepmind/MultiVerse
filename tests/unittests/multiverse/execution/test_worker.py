@@ -228,12 +228,12 @@ class TestMainHappyPath(unittest.TestCase):
         "--eval_name",
         "test",
         "--agent",
-        "harness_agent",
+        "end_user_harness_agent",
     ])
     call_kwargs = mocks["start_evaluation"].call_args.kwargs
-    self.assertEqual(call_kwargs.get("agent_type"), "harness_agent")
+    self.assertEqual(call_kwargs.get("agent_type"), "end_user_harness_agent")
     persist_kwargs = mocks["save_inference_result"].call_args.kwargs
-    self.assertEqual(persist_kwargs.get("agent_type"), "harness_agent")
+    self.assertEqual(persist_kwargs.get("agent_type"), "end_user_harness_agent")
 
   def test_exits_setup_infra_when_persist_returns_none(self):
     exit_code, _ = _run_main(

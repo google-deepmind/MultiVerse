@@ -116,7 +116,7 @@ def test_current_run_resumes_only_with_unchanged_model_settings(
       eval_name="resume-current-config",
       input_path="/datasets/tasks.parquet",
       sample_selector="50",
-      agent="llm_agent",
+      agent="bare_harness_agent",
       harness=None,
       action_models=(reference,),
       user_simulator_model="gemini_3_8_flash",

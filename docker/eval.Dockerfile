@@ -74,7 +74,7 @@ RUN uv sync --frozen --extra apis --no-dev
 # `thinking.enabled + budget_tokens`, which the provider deprecates (litellm
 # 1.80 caps thinking at 4096 tokens and gets HTTP 400 on adaptive-only
 # models). Agent.mcp_config is a strict `dict[str, MCPServer]` (OpenHands
-# 1.33 and later), so harness_agent.py builds the flat
+# 1.33 and later), so end_user_harness_agent.py builds the flat
 # `{"multiverse": {"url": ..., "transport": "sse"}}` shape; a
 # `{"mcpServers": {...}}` wrapper raises ValidationError on construction.
 # This is an exact snapshot of the complete OpenHands evaluation overlay.

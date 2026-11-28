@@ -198,7 +198,9 @@ def _run_eval_container_command(
         sample_file_path="/tmp/sample.json",
         index=1,
         sample_id="sample",
-        agent="harness_agent" if harness_type else "llm_agent",
+        agent="end_user_harness_agent"
+        if harness_type
+        else "bare_harness_agent",
         action_model="claude_sonnet_5",
         user_simulator_model="gemini_3_5_flash",
         verifier_model="gpt_5_4",

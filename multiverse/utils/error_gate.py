@@ -412,8 +412,8 @@ def _deterministic_check(response_text: str) -> Optional[dict]:
 # bracketed) so a gate `reason` sentence that merely mentions the category
 # name (e.g. "[error_gate] malformed: no transient_infra signal in log")
 # can never match. Keep in sync with the raise sites:
-#   - harness_agent gate verdict:      "[error_gate] transient_infra: <reason>"
-#   - harness_agent tool-infra gate:   "transient_infra (tool call): <phrase>"
+#   - end_user_harness_agent gate verdict:      "[error_gate] transient_infra: <reason>"
+#   - end_user_harness_agent tool-infra gate:   "transient_infra (tool call): <phrase>"
 #   - harness _send_to_* body checks:  "transient_infra: harness response ..."
 _GATE_INFRA_MARKER = "[error_gate] transient_infra:"
 _INFRA_PREFIX = "transient_infra"

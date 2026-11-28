@@ -23,9 +23,9 @@ from typing import List
 # before importing any agent or provider module.
 os.environ.pop("GOOGLE_GENAI_USE_VERTEXAI", None)
 
+from multiverse.agents.bare_harness_agent import BareHarnessAgent
 from multiverse.agents.base import BaseAgent
-from multiverse.agents.harness_agent import HarnessAgent
-from multiverse.agents.llm_agent import LLMAgent
+from multiverse.agents.end_user_harness_agent import EndUserHarnessAgent
 
 
 def create_agent(config: Dict[str, Any], tools: List[Any]) -> BaseAgent:
@@ -40,9 +40,9 @@ def create_agent(config: Dict[str, Any], tools: List[Any]) -> BaseAgent:
   """
 
   agent_type = config.get("agent_type")
-  if agent_type == "llm_agent":
-    return LLMAgent(config, tools)
-  elif agent_type == "harness_agent":
-    return HarnessAgent(config, tools)
+  if agent_type == "bare_harness_agent":
+    return BareHarnessAgent(config, tools)
+  elif agent_type == "end_user_harness_agent":
+    return EndUserHarnessAgent(config, tools)
   else:
     raise ValueError(f"Unknown agent type: {agent_type}")

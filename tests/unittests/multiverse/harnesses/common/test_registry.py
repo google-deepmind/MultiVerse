@@ -43,11 +43,11 @@ def test_the_command_names_the_harnesses_as_the_evaluation_code_does():
 
 def test_the_harness_decides_the_agent_type():
   # The bare harness, which the evaluation code writes as no harness.
-  assert agent_type(None) == "llm_agent"
-  assert agent_type("") == "llm_agent"
-  assert agent_type(BARE_HARNESS) == "llm_agent"
+  assert agent_type(None) == "bare_harness_agent"
+  assert agent_type("") == "bare_harness_agent"
+  assert agent_type(BARE_HARNESS) == "bare_harness_agent"
   for harness in END_USER_HARNESS_NAMES:
-    assert agent_type(harness) == "harness_agent"
+    assert agent_type(harness) == "end_user_harness_agent"
 
 
 def test_registry_records_only_real_runtime_differences():

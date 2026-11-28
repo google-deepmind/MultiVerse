@@ -14,7 +14,7 @@
 
 """Single source of truth for composing the action agent's prompts.
 
-Used by LLMAgent (via engine.py) and HarnessAgent so both paths produce the
+Used by BareHarnessAgent (via engine.py) and EndUserHarnessAgent so both paths produce the
 same benchmark-controlled blocks for a given sample config.
 
 Benchmark instructions and global context always belong in the system prompt.

@@ -75,7 +75,7 @@ def _run_plan(eval_name="eval", action_models=("model",)):
       eval_name=eval_name,
       input_path="/datasets/tasks.parquet",
       sample_selector=None,
-      agent="harness_agent",
+      agent="end_user_harness_agent",
       harness="openclaw",
       action_models=tuple(action_models),
       user_simulator_model="framework",
@@ -407,7 +407,7 @@ class TestStructuredFailureHandoff(unittest.TestCase):
             + json.dumps(marker)
             + "\nprivate diagnostic text",
             {"gemini_3_5_flash": "gemini-3.5-flash"},
-            agent_type="harness_agent",
+            agent_type="end_user_harness_agent",
         )
       result_paths = []
       for root, _dirs, files in os.walk(os.path.join(td, "ev")):
@@ -420,7 +420,7 @@ class TestStructuredFailureHandoff(unittest.TestCase):
       self.assertEqual(result["failure_disposition"], marker)
       self.assertEqual(result["skip_kind"], "transient_infra")
       self.assertEqual(result["api_version"], APPROVED_TOOL_VERSION)
-      self.assertEqual(result["agent"], "harness_agent")
+      self.assertEqual(result["agent"], "end_user_harness_agent")
 
   def test_skeleton_redacts_credentials_from_persisted_diagnostic(self):
     marker = {
@@ -649,7 +649,7 @@ class TestOutcomeAccounting(unittest.TestCase):
           "eval_name": "eval",
           "verifier_model": "gemini-3.1-pro-preview",
           "harness": "openclaw",
-          "agent": "harness_agent",
+          "agent": "end_user_harness_agent",
           "scorer_failure": {
               "error_kind": "authentication",
               "provider": "google",
@@ -685,7 +685,7 @@ class TestRunPlanPreflight(unittest.TestCase):
         eval_name="preworker-interrupt",
         input_path="/datasets/tasks.parquet",
         sample_selector=None,
-        agent="harness_agent" if harness else "llm_agent",
+        agent="end_user_harness_agent" if harness else "bare_harness_agent",
         harness=harness,
         action_models=("gemini_3_1_pro_high",),
         user_simulator_model="gemini_3_1_pro_high",
@@ -1205,7 +1205,7 @@ class TestRunPlanPreflight(unittest.TestCase):
     plan = replace(
         _run_plan(action_models=("claude_sonnet_5",)),
         harness=None,
-        agent="llm_agent",
+        agent="bare_harness_agent",
     )
     args = SimpleNamespace(
         harness=None,
@@ -1986,7 +1986,7 @@ class TestDeveloperInstructionPlacementForwarding(unittest.TestCase):
         sample_file_path="/tmp/sample.json",
         index=1,
         sample_id="sample",
-        agent="harness_agent",
+        agent="end_user_harness_agent",
         action_model="gemini_3_1_pro_high",
         user_simulator_model="gemini_3_1_pro_high",
         docker_image="test-image",
@@ -2140,7 +2140,7 @@ class TestHarnessEvalRuntime(unittest.TestCase):
   def test_system_prompt_channel_and_digest_reach_the_evaluator(self):
     """The worker's proof covers the complete benchmark system-prompt suffix.
 
-    HarnessAgent recomputes the digest and refuses to run when it is missing
+    EndUserHarnessAgent recomputes the digest and refuses to run when it is missing
     or belongs to another block, so the export is the load-bearing half of the
     cross-process handshake.
     """
@@ -3193,7 +3193,7 @@ class TestRunnerErrorReporting(unittest.TestCase):
           sample_file_path="/tmp/sample.json",
           index=1,
           sample_id="sample",
-          agent="llm_agent",
+          agent="bare_harness_agent",
           action_model="gemini_3_1_pro_high",
           user_simulator_model="gemini_3_1_pro_high",
           docker_image="test-image",
@@ -3242,7 +3242,7 @@ class TestRunnerErrorReporting(unittest.TestCase):
           sample_file_path="/tmp/sample.json",
           index=1,
           sample_id="sample",
-          agent="llm_agent",
+          agent="bare_harness_agent",
           action_model="gemini_3_1_pro_high",
           user_simulator_model="gemini_3_1_pro_high",
           docker_image="test-image",
@@ -3276,7 +3276,7 @@ class TestRunnerErrorReporting(unittest.TestCase):
             sample_file="/tmp/sample.json",
             sample_index=0,
             sample_id="sample",
-            agent="harness_agent",
+            agent="end_user_harness_agent",
             action_model="gemini_3_1_pro_high",
             user_simulator_model="gemini_3_1_pro_high",
             image_name="test-image",
@@ -3339,7 +3339,7 @@ class TestRunnerErrorReporting(unittest.TestCase):
             sample_file="/tmp/sample.json",
             sample_index=0,
             sample_id="sample",
-            agent="harness_agent",
+            agent="end_user_harness_agent",
             action_model="gemini_3_1_pro_high",
             user_simulator_model="gemini_3_1_pro_high",
             image_name="test-image",
@@ -3405,7 +3405,7 @@ class TestRunnerErrorReporting(unittest.TestCase):
             sample_file="/tmp/sample.json",
             sample_index=0,
             sample_id="sample",
-            agent="harness_agent",
+            agent="end_user_harness_agent",
             action_model="gemini_3_1_pro_high",
             user_simulator_model="gemini_3_1_pro_high",
             image_name="test-image",
@@ -3461,7 +3461,7 @@ class TestRunnerErrorReporting(unittest.TestCase):
             sample_file="/tmp/sample.json",
             sample_index=0,
             sample_id="sample",
-            agent="harness_agent",
+            agent="end_user_harness_agent",
             action_model="gemini_3_1_pro_high",
             user_simulator_model="gemini_3_1_pro_high",
             image_name="test-image",
@@ -3572,7 +3572,7 @@ class TestRunnerErrorReporting(unittest.TestCase):
         sample_file_path="/tmp/sample.json",
         index=5,
         sample_id="USER_SIMULATION_MT_SAMPLE_Agent-185",
-        agent="llm_agent",
+        agent="bare_harness_agent",
         action_model="gemini_3_1_pro_high",
         user_simulator_model="gemini_3_1_pro_high",
         docker_image="test-image",
@@ -3600,7 +3600,7 @@ class TestRunnerErrorReporting(unittest.TestCase):
         sample_file_path="/tmp/sample.json",
         index=1,
         sample_id="sample",
-        agent="llm_agent",
+        agent="bare_harness_agent",
         action_model="gemini_3_1_pro_high",
         user_simulator_model="gemini_3_1_pro_high",
         docker_image="test-image",
@@ -3644,7 +3644,7 @@ class TestRunnerErrorReporting(unittest.TestCase):
         sample_file_path="/tmp/sample.json",
         index=1,
         sample_id="sample",
-        agent="llm_agent",
+        agent="bare_harness_agent",
         action_model="gemini_3_1_pro_high",
         user_simulator_model="gemini_3_1_pro_high",
         docker_image="test-image",
@@ -3683,7 +3683,7 @@ class TestRunnerErrorReporting(unittest.TestCase):
         sample_file_path="/tmp/sample.json",
         index=1,
         sample_id="S1",
-        agent="llm_agent",
+        agent="bare_harness_agent",
         action_model="gemini_3_1_pro_high",
         user_simulator_model="gemini_3_1_pro_high",
         docker_image="test-image",
@@ -3747,7 +3747,7 @@ class TestRunnerErrorReporting(unittest.TestCase):
         sample_file_path="/tmp/sample.json",
         index=1,
         sample_id="S1",
-        agent="llm_agent",
+        agent="bare_harness_agent",
         action_model="gemini_3_1_pro_high",
         user_simulator_model="gemini_3_1_pro_high",
         docker_image="test-image",
@@ -3776,7 +3776,7 @@ class TestRunnerErrorReporting(unittest.TestCase):
         sample_file_path="/tmp/sample.json",
         index=1,
         sample_id="S1",
-        agent="llm_agent",
+        agent="bare_harness_agent",
         action_model="vllm/CaseSensitive-Model",
         user_simulator_model="gemini_3_1_pro_low",
         docker_image="test-image",
@@ -3801,7 +3801,7 @@ class TestRunnerErrorReporting(unittest.TestCase):
         "sample_file_path": "/tmp/sample.json",
         "index": 1,
         "sample_id": "S1",
-        "agent": "llm_agent",
+        "agent": "bare_harness_agent",
         "action_model": "vllm/model",
         "user_simulator_model": "gemini_3_1_pro_low",
         "docker_image": "test-image",
@@ -3820,7 +3820,7 @@ class TestRunnerErrorReporting(unittest.TestCase):
         sample_file_path="/tmp/multiverse_definitely_missing_sample_xyz.json",
         index=2,
         sample_id="USER_SIMULATION_MT_SAMPLE_Agent-185",
-        agent="llm_agent",
+        agent="bare_harness_agent",
         action_model="gemini_3_1_pro_high",
         user_simulator_model="gemini_3_1_pro_high",
         docker_image="test-image",
@@ -3854,7 +3854,7 @@ class TestRunnerErrorReporting(unittest.TestCase):
             sample_file="/tmp/sample.json",
             sample_index=3,
             sample_id="USER_SIMULATION_ST_SAMPLE_notes_0",
-            agent="llm_agent",
+            agent="bare_harness_agent",
             action_model="gemini_3_1_pro_high",
             user_simulator_model="gemini_3_1_pro_high",
             image_name="test-image",
@@ -3910,7 +3910,7 @@ class TestRunnerErrorReporting(unittest.TestCase):
             sample_file="/tmp/sample.json",
             sample_index=3,
             sample_id="sample",
-            agent="harness_agent",
+            agent="end_user_harness_agent",
             action_model="gemini_3_1_pro_high",
             user_simulator_model="gemini_3_1_pro_high",
             image_name="test-image",
@@ -3950,7 +3950,7 @@ class TestRunnerErrorReporting(unittest.TestCase):
             sample_file="/tmp/sample.json",
             sample_index=3,
             sample_id="sample",
-            agent="harness_agent",
+            agent="end_user_harness_agent",
             action_model="gemini_3_1_pro_high",
             user_simulator_model="gemini_3_1_pro_high",
             image_name="test-image",
@@ -4005,7 +4005,7 @@ class TestRunnerErrorReporting(unittest.TestCase):
             sample_file="/tmp/sample.json",
             sample_index=3,
             sample_id="sample",
-            agent="harness_agent",
+            agent="end_user_harness_agent",
             action_model="gemini_3_1_pro_high",
             user_simulator_model="gemini_3_1_pro_high",
             image_name="test-image",
@@ -4279,7 +4279,7 @@ class TestSamplesCliOverride(unittest.TestCase):
     mock_args.force = False
     mock_args.force_score = False
     mock_args.eval_name = "test_eval"
-    mock_args.agent = "llm_agent"
+    mock_args.agent = "bare_harness_agent"
     mock_args.harness = None
     mock_args.user_simulator_model = "gemini_3_1_pro_high"
     mock_args.verifier_model = None
@@ -4444,7 +4444,7 @@ class TestSamplesCliOverride(unittest.TestCase):
     mock_args.force = False
     mock_args.force_score = False
     mock_args.eval_name = "test_eval"
-    mock_args.agent = "llm_agent"
+    mock_args.agent = "bare_harness_agent"
     mock_args.harness = None
     mock_args.user_simulator_model = "gemini_3_1_pro_high"
     mock_args.verifier_model = None
@@ -4512,7 +4512,7 @@ class TestLocalVllmAddressArguments(unittest.TestCase):
         user_simulator_model="gemini_3_1_pro_high",
         verifier_model="gemini_3_1_pro_high",
         input="/datasets/tasks.parquet",
-        agent="llm_agent",
+        agent="bare_harness_agent",
         harness=None,
         eval_name="vllm-address-test",
         image_name="sha256:" + "a" * 64,
@@ -5343,7 +5343,7 @@ class TestUpdateRunSnapshot(unittest.TestCase):
     source_identity = {
         "schema_version": 3,
         "harness": "hermes",
-        "agent": "harness_agent",
+        "agent": "end_user_harness_agent",
         "action_model": "model",
         "resolved_model_name": "model-dir",
         "harness_execution": {"reasoning_effort": "high"},

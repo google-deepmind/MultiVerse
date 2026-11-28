@@ -185,10 +185,10 @@ if __name__ == "__main__":
   )
   parser.add_argument(
       "--agent",
-      default="llm_agent",
+      default="bare_harness_agent",
       help=(
-          'Specify the agent type to use ("llm_agent" or "harness_agent").'
-          ' Defaults to "llm_agent".'
+          'Specify the agent type to use ("bare_harness_agent" or'
+          ' "end_user_harness_agent"). Defaults to "bare_harness_agent".'
       ),
   )
   args = parser.parse_args()

@@ -317,7 +317,7 @@ def test_pending_gate_is_durable_before_worker_publication(tmp_path):
       "action_model": "model",
       "model_dir": "model",
       "harness": "hermes",
-      "agent": "harness_agent",
+      "agent": "end_user_harness_agent",
       "scheduled": True,
   }]
 
@@ -346,7 +346,7 @@ def test_operator_interrupt_durably_closes_pending_gate(tmp_path):
       "action_model": "model",
       "model_dir": "model",
       "harness": "openclaw",
-      "agent": "harness_agent",
+      "agent": "end_user_harness_agent",
       "scheduled": True,
   }]
   report = write_pending_outcome_accounting(

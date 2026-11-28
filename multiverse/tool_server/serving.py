@@ -206,10 +206,10 @@ def json_schema_to_pydantic(
 def tool_error_text(exc: Exception) -> str:
   """Render a tool exception the way the in-process agent path does.
 
-  The LLM agent runs tools via
+  The bare harness agent runs tools via
   multiverse.utils.model_utils.execute_func, which CATCHES
   any exception and hands the model this exact string as the tool result. The
-  harness servers reuse it so the harness agent sees the SAME error observation
+  harness servers reuse it so the end-user harness agent sees the SAME error observation
   instead of an HTTP 500 / MCP error object. Pinned by
   tests/unittests/multiverse/tool_server/test_harness_server.py.
   """
@@ -243,12 +243,12 @@ def params_to_kwargs(params: Any) -> Dict[str, Any]:
 # API-package functions as endpoints. Two questions have two different answers:
 #
 #   What the agent SEES (the function declaration / FD): the committed
-#   Schemas/<module>.json. This is the SAME artifact the LLM agent reads,
-#   so the harness agent and the LLM agent see byte-identical FDs —
+#   Schemas/<module>.json. This is the SAME artifact the bare harness agent reads,
+#   so the end-user harness agent and the bare harness agent see byte-identical FDs —
 #   including the hand-minified gridwell_sheets/gridwell_chat/gridwell_slides/messages
 #   schemas (whose .json is a deliberately trimmed subset of the code's
 #   @tool_spec). Serving the code's full `.spec` instead would let the harness
-#   agent see fields the LLM agent never does (and burn far more tokens on
+#   agent see fields the bare harness agent never does (and burn far more tokens on
 #   those minified services).
 #
 #   What EXECUTES: the real Python function, bound via the package's
@@ -259,10 +259,10 @@ def params_to_kwargs(params: Any) -> Dict[str, Any]:
 #
 # A package WITHOUT a `_function_map` is deliberately not served: the schema
 # generator skips it too (it hard-requires the map), so it has no
-# Schemas/<module>.json and the LLM agent never sees it. (Only
+# Schemas/<module>.json and the bare harness agent never sees it. (Only
 # `common_utils`, shared infra, lacks one.) If a *servable* package's JSON is
 # missing/unreadable we raise — never silently serve the code's `.spec`, which
-# would diverge from the LLM agent (all services ship a JSON, so this is a
+# would diverge from the bare harness agent (all services ship a JSON, so this is a
 # misconfiguration guard, not an expected path).
 
 
@@ -338,13 +338,13 @@ def discover_tools_from_code(
   """{toolset: {tool_name: {"func": callable, "spec": dict}}}.
 
   The served `spec` (the FD the agent sees) comes from the committed
-  Schemas/<mod>.json — identical to what the LLM agent reads — while
+  Schemas/<mod>.json — identical to what the bare harness agent reads — while
   `func` is the real Python callable bound via the package's `_function_map`.
   `tool_name` is the canonical public name (the JSON tool name == the
   `_function_map` key); the served full name is `f"{toolset}_{tool_name}"`.
   Raises FileNotFoundError if a servable package (one with a `_function_map`)
   has no committed JSON — it is never served from the code's `@tool_spec`,
-  which would silently diverge from the LLM agent. See the section comment.
+  which would silently diverge from the bare harness agent. See the section comment.
   """
   if api_root and api_root not in sys.path and os.path.isdir(api_root):
     sys.path.insert(0, api_root)
@@ -373,10 +373,11 @@ def discover_tools_from_code(
     if fds is None:
       raise FileNotFoundError(
           f"No committed schema for servable package {mod_name!r} (looked in"
-          f" schemas_dir={schemas_dir!r}). The FD served to the harness agent"
-          f" must match the LLM agent's Schemas/{mod_name}.json — refusing"
-          " to fall back to the code's @tool_spec, which would silently"
-          " diverge. Regenerate schemas or pass a correct schemas_dir."
+          f" schemas_dir={schemas_dir!r}). The FD served to the end-user"
+          " harness agent must match the bare harness agent's"
+          f" Schemas/{mod_name}.json — refusing to fall back to the code's"
+          " @tool_spec, which would silently diverge. Regenerate schemas or"
+          " pass a correct schemas_dir."
       )
 
     # Committed JSON is the source of truth for the served FD; bind each to its

@@ -802,7 +802,7 @@ def _build_config_set_commands(
   `agents.defaults.timeoutSeconds` is OpenClaw's per-agent-turn liveness knob.
   It has known enforcement bugs (an internal HTTP/fetch timeout pre-empts it,
   ~60s on some provider paths), so the reliable backstop is the outer
-  HarnessAgent request deadline. Expiration is retriable infrastructure, not a
+  EndUserHarnessAgent request deadline. Expiration is retriable infrastructure, not a
   benchmark score.
   See openclaw issues #46049, #60636, #61487.
   """
@@ -1436,7 +1436,7 @@ def setup_openclaw_container(
   ws_dir = os.path.join(workspace, "workspace")
   # Pre-create the per-session transcript dir the gateway will write into.
   # If the gateway (uid 1000) creates it itself, it gets a default mode the
-  # eval container's uid cannot LIST, and HarnessAgent's native-turn
+  # eval container's uid cannot LIST, and EndUserHarnessAgent's native-turn
   # reconstruction dies with "cannot list sessions dir ...: [Errno 13]
   # Permission denied". A pre-created
   # world-writable dir keeps its mode; the gateway just writes files into it.

@@ -1754,7 +1754,7 @@ def build_harness_eval_runtime(
           definition.developer_instruction_channel
       ),
   }
-  # HarnessAgent recomputes this digest and fails closed on a mismatch, or on
+  # EndUserHarnessAgent recomputes this digest and fails closed on a mismatch, or on
   # its absence, which is the silent-drop case.
   harness_system_prompt_digest_value = str(
       harness_info.get("harness_system_prompt_digest") or ""

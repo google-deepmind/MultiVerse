@@ -33,7 +33,7 @@ RUN_TS = "20260726_120000"
 def _run_config(**overrides):
   config = {
       "command": "multiverse eval --eval_name exp --models gemini_3_flash",
-      "agent": "harness_agent",
+      "agent": "end_user_harness_agent",
       "harness": "openclaw",
       "user_simulator_model": "gemini_3_flash",
       "verifier_model": "gemini_3_flash",

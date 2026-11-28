@@ -83,7 +83,7 @@ _DEFAULT_PRICE = {
 
 
 # === Harness system-prompt overhead ========================================
-# llm_agent builds its own system prompt (build_action_system_prompt),
+# bare_harness_agent builds its own system prompt (build_action_system_prompt),
 # already counted. The harness agents run an external scaffold (OpenCode /
 # OpenClaw / OpenHands) that injects ITS OWN system prompt on top — re-sent
 # every call, like any system prompt. Only that extra is added here; the
@@ -240,7 +240,7 @@ def main() -> None:
       help=(
           "Harness agent to model. Adds that harness's own "
           "system-prompt overhead to the per-call prefix. Omit "
-          "for llm_agent (no extra scaffold)."
+          "for bare_harness_agent (no extra scaffold)."
       ),
   )
   p.add_argument(
@@ -330,7 +330,7 @@ def main() -> None:
     )
   else:
     harness_overhead = 0
-    harness_label = "none (llm_agent)"
+    harness_label = "none (bare_harness_agent)"
 
   print(f"Loading {args.dataset} ...", file=sys.stderr)
   print(f"Tool schemas: {api_label} ({schemas_dir})", file=sys.stderr)

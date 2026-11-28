@@ -12,13 +12,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Tests for the terminal seal of multiverse.agents.harness_agent."""
+"""Tests for the terminal seal of multiverse.agents.end_user_harness_agent."""
 
 import hashlib
 import unittest
 from unittest.mock import patch
 
-from multiverse.agents.harness_agent import HarnessAgent
+from multiverse.agents.end_user_harness_agent import EndUserHarnessAgent
 from multiverse.exceptions import HarnessSecurityError
 from multiverse.exceptions import TransientInfrastructureError
 from multiverse.exceptions import UnscoredExecutionError
@@ -82,12 +82,12 @@ def _sealed_state(transport_failure=None):
   return state
 
 
-class HarnessAgentTerminalSealTest(unittest.TestCase):
+class EndUserHarnessAgentTerminalSealTest(unittest.TestCase):
 
   @patch("multiverse.harnesses.openclaw.terminal.quiesce_and_seal")
   def test_openclaw_seal_is_mandatory_and_idempotent(self, seal):
     seal.return_value = _sealed_state()
-    agent = HarnessAgent.__new__(HarnessAgent)
+    agent = EndUserHarnessAgent.__new__(EndUserHarnessAgent)
     agent._harness_type = "openclaw"
     terminal = {
         "gate_control_url": "http://127.0.0.1:7105/_control",
@@ -118,7 +118,7 @@ class HarnessAgentTerminalSealTest(unittest.TestCase):
         "multiverse_call_count": 2,
         "multiverse_call_digest": "8" * 64,
     })
-    agent = HarnessAgent.__new__(HarnessAgent)
+    agent = EndUserHarnessAgent.__new__(EndUserHarnessAgent)
     agent._harness_type = "openclaw"
     terminal = {
         "gate_control_url": "http://127.0.0.1:7105/_control",
@@ -149,7 +149,7 @@ class HarnessAgentTerminalSealTest(unittest.TestCase):
         "discovery_route_category": "none",
         "elapsed_time_bucket": "under_1s",
     })
-    agent = HarnessAgent.__new__(HarnessAgent)
+    agent = EndUserHarnessAgent.__new__(EndUserHarnessAgent)
     agent._harness_type = "openclaw"
     agent._openclaw_runtime = _runtime({
         "gate_control_url": "http://127.0.0.1:7105/_control",
@@ -178,7 +178,7 @@ class HarnessAgentTerminalSealTest(unittest.TestCase):
         "discovery_route_category": "none",
         "elapsed_time_bucket": "under_1s",
     })
-    agent = HarnessAgent.__new__(HarnessAgent)
+    agent = EndUserHarnessAgent.__new__(EndUserHarnessAgent)
     agent._harness_type = "openclaw"
     agent._openclaw_runtime = _runtime({
         "gate_control_url": "http://127.0.0.1:7105/_control",
@@ -207,7 +207,7 @@ class HarnessAgentTerminalSealTest(unittest.TestCase):
         "discovery_route_category": "root",
         "elapsed_time_bucket": "under_100ms",
     })
-    agent = HarnessAgent.__new__(HarnessAgent)
+    agent = EndUserHarnessAgent.__new__(EndUserHarnessAgent)
     agent._harness_type = "openclaw"
     agent._openclaw_runtime = _runtime({
         "gate_control_url": "http://127.0.0.1:7105/_control",
@@ -249,7 +249,7 @@ class HarnessAgentTerminalSealTest(unittest.TestCase):
             "native_call_id": "native-1",
         },
     }
-    agent = HarnessAgent.__new__(HarnessAgent)
+    agent = EndUserHarnessAgent.__new__(EndUserHarnessAgent)
     agent._harness_type = "openclaw"
     agent._openclaw_runtime = _runtime({
         "gate_control_url": "http://127.0.0.1:7105/_control",
@@ -265,7 +265,7 @@ class HarnessAgentTerminalSealTest(unittest.TestCase):
       agent.seal_inference()
 
   def test_missing_terminal_controller_fails_closed(self):
-    agent = HarnessAgent.__new__(HarnessAgent)
+    agent = EndUserHarnessAgent.__new__(EndUserHarnessAgent)
     agent._harness_type = "openclaw"
     agent._openclaw_runtime = _runtime({})
 
@@ -273,7 +273,7 @@ class HarnessAgentTerminalSealTest(unittest.TestCase):
       agent.seal_inference()
 
   def test_other_harnesses_are_unchanged(self):
-    agent = HarnessAgent.__new__(HarnessAgent)
+    agent = EndUserHarnessAgent.__new__(EndUserHarnessAgent)
     agent._harness_type = "opencode"
 
     self.assertIsNone(agent.seal_inference())

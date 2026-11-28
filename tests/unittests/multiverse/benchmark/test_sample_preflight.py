@@ -302,7 +302,7 @@ def test_runner_names_the_run_after_the_dataset():
       input="hf://datasets/google/MultiVerse@v1.1.0/data/ST",
       action_model="provider/model",
       harness="openhands",
-      agent="harness_agent",
+      agent="end_user_harness_agent",
   )
 
   name = runner.generate_eval_name(args)

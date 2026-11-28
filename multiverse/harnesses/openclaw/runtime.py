@@ -430,7 +430,7 @@ class OpenClawTurnRuntime:
     self._boundary_failure_code: str | None = None
     self.gate_instance_id = None
     self.seen_gate_call_ids: set[str] = set()
-    # This set is intentionally not part of HarnessAgent's projection
+    # This set is intentionally not part of EndUserHarnessAgent's projection
     # transaction checkpoint. Once the gate ledger and trusted MultiVerse call
     # log agree, terminal sealing must audit those calls even if later native
     # reconstruction makes the turn unscoreable and rolls back scorer state.

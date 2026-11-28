@@ -63,7 +63,7 @@ class TestTaskRuntimePreparer(unittest.TestCase):
   @patch("multiverse.execution.task_runtime.ModelFactory.get_llm")
   @patch("multiverse.execution.task_runtime.get_model_configuration")
   @patch("multiverse.execution.schema_processing.read_json_file")
-  def test_action_agent_is_none_for_non_llm_agent(
+  def test_action_agent_is_none_for_non_bare_harness_agent(
       self,
       mock_read_json_file,
       mock_get_model_configuration,
@@ -72,7 +72,7 @@ class TestTaskRuntimePreparer(unittest.TestCase):
       mock_env_load,
       mock_import_modules,
   ):
-    """Test that action_agent is None when agent_type is not 'llm_agent'."""
+    """Test that action_agent is None when agent_type is not 'bare_harness_agent'."""
     mock_read_json_file.return_value = [
         {"name": "test_tool_function", "parameters": {"properties": {}}}
     ]
@@ -88,7 +88,9 @@ class TestTaskRuntimePreparer(unittest.TestCase):
     mock_llm_instance.bind_tools.return_value = "bound_llm_with_tools"
 
     preparer = TaskRuntimePreparer(self.model_name, self.mock_dataset)
-    prepared = preparer.prepare(self.model_name, agent_type="harness_agent")
+    prepared = preparer.prepare(
+        self.model_name, agent_type="end_user_harness_agent"
+    )
     mt_config = prepared.multi_turn_configuration
 
     self.assertIn("action_agent", mt_config)
@@ -113,7 +115,7 @@ class TestTaskRuntimePreparer(unittest.TestCase):
   @patch("multiverse.execution.task_runtime.ModelFactory.get_llm")
   @patch("multiverse.execution.task_runtime.get_model_configuration")
   @patch("multiverse.execution.schema_processing.read_json_file")
-  def test_action_agent_is_llm_for_llm_agent(
+  def test_action_agent_is_llm_for_bare_harness_agent(
       self,
       mock_read_json_file,
       mock_get_model_configuration,
@@ -122,7 +124,7 @@ class TestTaskRuntimePreparer(unittest.TestCase):
       mock_env_load,
       mock_import_modules,
   ):
-    """Test that action_agent is an LLM when agent_type is 'llm_agent'."""
+    """Test that action_agent is an LLM when agent_type is 'bare_harness_agent'."""
     mock_read_json_file.return_value = [
         {"name": "test_tool_function", "parameters": {"properties": {}}}
     ]
@@ -138,7 +140,9 @@ class TestTaskRuntimePreparer(unittest.TestCase):
     mock_llm_instance.bind_tools.return_value = "bound_llm_with_tools"
 
     preparer = TaskRuntimePreparer(self.model_name, self.mock_dataset)
-    prepared = preparer.prepare(self.model_name, agent_type="llm_agent")
+    prepared = preparer.prepare(
+        self.model_name, agent_type="bare_harness_agent"
+    )
     mt_config = prepared.multi_turn_configuration
 
     self.assertIn("action_agent", mt_config)
@@ -187,7 +191,7 @@ class TestTaskRuntimePreparer(unittest.TestCase):
     mock_llm_instance.bind_tools.return_value = "bound_llm_with_tools"
 
     preparer = TaskRuntimePreparer(self.model_name, self.mock_dataset)
-    preparer.prepare(self.model_name, agent_type="harness_agent")
+    preparer.prepare(self.model_name, agent_type="end_user_harness_agent")
 
     self.assertEqual(
         evaluation_data["global_context_variables"],
@@ -205,7 +209,7 @@ class TestTaskRuntimePreparer(unittest.TestCase):
     self.mock_dataset["user_simulation_metadata"][
         "global_context_variables"
     ] = "User prefers English."
-    preparer.prepare(self.model_name, agent_type="harness_agent")
+    preparer.prepare(self.model_name, agent_type="end_user_harness_agent")
 
     self.assertEqual(
         evaluation_data["global_context_variables"], "User prefers English."

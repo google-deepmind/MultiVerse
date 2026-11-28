@@ -303,7 +303,7 @@ multiverse.benchmark.runner (per sample):
      → External Hermes/OpenCode/OpenClaw agent container, or an OpenHands
        workspace consumed by the evaluator process
   3. run_docker_for_sample()
-     → Evaluation-worker container; HarnessAgent performs the scored turns
+     → Evaluation-worker container; EndUserHarnessAgent performs the scored turns
   4. harnesses.common.lifecycle.stop_harness_containers()
      → Logs are captured and every exact container/workspace/port is released
   5. Atomically publish that case only after worker and teardown succeed

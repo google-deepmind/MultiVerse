@@ -2295,7 +2295,7 @@ def _run_plan() -> RunPlan:
       eval_name="eval",
       input_path="/datasets/tasks.parquet",
       sample_selector=None,
-      agent="llm_agent",
+      agent="bare_harness_agent",
       harness=None,
       action_models=(MODEL_ALIAS,),
       user_simulator_model="gemini_3_5_flash",
@@ -2311,7 +2311,7 @@ def _local_run_plan() -> RunPlan:
       eval_name="local-eval",
       input_path="/datasets/tasks.parquet",
       sample_selector=None,
-      agent="llm_agent",
+      agent="bare_harness_agent",
       harness=None,
       action_models=(LOCAL_MODEL_ALIAS,),
       user_simulator_model="gemini_3_5_flash",
@@ -2517,7 +2517,7 @@ def test_runner_resolves_the_vllm_profile_before_it_builds_the_plan(
 
   args = SimpleNamespace(
       harness=None,
-      agent="llm_agent",
+      agent="bare_harness_agent",
       input="/datasets/tasks.parquet",
       eval_name="local-eval",
       action_model=LOCAL_MODEL_ALIAS,

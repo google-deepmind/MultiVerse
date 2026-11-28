@@ -1438,7 +1438,7 @@ def _validate_reasoning_effort_override(plan, environment=None) -> None:
   if plan.harness != "hermes":
     raise ValueError(
         f"MULTIVERSE_REASONING_EFFORT={value!r} is honored only by the Hermes"
-        f" harness, not {plan.harness or 'the native agent'!r}; unset it and"
+        f" harness, not {plan.harness or 'the bare harness'!r}; unset it and"
         " select the effort with a model variant (generation.thinking_level)"
     )
   from multiverse.harnesses.hermes.backend import normalize_hermes_reasoning_effort

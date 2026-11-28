@@ -99,7 +99,7 @@ def save_inference_result(
     evaluation_data: Dict[str, Any],
     user_simulator_model: Optional[str] = None,
     results_dir: Optional[str] = None,
-    agent_type: str = "llm_agent",
+    agent_type: str = "bare_harness_agent",
 ) -> Optional[str]:
   """Write one prepared inputs-only inference record atomically."""
   prepare_inference_inputs(evaluation_data)

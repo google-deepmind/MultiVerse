@@ -18,7 +18,7 @@ These tests require importable API packages. Host-side runs skip them when
 the corpus is unavailable. MULTIVERSE_REQUIRE_DISCOVERY_PARITY=1 makes
 that condition a collection failure in the harness-image CI job.
 
-The served tool-name set must match the schemas used by the LLM agent.
+The served tool-name set must match the schemas used by the bare harness agent.
 Every _function_map entry must resolve to an importable target so that
 discovery cannot silently omit tools."""
 
@@ -135,7 +135,7 @@ pytestmark = pytest.mark.skipif(
 def test_discovery_serves_exactly_the_committed_schema(module):
   """caveat 4: the harness serves the committed JSON FD verbatim — same tool
   set, and byte-identical parameters/description per tool — so the harness
-  agent and the LLM agent see identical declarations. Each tool is bound
+  agent and the bare harness agent see identical declarations. Each tool is bound
   to a callable via _function_map, and nothing extra is served."""
   from multiverse.tool_server.serving import discover_tools_from_code
 

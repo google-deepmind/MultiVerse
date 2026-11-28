@@ -41,7 +41,7 @@ def _plan(**changes) -> RunPlan:
       "eval_name": EVAL_NAME,
       "input_path": "/datasets/tasks.parquet",
       "sample_selector": None,
-      "agent": "llm_agent",
+      "agent": "bare_harness_agent",
       "harness": None,
       "action_models": (ACTION_MODEL,),
       "user_simulator_model": "gemini_3_5_flash",

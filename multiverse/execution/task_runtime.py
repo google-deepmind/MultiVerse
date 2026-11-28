@@ -91,7 +91,7 @@ class TaskRuntimePreparer:
       self,
       model: str,
       user_simulator_model: Optional[str] = None,
-      agent_type: str = "llm_agent",
+      agent_type: str = "bare_harness_agent",
   ) -> PreparedTaskRuntime:
     """Prepare the complete runtime state needed by the execution engine.
 
@@ -237,10 +237,10 @@ class TaskRuntimePreparer:
               else None
           )
 
-          # Only the LLM agent takes its client from this configuration.
+          # Only the bare harness agent takes its client from this configuration.
           MT_configuration["action_agent"] = (
               (ModelFactory.get_llm(model).bind_tools(transformed_schema))
-              if agent_type == "llm_agent"
+              if agent_type == "bare_harness_agent"
               else None
           )
 
@@ -280,10 +280,10 @@ class TaskRuntimePreparer:
               )
           )
 
-          # Only the LLM agent takes its client from this configuration.
+          # Only the bare harness agent takes its client from this configuration.
           ST_configuration["agent"] = (
               ModelFactory.get_llm(model).bind_tools(transformed_schema)
-              if agent_type == "llm_agent"
+              if agent_type == "bare_harness_agent"
               else None
           )
         except Exception as e:
@@ -315,7 +315,7 @@ def prepare_task_runtime(
     user_simulator_model: Optional[
         str
     ] = None,  # used for both user (if MT) and evaluation model
-    agent_type: str = "llm_agent",
+    agent_type: str = "bare_harness_agent",
 ) -> PreparedTaskRuntime:
   """Prepare one task's runtime through the execution-owned entrypoint.
 
@@ -327,7 +327,7 @@ def prepare_task_runtime(
          * Initializing ST_configuration["agent"].
       user_simulator_model: The model to be used for the simulated user agent (if multiturn).
          * Initializing MT_configuration["simulated_user_agent"]. fallback to model if not provided
-      agent_type: Type of agent to use ("llm_agent", "harness_agent" or
+      agent_type: Type of agent to use ("bare_harness_agent", "end_user_harness_agent" or
          "gold_replay").
 
   """

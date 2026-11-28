@@ -23,7 +23,7 @@ from typing import Optional
 from tenacity import RetryError
 
 from multiverse.agents.agent_factory import create_agent
-from multiverse.agents.harness_agent import HarnessAgent
+from multiverse.agents.end_user_harness_agent import EndUserHarnessAgent
 from multiverse.config import AGENT_TURN_DEADLINE_SECONDS
 from multiverse.config import FINAL_ASSERTION_BUDGET_SECONDS
 from multiverse.config import LLM_CALL_TIMEOUT_SECONDS
@@ -186,7 +186,7 @@ def resumed_model_call_publication_baseline(
   untagged AI entry as one step. LLM-agent histories have one AI entry per
   invocation.
   """
-  if agent_type == "harness_agent":
+  if agent_type == "end_user_harness_agent":
     return harness_model_call_count_from_history(history)
   steps, _ = step_and_api_call_counts_from_history(history)
   return steps
@@ -225,7 +225,7 @@ def termination_reason_from_error_text(err_text: str) -> Optional[str]:
       or "context length" in low
       or "context window" in low
       or "maximum context" in low
-      # Anthropic-style phrasing, raised by llm_agent as
+      # Anthropic-style phrasing, raised by bare_harness_agent as
       # Exception("Prompt too long error: ...").
       or "prompt is too long" in low
       or "prompt too long" in low
@@ -245,7 +245,7 @@ def termination_reason_from_error_text(err_text: str) -> Optional[str]:
 class EvaluationConfig:
   """Configuration class for evaluation parameters."""
 
-  def __init__(self, model_name, agent_type="llm_agent"):
+  def __init__(self, model_name, agent_type="bare_harness_agent"):
     self.max_program_executions = MAX_PROGRAM_EXECUTIONS
     self.max_model_calls_allowed = MAX_MODEL_CALLS_ALLOWED
     self.model_name = model_name
@@ -320,7 +320,7 @@ class EvaluationOrchestrator(
     self.config = config
     self.state = EvaluationState()
     self.agent = None
-    self.llm_agent = None  # used for user simulation and inspection
+    self.bare_harness_agent = None  # used for user simulation and inspection
     self.notebook_executor = NotebookExecutor()
     self.dataset = dataset
     self.user_simulator_model = user_simulator_model
@@ -341,7 +341,7 @@ class EvaluationOrchestrator(
   def setup_evaluation(
       self,
       model: str,
-      agent_type: str = "llm_agent",
+      agent_type: str = "bare_harness_agent",
   ):
     """Setup the evaluation environment."""
     # Setup environment
@@ -386,30 +386,30 @@ class EvaluationOrchestrator(
     global_context_variables = evaluation_data.get("global_context_variables")
 
     agent_config = {"agent_type": self.config.agent_type, "model": model}
-    llm_agent_config = {
-        "agent_type": "llm_agent",
+    bare_harness_agent_config = {
+        "agent_type": "bare_harness_agent",
         "model": self.user_simulator_model,
     }
 
     if self.is_multiturn_sample:
       print("### Starting MT Evaluation ###\n")
       agent_config["MT_configuration"] = MT_configuration
-      llm_agent_config["MT_configuration"] = MT_configuration
+      bare_harness_agent_config["MT_configuration"] = MT_configuration
     else:
       print("### Starting ST Evaluation ###\n")
       agent_config["ST_configuration"] = ST_configuration
-      llm_agent_config["ST_configuration"] = ST_configuration
+      bare_harness_agent_config["ST_configuration"] = ST_configuration
 
-    # The harness agent constructs its system prompt at instantiation.
-    if agent_type == "harness_agent":
+    # The end-user harness agent constructs its system prompt at instantiation.
+    if agent_type == "end_user_harness_agent":
       agent_config["developer_instruction_text"] = developer_instruction_text
       agent_config["global_context_variables"] = global_context_variables
       agent_config["is_multiturn_sample"] = self.is_multiturn_sample
       agent_config["is_cursor_sample"] = is_cursor_sample
-      # With the harness agent, ST_configuration["agent"] is None, so the
-      # llm_agent (used for inspection and user sim) needs an explicit LLM.
+      # With the end-user harness agent, ST_configuration["agent"] is None, so the
+      # bare_harness_agent (used for inspection and user sim) needs an explicit LLM.
       if not self.is_multiturn_sample:
-        llm_agent_config["model_obj"] = ModelFactory.get_llm(
+        bare_harness_agent_config["model_obj"] = ModelFactory.get_llm(
             self.user_simulator_model
         )
 
@@ -427,7 +427,7 @@ class EvaluationOrchestrator(
           "HARNESS_CONTAINER", "openhands-harness"
       )
       # Read-only mount of the OpenClaw config dir (set by the lifecycle for the
-      # openclaw harness) — HarnessAgent reads the session transcript JSONL
+      # openclaw harness) — EndUserHarnessAgent reads the session transcript JSONL
       # from here to reconstruct per-turn tool-call grouping.
       agent_config["openclaw_config_dir"] = os.environ.get(
           "OPENCLAW_CONFIG_DIR", ""
@@ -478,7 +478,7 @@ class EvaluationOrchestrator(
       agent_config["developer_instruction_channel"] = os.environ.get(
           "MULTIVERSE_DEVELOPER_INSTRUCTION_CHANNEL", ""
       )
-      # Hermes-only: when set, HarnessAgent prepends SELF_IMPROVING_NUDGE
+      # Hermes-only: when set, EndUserHarnessAgent prepends SELF_IMPROVING_NUDGE
       # to every prompt so the agent knows skill_manage is available.
       agent_config["hermes_self_improving"] = (
           os.environ.get("HERMES_SELF_IMPROVING", "false").lower() == "true"
@@ -497,11 +497,11 @@ class EvaluationOrchestrator(
         "Action Agent (self.agent) initialized with model:"
         f" {agent_config.get('model')}"
     )
-    self.llm_agent = create_agent(llm_agent_config, modules)
+    self.bare_harness_agent = create_agent(bare_harness_agent_config, modules)
     print(
-        "User Simulation/Evaluation Agent (self.llm_agent) initialized with"
-        f" model: {llm_agent_config.get('model')} (intended user simulator"
-        " model)"
+        "User Simulation/Evaluation Agent (self.bare_harness_agent)"
+        f" initialized with model: {bare_harness_agent_config.get('model')}"
+        " (intended user simulator model)"
     )
 
     return (
@@ -519,13 +519,13 @@ class EvaluationOrchestrator(
   ) -> None:
     """Execute final assertions and update state in place.
 
-    Routes through HarnessAgent.run_final_assertions for harness runs (state
+    Routes through EndUserHarnessAgent.run_final_assertions for harness runs (state
     lives in the harness process), otherwise exec's locally via
     NotebookExecutor. When there are no assertion cells, it records a final
     assertion error and returns. Callers should wrap this in
     timing.time_phase("final_assertions") to record duration.
     """
-    if isinstance(self.agent, HarnessAgent):
+    if isinstance(self.agent, EndUserHarnessAgent):
       self._seal_harness_inference(evaluation_data)
 
     # Assertions are arbitrary Python and may mutate connector state while
@@ -539,7 +539,7 @@ class EvaluationOrchestrator(
       self.state.final_assertion_errors.append(error_msg)
       return
 
-    if isinstance(self.agent, HarnessAgent):
+    if isinstance(self.agent, EndUserHarnessAgent):
       success, message, failing_line = self.agent.run_final_assertions(
           final_assertion_cells
       )
@@ -647,8 +647,8 @@ class EvaluationOrchestrator(
     self._last_action_step_completed = False
     self._last_harness_history_model_call_delta = 0
     harness_history_start = None
-    if getattr(self.config, "agent_type", "") == "harness_agent":
-      # HarnessAgent appends reconciled native turns directly to the history
+    if getattr(self.config, "agent_type", "") == "end_user_harness_agent":
+      # EndUserHarnessAgent appends reconciled native turns directly to the history
       # it receives. Snapshot the list boundary rather than subtracting two
       # whole-history counts: native_turn_ids in a resumed prefix may collide
       # with new ids, and the normalizer intentionally de-duplicates split
@@ -721,7 +721,7 @@ class EvaluationOrchestrator(
     backends stash the real state.db usage on `self.agent._last_usage` (the
     hermes watchdog keeps it current even on a timeout). Returns ``{}`` when
     no usable usage was reported, so the default-1 behaviour is unchanged for
-    the LLM agent and any path that produced no usage.
+    the bare harness agent and any path that produced no usage.
     """
     usage = getattr(self.agent, "_last_usage", None)
     # model_calls counts too: an abort-path stash may have a real call count
@@ -763,7 +763,7 @@ class EvaluationOrchestrator(
 
     The model-call budget unit. The harnesses run many invocations inside a
     single step() and report the real number under `usage["model_calls"]`, so
-    that value is used when present. The LLM agent does exactly one invocation
+    that value is used when present. The bare harness agent does exactly one invocation
     per call and reports no such key — and its `usage` is a provider object
     that may be absent entirely when no usage_metadata was attached — so the
     default is 1 (one call happened). `usage` may be a plain dict or a
@@ -902,7 +902,7 @@ class EvaluationOrchestrator(
     agent_type = getattr(self.config, "agent_type", "")
     step_returned = bool(getattr(self, "_last_action_step_completed", True))
     step_count_complete = step_returned
-    if agent_type == "harness_agent":
+    if agent_type == "end_user_harness_agent":
       # Native recovery after an abort can enumerate every persisted call but
       # cannot exclude a generation that died before persistence. Adapter
       # provenance is authoritative only when the step returned normally or
@@ -917,7 +917,7 @@ class EvaluationOrchestrator(
         and step_count_complete
     )
     step_model_calls = self._model_calls_from_response(response)
-    if agent_type == "harness_agent" and not step_count_complete:
+    if agent_type == "end_user_harness_agent" and not step_count_complete:
       # An aborted harness step has no outer response wrapper, but it may have
       # appended reconciled native turns before raising. Conversely, the
       # adapter may observe a provider call that died before native persistence.
@@ -961,7 +961,7 @@ class EvaluationOrchestrator(
   def run_evaluation(
       self,
       model: str,
-      agent_type: str = "llm_agent",
+      agent_type: str = "bare_harness_agent",
   ):
     """Main method to run the complete evaluation process."""
     original_working_directory = os.getcwd()
@@ -1061,7 +1061,7 @@ class EvaluationOrchestrator(
       # Model-call-cap exits can skip the assertion helper above. The final DB
       # snapshot is still ineligible until the secured harness is terminally
       # sealed; this call is idempotent when assertions already sealed it.
-      if isinstance(self.agent, HarnessAgent):
+      if isinstance(self.agent, EndUserHarnessAgent):
         self._seal_harness_inference(evaluation_data)
 
       self.state.end_time = timer()
@@ -1099,7 +1099,7 @@ class EvaluationOrchestrator(
       sb = getattr(self, "_model_call_budget", None)
       history_model_call_count = (
           harness_model_call_count_from_history(serialized_history)
-          if agent_type == "harness_agent"
+          if agent_type == "end_user_harness_agent"
           else steps_count
       )
       evaluation_data["number_of_model_calls"] = resolve_number_of_model_calls(
@@ -1290,7 +1290,7 @@ def start_evaluation(
     dataset: str,
     action_model: str,
     user_simulator_model: str,
-    agent_type: str = "llm_agent",
+    agent_type: str = "bare_harness_agent",
 ):
   """Starts the evaluation process for a given dataset and model configuration."""
   print(

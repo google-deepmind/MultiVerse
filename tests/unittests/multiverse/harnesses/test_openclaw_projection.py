@@ -22,7 +22,7 @@ from unittest import mock
 
 import pytest
 
-from multiverse.agents.harness_agent import HarnessAgent
+from multiverse.agents.end_user_harness_agent import EndUserHarnessAgent
 from multiverse.exceptions import HarnessSecurityError
 from multiverse.exceptions import TransientInfrastructureError
 from multiverse.exceptions import UnscoredExecutionError
@@ -486,7 +486,7 @@ def test_agent_rollback_preserves_verified_overflow_for_terminal_audit():
       require_complete=False,
       require_sealed=True,
   )
-  agent = object.__new__(HarnessAgent)
+  agent = object.__new__(EndUserHarnessAgent)
   agent._harness_type = "openclaw"
   agent._openclaw_runtime = runtime
   agent._execution_context = HarnessToolExecutionContext()

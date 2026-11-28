@@ -22,7 +22,7 @@ is frozen at the sample's date (freezegun in the harness API server, and
 the orchestrator prompt's ``CURRENT DATETIME`` context block). Without
 this patch the model sees two conflicting dates in one prompt and date
 arithmetic ("this Friday", "tomorrow") becomes a coin flip on which
-anchor it picks — a Hermes-only handicap, since the LLM agent only ever
+anchor it picks — a Hermes-only handicap, since the bare harness agent only ever
 sees the frozen date.
 
 The runner extracts the sample's frozen datetime and passes it into the

@@ -798,7 +798,7 @@ class TestSaveInferenceResult(unittest.TestCase):
             evaluation_data=eval_data,
             user_simulator_model="user-sim-model",
             results_dir=td,
-            agent_type="harness_agent",
+            agent_type="end_user_harness_agent",
         )
       # The result is saved in the folder of the run, named by its sample.
       self.assertEqual(
@@ -810,7 +810,7 @@ class TestSaveInferenceResult(unittest.TestCase):
       self.assertEqual(payload["sample_id"], "00001_task")
       self.assertEqual(payload["model_name"], "some-model")
       self.assertEqual(payload["api_version"], APPROVED_TOOL_VERSION)
-      self.assertEqual(payload["agent"], "harness_agent")
+      self.assertEqual(payload["agent"], "end_user_harness_agent")
       # user_simulator_model is the user-simulator from this inference run; stamped
       # here so the host scoring path doesn't have to know it.
       self.assertEqual(payload["user_simulator_model"], "user-sim-model")

@@ -12,33 +12,33 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Tests for multiverse.agents.llm_agent."""
+"""Tests for multiverse.agents.bare_harness_agent."""
 
 from types import SimpleNamespace
 import unittest
 from unittest.mock import MagicMock
 from unittest.mock import patch
 
-from multiverse.agents.llm_agent import LLMAgent
+from multiverse.agents.bare_harness_agent import BareHarnessAgent
 from multiverse.exceptions import HarnessInternalError
 from multiverse.exceptions import ProviderInfrastructureError
 from multiverse.exceptions import ScoreableModelError
 from multiverse.exceptions import UnscoredExecutionError
 
 
-class TestLLMAgentModuleResolution(unittest.TestCase):
-  """Tests that LLMAgent.step() correctly resolves module names via process_model_response."""
+class TestBareHarnessAgentModuleResolution(unittest.TestCase):
+  """Tests that BareHarnessAgent.step() correctly resolves module names via process_model_response."""
 
   def _create_agent(self, modules):
-    """Create an LLMAgent with a mock LLM and the given modules list."""
+    """Create an BareHarnessAgent with a mock LLM and the given modules list."""
     mock_llm = MagicMock()
     config = {
         "model": "test_model",
         "model_obj": mock_llm,
     }
-    return LLMAgent(config, modules)
+    return BareHarnessAgent(config, modules)
 
-  @patch("multiverse.agents.llm_agent.invoke_with_retry")
+  @patch("multiverse.agents.bare_harness_agent.invoke_with_retry")
   @patch("multiverse.utils.model_utils.execute_func")
   def test_step_resolves_whatsup_not_messages(
       self, mock_execute_func, mock_invoke
@@ -64,7 +64,7 @@ class TestLLMAgentModuleResolution(unittest.TestCase):
         "whatsup", "list_messages", {"chat_jid": "x"}
     )
 
-  @patch("multiverse.agents.llm_agent.invoke_with_retry")
+  @patch("multiverse.agents.bare_harness_agent.invoke_with_retry")
   @patch("multiverse.utils.model_utils.execute_func")
   def test_step_resolves_longer_prefix_module(
       self, mock_execute_func, mock_invoke
@@ -89,25 +89,25 @@ class TestLLMAgentModuleResolution(unittest.TestCase):
     )
 
 
-class TestLLMAgentUserSimulation(unittest.TestCase):
+class TestBareHarnessAgentUserSimulation(unittest.TestCase):
   """Tests tagged and plain-text user-simulation responses."""
 
   def _create_mt_agent(self):
-    """Create an LLMAgent with MT configuration."""
+    """Create an BareHarnessAgent with MT configuration."""
     mock_action_llm = MagicMock()
     mock_user_llm = MagicMock()
     config = {
-        "agent_type": "llm_agent",
+        "agent_type": "bare_harness_agent",
         "model": "test_model",
         "MT_configuration": {
             "action_agent": mock_action_llm,
             "simulated_user_agent": mock_user_llm,
         },
     }
-    agent = LLMAgent(config, ["gridwell_mail"])
+    agent = BareHarnessAgent(config, ["gridwell_mail"])
     return agent, mock_user_llm
 
-  @patch("multiverse.agents.llm_agent.invoke_with_retry")
+  @patch("multiverse.agents.bare_harness_agent.invoke_with_retry")
   def test_july31_exact_user_simulator_google_429_keeps_phase(
       self, mock_invoke
   ):
@@ -144,7 +144,7 @@ class TestLLMAgentUserSimulation(unittest.TestCase):
         },
     )
 
-  @patch("multiverse.agents.llm_agent.invoke_with_retry")
+  @patch("multiverse.agents.bare_harness_agent.invoke_with_retry")
   def test_empty_tagged_output_retries(self, mock_invoke):
     agent, _ = self._create_mt_agent()
     mock_invoke.side_effect = [
@@ -157,7 +157,7 @@ class TestLLMAgentUserSimulation(unittest.TestCase):
     self.assertEqual(result, "Try again")
     self.assertEqual(mock_invoke.call_count, 2)
 
-  @patch("multiverse.agents.llm_agent.invoke_with_retry")
+  @patch("multiverse.agents.bare_harness_agent.invoke_with_retry")
   def test_tagged_completion_marker_returns_none(self, mock_invoke):
     """A completion marker inside <response> tags ends the conversation."""
     agent, _ = self._create_mt_agent()
@@ -167,7 +167,7 @@ class TestLLMAgentUserSimulation(unittest.TestCase):
     result, _ = agent.step([], call_type="user_simulation")
     self.assertIsNone(result)
 
-  @patch("multiverse.agents.llm_agent.invoke_with_retry")
+  @patch("multiverse.agents.bare_harness_agent.invoke_with_retry")
   def test_plain_text_accepted(self, mock_invoke):
     """Plain text is accepted without retries."""
     agent, _ = self._create_mt_agent()
@@ -176,7 +176,7 @@ class TestLLMAgentUserSimulation(unittest.TestCase):
     self.assertEqual(result, "Yes")
     mock_invoke.assert_called_once()
 
-  @patch("multiverse.agents.llm_agent.invoke_with_retry")
+  @patch("multiverse.agents.bare_harness_agent.invoke_with_retry")
   def test_empty_plain_text_retries_instead_of_completing(self, mock_invoke):
     """Empty visible content is malformed; only </completed> ends the task."""
     agent, _ = self._create_mt_agent()
@@ -191,7 +191,7 @@ class TestLLMAgentUserSimulation(unittest.TestCase):
     self.assertEqual(result, "Here is the promised meeting link.")
     self.assertEqual(mock_invoke.call_count, 3)
 
-  @patch("multiverse.agents.llm_agent.invoke_with_retry")
+  @patch("multiverse.agents.bare_harness_agent.invoke_with_retry")
   def test_completion_marker_after_empty_retry_still_completes(
       self, mock_invoke
   ):
@@ -206,7 +206,7 @@ class TestLLMAgentUserSimulation(unittest.TestCase):
     self.assertIsNone(result)
     self.assertEqual(mock_invoke.call_count, 2)
 
-  @patch("multiverse.agents.llm_agent.invoke_with_retry")
+  @patch("multiverse.agents.bare_harness_agent.invoke_with_retry")
   def test_none_content_retries_instead_of_becoming_text(self, mock_invoke):
     agent, _ = self._create_mt_agent()
     mock_invoke.side_effect = [
@@ -219,7 +219,7 @@ class TestLLMAgentUserSimulation(unittest.TestCase):
     self.assertEqual(result, "Recovered")
     self.assertEqual(mock_invoke.call_count, 2)
 
-  @patch("multiverse.agents.llm_agent.invoke_with_retry")
+  @patch("multiverse.agents.bare_harness_agent.invoke_with_retry")
   def test_empty_exhaustion_never_impersonates_completion(self, mock_invoke):
     agent, _ = self._create_mt_agent()
     mock_invoke.return_value = SimpleNamespace(content="  ")
@@ -241,7 +241,7 @@ class TestLLMAgentUserSimulation(unittest.TestCase):
     self.assertEqual(raised.exception.harness, "user_simulator")
     self.assertEqual(raised.exception.error_kind, "model_unavailable")
 
-  @patch("multiverse.agents.llm_agent.invoke_with_retry")
+  @patch("multiverse.agents.bare_harness_agent.invoke_with_retry")
   def test_completed_returns_none(self, mock_invoke):
     """A bare </completed> returns None (completed)."""
     agent, _ = self._create_mt_agent()
@@ -249,7 +249,7 @@ class TestLLMAgentUserSimulation(unittest.TestCase):
     result, _ = agent.step([], call_type="user_simulation")
     self.assertIsNone(result)
 
-  @patch("multiverse.agents.llm_agent.invoke_with_retry")
+  @patch("multiverse.agents.bare_harness_agent.invoke_with_retry")
   def test_response_tags_still_work(self, mock_invoke):
     """<response> tags still work if the model happens to use them."""
     agent, _ = self._create_mt_agent()
@@ -267,16 +267,16 @@ class TestUserSimInfraPropagation(unittest.TestCase):
 
   def _create_mt_agent(self):
     config = {
-        "agent_type": "llm_agent",
+        "agent_type": "bare_harness_agent",
         "model": "test_model",
         "MT_configuration": {
             "action_agent": MagicMock(),
             "simulated_user_agent": MagicMock(),
         },
     }
-    return LLMAgent(config, ["gridwell_mail"])
+    return BareHarnessAgent(config, ["gridwell_mail"])
 
-  @patch("multiverse.agents.llm_agent.invoke_with_retry")
+  @patch("multiverse.agents.bare_harness_agent.invoke_with_retry")
   def test_persistent_user_sim_failure_raises_original_exception(
       self, mock_invoke
   ):
@@ -306,9 +306,9 @@ class TestPromptTooLongClassification(unittest.TestCase):
 
   def _agent(self):
     config = {"model": "test_model", "model_obj": MagicMock()}
-    return LLMAgent(config, ["gridwell_mail"])
+    return BareHarnessAgent(config, ["gridwell_mail"])
 
-  @patch("multiverse.agents.llm_agent.invoke_with_retry")
+  @patch("multiverse.agents.bare_harness_agent.invoke_with_retry")
   def test_prompt_too_long_classifies_as_context_window(self, mock_invoke):
     from concurrent.futures import Future
 
@@ -328,7 +328,7 @@ class TestPromptTooLongClassification(unittest.TestCase):
         "context_window",
     )
 
-  @patch("multiverse.agents.llm_agent.invoke_with_retry")
+  @patch("multiverse.agents.bare_harness_agent.invoke_with_retry")
   def test_typed_unscored_error_wins_over_text_phrase(self, mock_invoke):
     from concurrent.futures import Future
 
@@ -347,7 +347,7 @@ class TestPromptTooLongClassification(unittest.TestCase):
       self._agent().step([], call_type="action_agent")
     self.assertIs(ctx.exception, classified)
 
-  @patch("multiverse.agents.llm_agent.invoke_with_retry")
+  @patch("multiverse.agents.bare_harness_agent.invoke_with_retry")
   def test_scoreable_error_wins_over_text_phrase(self, mock_invoke):
     from concurrent.futures import Future
 
@@ -378,9 +378,9 @@ class TestToolResultCannotSelfSkip(unittest.TestCase):
 
   def _agent(self):
     config = {"model": "test_model", "model_obj": MagicMock()}
-    return LLMAgent(config, ["generic_media"])
+    return BareHarnessAgent(config, ["generic_media"])
 
-  @patch("multiverse.agents.llm_agent.invoke_with_retry")
+  @patch("multiverse.agents.bare_harness_agent.invoke_with_retry")
   @patch("multiverse.utils.model_utils.execute_func")
   def test_tool_error_with_infra_words_remains_a_tool_result(
       self, mock_execute_func, mock_invoke
@@ -402,7 +402,7 @@ class TestToolResultCannotSelfSkip(unittest.TestCase):
         "RESOURCE_EXHAUSTED", response["function_responses"][0]["response"]
     )
 
-  @patch("multiverse.agents.llm_agent.invoke_with_retry")
+  @patch("multiverse.agents.bare_harness_agent.invoke_with_retry")
   @patch("multiverse.utils.model_utils.execute_func")
   def test_non_infra_tool_error_not_gated(self, mock_execute_func, mock_invoke):
     # An ordinary tool error (bad args) keeps flowing back to the model.
@@ -423,7 +423,7 @@ class TestToolResultCannotSelfSkip(unittest.TestCase):
     _, response = agent.step([], call_type="action_agent")
     self.assertTrue(response["function_call"])
 
-  @patch("multiverse.agents.llm_agent.invoke_with_retry")
+  @patch("multiverse.agents.bare_harness_agent.invoke_with_retry")
   @patch("multiverse.utils.model_utils.execute_func")
   def test_valid_json_non_object_args_remain_a_scoreable_tool_error(
       self, mock_execute_func, mock_invoke
@@ -454,7 +454,7 @@ class TestToolResultCannotSelfSkip(unittest.TestCase):
         response["function_responses"][0]["response"],
     )
 
-  @patch("multiverse.agents.llm_agent.invoke_with_retry")
+  @patch("multiverse.agents.bare_harness_agent.invoke_with_retry")
   @patch("multiverse.utils.model_utils.execute_func")
   def test_echoed_service_unavailable_argument_cannot_skip(
       self, mock_execute_func, mock_invoke
@@ -476,7 +476,7 @@ class TestToolResultCannotSelfSkip(unittest.TestCase):
         "service unavailable", response["function_responses"][0]["response"]
     )
 
-  @patch("multiverse.agents.llm_agent.invoke_with_retry")
+  @patch("multiverse.agents.bare_harness_agent.invoke_with_retry")
   @patch("multiverse.utils.model_utils.execute_func")
   def test_successful_result_mentioning_infra_phrase_not_gated(
       self, mock_execute_func, mock_invoke

@@ -24,8 +24,8 @@ from unittest.mock import patch
 from freezegun import freeze_time
 import pytest
 
-from multiverse.agents.harness_agent import HarnessAgent
-from multiverse.agents.llm_agent import LLMAgent
+from multiverse.agents.bare_harness_agent import BareHarnessAgent
+from multiverse.agents.end_user_harness_agent import EndUserHarnessAgent
 from multiverse.exceptions import HarnessInternalError
 from multiverse.exceptions import ScoreableModelError
 from multiverse.exceptions import SetupInfrastructureError
@@ -54,7 +54,9 @@ from multiverse.utils.model_utils import get_model_name
 @pytest.fixture
 def orchestrator():
   """Fixture to create a default EvaluationOrchestrator."""
-  config = EvaluationConfig(model_name="gemini-1.5-pro", agent_type="llm_agent")
+  config = EvaluationConfig(
+      model_name="gemini-1.5-pro", agent_type="bare_harness_agent"
+  )
   dataset = "test_dataset"
   orc = EvaluationOrchestrator(config, dataset, "gemini-1.5-pro")
   # Mock dependencies that are not part of the core logic being tested
@@ -110,7 +112,7 @@ def test_run_restores_working_directory_after_setup_failure(
 def harness_orchestrator():
   """Fixture to create an EvaluationOrchestrator configured for a harness."""
   config = EvaluationConfig(
-      model_name="gemini-1.5-pro", agent_type="harness_agent"
+      model_name="gemini-1.5-pro", agent_type="end_user_harness_agent"
   )
   dataset = "test_dataset"
   orc = EvaluationOrchestrator(config, dataset, "gemini-1.5-pro")
@@ -118,7 +120,9 @@ def harness_orchestrator():
   return orc
 
 
-def test_setup_evaluation_with_harness_agent_type(harness_orchestrator):
+def test_setup_evaluation_with_end_user_harness_agent_type(
+    harness_orchestrator,
+):
   """Tests that setup_evaluation uses the agent_type from the config."""
   # Arrange
   mock_modules = ["gridwell_chat"]
@@ -143,39 +147,47 @@ def test_setup_evaluation_with_harness_agent_type(harness_orchestrator):
       ) as mock_prepare_runtime,
       patch("multiverse.execution.engine.create_agent") as mock_create_agent,
   ):
-    mock_harness_agent_instance = MagicMock(spec=HarnessAgent)
-    mock_create_agent.return_value = mock_harness_agent_instance
+    mock_end_user_harness_agent_instance = MagicMock(spec=EndUserHarnessAgent)
+    mock_create_agent.return_value = mock_end_user_harness_agent_instance
 
     # Act
     harness_orchestrator.setup_evaluation(
-        "gemini-1.5-pro", agent_type="harness_agent"
+        "gemini-1.5-pro", agent_type="end_user_harness_agent"
     )
 
     # Assert
     mock_prepare_runtime.assert_called_once()
     assert mock_create_agent.call_count == 2
 
-    harness_agent_config_arg = mock_create_agent.call_args_list[0][0][0]
-    assert harness_agent_config_arg["agent_type"] == "harness_agent"
-    assert harness_agent_config_arg["is_multiturn_sample"] is True
+    end_user_harness_agent_config_arg = mock_create_agent.call_args_list[0][0][
+        0
+    ]
+    assert (
+        end_user_harness_agent_config_arg["agent_type"]
+        == "end_user_harness_agent"
+    )
+    assert end_user_harness_agent_config_arg["is_multiturn_sample"] is True
 
-    llm_agent_config_arg = mock_create_agent.call_args_list[1][0][0]
-    assert llm_agent_config_arg["agent_type"] == "llm_agent"
+    bare_harness_agent_config_arg = mock_create_agent.call_args_list[1][0][0]
+    assert bare_harness_agent_config_arg["agent_type"] == "bare_harness_agent"
 
-    assert harness_orchestrator.agent == mock_harness_agent_instance
-    assert harness_orchestrator.llm_agent == mock_harness_agent_instance
+    assert harness_orchestrator.agent == mock_end_user_harness_agent_instance
+    assert (
+        harness_orchestrator.bare_harness_agent
+        == mock_end_user_harness_agent_instance
+    )
     assert harness_orchestrator.is_multiturn_sample is True
 
 
 def test_execute_steps_for_harness_action_agent_mt_syncs_intermediates(
     orchestrator,
 ):
-  """MT path: HarnessAgent's intermediate AI(tool_calls) + ToolMessages
+  """MT path: EndUserHarnessAgent's intermediate AI(tool_calls) + ToolMessages
   appended to action_agent_history must also be mirrored into
   conversation_history. Otherwise model_logs (built from
   conversation_history) is missing the tool calls."""
   # Arrange — make orchestrator look like a harness eval
-  orchestrator.agent = MagicMock(spec=HarnessAgent)
+  orchestrator.agent = MagicMock(spec=EndUserHarnessAgent)
   orchestrator.state.action_agent_history = [
       SystemMessage(content="sys"),
       HumanMessage(content="user query"),
@@ -185,7 +197,7 @@ def test_execute_steps_for_harness_action_agent_mt_syncs_intermediates(
       HumanMessage(content="user query"),
   ]
 
-  # Mock step() to mimic HarnessAgent: append intermediate messages to
+  # Mock step() to mimic EndUserHarnessAgent: append intermediate messages to
   # the passed history list, then return final AIMessage with no tool_calls
   intermediate_ai = AIMessage(
       content="",
@@ -255,7 +267,7 @@ def test_execute_steps_harness_mt_preserves_intermediates_on_abort(
   AI(tool_calls) + ToolMessage(s) must STILL be mirrored into
   conversation_history. Otherwise a budget-terminated turn saves zero tool calls
   (system + human only)."""
-  orchestrator.agent = MagicMock(spec=HarnessAgent)
+  orchestrator.agent = MagicMock(spec=EndUserHarnessAgent)
   orchestrator.state.action_agent_history = [
       SystemMessage(content="sys"),
       HumanMessage(content="user query"),
@@ -276,7 +288,7 @@ def test_execute_steps_harness_mt_preserves_intermediates_on_abort(
   )
 
   def fake_step_that_aborts(history, call_type=None):
-    # HarnessAgent.step recovers the partial trajectory into the passed history
+    # EndUserHarnessAgent.step recovers the partial trajectory into the passed history
     # and THEN re-raises the scored model-call-cap abort.
     history.append(intermediate_ai)
     history.append(tool_msg)
@@ -302,11 +314,11 @@ def test_execute_steps_harness_mt_preserves_intermediates_on_abort(
   )
 
 
-def test_execute_steps_for_llm_agent_mt_unaffected(orchestrator):
-  """LLM Agent's iterative MT path must be unchanged: step() does NOT
+def test_execute_steps_for_bare_harness_agent_mt_unaffected(orchestrator):
+  """bare harness agent's iterative MT path must be unchanged: step() does NOT
   append intermediates, conversation_history grows via the while loop."""
-  # Arrange — default orchestrator uses llm_agent type
-  orchestrator.agent = MagicMock()  # not a HarnessAgent
+  # Arrange — default orchestrator uses bare_harness_agent type
+  orchestrator.agent = MagicMock()  # not a EndUserHarnessAgent
   orchestrator.state.action_agent_history = [
       SystemMessage(content="sys"),
       HumanMessage(content="user query"),
@@ -316,7 +328,7 @@ def test_execute_steps_for_llm_agent_mt_unaffected(orchestrator):
       HumanMessage(content="user query"),
   ]
 
-  # LLM Agent's step does NOT modify history — returns AI with tool_calls
+  # bare harness agent's step does NOT modify history — returns AI with tool_calls
   ai_with_tools = AIMessage(
       content="",
       tool_calls=[{"name": "gridwell_mail_send", "args": {}, "id": "c1"}],
@@ -342,7 +354,7 @@ def test_execute_steps_for_llm_agent_mt_unaffected(orchestrator):
   # Act
   orchestrator.execute_steps_for_action_agent()
 
-  # Assert — LLM Agent path: iterative loop appends AI(tc), Tool, AI(content)
+  # Assert — bare harness agent path: iterative loop appends AI(tc), Tool, AI(content)
   # to BOTH histories naturally
   ah = orchestrator.state.action_agent_history
   ch = orchestrator.state.conversation_history
@@ -403,7 +415,7 @@ def test_user_placement_moves_the_developer_instruction_off_the_st_system_prompt
 ):
   """User placement puts DI before the task query."""
   monkeypatch.setenv("MULTIVERSE_DEVELOPER_INSTRUCTION_PLACEMENT", "user")
-  orchestrator.agent = MagicMock(spec=LLMAgent)
+  orchestrator.agent = MagicMock(spec=BareHarnessAgent)
 
   with patch(
       "multiverse.execution.engine.get_model_name",
@@ -454,7 +466,7 @@ def test_user_placement_moves_the_developer_instruction_off_the_mt_system_prompt
 ):
   """DI precedes the complete first user prompt, including additional data."""
   monkeypatch.setenv("MULTIVERSE_DEVELOPER_INSTRUCTION_PLACEMENT", "user")
-  orchestrator.agent = MagicMock(spec=LLMAgent)
+  orchestrator.agent = MagicMock(spec=BareHarnessAgent)
 
   orchestrator.initialize_action_agent_interaction(
       "user query",
@@ -532,9 +544,9 @@ def test_harness_and_bare_share_system_and_user_block_order(
   """Exercise engine composition and harness delivery together, without I/O."""
   monkeypatch.setenv("MULTIVERSE_DEVELOPER_INSTRUCTION_PLACEMENT", placement)
   model = "gemini_3_1_pro_high"
-  agent = HarnessAgent(
+  agent = EndUserHarnessAgent(
       {
-          "agent_type": "harness_agent",
+          "agent_type": "end_user_harness_agent",
           "model": model,
           "harness_type": harness_type,
           "is_multiturn_sample": is_multiturn,
@@ -604,7 +616,7 @@ def test_harness_and_bare_share_system_and_user_block_order(
   )
 
   with (
-      patch("multiverse.agents.harness_agent.requests") as requests,
+      patch("multiverse.agents.end_user_harness_agent.requests") as requests,
       patch.object(
           agent, f"_send_to_{harness_type}", return_value="Done."
       ) as send,
@@ -833,7 +845,7 @@ def test_account_action_step_uses_shared_reported_call_count(orchestrator):
 def test_harness_step_accounting_records_count_evidence_completeness(
     orchestrator,
 ):
-  orchestrator.config.agent_type = "harness_agent"
+  orchestrator.config.agent_type = "end_user_harness_agent"
   budget = MagicMock()
   budget.over.return_value = False
   orchestrator._model_call_budget = budget
@@ -869,8 +881,8 @@ def test_incomplete_harness_step_counts_only_its_appended_native_slice(
     orchestrator,
 ):
   """Resumed native ids cannot hide a newly recovered aborted generation."""
-  orchestrator.config.agent_type = "harness_agent"
-  orchestrator.agent = MagicMock(spec=HarnessAgent)
+  orchestrator.config.agent_type = "end_user_harness_agent"
+  orchestrator.agent = MagicMock(spec=EndUserHarnessAgent)
   orchestrator.agent._last_usage = {
       "model_calls": 0,
       "model_calls_complete": False,
@@ -930,8 +942,8 @@ def test_incomplete_harness_step_counts_only_its_appended_native_slice(
 def test_returned_incomplete_harness_step_proves_at_least_one_call(
     orchestrator,
 ):
-  orchestrator.config.agent_type = "harness_agent"
-  orchestrator.agent = MagicMock(spec=HarnessAgent)
+  orchestrator.config.agent_type = "end_user_harness_agent"
+  orchestrator.agent = MagicMock(spec=EndUserHarnessAgent)
   orchestrator.agent.step.return_value = (
       AIMessage(content="answer"),
       {
@@ -956,7 +968,7 @@ def test_returned_incomplete_harness_step_proves_at_least_one_call(
 def test_aborted_incomplete_zero_harness_step_does_not_invent_a_call(
     orchestrator,
 ):
-  orchestrator.config.agent_type = "harness_agent"
+  orchestrator.config.agent_type = "end_user_harness_agent"
   orchestrator._last_action_step_completed = False
   orchestrator._last_harness_history_model_call_delta = 0
   budget = MagicMock()
@@ -973,7 +985,7 @@ def test_aborted_incomplete_zero_harness_step_does_not_invent_a_call(
 
 
 def test_complete_harness_step_keeps_exact_adapter_count(orchestrator):
-  orchestrator.config.agent_type = "harness_agent"
+  orchestrator.config.agent_type = "end_user_harness_agent"
   orchestrator._last_action_step_completed = True
   # A reconciled history can contain more scorer-visible entries than native
   # generations (and OpenHands can duplicate a terminal finish action). Exact
@@ -998,7 +1010,7 @@ def test_cumulative_harness_accounting_combines_exact_and_recovered_steps(
   """A later abort cannot make publication reinterpret prior wrappers."""
   from multiverse.execution.engine import resolve_number_of_model_calls
 
-  orchestrator.config.agent_type = "harness_agent"
+  orchestrator.config.agent_type = "end_user_harness_agent"
   budget = MagicMock()
   budget.used = 0
   budget.over.return_value = False
@@ -1040,7 +1052,7 @@ def test_aborted_native_resync_folds_step_history_into_budget(
     orchestrator,
 ):
   """Persisted native calls cannot exclude one killed before persistence."""
-  orchestrator.config.agent_type = "harness_agent"
+  orchestrator.config.agent_type = "end_user_harness_agent"
   orchestrator._last_action_step_completed = False
   orchestrator._last_harness_history_model_call_delta = 5
   budget = MagicMock()
@@ -1067,7 +1079,7 @@ def test_pre_provider_exact_zero_abort_preserves_cumulative_exact_count(
     orchestrator,
 ):
   """A failed capacity/preflight gate cannot add or hide model calls."""
-  orchestrator.config.agent_type = "harness_agent"
+  orchestrator.config.agent_type = "end_user_harness_agent"
   budget = MagicMock()
   budget.over.return_value = False
   orchestrator._model_call_budget = budget
@@ -1090,8 +1102,8 @@ def test_pre_provider_exact_zero_abort_preserves_cumulative_exact_count(
 def test_typed_pre_provider_harness_failure_accounts_zero_not_default_one(
     orchestrator,
 ):
-  orchestrator.config.agent_type = "harness_agent"
-  orchestrator.agent = MagicMock(spec=HarnessAgent)
+  orchestrator.config.agent_type = "end_user_harness_agent"
+  orchestrator.agent = MagicMock(spec=EndUserHarnessAgent)
   orchestrator.agent._last_usage = {
       "input_tokens": 0,
       "output_tokens": 0,
@@ -1119,8 +1131,8 @@ def test_typed_pre_provider_harness_failure_accounts_zero_not_default_one(
 
 def test_mt_harness_abort_accounts_stashed_usage_without_fake_ai(orchestrator):
   """MT must retain abort-path adapter usage even when no response completed."""
-  orchestrator.config.agent_type = "harness_agent"
-  orchestrator.agent = MagicMock(spec=HarnessAgent)
+  orchestrator.config.agent_type = "end_user_harness_agent"
+  orchestrator.agent = MagicMock(spec=EndUserHarnessAgent)
   orchestrator.agent._last_usage = {
       "input_tokens": 100,
       "output_tokens": 20,
@@ -1151,8 +1163,8 @@ def test_mt_harness_abort_accounts_stashed_usage_without_fake_ai(orchestrator):
 def test_mt_harness_abort_uses_recovered_native_history_lower_bound(
     orchestrator,
 ):
-  orchestrator.config.agent_type = "harness_agent"
-  orchestrator.agent = MagicMock(spec=HarnessAgent)
+  orchestrator.config.agent_type = "end_user_harness_agent"
+  orchestrator.agent = MagicMock(spec=EndUserHarnessAgent)
   orchestrator.agent._last_usage = {
       "model_calls": 0,
       "model_calls_complete": False,
@@ -1239,7 +1251,7 @@ def test_abort_accounting_preserves_existing_terminal_cause(
     orchestrator, terminal_error, disposition, usage
 ):
   """Post-hoc accounting cannot contradict the adapter's terminal cause."""
-  orchestrator.config.agent_type = "harness_agent"
+  orchestrator.config.agent_type = "end_user_harness_agent"
   orchestrator._last_action_step_completed = False
   orchestrator.state.model_execution_error = terminal_error
   orchestrator.state.failure_disposition = disposition
@@ -1289,7 +1301,7 @@ def test_finish_with_final_assertions_skips_unscored_terminal_outcomes(
 
 
 def test_execute_program_loop_for_st_model_call_budget_exceeded(orchestrator):
-  """ST loop force-fails (skips final assertions) when the LLM agent exceeds
+  """ST loop force-fails (skips final assertions) when the bare harness agent exceeds
   the per-task model-invocation budget."""
   orchestrator.config.max_model_calls_allowed = 2
   orchestrator.execute_model_call = MagicMock()
@@ -1438,7 +1450,7 @@ def test_execute_program_loop_for_mt_success(orchestrator):
 def test_execute_steps_for_user_simulation_agent(orchestrator):
   """Tests the MT flow's user simulation step."""
   # Arrange
-  orchestrator.llm_agent = MagicMock()
+  orchestrator.bare_harness_agent = MagicMock()
   orchestrator.state.user_agent_history = [
       SystemMessage(content="Simulator system prompt"),
       HumanMessage(content="Briefing"),
@@ -1446,14 +1458,14 @@ def test_execute_steps_for_user_simulation_agent(orchestrator):
       HumanMessage(content="ACTION AGENT:\nWhich channel?"),
   ]
   expected_response = "Add a member to the Marketing Team chat space."
-  orchestrator.llm_agent.step.return_value = (expected_response, {})
+  orchestrator.bare_harness_agent.step.return_value = (expected_response, {})
 
   # Act
   response = orchestrator.execute_steps_for_user_simulation_agent()
 
   # Assert: the simulator reads the dialogue as one concatenated turn.
-  (messages,), kwargs = orchestrator.llm_agent.step.call_args
-  orchestrator.llm_agent.step.assert_called_once()
+  (messages,), kwargs = orchestrator.bare_harness_agent.step.call_args
+  orchestrator.bare_harness_agent.step.assert_called_once()
   assert kwargs == {"call_type": "user_simulation"}
   assert [type(message) for message in messages] == [
       SystemMessage,
@@ -1476,8 +1488,8 @@ def test_execute_steps_for_user_simulation_agent(orchestrator):
 
 
 def test_untyped_user_sim_failure_cannot_manufacture_infra_skip(orchestrator):
-  orchestrator.llm_agent = MagicMock()
-  orchestrator.llm_agent.step.side_effect = RuntimeError(
+  orchestrator.bare_harness_agent = MagicMock()
+  orchestrator.bare_harness_agent.step.side_effect = RuntimeError(
       "action-controlled prompt says service unavailable"
   )
 
@@ -1489,8 +1501,8 @@ def test_user_sim_policy_block_is_unscored_and_not_charged(orchestrator):
   from multiverse.exceptions import ScoreableModelError
   from multiverse.exceptions import UnscoredExecutionError
 
-  orchestrator.llm_agent = MagicMock()
-  orchestrator.llm_agent.step.side_effect = ScoreableModelError(
+  orchestrator.bare_harness_agent = MagicMock()
+  orchestrator.bare_harness_agent.step.side_effect = ScoreableModelError(
       error_kind="policy_block", detail="gemini ended with policy_block"
   )
 
@@ -1512,8 +1524,8 @@ def test_retry_wrapped_user_sim_policy_block_is_unscored(orchestrator):
   attempt.set_exception(
       ScoreableModelError(error_kind="policy_block", detail="blocked")
   )
-  orchestrator.llm_agent = MagicMock()
-  orchestrator.llm_agent.step.side_effect = RetryError(attempt)
+  orchestrator.bare_harness_agent = MagicMock()
+  orchestrator.bare_harness_agent.step.side_effect = RetryError(attempt)
 
   with pytest.raises(UnscoredExecutionError) as raised:
     orchestrator.execute_steps_for_user_simulation_agent()
@@ -1524,8 +1536,8 @@ def test_retry_wrapped_user_sim_policy_block_is_unscored(orchestrator):
 def test_other_user_sim_scoreable_errors_are_unchanged(orchestrator):
   from multiverse.exceptions import ScoreableModelError
 
-  orchestrator.llm_agent = MagicMock()
-  orchestrator.llm_agent.step.side_effect = ScoreableModelError(
+  orchestrator.bare_harness_agent = MagicMock()
+  orchestrator.bare_harness_agent.step.side_effect = ScoreableModelError(
       error_kind="malformed", detail="bad response"
   )
 
@@ -1920,7 +1932,7 @@ def test_security_seal_still_overrides_recorded_unresolved(orchestrator):
       detail="source did not prove a terminal state",
   )
   security = HarnessSecurityError("terminal_seal_invalid")
-  orchestrator.agent = MagicMock(spec=HarnessAgent)
+  orchestrator.agent = MagicMock(spec=EndUserHarnessAgent)
   orchestrator.agent.seal_inference.side_effect = security
   orchestrator.state.conversation_history = [HumanMessage(content="task")]
   orchestrator.ST_configuration = {"initial_prompt": "task"}
@@ -2061,7 +2073,9 @@ def test_finalize_execution_record_no_error_marker_on_success(
 @pytest.fixture
 def mt_orchestrator():
   """Fixture to create an orchestrator configured for multi-turn."""
-  config = EvaluationConfig(model_name="gemini-1.5-pro", agent_type="llm_agent")
+  config = EvaluationConfig(
+      model_name="gemini-1.5-pro", agent_type="bare_harness_agent"
+  )
   orc = EvaluationOrchestrator(config, "test_dataset", "gemini-1.5-pro")
   orc.notebook_executor = MagicMock()
   orc.is_multiturn_sample = True
@@ -3353,7 +3367,7 @@ def test_agent_last_usage_response_surfaces_real_usage(orchestrator):
 
 def test_agent_last_usage_response_empty_when_no_usage(orchestrator):
   """No usable usage (no agent attr, or zero tokens) → {} so the default-1
-  behaviour for the LLM agent is unchanged."""
+  behaviour for the bare harness agent is unchanged."""
   orchestrator.agent = MagicMock(spec=[])  # no _last_usage attribute
   assert orchestrator._agent_last_usage_response() == {}
   orchestrator.agent = MagicMock()
@@ -3510,7 +3524,9 @@ def test_resumed_openclaw_history_baseline_collapses_49_to_26():
   ])
 
   assert len(history) == 49
-  baseline = resumed_model_call_publication_baseline("harness_agent", history)
+  baseline = resumed_model_call_publication_baseline(
+      "end_user_harness_agent", history
+  )
   assert baseline == 26
   # The prefix is publication-only: three newly budgeted calls produce a full
   # trajectory report of 29 without charging those 26 calls to the new cap.
@@ -3527,7 +3543,10 @@ def test_resumed_llm_history_uses_one_ai_entry_per_prior_call():
       {"type": "ai", "data": {"content": "two"}},
   ]
 
-  assert resumed_model_call_publication_baseline("llm_agent", history) == 2
+  assert (
+      resumed_model_call_publication_baseline("bare_harness_agent", history)
+      == 2
+  )
 
 
 def test_resolve_number_of_model_calls_history_fallback():
@@ -3547,7 +3566,7 @@ def test_capture_db_state_harness_reads_from_harness_server(
 ):
   """Harness agents capture DB state via get_final_db_state (-> /_db_state,
   which serves get_minified_state()) for BOTH initial and final snapshots."""
-  orchestrator.agent = MagicMock(spec=HarnessAgent)
+  orchestrator.agent = MagicMock(spec=EndUserHarnessAgent)
   orchestrator.agent.get_final_db_state.return_value = {
       "gridwell_mail": {"x": 1}
   }
@@ -3561,10 +3580,12 @@ def test_capture_db_state_harness_reads_from_harness_server(
 
 
 def test_capture_db_state_inprocess_uses_get_minified_state(orchestrator):
-  """The in-process LLM agent captures DB state via get_minified_state() — the
+  """The in-process bare harness agent captures DB state via get_minified_state() — the
   SAME minified representation the harness /_db_state serves, so the dblevel
   diff is symmetric."""
-  orchestrator.agent = MagicMock(spec=LLMAgent)  # not a HarnessAgent
+  orchestrator.agent = MagicMock(
+      spec=BareHarnessAgent
+  )  # not a EndUserHarnessAgent
   fake_db = MagicMock()
   fake_db.get_minified_state.return_value = {"records": {"r1": 1}}
   fake_module = MagicMock()
@@ -3630,7 +3651,7 @@ def test_harness_seals_then_freezes_state_before_assertions(orchestrator):
   events = []
   record = {"final_db_state": None}
   orchestrator._evaluation_modules = ("gridwell_mail",)
-  orchestrator.agent = MagicMock(spec=HarnessAgent)
+  orchestrator.agent = MagicMock(spec=EndUserHarnessAgent)
   orchestrator.agent.seal_inference.side_effect = lambda: events.append("seal")
   orchestrator._capture_db_state = MagicMock(
       side_effect=lambda _modules, _label: (
@@ -3997,11 +4018,11 @@ def test_in_process_capture_returns_full_state_on_success(orchestrator):
 
 def test_native_final_assertions_use_the_shared_harness_budget():
   """Native and tool-server harness paths share one assertion budget."""
-  from multiverse.agents import harness_agent
+  from multiverse.agents import end_user_harness_agent
   from multiverse.config import FINAL_ASSERTION_BUDGET_SECONDS
   from multiverse.execution import engine
 
-  assert harness_agent.FINAL_ASSERTION_BUDGET_SECONDS is (
+  assert end_user_harness_agent.FINAL_ASSERTION_BUDGET_SECONDS is (
       FINAL_ASSERTION_BUDGET_SECONDS
   )
   with patch.object(

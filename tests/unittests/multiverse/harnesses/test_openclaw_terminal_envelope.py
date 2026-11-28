@@ -26,7 +26,7 @@ from unittest.mock import patch
 import pytest
 import requests
 
-from multiverse.agents.harness_agent import _send_failure_owns_terminal_outcome
+from multiverse.agents.end_user_harness_agent import _send_failure_owns_terminal_outcome
 from multiverse.exceptions import HarnessInternalError
 from multiverse.exceptions import HarnessSecurityError
 from multiverse.exceptions import NativeTraceInfraError

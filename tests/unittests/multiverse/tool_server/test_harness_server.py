@@ -312,7 +312,7 @@ def test_function_map_is_primary_source_and_resolves_submodule_fqns():
 
 def test_package_without_function_map_is_not_served():
   """A package with NO `_function_map` is deliberately not served: the schema
-  generator skips it too (no Schemas/<module>.json), so the LLM agent
+  generator skips it too (no Schemas/<module>.json), so the bare harness agent
   never sees it — serving it from the harness would CREATE a discrepancy.
   Decorated attributes present on such a package must be ignored."""
   from multiverse.tool_server import harness_server as serve_harness
@@ -337,7 +337,7 @@ def test_package_without_function_map_is_not_served():
 
 def test_committed_json_is_the_served_fd(tmp_path):
   """When a committed Schemas/<mod>.json exists, the served FD comes from the
-  JSON (the artifact the LLM agent reads — e.g. the minified Google
+  JSON (the artifact the bare harness agent reads — e.g. the minified Google
   schemas), while execution still binds to the real function via
   _function_map. The code's own fuller @tool_spec must NOT leak through."""
   import json as _json
@@ -401,7 +401,7 @@ def test_committed_json_is_the_served_fd(tmp_path):
 def test_missing_committed_json_raises(tmp_path):
   """A servable package (has _function_map) whose committed JSON is absent must
   FAIL LOUDLY, not silently serve the code's fuller @tool_spec — that would
-  break FD parity with the LLM agent."""
+  break FD parity with the bare harness agent."""
   from multiverse.tool_server.serving import discover_tools_from_code
 
   pkg = types.ModuleType("fake_svc3")
@@ -2142,7 +2142,7 @@ def _raising_tool(exc):
 
 def test_tool_error_text_matches_in_process_format():
   """tool_error_text must reproduce execute_func's exact string, so the harness
-  agent and the LLM agent see byte-identical error observations."""
+  agent and the bare harness agent see byte-identical error observations."""
   from multiverse.tool_server.serving import tool_error_text
 
   assert (

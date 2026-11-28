@@ -238,11 +238,11 @@ def run_db_init(db_init: str, api_root: str):
 def discover_tools(
     api_root: str, modules: List[str]
 ) -> Dict[str, Dict[str, Any]]:
-  """Discover tools from API packages for serving to the harness agent.
+  """Discover tools from API packages for serving to the end-user harness agent.
 
   Thin wrapper around the canonical multiverse.tool_server.serving discovery
   (shared with serve_apis): the served FDs are read from the committed
-  Schemas/<module>.json — identical to what the LLM agent sees, including
+  Schemas/<module>.json — identical to what the bare harness agent sees, including
   the minified Google schemas — and execution is bound via each package's
   `_function_map`. Earlier this imported only `<mod>.<mod>` (missing sibling
   submodule tools) and served the code's full `.spec`, diverging from the JSON.

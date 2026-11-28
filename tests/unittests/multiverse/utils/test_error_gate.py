@@ -418,7 +418,7 @@ class TestInfraMarkedError(unittest.TestCase):
   def test_gate_verdict_marker_matches(self):
     from multiverse.utils import error_gate
 
-    # The exact string harness_agent raises on a gate infra verdict — with
+    # The exact string end_user_harness_agent raises on a gate infra verdict — with
     # a reason sentence that contains NO deterministic phrase (the marker
     # alone must match, so the case never falls through to malformed).
     self.assertTrue(

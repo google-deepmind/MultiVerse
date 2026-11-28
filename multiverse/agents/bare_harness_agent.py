@@ -33,7 +33,7 @@ from multiverse.utils.model_utils import invoke_with_retry
 from multiverse.utils.model_utils import process_model_response
 
 
-class LLMAgent(BaseAgent):
+class BareHarnessAgent(BaseAgent):
   """A simple agent that uses a LLM to respond to queries."""
 
   def __init__(self, config: Dict[str, Any], tools: List[Any]):
@@ -65,8 +65,8 @@ class LLMAgent(BaseAgent):
       else:
         # This path indicates a configuration error from the caller.
         raise ValueError(
-            "LLM agent configuration must include 'ST_configuration' or"
-            " 'MT_configuration'."
+            "Bare harness agent configuration must include 'ST_configuration'"
+            " or 'MT_configuration'."
         )
 
     self.MAX_API_RETRIES = 10

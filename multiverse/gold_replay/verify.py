@@ -99,7 +99,7 @@ def main(argv=None):
       payload,
       payload["model_name"],
       args.verifier_model,
-      agent_type="llm_agent",
+      agent_type="bare_harness_agent",
       votes=scoring.VERIFIER_VOTES,
   )
   if payload != before:

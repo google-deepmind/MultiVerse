@@ -18,7 +18,7 @@ from typing import Optional
 
 from tenacity import RetryError
 
-from multiverse.agents.harness_agent import HarnessAgent
+from multiverse.agents.end_user_harness_agent import EndUserHarnessAgent
 from multiverse.exceptions import provider_infra_disposition_from_exception
 from multiverse.exceptions import ProviderInfrastructureError
 from multiverse.exceptions import ScoreableModelError
@@ -152,7 +152,9 @@ class MultiTurnPolicy:
           f" block) =====\n{flattened_block}\n[CONCAT_USER_SIM] ====="
           " END FLATTENED USER-SIM INPUT ====="
       )
-      response, _ = self.llm_agent.step(messages, call_type="user_simulation")
+      response, _ = self.bare_harness_agent.step(
+          messages, call_type="user_simulation"
+      )
       content = response if response else ""
       BaseMessage(
           content=content, type="User Simulation Model Response"
@@ -197,7 +199,7 @@ class MultiTurnPolicy:
       raise
 
   def _mirror_action_agent_intermediates(self, start_len: int) -> None:
-    if not isinstance(self.agent, HarnessAgent):
+    if not isinstance(self.agent, EndUserHarnessAgent):
       return
     new_intermediates = self.state.action_agent_history[start_len:]
     if new_intermediates:
@@ -228,7 +230,7 @@ class MultiTurnPolicy:
 
     print("\nAction Agent Response\n")
     ai_message.pretty_print()
-    if not isinstance(self.agent, HarnessAgent) and len(
+    if not isinstance(self.agent, EndUserHarnessAgent) and len(
         model_response.tool_calls
     ):
       while True:
@@ -375,6 +377,6 @@ class MultiTurnPolicy:
     ai_message = rewrap_ai_message(model_response)
     self.state.action_agent_history.append(ai_message)
     self.state.conversation_history.append(ai_message)
-    if not isinstance(self.agent, HarnessAgent):
+    if not isinstance(self.agent, EndUserHarnessAgent):
       self._append_tool_messages(response)
     return ai_message

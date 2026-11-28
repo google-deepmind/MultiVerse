@@ -14,7 +14,7 @@
 
 """Single-turn evaluation policy."""
 
-from multiverse.agents.harness_agent import HarnessAgent
+from multiverse.agents.end_user_harness_agent import EndUserHarnessAgent
 from multiverse.providers.messages import AIMessage
 from multiverse.providers.messages import ToolMessage
 from multiverse.utils.timing import AccumulatedTimer
@@ -44,7 +44,7 @@ class SingleTurnPolicy:
           self._account_action_step(response, "post-hoc")
           should_run_final_assertions = (
               not model_response.tool_calls
-              or isinstance(self.agent, HarnessAgent)
+              or isinstance(self.agent, EndUserHarnessAgent)
               or self.state.model_execution_error
           )
 

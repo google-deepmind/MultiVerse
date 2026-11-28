@@ -51,7 +51,7 @@ MAX_PROGRAM_EXECUTIONS = 1  # How many times a program can be executed
 # invocation; their lengths are not directly comparable to this step limit.
 MAX_MODEL_CALLS_ALLOWED = 320
 # --- Timeouts ---
-# Cap on a single LLM request. Applied to all agent paths: LLM Agent
+# Cap on a single LLM request. Applied to all agent paths: bare harness agent
 # (llm_wrapper/timeout.py), OpenHands SDK (OHLLM(timeout=...)), OpenClaw
 # (idleTimeoutSeconds), OpenCode (timeout/chunkTimeout).
 #
@@ -136,7 +136,7 @@ if not 1 <= DB_STATE_TIMEOUT_SECONDS <= 900:
   DB_STATE_TIMEOUT_SECONDS = 60.0
 
 # One wall-clock budget for a sample's final-assertion program, enforced on
-# every execution path: in-process for the native agent and as the total client
+# every execution path: in-process for the bare harness agent and as the total client
 # wait on POST /_control/run_assertions for tool-server harnesses. The budget
 # accommodates long-running assertions under concurrent load. Exceeding it
 # is transient_infra on every path, never a scored assertion failure.

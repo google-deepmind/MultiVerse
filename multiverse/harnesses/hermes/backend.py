@@ -22,7 +22,7 @@ harness containers, NOT docker-in-docker). The container runs a small HTTP
 bridge (hermes_bridge.py) backed by one persistent ``hermes acp`` subprocess
 and ACP session per benchmark task. Every user turn is sent to that same
 session, so Hermes retains the task's accumulated conversation and can perform
-multiple model/tool steps within a turn. The eval container's HarnessAgent
+multiple model/tool steps within a turn. The eval container's EndUserHarnessAgent
 talks to this bridge over localhost — the same outer HTTP shape as
 OpenCode/OpenClaw.
 
@@ -2241,7 +2241,7 @@ def estimate_usage_tokens(
     - output: the final agent text + on-wire size of every tool call +
       every tool-result payload that fired inside hermes' agent loop. The
       tool data comes from the multiverse harness server's
-      /_control/call_log (retrieved in HarnessAgent.step right after
+      /_control/call_log (retrieved in EndUserHarnessAgent.step right after
       `_send_to_hermes`).
   """
   import json as _json

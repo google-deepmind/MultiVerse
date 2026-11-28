@@ -363,7 +363,7 @@ class TestBuildHermesConfig(unittest.TestCase):
     """Hermes must not end a turn before MultiVerse's shared call cap.
 
     The image's ACP adapter forwards this documented config value to
-    AIAgent.max_iterations; the cumulative HarnessAgent watchdog enforces the
+    AIAgent.max_iterations; the cumulative EndUserHarnessAgent watchdog enforces the
     same value across every turn in the task.
     """
     cfg = build_hermes_config(model="x", mcp_url="http://localhost/sse")

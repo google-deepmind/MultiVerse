@@ -47,11 +47,11 @@ def test_the_harness_decides_the_agent():
         tool_version="v1.0.0",
     ).agent
 
-  # An end-user harness is driven by the harness agent.
+  # An end-user harness is driven by the end-user harness agent.
   for harness in ("opencode", "openclaw", "openhands", "hermes"):
-    assert agent(harness) == "harness_agent"
-  # Without one, the run is under the bare harness: the LLM agent.
-  assert agent(None) == "llm_agent"
+    assert agent(harness) == "end_user_harness_agent"
+  # Without one, the run is under the bare harness: the bare harness agent.
+  assert agent(None) == "bare_harness_agent"
 
 
 def test_from_args_normalizes_immutable_identity():
@@ -110,7 +110,7 @@ def test_metadata_identity_contains_the_same_normalized_values():
       "eval_name": "eval",
       "input_path": "datasets/tasks.parquet",
       "sample_selector": "task-a,task-b",
-      "agent": "harness_agent",
+      "agent": "end_user_harness_agent",
       "harness": "opencode",
       "action_models": ["action"],
       "user_simulator_model": "user-simulator",
@@ -157,7 +157,7 @@ def test_vllm_selection_is_part_of_run_plan_validation(
       "eval_name": "eval",
       "input_path": "datasets/tasks.parquet",
       "sample_selector": None,
-      "agent": "llm_agent",
+      "agent": "bare_harness_agent",
       "harness": None,
       "action_models": models,
       "user_simulator_model": "user-simulator",
@@ -193,7 +193,7 @@ def test_invalid_identity_is_rejected(field, value):
       "eval_name": "eval",
       "input_path": "datasets/tasks.parquet",
       "sample_selector": None,
-      "agent": "llm_agent",
+      "agent": "bare_harness_agent",
       "harness": None,
       "action_models": ("action",),
       "user_simulator_model": "user-simulator",
@@ -246,7 +246,7 @@ def test_eval_name_rejects_path_escape_attempts(eval_name):
       "eval_name": eval_name,
       "input_path": "datasets/tasks.parquet",
       "sample_selector": None,
-      "agent": "llm_agent",
+      "agent": "bare_harness_agent",
       "harness": None,
       "action_models": ("action",),
       "user_simulator_model": "user-simulator",

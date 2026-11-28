@@ -50,7 +50,7 @@ class TestRetryPolicyConstants(unittest.TestCase):
 
 
 class TestLlmRetryConfig(unittest.TestCase):
-  """LLM Agent's tenacity retry decorator must derive from the policy."""
+  """bare harness agent's tenacity retry decorator must derive from the policy."""
 
   def test_custom_stop_uses_attempts_constant(self):
     """Changing RETRY_POLICY_ATTEMPTS must affect custom_stop behaviour."""
