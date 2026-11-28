@@ -42,6 +42,9 @@ const rate = (numerator, denominator) => denominator > 0 ? numerator / denominat
 function cellOutcome(sample, key, metrics, csvData) {
   const info = sample.models?.[key];
   if (!info) return 'missing';
+  // A case the run has not finished has no result, like a case that the
+  // column does not contain.
+  if (info.not_run) return 'missing';
   if (info.skipped || metrics.skipped === true) return 'skipped';
   if (isError(metrics.setup_errors)) return 'error';
   // A recorded failed requirement establishes failure even if another rater

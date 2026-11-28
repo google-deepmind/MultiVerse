@@ -46,6 +46,16 @@ test('all four settings remain distinct and complete-case agreement excludes mis
   assert.deepEqual(result.consistency.mixed.map(s => s.sample_id), ['mt']);
 });
 
+test('a case the run has not finished counts as a missing result, not as an error', () => {
+  const samples = [sample('done'), sample('waiting', { a: {}, b: { not_run: 'evaluation_in_progress', skipped: false } })];
+  const result = summarize(samples, { done: { a: passed, b: passed }, waiting: { a: passed } }, visible);
+  assert.equal(result.overview.pass, 3);
+  assert.equal(result.overview.missing, 1);
+  assert.equal(result.overview.errors, 0);
+  assert.equal(result.overview.skipped, 0);
+  assert.equal(result.overview.evaluated, 3);
+});
+
 test('unknown evidence and rater exceptions do not become successes or failures; null checks are not applicable', () => {
   const samples = [sample('none'), sample('partial'), sample('rater-error'), sample('known-fail'), sample('setup')];
   const csv = {

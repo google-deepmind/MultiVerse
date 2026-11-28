@@ -30,7 +30,8 @@ export default function StatsBar({ evalName, evalNames, modelsMeta, evalsMeta, a
   const updateScrollHints = useCallback(() => {
     const el = scrollRef.current;
     if (!el) return;
-    setCanLeft(el.scrollLeft > 1);
+    // The first card snaps to the row's 2px padding, which is not a scroll.
+    setCanLeft(el.scrollLeft > 4);
     setCanRight(el.scrollLeft < el.scrollWidth - el.clientWidth - 1);
   }, []);
 
@@ -56,7 +57,6 @@ export default function StatsBar({ evalName, evalNames, modelsMeta, evalsMeta, a
   if (!allData || allData.length === 0) return null;
 
   const evals = evalNames && evalNames.length ? evalNames : [];
-  const multiEval = evals.length > 1;
 
   const seenModels = new Set();
   allData.forEach(s => Object.keys(s.models).forEach(m => seenModels.add(m)));
@@ -95,6 +95,8 @@ export default function StatsBar({ evalName, evalNames, modelsMeta, evalsMeta, a
 
         let passCount = 0;
         let skippedCount = 0;
+        let notRunCount = 0;
+        let runStillGoing = true;
         let totalForModel = 0;
         const verifierPassCounts = Object.fromEntries(VERIFIERS.map(({ key }) => [key, 0]));
 
@@ -102,6 +104,13 @@ export default function StatsBar({ evalName, evalNames, modelsMeta, evalsMeta, a
           const status = getSampleModelStatus(s, m, csvData);
           if (status === null) return;
           totalForModel++;
+
+          // A case the run has not finished is neither scored nor an error.
+          if (status === 'not_run') {
+            notRunCount++;
+            if (s.models[m].not_run !== 'evaluation_in_progress') runStillGoing = false;
+            return;
+          }
 
           if (status === 'skipped') {
             skippedCount++;
@@ -117,7 +126,7 @@ export default function StatsBar({ evalName, evalNames, modelsMeta, evalsMeta, a
         });
 
         const total = totalForModel;
-        const evaluated = total - skippedCount;
+        const evaluated = total - skippedCount - notRunCount;
         const passPct = evaluated > 0 ? ((passCount / evaluated) * 100).toFixed(1) : '0.0';
 
         return (
@@ -130,7 +139,8 @@ export default function StatsBar({ evalName, evalNames, modelsMeta, evalsMeta, a
             aria-pressed={isVisible}
             aria-label={`${displayName}: ${passCount} of ${evaluated} passed. ${isVisible ? 'Hide' : 'Show'} results`}
           >
-            {multiEval && evName && (
+            {/* The card is the one place that names the evaluation run. */}
+            {evName && (
               <div className="stats-model-eval-row">
                 <span className="eval-badge" style={{ background: evColor }} title={`From eval: ${evName}`}>
                   {evName}
@@ -148,13 +158,23 @@ export default function StatsBar({ evalName, evalNames, modelsMeta, evalsMeta, a
                 Errors: {skippedCount}/{total}
               </div>
             )}
+            {notRunCount > 0 && (
+              <div
+                className="stats-model-not-run"
+                title={runStillGoing
+                  ? 'Cases the run has not finished: its outcome report lists them as in progress, and they have no result file yet.'
+                  : 'Cases without a result file: the run was interrupted before it finished them.'}
+              >
+                {runStillGoing ? 'No result yet' : 'Run interrupted'}: {notRunCount}/{total}
+              </div>
+            )}
             <div className="stats-model-details">
               {VERIFIERS.map(({ key, label }) => (
                 <span key={key} title={`${label} passes`}>{label} <b>{verifierPassCounts[key]}</b></span>
               ))}
             </div>
           </button>
-          {multiEval && evName && (
+          {evName && (
             <button
               type="button"
               className="run-params-btn"

@@ -74,23 +74,21 @@ button, a, input, select, [role="button"] { -webkit-tap-highlight-color: transpa
 .app-container { height: 100vh; height: 100dvh; min-height: 0; }
 .workspace-header { position: relative; padding: 0; flex-shrink: 0; z-index: 100; }
 .header-controls { min-height: 84px; padding: 16px 28px; gap: 28px; flex-wrap: nowrap; }
-.workspace-brand { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.workspace-brand, .workspace-brand:hover, .workspace-brand:focus, .workspace-brand:active { display: flex; align-items: center; gap: 12px; flex-shrink: 0; color: inherit; background: none; text-decoration: none; border-radius: 8px; }
+.workspace-brand:hover h1 { color: var(--accent); }
 .brand-mark { color: var(--accent); flex-shrink: 0; }
 .brand-name { color: var(--accent); font-size: 12px; letter-spacing: .09em; font-weight: 700; text-transform: uppercase; }
 .workspace-brand h1 { color: var(--text); font-size: 21px; line-height: 1.3; font-weight: 500; letter-spacing: -.025em; margin: 2px 0 0; }
-.workspace-context { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding-left: 26px; border-left: 1px solid var(--border); }
-.context-label { color: var(--text-muted); font-size: 12px; }
-.context-value { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .header-actions { gap: 10px; }
 .analytics-btn, .fullscreen-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 13px; font-size: 14px; border-radius: 7px; font-weight: 500; }
 .analytics-btn { background: var(--accent); border-color: var(--accent); color: #102923; }
 .analytics-btn:hover { background: #a2ecda; border-color: #a2ecda; }
 .fullscreen-btn { color: var(--text-muted); border-color: var(--border); }
 .fullscreen-btn:hover, .fullscreen-btn.active { background: var(--surface-raised); border-color: #52766d; color: var(--accent); }
-.model-overview { padding: 0 28px 14px; margin: 0; }
-.section-caption { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 10px; color: var(--text-muted); font-size: 12px; }
-.section-caption > :first-child { font-weight: 500; font-size: 13px; color: var(--text); }
-.stats-flex { align-items: stretch; gap: 12px; padding: 2px 2px 8px; scroll-snap-type: x proximity; }
+/* The model cards share the header row with the brand and the actions; the
+   row of cards scrolls sideways when it does not fit. */
+.model-overview { padding: 0; margin: 0; }
+.stats-flex { align-items: stretch; gap: 12px; padding: 2px; scroll-snap-type: x proximity; }
 .stats-model-card-wrap { position: relative; flex: 1 0 235px; max-width: 360px; scroll-snap-align: start; }
 .stats-model-card-wrap > .stats-model-card { width: 100%; height: 100%; max-width: none; }
 .stats-model-card-wrap > .run-params-btn { position: absolute; top: 9px; right: 35px; display: grid; place-items: center; width: 24px; height: 24px; min-height: 24px; margin: 0; padding: 0; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--text); font-size: 14px; }
@@ -112,6 +110,15 @@ button, a, input, select, [role="button"] { -webkit-tap-highlight-color: transpa
 .stats-model-details { color: var(--text-muted); font-size: 12px; gap: 12px; flex-wrap: wrap; }
 .stats-model-details b { color: var(--text); font-weight: 500; }
 .stats-model-skipped { font-size: 12px; color: var(--danger); margin-top: 3px; }
+/* A case the run has not finished is shown in neutral colors: it is neither a
+   verdict nor an error. */
+.stats-model-not-run { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+.list-panel .sample-row.all-not-run { border-style: dashed; }
+.not-run-badge { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); background: var(--surface-raised); border: 1px solid var(--border); border-radius: 3px; padding: 0.1rem 0.35rem; white-space: nowrap; flex-shrink: 0; }
+.overall-status.overall-status--not-run { background: var(--surface); color: var(--text-muted); border: 1px solid var(--border); white-space: nowrap; }
+.model-column-not-run { padding: 16px; color: var(--text-muted); font-size: 14px; line-height: 1.5; }
+.model-column-not-run strong { display: block; color: var(--text); font-weight: 500; margin-bottom: 4px; }
+.model-column-not-run p { margin: 0; }
 .stats-model-eval-row { padding-right: 16px; margin-bottom: 6px; min-width: 0; }
 .stats-model-eval-row .eval-badge { max-width: 215px; font-size: 12px; border-radius: 4px; }
 .stats-scroll-btn { width: 28px; font-size: 28px; }
@@ -168,6 +175,15 @@ main.has-detail .list-panel { flex-basis: clamp(300px, 28%, 400px); padding: 16p
 .detail-pane-field-label { font-size: 12px; opacity: 1; text-transform: none; letter-spacing: 0; color: var(--text-muted); }
 .detail-pane-field-toggle { font-size: 12px; text-transform: none; letter-spacing: 0; }
 .detail-pane-field-body.expanded { max-height: 25vh; overflow-y: auto; }
+/* The user query and the expected agent approach fold into one line. */
+.detail-pane-task { flex-shrink: 0; }
+.detail-pane-fold-toggle { display: inline-flex; align-items: center; gap: 3px; width: auto; min-width: 0; min-height: 0; margin: 0 0 0 -4px; padding: 0; border: 0; border-radius: 4px; background: none; box-shadow: none; color: var(--text-muted); font-size: 12px; line-height: 1.4; text-align: left; }
+.detail-pane-fold-toggle svg { flex-shrink: 0; transition: transform .15s; }
+.detail-pane-fold-toggle:hover, .detail-pane-fold-toggle:hover .detail-pane-field-label { color: var(--text); }
+.detail-pane-task.folded .detail-pane-fold-toggle { display: flex; width: 100%; margin: 0; padding: 8px 18px 8px 14px; border-bottom: 1px solid var(--muted-border-color); border-radius: 0; background: var(--card-background-color); }
+.detail-pane-task.folded .detail-pane-fold-toggle svg { transform: rotate(-90deg); }
+.detail-pane-task.folded .detail-pane-field-label { flex-shrink: 0; }
+.detail-pane-fold-preview { flex: 1; min-width: 0; margin-left: 9px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; opacity: .85; }
 .detail-pane .comparison-grid { padding: 16px; gap: 14px; }
 .detail-pane .model-column { min-width: 340px; border-radius: 9px; }
 .model-column-pass, .model-column-fail { background: var(--surface); }
@@ -206,19 +222,22 @@ main.has-detail .list-panel { flex-basis: clamp(300px, 28%, 400px); padding: 16p
 .analytics-tab { font-size: 14px; padding: 8px 0 13px; color: var(--text-muted); margin: 0; border-radius: 0; }
 .analytics-close-btn { color: var(--text-muted); font-size: 24px; }
 .app-container.fullscreen .model-overview { display: none; }
-.inspecting .section-caption, .inspecting .stats-model-details, .inspecting .stats-progress { display: none; }
+.inspecting .stats-model-details, .inspecting .stats-progress { display: none; }
+.inspecting .header-controls { min-height: 0; padding-top: 10px; padding-bottom: 10px; }
 .inspecting .stats-model-card { padding: 8px 12px; }
 .inspecting .stats-model-card-wrap > .run-params-btn { top: 5px; }
 .inspecting .stats-rate { font-size: 20px; }
 .inspecting .stats-model-name { margin-bottom: 3px; font-size: 13px; }
 .inspecting .stats-model-eval-row { margin-bottom: 3px; }
-.inspecting .model-overview { padding-bottom: 5px; }
 
 @media (min-width: 1800px) { .stats-model-card, .stats-model-card-wrap { max-width: 400px; } }
+@media (max-width: 1599px) {
+  /* The model cards need the width: the header buttons keep only their icons. */
+  .header-actions .theme-toggle span, .header-actions .fullscreen-btn span, .header-actions .analytics-btn span { display: none; }
+  .header-actions .theme-toggle, .header-actions .fullscreen-btn, .header-actions .analytics-btn { padding: 9px; }
+}
 @media (max-width: 1100px) {
   .header-controls { gap: 18px; padding: 16px 20px; }
-  .workspace-context { padding-left: 18px; }
-  .model-overview { padding-left: 20px; padding-right: 20px; }
   .sticky-controls { padding-left: 20px; padding-right: 20px; }
   .sample-counter { flex: 1 0 100%; margin: 2px 0 0; }
   .filter-row-primary { gap: 7px; }
@@ -231,13 +250,11 @@ main.has-detail .list-panel { flex-basis: clamp(300px, 28%, 400px); padding: 16p
   .workspace-brand { gap: 9px; }
   .brand-mark { width: 32px; height: 32px; }
   .workspace-brand h1 { font-size: 19px; }
-  .workspace-context { order: 3; width: 100%; padding: 8px 0 0; border-left: 0; border-top: 1px solid var(--border); flex-direction: row; align-items: center; gap: 10px; }
-  .context-label { flex-shrink: 0; }
   .header-actions { gap: 7px; }
   .fullscreen-btn span { display: none; }
   .analytics-btn, .fullscreen-btn { min-height: 36px; padding: 8px; }
-  .model-overview { padding: 0 16px 8px; }
-  .section-caption > :last-child { display: none; }
+  /* On a narrow screen the cards take a row of their own under the brand. */
+  .header-controls #global-stats { order: 3; flex: 1 0 100%; }
   .stats-model-card { flex: 0 0 235px; }
   .stats-model-card-wrap { flex: 0 0 235px; }
   .stats-flex { gap: 10px; }
@@ -266,6 +283,7 @@ main.has-detail .list-panel { flex-basis: clamp(300px, 28%, 400px); padding: 16p
   .detail-pane .comparison-grid { padding: 10px; gap: 10px; }
   .detail-pane .model-column { flex: 0 0 100%; min-width: 0; }
   .detail-pane-query, .detail-pane-case-description { padding: 8px 12px; }
+  .detail-pane-task.folded .detail-pane-fold-toggle { padding: 8px 12px 8px 8px; }
   .analytics-modal { width: calc(100vw - 20px); height: 90dvh; }
   .analytics-modal-header { padding: 18px 16px 0; }
   .analytics-tabs { gap: 12px; }

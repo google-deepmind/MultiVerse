@@ -46,6 +46,21 @@ export const TERMINATION_BADGE = {
   unknown:          { icon: '?', label: 'Unrecognized termination', description: 'The recorded reason is outside the execution taxonomy. Inspect the recorded value.' },
 };
 
+// A case the run has not finished has no result file. The outcome report of
+// the run gives the reason (`not_run`); such a case is not an execution error.
+const RUN_INTERRUPTED = { label: 'Run interrupted', description: 'The run was interrupted before it finished this case, so the case has no result file.' };
+export const NOT_RUN_STATES = {
+  evaluation_in_progress: { label: 'No result yet', description: 'The run has not finished this case: its outcome report lists the case as in progress, and the case has no result file yet.' },
+  evaluation_interrupted: RUN_INTERRUPTED,
+  evaluation_interrupted_cleanup_failed: RUN_INTERRUPTED,
+};
+
+export function getNotRunState(modelInfo) {
+  const reason = modelInfo?.not_run;
+  if (!reason) return null;
+  return NOT_RUN_STATES[reason] || NOT_RUN_STATES.evaluation_in_progress;
+}
+
 // The server's classification takes precedence. A record without one is
 // classified from its recorded reason, then from its skip state.
 export function getTerminationReason(modelInfo, metrics) {

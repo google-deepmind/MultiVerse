@@ -13,7 +13,7 @@
 // limitations under the License.
 
 import React, { useState } from 'react';
-import { getTerminationDetails } from '../constants.js';
+import { getTerminationDetails, getNotRunState } from '../constants.js';
 import { getSampleModelStatus } from '../utils.js';
 import ColumnHeader from './ColumnHeader.jsx';
 import ChatView from './ChatView.jsx';
@@ -23,8 +23,10 @@ import JsonView from './JsonView.jsx';
 export default function ModelColumn({ modelName, modelDisplayName, evalName, evalNames, modelData, csvMetrics, sampleId, sample, csvData, hasMixedEvaluators }) {
   const [activeTab, setActiveTab] = useState('chat');
 
-  const isHarness = csvMetrics['setup_errors'] != null && csvMetrics['setup_errors'] !== '';
-  const isSkipped = isHarness || csvMetrics['skipped'] === true || modelData.skipped;
+  // A case the run has not finished has no result file and is not an error.
+  const notRun = getNotRunState(modelData);
+  const isHarness = !notRun && csvMetrics['setup_errors'] != null && csvMetrics['setup_errors'] !== '';
+  const isSkipped = !notRun && (isHarness || csvMetrics['skipped'] === true || modelData.skipped);
 
   const termination = getTerminationDetails(modelData, csvMetrics);
   const failureReason = modelData.termination_error || modelData.skip_reason
@@ -45,8 +47,15 @@ export default function ModelColumn({ modelName, modelDisplayName, evalName, eva
         sample={sample}
         csvData={csvData}
         isSkipped={Boolean(isSkipped)}
+        notRun={notRun}
         hasMixedEvaluators={hasMixedEvaluators}
       />
+      {notRun && (
+        <div className="model-column-not-run">
+          <strong>{notRun.label}</strong>
+          <p>{notRun.description}</p>
+        </div>
+      )}
       {isSkipped && (
         <div style={{ padding: '1rem', color: 'var(--muted-color)' }}>
           <div style={{ fontWeight: 'bold', marginBottom: '0.5rem', color: 'var(--danger)' }}>

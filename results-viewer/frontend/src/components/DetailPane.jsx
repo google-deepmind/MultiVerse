@@ -16,8 +16,65 @@ import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from
 import { API_BASE } from '../constants.js';
 import { TASK_SETTINGS, getTaskSetting } from '../hooks/useFilters.js';
 import SampleDetail from './SampleDetail.jsx';
+import Icon from './Icon.jsx';
 
-function ExpandableField({ className, label, text }) {
+const FOLD_TASK_TEXT_KEY = 'multiverse_fold_task_text';
+
+// The task text above the trajectories: the user query and the expected
+// agent approach. Folded, it is one line, and the trajectories get the height.
+// The choice is kept for the next sample and the next visit.
+function TaskText({ fields }) {
+  const [folded, setFolded] = useState(() => {
+    try { return localStorage.getItem(FOLD_TASK_TEXT_KEY) === 'true'; } catch { return false; }
+  });
+
+  function toggleFolded() {
+    setFolded(prev => {
+      const next = !prev;
+      try { localStorage.setItem(FOLD_TASK_TEXT_KEY, String(next)); } catch { /* Folding also works without browser storage. */ }
+      return next;
+    });
+  }
+
+  if (fields.length === 0) return null;
+  const names = fields.map(({ label }, i) => (i === 0 ? label : label.toLowerCase())).join(' and ');
+  const nameInSentence = fields.map(({ label }) => `the ${label.toLowerCase()}`).join(' and ');
+
+  if (folded) {
+    return (
+      <div className="detail-pane-task folded">
+        <button
+          type="button"
+          className="detail-pane-fold-toggle"
+          onClick={toggleFolded}
+          aria-expanded={false}
+          title={`Show ${nameInSentence}`}
+        >
+          <Icon name="chevron" width="16" height="16" />
+          <span className="detail-pane-field-label">{names}</span>
+          <span className="detail-pane-fold-preview">{String(fields[0].text).replace(/\s+/g, ' ')}</span>
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="detail-pane-task">
+      {fields.map(({ key, className, label, text }, i) => (
+        <ExpandableField
+          key={key}
+          className={className}
+          label={label}
+          text={text}
+          onFold={i === 0 ? toggleFolded : null}
+          foldTitle={`Fold ${nameInSentence}`}
+        />
+      ))}
+    </div>
+  );
+}
+
+function ExpandableField({ className, label, text, onFold, foldTitle }) {
   const [expanded, setExpanded] = useState(false);
   const [overflowing, setOverflowing] = useState(false);
   const bodyRef = useRef(null);
@@ -33,7 +90,20 @@ function ExpandableField({ className, label, text }) {
   return (
     <div className={className}>
       <div className="detail-pane-field-row">
-        <span className="detail-pane-field-label">{label}</span>
+        {onFold ? (
+          <button
+            type="button"
+            className="detail-pane-fold-toggle"
+            onClick={onFold}
+            aria-expanded={true}
+            title={foldTitle}
+          >
+            <Icon name="chevron" width="16" height="16" />
+            <span className="detail-pane-field-label">{label}</span>
+          </button>
+        ) : (
+          <span className="detail-pane-field-label">{label}</span>
+        )}
         {overflowing || expanded ? (
           <button
             className="detail-pane-field-toggle"
@@ -131,20 +201,22 @@ export default function DetailPane({ sampleId, allData, setAllData, csvData, vis
           <button className="detail-pane-close" onClick={onClose} title="Close detail">✕</button>
         </div>
       </div>
-      {currentSample.query && (
-        <ExpandableField
-          className="detail-pane-query"
-          label="User query"
-          text={currentSample.query}
-        />
-      )}
-      {currentSample.case_description && (
-        <ExpandableField
-          className="detail-pane-case-description"
-          label="Expected agent approach"
-          text={currentSample.case_description}
-        />
-      )}
+      <TaskText
+        fields={[
+          currentSample.query && {
+            key: 'query',
+            className: 'detail-pane-query',
+            label: 'User query',
+            text: currentSample.query,
+          },
+          currentSample.case_description && {
+            key: 'case_description',
+            className: 'detail-pane-case-description',
+            label: 'Expected agent approach',
+            text: currentSample.case_description,
+          },
+        ].filter(Boolean)}
+      />
       {loading ? (
         <div style={{ padding: '1rem' }} aria-busy="true">Loading details...</div>
       ) : fetchError ? (

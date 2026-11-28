@@ -30,8 +30,17 @@ only. Pass `--host 0.0.0.0` to serve other machines; anyone who can reach the
 port can then read the results.
 
 A run with cases that are not scored has no certified CSV summary. The viewer
-opens it from the result files that exist, shows a case that has no result
-file as an error, and writes nothing into the run's folder.
+opens it from the result files that exist and writes nothing into the run's
+folder, so a run can be watched while it is going: load the page again to see
+new cases. A case that has no result file is shown with what the run's outcome
+report says about it. A case the run has not finished is marked "No result
+yet", or "Run interrupted" when the run was stopped, and is counted neither as
+a result nor as an error. Any other case without a result file is shown as an
+error. The query of such a case is read from the task files of the run.
+
+The page names the judge only when a run was scored by a model other than the
+default of `multiverse eval`, or when the runs shown were scored by different
+models. Clicking "Result explorer" at the top returns to the sample list.
 
 The committed frontend assets are ready to serve; Node.js is only needed when
 editing the frontend. `--regenerate` forces each run's CSV summary to rebuild.

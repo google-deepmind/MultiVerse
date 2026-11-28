@@ -25,7 +25,7 @@ import AnalyticsModal from './components/AnalyticsModal.jsx';
 
 export default function App() {
   const [theme, toggleTheme] = useTheme();
-  const { allData, setAllData, csvData, evalName, evalNames, modelsMeta, evalsMeta, loading, error } = useEvalData();
+  const { allData, setAllData, csvData, evalName, evalNames, modelsMeta, evalsMeta, defaultVerifierModel, loading, error } = useEvalData();
   const {
     visibleModels,
     effectiveVisibleModels,
@@ -92,10 +92,20 @@ export default function App() {
     setSelectedSampleId(prev => prev === sampleId ? null : sampleId);
   }
 
+  // The first screen: the sample list from its top, with no sample open. The
+  // filters are kept, as they are when the page is loaded again.
+  function handleHome() {
+    setSelectedSampleId(null);
+    setAnalyticsOpen(false);
+    setFullscreen(false);
+    if (listRef.current) listRef.current.scrollTop = 0;
+  }
+
   const hasDetail = !!selectedSampleId;
 
   // verifier_model is the rater the host-side scorer used. Columns scored by
-  // different raters are labelled with their judge.
+  // different raters are labelled with their judge. One judge for every
+  // column is named only when it is not the default of `multiverse eval`.
   const allEvaluatorModels = new Set();
   if (csvData) {
     Object.values(csvData).forEach(perModel => {
@@ -106,6 +116,8 @@ export default function App() {
     });
   }
   const hasMixedEvaluators = allEvaluatorModels.size > 1;
+  const soleEvaluator = allEvaluatorModels.size === 1 ? [...allEvaluatorModels][0] : null;
+  const showEvaluators = hasMixedEvaluators || (soleEvaluator !== null && soleEvaluator !== defaultVerifierModel);
 
   return (
     <div className={`app-container${fullscreen ? ' fullscreen' : ''}${hasDetail ? ' inspecting' : ''}`}>
@@ -121,14 +133,15 @@ export default function App() {
         fullscreen={fullscreen}
         onToggleFullscreen={() => setFullscreen(f => !f)}
         onAnalyticsClick={() => setAnalyticsOpen(true)}
+        onHome={handleHome}
         theme={theme}
         onToggleTheme={toggleTheme}
       />
-      {allEvaluatorModels.size > 0 && (
+      {showEvaluators && (
         <div className={hasMixedEvaluators ? 'mixed-evaluator-warning' : 'evaluator-info'}>
           {hasMixedEvaluators
             ? `⚠ Mixed judges: ${[...allEvaluatorModels].join(', ')} — auto-rater scores may not be directly comparable.`
-            : `Judge: ${[...allEvaluatorModels][0]}`}
+            : `Judge: ${soleEvaluator}`}
         </div>
       )}
       <StickyControls

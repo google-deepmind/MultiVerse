@@ -103,6 +103,8 @@ export function hasSplitVotes(metrics) {
 export function getSampleModelStatus(sample, model, csvData) {
   const info = sample.models[model];
   if (!info) return null;
+  // The run has not finished this case: neither a verdict nor an error.
+  if (info.not_run) return 'not_run';
 
   const metrics = (csvData[sample.sample_id] && csvData[sample.sample_id][model]) || {};
   if (metrics['skipped'] === true || info.skipped) return 'skipped';

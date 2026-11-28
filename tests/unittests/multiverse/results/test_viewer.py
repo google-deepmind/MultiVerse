@@ -942,6 +942,7 @@ class TestIncompleteRun(unittest.TestCase):
         "00002_lost"
     ]["models"]["model"]
     self.assertTrue(lost["skipped"])
+    self.assertNotIn("not_run", lost)
     self.assertIn("No result file was written", lost["skip_reason"])
     self.assertIn("unresolved", lost["skip_reason"])
     self.assertEqual(
@@ -954,9 +955,88 @@ class TestIncompleteRun(unittest.TestCase):
                 "cases_without_result_file": [
                     {"sample_id": "00002_lost", "model_dir": "model"}
                 ],
+                "cases_not_run": 0,
             }
         },
     )
+
+  def test_case_the_run_has_not_finished_is_not_an_error(self):
+    for reason in (
+        "evaluation_in_progress",
+        "evaluation_interrupted",
+        "evaluation_interrupted_cleanup_failed",
+    ):
+      with self.subTest(reason=reason):
+        self.report["cases"][1]["reason"] = reason
+        self.write_report()
+
+        data = v._load_combined()
+
+        waiting = {sample["sample_id"]: sample for sample in data["samples"]}[
+            "00002_lost"
+        ]["models"]["model"]
+        self.assertEqual(waiting["not_run"], reason)
+        self.assertFalse(waiting["skipped"])
+        self.assertNotIn("skip_reason", waiting)
+        self.assertEqual(data["incomplete_runs"]["run"]["cases_not_run"], 1)
+
+  def test_data_route_says_which_cases_the_run_has_not_finished(self):
+    self.report["cases"][1]["reason"] = "evaluation_in_progress"
+    self.write_report()
+
+    with mock.patch.dict(v._data_cache, {"key": None, "data": None}):
+      payload = v.app.test_client().get("/api/data").get_json()
+
+    models = {
+        sample["sample_id"]: sample["models"]["model"]
+        for sample in payload["samples"]
+    }
+    self.assertEqual(models["00002_lost"]["not_run"], "evaluation_in_progress")
+    self.assertFalse(models["00002_lost"]["skipped"])
+    self.assertIsNone(models["00001_scored"]["not_run"])
+
+  def test_case_without_result_file_shows_the_query_of_its_task_file(self):
+    task_dir = os.path.join(os.path.dirname(self.eval_dir), "tasks")
+    os.makedirs(task_dir)
+    for sample_id, query in (
+        ("00001_scored", "Query of the task file"),
+        ("00002_lost", "Lost task"),
+    ):
+      with open(os.path.join(task_dir, f"{sample_id}.json"), "w") as output:
+        json.dump(
+            {
+                "sample_id": sample_id,
+                "user_simulation_metadata": {
+                    "query": query,
+                    "expected_outcome": f"Approach for {sample_id}",
+                },
+            },
+            output,
+        )
+    with open(os.path.join(self.eval_dir, "run_metadata.json"), "w") as output:
+      json.dump({"dataset_sample_dir": task_dir}, output)
+    for cache in (v._sample_dir_cache, v._sample_properties_cache):
+      patch = mock.patch.dict(cache, {}, clear=True)
+      patch.start()
+      self.addCleanup(patch.stop)
+
+    data = v._load_combined()
+
+    samples = {sample["sample_id"]: sample for sample in data["samples"]}
+    self.assertEqual(samples["00002_lost"]["query"], "Lost task")
+    self.assertEqual(
+        samples["00002_lost"]["case_description"], "Approach for 00002_lost"
+    )
+    # What a result file records is kept.
+    self.assertEqual(samples["00001_scored"]["query"], "Scored task")
+
+  def test_data_route_names_the_default_verifier_model(self):
+    from multiverse_cli.release import DEFAULT_VERIFIER_MODEL
+
+    with mock.patch.dict(v._data_cache, {"key": None, "data": None}):
+      payload = v.app.test_client().get("/api/data").get_json()
+
+    self.assertEqual(payload["default_verifier_model"], DEFAULT_VERIFIER_MODEL)
 
   def test_data_route_answers_and_names_the_incomplete_run(self):
     with mock.patch.dict(v._data_cache, {"key": None, "data": None}):

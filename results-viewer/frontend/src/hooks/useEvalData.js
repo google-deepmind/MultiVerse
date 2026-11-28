@@ -22,6 +22,7 @@ export function useEvalData() {
   const [evalNames, setEvalNames] = useState([]);
   const [modelsMeta, setModelsMeta] = useState({});
   const [evalsMeta, setEvalsMeta] = useState({});
+  const [defaultVerifierModel, setDefaultVerifierModel] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -39,6 +40,7 @@ export function useEvalData() {
         setEvalNames(payload.eval_names || []);
         setModelsMeta(payload.models_meta || {});
         setEvalsMeta(payload.evals_meta || {});
+        setDefaultVerifierModel(payload.default_verifier_model || null);
       } catch (e) {
         console.error(e);
         setError(e.message);
@@ -49,5 +51,5 @@ export function useEvalData() {
     init();
   }, []);
 
-  return { allData, setAllData, csvData, evalName, evalNames, modelsMeta, evalsMeta, loading, error };
+  return { allData, setAllData, csvData, evalName, evalNames, modelsMeta, evalsMeta, defaultVerifierModel, loading, error };
 }

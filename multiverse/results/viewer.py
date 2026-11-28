@@ -32,6 +32,7 @@ from flask import render_template
 from flask import request
 import ijson
 from ijson.common import ObjectBuilder
+from multiverse_cli.release import DEFAULT_VERIFIER_MODEL
 import pandas as pd
 
 from multiverse.benchmark import tasks as sample_extraction
@@ -338,10 +339,13 @@ _sample_properties_cache = {}
 
 
 def _sample_properties(sample_dir):
-  """Map sample_id -> {'is_multiturn', 'has_instructions'} from the canonical
-  per-sample task definitions in `sample_dir`. Returns {} if unreadable, so
-  callers fall back to the run-output heuristic for evals whose source
-  dataset is unavailable."""
+  """Map sample_id -> {'is_multiturn', 'has_instructions', 'query',
+  'case_description'} from the canonical per-sample task definitions in
+  `sample_dir`. Returns {} if unreadable, so callers fall back to the
+  run-output heuristic for evals whose source dataset is unavailable.
+
+  The query and the expected approach are the two values a run copies into
+  each result file; a case with no result file shows them from here."""
   cached = _sample_properties_cache.get(sample_dir)
   if cached is not None:
     return cached
@@ -360,9 +364,12 @@ def _sample_properties(sample_dir):
       continue
     sid = d.get('sample_id') or name[: -len('.json')]
     di = (d.get('environment_config') or {}).get('developer_instruction') or {}
+    user_simulation = d.get('user_simulation_metadata') or {}
     props[sid] = {
         'is_multiturn': sample_is_multiturn(d.get('user_simulation_metadata')),
         'has_instructions': bool((di.get('instruction_text') or '').strip()),
+        'query': user_simulation.get('query'),
+        'case_description': user_simulation.get('expected_outcome'),
     }
   _sample_properties_cache[sample_dir] = props
   return props
@@ -678,6 +685,12 @@ def _load_combined():
           tgt['is_multiturn'] = True
         if has_instr:
           tgt['has_instructions'] = True
+      if props:
+        # A case that no result file describes (not finished yet, or failed
+        # before the task was loaded) still shows its task text.
+        for field in ('query', 'case_description'):
+          if not tgt.get(field):
+            tgt[field] = props.get(field)
 
       for model_name, mentry in s['models'].items():
         key = _model_key(eval_name, model_name, multi)
@@ -760,6 +773,7 @@ def get_data():
         light_s['models'][m_name] = {
             'success': m_data.get('success', False),
             'skipped': m_data.get('skipped', False),
+            'not_run': m_data.get('not_run'),
             'termination_reason': m_data.get('termination_reason'),
             'termination_category': m_data.get('termination_category'),
             'termination_source': m_data.get('termination_source'),
@@ -789,6 +803,8 @@ def get_data():
         'models_meta': models_meta,
         'evals_meta': full_data.get('evals_meta', {}),
         'incomplete_runs': full_data.get('incomplete_runs', {}),
+        # The page names the judge only when a run used another one.
+        'default_verifier_model': DEFAULT_VERIFIER_MODEL,
     })
   except Exception as e:
     return jsonify({'error': str(e)}), 500
@@ -1905,17 +1921,30 @@ def load_eval_data(base_dir, summary_frame=None):
   return data
 
 
+# What the outcome report says of a case that the run has not finished: the
+# run is still going, or it was interrupted. Such a case has no result file
+# and is not an error.
+_NOT_RUN_REASONS = frozenset({
+    'evaluation_in_progress',
+    'evaluation_interrupted',
+    'evaluation_interrupted_cleanup_failed',
+})
+
+
 def _incomplete_run_notice(base_dir, blocked, data):
   """Describe a run without a certified summary and show its missing cases.
 
   `blocked` is the AggregateBlockedError of the run's latest outcome report.
-  A case that report lists but that has no result file is added to `data` as
-  an error entry, so that it is counted and visible instead of absent.
+  A case that report lists but that has no result file is added to `data`, so
+  that it is counted and visible instead of absent: as a case the run has not
+  finished when the report says so (`not_run` holds the report's reason), and
+  as an error entry otherwise.
   Returns what the report says about the run, for the page and the log.
   """
   report = blocked.report if isinstance(blocked.report, dict) else {}
   by_id = {sample['sample_id']: sample for sample in data['samples']}
   missing = []
+  not_run = 0
   for case in report.get('cases') or []:
     if not isinstance(case, dict):
       continue
@@ -1926,6 +1955,7 @@ def _incomplete_run_notice(base_dir, blocked, data):
     if model_dir in by_id.get(sample_id, {}).get('models', {}):
       continue
     category = case.get('category')
+    reason = case.get('reason')
     sample = by_id.get(sample_id)
     if sample is None:
       sample = by_id[sample_id] = {
@@ -1936,17 +1966,25 @@ def _incomplete_run_notice(base_dir, blocked, data):
           'tool_api_model_counts': {},
       }
       data['samples'].append(sample)
-    sample['models'][model_dir] = {
+    entry = {
         'logs': [],
         'initial_db': None,
         'final_db': None,
         'success': False,
-        'skipped': True,
-        'skip_reason': (
-            'No result file was written for this case'
-            + (f' (outcome report: {category})' if category else '')
-        ),
     }
+    if reason in _NOT_RUN_REASONS:
+      entry.update({'skipped': False, 'not_run': reason})
+      not_run += 1
+    else:
+      recorded = ', '.join(str(value) for value in (category, reason) if value)
+      entry.update({
+          'skipped': True,
+          'skip_reason': (
+              'No result file was written for this case'
+              + (f' (outcome report: {recorded})' if recorded else '')
+          ),
+      })
+    sample['models'][model_dir] = entry
     missing.append({'sample_id': sample_id, 'model_dir': model_dir})
   data['samples'].sort(key=lambda sample: sample['sample_id'])
   notice = {
@@ -1954,11 +1992,13 @@ def _incomplete_run_notice(base_dir, blocked, data):
       'attempted': report.get('attempted'),
       'scored': report.get('scored'),
       'cases_without_result_file': missing,
+      'cases_not_run': not_run,
   }
   print(
       f'[incomplete run] {os.path.basename(os.path.normpath(base_dir))}:'
       f" {notice['scored']} of {notice['attempted']} cases scored"
-      f' ({blocked.report_name}); {len(missing)} without a result file.'
+      f' ({blocked.report_name}); {len(missing)} without a result file,'
+      f' {not_run} of them not finished by the run.'
       ' Showing the result files that exist; no summary was written.'
   )
   return notice

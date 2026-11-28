@@ -13,7 +13,7 @@
 // limitations under the License.
 
 import React from 'react';
-import { VERIFIERS, TERMINATION_BADGE, getTerminationReason } from '../constants.js';
+import { VERIFIERS, TERMINATION_BADGE, getTerminationReason, getNotRunState } from '../constants.js';
 import { getSampleModelStatus, getVoteTally } from '../utils.js';
 import { TASK_SETTINGS, getTaskSetting } from '../hooks/useFilters.js';
 import '../cards.css';
@@ -38,6 +38,9 @@ export default function SampleRow({ sample, visibleModels, csvData, modelsMeta, 
     const info = sample.models[m];
     if (!info) return { m, missing: true };
     const metrics = (csvData[sample.sample_id] && csvData[sample.sample_id][m]) || {};
+    // A case the run has not finished has no result file and is not an error.
+    const notRun = getNotRunState(info);
+    if (notRun) return { m, metrics, notRun, harnessError: false, skipped: false, termination: null };
     const harnessError = metrics['setup_errors'] != null && metrics['setup_errors'] !== '';
     const skipped = metrics['skipped'] === true || info.skipped;
     const termination = getTerminationReason(info, metrics);
@@ -48,16 +51,26 @@ export default function SampleRow({ sample, visibleModels, csvData, modelsMeta, 
   const presentStates = modelStates.filter(s => !s.missing);
   const allHarness = presentStates.length > 0 && presentStates.every(s => s.harnessError);
   const allSkipped = presentStates.length > 0 && presentStates.every(s => s.skipped || s.harnessError);
+  const allNotRun = presentStates.length > 0 && presentStates.every(s => s.notRun);
   const cardClass = allHarness ? ' harness-failure'
                   : allSkipped ? ' all-skipped'
+                  : allNotRun ? ' all-not-run'
                   : '';
+
+  // Why a card has no query to show. A run copies the query into each result
+  // file, and the viewer reads it from the task files of the run when no
+  // result file has it.
+  const noQueryText = allNotRun
+    ? 'The query is not shown: this case has no result file yet, and the task files of the run are not available here.'
+    : 'The query is not shown: no result file of this case records it, and the task files of the run are not available here.';
 
   // Describe only the visible results. Missing score fields are not evidence
   // of a failed execution; the existing scoring utility still decides every
   // result that has a recorded outcome.
-  const counts = { pass: 0, fail: 0, error: 0, unscored: 0, missing: 0 };
-  modelStates.forEach(({ m, missing, metrics, harnessError, skipped }) => {
+  const counts = { pass: 0, fail: 0, error: 0, unscored: 0, notFinished: 0, missing: 0 };
+  modelStates.forEach(({ m, missing, metrics, harnessError, skipped, notRun }) => {
     if (missing) { counts.missing++; return; }
+    if (notRun) { counts.notFinished++; return; }
     if (harnessError || skipped) { counts.error++; return; }
     const hasOutcome = VERIFIERS.some(ar => typeof metrics[ar.metric] === 'boolean');
     const hasRaterError = VERIFIERS.some(ar => ar.errorMetric && metrics[ar.errorMetric]);
@@ -72,25 +85,29 @@ export default function SampleRow({ sample, visibleModels, csvData, modelsMeta, 
     counts.fail && `${counts.fail} failed`,
     counts.error && `${counts.error} ${counts.error === 1 ? 'error' : 'errors'}`,
     counts.unscored && `${counts.unscored} unscored`,
+    counts.notFinished && `${counts.notFinished} not finished`,
     counts.missing && `${counts.missing} missing`,
   ].filter(Boolean);
   const outcomeText = models.length === 0 ? 'No models visible'
     : counts.pass === models.length ? 'All passed'
     : outcomeParts.join(' · ');
   const outcomeTone = counts.fail ? 'fail' : counts.error ? 'error'
-    : counts.unscored || counts.missing || models.length === 0 ? 'neutral' : 'pass';
+    : counts.unscored || counts.notFinished || counts.missing || models.length === 0 ? 'neutral' : 'pass';
   const outcomeDetail = [
     `${counts.pass} passed`, `${counts.fail} failed`, `${counts.error} errors`,
-    `${counts.unscored} unscored`, `${counts.missing} missing`,
+    `${counts.unscored} unscored`, `${counts.notFinished} not finished by the run`,
+    `${counts.missing} missing`,
   ].join(', ');
+  const notRunState = allNotRun ? presentStates[0].notRun : null;
 
-  const badges = modelStates.map(({ m, missing, metrics = {}, harnessError, skipped, termination }) => {
+  const badges = modelStates.map(({ m, missing, metrics = {}, harnessError, skipped, termination, notRun }) => {
     if (missing) return null;
     const meta = modelsMeta?.[m];
 
     const termBadge = termination === 'completed' ? null : TERMINATION_BADGE[termination];
 
     const pipData = VERIFIERS.map(ar => {
+      if (notRun)       return { ar, pipClass: 'pip-null', resultText: notRun.label };
       if (harnessError) return { ar, pipClass: 'pip-harness', resultText: 'Harness error' };
       if (skipped)      return { ar, pipClass: 'pip-skipped', resultText: 'Skipped' };
       const errVal = ar.errorMetric && metrics[ar.errorMetric];
@@ -163,7 +180,7 @@ export default function SampleRow({ sample, visibleModels, csvData, modelsMeta, 
       role="button"
       tabIndex={0}
       aria-pressed={isSelected}
-      aria-label={`Sample ${sample.sample_id}. ${taskSetting}: ${taskSettingDescription}. ${outcomeDetail}. ${(sample.query || 'No query available').slice(0, 180)}`}
+      aria-label={`Sample ${sample.sample_id}. ${taskSetting}: ${taskSettingDescription}. ${outcomeDetail}. ${(sample.query || noQueryText).slice(0, 180)}`}
     >
       <div className="sample-header">
         <div className="sample-row-top">
@@ -179,12 +196,13 @@ export default function SampleRow({ sample, visibleModels, csvData, modelsMeta, 
         </div>
         <div className="sample-row-body">
           <p className={`sample-row-query${sample.query ? '' : ' sample-row-query--empty'}`}>
-            {sample.query || 'No query available for this sample.'}
+            {sample.query || noQueryText}
           </p>
         </div>
         <div className="sample-row-tools">
           {allHarness && <span className="harness-badge">Harness error</span>}
           {!allHarness && allSkipped && <span className="error-badge">Execution error</span>}
+          {notRunState && <span className="not-run-badge" title={notRunState.description}>{notRunState.label}</span>}
           {toolApiTags.length > 0 && <div className="tool-api-tags">{toolApiTags}</div>}
         </div>
         <div className="sample-row-footer">

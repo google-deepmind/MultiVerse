@@ -18,18 +18,36 @@ import Icon from './Icon.jsx';
 import brandMark from '../assets/multiverse-service-orbit-mark.svg';
 import brandMarkInverse from '../assets/multiverse-service-orbit-mark-inverse.svg';
 
-export default function Header({ evalName, evalNames, modelsMeta, evalsMeta, allData, csvData, visibleModels, toggleModel, fullscreen, onToggleFullscreen, onAnalyticsClick, theme, onToggleTheme }) {
+export default function Header({ evalName, evalNames, modelsMeta, evalsMeta, allData, csvData, visibleModels, toggleModel, fullscreen, onToggleFullscreen, onAnalyticsClick, onHome, theme, onToggleTheme }) {
+  // The brand is a link to the page itself. A plain click returns to the
+  // sample list without loading the data again; a click that opens a new tab
+  // or window is left to the browser.
+  function handleHomeClick(e) {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    onHome();
+  }
+
   return (
     <header className="workspace-header">
       <div className="header-controls">
-        <div className="workspace-brand">
+        <a className="workspace-brand" href="/" onClick={handleHomeClick} title="Back to the sample list">
           <img className="brand-mark" src={theme === 'dark' ? brandMarkInverse : brandMark} width="38" height="38" alt="" aria-hidden="true" draggable={false} />
           <div><div className="brand-name">MultiVerse</div><h1>Result explorer</h1></div>
-        </div>
-        <div className="workspace-context" title={evalName}>
-          <span className="context-label">{evalNames.length > 1 ? `${evalNames.length} evaluation runs` : 'Evaluation run'}</span>
-          <span className="context-value">{evalName || 'Loading evaluation…'}</span>
-        </div>
+        </a>
+        {/* One card per model and evaluation run; the card names its run. */}
+        <section className="model-overview" id="global-stats" aria-label="Model performance">
+          <StatsBar
+            evalName={evalName}
+            evalNames={evalNames}
+            modelsMeta={modelsMeta}
+            evalsMeta={evalsMeta}
+            allData={allData}
+            csvData={csvData}
+            visibleModels={visibleModels}
+            toggleModel={toggleModel}
+          />
+        </section>
         <div className="header-actions">
           <button
             className="theme-toggle outline secondary"
@@ -54,21 +72,6 @@ export default function Header({ evalName, evalNames, modelsMeta, evalsMeta, all
           </button>
         </div>
       </div>
-      <section className="model-overview" aria-label="Model overview">
-        <div className="section-caption"><span>Model performance</span><span>Click a model to show or hide its results</span></div>
-        <div id="global-stats">
-          <StatsBar
-            evalName={evalName}
-            evalNames={evalNames}
-            modelsMeta={modelsMeta}
-            evalsMeta={evalsMeta}
-            allData={allData}
-            csvData={csvData}
-            visibleModels={visibleModels}
-            toggleModel={toggleModel}
-          />
-        </div>
-      </section>
     </header>
   );
 }

@@ -14,7 +14,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { VERIFIERS, AUTORATER_METRIC_MAP, TERMINATION_BADGE, getTerminationDetails, getTerminationReason } from './constants.js';
+import { VERIFIERS, AUTORATER_METRIC_MAP, TERMINATION_BADGE, getTerminationDetails, getTerminationReason, getNotRunState } from './constants.js';
 import { getSampleModelStatus, getVoteTally, hasSplitVotes } from './utils.js';
 
 const sample = { sample_id: 'task', models: { run: {} } };
@@ -72,4 +72,15 @@ test('every server termination category has a badge and the details keep the rec
   assert.equal(details.original, 'wall_clock_limit');
   assert.match(details.title, /Recorded reason: wall_clock_limit/);
   assert.equal(getTerminationDetails({}, {}), null);
+});
+
+test('a case the run has not finished is neither a verdict nor an error', () => {
+  const waiting = { sample_id: 'task', models: { run: { not_run: 'evaluation_in_progress', skipped: false } } };
+  assert.equal(getSampleModelStatus(waiting, 'run', {}), 'not_run');
+  assert.equal(getTerminationReason(waiting.models.run, {}), null);
+  assert.equal(getNotRunState(waiting.models.run).label, 'No result yet');
+  assert.equal(getNotRunState({ not_run: 'evaluation_interrupted' }).label, 'Run interrupted');
+  assert.equal(getNotRunState({ not_run: 'evaluation_interrupted_cleanup_failed' }).label, 'Run interrupted');
+  assert.equal(getNotRunState({ skipped: true }), null);
+  assert.equal(getNotRunState(undefined), null);
 });

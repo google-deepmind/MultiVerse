@@ -38,7 +38,7 @@ function extractApplicableInstructionRubrics(developerInstructions) {
   return groups.length ? groups : null;
 }
 
-export default function ColumnHeader({ modelName, modelDisplayName, evalName, evalNames, csvMetrics, sample, csvData, isSkipped, hasMixedEvaluators }) {
+export default function ColumnHeader({ modelName, modelDisplayName, evalName, evalNames, csvMetrics, sample, csvData, isSkipped, notRun, hasMixedEvaluators }) {
   const [popup, setPopup] = useState(null);
   const termination = getTerminationDetails(sample.models?.[modelName], csvMetrics);
   const terminationBadge = termination && termination.category !== 'completed' ? (
@@ -63,6 +63,18 @@ export default function ColumnHeader({ modelName, modelDisplayName, evalName, ev
       {evalName}
     </span>
   ) : null;
+
+  // A case the run has not finished has neither a verdict nor verifier scores.
+  if (notRun) {
+    return (
+      <div className="column-header">
+        <div className="header-top-row">
+          <h5 className="model-name-title">{displayName}{evalBadge}</h5>
+          <div className="overall-status overall-status--not-run" title={notRun.description}>{notRun.label.toUpperCase()}</div>
+        </div>
+      </div>
+    );
+  }
 
   if (isSkipped) {
     return (
