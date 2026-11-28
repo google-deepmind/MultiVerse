@@ -242,8 +242,12 @@ multiverse eval \
   --limit 1
 ```
 
-A vLLM model uses your own server at `http://127.0.0.1:8777/v1` unless
-`LOCAL_VLLM_API_BASE` names another loopback address.
+`qwen3_5_0_8b` is the `alias` in the model's file that you wrote at the start
+of this step. That file says `"provider": "vllm"`, so the evaluation calls a
+vLLM server and no API provider: your own server at
+`http://127.0.0.1:8777/v1`, the address of the `vllm serve` command above,
+unless `LOCAL_VLLM_API_BASE` names another loopback address. It asks the
+server for the model by the file's `name`, `qwen3.5-0.8b`.
 
 The server and the evaluation are separate commands, so the GPU machine and
 the machine that runs `multiverse eval` can be one machine or two. Read
