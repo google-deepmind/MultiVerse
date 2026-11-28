@@ -245,6 +245,27 @@ reruns the verifiers. The original result is preserved; agent inference and tool
 execution are not repeated. Missing and skipped cases are ignored. Verifier
 calls can incur model costs.
 
+## Submitting to the leaderboard
+
+The [leaderboard](https://multiverse-benchmark.com) takes results on the
+validation set of data release `v1.1.0`. Evaluate a model on the four task
+settings with the default user simulator, verifier, and call limit, each
+under its own `--eval_name`, then hand the four evaluations to
+`multiverse submit`:
+
+```bash
+multiverse submit my-model-ST my-model-IF my-model-MT my-model-MTIF \
+  --model_name "My Model" --model_developer "My Lab" \
+  --model_access open --submitter "My Lab"
+```
+
+The command checks that the evaluations are complete and comparable with the
+leaderboard's entries, then writes a score file and a trajectory archive.
+Nothing is sent until you add `--publish`, which makes the trajectory archive
+public and opens a pull request that adds the score file to the leaderboard.
+The [submission guide](docs/leaderboard-submission.md) describes the
+conditions, the checks, and both files.
+
 ## Browsing tasks and APIs
 
 Browse a dataset's instructions, tools, and reference answers:
@@ -329,6 +350,7 @@ for documented behavior preserved in the paper runtime.
 
 - [Task data format](docs/task-data-format.md) and [task schema](docs/task-schema.md)
 - [Result files](docs/result-files.md)
+- [Submitting to the leaderboard](docs/leaderboard-submission.md)
 - [Model names and routing](docs/model-routing.md)
 - [External agent harnesses](docs/harnesses.md)
 - [Adding a model](multiverse/models/configs/README.md) and [hosting vLLM](tools/vllm/README.md)

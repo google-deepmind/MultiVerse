@@ -968,6 +968,28 @@ def samples(port, host, input_path):
   run_server(host, port, dataset=reference)
 
 
+@cli.command(
+    context_settings={
+        "ignore_unknown_options": True,
+        "allow_extra_args": True,
+        "help_option_names": [],
+    }
+)
+@click.argument("arguments", nargs=-1, type=click.UNPROCESSED)
+def submit(arguments):
+  """Check finished evaluations and submit them to the leaderboard.
+
+  Takes the four finished evaluations of one model on the validation set, one
+  per task setting, checks that they can be compared with the leaderboard's
+  entries, and writes a score file and a trajectory archive. With --publish
+  it opens the pull request that adds the score file to the leaderboard.
+  Run `multiverse submit --help` for the options.
+  """
+  # The options are defined once, by the module that runs the command.
+  command = [sys.executable, "-m", "multiverse.leaderboard.submit", *arguments]
+  sys.exit(subprocess.run(command, check=False).returncode)
+
+
 def _resolve_sample_path(sample_id, input_path):
   """Load a sample by task_id, write it to a temp file, return the path."""
   import json

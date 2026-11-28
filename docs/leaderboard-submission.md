@@ -1,0 +1,188 @@
+# Submitting to the leaderboard
+
+The [MultiVerse leaderboard](https://multiverse-benchmark.com) lists success
+rates on the validation set of data release `v1.1.0`. `multiverse submit` turns
+four finished evaluations of a model into a submission: it checks them, writes
+a score file and a trajectory archive, and opens the pull request that adds
+the entry to the leaderboard.
+
+An entry is one model under one harness: the built-in agent (`bare`) or one of
+the [external agent harnesses](harnesses.md).
+
+## 1. Evaluate the validation set
+
+Run one evaluation per task setting, each under its own `--eval_name`:
+
+```bash
+for setting in ST IF MT MTIF; do
+  multiverse eval \
+    --input hf://datasets/google/MultiVerse@v1.1.0/data/$setting \
+    --api_version v1.1.0 \
+    --eval_name my-model-$setting \
+    --action_models my_model
+done
+```
+
+For the results to be comparable with the entries of the leaderboard, the
+run must meet these conditions. `multiverse submit` checks each of them.
+
+- **The released tasks.** The input is the unchanged task file of each setting
+  of `v1.1.0`, from the Hub or from a local copy with the same bytes.
+- **The default settings.** API version `v1.1.0`, the default user simulator
+  and verifier models, and the default limit on model calls. Do not pass
+  `--user_simulator_model` or `--verifier_model`.
+- **Committed code.** Commit your changes before the first evaluation: a run
+  from a working tree with uncommitted changes is not accepted. A new model
+  needs a [model configuration](../multiverse/models/configs/README.md);
+  commit it. The submission lists the paths in which your commit differs from
+  the public code.
+- **Every case scored.** All 100 tasks of each setting need a scored result.
+  Skipped cases are infrastructure failures, not model failures: run the same
+  `multiverse eval` command again to [resume](../README.md#resuming-evaluations)
+  until none is left. One request to the model may take at most 240 seconds;
+  a request that keeps running past it is retried, and then the case is
+  skipped. A self-hosted model therefore has to finish its longest response
+  within that time: compare `capabilities.max_output_tokens` of its
+  configuration with the speed it generates at. A case that is skipped on
+  every attempt keeps the evaluation incomplete.
+- **One model per submission.** If an evaluation holds several models, select
+  one with `--action_model`.
+
+## 2. Check and pack
+
+```bash
+multiverse submit my-model-ST my-model-IF my-model-MT my-model-MTIF \
+  --model_name "My Model" \
+  --model_developer "My Lab" \
+  --model_access open \
+  --submitter "My Lab"
+```
+
+The evaluations are given by name (under `output/results/`) or by the path of
+their folder, in any order. `--model_access` is `open` for an open-weight
+model and `closed` for a proprietary one. `--model_url` and `--submitter_url`
+add links to the entry.
+
+Without `--publish` nothing leaves your machine. The command reads the newest
+result file of every case, reports each problem with the evaluation it belongs
+to, and on success prints the success rates and writes two files to
+`output/submissions/<entry>/`:
+
+| File | Content |
+| --- | --- |
+| `<entry>.json` | The score file: the entry, the settings of the run, and the verdict of every check for each of the 400 tasks |
+| `<entry>.trajectories.tar.gz` | The trajectory archive: for each task, the result file without the database states |
+
+`<entry>` is the identifier of the model, then the harness: `my_model-bare`.
+The identifier is the model name in lowercase with underscores; give another
+one with `--model_id` (lowercase letters, digits and underscores), which a
+name without ASCII letters or digits needs. A submission that fails a check
+writes no files.
+
+## 3. Publish
+
+```bash
+multiverse submit my-model-ST my-model-IF my-model-MT my-model-MTIF \
+  --model_name "My Model" --model_developer "My Lab" \
+  --model_access open --submitter "My Lab" \
+  --publish --trajectories_repo my-lab/multiverse-trajectories
+```
+
+Publishing does two things.
+
+1. **The trajectory archive gets a public address.** With
+   `--trajectories_repo OWNER/NAME` the command uploads it to a Hugging Face
+   dataset repository, which it creates as a public repository when it does
+   not exist; log in first with `hf auth login`. Alternatively upload the
+   archive anywhere yourself and pass `--trajectories_url` with an `https`
+   address that returns the file without signing in. Either way the command
+   downloads the file once and compares it with the archive it wrote.
+2. **A pull request adds the score file** to
+   [`submissions/v1.1.0/`](https://github.com/multiverse-benchmark/multiverse-benchmark.github.io/tree/main/submissions)
+   of the leaderboard repository, from a fork under your GitHub account. The
+   command needs a GitHub token: set `GITHUB_TOKEN`, or log in with the GitHub
+   CLI (`gh auth login`). Without a token it tells you how to add the file by
+   hand.
+
+The leaderboard repository checks the pull request automatically and comments
+the result. A maintainer then merges it, and the leaderboard is rebuilt with
+the new entry. To correct an entry, run the command with `--publish` again.
+
+## What becomes public
+
+The score file and the trajectory archive are public once you publish. The
+archive holds, for every task, the system prompt and the messages of the run,
+the model's visible text and reasoning text, its tool calls and their
+results, token counts, the final response, the changes the run made to the
+databases, and every verifier vote with its rationale. It leaves out the
+database states, the copies of the task, and the provider-specific fields of a
+model message.
+
+The score file holds no path of your machine. Before writing the archive,
+`multiverse submit` stops if a trajectory contains your home directory or the
+value of an environment variable whose name suggests a credential.
+
+## How an entry is checked
+
+The scores are your own: the leaderboard does not repeat the run. The checks,
+which run in `multiverse submit` and again on the pull request, establish that
+the entry is complete, that it was run under the settings above, and that its
+numbers follow from the published trajectories:
+
+- every one of the 400 validation tasks has a result, with the task's setting;
+- every check that applies to a task has a verdict from three verifier votes.
+  Which checks apply is a property of the task, so a failed check cannot be
+  reported as not applicable;
+- a task counts as passed exactly when the final assertion and the DB-level
+  check pass and no other applicable check fails;
+- the archive at the given address is the file the score file names by sha256,
+  and for every task the verifier votes in it give the verdicts of the score
+  file.
+
+## The score file
+
+A score file is one JSON object with `"format":
+"multiverse-leaderboard-submission"` and `"schema_version": 1`.
+
+| Field | Content |
+| --- | --- |
+| `release`, `split` | `v1.1.0`, `validation` |
+| `entry.id` | `<model id>-<harness>`; also the name of the file |
+| `entry.model` | `id`, `name`, `developer`, `access` (`open` or `closed`), optional `url` |
+| `entry.harness` | `bare`, `hermes`, `opencode`, `openhands` or `openclaw` |
+| `entry.submitter` | `name`, optional `url` |
+| `entry.submitted_on` | The date of the submission |
+| `run` | `api_version`, `agent`, `action_model`, `resolved_model_name`, `user_simulator_model`, `verifier_model`, `verifier_votes`, `max_model_calls_allowed`, `completed_at`, and `token_usage` when every case reports it |
+| `run.code` | `commits` of the invocations, `dirty` (always `false`), and `changed_paths`: the paths that differ from the public code, or `null` when the checkout that ran `multiverse submit` does not have the commits |
+| `run.datasets` | The sha256 of the task file of each setting |
+| `tasks.<task_id>` | `setting`, `passed`, `checks`, `termination`, `model_calls`, `tool_calls`, `turns`, and `trajectory_sha256` of the task's file in the archive |
+| `tasks.<task_id>.checks` | `final_assertion`, `dblevel`, `inspection`, `rubrics`, each `pass`, `fail` or `not_applicable` |
+| `summary` | Passed and scored tasks for `Average` and each setting |
+| `trajectories` | `url`, `sha256` and `bytes` of the trajectory archive |
+
+The checks carry the names of the [result files](result-files.md).
+
+## The trajectory archive
+
+In the trajectory archive, the file of a task is `<entry>/<task_id>.json`,
+written as ASCII JSON with sorted keys. It holds `task_id`, `setting`, and
+these fields of the task's [result file](result-files.md):
+
+| Group | Fields |
+| --- | --- |
+| The case | `schema_version`, `sample_id`, `model_name`, `agent`, `api_version`, `user_simulator_model`, `verifier_model`, `scored_at`, `contamination_canary` |
+| The run | `model_logs`, `final_response_text`, `termination_reason`, `number_of_model_calls`, `number_of_api_calls`, `number_of_turns`, `agent_token_usage`, `time_taken_minutes`, `db_diff` |
+| The scores | `final_assertion_outcome`, `final_assertion_errors`, `assertion_failing_line`, `setup_errors`, `autorater_dimension_status`, `autorater_votes`, and `autorater_<verifier>_outcome`, `_result` and `_majority_pass` of each verifier |
+
+Every other field of a result file is left out, among them the database
+states (`initial_db_state`, `final_db_state`, `gold_final`), the fields copied
+from the task, and the identity records.
+
+Of each message in `model_logs` the archive keeps `content`, and for a model
+message `tool_calls` (`id`, `name`, `args`), `usage_metadata` and
+`finish_reason`, for a tool message `tool_call_id` and `name`. In a list of
+content blocks it keeps the `text`, `thinking` and `tool_use` blocks.
+Reasoning that a provider returns outside `content` is kept as text in
+`reasoning_text` of the model message. The summary entry at the end of
+`model_logs` is left out. The leaderboard refuses an archive whose messages
+hold anything else.

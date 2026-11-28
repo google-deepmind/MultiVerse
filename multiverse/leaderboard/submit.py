@@ -1,0 +1,447 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+"""Checks finished evaluations and submits them to the leaderboard.
+
+  multiverse submit EVAL_ST EVAL_IF EVAL_MT EVAL_MTIF
+      --model_name "My Model" --model_developer "My Lab"
+      --model_access open --submitter "My Lab"
+
+Without --publish nothing leaves this machine: the command checks the four
+evaluations and writes the score file and the trajectory archive. With
+--publish it uploads the archive, or takes its public address, and opens the
+pull request that adds the score file to the leaderboard.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime
+import json
+import os
+import sys
+
+from multiverse import config
+from multiverse.leaderboard import publish
+from multiverse.leaderboard import run_folders
+from multiverse.leaderboard import submission_format as fmt
+
+RELEASE = "v1.1.0"
+SPLIT = "validation"
+_REFERENCE_DIR = os.path.join(os.path.dirname(__file__), "reference")
+
+
+def load_reference(release: str = RELEASE, split: str = SPLIT) -> dict:
+  """Return what a submission for one release is checked against."""
+  path = os.path.join(_REFERENCE_DIR, f"{release}.{split}.json")
+  with open(path, encoding="utf-8") as handle:
+    return json.load(handle)
+
+
+def _evaluation_dir(name: str) -> str:
+  """Resolve an evaluation given by name or by the path of its folder."""
+  if os.path.isdir(name):
+    return os.path.abspath(name)
+  return os.path.join(str(config.RESULTS_DIR), name)
+
+
+def build_submission(
+    eval_dirs: list[str],
+    reference: dict,
+    *,
+    model_name: str,
+    model_developer: str,
+    model_access: str,
+    submitter: str,
+    model_id: str | None = None,
+    model_url: str | None = None,
+    submitter_url: str | None = None,
+    action_model: str | None = None,
+    repository: str | None = None,
+    today: str | None = None,
+    progress=None,
+) -> tuple[dict | None, dict[str, bytes], run_folders.Collected]:
+  """Read the evaluations of one model into a score file and its members.
+
+  Returns (None, {}, collected) when the evaluations cannot be submitted;
+  `collected.errors` then says why.
+  """
+  collected = run_folders.Collected()
+  sensitive = run_folders.sensitive_strings()
+  # The entry is checked before any result file is read.
+  model_id = model_id or fmt.model_id_of(model_name)
+  model = {
+      "id": model_id,
+      "name": model_name,
+      "developer": model_developer,
+      "access": model_access,
+  }
+  if model_url:
+    model["url"] = model_url
+  submitter_entry = {"name": submitter}
+  if submitter_url:
+    submitter_entry["url"] = submitter_url
+  submitted_on = (
+      today or datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+  )
+  if not fmt.is_model_id(model_id):
+    collected.errors.append(
+        "the model needs an identifier of lowercase letters, digits and"
+        f" underscores; {model_id!r} is none. Pass one with --model_id"
+    )
+    return None, {}, collected
+  collected.errors += fmt.check_entry({
+      "id": fmt.entry_id_of(model_id, fmt.BARE_HARNESS),
+      "model": model,
+      "harness": fmt.BARE_HARNESS,
+      "submitter": submitter_entry,
+      "submitted_on": submitted_on,
+  })
+  if collected.errors:
+    return None, {}, collected
+  for eval_dir in eval_dirs:
+    run_folders.collect_evaluation(
+        eval_dir,
+        reference,
+        collected,
+        action_model=action_model,
+        sensitive=sensitive,
+        progress=progress,
+    )
+  missing = [name for name in fmt.SETTINGS if name not in collected.datasets]
+  if missing and not collected.errors:
+    collected.errors.append(
+        f"no evaluation of {', '.join(missing)}: a submission needs one"
+        f" finished evaluation of each of {', '.join(fmt.SETTINGS)}"
+    )
+  shared = run_folders.shared_settings(collected) if collected.tasks else {}
+  if collected.dirty:
+    collected.errors.append(
+        "an evaluation ran from code with uncommitted changes (git_dirty);"
+        " commit the changes and run again"
+    )
+  if collected.errors:
+    return None, {}, collected
+
+  harness = shared["harness"] or fmt.BARE_HARNESS
+  commits = sorted(collected.commits)
+  changed = (
+      run_folders.changed_paths(repository, commits) if repository else None
+  )
+  if changed is not None and len(changed) > fmt.MAX_CHANGED_PATHS:
+    listed = fmt.MAX_CHANGED_PATHS - 1
+    changed = changed[:listed] + [f"({len(changed) - listed} more paths)"]
+  run = {
+      "api_version": shared["api_version"],
+      "agent": shared["agent"],
+      "action_model": shared["action_model"],
+      "resolved_model_name": shared["resolved_model_name"],
+      "user_simulator_model": shared["user_simulator_model"],
+      "verifier_model": shared["verifier_model"],
+      "verifier_votes": shared["verifier_votes"],
+      "max_model_calls_allowed": shared["max_model_calls_allowed"],
+      "code": {
+          "commits": commits,
+          "dirty": False,
+          "changed_paths": changed,
+      },
+      "datasets": {
+          setting: collected.datasets[setting] for setting in fmt.SETTINGS
+      },
+      "completed_at": collected.completed_at,
+  }
+  if not isinstance(run["resolved_model_name"], str):
+    del run["resolved_model_name"]
+  if collected.token_usage and collected.token_usage_cases == len(
+      collected.tasks
+  ):
+    run["token_usage"] = collected.token_usage
+  tasks = {
+      task_id: collected.tasks[task_id] for task_id in sorted(collected.tasks)
+  }
+  document = {
+      "format": fmt.FORMAT,
+      "schema_version": fmt.SCHEMA_VERSION,
+      "release": reference["release"],
+      "split": reference["split"],
+      "entry": {
+          "id": fmt.entry_id_of(model_id, harness),
+          "model": model,
+          "harness": harness,
+          "submitter": submitter_entry,
+          "submitted_on": submitted_on,
+      },
+      "run": run,
+      "tasks": tasks,
+      "summary": fmt.summary_of(tasks),
+      "trajectories": {"url": None, "sha256": "", "bytes": 0},
+  }
+  text = fmt.canonical_json(document)
+  for what, needle in sensitive.items():
+    if needle in text:
+      collected.errors.append(f"the score file would contain {what}")
+  if collected.errors:
+    return None, {}, collected
+  return document, collected.members, collected
+
+
+def score_file_bytes(document: dict) -> bytes:
+  """Return a score file as the bytes that are committed."""
+  return (json.dumps(document, indent=1, ensure_ascii=False) + "\n").encode()
+
+
+def write_submission(
+    document: dict, members: dict[str, bytes], output_dir: str
+) -> tuple[str, str]:
+  """Write the archive and the score file; return their paths."""
+  os.makedirs(output_dir, exist_ok=True)
+  entry_id = document["entry"]["id"]
+  archive_path = os.path.join(output_dir, f"{entry_id}.trajectories.tar.gz")
+  fmt.write_archive(archive_path, entry_id, members)
+  with open(archive_path, "rb") as handle:
+    data = handle.read()
+  document["trajectories"]["sha256"] = fmt.sha256_hex(data)
+  document["trajectories"]["bytes"] = len(data)
+  score_path = os.path.join(output_dir, f"{entry_id}.json")
+  with open(score_path, "wb") as handle:
+    handle.write(score_file_bytes(document))
+  return score_path, archive_path
+
+
+def _print_summary(document: dict) -> None:
+  summary = document["summary"]
+  print("\nSuccess rate (passed of scored tasks):")
+  for name in ("Average", *fmt.SETTINGS):
+    cell = summary[name]
+    print(
+        f"  {name:8s} {100 * cell['passed'] / cell['scored']:5.1f}%"
+        f"  ({cell['passed']} of {cell['scored']})"
+    )
+
+
+def _parser() -> argparse.ArgumentParser:
+  parser = argparse.ArgumentParser(
+      prog="multiverse submit",
+      description=__doc__,
+      formatter_class=argparse.RawDescriptionHelpFormatter,
+  )
+  parser.add_argument(
+      "evaluations",
+      nargs="+",
+      metavar="EVAL",
+      help=(
+          "The four finished evaluations of one model, one per task setting"
+          " (ST, IF, MT, MTIF), in any order: evaluation names under"
+          " output/results, or paths of their folders."
+      ),
+  )
+  parser.add_argument(
+      "--model_name",
+      required=True,
+      help="Name of the model on the leaderboard.",
+  )
+  parser.add_argument(
+      "--model_developer",
+      required=True,
+      help="Organization that developed the model.",
+  )
+  parser.add_argument(
+      "--model_access",
+      required=True,
+      choices=fmt.ACCESS,
+      help="open for an open-weight model, closed for a proprietary one.",
+  )
+  parser.add_argument(
+      "--model_id",
+      help=(
+          "Identifier of the model in the entry: lowercase letters, digits and"
+          " underscores. Default: the model name in that form."
+      ),
+  )
+  parser.add_argument("--model_url", help="Public page of the model (https).")
+  parser.add_argument(
+      "--submitter",
+      required=True,
+      help="Person or organization that ran the evaluation.",
+  )
+  parser.add_argument("--submitter_url", help="Public page of the submitter.")
+  parser.add_argument(
+      "--action_model",
+      help=(
+          "The model to submit, when an evaluation folder holds results of"
+          " several models."
+      ),
+  )
+  parser.add_argument(
+      "--output",
+      help=(
+          "Folder for the score file and the trajectory archive. Default:"
+          " output/submissions/<entry>."
+      ),
+  )
+  parser.add_argument(
+      "--publish",
+      action="store_true",
+      help=(
+          "Send the submission: open a pull request on the leaderboard"
+          " repository. Needs --trajectories_url or --trajectories_repo, and a"
+          " GitHub token (GITHUB_TOKEN, GH_TOKEN, or a logged-in GitHub CLI)."
+      ),
+  )
+  parser.add_argument(
+      "--trajectories_url",
+      help=(
+          "Public https address of the trajectory archive, when you have"
+          " uploaded it yourself. It must return the file without signing in."
+      ),
+  )
+  parser.add_argument(
+      "--trajectories_repo",
+      metavar="OWNER/NAME",
+      help=(
+          "Hugging Face dataset repository to upload the trajectory archive"
+          " to; created as a public repository when it does not exist."
+      ),
+  )
+  parser.add_argument(
+      "--leaderboard_repo",
+      default=publish.LEADERBOARD_REPOSITORY,
+      help="GitHub repository of the leaderboard (default: %(default)s).",
+  )
+  return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+  """Run `multiverse submit`; return the exit status."""
+  args = _parser().parse_args(argv)
+  if args.trajectories_url and args.trajectories_repo:
+    print("Give --trajectories_url or --trajectories_repo, not both.")
+    return 2
+  if args.publish and not (args.trajectories_url or args.trajectories_repo):
+    print(
+        "--publish needs the trajectory archive at a public address: pass"
+        " --trajectories_repo OWNER/NAME to upload it to the Hugging Face Hub,"
+        " or --trajectories_url after uploading it yourself."
+    )
+    return 2
+  reference = load_reference()
+  print(
+      f"Checking {len(args.evaluations)} evaluations against the"
+      f" {reference['split']} set of {reference['release']} ..."
+  )
+  document, members, collected = build_submission(
+      [_evaluation_dir(name) for name in args.evaluations],
+      reference,
+      model_name=args.model_name,
+      model_developer=args.model_developer,
+      model_access=args.model_access,
+      submitter=args.submitter,
+      model_id=args.model_id,
+      model_url=args.model_url,
+      submitter_url=args.submitter_url,
+      action_model=args.action_model,
+      repository=str(config.PROJECT_ROOT),
+      progress=lambda message: print(f"  {message}", flush=True),
+  )
+  for warning in collected.warnings[:10]:
+    print(f"Note: {warning}")
+  if document is None:
+    print("\nThese evaluations cannot be submitted:")
+    for error in collected.errors:
+      print(f"  - {error}")
+    return 1
+
+  output_dir = args.output or os.path.join(
+      str(config.OUTPUT_DIR), "submissions", document["entry"]["id"]
+  )
+  score_path, archive_path = write_submission(document, members, output_dir)
+  errors = fmt.check_submission(document, reference, require_url=False)
+  with open(archive_path, "rb") as handle:
+    errors += fmt.check_archive(document, handle, reference)
+  if errors:
+    # A submission that fails its checks leaves no files behind.
+    for path in (score_path, archive_path):
+      os.remove(path)
+    if not os.listdir(output_dir):
+      os.rmdir(output_dir)
+    print("\nThe submission does not pass the leaderboard's checks:")
+    for error in errors:
+      print(f"  - {error}")
+    return 1
+
+  for what, number in sorted(collected.dropped.items()):
+    print(f"Note: left out of the archive: {number} x {what}")
+  changed = document["run"]["code"]["changed_paths"]
+  if changed is None:
+    print(
+        "Note: this checkout does not have the commit of the run, so the"
+        " submission does not list how its code differs from the public code."
+    )
+  elif changed:
+    print("Paths in which the code of the run differs from the public code:")
+    for path in changed[:20]:
+      print(f"  {path}")
+  _print_summary(document)
+  megabytes = document["trajectories"]["bytes"] / (1024 * 1024)
+  print(f"\nAll checks passed for {document['entry']['id']}.")
+  print(f"  Score file:          {score_path}")
+  print(f"  Trajectory archive:  {archive_path} ({megabytes:.1f} MB)")
+
+  if not args.publish:
+    print(
+        "\nNothing was sent. To submit, run the same command with --publish"
+        " and --trajectories_repo OWNER/NAME (or --trajectories_url URL)."
+    )
+    return 0
+
+  try:
+    url = args.trajectories_url or publish.upload_archive(
+        archive_path, args.trajectories_repo, document["entry"]["id"]
+    )
+    print(f"\nChecking the trajectory archive at {url} ...")
+    publish.verify_archive_url(
+        url,
+        document["trajectories"]["sha256"],
+        document["trajectories"]["bytes"],
+    )
+    document["trajectories"]["url"] = url
+    errors = fmt.check_submission(document, reference)
+    if errors:
+      raise publish.PublishError("; ".join(errors))
+    with open(score_path, "wb") as handle:
+      handle.write(score_file_bytes(document))
+    token = publish.github_token()
+    if not token:
+      raise publish.PublishError(
+          "No GitHub token: set GITHUB_TOKEN, or log in with `gh auth login`."
+          f" You can also open the pull request yourself: add {score_path} to"
+          f" https://github.com/{args.leaderboard_repo} as"
+          f" {publish.submission_path(document['release'], document['entry']['id'])}."
+      )
+    pull = publish.open_pull_request(
+        document, score_file_bytes(document), args.leaderboard_repo, token
+    )
+  except publish.PublishError as error:
+    print(f"\nThe submission was not sent: {error}")
+    return 1
+  print(f"\nSubmitted. Pull request: {pull}")
+  print(
+      "The repository checks it automatically; a maintainer then merges it and"
+      " the leaderboard is rebuilt."
+  )
+  return 0
+
+
+if __name__ == "__main__":
+  sys.exit(main())
