@@ -74,8 +74,8 @@ The [task visualizer](visualizer/README.md#quick-start) does require that extra.
 cp .env.example .env
 ```
 
-Edit `.env` and fill in the keys for the models you will use. For the first-run
-example below, set `GEMINI_API_KEY`. Other providers use their corresponding
+Edit `.env` and fill in the keys for the models you will use. For the debug
+run below, set `GEMINI_API_KEY`. Other providers use their corresponding
 variables, such as `OPENAI_API_KEY` or `ANTHROPIC_API_KEY`.
 
 The default user simulator and verifiers use Gemini, so changing only the
@@ -83,7 +83,9 @@ agent's action model does not remove the need for a Gemini key. Gemini uses
 Google AI Studio; Vertex providers and `GEMINI_USE_VERTEX` /
 `GOOGLE_GENAI_USE_VERTEXAI` settings are not supported.
 
-### 4. Run a first evaluation
+### 4. Run a debug evaluation
+
+A debug run evaluates one task, to check the setup before a full evaluation.
 
 Every evaluation requires `--input`, a dataset reference that names the tasks
 of one setting (`ST`, `IF`, `MT` or `MTIF`); there is no bundled default
@@ -103,33 +105,64 @@ from `MULTIVERSE_API_VERSION` in the shell, then defaults to `v1.1.0`.
 multiverse eval \
   --input hf://datasets/google/MultiVerse@v1.1.0/data/ST \
   --api_version v1.1.0 \
-  --eval_name first-run \
+  --eval_name debug-run \
   --action_models gemini_3_1_pro_high \
   --limit 1
 ```
 
-This evaluates one task. The CLI builds the required Docker image automatically,
-using Docker's normal layer cache. Model calls use your configured provider
-accounts. Remove `--limit 1` for a full run.
+`--limit 1` selects one task. The run goes through every part of an
+evaluation once: the Docker image, the dataset download, the calls to the
+model, and the verifiers. The CLI builds the required Docker image
+automatically, using Docker's normal layer cache. Model calls use your
+configured provider accounts. `multiverse view debug-run` opens the result, as
+described in step 6.
 
-### 5. Inspect the results
+### 5. Run a full evaluation
+
+A full evaluation covers the four task settings, each under its own
+`--eval_name`. Data release `v1.1.0` has 100 tasks in each setting.
 
 ```bash
-multiverse view first-run
+for setting in ST IF MT MTIF; do
+  multiverse eval \
+    --input hf://datasets/google/MultiVerse@v1.1.0/data/$setting \
+    --api_version v1.1.0 \
+    --eval_name my-model-$setting \
+    --action_models my_model
+done
 ```
 
-Open `http://localhost:5000` to inspect trajectories, scores, and errors. Results
-are saved under `output/results/first-run/`. The viewer listens on `127.0.0.1`;
-pass `--host 0.0.0.0` to reach it from another machine.
+Replace `my_model` with the model to evaluate: a shipped name such as
+`gemini_3_1_pro_high`, or a model that you add as the
+[model configuration guide](multiverse/models/configs/README.md) describes.
+Run the same command again to [resume](#resuming-evaluations) an evaluation
+that was interrupted, or to retry cases that were skipped for an
+infrastructure failure. These four evaluations are the ones that
+`multiverse submit` takes for a
+[leaderboard submission](#submitting-to-the-leaderboard).
 
-The viewer also opens a run that is still in progress and writes nothing into
-its folder, so you can use it to monitor an evaluation while it runs. Each
-case's result file is written when the case finishes. Start the viewer in a
-second terminal once the run has created `output/results/first-run/`, and
-reload the page to see the cases that have finished since. A case that the run
-has not finished is shown as "Not finished", in neutral colors, and is counted
-neither as a result nor as an error. The card of the run at the top of the page
-gives the number of such cases.
+### 6. Inspect the results
+
+```bash
+multiverse view my-model-ST,my-model-IF,my-model-MT,my-model-MTIF
+```
+
+Open `http://localhost:5000` to inspect the trajectories, scores, and errors of
+the four evaluations on one page. Results are saved under
+`output/results/<eval_name>/`. The viewer listens on `127.0.0.1`; pass
+`--host 0.0.0.0` to reach it from another machine. A single evaluation is
+opened by its name alone, for example `multiverse view debug-run`.
+
+The viewer also opens runs that are still in progress and writes nothing into
+their folders, so you can use it to monitor a full evaluation while it runs.
+Each case's result file is written when the case finishes. Start the viewer in
+a second terminal once the first run has created its folder,
+`output/results/my-model-ST/`, and reload the page to see the cases that have
+finished since. A case that a run has not finished is shown as "Not finished",
+in neutral colors, and is counted neither as a result nor as an error. The card
+of each run at the top of the page gives the number of such cases. A run that
+has not started is shown as an empty card, "Not started", and is loaded once
+its folder has results.
 
 See [outputs and metrics](#outputs-and-metrics) for the files and how to interpret
 incomplete runs, and the [results viewer guide](results-viewer/README.md) for

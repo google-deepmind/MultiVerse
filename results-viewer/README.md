@@ -14,7 +14,7 @@ After completing the [repository setup](../README.md#setup-and-installation-of-d
 run from the repository root with the virtual environment active:
 
 ```bash
-multiverse view first-run
+multiverse view debug-run
 ```
 
 Open `http://localhost:5000`. Evaluation names resolve under `output/results/`.
@@ -73,7 +73,7 @@ changes; CI rebuilds them and checks for differences.
 
 ## Develop the frontend
 
-Start `multiverse view first-run --port 5000` from the repository root in one
+Start `multiverse view debug-run --port 5000` from the repository root in one
 terminal. In another terminal:
 
 ```bash
