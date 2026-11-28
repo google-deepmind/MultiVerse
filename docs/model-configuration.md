@@ -198,7 +198,7 @@ controller. All three are evaluated the same way:
 
 ```sh
 uv run python tools/validate_model_config.py --file path/to/model.json
-uv run multiverse eval --eval_name example-self-hosted-model --action_model example_self_hosted_model
+uv run multiverse eval --eval_name example-self-hosted-model --action_model example_self_hosted_model --max_retries 5
 ```
 
 A vLLM model runs with the `local` access profile unless `--vllm_profile
@@ -279,7 +279,7 @@ vllm serve Qwen/Qwen3.6-35B-A3B-FP8 \
 
 # On the evaluation machine (this machine, another terminal): check that the server answers, then evaluate.
 curl -s http://127.0.0.1:8777/v1/models
-uv run multiverse eval --eval_name example-self-hosted-model --action_model example_self_hosted_model
+uv run multiverse eval --eval_name example-self-hosted-model --action_model example_self_hosted_model --max_retries 5
 ```
 
 When the GPU machine is another machine, `--vllm_host HOST` names it. The

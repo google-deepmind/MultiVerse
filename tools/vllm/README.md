@@ -161,7 +161,7 @@ Run one task first, then everything:
 uv run multiverse eval --eval_name inkling-2-mini-debug --action_model inkling_2_mini \
   --settings ST --limit 1
 uv run multiverse eval --eval_name inkling-2-mini --action_model inkling_2_mini \
-  --max_retries 10
+  --max_retries 5
 ```
 
 The second command evaluates the four task settings one after another and

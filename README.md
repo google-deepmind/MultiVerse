@@ -325,7 +325,7 @@ tasks in each setting.
 uv run multiverse eval \
   --eval_name inkling-2-mini \
   --action_model inkling_2_mini \
-  --max_retries 10
+  --max_retries 5
 ```
 
 `--action_model` names the model as in the two debug runs: `inkling_2_mini` is
@@ -698,7 +698,7 @@ the [full evaluation](#running-a-full-evaluation), here for the model of
 uv run multiverse eval \
   --eval_name inkling-2-mini \
   --action_model inkling_2_mini \
-  --max_retries 10
+  --max_retries 5
 ```
 
 The command saves one evaluation for each setting: `inkling-2-mini/ST`,

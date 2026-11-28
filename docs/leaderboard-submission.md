@@ -21,7 +21,7 @@ Inkling 2 Mini with the model configuration `inkling_2_mini`:
 uv run multiverse eval \
   --eval_name inkling-2-mini \
   --action_model inkling_2_mini \
-  --max_retries 10
+  --max_retries 5
 ```
 
 `--action_model` takes a model configuration or a `provider/model` reference

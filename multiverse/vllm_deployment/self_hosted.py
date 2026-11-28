@@ -44,6 +44,8 @@ LOOPBACK_HOST = DEFAULT_LOCAL_VLLM_HOST
 # machine: every interface, so that the other machine can reach the port.
 ALL_INTERFACES = "0.0.0.0"
 
+# The retries of the full evaluation that the docs and this command show.
+FULL_EVALUATION_MAX_RETRIES = 5
 _EVAL_NAME_UNSAFE_RE = re.compile(r"[^A-Za-z0-9._-]+")
 
 
@@ -300,6 +302,10 @@ def render_commands(
       eval_name_for(profile),
       "--action_model",
       alias,
+      # The command of a full evaluation, as the README has it: a task
+      # setting that ends with cases that are not scored is run again.
+      "--max_retries",
+      str(FULL_EVALUATION_MAX_RETRIES),
   ]
   if remote:
     command += ["--vllm_host", vllm_host.strip()]
