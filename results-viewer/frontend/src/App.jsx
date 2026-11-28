@@ -174,6 +174,9 @@ export default function App() {
         allToolApis={allToolApis}
         allEvalNames={allEvalNames}
         allActionModels={allActionModels}
+        filteredData={filteredData}
+        filteredStats={filteredStats}
+        notStartedRuns={notStartedRuns}
         allData={allData}
         csvData={csvData}
         visibleModels={effectiveVisibleModels}
@@ -197,21 +200,6 @@ export default function App() {
         }}
         csvData={csvData}
       />
-      <div className="results-toolbar">
-        {/* The samples shown and, over the visible models, how many of their
-            results pass and fail. */}
-        <h2 role="status">
-          Samples <span className="result-count">{filteredData.length.toLocaleString()}{filteredData.length !== allData.length && ` / ${allData.length.toLocaleString()}`}</span>
-          {filteredStats.pass + filteredStats.fail > 0 && (
-            <span className="result-count result-verdicts">{filteredStats.pass.toLocaleString()} pass / {filteredStats.fail.toLocaleString()} fail</span>
-          )}
-        </h2>
-        <div className="results-legend" aria-label="Score legend">
-          <span><i className="legend-swatch pip-pass" />Pass</span>
-          <span><i className="legend-swatch pip-fail" />Fail</span>
-          <span><i className="legend-swatch pip-error" />Error</span>
-        </div>
-      </div>
       <main id="sample-list" className={hasDetail ? 'has-detail' : ''}>
         <div className={`list-panel${hasDetail ? '' : ' grid-layout'}`} ref={listRef}>
           {loading ? (

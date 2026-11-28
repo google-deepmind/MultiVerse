@@ -158,6 +158,38 @@ export function getSampleModelStatus(sample, model, csvData) {
   return (corePass && optionalPass) ? 'pass' : 'fail';
 }
 
+// The outcome of one column for one task, as the sample cards and the counts
+// above the list name it:
+//   pass, fail     the verifiers gave a verdict
+//   error          the run or a verifier failed
+//   unscored       a result without verdicts
+//   not_finished   the run has not finished the case
+//   missing        the column has no entry for the task
+export function getCellOutcome(sample, model, csvData) {
+  const info = sample.models[model];
+  if (!info) return 'missing';
+  if (info.not_run) return 'not_finished';
+  const metrics = (csvData[sample.sample_id] && csvData[sample.sample_id][model]) || {};
+  const harnessError = metrics['setup_errors'] != null && metrics['setup_errors'] !== '';
+  if (harnessError || metrics['skipped'] === true || info.skipped) return 'error';
+  if (!VERIFIERS.some(verifier => typeof metrics[verifier.metric] === 'boolean')) {
+    return VERIFIERS.some(verifier => verifier.errorMetric && metrics[verifier.errorMetric]) ? 'error' : 'unscored';
+  }
+  return getSampleModelStatus(sample, model, csvData);
+}
+
+// The outcomes of the listed tasks over the visible columns whose runs
+// include them, as counts by outcome.
+export function countOutcomes(samples, visibleModels, modelsMeta, csvData) {
+  const counts = { pass: 0, fail: 0, error: 0, unscored: 0, not_finished: 0, missing: 0 };
+  samples.forEach(sample => {
+    columnsOfTask(sample, visibleModels, modelsMeta).forEach(model => {
+      counts[getCellOutcome(sample, model, csvData)]++;
+    });
+  });
+  return counts;
+}
+
 export function computeDiff(obj1, obj2) {
   if (obj1 === obj2) return { type: 'same', value: obj1 };
 

@@ -48,9 +48,12 @@ export const TERMINATION_BADGE = {
 
 // A case the run has not finished has no result file. The outcome report of
 // the run gives the reason (`not_run`); such a case is not an execution error.
-const RUN_INTERRUPTED = { label: 'Run interrupted', description: 'The run was interrupted before it finished this case, so the case has no result file.' };
+// The page has one name for the state, "Not finished"; the description says
+// whether the run is still going or was interrupted.
+export const NOT_FINISHED_LABEL = 'Not finished';
+const RUN_INTERRUPTED = { label: NOT_FINISHED_LABEL, interrupted: true, description: 'The run was interrupted before it finished this case, so the case has no result file.' };
 export const NOT_RUN_STATES = {
-  evaluation_in_progress: { label: 'No result yet', description: 'The run has not finished this case: its outcome report lists the case as in progress, and the case has no result file yet.' },
+  evaluation_in_progress: { label: NOT_FINISHED_LABEL, interrupted: false, description: 'The run has not finished this case: its outcome report lists the case as in progress, and the case has no result file yet.' },
   evaluation_interrupted: RUN_INTERRUPTED,
   evaluation_interrupted_cleanup_failed: RUN_INTERRUPTED,
 };

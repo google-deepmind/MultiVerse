@@ -37,6 +37,9 @@ export default function StickyControls({
   allToolApis,
   allEvalNames,
   allActionModels,
+  filteredData,
+  filteredStats,
+  notStartedRuns,
   allData,
   csvData,
   visibleModels,
@@ -132,6 +135,20 @@ export default function StickyControls({
 
   const hasActiveFilters = activeFilterCount > 0;
 
+  // Pass, fail and error are always listed, as the legend of the card colors;
+  // the other outcomes only when there are any.
+  const runsNotStarted = notStartedRuns || [];
+  const stats = filteredStats || {};
+  const outcomeCounts = [
+    { key: 'pass', pip: 'pip-pass', label: 'pass', always: true, title: 'Results that pass every verifier' },
+    { key: 'fail', pip: 'pip-fail', label: 'fail', always: true, title: 'Results that a verifier failed' },
+    { key: 'error', pip: 'pip-error', label: 'error', always: true, title: 'Cases where the run or a verifier failed, so there is no verdict' },
+    { key: 'unscored', pip: 'pip-null', label: 'unscored', title: 'Results without verifier verdicts' },
+    { key: 'not_finished', pip: 'pip-null', label: 'not finished', title: 'Cases the run has not finished: they have no result file' },
+    { key: 'missing', pip: 'pip-null', label: 'missing', title: 'Cases of a run that have no result and are not in its outcome report' },
+  ].map(item => ({ ...item, count: stats[item.key] || 0 }))
+    .filter(item => item.always || item.count > 0);
+
   return (
     <div className="sticky-controls" id="sticky-controls">
 
@@ -191,6 +208,29 @@ export default function StickyControls({
         />
 
         <div className="filter-row-divider" />
+
+        {/* The samples listed and, over the visible models, the outcome of
+            their results. The swatches are the colors of the sample cards. */}
+        <span className="samples-summary" role="status">
+          <strong>Samples</strong>
+          <span className="samples-count">
+            {filteredData.length.toLocaleString()}
+            {filteredData.length !== allData.length && ` / ${allData.length.toLocaleString()}`}
+          </span>
+          {outcomeCounts.map(({ key, pip, count, label, title }) => (
+            <span key={key} className="samples-outcome" title={title}>
+              <i className={`legend-swatch ${pip}`} />{count.toLocaleString()} {label}
+            </span>
+          ))}
+          {runsNotStarted.length > 0 && (
+            <span
+              className="samples-outcome"
+              title={`${runsNotStarted.join(', ')}: no results yet. The tasks of a run are counted once the run starts.`}
+            >
+              + {runsNotStarted.length} {runsNotStarted.length === 1 ? 'run' : 'runs'} not started
+            </span>
+          )}
+        </span>
 
         <label className="sort-label">
           Sort:

@@ -123,7 +123,6 @@
 /* A case the run has not finished is a grey card, apart from the result cards. */
 [data-theme="light"] .list-panel .sample-row.all-not-run { background: #e6e8ec; border-color: #c3c7d0; }
 [data-theme="light"] .list-panel .sample-row.all-not-run:hover { background: #dcdfe5; }
-[data-theme="light"] .not-run-badge { background: #f7f8fa; }
 [data-theme] .detail-pane { background: var(--background-color); }
 [data-theme] .metric-item { background: var(--surface); border-color: var(--border); }
 [data-theme] .metric-item--rater-error { color: var(--danger); background: var(--pastel-pink); border-color: var(--danger); }

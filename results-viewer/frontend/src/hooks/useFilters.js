@@ -14,7 +14,7 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import { AUTORATER_METRIC_MAP, TERMINATION_BADGE, getTerminationReason } from '../constants.js';
-import { getSampleModelStatus, orderModelKeys, hasSplitVotes, columnsOfTask } from '../utils.js';
+import { getSampleModelStatus, orderModelKeys, hasSplitVotes, columnsOfTask, countOutcomes } from '../utils.js';
 
 const LS_KEY = 'multiverse-filters-v1';
 
@@ -269,19 +269,11 @@ export function useFilters(allData, csvData, modelsMeta, evalNames) {
     return filtered;
   }, [allData, csvData, modelsMeta, effectiveVisibleModels, activeAutoraterFilters, activeToolApiFilters, activeTaskSettingFilters, activeTerminationFilters, showFailedOnly, showDivergencesOnly, showSplitVotesOnly, searchText, sortBy]);
 
-  // Aggregated pass/fail stats for filtered samples
-  const filteredStats = useMemo(() => {
-    let pass = 0, fail = 0, skipped = 0;
-    filteredData.forEach(s => {
-      Array.from(effectiveVisibleModels).forEach(m => {
-        const status = getSampleModelStatus(s, m, csvData);
-        if (status === 'pass') pass++;
-        else if (status === 'fail') fail++;
-        else if (status === 'skipped') skipped++;
-      });
-    });
-    return { pass, fail, skipped };
-  }, [filteredData, effectiveVisibleModels, csvData]);
+  // The outcomes of the listed samples, named as on the sample cards.
+  const filteredStats = useMemo(
+    () => countOutcomes(filteredData, effectiveVisibleModels, modelsMeta, csvData),
+    [filteredData, effectiveVisibleModels, modelsMeta, csvData]
+  );
 
   function toggleModel(model) {
     setVisibleModels(prev => {

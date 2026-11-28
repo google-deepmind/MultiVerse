@@ -15,7 +15,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { VERIFIERS, AUTORATER_METRIC_MAP, TERMINATION_BADGE, getTerminationDetails, getTerminationReason, getNotRunState } from './constants.js';
-import { getSampleModelStatus, getVoteTally, hasSplitVotes, runCoversTask, columnsOfTask } from './utils.js';
+import { getSampleModelStatus, getVoteTally, hasSplitVotes, runCoversTask, columnsOfTask, getCellOutcome, countOutcomes } from './utils.js';
 
 const sample = { sample_id: 'task', models: { run: {} } };
 const passed = { final_assertion_outcome: true, autorater_dblevel_outcome: true };
@@ -78,11 +78,45 @@ test('a case the run has not finished is neither a verdict nor an error', () => 
   const waiting = { sample_id: 'task', models: { run: { not_run: 'evaluation_in_progress', skipped: false } } };
   assert.equal(getSampleModelStatus(waiting, 'run', {}), 'not_run');
   assert.equal(getTerminationReason(waiting.models.run, {}), null);
-  assert.equal(getNotRunState(waiting.models.run).label, 'No result yet');
-  assert.equal(getNotRunState({ not_run: 'evaluation_interrupted' }).label, 'Run interrupted');
-  assert.equal(getNotRunState({ not_run: 'evaluation_interrupted_cleanup_failed' }).label, 'Run interrupted');
+  // One name for the state; the description says why.
+  assert.equal(getNotRunState(waiting.models.run).label, 'Not finished');
+  assert.equal(getNotRunState(waiting.models.run).interrupted, false);
+  for (const reason of ['evaluation_interrupted', 'evaluation_interrupted_cleanup_failed']) {
+    assert.equal(getNotRunState({ not_run: reason }).label, 'Not finished');
+    assert.equal(getNotRunState({ not_run: reason }).interrupted, true);
+    assert.match(getNotRunState({ not_run: reason }).description, /interrupted/);
+  }
   assert.equal(getNotRunState({ skipped: true }), null);
   assert.equal(getNotRunState(undefined), null);
+});
+
+test('every result of the listed samples is counted under one outcome', () => {
+  const meta = { a: { eval_name: 'st' }, b: { eval_name: 'mt' } };
+  const visible = new Set(['a', 'b']);
+  const samples = [
+    { sample_id: 'passed', runs: ['st'], models: { a: {} } },
+    { sample_id: 'failed', runs: ['st'], models: { a: {} } },
+    { sample_id: 'errored', runs: ['st'], models: { a: { skipped: true } } },
+    { sample_id: 'setup', runs: ['st'], models: { a: {} } },
+    { sample_id: 'rater', runs: ['st'], models: { a: {} } },
+    { sample_id: 'unscored', runs: ['st'], models: { a: {} } },
+    { sample_id: 'waiting', runs: ['mt'], models: { b: { not_run: 'evaluation_in_progress' } } },
+    { sample_id: 'lost', runs: ['st', 'mt'], models: { a: {} } },
+  ];
+  const csv = {
+    passed: { a: passed },
+    failed: { a: { ...passed, autorater_dblevel_outcome: false } },
+    setup: { a: { ...passed, setup_errors: 'Environment unavailable' } },
+    rater: { a: { autorater_dblevel_error: 'timeout' } },
+    lost: { a: passed },
+  };
+  assert.equal(getCellOutcome(samples[0], 'a', csv), 'pass');
+  assert.equal(getCellOutcome(samples[6], 'b', csv), 'not_finished');
+  assert.deepEqual(countOutcomes(samples, visible, meta, csv),
+    { pass: 2, fail: 1, error: 3, unscored: 1, not_finished: 1, missing: 1 });
+  // Only the visible columns are counted.
+  assert.deepEqual(countOutcomes(samples, new Set(['b']), meta, csv),
+    { pass: 0, fail: 0, error: 0, unscored: 0, not_finished: 1, missing: 1 });
 });
 
 test('a column owes a result only for the tasks of its run', () => {

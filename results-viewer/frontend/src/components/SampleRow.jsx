@@ -14,7 +14,7 @@
 
 import React from 'react';
 import { VERIFIERS, TERMINATION_BADGE, getTerminationReason, getNotRunState } from '../constants.js';
-import { getSampleModelStatus, getVoteTally, columnsOfTask } from '../utils.js';
+import { getCellOutcome, getVoteTally, columnsOfTask } from '../utils.js';
 import { TASK_SETTINGS, getTaskSetting } from '../hooks/useFilters.js';
 import '../cards.css';
 
@@ -69,41 +69,31 @@ export default function SampleRow({ sample, visibleModels, csvData, modelsMeta, 
   // Describe only the visible results. Missing score fields are not evidence
   // of a failed execution; the existing scoring utility still decides every
   // result that has a recorded outcome.
-  const counts = { pass: 0, fail: 0, error: 0, unscored: 0, notFinished: 0, missing: 0 };
-  modelStates.forEach(({ m, missing, metrics, harnessError, skipped, notRun }) => {
-    if (missing) { counts.missing++; return; }
-    if (notRun) { counts.notFinished++; return; }
-    if (harnessError || skipped) { counts.error++; return; }
-    const hasOutcome = VERIFIERS.some(ar => typeof metrics[ar.metric] === 'boolean');
-    const hasRaterError = VERIFIERS.some(ar => ar.errorMetric && metrics[ar.errorMetric]);
-    if (!hasOutcome) {
-      counts[hasRaterError ? 'error' : 'unscored']++;
-      return;
-    }
-    counts[getSampleModelStatus(sample, m, csvData)]++;
-  });
+  const counts = { pass: 0, fail: 0, error: 0, unscored: 0, not_finished: 0, missing: 0 };
+  modelStates.forEach(({ m }) => { counts[getCellOutcome(sample, m, csvData)]++; });
   const outcomeParts = [
     counts.pass && `${counts.pass} passed`,
     counts.fail && `${counts.fail} failed`,
     counts.error && `${counts.error} ${counts.error === 1 ? 'error' : 'errors'}`,
     counts.unscored && `${counts.unscored} unscored`,
-    counts.notFinished && `${counts.notFinished} not finished`,
+    counts.not_finished && `${counts.not_finished} not finished`,
     counts.missing && `${counts.missing} missing`,
   ].filter(Boolean);
   // One column gets the state as a word; several get the counts.
   const soleState = counts.pass ? 'Passed' : counts.fail ? 'Failed' : counts.error ? 'Error'
-    : counts.unscored ? 'Unscored' : counts.notFinished ? 'Not finished' : 'Missing';
+    : counts.unscored ? 'Unscored' : counts.not_finished ? 'Not finished' : 'Missing';
   const outcomeText = models.length === 0 ? 'No models visible'
     : models.length === 1 ? soleState
     : counts.pass === models.length ? 'All passed'
     : outcomeParts.join(' · ');
   const outcomeTone = counts.fail ? 'fail' : counts.error ? 'error'
-    : counts.unscored || counts.notFinished || counts.missing || models.length === 0 ? 'neutral' : 'pass';
+    : counts.unscored || counts.not_finished || counts.missing || models.length === 0 ? 'neutral' : 'pass';
   const outcomeDetail = [
     `${counts.pass} passed`, `${counts.fail} failed`, `${counts.error} errors`,
-    `${counts.unscored} unscored`, `${counts.notFinished} not finished by the run`,
+    `${counts.unscored} unscored`, `${counts.not_finished} not finished by the run`,
     `${counts.missing} missing`,
   ].join(', ');
+  // Why the case is not finished, for the tooltip of the outcome.
   const notRunState = allNotRun ? presentStates[0].notRun : null;
 
   const badges = modelStates.map(({ m, missing, metrics = {}, harnessError, skipped, termination, notRun }) => {
@@ -147,8 +137,17 @@ export default function SampleRow({ sample, visibleModels, csvData, modelsMeta, 
         <span className="sample-model-label" aria-hidden="true">{meta?.model_name || m}</span>
         {meta?.eval_name && <span className="sample-model-eval" aria-hidden="true">{meta.eval_name}</span>}
         <span className="sample-model-scores" aria-hidden="true">
-          <span className="autorater-pip-stack">{pips}</span>
-          {termBadge && <span className="model-term-badge">{termBadge.icon}</span>}
+          <span className="autorater-pip-stack">
+            {pips}
+            {/* How the run ended when it did not complete, named in words:
+                the icon alone does not say it. */}
+            {termBadge && (
+              <span className="sample-score-chip sample-term-chip" title={termBadge.description}>
+                <span>{termBadge.icon}</span>
+                <span>{termBadge.label}</span>
+              </span>
+            )}
+          </span>
         </span>
       </span>
     );
@@ -196,7 +195,7 @@ export default function SampleRow({ sample, visibleModels, csvData, modelsMeta, 
               {taskSetting}
             </span>
           </span>
-          <span className={`sample-outcome sample-outcome--${outcomeTone}`} title={outcomeDetail}>
+          <span className={`sample-outcome sample-outcome--${outcomeTone}`} title={notRunState ? notRunState.description : outcomeDetail}>
             {outcomeTone === 'pass' && <span aria-hidden="true">✓ </span>}{outcomeText}
           </span>
         </div>
@@ -208,7 +207,6 @@ export default function SampleRow({ sample, visibleModels, csvData, modelsMeta, 
         <div className="sample-row-tools">
           {allHarness && <span className="harness-badge">Harness error</span>}
           {!allHarness && allSkipped && <span className="error-badge">Execution error</span>}
-          {notRunState && <span className="not-run-badge" title={notRunState.description}>{notRunState.label}</span>}
           {toolApiTags.length > 0 && <div className="tool-api-tags">{toolApiTags}</div>}
         </div>
         <div className="sample-row-footer">

@@ -165,7 +165,7 @@ export default function StatsBar({ evalName, evalNames, modelsMeta, evalsMeta, n
                   ? 'Cases the run has not finished: its outcome report lists them as in progress, and they have no result file yet.'
                   : 'Cases without a result file: the run was interrupted before it finished them.'}
               >
-                {runStillGoing ? 'No result yet' : 'Run interrupted'}: {notRunCount}/{total}
+                Not finished: {notRunCount}/{total}
               </div>
             )}
             <div className="stats-model-details">

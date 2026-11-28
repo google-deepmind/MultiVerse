@@ -40,10 +40,15 @@ A run with cases that are not scored has no certified CSV summary. The viewer
 opens it from the result files that exist and writes nothing into the run's
 folder, so a run can be watched while it is going: load the page again to see
 new cases. A case that has no result file is shown with what the run's outcome
-report says about it. A case the run has not finished is marked "No result
-yet", or "Run interrupted" when the run was stopped, and is counted neither as
+report says about it. A case the run has not finished, because the run is
+still going or was stopped, is marked "Not finished" and is counted neither as
 a result nor as an error. Any other case without a result file is shown as an
 error. The query of such a case is read from the task files of the run.
+
+The line beside the filters counts the samples listed and, over the visible
+models, their results by outcome: pass, fail, error, and not finished. The
+tasks of a run that has not started are not known, so they are not counted;
+the line says how many runs have not started.
 
 The page names the judge only when a run was scored by a model other than the
 default of `multiverse eval`, or when the runs shown were scored by different
