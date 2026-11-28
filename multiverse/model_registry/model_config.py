@@ -519,6 +519,15 @@ class VertexModelUnsupportedError(VertexRoutingUnsupportedError):
   """
 
 
+class ModelFileError(ValueError):
+  """A file in the model configuration directory cannot be used.
+
+  The message names the file and says what is wrong with it. The model files
+  are read when this module is imported, so one such file stops every
+  command; `multiverse` prints the message without a traceback.
+  """
+
+
 def reject_vertex_model_reference(model_name: str) -> None:
   """Fail closed when a public model reference selects Vertex AI.
 
@@ -995,9 +1004,12 @@ def _load_model_registrations(
       wire = (registration.provider, registration.name)
       if wire in wire_models:
         raise ValueError(
-            "name: duplicate provider/model; also defined in"
-            f" {wire_models[wire]}; declare aliases in that file's variants"
-            " instead"
+            "name: two files describe the model"
+            f" {registration.provider}/{registration.name}: this one and"
+            f" {wire_models[wire]}. A model has one file. Evaluate it with"
+            " the alias of one of the two and remove the other, or give one"
+            " of them another name. Another alias of the same model goes"
+            " under variants in its file."
         )
       wire_models[wire] = path
       entries = [("", registration)]
@@ -1046,7 +1058,7 @@ def _load_model_registrations(
         member_names[member_name] = source
         registrations.append((member_name, registration))
     except (OSError, ValueError, TypeError) as error:
-      raise ValueError(f"{path}: {error}") from error
+      raise ModelFileError(f"{path}: {error}") from error
   if not registrations:
     raise ValueError(
         f"model configuration directory has no JSON files: {config_dir}"

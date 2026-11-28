@@ -58,6 +58,7 @@ from multiverse_cli.runtime import preflight_dataset_or_exit as _preflight_datas
 from multiverse_cli.runtime import preflight_evaluation_model_or_exit as _preflight_evaluation_model_or_exit
 from multiverse_cli.runtime import preflight_samples_or_exit as _preflight_samples_or_exit
 from multiverse_cli.runtime import PROGRAM as _PROGRAM
+from multiverse_cli.runtime import read_model_files as _read_model_files
 from multiverse_cli.runtime import released_dataset_reference as _released_dataset_reference
 from multiverse_cli.runtime import require_docker_image_id as _require_docker_image_id
 from multiverse_cli.runtime import require_explicit_input as _require_explicit_input
@@ -677,7 +678,26 @@ def _validate_vllm_cli_selection(model_names, profile):
   return profile
 
 
-@click.group()
+class _Commands(click.Group):
+  """The `multiverse` commands.
+
+  A model file that cannot be used stops every command, because the model
+  files are all read together. The command then ends with the message of the
+  file, which names it and what is wrong with it, and with no traceback.
+  """
+
+  def invoke(self, ctx):
+    try:
+      return super().invoke(ctx)
+    except ValueError as error:
+      # The error of multiverse.model_registry.model_config, by its name: the
+      # commands import the model registry only when they need it.
+      if type(error).__name__ != "ModelFileError":
+        raise
+      raise click.ClickException(f"a model file cannot be used.\n{error}")
+
+
+@click.group(cls=_Commands)
 def cli():
   """MultiVerse CLI for running evaluations."""
   pass
@@ -1030,6 +1050,10 @@ def eval(
     check_uv_installed()
 
   content_tar = resolve_content_tar(api_version=api_version)
+
+  # A model file that cannot be used stops the command here, with its own
+  # message, and not in the image build.
+  _read_model_files()
 
   # Preflight --samples before the (slow) Docker build, using the same
   # side-effect-free resolver the runner uses, so a typo fails in seconds

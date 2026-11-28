@@ -287,7 +287,7 @@ def test_checker_candidate_variants_no_network_credentials_or_writes(tmp_path):
                 },
                 "generation": {},
             }),
-            "duplicate provider/model",
+            "two files describe the model openai/gpt-5.4",
         ),
         (
             json.dumps({

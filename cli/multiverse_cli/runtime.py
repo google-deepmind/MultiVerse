@@ -18,6 +18,7 @@ import contextlib
 import datetime
 import fcntl
 import hashlib
+import importlib
 import io
 import json
 import os
@@ -655,6 +656,24 @@ def preflight_samples_or_exit(samples, input_path) -> None:
     if type(error).__name__ == "DatasetUnavailableError":
       click.echo(f"Error: {error}", err=True)
       raise SystemExit(1) from None
+
+
+def read_model_files() -> None:
+  """Read the model files, so that one that cannot be used stops the command.
+
+  The model files are read together: by the runner, and by a test that the
+  image build runs. A file that cannot be used would otherwise end the image
+  build with the output of that test, far from its cause. Its error is
+  raised here, and the `multiverse` command group prints it.
+  """
+  sys.path.insert(0, os.getcwd())
+  try:
+    # Importing the registry reads the files. It prints nothing useful here.
+    with contextlib.redirect_stdout(io.StringIO()):
+      importlib.import_module("multiverse.model_registry.model_config")
+  except Exception as error:  # noqa: BLE001
+    if type(error).__name__ == "ModelFileError":
+      raise
 
 
 def preflight_evaluation_model_or_exit(eval_name, action_model) -> None:

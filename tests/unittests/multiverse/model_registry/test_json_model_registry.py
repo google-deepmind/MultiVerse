@@ -30,6 +30,7 @@ from multiverse.model_registry import model_config
 from multiverse.model_registry.model_config import _load_model_registrations
 from multiverse.model_registry.model_config import Model
 from multiverse.model_registry.model_config import MODEL_CONFIG_DIR
+from multiverse.model_registry.model_config import ModelFileError
 from multiverse.model_registry.model_documents import model_document_paths
 
 
@@ -233,14 +234,34 @@ def test_duplicate_identities_name_both_files(tmp_path, aliases, error_text):
   assert str(second) in str(error.value)
 
 
-def test_duplicate_model_files_direct_author_to_variants(tmp_path):
-  first = _write(tmp_path, _record("primary"))
-  second = _write(tmp_path, _record("alternate"), "future-wire-id--other.json")
-  with pytest.raises(ValueError, match="duplicate provider/model") as error:
+def test_two_files_of_one_model_name_both_and_say_what_to_do(tmp_path):
+  _write(tmp_path, _record("primary"))
+  _write(tmp_path, _record("alternate"), "future-wire-id--other.json")
+  # The files are read in the order of their names.
+  read_first, read_second = sorted(tmp_path.glob("*.json"))
+  with pytest.raises(ModelFileError) as error:
     _load_model_registrations(tmp_path)
-  assert str(first) in str(error.value)
-  assert str(second) in str(error.value)
-  assert "variants" in str(error.value)
+  message = str(error.value)
+  # Which of the two files is the new one is not known, so the message takes
+  # no side: it names both and the model they share.
+  assert message.startswith(
+      f"{read_second}: name: two files describe the model"
+  )
+  assert f"this one and {read_first}." in message
+  assert "A model has one file." in message
+  assert "give one of them another name" in message
+  assert "variants" in message
+
+
+def test_a_file_that_cannot_be_used_is_an_error_of_its_own_kind(tmp_path):
+  path = tmp_path / "broken.json"
+  path.write_text("{", encoding="utf-8")
+  # The command line prints this error without a traceback; code that
+  # expects a ValueError from the loader keeps working.
+  with pytest.raises(ModelFileError) as error:
+    _load_model_registrations(tmp_path)
+  assert isinstance(error.value, ValueError)
+  assert str(error.value).startswith(f"{path}: ")
 
 
 def test_same_model_name_is_allowed_for_different_providers(tmp_path):
