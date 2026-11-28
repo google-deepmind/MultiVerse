@@ -2,6 +2,47 @@
   <img src="docs/assets/multiverse-banner.svg" alt="MultiVerse" width="100%">
 </p>
 
+<h3 align="center">MultiVerse: A Trustworthy Tool-Use Benchmark for Real-World Task Delegation under Harnesses</h3>
+
+<p align="center">
+  Sohee Yang<sup>1,3,*,†</sup>,
+  Selcuk Gun<sup>2,*</sup>,
+  Nora Kassner<sup>1,*</sup>,
+  Rafael Mosquera-Gómez<sup>5,*</sup>,<br>
+  Minsuk Chang<sup>1</sup>,
+  Yennie Jun<sup>1</sup>,
+  Yuan Shangguan<sup>1</sup>,
+  Julie Liu<sup>1</sup>,
+  Idan Heimlich Shtacher<sup>1</sup>,
+  Michele Bevilacqua<sup>1</sup>,
+  Yang Song<sup>1</sup>,
+  Abhijit Rao<sup>1</sup>,
+  Sun Jae Lee<sup>1</sup>,
+  Eric Zhu<sup>1</sup>,
+  Chenmei Li<sup>1</sup>,
+  Palak Jain<sup>1</sup>,
+  Abhirut Gupta<sup>1</sup>,
+  Jifan Zhu<sup>1</sup>,
+  Shashi Narayan<sup>1</sup>,
+  Stephan Lee<sup>1</sup>,
+  Prateek Kolhar<sup>1</sup>,
+  Anirudha Rayasam<sup>2</sup>,
+  Xiaowei Li<sup>2</sup>,
+  Kurt Bollacker<sup>5</sup>,
+  Peter Mattson<sup>5,2</sup>,<br>
+  Mor Geva<sup>4,*</sup>,
+  Max Bartolo<sup>1,*</sup>,
+  Sebastian Riedel<sup>1,*</sup>
+</p>
+
+<p align="center">
+  <sup>1</sup>Google DeepMind &nbsp;&nbsp; <sup>2</sup>Google &nbsp;&nbsp; <sup>3</sup>UCL &nbsp;&nbsp; <sup>4</sup>Tel Aviv University &nbsp;&nbsp; <sup>5</sup>MLCommons
+</p>
+
+<p align="center">
+  <sup>*</sup>Core contributor &nbsp;&nbsp; <sup>†</sup>Project lead
+</p>
+
 <p align="center">
   🪐 <a href="https://multiverse-benchmark.com">Project page</a>
   &nbsp;·&nbsp;
