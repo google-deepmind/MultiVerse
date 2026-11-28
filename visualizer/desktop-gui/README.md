@@ -1,8 +1,9 @@
 # MultiVerse Desktop
 
 The optional desktop provides movable windows and service-specific apps,
-including mail, calendar, reminders, and messaging. It supports the debranded
-paper APIs. The state/tool browser is the default until the desktop is built.
+including mail, calendar, reminders, and messaging. It supports both public
+API releases, `v1.0.0` and `v1.1.0`. The state/tool browser is the default
+until the desktop is built.
 
 ## Build and run
 

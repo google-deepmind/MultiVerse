@@ -15,7 +15,7 @@ Complete the [setup guide](../README.md#setup-and-installation-of-dependencies)
 first. Run these commands from the repository root:
 
 ```bash
-hf download google/MultiVerse --repo-type dataset --revision v1.0.0 \
+uv run hf download google/MultiVerse --repo-type dataset --revision v1.0.0 \
   --local-dir /absolute/path/to/dataset
 PYTHONPATH=.:cli uv run python -m multiverse.gold_replay.run \
   --input /absolute/path/to/dataset/data/ST \
@@ -45,7 +45,7 @@ path.
 
 ```bash
 replay_version=v1.0.0
-replay_archive="$(.venv/bin/python -m multiverse_cli.api_archive build "$replay_version")"
+replay_archive="$(uv run python -m multiverse_cli.api_archive build "$replay_version")"
 docker build -f docker/eval.Dockerfile -t "multiverse-gold-replay:$replay_version" \
   --build-arg CONTENT_TAR="$replay_archive" \
   --build-arg API_VERSION="$replay_version" .
@@ -108,7 +108,7 @@ The batch launcher performs both replay and verification. Unlike the individual
 commands, it has no inspection-only mode. It requires a checkout without a
 local `.env`; if your evaluation checkout has one, create a separate worktree
 with `git worktree add --detach ../multiverse-replay HEAD`, then install
-dependencies and build the matching image there. Keep the judge credential
+dependencies and build the matching image there. Keep the verifier credential
 file outside that checkout and pass its absolute path:
 
 ```bash
@@ -121,12 +121,12 @@ uv run python tools/run_gold_replay_batch.py \
   --tasks ST:0 IF:0 MT:0 MTIF:0 --jobs 2
 ```
 
-The dataset directory is a local copy of the dataset. The tasks of a family
-are read from its `data/<family>/<split>-*.parquet` files. Use
+The dataset directory is a local copy of the dataset. The tasks of a task
+setting are read from its `data/<SETTING>/<split>-*.parquet` files. Use
 `--split validation` (the default) or `--split test`. The launcher
 requires `GEMINI_API_KEY` in the explicitly selected environment file and
 defaults to `gemini_3_1_pro_high`. A checkout-local `.env` is rejected to avoid
-overriding that credential source. Credentials go to the separate judge
+overriding that credential source. Credentials go to the separate verifier
 process, not the offline replay containers. The run records the selected task
 indices, dataset hashes, API version, archive path and immutable image ID.
 

@@ -1,7 +1,8 @@
-# Evaluation results viewer
+# Result viewer
 
-The results viewer displays saved evaluation runs: model trajectories, scores,
-reference trajectories, analytics, database differences, and assertion code.
+The result viewer (its page is titled "Result explorer") displays saved
+evaluation runs: model trajectories, scores, reference trajectories,
+analytics, database differences, and assertion code.
 Its Flask backend is `multiverse/results/viewer.py`. It can refresh derived
 CSV summaries while loading results; it does not execute benchmark tasks.
 
@@ -61,9 +62,10 @@ runs, their results by outcome: pass, fail, error, and not finished. The
 tasks of a run that has not started are not known, so they are not counted;
 the line says how many runs have not started.
 
-The page names the judge only when a run was scored by a model other than the
-default of `multiverse eval`, or when the runs shown were scored by different
-models. Clicking "Result explorer" at the top returns to the sample list.
+The page names the verifier model (labelled "Judge") only when a run was scored
+by a model other than the default of `multiverse eval`, or when the runs shown
+were scored by different models. Clicking "Result explorer" at the top returns
+to the sample list.
 
 The committed frontend assets are ready to serve; Node.js is only needed when
 editing the frontend. `--regenerate` forces each run's CSV summary to rebuild.

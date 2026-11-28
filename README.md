@@ -96,7 +96,7 @@ The commands below use Bash on Linux and run from the repository root.
 
 The benchmark tasks are downloaded from Hugging Face on first use.
 
-Node.js is not required for evaluation, the results viewer, or the
+Node.js is not required for evaluation, the result viewer, or the
 [task visualizer](visualizer/README.md), which runs in Docker.
 
 ## Setup and installation of dependencies
@@ -110,22 +110,36 @@ cd MultiVerse
 
 ### 2. Install the CLI and dependencies
 
+The first block installs `uv` only if it is not there yet, puts it on the
+`PATH`, and restarts the shell. Other ways to install it are in
+[uv's installation guide](https://docs.astral.sh/uv/getting-started/installation/).
+
+```bash
+if ! command -v uv >/dev/null; then
+  curl -LsSf https://astral.sh/uv/install.sh | sh
+  source $HOME/.local/bin/env
+  exec $SHELL
+fi
+```
+
 ```bash
 uv run multiverse --help
 ```
 
 The first call creates the environment of the checkout in `.venv` and installs
-the CLI and its dependencies; later calls reuse it. Every command below starts
-with `uv run`, so no environment has to be activated, in this terminal or in
-another one. `uv run` installs the CLI through the repository's development
-dependency group, which it enables by default. Evaluation and the
+the CLI and its dependencies; later calls reuse it. Every `multiverse` command
+below starts with `uv run`, so the environment of the checkout never has to be
+activated, in this terminal or in another one. `uv run` installs the CLI
+through the repository's development dependency group, which it enables by
+default. Evaluation and the
 [task visualizer](visualizer/README.md#quick-start) run the API simulation
 inside Docker, so they do not require the `apis` extra on the host.
 
 ### 3. Configure credentials
 
-The first `multiverse eval` in a terminal asks for your API keys and saves
-them in `.env`. To write the file yourself instead:
+You do not have to do this step by hand. When no Gemini key is set, the first
+`multiverse eval` in a terminal asks for your API keys, one at a time, and
+saves them in `.env`. To write the file yourself instead:
 
 ```bash
 cp .env.example .env
@@ -391,7 +405,8 @@ The command shows how to create a
 [Slack incoming webhook](https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks/),
 asks for its URL, sends a test message to your channel, and saves the URL in
 `.env` as `SLACK_WEBHOOK_URL`. From then on, every `multiverse eval` posts a
-message when it starts, which shows that the connection works:
+message when it starts, which shows that the connection works. This one is of
+an evaluation started with `--viewer_host 0.0.0.0`:
 
 ```text
 🎬 MultiVerse evaluation inkling-2-mini: started
@@ -427,12 +442,12 @@ The viewer has no login: with `--viewer_host 0.0.0.0`, everyone who reaches the
 port can read the results.
 
 The viewer shows the results as they arrive and writes nothing into the
-folders of the evaluation. Each case's result file is written when the case
-finishes. A case that a run has not finished is shown as "Not finished", in
-neutral colors, and is counted neither as a result nor as an error. The card
-of each run at the top of the page gives the number of such cases. A run that
-has not started is shown as an empty card, "Not started", and is loaded once
-its folder has results.
+folder of a run that still has cases to score. Each case's result file is
+written when the case finishes. A case that a run has not finished is shown as
+"Not finished", in neutral colors, and is counted neither as a result nor as
+an error. The card of each run at the top of the page gives the number of such
+cases. A run that has not started is shown as an empty card, "Not started",
+and is loaded once its folder has results.
 
 After the evaluation, or for another evaluation, start the viewer yourself:
 
@@ -450,7 +465,7 @@ opened with `uv run multiverse view debug-run`, which shows the settings it did
 not run as "Not started".
 
 See [outputs and metrics](#outputs-and-metrics) for the files and how to interpret
-incomplete runs, and the [results viewer guide](results-viewer/README.md) for
+incomplete runs, and the [result viewer guide](results-viewer/README.md) for
 comparing runs and frontend development.
 
 ## Evaluating a model under an end-user harness
@@ -483,8 +498,9 @@ from the model configurations. With `--harness opencode`, a model without a
 configuration therefore stops the command before the image is built, with a
 message that names the two fields to state.
 
-The [end-user harness guide](docs/harnesses.md) describes the images and the
-options of each end-user harness.
+The [end-user harness guide](docs/harnesses.md) shows the command for each
+end-user harness and describes their Docker images;
+`uv run multiverse eval --help` lists the options that apply to Hermes only.
 
 ### Tested models and new models
 
@@ -545,22 +561,24 @@ named in one of two ways:
 
 - **A `provider/model` reference**, such as `openai/gpt-6-luna`: any model
   that the provider serves, sent to it under the name after the slash. The
-  providers are `openai`, `anthropic`, `google`, and `openrouter`. This is
-  all that a model needs. It runs with the default settings: reasoning on at
-  high effort, temperature 1.0, no limit below the model's own on input and
-  output, and its reasoning carried over between the calls of a task. The
-  default settings are stated in one file,
+  providers are `openai`, `anthropic`, `google` (also written `gemini`), and
+  `openrouter`. This is all that a model needs. It runs with the default
+  settings: reasoning on at high effort, temperature 1.0, no limit below the
+  model's own on input and output, and its reasoning carried over between the
+  calls of a task. The default settings are stated in one file,
   [`multiverse/model_registry/configs/_default.json`](multiverse/model_registry/configs/_default.json),
   and every harness reads them from it, the bare harness and the end-user
   harnesses.
 - **The alias of a model file**, such as `gemini_3_1_pro_high`. A model needs
   a file in
   [`multiverse/model_registry/configs/`](multiverse/model_registry/configs/)
-  in three cases only: you serve it yourself, its provider does not accept the
-  default settings, or it runs under OpenCode. The file states what the
-  defaults cannot know and nothing else. The repository ships the files of the
-  models that the end-user harness integrations have been run with, and a
-  `provider/model` reference to one of them uses its file. The
+  in three cases only: you serve it yourself (without a file,
+  `--action_model vllm/<served-name>` runs it with generic settings and no
+  reasoning), its provider does not accept the default settings, or it runs
+  under OpenCode. The file states what the defaults cannot know and nothing
+  else. The repository ships the files of the models that the end-user harness
+  integrations have been run with, and a `provider/model` reference to one of
+  them uses its file. The
   [configurations folder](multiverse/model_registry/configs/README.md) shows
   the file for each case.
 
@@ -595,7 +613,7 @@ in every result file, and it does not decide whether a stored result is reused:
 a run can be resumed under a longer limit, which retries its skipped cases and
 keeps its scored ones.
 See the [model-routing guide](docs/model-routing.md) for provider names and
-transports, and the [model configuration guide](multiverse/model_registry/configs/README.md)
+transports, and the [configurations folder](multiverse/model_registry/configs/README.md)
 for adding a model. For OpenCode, OpenClaw, OpenHands, and Hermes, use the
 [end-user harness guide](docs/harnesses.md).
 
@@ -609,7 +627,7 @@ Evaluation artifacts are written under `output/`:
 | `output/samples/` | Materialized tasks used by the evaluation |
 | `output/results/<eval_name>/<SETTING>/<sample_id>.<run_ts>.json` | A case's trajectory, scores, and token usage. Running the case again adds a file; the newest one counts |
 | `output/results/<eval_name>/<SETTING>/outcome_report.<run_ts>.json` | Counts of scored, skipped, and unresolved cases for that invocation |
-| `output/results/<eval_name>/<SETTING>/result_summary.csv` | Aggregate scores once the selected run is complete |
+| `output/results/<eval_name>/<SETTING>/result_summary.csv` | One row per task with its scores, written once every case of the run is scored |
 
 Each task setting is a run with these files in a folder of its own. An
 evaluation with `--input` is one run, and its files are in
@@ -629,14 +647,14 @@ The current checks are:
 | Inspection | Whether the final response agrees with the reference answer, when one is available |
 | Rubrics | Whether applicable instruction-following rubrics are satisfied |
 
-An overall pass requires the final assertion, DB check, and all applicable
-optional checks to pass. A check that does not apply is excluded from that
-check's denominator.
+An overall pass requires the final assertion, the DB-level check, and all
+applicable optional checks to pass. A check that does not apply is excluded
+from that check's denominator.
 
 Security-invalid and infrastructure results are retained as skipped case
 records, rather than counted as model failures. An unresolved case has not
 reached a trusted terminal classification. A new `result_summary.csv` is written
-only when every selected task/model case has an ordinary scored outcome.
+only when every selected case has an ordinary scored outcome.
 If a run cannot produce the aggregate summary, inspect its newest outcome
 report, per-case results, and logs before resuming. `multiverse view` opens
 such a run as well: it shows the result files that exist and writes no summary.
@@ -778,15 +796,15 @@ uv run multiverse submit inkling-2-mini \
 This opens a pull request that adds the two files, the score file and the
 trajectory archive, to the
 [leaderboard repository](https://github.com/multiverse-benchmark/multiverse-benchmark.github.io/tree/main/submissions).
-It needs a GitHub token (`GITHUB_TOKEN`, or a logged-in GitHub CLI) and no
-other account.
+It needs a GitHub token (`GITHUB_TOKEN` or `GH_TOKEN`, or a logged-in GitHub
+CLI) and no other account.
 
 **What happens next.** The leaderboard repository checks the pull request
-automatically and comments the result. The score file has to cover the 400
-validation tasks, state the settings of the validation set leaderboard, and
-agree with the verifier votes in the trajectory archive. A maintainer then
-merges the pull request, and the validation set leaderboard is rebuilt with
-the new entry and its trajectories. The scores are the
+automatically and posts the result as a comment. The score file has to cover
+the 400 validation tasks, state the settings of the validation set
+leaderboard, and agree with the verifier votes in the trajectory archive. A
+maintainer then merges the pull request, and the validation set leaderboard is
+rebuilt with the new entry and its trajectories. The scores are the
 submitter's own: the run is not repeated, and the public trajectory archive
 lets anyone inspect it. An entry whose tasks were run again after a scored
 result shows how many.
@@ -811,10 +829,11 @@ uv run multiverse playground --api_version v1.1.0 --toolset notes_and_lists
 
 The playground runs in Docker. Open `http://localhost:8000/playground`: choose a
 toolset or filter the tools by name, read a tool's parameters, call it, and see
-which entries of the service's database the call changed. The page loads
-nothing from other hosts. `http://localhost:8000/docs` lists the HTTP endpoints
-behind it. Omit `--toolset` to load all toolsets, use a comma-separated list to
-select several, or set `--port` to change the port.
+which entries of the service's database the call changed. The playground page
+loads nothing from other hosts. `http://localhost:8000/docs` lists the HTTP
+endpoints behind it; that page loads its script and style from
+cdn.jsdelivr.net. Omit `--toolset` to load all toolsets, use a comma-separated
+list to select several, or set `--port` to change the port.
 
 To open a task with its simulated services running, start the task visualizer:
 
@@ -864,12 +883,13 @@ Python file of an API release carries a different marker, the tool canary, in
 a comment. It asks for no exclusion and makes training on the tool code
 detectable. Preserve the canaries when redistributing data, results, or API
 files; the [canary notice](CANARY.md) describes both. Evaluation keeps the
-canaries of tasks and results out of agent, simulator, and judge inputs.
+canaries of tasks and results out of agent, user simulator, and verifier
+inputs.
 
 Datasets must match the shipped schema and connector names. End-user harnesses
 check the live tool schema against the approved debranded surface before
 starting an agent. See the [known API limitations](docs/api-runtime-known-limitations.md)
-for documented behavior preserved in the paper runtime.
+for the two behaviors of API release `v1.0.0` that `v1.1.0` corrects.
 
 ## Repository layout
 
@@ -881,7 +901,7 @@ for documented behavior preserved in the paper runtime.
 | `docker/patches/<harness>/` | Patches and startup modules for end-user harnesses |
 | [`results-viewer/`](results-viewer/README.md) | React source and served assets for `multiverse view` |
 | [`visualizer/`](visualizer/README.md) | Task visualizer of `multiverse visualize`: reference trajectory, database states, and playground GUIs |
-| `docs/` | Model routing, harness use, task data format and schema, replay, and version-specific API limitations |
+| `docs/` | Model routing and configuration, end-user harnesses, task data format and schema, result files, leaderboard submission, replay, and API limitations by release |
 
 ## Further documentation
 
@@ -891,7 +911,7 @@ for documented behavior preserved in the paper runtime.
 - [Model names and routing](docs/model-routing.md)
 - [End-user harnesses](docs/harnesses.md)
 - [When a model needs a file](multiverse/model_registry/configs/README.md), the [model configuration reference](docs/model-configuration.md), and [evaluating a model served with vLLM](tools/vllm/README.md)
-- [Gold-trajectory replay](docs/gold_replay.md) and [replaying saved results](docs/offline_gold_replay.md)
+- [Gold-trajectory replay](docs/gold_replay.md) and [offline gold and assertion replay](docs/offline_gold_replay.md)
 - [Task visualizer](visualizer/README.md)
 - [Developer guide](DEV_GUIDE.md) and [contribution guide](CONTRIBUTING.md)
 

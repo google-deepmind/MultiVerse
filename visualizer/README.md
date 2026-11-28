@@ -1,6 +1,6 @@
 # MultiVerse Task Visualizer
 
-Web app for inspecting MultiVerse task samples: golden trajectory with rich
+Web app for inspecting MultiVerse task samples: reference trajectory with rich
 tool-call rendering, initial/final DB state browsing and diffing, and an
 interactive playground GUI fed with the sample's DB state.
 
@@ -210,8 +210,8 @@ the worker environment, but this is not a sandbox for hostile code.
 
 The app then:
 
-1. Renders the golden trajectory (thoughts, texts, paired tool call/response
-   capsules).
+1. Renders the reference trajectory (thoughts, texts, paired tool
+   call/response capsules).
 2. Spawns an **env worker** subprocess: seeds each service's in-memory DB from
    `environment_config.initialization.setup_code` and snapshots the initial
    state. Results are cached by saved sample content and the resolved API
@@ -239,13 +239,16 @@ The app then:
 | `VIZ_APIS_DIR` | – | optional custom directory containing `APIs/`, `DBs/`, `Schemas/`; selects a single environment |
 | `VIZ_GUI_BUNDLE` | `bundles/default` if present | prebuilt GUI bundle (see below) |
 | `VIZ_ENVIRONMENTS` | both public releases | JSON `{name: {apis_dir, gui_bundle}}` for named pairs; use `api_version` instead of `apis_dir` to resolve a shipped release (also read from `$VIZ_DATA_DIR/environments.json`) |
-| `VIZ_WORKER_PYTHON` / `VIZ_GUI_PYTHON` | `sys.executable` | interpreters for env workers / GUI servers |
+| `VIZ_WORKER_PYTHON` / `VIZ_GUI_PYTHON` | `sys.executable` / `VIZ_WORKER_PYTHON` | interpreters for env workers / GUI servers |
 | `VIZ_PORT` / `VIZ_HOST` | `7500` / `127.0.0.1` | visualizer bind |
 | `VIZ_READ_ONLY` | `0` | `1` serves only manifest-verified tasks and precomputed snapshots; disables visitor uploads, execution, and writes |
 | `VIZ_GUI_HOST` | `127.0.0.1` | private GUI server bind; other values are rejected |
 | `VIZ_PLAYGROUND_PORT_RANGE` | `10000-20000` | playground port allocation range |
 | `VIZ_DATA_DIR` | `visualizer/data` | samples + env cache |
 | `VIZ_RUNTIME_DIR` | private random directory under `$TMPDIR` | mode-0700 playground runtime roots, kept outside the repo |
+| `VIZ_IDLE_TIMEOUT_S` | `900` | seconds before an idle playground instance is stopped |
+| `VIZ_PLAYGROUND_MAX_AGE_S` | `3600` | longest lifetime of a playground instance |
+| `VIZ_DESKTOP_GUI` | `0` | `1` makes `scripts/run.sh` use the desktop bundle for requests without `view_mode` |
 
 **The sample, APIs dir, and GUI bundle must use the same debranded services.**
 The runtime version comes from the extracted `.multiverse-runtime.json`, or
@@ -287,7 +290,8 @@ Reset and failed-upload rollback use the same conversion. Uploads without the
 header still use the persisted database-file format.
 
 From the repository root, run the snapshot tests and API roundtrip checks
-with the environment installed in the quick start:
+with the environment of a [run from the checkout](#run-from-the-checkout),
+which has the `apis` extra:
 
 ```bash
 uv run python -m pytest tests/unittests/visualizer/test_calendar_snapshot_loading.py
@@ -322,9 +326,17 @@ backend/
   env_manager.py      worker lifecycle + cache
   diffs.py            record-level diff + reference-diff parser
   playgrounds.py      GUI instance manager (ports, symlink roots, reaper)
+  dataset.py          imported dataset manifest
+  readonly.py         read-only serving
+  view_modes.py       desktop or tools bundle
+  settings.py         configuration
   app.py              FastAPI routes + serves frontend/dist
 frontend/             Vite + React + TS, no framework CSS (design tokens)
 gui-frontend/         service, state, and tool UI copied into the bundle
 bundles/default/      debranded GUI bundle and its manifest
+desktop-gui/          desktop shell and service apps (optional bundle)
+branding/             logo and favicon assets
 scripts/run.sh        start with the pinned runtime and default bundle
+scripts/              build_gui_bundle.sh, import_dataset.py, prepare_dataset.py
+Dockerfile            image of multiverse visualize
 ```

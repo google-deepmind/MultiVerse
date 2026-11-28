@@ -1,10 +1,11 @@
 # Model names and routing
 
 Complete the [setup guide](../README.md#setup-and-installation-of-dependencies)
-first. Run these commands from the repository root, with a debranded dataset
-supplied through `--input`. The default user
-simulator and verifiers use Gemini, even when the action model uses another
-provider.
+first. Run these commands from the repository root. The examples pass one task
+setting of the released dataset through `--input`; without `--input`,
+`multiverse eval` runs the four settings of the released dataset. The default
+user simulator and verifiers use Gemini, even when the action model uses
+another provider.
 
 The model reference determines which transport MultiVerse uses:
 
@@ -59,7 +60,9 @@ the run is an error.
 ```bash
 # On the GPU machine (or this one): serve the model on the default port.
 vllm serve thinkingmachines/Inkling-2-Mini --host 127.0.0.1 --port 8777 \
-  --served-model-name inkling-2-mini
+  --served-model-name inkling-2-mini --max-model-len 262144 \
+  --enable-auto-tool-choice --tool-call-parser inkling \
+  --reasoning-parser inkling
 
 # On the evaluation machine: no profile and no address are needed.
 uv run multiverse eval --action_model vllm/inkling-2-mini --eval_name inkling-2-mini
@@ -91,6 +94,8 @@ relying on an unrelated provider's endpoint.
 
 ## Adding a model
 
-Add one JSON file per model (API or self-hosted vLLM); see the
-[model configuration guide](../multiverse/model_registry/configs/README.md). To evaluate
+Most models need no file: name the model as `provider/model`. A model needs a
+JSON file only when you serve it yourself, when its provider does not accept
+the default settings, or when it runs under OpenCode; see the
+[configurations folder](../multiverse/model_registry/configs/README.md). To evaluate
 a model that you serve with vLLM, see the [vLLM guide](../tools/vllm/README.md).

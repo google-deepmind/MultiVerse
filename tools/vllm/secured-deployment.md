@@ -30,8 +30,7 @@ endpoint with `--vllm_profile hosted`. Without the option, a vLLM model uses
 the user's own server (`local`). A checked-in profile stays a candidate until
 its exact GPU deployment passes the live release gate.
 
-Deploy any profile with the generic operator; the shell wrapper used below is a
-thin front end that delegates profile validation to the same operator:
+Deploy any profile with the operator:
 
 ```sh
 uv run python -m multiverse.vllm_deployment.operator \
@@ -42,9 +41,9 @@ uv run python -m multiverse.vllm_deployment.operator \
 The two uses of the word *profile* are deliberately separate:
 `--vllm_profile hosted` selects the benchmark's access and trust policy, while
 `--profile_id` selects one concrete model/hardware deployment
-on the managed server. Run metadata and result paths include the access profile
-and a non-secret routing fingerprint so local and hosted results cannot resume
-or overwrite one another.
+on the managed server. Run metadata and the model name that every result file
+records include the access profile and a non-secret routing fingerprint, so
+local and hosted results cannot resume or overwrite one another.
 
 ## Components
 
@@ -180,7 +179,7 @@ still published beneath
 
 Create the configured directories with owner-only permissions. Create distinct
 control and inference credentials as protected files; do not place either
-secret in JSON, a command line, or the wrapper itself.
+secret in JSON or on a command line.
 
 ```bash
 install -d -m 0700 /srv/multiverse-vllm/models
@@ -221,7 +220,7 @@ On the single-A40 configuration, use the profile
 Any model file in `multiverse/model_registry/configs/` is accepted whose `deployment`
 section has a `profile_id`, a full-commit `revision` and a
 `tensor_parallel_size`, and whose profile has an entry in the server config.
-The wrapper does not auto-detect hardware and does not accept arbitrary model,
+The operator does not auto-detect hardware and does not accept arbitrary model,
 image, GPU, or vLLM flags.
 
 Prefetch is idempotent only when the existing snapshot and manifest exactly

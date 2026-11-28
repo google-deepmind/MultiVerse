@@ -2,7 +2,7 @@
 
 This page describes what an evaluation run writes under `output/results/`, for
 readers who process results with their own code. The
-[results viewer](../results-viewer/README.md) reads the same files.
+[result viewer](../results-viewer/README.md) reads the same files.
 
 ## Layout of a run
 
@@ -11,6 +11,7 @@ output/results/<eval_name>/<SETTING>/
   <sample_id>.<run_ts>.json           one case: trajectory, database states, scores
   run_metadata.<run_ts>.json          settings of one invocation
   run_metadata.json                   the newest invocation, and all of them under `runs`
+  run_metadata.lock                   lock file for writing the run metadata; empty
   outcome_report.<run_ts>.json        counts by outcome and the category of each case
   skip_report.<run_ts>.md             the skipped cases of one invocation, for reading
   result_summary.csv                  one row per task
@@ -19,8 +20,8 @@ output/results/<eval_name>/<SETTING>/
 
 Each task setting of the released dataset (`ST`, `IF`, `MT`, `MTIF`) is a run
 of its own, in the folder `<SETTING>` of its evaluation:
-`uv run multiverse eval --eval_name inkling-2-mini` writes
-`output/results/inkling-2-mini/ST/`,
+`uv run multiverse eval --eval_name inkling-2-mini --action_model inkling_2_mini`
+writes `output/results/inkling-2-mini/ST/`,
 `output/results/inkling-2-mini/IF/`, and so on. The name of such a run is
 `inkling-2-mini/ST`, and `run_metadata.json` and the reports record it as
 `eval_name`. An evaluation with `--input` is one run, and its files are in
@@ -118,7 +119,7 @@ version of the format described here (currently `1`).
 | `agent_token_usage` | Tokens of the agent's model calls. See [token usage](../README.md#token-usage) |
 | `time_taken_minutes` | Minutes spent by the agent and the user simulator, without scoring |
 | `model_call_timeout_seconds` | The limit on one request to a model that the case ran under, in seconds (`--model_call_timeout_seconds`) |
-| `with_thinking`, `developer_instruction_placement`, `developer_instruction_injection` | Whether the model supports reasoning, which message carried the developer instructions, and, for a harness, the evidence that they reached its system prompt |
+| `with_thinking`, `developer_instruction_placement`, `developer_instruction_injection` | Whether the model supports reasoning, which message carried the developer instructions, and, for an end-user harness, the evidence that they reached its system prompt |
 | `skipped`, `skip_kind`, `skip_reason`, `failure_disposition` | Present on a skipped case: an infrastructure or security failure, which is not a model failure |
 | **Database states** | |
 | `initial_db_state`, `final_db_state` | The databases of the services before and after the run |
@@ -135,7 +136,7 @@ reference changes), `inspection` (final response against the reference
 response) and `rubrics` (developer instructions). They are the DB level,
 Inspection and Rubrics checks of the
 [README](../README.md#outputs-and-metrics). A case passes when the final
-assertion and the DB check pass and no applicable optional check fails.
+assertion and the DB-level check pass and no applicable optional check fails.
 
 Database states are most of a result file: a file is several megabytes, and
 the 400 tasks of an evaluation take a few gigabytes. The files compress to
@@ -165,8 +166,8 @@ Three points matter when parsing:
   message keeps what its provider returned for replay and diagnosis, for
   example `finish_reason`, `terminal_outcome`, `gemini_replay`,
   `responses_output`, `reasoning_details` or `served_by`. Which ones are
-  present depends on the provider. A harness run adds fields that tie its
-  messages to the harness's own turns.
+  present depends on the provider. A run under an end-user harness adds fields
+  that tie its messages to the harness's own turns.
 
 Of the trajectory, the verifiers read the visible text, the tool calls and the
 tool results. They do not read reasoning, token counts, or the provider
@@ -176,6 +177,6 @@ fields.
 
 `schema_version` changes when a field is renamed or removed, or when its type
 or meaning changes. Adding a field does not change it, so a reader should
-ignore fields it does not know. The trajectory of a harness run, and the
-provider fields of `ai` messages, follow the harness and the provider and can
-gain fields in the same way.
+ignore fields it does not know. The trajectory of a run under an end-user
+harness, and the provider fields of `ai` messages, follow the harness and the
+provider and can gain fields in the same way.

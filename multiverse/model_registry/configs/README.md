@@ -44,8 +44,8 @@ none.
 server serves the model under. The context window is `max_model_len`, and the
 model reasons when the file names a `reasoning_parser`. Save the file in this
 folder, check it with
-`python tools/validate_model_config.py --file <path>`, and print its server
-command with `uv run multiverse vllm_commands inkling_2_mini`.
+`uv run python tools/validate_model_config.py --file <path>`, and print its
+server command with `uv run multiverse vllm_commands inkling_2_mini`.
 
 ## Everything else
 

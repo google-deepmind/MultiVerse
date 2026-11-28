@@ -230,13 +230,14 @@ done
 ## Slow responses
 
 One request to the model may take 240 seconds. A request that runs past the
-limit is retried up to ten times, and then the case is skipped as an
+limit is tried up to ten times in all, and then the case is skipped as an
 infrastructure failure, not scored. A model that generates slowly, or that
 sometimes produces very long reasoning, can hit this on every attempt.
 
 Compare the limit with your server: `max_output_tokens` divided by the tokens
 per second one request gets is the time the longest allowed response needs.
-Then either lower `max_output_tokens` in the model file, or raise the limit:
+Then either state a `capabilities.max_output_tokens` in the model file that
+the server can generate within the limit, or raise the limit:
 
 ```bash
 uv run multiverse eval --eval_name inkling-2-mini --action_model inkling_2_mini \
@@ -257,20 +258,25 @@ states that the endpoint was the user's own (`profile: local`,
 - as declared in the model file: `repository`, `revision`, `quantization`,
   `dtype`, `tool_call_parser` and `reasoning_parser`.
 
-The endpoint address and keys are never recorded. A
+The endpoint address and the keys are not recorded. Of the address, only its
+SHA-256 hash is recorded (`api_base_sha256`). A
 [leaderboard submission](../../docs/leaderboard-submission.md) shows these
 settings with the entry, and it is refused when the context length the server
-reports differs from `capabilities.context_window` in the model file.
+reports differs from the context window of the model file
+(`deployment.max_model_len`, unless the file states
+`capabilities.context_window`).
 
 ## Harnesses, user simulator and verifiers
 
 A vLLM model can be the action model of the bare harness and of Hermes,
 OpenClaw, OpenCode and OpenHands, and it can be the user simulator or the
-verifier alongside any of them. Each harness uses the selected model's own key
-variable; the generic OpenAI credentials are not redirected. Hermes, OpenCode
-and OpenHands call the server's address directly. OpenClaw's isolated gateway
-reaches it through a relay on its trusted bridge, which accepts only a per-run
-token. The pinned Hermes rejects context windows below 64,000 tokens.
+verifier alongside any of them. Under OpenCode the model file also has to
+state `capabilities.max_output_tokens`, which has no default. Each harness
+uses the selected model's own key variable; the generic OpenAI credentials are
+not redirected. Hermes, OpenCode and OpenHands call the server's address
+directly. OpenClaw's isolated gateway reaches it through a relay on its
+trusted bridge, which accepts only a per-run token. The pinned Hermes rejects
+context windows below 64,000 tokens.
 
 ## A small end-to-end check
 
@@ -294,8 +300,11 @@ uv run python tools/vllm/verify_e2e_result.py output/results/<eval-name>
   with `curl`, and `--vllm_host` and `--vllm_port` if the GPU is another
   machine.
 - **Cases end with `context_window`.** The conversation outgrew the served
-  window. Serve a larger `max_model_len` if the GPU can hold it, and state the
-  same number as `capabilities.context_window`.
+  window. If the GPU can hold a larger window, raise `deployment.max_model_len`
+  in the model file and restart the server with the command that
+  `uv run multiverse vllm_commands` prints. The context window of the model
+  follows from that number. Only a file without a `deployment` section states
+  it as `capabilities.context_window`.
 - **Cases are skipped with a timeout.** See [Slow responses](#slow-responses).
 - **`vllm` is installed in a virtual environment.** Put its `bin` directory
   first on `PATH` when starting the server; FlashInfer runs `ninja` by name.

@@ -2,7 +2,7 @@
 
 Everything that sends a request to a model provider. Which models exist and the settings each one runs with are in [`multiverse/model_registry/`](../model_registry/). This package imports the registry; the registry does not import this package.
 
-Clients used by the core agents, built on each provider's own SDK:
+Clients used by the bare harness, the user simulator and the verifiers, built on each provider's own SDK:
 
 - `anthropic_client.py` (`AnthropicClient`), `gemini_client.py` (`GeminiClient`, via `google.genai` in `gemini_worker.py`), `openai_client.py` (`OpenAIClient`)
 - `openrouter_client.py` (`OpenRouterClient`) and `litellm_client.py` (`LiteLLMClient`, also used for vLLM), sharing `chat_completions.py`

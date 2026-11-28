@@ -58,11 +58,12 @@ run must meet these conditions. `multiverse submit` checks each of them.
 - **A limit on one model request that the model can meet.** One request to a
   model may take 240 seconds by default; a request that keeps running past
   the limit is retried, and then the case is skipped. A model that generates
-  slowly has to finish its longest response within the limit: compare
-  `capabilities.max_output_tokens` of its configuration with the speed it
-  generates at, and set a longer limit with `--model_call_timeout_seconds`
-  where needed, also when resuming. The limits the cases ran under are part of
-  the submission.
+  slowly has to finish its longest response within the limit: compare its
+  longest output (`capabilities.max_output_tokens` of its configuration, or
+  the model's own limit when the file states none) with the speed it generates
+  at, and set a longer limit with `--model_call_timeout_seconds` where needed,
+  also when resuming. The limits the cases ran under are part of the
+  submission.
 - **One model per submission.** The four evaluations are of the same model,
   as the four settings of one `--eval_name` are.
 
@@ -86,7 +87,8 @@ options. `--model_access` is `open` for an
 open-weight model and `closed` for a proprietary one. `--model_url` is the
 public page that best represents the model, such as its announcement, its
 Hugging Face model card or its paper: the model name on the leaderboard links
-to it. `--submitter_url` adds a link for the submitter.
+to it. `--submitter_url` adds a link for the submitter. Both addresses must
+start with `https://`.
 
 Without `--publish` nothing leaves your machine. The command reads the newest
 result file of every case, reports each problem with the evaluation it belongs
@@ -122,17 +124,17 @@ files to
 [`submissions/v1.1.0/`](https://github.com/multiverse-benchmark/multiverse-benchmark.github.io/tree/main/submissions):
 the score file `<entry>.json` and, beside it, the trajectory archive
 `<entry>.trajectories.tar.gz`. The score file names the archive by its sha256
-and its size. An archive may be 95 MB at most, which is what a repository on
-GitHub takes as one file.
+and its size. An archive may be 95 MB at most: GitHub refuses a file of more
+than 100 MB.
 
-The command needs a GitHub token: set `GITHUB_TOKEN`, or log in with the GitHub
-CLI (`gh auth login`). Without a token it tells you how to add the two files
+The command needs a GitHub token: set `GITHUB_TOKEN` or `GH_TOKEN`, or log in
+with the GitHub CLI (`gh auth login`). Without a token it tells you how to add the two files
 by hand.
 
-The leaderboard repository checks the pull request automatically and comments
-the result. A maintainer then merges it, and the leaderboard is rebuilt with
-the new entry and its trajectories. To correct an entry, run the command with
-`--publish` again: the new pull request replaces both files.
+The leaderboard repository checks the pull request automatically and posts the
+result as a comment. A maintainer then merges it, and the leaderboard is
+rebuilt with the new entry and its trajectories. To correct an entry, run the
+command with `--publish` again: the new pull request replaces both files.
 
 ## What becomes public
 
@@ -143,7 +145,7 @@ the model's visible text and reasoning text, its tool calls and their
 results, token counts, the final response, the changes the run made to the
 databases, and every verifier vote with its rationale. It leaves out the
 database states, the copies of the task, and the provider-specific fields of a
-model message.
+model message other than `finish_reason`.
 
 The score file holds no path of your machine. Before writing the archive,
 `multiverse submit` stops if a trajectory contains your home directory or the
@@ -182,8 +184,9 @@ the leaderboard shows them with the entry:
   `openrouter_quantization_pin`, `vllm_profile`);
 - for a self-hosted model, how it was served, where the invocation recorded
   it: the model files (`repository`, `revision`), their precision
-  (`quantization`, `dtype`), and the parsers that turn the model's output into
-  tool calls and reasoning (`tool_call_parser`, `reasoning_parser`);
+  (`quantization`, `dtype`), the parsers that turn the model's output into
+  tool calls and reasoning (`tool_call_parser`, `reasoning_parser`), and the
+  vLLM version the server reported (`vllm_version`);
 - which message carried the developer instructions;
 - the limit on model calls, and the limits on one model request.
 
@@ -203,9 +206,10 @@ evaluation:
 - `skipped`: the attempts that ended as an infrastructure failure.
 
 Retrying a skipped case is part of a normal run. A task with more than one
-scored attempt was run again after it already had a result, which `--force`
-does. The newest result of a task is the one submitted, and the entry shows on
-the leaderboard how many tasks were run again after a scored result.
+scored attempt was run again after it already had a result: `--force` does
+this, and so does resuming an evaluation under changed settings of the action
+model. The newest result of a task is the one submitted, and the entry shows
+on the leaderboard how many tasks were run again after a scored result.
 
 `multiverse submit` counts the attempts from the result files and the outcome
 reports of the evaluation, and prints both totals. A result that was scored

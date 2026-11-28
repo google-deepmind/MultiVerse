@@ -78,7 +78,7 @@ A new Python file starts with the license header of the existing files, then a m
 
 ```bash
 # Run all tests, as CI does. The `apis` extra installs what the simulated
-# services import; without it, the tests that import them fail.
+# services import; without it, the test that imports them is skipped.
 uv run --extra apis pytest tests/
 
 # Run a specific file
@@ -95,9 +95,9 @@ All tests must pass before submitting a PR.
 
 ## Frontends
 
-The results viewer and the task visualizer are React apps with checks of their own in CI.
+The result viewer and the task visualizer are React apps with checks of their own in CI.
 
-- **Results viewer** (`results-viewer/`): the built files under `static/` are committed. After a change to `frontend/`, rebuild with Node.js 20 and commit the result; CI rebuilds and fails on a difference. See the [results viewer guide](results-viewer/README.md#frontend-source-and-assets).
+- **Result viewer** (`results-viewer/`): the built files under `static/` are committed. After a change to `frontend/`, rebuild with Node.js 20 and commit the result; CI rebuilds and fails on a difference. See the [result viewer guide](results-viewer/README.md#frontend-source-and-assets).
 - **Task visualizer** (`visualizer/`): with Node.js 24, run `npm test` and `npm run build` in `visualizer/frontend`, run `visualizer/scripts/build_gui_bundle.sh` after a change to `gui-frontend/`, and run `bash visualizer/desktop-gui/build.sh` after a change to the desktop. See the [visualizer guide](visualizer/README.md#run-from-the-checkout).
 
 ## Model configurations

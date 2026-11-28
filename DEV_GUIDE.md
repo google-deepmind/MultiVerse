@@ -20,8 +20,8 @@ running evaluations, see [README.md](README.md).
 
 There are two workflows:
 
-- **Production** (`multiverse eval`): full benchmark runs, multi-model
-  comparisons, production results, and CI/CD pipelines.
+- **Production** (`multiverse eval`): full benchmark runs of one model,
+  production results, and CI/CD pipelines.
 - **Development** (`dev/run_dev.sh`): one sample at a time in a long-running Docker
   container with the source mounted from the host, so edits take effect without
   rebuilding the image. Use it to develop features, debug agent behavior
@@ -34,11 +34,12 @@ There are two workflows:
 
 ### Source ownership
 
-Production Python code lives under `multiverse/`. Command-line programs and the
-cleanup script are under `tools/`, the development container and the scripts for
-manual harness debugging are under `dev/`, and the image recipes are under
-`docker/`. Benchmark datasets are supplied
-separately with `--input`.
+Production Python code lives under `multiverse/`, and the `multiverse` command
+under `cli/`. Standalone scripts and the cleanup script are under `tools/`, the
+development container and the scripts for manual harness debugging are under
+`dev/`, and the image recipes are under `docker/`. The tasks are not part of
+the repository: `multiverse eval` reads the released dataset from Hugging
+Face, and `--input` names another dataset.
 
 | Package | Owns |
 | --- | --- |
@@ -50,6 +51,9 @@ separately with `--input`.
 | `multiverse.verification` | Verifiers, verifier prompts, log formatting, scoring records |
 | `multiverse.credentials` | Frozen run credentials and role-scoped runtime views |
 | `multiverse.model_registry` / `multiverse.providers` | Model resolution and provider clients |
+| `multiverse.agents` | Bare harness agent and end-user harness agent |
+| `multiverse.leaderboard` | Submission format, checks, and `multiverse submit` |
+| `multiverse.schema` | Task columns and task JSON helpers |
 
 The main ownership boundaries inside those packages are:
 
@@ -107,7 +111,8 @@ these modules directly.
 
 ### Docker image recipes
 
-The Dockerfiles live under `docker/`, except the development image in `dev/`.
+The Dockerfiles live under `docker/`, except the development image in `dev/`
+and the task visualizer image in `visualizer/`.
 All are built with the repository root as their Docker context:
 
 | File | Runtime role |
@@ -119,6 +124,11 @@ All are built with the repository root as their Docker context:
 | `hermes.Dockerfile` | Pinned Hermes agent and HTTP bridge |
 | `openclaw-boundary.Dockerfile` | Trusted OpenClaw REST gate and network relays |
 | `openclaw-sandbox.Dockerfile` | Credential-free, untrusted OpenClaw shell |
+| `openclaw.Dockerfile` | Patched OpenClaw gateway, built from the pinned upstream revision |
+| `opencode.Dockerfile` | Patched OpenCode binary, built from the pinned upstream revision |
+| `vllm.Dockerfile` | Inference guard on a pinned vLLM base image (secured deployment) |
+| `vllm-cpu-test.Dockerfile` | CPU-only image of the vLLM Docker gate |
+| `visualizer/Dockerfile` | Task visualizer of `multiverse visualize` |
 
 The two OpenClaw support images are deliberately separate. The sandbox runs
 model-controlled commands; the boundary enforces which MultiVerse requests may
@@ -296,12 +306,12 @@ the full lifecycle. For each sample, the packaged benchmark runner delegates
 Docker and workspace ownership to the shared harness lifecycle:
 
 ```
-multiverse.benchmark.runner (per sample):
+multiverse.benchmark.worker (per sample):
   1. Create a private per-run staging directory and declared cell record
   2. harnesses.common.lifecycle.start_harness_containers()
      → MultiVerse harness-server container (tool APIs + trusted call logging)
-     → External Hermes/OpenCode/OpenClaw agent container, or an OpenHands
-       workspace consumed by the evaluator process
+     → End-user harness container (Hermes, OpenCode, or OpenClaw), or an
+       OpenHands workspace consumed by the evaluator process
   3. run_docker_for_sample()
      → Evaluation-worker container; EndUserHarnessAgent performs the scored turns
   4. harnesses.common.lifecycle.stop_harness_containers()
@@ -323,13 +333,13 @@ silently disappear from the score denominator.
 ### Developer instruction placement
 
 A sample's developer instructions (`environment_config.developer_instruction.
-instruction_text`) go into the **system** prompt for every agent type by
+instruction_text`) go into the **system** prompt under every harness by
 default. For the bare harness that is the composed action prompt; for
-harnesses the complete benchmark system block is delivered through the
-harness's own additive system-prompt channel. Benchmark instructions and global
-context stay in that channel under both DI placements.
+an end-user harness the complete benchmark system block is delivered through
+the harness's own additive system-prompt channel. Benchmark instructions and
+global context stay in that channel under both DI placements.
 
-Placement is selectable for every agent type with
+Placement is selectable under every harness with
 `uv run multiverse eval --developer_instruction_placement {system|user}` (or
 `MULTIVERSE_DEVELOPER_INSTRUCTION_PLACEMENT`), so either arm of an A/B can be held
 fixed on both sides of the comparison:
@@ -342,8 +352,8 @@ fixed on both sides of the comparison:
 |---|---|---|
 | Bare harness + system DI | Benchmark instructions → global context → DI | Task query |
 | Bare harness + user DI | Benchmark instructions → global context | DI → task query |
-| Harness + system DI | Native prefix → benchmark instructions → global context → DI → native remainder | Task query |
-| Harness + user DI | Native prefix → benchmark instructions → global context → native remainder | DI → task query |
+| End-user harness + system DI | Native prefix → benchmark instructions → global context → DI → native remainder | Task query |
+| End-user harness + user DI | Native prefix → benchmark instructions → global context → native remainder | DI → task query |
 
 The benchmark-controlled block order is identical in all four cases. We use
 the provided native extension points without reordering the harness's own
@@ -387,9 +397,9 @@ Two guarantees, both fail-closed:
 System-suffix delivery is checked in both placements, even for samples with no DI.
 
 Every result records
-`developer_instruction_placement`, and harness results also carry a
-`developer_instruction_injection` record (channel, placement, needle present,
-sha256, verified_by), so placement is auditable without a rerun.
+`developer_instruction_placement`, and results under an end-user harness also
+carry a `developer_instruction_injection` record (channel, placement, needle
+present, sha256, verified_by), so placement is auditable without a rerun.
 
 OpenClaw's `extraSystemPrompt` is run-scoped, not session-persisted, so the
 block is re-sent on every turn.
@@ -423,7 +433,7 @@ uv run multiverse harness_serve 'replace-with-a-task-id-from-your-dataset' \
 
 Wait for `HARNESS API SERVER READY`. The server loads the sample's tools and DB state.
 
-### Terminal 2: Start the external agent
+### Terminal 2: Start the end-user harness
 
 **OpenCode:**
 ```bash
@@ -441,9 +451,14 @@ network, credential, lease, cleanup, trace, and terminal-sealing boundary.
 Use `uv run multiverse eval --harness openclaw` for benchmark results.
 
 The wrapper runs `dev/openclaw_gateway.py`. For additional options,
-run `python -m dev.openclaw_gateway --help` from the repository root.
+run `uv run python -m dev.openclaw_gateway --help` from the repository root.
 Gateway tokens are not printed; supply `--token` when you need a known token
 for a manual client.
+
+**OpenHands:**
+```bash
+dev/run_openhands.sh "List my contacts" gemini/gemini-2.5-flash
+```
 
 ### Terminal 3: Test manually
 
@@ -484,4 +499,4 @@ docker stop opencode-harness    # or openclaw-harness
 # Ctrl+C in Terminal 1
 ```
 
-**Important:** Always restart the external agent container before a new eval run. Session state persists and can give the agent unfair context from prior interactions.
+**Important:** Always restart the end-user harness container before a new eval run. Session state persists and can give the agent unfair context from prior interactions.

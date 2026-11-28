@@ -10,8 +10,10 @@ default revision holds the latest version.
 
 ## Dataset references
 
-A dataset reference names the tasks of one setting. Commands that read tasks
-take it as `--input`. `multiverse eval` needs none for the released dataset:
+A dataset reference names the tasks of one setting. `multiverse eval` and
+`multiverse harness_serve` take it as `--input`; `multiverse visualize --input`
+takes Hugging Face references only. `multiverse eval` needs none for the
+released dataset:
 `--settings` names the task settings (all four by default) and
 `--data_version` the data release, and each setting is read from
 `hf://datasets/google/MultiVerse@<data_version>/data/<SETTING>`. A reference
@@ -31,7 +33,7 @@ without network access, download the dataset first and pass the local
 directory:
 
 ```bash
-hf download google/MultiVerse --repo-type dataset --revision v1.1.0 \
+uv run hf download google/MultiVerse --repo-type dataset --revision v1.1.0 \
   --local-dir MultiVerse-v1.1.0
 uv run multiverse eval --input MultiVerse-v1.1.0/data/ST \
   --eval_name local-copy-ST --action_model openai/gpt-6-luna
@@ -68,8 +70,11 @@ as the dataset reference.
 The [task schema](task-schema.md) uses one name for every field: `task_id`,
 `verification`, `query`, `expected_outcome`, `available_services`,
 `setup_code`, `assertion_code`, `gold_db_diff`, `reference_response` and
-`tool_call_count` are the names to use in task JSON, in results and in code.
-`tool_call_count` is a string field.
+`tool_call_count` are the names to use in task JSON and in code. A result file
+copies some of them under names of its own (`case_description` for
+`expected_outcome`, `available_apis` for `available_services`, `gold_diff` for
+`gold_db_diff`); the [result files guide](result-files.md#a-result-file) lists
+them. `tool_call_count` is a string field.
 
 The [`Connector`](task-schema.md#connector) and
 [`TaskCategory`](task-schema.md#taskcategory) enums list the values that the
@@ -91,8 +96,8 @@ The shared marker is published in [`CANARY.md`](../CANARY.md) and in the
 dataset card. Redistributors should preserve the canaries and exclude marked
 evaluation data from training corpora.
 
-Canaries are host-only metadata. The agent, user simulator, and judge receive
-explicit projections of a task that exclude them, and so do the harness
+Canaries are host-only metadata. The agent, user simulator, and verifiers
+receive explicit projections of a task that exclude them, and so do the harness
 bootstrap files that an agent can read. Do not pass the complete task JSON
 into a model context or agent workspace. Canary recognition is an exposure
 signal; failure to recognize one does not prove lack of exposure.
@@ -111,16 +116,17 @@ database.
 ## Task JSON and results
 
 `multiverse.schema.task_schema.normalize_task` returns an independent copy of a
-task and leaves every key as it is. Result records use the same names as the
-task fields they copy: `reference_response` and `assertion_code`.
+task and leaves every key as it is. Result records keep the names of `query`,
+`reference_response` and `assertion_code`; the other copied fields have names
+of their own.
 
 Sample IDs are `NNNNN_<task_id>`, with the index taken from the position of
 the task in its setting. Extraction cache directories include both the SHA256
 of the dataset files and `TASK_SCHEMA_FINGERPRINT`, so a change of the task
 columns cannot reuse stale JSON. The directory format is
 `<dataset_name>-<dataset_sha256>-schema-<schema_fingerprint>/`. CLI selectors
-such as `--samples` accept the underlying `task_id`, without the generated
-index prefix.
+such as `--samples` accept the `task_id` of the dataset, or the sample ID that
+the results use (`NNNNN_<task_id>`).
 
 Each result record carries an inference identity and a scoring identity
 computed from the task JSON. A run can be resumed or rescored only against

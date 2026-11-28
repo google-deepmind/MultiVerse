@@ -33,7 +33,7 @@ uv run python -m gui.backend.run --no-mcp
 | `--host` | `0.0.0.0` | Host to bind to |
 | `--port` | `8000` | Port to bind to |
 | `--services` | all | Space-separated list of services to load |
-| `--reload` | off | Enable auto-reload for development |
+| `--reload` | off | Accepted and ignored |
 | `--no-mcp` | off | Disable MCP (Model Context Protocol) endpoints |
 | `--preload-db` | none | Path to a JSON file containing database state to preload at startup |
 
@@ -94,7 +94,7 @@ When MCP is enabled (`--no-mcp` is not set), the server exposes an MCP endpoint 
 
 Tools are exposed with the naming convention `{service}__{tool}`, for example:
 - `clock__show_matching_alarms`
-- `slick__send_message`
+- `slick__post_chat_message`
 - `gridwell_mail__list_messages`
 
 To use with Claude Desktop, add to your config:

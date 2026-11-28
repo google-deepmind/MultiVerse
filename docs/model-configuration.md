@@ -171,9 +171,10 @@ prompt. Omitted limits keep adapter defaults.
 
 For a model with a configuration file, adapters take the provider from the
 `provider` field, not from the model name, and OpenRouter routing pins come
-only from the file. A record without a configuration file (a local
-`models.json` override or an unregistered provider-qualified reference) is
-matched to a provider by its name.
+only from the file. A local `models.json` record and an unregistered
+`litellm/` reference are matched to a provider by name. An unregistered
+`provider/model` reference of the four API providers is handled as a
+configuration that states only its name and provider.
 
 <a id="managed-vllm-models-in-the-same-directory"></a>
 
@@ -336,10 +337,10 @@ The settings named in the last column of the table are fields of the model JSON.
 
 | Provider | Default credential | What to declare in the model JSON |
 | --- | --- | --- |
-| OpenAI | `OPENAI_API_KEY` | Every harness uses the Responses API; there is no API setting to declare. A chat-completions-only server is not an `openai` model; serve it as `vllm`. Reasoning, sampling restrictions, and replay are explicit model facts. |
-| Anthropic | `ANTHROPIC_API_KEY` | Enable thinking only when supported. `capabilities.thinking_contract` is `"adaptive"` by default, without a budget; set it to `"manual_budget"` with `generation.thinking_budget_tokens` for a model of the older format. Declare the output limit. |
-| Google | `GEMINI_API_KEY` | Uses Google AI Studio. Declare the selected reasoning level. Models rejecting sampling declare `capabilities.supports_sampling: false`. |
-| OpenRouter | `OPENROUTER_API_KEY` | Use a vendor-qualified `name`. Declare reasoning/replay when supported. Provider and precision pins are optional. |
+| OpenAI | `OPENAI_API_KEY` | Every harness uses the Responses API; there is no API setting to declare. A chat-completions-only server is not an `openai` model; serve it as `vllm`. Reasoning at effort `high`, a temperature, and reasoning replay are the defaults; state `supports_thinking: false`, `supports_sampling: false`, or `responses_reasoning_replay: false` for a model that differs. |
+| Anthropic | `ANTHROPIC_API_KEY` | State `capabilities.supports_thinking: false` for a model that takes no thinking setting. `capabilities.thinking_contract` is `"adaptive"` by default, without a budget; set it to `"manual_budget"` with `generation.thinking_budget_tokens` and `capabilities.max_output_tokens` for a model of the older format. |
+| Google | `GEMINI_API_KEY` | Uses Google AI Studio. Reasoning at effort `high` is the default; state `generation.thinking_level` for another level. Models rejecting sampling declare `capabilities.supports_sampling: false`. |
+| OpenRouter | `OPENROUTER_API_KEY` | Use a vendor-qualified `name`. Reasoning is on by default and its replay follows it; state `capabilities.supports_thinking: false` for a model without a reasoning parameter. Provider and precision pins are optional. |
 
 `capabilities.thinking_contract` applies to Anthropic models only. It names the
 format of the thinking request that the model accepts: `"manual_budget"` sends
@@ -357,10 +358,11 @@ that sends no effort: its thinking is set by `generation.thinking_budget_tokens`
 and it declares neither a level nor a ladder. Variants inherit the level and
 cannot clear it. Copy the ladder from the provider's documentation (for
 example Google's thinking page lists `minimal` for Gemini 3 Flash but not for
-Gemini 3.1 Pro); when a provider documents none, declare `low`/`medium`/`high`,
-the efforts every provider accepts. An effort outside the ladder, or an
-unknown name, is refused when the model is selected, on every harness; it is
-never remapped. A `manual_budget` Claude without
+Gemini 3.1 Pro); when a provider documents none, leave `thinking_efforts` out:
+the default ladder is `low`/`medium`/`high`, the efforts every provider
+accepts. An effort outside the ladder, or an unknown name, is refused when the
+model is selected, on every harness; it is never remapped. A `manual_budget`
+Claude without
 `thinking_effort_with_manual_budget` takes its budget, not an effort, so
 selecting one is refused. A model with `supports_thinking: false` gets no
 thinking configuration from any harness.
@@ -429,7 +431,7 @@ acceptance. Missing pricing is informational and does not prevent evaluation.
 | Bare harness | Uses shared generation settings and sends the declared output cap, except to OpenRouter. |
 | OpenCode | Catalog metadata and standard provider reasoning options derive from shared settings. Every selected ID needs declared context/output limits. Responses replay settings generate the matching provider options. |
 | OpenClaw | Gateway registration, template mechanics, and supported modalities derive from the provider and the declared limits. Explicit endpoint overrides take precedence. OpenRouter models use the gateway's own context discovery and output budget. Manual thinking uses the gateway SDK's effort-to-budget mapping; the shared manual budget is not forwarded on that path, which the checker flags for external verification. |
-| Hermes | Anthropic declarations supply the thinking request format for each exact model ID. References without a configuration file (local overrides, unregistered IDs) are matched by model-name prefix. OpenRouter context uses live discovery. |
+| Hermes | Anthropic declarations supply the thinking request format for each exact model ID. References that a local `models.json` record or a `litellm/` prefix describes are matched by model-name prefix. OpenRouter context uses live discovery. |
 | OpenHands | Selected model settings and routing pins are serialized into the evaluator. Missing SDK capability entries derive from the declaration without authoring prices or request caps. OpenAI, no-sampling and manual-budget Claude models send the declared limits; other models use the SDK's defaults. |
 
 **A declared limit is not a promise of identical request payloads across harnesses.**
@@ -527,10 +529,11 @@ validation.
 
 ## Field reference
 
-`capabilities` and `generation` are required; `pricing`, `metadata` and
-`advanced` may be omitted. Every setting other than identity, credentials, and
-routing lives in a section; a top-level setting such as `max_tokens` is
-rejected as an unknown field.
+No section is required: `capabilities` and `generation` take the defaults above
+when they are left out, and `pricing`, `metadata` and `advanced` may be
+omitted. Every setting other than identity, credentials, and routing lives in
+a section; a top-level setting such as `max_tokens` is rejected as an unknown
+field.
 
 ### Identity, credentials, and routing
 
@@ -548,12 +551,12 @@ rejected as an unknown field.
 | Field | Default / usage |
 | --- | --- |
 | `context_window`, `max_input_tokens`, `max_output_tokens` | Undeclared. Positive integer limits; input cannot exceed context. Declare `max_input_tokens` only when the provider publishes a separate input limit; otherwise the input limit falls back to `context_window`. These are model capabilities; when and how a harness compacts is its own policy (OpenCode and OpenClaw reserve a token budget, OpenHands compacts by event count). `max_output_tokens` is also the request output cap on routes that send one (not OpenRouter). Required with `manual_budget` and must be greater than `thinking_budget_tokens`. |
-| `supports_thinking` | Required, `true` or `false`. Whether the model thinks; every harness requests thinking from a thinking model and none from any other. Reasoning replay across tool turns follows it (OpenRouter reasoning fields, Google thought signatures); it is not configurable. Google thinking models use the Gemini 3 thinking-level request format (level from the declared effort, no sampling when `supports_sampling` is false) whatever their name; budget-only models such as Gemini 2.5 are not supported. |
-| `supports_sampling` | Required, `true` or `false`. `false` makes requests omit temperature and the other sampling parameters. Otherwise every path sends `generation.default_temperature` and no top_p/top_k, except that an Anthropic request with thinking enabled carries no sampling parameters (the API rejects them with thinking). |
+| `supports_thinking` | `true`; in a vLLM file with a `deployment` section, `true` exactly when the section names a `reasoning_parser`. Whether the model thinks; every harness requests thinking from a thinking model and none from any other. Reasoning replay across tool turns follows it (OpenRouter reasoning fields, Google thought signatures); it is not configurable. Google thinking models use the Gemini 3 thinking-level request format (level from the declared effort, no sampling when `supports_sampling` is false) whatever their name; budget-only models such as Gemini 2.5 are not supported. |
+| `supports_sampling` | `true`. `false` makes requests omit temperature and the other sampling parameters. Otherwise every path sends `generation.default_temperature` and no top_p/top_k, except that an Anthropic request with thinking enabled carries no sampling parameters (the API rejects them with thinking). |
 | `input_modalities`, `output_modalities` | Undeclared. Arrays such as `["text", "image"]`. Each adapter exposes only the modalities it supports. |
 | `attachment` | Undeclared. Catalog attachment support. |
-| `thinking_efforts` | Required for a thinking model that sends an effort; rejected otherwise. The provider's effort ladder in weakest-first order: a subset of `minimal`, `low`, `medium`, `high`, `xhigh`, `max`, lowercase. Must contain `generation.thinking_level`. |
-| `thinking_contract` | Undeclared. Anthropic only: `"manual_budget"` or `"adaptive"`, the thinking request format the model accepts. Required for an Anthropic thinking model with declared limits. |
+| `thinking_efforts` | `["low", "medium", "high"]` for a thinking model that sends an effort; rejected otherwise. The provider's effort ladder in weakest-first order: a subset of `minimal`, `low`, `medium`, `high`, `xhigh`, `max`, lowercase. Must contain `generation.thinking_level`. |
+| `thinking_contract` | `"adaptive"` for an Anthropic model that thinks; otherwise undeclared. Anthropic only: `"manual_budget"` or `"adaptive"`, the thinking request format the model accepts. |
 | `thinking_effort_with_manual_budget` | `false`. The model accepts an effort alongside a manual budget (Opus 4.5); requires `manual_budget`. |
 | `adaptive_thinking_required` | `false`. Requires `thinking_contract: "adaptive"`. |
 
@@ -561,11 +564,11 @@ rejected as an unknown field.
 
 | Field | Default / usage |
 | --- | --- |
-| `thinking_level` | Required when `capabilities.supports_thinking` is true (except a `manual_budget` Claude without `thinking_effort_with_manual_budget`); otherwise omit it. The effort sent, for example `"low"` or `"high"`; must be on `capabilities.thinking_efforts`. |
+| `thinking_level` | `"high"` for a thinking model that sends an effort (not a `manual_budget` Claude without `thinking_effort_with_manual_budget`); otherwise omit it. The effort sent, for example `"low"` or `"high"`; must be on `capabilities.thinking_efforts`. |
 | `default_temperature` | `1.0`. Finite number sent by every client and harness when the model supports sampling; it cannot be `null` then. Omitted (and must not be declared) when `supports_sampling` is false. |
 | `thinking_budget_tokens` | `null`. Positive integer token budget sent with `manual_budget`; required there, rejected otherwise. |
 | `betas` | `null`. Array of Anthropic beta header strings sent with requests. |
-| `responses_reasoning_replay` | `false`. Send encrypted Responses reasoning items back on the native OpenAI replay path (`store: false`); requires an OpenAI thinking model. |
+| `responses_reasoning_replay` | `true` for an OpenAI thinking model, `false` otherwise. Send encrypted Responses reasoning items back on the native OpenAI replay path (`store: false`); requires an OpenAI thinking model. |
 
 ### Pricing and metadata
 
@@ -591,8 +594,9 @@ rejected as an unknown field.
   or a file's position does not select a reasoning variant. Use the alias to
   preserve variant-specific behavior instead of relying on shared wire-ID lookup.
 - Variants merge nested objects. Arrays replace inherited arrays; `null`
-  clears a nullable field. Variants cannot override `alias`, `name`, or
-  `provider`. Non-nullable sections cannot be cleared wholesale.
+  clears a nullable field. Variants cannot override `alias`, `name`,
+  `provider`, or `deployment`. Non-nullable sections cannot be cleared
+  wholesale.
 - Keep shipped aliases stable. New model aliases need no Python edits.
 - Enum names derive from aliases. Do not add `enum_name` or `order` fields.
   Discovery is deterministic: filenames first, then variant aliases in sorted
@@ -617,9 +621,9 @@ uv run multiverse eval --eval_name model_smoke_opencode --harness opencode \
 ```
 
 Use `--harness hermes`, `--harness openhands`, or `--harness openclaw` for the
-other harnesses. Test every mode you intend to support; a native-client pass
-does not validate a harness's request translation. To select a variant, use
-its alias, for example `--action_model gemini_3_1_pro_low`.
+other harnesses. Test every mode you intend to support; a pass under the bare
+harness does not validate a harness's request translation. To select a
+variant, use its alias, for example `--action_model gemini_3_1_pro_low`.
 To compare variants, evaluate each under an `--eval_name` of its own. A
 variant is the same model with other settings: under the `--eval_name` of
 another variant its cases are run again, and the newest result of a case is
