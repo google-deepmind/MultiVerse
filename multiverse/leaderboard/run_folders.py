@@ -261,6 +261,28 @@ def _invocations(eval_dir: str) -> dict[str, dict]:
   return found
 
 
+def served_context_window(invocation: dict, model_name: Any) -> int | None:
+  """Return the context window a model server reported for a model.
+
+  An invocation that reaches a user-managed vLLM endpoint records, for each
+  endpoint, the `max_model_len` the server reports for its models
+  (`vllm_routing.endpoints[].served_max_model_len`, by served model name).
+  Returns None where the invocation records none for the model.
+  """
+  routing = invocation.get("vllm_routing")
+  endpoints = routing.get("endpoints") if isinstance(routing, dict) else None
+  for endpoint in endpoints if isinstance(endpoints, list) else []:
+    served = (
+        endpoint.get("served_max_model_len")
+        if isinstance(endpoint, dict)
+        else None
+    )
+    length = served.get(model_name) if isinstance(served, dict) else None
+    if type(length) is int and length > 0:
+      return length
+  return None
+
+
 def _model_folders(eval_dir: str) -> dict[str, dict[str, tuple[str, ...]]]:
   """Map each model folder of an evaluation to its result files.
 
@@ -467,6 +489,15 @@ def collect_evaluation(
       collected.dirty = (
           collected.dirty or invocation.get("git_dirty") is not False
       )
+      settings = member_record["action_model_behavior"]
+      served = served_context_window(invocation, settings.get("name"))
+      if served is not None and served != settings.get("context_window"):
+        errors.append(
+            f"{sample_id}: the model server reported a context window of"
+            f" {served} tokens, and the model configuration declares"
+            f" {settings.get('context_window')}; declare the window the"
+            " server serves"
+        )
 
   messages = {
       "unreadable": "cannot be read as result files",

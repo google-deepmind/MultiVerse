@@ -1751,3 +1751,58 @@ def test_cases_under_two_instruction_placements_are_refused(tmp_path):
       "the cases do not share one developer_instruction_placement: found"
       ' "system", "user"'
   ]
+
+
+# ---------------------------------------------------------------------------
+# The context window a model server reported.
+# ---------------------------------------------------------------------------
+
+
+def invocation_with_served_window(length, model="trial-model-001"):
+  return {
+      **builders.invocation(),
+      "vllm_routing": {
+          "endpoints": [
+              {"configured_models": [model]},
+              {"served_max_model_len": {model: length}},
+          ]
+      },
+  }
+
+
+def test_the_served_window_of_a_model_is_read_from_the_invocation():
+  invocation = invocation_with_served_window(262144)
+
+  assert run_folders.served_context_window(invocation, "trial-model-001") == (
+      262144
+  )
+  assert run_folders.served_context_window(invocation, "other") is None
+  for nothing in (
+      {},
+      {"vllm_routing": None},
+      {"vllm_routing": {"endpoints": 3}},
+  ):
+    assert run_folders.served_context_window(nothing, "trial-model-001") is None
+
+
+def test_a_declared_window_that_the_server_served_is_accepted(tmp_path):
+  folders = builders.write_evaluations(tmp_path, per_setting=1)
+  builders.write_metadata(folders[0], [invocation_with_served_window(262144)])
+
+  _, collected = collect(folders[0])
+
+  assert collected.errors == []
+
+
+def test_a_declared_window_the_server_did_not_serve_is_refused(tmp_path):
+  # The configuration says 262144; the server ran with half of it.
+  folders = builders.write_evaluations(tmp_path, per_setting=1)
+  builders.write_metadata(folders[0], [invocation_with_served_window(131072)])
+
+  _, collected = collect(folders[0])
+
+  assert only_error(collected) == (
+      f"trial-ST: {sample_of('ST', 1)}: the model server reported a context"
+      " window of 131072 tokens, and the model configuration declares 262144;"
+      " declare the window the server serves"
+  )
