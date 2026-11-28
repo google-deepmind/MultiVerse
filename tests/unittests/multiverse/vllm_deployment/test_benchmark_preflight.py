@@ -106,22 +106,42 @@ class _Response:
 
 
 class _Session:
+  """A server double: `response` answers /v1/models, `version` /version.
 
-  def __init__(self, response: _Response | None = None, error=None):
+  `version` is the JSON body of the version route (any value), a `_Response`,
+  or an exception to raise. Without it the route does not exist (404), as on
+  a server that is not vLLM.
+  """
+
+  def __init__(
+      self, response: _Response | None = None, error=None, version=...
+  ):
     self.response = response or _Response()
     self.error = error
+    self.version = version
     self.trust_env = True
     self.calls = []
     self.closed = False
 
   def get(self, url, **kwargs):
     self.calls.append((url, kwargs))
+    if url.endswith("/version"):
+      if isinstance(self.version, BaseException):
+        raise self.version
+      if isinstance(self.version, _Response):
+        return self.version
+      if self.version is ...:
+        return _Response(404, payload=b'{"detail":"Not Found"}', headers={})
+      return _Response(payload=json.dumps(self.version).encode(), headers={})
     if self.error is not None:
       raise self.error
     return self.response
 
   def close(self):
     self.closed = True
+
+  def urls(self, suffix: str) -> list[str]:
+    return [url for url, _ in self.calls if url.endswith(suffix)]
 
 
 def _models_payload(*model_ids: str) -> bytes:
@@ -193,13 +213,843 @@ def _preflight_local(model_names, credential_snapshot, **kwargs):
 
 
 def _assert_canonical_fingerprint(routing: dict) -> None:
+  """The fingerprint covers the record without its `served_models`."""
   retained = {
       key: value for key, value in routing.items() if key != "fingerprint"
   }
+  if "endpoints" in retained:
+    retained["endpoints"] = [
+        {
+            key: value
+            for key, value in endpoint.items()
+            if key != "served_models"
+        }
+        for endpoint in retained["endpoints"]
+    ]
   canonical = json.dumps(
       retained, sort_keys=True, separators=(",", ":"), ensure_ascii=True
   ).encode("utf-8")
   assert routing["fingerprint"] == hashlib.sha256(canonical).hexdigest()
+
+
+VLLM_VERSION = "0.34.1rc1.dev312+ge5515106e"
+# The two checked-in Qwen model files: aliases, served names, and the six
+# `deployment` fields that a served-model record copies as declared.
+QWEN_ALIAS = "vllm_qwen3_6_35b_a3b"
+QWEN_SERVED = "qwen3.6-35b-a3b"
+QWEN_DECLARED = {
+    "repository": "Qwen/Qwen3.6-35B-A3B",
+    "revision": "995ad96eacd98c81ed38be0c5b274b04031597b0",
+    # The file has no quantization field: declared as absent, written null.
+    "quantization": None,
+    "dtype": "auto",
+    "tool_call_parser": "qwen3_xml",
+    "reasoning_parser": "qwen3",
+}
+# A model file without a `deployment` section, and its served name.
+CLIENT_ONLY_ALIAS = "vllm_qwen3_1_7b_e2e"
+CLIENT_ONLY_SERVED = "qwen3-1.7b-e2e"
+
+
+def _vllm_models_payload(models: dict) -> bytes:
+  """A /v1/models body as vLLM writes it; a value of ... leaves the field out."""
+  entries = []
+  for model_id, max_model_len in models.items():
+    entry = {
+        "id": model_id,
+        "object": "model",
+        "created": 1764300000,
+        "owned_by": "vllm",
+        "root": "/models/weights",
+        "parent": None,
+    }
+    if max_model_len is not ...:
+      entry["max_model_len"] = max_model_len
+    entries.append(entry)
+  return json.dumps({"object": "list", "data": entries}).encode()
+
+
+def _local_routing_for(
+    served: dict, model_names=("vllm/inkling-2-mini",), version=..., **kwargs
+):
+  """The local routing record of a server that lists `served`.
+
+  `version` is what its version route answers; see `_Session`.
+  """
+  return _preflight_local(
+      list(model_names),
+      kwargs.pop("snapshot", None) or _Snapshot(api_key=""),
+      session_factory=lambda: _Session(
+          response=_Response(payload=_vllm_models_payload(served), headers={}),
+          version=version,
+      ),
+      **kwargs,
+  )
+
+
+def _served_models(routing: dict) -> dict:
+  """The `served_models` object of a record with one endpoint, or {}."""
+  (endpoint,) = routing["endpoints"]
+  return endpoint.get("served_models", {})
+
+
+def test_local_routing_describes_each_configured_model_as_served():
+  routing = _local_routing_for(
+      {QWEN_SERVED: 262144},
+      model_names=(QWEN_ALIAS,),
+      version={"version": VLLM_VERSION},
+  )
+
+  assert routing == {
+      "schema_version": 1,
+      "provider": "vllm",
+      "profile": "local",
+      "trust": "user_managed_unattested",
+      "configured_models": [QWEN_SERVED],
+      "endpoints": [{
+          "api_base_sha256": hashlib.sha256(API_BASE.encode()).hexdigest(),
+          "configured_models": [QWEN_SERVED],
+          "reported_model_count": 1,
+          "served_models": {
+              QWEN_SERVED: {
+                  # Reported by the server: /v1/models and /version.
+                  "max_model_len": 262144,
+                  "vllm_version": VLLM_VERSION,
+                  # Declared by the model file's deployment section.
+                  **QWEN_DECLARED,
+              }
+          },
+      }],
+      "fingerprint": routing["fingerprint"],
+  }
+  assert list(_served_models(routing)[QWEN_SERVED]) == [
+      "max_model_len",
+      "vllm_version",
+      "repository",
+      "revision",
+      "quantization",
+      "dtype",
+      "tool_call_parser",
+      "reasoning_parser",
+  ]
+  _assert_canonical_fingerprint(routing)
+  # The record is JSON for the run metadata.
+  assert json.loads(json.dumps(routing)) == routing
+  # The served name selects the same model file as its alias.
+  assert (
+      _local_routing_for(
+          {QWEN_SERVED: 262144},
+          model_names=(f"vllm/{QWEN_SERVED}",),
+          version={"version": VLLM_VERSION},
+      )
+      == routing
+  )
+
+
+def test_declared_fields_are_copied_as_written_and_not_checked():
+  """What the file declares is recorded even when the server differs."""
+  routing = _local_routing_for(
+      # The file declares a 262144-token server; this one serves less.
+      {"qwen3.6-35b-a3b-fp8": 32768},
+      model_names=("vllm_qwen3_6_35b_a3b_fp8_a40",),
+  )
+
+  assert _served_models(routing) == {
+      "qwen3.6-35b-a3b-fp8": {
+          "max_model_len": 32768,
+          "repository": "Qwen/Qwen3.6-35B-A3B-FP8",
+          "revision": "95a723d08a9490559dae23d0cff1d9466213d989",
+          "quantization": "fp8",
+          "dtype": "auto",
+          "tool_call_parser": "qwen3_coder",
+          "reasoning_parser": "qwen3",
+      }
+  }
+
+
+@pytest.mark.parametrize(
+    ("model", "served_name"),
+    [
+        (CLIENT_ONLY_ALIAS, CLIENT_ONLY_SERVED),
+        (f"vllm/{CLIENT_ONLY_SERVED}", CLIENT_ONLY_SERVED),
+        ("vllm/inkling-2-mini", "inkling-2-mini"),
+    ],
+    ids=["file-without-deployment", "its-served-name", "no-model-file"],
+)
+def test_model_without_a_deployment_section_has_only_reported_keys(
+    model, served_name
+):
+  reported = _local_routing_for(
+      {served_name: 262144},
+      model_names=(model,),
+      version={"version": VLLM_VERSION},
+  )
+  assert _served_models(reported) == {
+      served_name: {"max_model_len": 262144, "vllm_version": VLLM_VERSION}
+  }
+
+  # Nothing reported and nothing declared: the model is left out, and with
+  # no model left the object is left out too. No null, no empty object.
+  silent = _local_routing_for({served_name: ...}, model_names=(model,))
+  assert silent["endpoints"] == [{
+      "api_base_sha256": hashlib.sha256(API_BASE.encode()).hexdigest(),
+      "configured_models": [served_name],
+      "reported_model_count": 1,
+  }]
+  assert "served_models" not in json.dumps(silent)
+  _assert_canonical_fingerprint(silent)
+
+
+@pytest.mark.parametrize(
+    "reported",
+    [
+        ...,
+        None,
+        "262144",
+        262144.0,
+        True,
+        0,
+        -1,
+        10_000_001,
+        [262144],
+        {"value": 262144},
+    ],
+    ids=[
+        "absent",
+        "null",
+        "text",
+        "float",
+        "boolean",
+        "zero",
+        "negative",
+        "beyond-the-schema-bound",
+        "list",
+        "object",
+    ],
+)
+def test_max_model_len_is_left_out_unless_it_is_a_positive_integer(reported):
+  routing = _local_routing_for(
+      {"inkling-2-mini": reported}, version={"version": VLLM_VERSION}
+  )
+
+  # The key is left out, never written as null; the rest of the record stays.
+  assert _served_models(routing) == {
+      "inkling-2-mini": {"vllm_version": VLLM_VERSION}
+  }
+  assert "max_model_len" not in json.dumps(routing)
+  _assert_canonical_fingerprint(routing)
+
+
+@pytest.mark.parametrize(
+    "version",
+    [
+        VLLM_VERSION,
+        "0.8.5",
+        "0.8.5.post1",
+        "1.0.0rc2",
+        "0.1.dev1+g1234567.d20260101",
+        "2026.11.28",
+    ],
+)
+def test_vllm_version_is_recorded_for_every_model_of_the_endpoint(version):
+  routing = _local_routing_for(
+      {"model-a": 131072, "model-b": ...},
+      model_names=("vllm/model-a", "vllm/model-b"),
+      version={"version": version, "other": "ignored"},
+  )
+
+  assert _served_models(routing) == {
+      "model-a": {"max_model_len": 131072, "vllm_version": version},
+      # The server reports no window for this one; it still has the version.
+      "model-b": {"vllm_version": version},
+  }
+
+
+_NOT_A_VERSION = [
+    # The route does not exist, or does not answer 200.
+    ...,
+    _Response(404, payload=b'{"detail":"Not Found"}', headers={}),
+    _Response(500, payload=b'{"version":"0.8.5"}', headers={}),
+    _Response(401, payload=b'{"version":"0.8.5"}', headers={}),
+    # A redirect is never followed.
+    _Response(302, payload=b'{"version":"0.8.5"}', headers={"Location": "/"}),
+    # The body is not the JSON object vLLM writes.
+    _Response(payload=b"0.8.5", headers={}),
+    _Response(payload=b"\xff\xfe", headers={}),
+    _Response(payload=b'["0.8.5"]', headers={}),
+    _Response(payload=b"{" + b" " * 5000 + b'"version":"0.8.5"}', headers={}),
+    {},
+    {"vllm_version": "0.8.5"},
+    {"version": None},
+    {"version": 85},
+    {"version": ["0.8.5"]},
+    # A string that is not shaped like a version is not copied.
+    {"version": ""},
+    {"version": "latest"},
+    {"version": "v0.8.5"},
+    {"version": "0.8.5 (custom build)"},
+    {"version": "0.8.5\nX-Injected: 1"},
+    {"version": "0.8.5/../../etc"},
+    {"version": "0." + "9" * 80},
+    # The request fails.
+    requests.ConnectionError("refused"),
+    requests.ReadTimeout("slow"),
+    requests.TooManyRedirects("loop"),
+    RuntimeError("anything else"),
+]
+
+
+@pytest.mark.parametrize("version", _NOT_A_VERSION)
+def test_version_request_never_fails_the_preflight(version):
+  """Whatever the version route does, the run starts and the key is absent."""
+  routing = _local_routing_for({"inkling-2-mini": 262144}, version=version)
+
+  assert routing["profile"] == "local"
+  assert _served_models(routing) == {
+      "inkling-2-mini": {"max_model_len": 262144}
+  }
+  assert "vllm_version" not in json.dumps(routing)
+  _assert_canonical_fingerprint(routing)
+
+
+def test_version_request_follows_the_rules_of_the_readiness_probe():
+  sessions = []
+
+  def session_factory():
+    sessions.append(
+        _Session(
+            response=_Response(
+                payload=_vllm_models_payload({"inkling-2-mini": 262144}),
+                headers={},
+            ),
+            version={"version": VLLM_VERSION},
+        )
+    )
+    return sessions[-1]
+
+  routing = _preflight_local(
+      ["vllm/inkling-2-mini"],
+      _Snapshot(api_base="http://127.0.0.1:18777/v1/", api_key=API_KEY),
+      session_factory=session_factory,
+  )
+
+  assert _served_models(routing)["inkling-2-mini"]["vllm_version"] == (
+      VLLM_VERSION
+  )
+  models_session, version_session = sessions
+  assert models_session.urls("/models") == ["http://127.0.0.1:18777/v1/models"]
+  # The server root of the validated loopback endpoint, not under /v1.
+  assert version_session.calls == [(
+      "http://127.0.0.1:18777/version",
+      {
+          # No credential is sent to the version route.
+          "headers": {"Accept": "application/json"},
+          "allow_redirects": False,
+          "stream": True,
+          "timeout": (2.0, 3.0),
+      },
+  )]
+  for session in sessions:
+    assert session.trust_env is False
+    assert session.closed
+  assert API_KEY not in json.dumps(routing)
+
+
+def test_version_that_repeats_a_credential_is_not_recorded():
+  """An endpoint is untrusted: it must not put a key into run metadata."""
+  key = "0123456789abcdef0123456789abcdef"
+  for reflected in (key, f"0.{key}", f"{key}.post1"):
+    routing = _local_routing_for(
+        {"inkling-2-mini": 262144},
+        version={"version": reflected},
+        snapshot=_Snapshot(api_keys=("first-key", key)),
+    )
+    assert _served_models(routing) == {
+        "inkling-2-mini": {"max_model_len": 262144}
+    }
+    assert key not in json.dumps(routing)
+
+
+def test_version_is_not_requested_when_the_readiness_probe_fails():
+  session = _Session(
+      response=_Response(status_code=503, headers={}),
+      version={"version": VLLM_VERSION},
+  )
+  with pytest.raises(TransientInfrastructureError):
+    _preflight_local(
+        ["vllm/inkling-2-mini"],
+        _Snapshot(api_key=""),
+        session_factory=lambda: session,
+    )
+  assert session.urls("/version") == []
+
+
+@pytest.mark.parametrize(
+    ("version_route", "expected"),
+    [
+        ("version", VLLM_VERSION),
+        ("redirect", None),
+        ("slow", None),
+        ("missing", None),
+    ],
+)
+def test_served_models_over_a_real_loopback_connection(
+    monkeypatch, version_route, expected
+):
+  """The real HTTP client against a listener on a loopback port."""
+  from http.server import BaseHTTPRequestHandler
+  from http.server import ThreadingHTTPServer
+  import threading
+
+  from multiverse.vllm_deployment import benchmark_preflight
+
+  monkeypatch.setattr(
+      benchmark_preflight, "VERSION_TIMEOUT_SECONDS", (0.5, 0.2)
+  )
+  release = threading.Event()
+  requested = []
+
+  class Server(BaseHTTPRequestHandler):
+
+    def log_message(self, *args):
+      pass
+
+    def _json(self, status, body, **headers):
+      payload = json.dumps(body).encode()
+      self.send_response(status)
+      self.send_header("Content-Type", "application/json")
+      self.send_header("Content-Length", str(len(payload)))
+      for name, value in headers.items():
+        self.send_header(name, value)
+      self.end_headers()
+      self.wfile.write(payload)
+
+    def do_GET(self):
+      requested.append((self.path, self.headers.get("Authorization")))
+      if self.path == "/v1/models":
+        self._json(
+            200,
+            json.loads(_vllm_models_payload({"inkling-2-mini": 262144})),
+        )
+      elif self.path == "/version" and version_route == "version":
+        self._json(200, {"version": VLLM_VERSION})
+      elif self.path == "/version" and version_route == "redirect":
+        self._json(307, {}, Location="/elsewhere")
+      elif self.path == "/version" and version_route == "slow":
+        release.wait(5)
+      elif self.path == "/elsewhere":
+        self._json(200, {"version": "9.9.9"})
+      else:
+        self._json(404, {"detail": "Not Found"})
+
+  server = ThreadingHTTPServer(("127.0.0.1", 0), Server)
+  thread = threading.Thread(target=server.serve_forever, daemon=True)
+  thread.start()
+  try:
+    routing = _preflight_local(
+        ["vllm/inkling-2-mini"],
+        _Snapshot(
+            api_base=f"http://127.0.0.1:{server.server_port}/v1",
+            api_key=API_KEY,
+        ),
+    )
+  finally:
+    release.set()
+    server.shutdown()
+    server.server_close()
+    thread.join(5)
+
+  record = {"max_model_len": 262144}
+  if expected is not None:
+    record["vllm_version"] = expected
+  assert _served_models(routing) == {"inkling-2-mini": record}
+  # The models request carries the credential; the version request does
+  # not, and a redirect from it is not followed.
+  assert requested == [
+      ("/v1/models", f"Bearer {API_KEY}"),
+      ("/version", None),
+  ]
+  _assert_canonical_fingerprint(routing)
+
+
+def test_served_models_never_change_a_route_identity_or_result_folder(
+    tmp_path, monkeypatch
+):
+  """Whatever the server reports and the file declares, one route and folder.
+
+  The values recorded before the object existed are the reference: a record
+  made with nothing to report and nothing declared is that record.
+  """
+  from multiverse.benchmark import runner as runner_mod
+  from multiverse.credentials.views import create_credential_snapshot
+  from multiverse.models.model_config import canonical_model_dir_name
+  from multiverse.vllm_deployment import benchmark_preflight
+  from multiverse.vllm_deployment.benchmark_preflight import routing_identity
+
+  monkeypatch.delenv("MULTIVERSE_VLLM_PROFILE", raising=False)
+  declared = benchmark_preflight.get_vllm_deployment
+
+  def recorded(window, version, deployment=declared):
+    """One invocation: its routing record and what is derived from it."""
+    monkeypatch.setattr(benchmark_preflight, "get_vllm_deployment", deployment)
+    snapshot = create_credential_snapshot(
+        [QWEN_ALIAS],
+        env_path=tmp_path / "absent.env",
+        environ={"LOCAL_VLLM_API_BASE": API_BASE},
+        vllm_profile="local",
+    )
+    try:
+      routing = _local_routing_for(
+          {QWEN_SERVED: window},
+          model_names=(QWEN_ALIAS,),
+          version=version,
+          snapshot=snapshot,
+      )
+      return routing, {
+          "fingerprint": routing["fingerprint"],
+          "api_base_sha256": [
+              endpoint["api_base_sha256"] for endpoint in routing["endpoints"]
+          ],
+          "model_route_fingerprints": runner_mod._model_route_fingerprints(
+              snapshot, (QWEN_ALIAS,)
+          ),
+          "model_scoring_route_fingerprints": (
+              runner_mod._model_scoring_route_fingerprints(
+                  snapshot, (QWEN_ALIAS,)
+              )
+          ),
+          "result_folder": canonical_model_dir_name(
+              QWEN_ALIAS,
+              vllm_profile="local",
+              vllm_routing_fingerprint=routing["fingerprint"],
+          ),
+      }
+    finally:
+      snapshot.cleanup()
+
+  # No served_models at all: what was recorded before the object existed.
+  bare, reference = recorded(..., ..., deployment=lambda _model: None)
+  assert "served_models" not in json.dumps(bare)
+  assert (
+      reference["fingerprint"]
+      == hashlib.sha256(
+          json.dumps(
+              {
+                  key: value
+                  for key, value in bare.items()
+                  if key != "fingerprint"
+              },
+              sort_keys=True,
+              separators=(",", ":"),
+              ensure_ascii=True,
+          ).encode("utf-8")
+      ).hexdigest()
+  )
+  assert reference["result_folder"] == (
+      f"vllm_local_{QWEN_SERVED}__{reference['fingerprint'][:12]}"
+  )
+
+  invocations = {
+      "declared only": recorded(..., ...),
+      "first start": recorded(262144, {"version": VLLM_VERSION}),
+      "restarted with a larger window": recorded(
+          400000, {"version": VLLM_VERSION}
+      ),
+      "restarted with another vLLM": recorded(400000, {"version": "0.35.0"}),
+      "deployment section edited": recorded(
+          262144,
+          {"version": VLLM_VERSION},
+          deployment=lambda _model: {
+              "repository": "Other/Weights",
+              "max_model_len": 400000,
+              "quantization": "awq",
+          },
+      ),
+      "deployment section removed": recorded(
+          262144, {"version": VLLM_VERSION}, deployment=lambda _model: None
+      ),
+  }
+
+  seen = [
+      json.dumps(_served_models(routing)) for routing, _ in invocations.values()
+  ]
+  assert len(set(seen)) == len(seen), "the invocations must differ"
+  for name, (routing, derived) in invocations.items():
+    assert _served_models(routing), name
+    assert derived == reference, name
+    # Without the object, the record is the reference record, byte for byte.
+    assert routing_identity(routing) == bare, name
+    assert json.dumps(routing_identity(routing), sort_keys=True) == json.dumps(
+        bare, sort_keys=True
+    ), name
+    _assert_canonical_fingerprint(routing)
+    # routing_identity returns a copy and leaves its argument alone.
+    assert "served_models" in routing["endpoints"][0], name
+  assert routing_identity(bare) == bare
+
+
+def test_served_models_lists_only_configured_models_with_something_to_record():
+  routing = _local_routing_for(
+      {
+          "model-a": 131072,
+          "model-b": ...,
+          "model-c": 32768,
+          QWEN_SERVED: ...,
+          # Served, not configured: a server-authored name is never copied.
+          "sk-reflected-secret": 65536,
+      },
+      model_names=("vllm/model-c", QWEN_ALIAS, "vllm/model-a", "vllm/model-b"),
+  )
+
+  assert routing["endpoints"] == [{
+      "api_base_sha256": hashlib.sha256(API_BASE.encode()).hexdigest(),
+      "configured_models": ["model-a", "model-b", "model-c", QWEN_SERVED],
+      "reported_model_count": 5,
+      "served_models": {
+          "model-a": {"max_model_len": 131072},
+          # model-b: nothing reported and no model file, so it is left out.
+          "model-c": {"max_model_len": 32768},
+          # Nothing reported, but its model file has a deployment section.
+          QWEN_SERVED: QWEN_DECLARED,
+      },
+  }]
+  assert "sk-reflected-secret" not in json.dumps(routing)
+  _assert_canonical_fingerprint(routing)
+
+
+def test_served_models_stay_with_their_endpoint_when_endpoints_are_sorted():
+  """Each endpoint has its own models, windows and vLLM version."""
+  servers = {
+      "http://127.0.0.1:8801": ("model-a", 1000, "0.8.1"),
+      "http://127.0.0.1:8802": ("model-b", 2000, "0.8.2"),
+      # This server reports nothing, and its model has no model file.
+      "http://127.0.0.1:8803": ("model-c", ..., ...),
+  }
+  bases = {
+      f"vllm/{served}": origin + "/v1"
+      for origin, (served, _, _) in servers.items()
+  }
+
+  class _PerModelSnapshot(_Snapshot):
+
+    def api_base_for_model(self, model_name: str) -> str:
+      return bases[model_name]
+
+  def session_factory():
+    session = _Session()
+
+    def get(url, **kwargs):
+      origin = url.removesuffix("/v1/models").removesuffix("/version")
+      served, window, version = servers[origin]
+      if url.endswith("/version"):
+        if version is ...:
+          return _Response(404, payload=b"{}", headers={})
+        return _Response(
+            payload=json.dumps({"version": version}).encode(), headers={}
+        )
+      return _Response(
+          payload=_vllm_models_payload({served: window}), headers={}
+      )
+
+    session.get = get
+    return session
+
+  for order in (list(bases), list(reversed(bases))):
+    routing = preflight_selected_vllm(
+        order,
+        _PerModelSnapshot(api_key=""),
+        vllm_profile="local",
+        report_path=None,
+        session_factory=session_factory,
+    )
+    assert len(routing["endpoints"]) == 3
+    assert [e["api_base_sha256"] for e in routing["endpoints"]] == sorted(
+        hashlib.sha256(base.encode()).hexdigest() for base in bases.values()
+    )
+    for endpoint in routing["endpoints"]:
+      (served,) = endpoint["configured_models"]
+      origin = bases[f"vllm/{served}"].removesuffix("/v1")
+      assert endpoint["api_base_sha256"] == (
+          hashlib.sha256(bases[f"vllm/{served}"].encode()).hexdigest()
+      )
+      _, window, version = servers[origin]
+      if window is ...:
+        assert "served_models" not in endpoint
+      else:
+        assert endpoint["served_models"] == {
+            served: {"max_model_len": window, "vllm_version": version}
+        }
+    _assert_canonical_fingerprint(routing)
+
+
+def test_hosted_routing_record_has_no_served_models(tmp_path):
+  """The hosted record has no endpoints list; its shape is unchanged."""
+  report_path = _write_report(tmp_path / "report.json")
+  session = _Session(
+      response=_Response(payload=_vllm_models_payload({PROFILE_ID: 262144})),
+      version={"version": VLLM_VERSION},
+  )
+  with patch(
+      "multiverse.vllm_deployment.benchmark_preflight.get_model_configuration",
+      return_value=_hosted_configuration(),
+  ):
+    routing = _preflight_hosted(
+        [MODEL_ALIAS],
+        _Snapshot(),
+        report_path=report_path,
+        session_factory=lambda: session,
+    )
+
+  assert set(routing) == {
+      "schema_version",
+      "provider",
+      "profile",
+      "trust",
+      "configured_models",
+      "deployment",
+      "fingerprint",
+  }
+  assert "served_models" not in json.dumps(routing)
+  # The hosted profile is described by its attested report; the server is
+  # asked for its models only.
+  assert session.urls("/version") == []
+  assert len(session.calls) == 1
+  _assert_canonical_fingerprint(routing)
+
+
+def test_changed_served_models_do_not_stop_a_resume_or_a_rescore(tmp_path):
+  """Two invocations of one eval, with the server restarted in between."""
+  from multiverse.benchmark import runner as runner_mod
+  from multiverse.models.model_config import canonical_model_dir_name
+  from multiverse.results.inference_identity import INFERENCE_IDENTITY_FIELD
+
+  model = "vllm/inkling-2-mini"
+  plan = RunPlan(**{
+      **_local_run_plan().__dict__,
+      "action_models": (model,),
+      "verifier_model": model,
+  })
+  digest = "a" * 64
+
+  def invocation(window, version):
+    routing = _local_routing_for(
+        {"inkling-2-mini": window}, version={"version": version}
+    )
+    metadata = {
+        **plan.metadata_identity(),
+        "model_behavior_identities": {
+            model: {
+                "name": "inkling-2-mini",
+                "provider": "vllm",
+                "transport": "vllm",
+            }
+        },
+        "model_route_fingerprints": {model: "1" * 64},
+        "vllm_routing": routing,
+    }
+    folder = canonical_model_dir_name(
+        model,
+        vllm_profile="local",
+        vllm_routing_fingerprint=routing["fingerprint"],
+    )
+    return metadata, folder
+
+  first_metadata, first_folder = invocation(262144, VLLM_VERSION)
+  later_metadata, later_folder = invocation(400000, "0.35.0")
+  assert _served_models(first_metadata["vllm_routing"]) == {
+      "inkling-2-mini": {"max_model_len": 262144, "vllm_version": VLLM_VERSION}
+  }
+  assert _served_models(later_metadata["vllm_routing"]) == {
+      "inkling-2-mini": {"max_model_len": 400000, "vllm_version": "0.35.0"}
+  }
+  assert first_folder == later_folder
+
+  # The identity stamped into a result file names the route by fingerprint
+  # only, so the served models are in run metadata and in no result file.
+  stamped = runner_mod._resume_inference_identity_projection(
+      first_metadata,
+      plan,
+      model,
+      first_folder,
+      sample_inference_sha256=digest,
+  )
+  assert stamped["vllm_routing"] == {
+      "provider": "vllm",
+      "profile": "local",
+      "fingerprint": first_metadata["vllm_routing"]["fingerprint"],
+  }
+  for recorded_only_in_metadata in ("served_models", "262144", VLLM_VERSION):
+    assert recorded_only_in_metadata not in json.dumps(stamped)
+  scoring = runner_mod._scoring_identity_projection(
+      first_metadata, plan, model, first_folder
+  )
+  assert "served_models" not in json.dumps(scoring)
+  result_path = tmp_path / "result.json"
+  result_path.write_text(
+      json.dumps({INFERENCE_IDENTITY_FIELD: stamped}), encoding="utf-8"
+  )
+
+  # The later invocation resumes the case of the first one.
+  valid, reason = runner_mod._validate_resume_source_identity(
+      str(result_path),
+      model,
+      plan=plan,
+      current_metadata=later_metadata,
+      resolved_model_name=later_folder,
+      sample_inference_sha256=digest,
+  )
+  assert valid, reason
+  assert runner_mod._resume_source_matches_exact_current_identity(
+      str(result_path),
+      model,
+      plan=plan,
+      current_metadata=later_metadata,
+      resolved_model_name=later_folder,
+      sample_inference_sha256=digest,
+  )
+  # The score of a local vLLM verifier is reused too.
+  assert scoring == runner_mod._scoring_identity_projection(
+      later_metadata, plan, model, later_folder
+  )
+  # One invocation's metadata, written and read back, is still itself: the
+  # runner's check that its own snapshot was persisted holds with the object.
+  for metadata in (first_metadata, later_metadata):
+    assert runner_mod._run_input_evidence_projection(
+        json.loads(json.dumps(metadata)), plan
+    ) == runner_mod._run_input_evidence_projection(metadata, plan)
+
+
+def test_runner_persists_the_served_models_in_the_run_metadata():
+  from multiverse.benchmark import runner as runner_mod
+
+  routing = _local_routing_for(
+      {QWEN_SERVED: 262144},
+      model_names=(QWEN_ALIAS,),
+      version={"version": VLLM_VERSION},
+  )
+  with (
+      patch.object(runner_mod, "runtime_image_metadata", return_value={}),
+      patch.object(
+          runner_mod,
+          "_git_head_info",
+          return_value={"git_commit": "c", "git_dirty": False},
+      ),
+      patch.object(runner_mod, "_update_run_snapshot") as update,
+  ):
+    runner_mod._write_run_metadata(_local_run_plan(), routing)
+
+  metadata = update.call_args.args[3]
+  assert metadata["vllm_routing"] == routing
+  assert metadata["vllm_routing"]["endpoints"][0]["served_models"] == {
+      QWEN_SERVED: {
+          "max_model_len": 262144,
+          "vllm_version": VLLM_VERSION,
+          **QWEN_DECLARED,
+      }
+  }
+  # In the run metadata under vllm_routing only, and without the endpoint.
+  assert json.dumps(metadata).count("served_models") == 1
+  assert API_BASE not in json.dumps(metadata)
 
 
 def test_load_report_requires_strict_minimal_schema(tmp_path):
@@ -327,20 +1177,46 @@ def test_local_preflight_returns_only_unattested_non_secret_provenance():
       "api_base_sha256": hashlib.sha256(API_BASE.encode()).hexdigest(),
       "configured_models": [LOCAL_SERVED_MODEL],
       "reported_model_count": 2,
+      # What the model file declares; this server reports no context window
+      # and has no version route. It is outside the fingerprint.
+      "served_models": {
+          LOCAL_SERVED_MODEL: {
+              "repository": "Qwen/Qwen3.6-35B-A3B-FP8",
+              "revision": "95a723d08a9490559dae23d0cff1d9466213d989",
+              "quantization": "fp8",
+              "dtype": "auto",
+              "tool_call_parser": "qwen3_coder",
+              "reasoning_parser": "qwen3",
+          }
+      },
   }]
   _assert_canonical_fingerprint(routing)
-  assert session.calls == [(
-      "http://127.0.0.1:8777/v1/models",
-      {
-          "headers": {
-              "Accept": "application/json",
-              "Authorization": f"Bearer {API_KEY}",
+  assert session.calls == [
+      (
+          "http://127.0.0.1:8777/v1/models",
+          {
+              "headers": {
+                  "Accept": "application/json",
+                  "Authorization": f"Bearer {API_KEY}",
+              },
+              "allow_redirects": False,
+              "stream": True,
+              "timeout": (3.05, 30.0),
           },
-          "allow_redirects": False,
-          "stream": True,
-          "timeout": (3.05, 30.0),
-      },
-  )]
+      ),
+      # The version request: the server root of the same loopback endpoint,
+      # with no credential, no redirect, and a short timeout.
+      (
+          "http://127.0.0.1:8777/version",
+          {
+              "headers": {"Accept": "application/json"},
+              "allow_redirects": False,
+              "stream": True,
+              "timeout": (2.0, 3.0),
+          },
+      ),
+  ]
+  assert session.trust_env is False
   rendered = json.dumps(routing)
   assert API_BASE not in rendered
   assert API_KEY not in rendered
@@ -396,8 +1272,10 @@ def test_default_profile_and_endpoint_are_the_written_out_local_route(
     defaulted.cleanup()
     written_out.cleanup()
 
-  assert [session.calls[0][0] for session in sessions] == [
-      "http://127.0.0.1:8777/v1/models"
+  # Each preflight asks the default endpoint for its models, then its version.
+  assert [url for session in sessions for url, _ in session.calls] == [
+      "http://127.0.0.1:8777/v1/models",
+      "http://127.0.0.1:8777/version",
   ] * 2
   assert routing["profile"] == "local"
   assert routing["trust"] == "user_managed_unattested"
@@ -466,6 +1344,7 @@ def _local_identities(tmp_path, monkeypatch, document):
   from multiverse.benchmark import runner as runner_mod
   from multiverse.credentials.views import create_credential_snapshot
   from multiverse.models import model_config
+  from multiverse.vllm_deployment import benchmark_preflight
 
   directory = tmp_path / f"configs-{len(list(tmp_path.iterdir()))}"
   directory.mkdir()
@@ -474,6 +1353,13 @@ def _local_identities(tmp_path, monkeypatch, document):
   registry = dict(model_config.ModelConfig.MODEL_CONFIGS)
   registry["identity_probe"] = registration.to_model_info()
   monkeypatch.setattr(model_config.ModelConfig, "MODEL_CONFIGS", registry)
+  # The model file is registered for this test only, so its deployment
+  # section is handed to the preflight the way the registry would.
+  monkeypatch.setattr(
+      benchmark_preflight,
+      "get_vllm_deployment",
+      lambda _model: registration.deployment,
+  )
   model_config.get_model_configuration.cache_clear()
   model = f"vllm/{document['name']}"
   snapshot = create_credential_snapshot(
@@ -501,13 +1387,15 @@ def _local_identities(tmp_path, monkeypatch, document):
                 model
             ]
         ),
-        "vllm_routing": routing,
+        # The record without its description of the served models, which is
+        # where the declared deployment fields are written.
+        "vllm_routing": benchmark_preflight.routing_identity(routing),
         "result_folder": model_config.canonical_model_dir_name(
             model,
             vllm_profile="local",
             vllm_routing_fingerprint=routing["fingerprint"],
         ),
-    }
+    }, _served_models(routing)
   finally:
     snapshot.cleanup()
     model_config.get_model_configuration.cache_clear()
@@ -564,10 +1452,11 @@ def test_deployment_section_is_not_part_of_a_local_result_identity(
       },
   }
 
-  recorded = [
+  documents = (client_only, self_hosted, other_recipe, managed)
+  recorded, served = zip(*(
       _local_identities(tmp_path, monkeypatch, document)
-      for document in (client_only, self_hosted, other_recipe, managed)
-  ]
+      for document in documents
+  ))
 
   assert recorded[0]["result_folder"] == (
       "vllm_local_identity-probe__"
@@ -576,6 +1465,24 @@ def test_deployment_section_is_not_part_of_a_local_result_identity(
   assert "deployment" not in recorded[0]["model_behavior_identity"]
   for other in recorded[1:]:
     assert other == recorded[0]
+  # The section is recorded, in the run metadata's description of the served
+  # models and nowhere else: the declared fields as written, null if absent.
+  assert served[0] == {}
+  for document, description in zip(documents[1:], served[1:]):
+    assert description == {
+        "identity-probe": {
+            field: document["deployment"].get(field)
+            for field in (
+                "repository",
+                "revision",
+                "quantization",
+                "dtype",
+                "tool_call_parser",
+                "reasoning_parser",
+            )
+        }
+    }
+  assert len({json.dumps(description) for description in served}) == 4
 
 
 def test_local_preflight_preserves_case_and_supports_keyless_endpoint():
@@ -754,7 +1661,7 @@ def test_external_harness_allows_local_framework_or_verifier_route():
   assert routing["endpoints"][0]["configured_models"] == [
       CASE_SENSITIVE_LOCAL_ID
   ]
-  assert len(session.calls) == 1
+  assert session.urls("/models") == [API_BASE + "/models"]
 
 
 def test_local_preflight_fetches_each_endpoint_model_list_once():
@@ -774,7 +1681,10 @@ def test_local_preflight_fetches_each_endpoint_model_list_once():
       "model-a",
       "model-b",
   ]
-  assert len(session.calls) == 1
+  # One model list and one version request for the endpoint, not per model.
+  assert session.urls("/models") == [API_BASE + "/models"]
+  assert session.urls("/version") == ["http://127.0.0.1:8777/version"]
+  assert len(session.calls) == 2
 
 
 def test_local_routing_fingerprint_is_independent_of_selection_order():

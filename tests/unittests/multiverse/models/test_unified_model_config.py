@@ -197,6 +197,47 @@ def test_generated_editor_schema_accepts_shipped_shared_documents():
   validator.validate(json.loads(FIXTURE.read_text()))
 
 
+def test_deployment_section_is_found_by_alias_and_by_served_name():
+  by_alias = models.get_vllm_deployment("vllm_qwen3_6_35b_a3b_fp8_a40")
+  assert (
+      by_alias
+      == json.loads(
+          (
+              models.MODEL_CONFIG_DIR / "vllm-qwen3.6-35b-a3b-fp8-a40.json"
+          ).read_text()
+      )["deployment"]
+  )
+  for reference in ("vllm/qwen3.6-35b-a3b-fp8", "VLLM/qwen3.6-35b-a3b-fp8"):
+    assert models.get_vllm_deployment(reference) == by_alias
+  # The section is returned as a copy: the registry cannot be edited.
+  by_alias["repository"] = "Edited/In-Place"
+  assert (
+      models.get_vllm_deployment("vllm_qwen3_6_35b_a3b_fp8_a40")["repository"]
+      == "Qwen/Qwen3.6-35B-A3B-FP8"
+  )
+
+
+@pytest.mark.parametrize(
+    "reference",
+    [
+        # A vLLM model file without a deployment section.
+        "vllm_qwen3_1_7b_e2e",
+        "vllm/qwen3-1.7b-e2e",
+        # No model file: a bare served name, an unknown alias.
+        "vllm/inkling-2-mini",
+        "no_such_alias",
+        # The served name is case-sensitive.
+        "vllm/QWEN3.6-35B-A3B-FP8",
+        # Not vLLM models.
+        "gpt_5_6_sol",
+        "openai/gpt-5.6-sol",
+        "litellm/vllm/qwen3.6-35b-a3b-fp8",
+    ],
+)
+def test_model_without_a_declared_deployment_has_none(reference):
+  assert models.get_vllm_deployment(reference) is None
+
+
 def test_generated_editor_schema_describes_the_relaxed_deployment_section():
   from jsonschema import Draft202012Validator
 

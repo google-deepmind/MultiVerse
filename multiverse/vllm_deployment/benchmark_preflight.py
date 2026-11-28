@@ -21,8 +21,10 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 from typing import Any
 from typing import Callable
+from urllib.parse import urlsplit
 
 import requests
 
@@ -33,6 +35,7 @@ from multiverse.credentials.views import validate_vllm_base
 from multiverse.exceptions import SetupInfrastructureError
 from multiverse.exceptions import TransientInfrastructureError
 from multiverse.models.model_config import get_model_configuration
+from multiverse.models.model_config import get_vllm_deployment
 from multiverse.models.model_config import validate_vllm_selection
 from multiverse.vllm_deployment.config import DEFAULT_PROFILES_PATH
 from multiverse.vllm_deployment.config import load_profile_registry
@@ -43,7 +46,29 @@ from multiverse.vllm_deployment.report import load_deployment_report
 
 DEPLOYMENT_REPORT_ENV = "MULTIVERSE_VLLM_DEPLOYMENT_REPORT"
 MODELS_RESPONSE_LIMIT_BYTES = 64 * 1024
+# The field of an endpoint record that describes the models as served: what
+# the server reported and what the model files declare. It is an observation,
+# not identity: it is attached after the routing fingerprint is computed and
+# is never part of anything that is hashed.
+SERVED_MODELS_FIELD = "served_models"
+# The `deployment` fields copied into a served-model record as declared.
+DECLARED_DEPLOYMENT_FIELDS = (
+    "repository",
+    "revision",
+    "quantization",
+    "dtype",
+    "tool_call_parser",
+    "reasoning_parser",
+)
+# The largest context window that is recorded, the bound of the model schema.
+MAX_REPORTED_MODEL_LEN = 10_000_000
 READINESS_TIMEOUT_SECONDS = (3.05, 30.0)
+# The version request is an extra: it is short and it never fails a run.
+VERSION_TIMEOUT_SECONDS = (2.0, 3.0)
+VERSION_RESPONSE_LIMIT_BYTES = 4096
+# A version such as 0.34.1rc1.dev312+ge5515106e. The string is server-authored,
+# so only this shape is recorded, never an arbitrary string.
+_VLLM_VERSION_RE = re.compile(r"[0-9][A-Za-z0-9.+_-]{0,63}\Z")
 
 SessionFactory = Callable[[], requests.Session]
 
@@ -178,11 +203,24 @@ def _read_response_body(
   return b"".join(chunks)
 
 
-def _served_model_ids(
+def _reported_max_model_len(value: Any) -> int | None:
+  """Return the context window a server reports for one model, if it is sane.
+
+  vLLM lists an integer `max_model_len` with every model. The number is
+  server-authored: anything that is not a positive integer within the bound
+  of the model schema is treated as not reported.
+  """
+  if type(value) is not int or not 0 < value <= MAX_REPORTED_MODEL_LEN:
+    return None
+  return value
+
+
+def _served_models(
     payload: bytes,
     *,
     phase: str = "vllm_hosted_preflight",
-) -> tuple[str, ...]:
+) -> dict[str, int | None]:
+  """Return the served model IDs, in order, with their reported window."""
   endpoint = _endpoint_label(phase)
 
   def reject_duplicates(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -208,7 +246,8 @@ def _served_model_ids(
         f"the {endpoint} readiness response has an invalid model list",
         phase=phase,
     )
-  model_ids: list[str] = []
+  models: dict[str, int | None] = {}
+  repeated = False
   for item in root["data"]:
     if type(item) is not dict or type(item.get("id")) is not str:
       raise _setup(
@@ -223,14 +262,15 @@ def _served_model_ids(
           f"the {endpoint} readiness response has an invalid model identity",
           phase=phase,
       )
-    model_ids.append(model_id)
-  if len(model_ids) != len(set(model_ids)):
+    repeated = repeated or model_id in models
+    models[model_id] = _reported_max_model_len(item.get("max_model_len"))
+  if repeated:
     raise _setup(
         "invalid_readiness_response",
         f"the {endpoint} readiness response repeats a model identity",
         phase=phase,
     )
-  return tuple(model_ids)
+  return models
 
 
 def _classify_http_status(
@@ -278,7 +318,7 @@ def _probe_models_endpoint(
     session_factory: SessionFactory,
     phase: str = "vllm_hosted_preflight",
     exact_model_identity: bool = True,
-) -> tuple[str, ...]:
+) -> dict[str, int | None]:
   endpoint = _endpoint_label(phase)
   models_url = _validated_models_url(api_base, profile)
   session = session_factory()
@@ -365,16 +405,16 @@ def _probe_models_endpoint(
             f"the {endpoint} readiness response was interrupted",
             phase=phase,
         ) from None
-      model_ids = _served_model_ids(response_body, phase=phase)
+      models = _served_models(response_body, phase=phase)
     finally:
       response.close()
   finally:
     session.close()
 
   model_matches = (
-      model_ids == (expected_model,)
+      tuple(models) == (expected_model,)
       if exact_model_identity
-      else expected_model in model_ids
+      else expected_model in models
   )
   if not model_matches:
     raise _setup(
@@ -389,7 +429,7 @@ def _probe_models_endpoint(
         ),
         phase=phase,
     )
-  return model_ids
+  return models
 
 
 def _frozen_key_pool_for_model(
@@ -415,7 +455,7 @@ def _probe_models_with_key_pool(
     session_factory: SessionFactory,
     phase: str = "vllm_hosted_preflight",
     exact_model_identity: bool = True,
-) -> tuple[str, ...]:
+) -> dict[str, int | None]:
   """Probe with the same invalid/rate-limit key rotation policy as clients."""
   last_error: SetupInfrastructureError | TransientInfrastructureError | None = (
       None
@@ -487,6 +527,110 @@ def _with_routing_fingerprint(record: dict[str, Any]) -> dict[str, Any]:
   return {**record, "fingerprint": hashlib.sha256(canonical).hexdigest()}
 
 
+def routing_identity(routing: dict[str, Any]) -> dict[str, Any]:
+  """Return a routing record without its description of the served models.
+
+  The result is the part of the record that the fingerprint covers, with the
+  fingerprint. Two preflights of one route give the same identity even when
+  the server was restarted with another context window or another vLLM
+  version in between, or the model file's `deployment` section was edited.
+  Code that asks whether two records are the same route compares this, or
+  the fingerprint alone, and never the whole record.
+  """
+  identity = dict(routing)
+  endpoints = identity.get("endpoints")
+  if isinstance(endpoints, list):
+    identity["endpoints"] = [
+        {
+            key: value
+            for key, value in endpoint.items()
+            if key != SERVED_MODELS_FIELD
+        }
+        if isinstance(endpoint, dict)
+        else endpoint
+        for endpoint in endpoints
+    ]
+  return identity
+
+
+def _probe_server_version(
+    *,
+    api_base: str,
+    profile: str,
+    api_keys: tuple[str, ...],
+    session_factory: SessionFactory,
+) -> str | None:
+  """Return the vLLM version a server reports at `/version`, or None.
+
+  vLLM answers `{"version": "..."}` at the server root, not under `/v1`. The
+  value is recorded in the run metadata and decides nothing, so this request
+  never fails the preflight: any error, status other than 200, body that is
+  not JSON, or value that is not a version string gives None. It follows the
+  rules of the readiness probe: the validated loopback endpoint only, no
+  redirects, and no proxy settings from the environment. No credential is
+  sent, and a string that repeats a credential is not recorded.
+  """
+  try:
+    validate_vllm_base(api_base, profile)
+    parsed = urlsplit(api_base)
+    session = session_factory()
+    session.trust_env = False
+    try:
+      response = session.get(
+          f"{parsed.scheme}://{parsed.netloc}/version",
+          headers={"Accept": "application/json"},
+          allow_redirects=False,
+          stream=True,
+          timeout=VERSION_TIMEOUT_SECONDS,
+      )
+      try:
+        if response.status_code != 200:
+          return None
+        body = b""
+        for chunk in response.iter_content(chunk_size=4096):
+          body += chunk or b""
+          if len(body) > VERSION_RESPONSE_LIMIT_BYTES:
+            return None
+      finally:
+        response.close()
+    finally:
+      session.close()
+    root = json.loads(body.decode("utf-8"))
+    version = root.get("version") if type(root) is dict else None
+    if type(version) is not str or not _VLLM_VERSION_RE.fullmatch(version):
+      return None
+    if any(key and key in version for key in api_keys):
+      return None
+    return version
+  except Exception:  # noqa: BLE001 - an observation must not fail a run
+    return None
+
+
+def _served_model_record(
+    *,
+    max_model_len: int | None,
+    vllm_version: str | None,
+    deployment: dict[str, Any] | None,
+) -> dict[str, Any]:
+  """Describe one configured model as it is served.
+
+  The context window and the version are what the server reports; a value it
+  does not report has no key. The other fields are what the model file's
+  `deployment` section declares, null where the section leaves a field out;
+  they are declarations and are not checked against the server. A model
+  without a `deployment` section has only the reported keys.
+  """
+  record: dict[str, Any] = {}
+  if max_model_len is not None:
+    record["max_model_len"] = max_model_len
+  if vllm_version is not None:
+    record["vllm_version"] = vllm_version
+  if deployment is not None:
+    for field in DECLARED_DEPLOYMENT_FIELDS:
+      record[field] = deployment.get(field)
+  return record
+
+
 def preflight_selected_vllm(
     model_names: tuple[str, ...] | list[str],
     credential_snapshot: CredentialSnapshot,
@@ -503,6 +647,12 @@ def preflight_selected_vllm(
   Runs without a ``vllm/<model>`` reference return without touching a report,
   credential, or network. The returned record contains only stable non-secret
   evidence and a canonical fingerprint suitable for run/result identity.
+
+  A local record also carries, per endpoint, `served_models`: for each
+  configured model, the context window and the vLLM version that the server
+  reports and the `deployment` fields that its model file declares. It is
+  added after the fingerprint is computed, so it is in the run metadata and
+  in nothing that is hashed (see `routing_identity`).
   """
   selected_profile = validate_vllm_selection(tuple(model_names), vllm_profile)
   if selected_profile is None:
@@ -623,14 +773,19 @@ def preflight_selected_vllm(
     })
 
   endpoints: dict[tuple[str, tuple[str, ...]], set[str]] = {}
+  # The `deployment` section each served model's file declares, if any.
+  declared: dict[str, dict[str, Any] | None] = {}
   for model_name, configuration in selected:
     api_base = credential_snapshot.api_base_for_model(model_name)
     api_keys = _frozen_key_pool_for_model(
         credential_snapshot, model_name, keyless_fallback=True
     )
     endpoints.setdefault((api_base, api_keys), set()).add(configuration.name)
+    if declared.get(configuration.name) is None:
+      declared[configuration.name] = get_vllm_deployment(model_name)
 
-  endpoint_records = []
+  # Each endpoint's identity record, paired with its served-model records.
+  endpoint_records: list[tuple[dict[str, Any], dict[str, Any]]] = []
   for (api_base, api_keys), expected_models in endpoints.items():
     endpoint_models = sorted(expected_models)
     reported_models = _probe_models_with_key_pool(
@@ -652,26 +807,59 @@ def preflight_selected_vllm(
           "the local vLLM endpoint did not expose every configured model",
           phase=phase,
       )
-    endpoint_records.append({
-        "api_base_sha256": hashlib.sha256(api_base.encode("utf-8")).hexdigest(),
-        "configured_models": endpoint_models,
-        # Model IDs are server-authored and therefore untrusted.  Persist the
-        # configured identities whose membership was verified plus only a
-        # non-sensitive count; never copy arbitrary endpoint strings into
-        # retained run metadata.
-        "reported_model_count": len(reported_models),
-    })
+    vllm_version = _probe_server_version(
+        api_base=api_base,
+        profile="local",
+        api_keys=api_keys,
+        session_factory=session_factory,
+    )
+    # One record per configured model that has something to record. The keys
+    # are the configured names, not server-authored strings.
+    served_models = {
+        model: record
+        for model in endpoint_models
+        if (
+            record := _served_model_record(
+                max_model_len=reported_models[model],
+                vllm_version=vllm_version,
+                deployment=declared.get(model),
+            )
+        )
+    }
+    endpoint_records.append((
+        {
+            "api_base_sha256": (
+                hashlib.sha256(api_base.encode("utf-8")).hexdigest()
+            ),
+            "configured_models": endpoint_models,
+            # Model IDs are server-authored and therefore untrusted.  Persist
+            # the configured identities whose membership was verified plus
+            # only a non-sensitive count; never copy arbitrary endpoint
+            # strings into retained run metadata.
+            "reported_model_count": len(reported_models),
+        },
+        served_models,
+    ))
   endpoint_records.sort(
-      key=lambda record: (
-          record["api_base_sha256"],
-          tuple(record["configured_models"]),
+      key=lambda pair: (
+          pair[0]["api_base_sha256"],
+          tuple(pair[0]["configured_models"]),
       )
   )
-  return _with_routing_fingerprint({
+  routing = _with_routing_fingerprint({
       "schema_version": 1,
       "provider": "vllm",
       "profile": "local",
       "trust": "user_managed_unattested",
       "configured_models": configured_models,
-      "endpoints": endpoint_records,
+      "endpoints": [record for record, _ in endpoint_records],
   })
+  # Attached after the fingerprint. It describes the models as this server
+  # serves them now. A server restarted with another context window or vLLM
+  # version, or a model file with an edited `deployment` section, is the same
+  # route, with the same fingerprint and the same result folder.
+  routing["endpoints"] = [
+      {**record, SERVED_MODELS_FIELD: served} if served else record
+      for record, served in endpoint_records
+  ]
+  return routing

@@ -2141,6 +2141,39 @@ def get_provider_for_model_ref(name: str) -> str:
   return provider if provider and provider != "unknown" else "unknown"
 
 
+def get_vllm_deployment(model_name: str) -> Optional[dict]:
+  """Return the `deployment` section declared for a vLLM model reference.
+
+  The reference is the alias of a model file, or `vllm/<name>`, which selects
+  the file's own declaration as model resolution does. The result is None
+  when the reference has no model file or its file has no `deployment`
+  section. It is the section as written, for example for provenance; the
+  server settings it describes are not part of a model's behavior identity.
+  """
+  try:
+    registration = Model(model_name).registration
+  except ValueError:
+    registration = None
+    prefix, separator, served_name = str(model_name).partition("/")
+    if separator and prefix.lower() == "vllm":
+      registration = next(
+          (
+              member.registration
+              for member in Model
+              if member.registration.provider == "vllm"
+              and member.registration.name == served_name
+          ),
+          None,
+      )
+  if (
+      registration is None
+      or registration.provider != "vllm"
+      or registration.deployment is None
+  ):
+    return None
+  return copy.deepcopy(registration.deployment)
+
+
 def canonical_model_dir_name(
     model: str,
     *,

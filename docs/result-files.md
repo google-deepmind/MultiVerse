@@ -37,6 +37,34 @@ API version, the hash of the input dataset (`dataset_sha256`), the code commit
 limit on one model request (`model_call_timeout_seconds`). Its
 paths are those of the machine that ran the evaluation.
 
+For a model on your own vLLM server (the `local` access profile),
+`vllm_routing.endpoints[].served_models` describes each configured model as it
+was served when the invocation started, by served model name:
+
+```json
+"served_models": {
+  "my-served-model": {
+    "max_model_len": 262144,
+    "vllm_version": "0.34.1",
+    "repository": "owner/model",
+    "revision": null,
+    "quantization": null,
+    "dtype": null,
+    "tool_call_parser": "hermes",
+    "reasoning_parser": null
+  }
+}
+```
+
+`max_model_len` and `vllm_version` are what the server reported (`/v1/models`
+and `/version`); a value it did not report has no key. The other six fields are
+what the model file's `deployment` section declares, `null` where the section
+leaves a field out, and they are absent for a model without that section. They
+are declarations and are not checked against the server. The object is
+recorded in `run_metadata` only: it is not part of the route fingerprint, of
+the result folder name, or of any result file, so a server restarted with
+another context window or vLLM version continues the same run.
+
 ## A result file
 
 A result file is one JSON object. Its first field, `schema_version`, is the
