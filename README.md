@@ -120,8 +120,18 @@ multiverse view first-run
 
 Open `http://localhost:5000` to inspect trajectories, scores, and errors. Results
 are saved under `output/results/first-run/`. The viewer listens on `127.0.0.1`;
-pass `--host 0.0.0.0` to reach it from another machine. See
-[outputs and metrics](#outputs-and-metrics) for the files and how to interpret
+pass `--host 0.0.0.0` to reach it from another machine.
+
+The viewer also opens a run that is still in progress and writes nothing into
+its folder, so you can use it to monitor an evaluation while it runs. Each
+case's result file is written when the case finishes. Start the viewer in a
+second terminal once the run has created `output/results/first-run/`, and
+reload the page to see the cases that have finished since. A case that the run
+has not finished is shown as "Not finished", in neutral colors, and is counted
+neither as a result nor as an error. The card of the run at the top of the page
+gives the number of such cases.
+
+See [outputs and metrics](#outputs-and-metrics) for the files and how to interpret
 incomplete runs, and the [results viewer guide](results-viewer/README.md) for
 comparing runs and frontend development.
 
@@ -197,8 +207,11 @@ reached a trusted terminal classification. A new `result_summary.csv` is written
 only when every selected task/model case has an ordinary scored outcome.
 If a run cannot produce the aggregate summary, inspect its newest outcome
 report, per-case results, and logs before resuming. `multiverse view` opens
-such a run as well: it shows the result files that exist, lists a case without
-a result file as an error, and writes no summary.
+such a run as well: it shows the result files that exist and writes no summary.
+A case that the run has not finished, because the run is still going or was
+interrupted, is shown as "Not finished" and is not counted as an error. Any
+other case without a result file is listed as an error, with the category and
+the reason that the outcome report gives.
 
 ### Token usage
 
