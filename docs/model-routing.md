@@ -69,8 +69,9 @@ multiverse eval --action_models vllm/my-served-model --eval_name my-model
 a `deployment` section, with the SSH port forward when `--gpu_host` names
 another machine. It starts nothing. See the
 [model configuration guide](../multiverse/models/configs/README.md#vllm-models-in-the-same-directory).
-For the attested deployment, see the
-[vLLM deployment guide](../tools/vllm/README.md).
+The [vLLM guide](../tools/vllm/README.md) walks through serving a model
+yourself and evaluating it. For the attested deployment, see
+[Secured vLLM deployment](../tools/vllm/secured-deployment.md).
 
 The native-client rule above applies to `llm_agent`, user simulator models, and
 verifier models, which use MultiVerse's model factory. External harnesses
@@ -86,5 +87,5 @@ relying on an unrelated provider's endpoint.
 ## Adding a model
 
 Add one JSON file per model (API or self-hosted vLLM); see the
-[model configuration guide](../multiverse/models/configs/README.md). For hosting
-vLLM, see the [deployment guide](../tools/vllm/README.md).
+[model configuration guide](../multiverse/models/configs/README.md). To evaluate
+a model that you serve with vLLM, see the [vLLM guide](../tools/vllm/README.md).

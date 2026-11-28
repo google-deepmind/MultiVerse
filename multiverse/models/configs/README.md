@@ -155,7 +155,9 @@ hosted` is given. The `local` endpoint is `LOCAL_VLLM_API_BASE`; when that
 variable is unset or empty it is `http://127.0.0.1:8777/v1`. Set
 `LOCAL_VLLM_API_KEY` only for a server started with `--api-key`. The `hosted`
 profile reads the `HOSTED_VLLM_*` variables and has no default endpoint (see
-the [deployment guide](../../../tools/vllm/README.md)).
+[Secured vLLM deployment](../../../tools/vllm/secured-deployment.md)). The
+[vLLM guide](../../../tools/vllm/README.md) walks through serving a model
+yourself and evaluating it.
 
 ### The `deployment` section
 
@@ -216,7 +218,7 @@ vllm serve Qwen/Qwen3.6-35B-A3B-FP8 \
   --host 127.0.0.1 \
   --port 8777 \
   --served-model-name example-self-hosted-model \
-  --max-model-len 65536 \
+  --max-model-len 262144 \
   --enable-auto-tool-choice \
   --tool-call-parser qwen3_coder \
   --reasoning-parser qwen3
@@ -253,8 +255,8 @@ check this themselves when they are used:
   exactly that many GPU IDs from the server configuration.
 
 A managed file that lacks one of these is still a valid model file for the
-`local` access profile. See the
-[deployment guide](../../../tools/vllm/README.md).
+`local` access profile. See
+[Secured vLLM deployment](../../../tools/vllm/secured-deployment.md).
 
 Only top-level JSON files are discovered. API and vLLM documents can sit side by
 side.

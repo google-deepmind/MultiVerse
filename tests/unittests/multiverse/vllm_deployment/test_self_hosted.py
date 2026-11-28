@@ -69,7 +69,7 @@ vllm serve Qwen/Qwen3.6-35B-A3B-FP8 \\
   --host 127.0.0.1 \\
   --port 8777 \\
   --served-model-name example-self-hosted-model \\
-  --max-model-len 65536 \\
+  --max-model-len 262144 \\
   --enable-auto-tool-choice \\
   --tool-call-parser qwen3_coder \\
   --reasoning-parser qwen3"""

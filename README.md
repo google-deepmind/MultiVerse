@@ -266,6 +266,61 @@ transports, and the [model configuration guide](multiverse/models/configs/README
 for adding a model. For OpenCode, OpenClaw, OpenHands, and Hermes, use the
 [external harness guide](docs/harnesses.md).
 
+## Evaluating a model you host yourself
+
+A model that you serve with [vLLM](https://docs.vllm.ai), for example an
+open-weight model on one GPU, is evaluated like any other model. The server
+and the evaluation are separate commands, so they run on one machine or on
+two:
+
+- The **GPU machine** runs `vllm serve`.
+- The **evaluation machine** runs `multiverse eval` and needs Docker. It
+  reaches the server on a loopback port, directly or through an SSH forward.
+
+Rented GPUs that are containers themselves, such as RunPod Pods, cannot run
+Docker. They can serve the model, and the evaluation then runs on another
+machine.
+
+1. Describe the model in one file under `multiverse/models/configs/`. Copy
+   [`examples/vllm-self-hosted.json`](multiverse/models/configs/examples/vllm-self-hosted.json)
+   and set the model repository, the context length, and the tool-call and
+   reasoning parsers that vLLM documents for the model.
+2. Print the commands for it. Nothing is started:
+
+   ```bash
+   multiverse vllm_commands my_model --gpu_host user@gpu-host
+   ```
+
+   The output is the `vllm serve` command for the GPU machine, the SSH command
+   that forwards its port, a check, and the evaluation command. Leave out
+   `--gpu_host` when the GPU is in this machine.
+3. Start the server with the printed command, then evaluate:
+
+   ```bash
+   multiverse eval --eval_name my-model --action_models my_model
+   ```
+
+   A vLLM model uses your own server at `http://127.0.0.1:8777/v1` unless
+   `LOCAL_VLLM_API_BASE` names another loopback address.
+
+If the server stops during a run, the evaluation ends with a message and exit
+status 74 and does not work through the remaining tasks. Restart the server
+and run the same command again: finished cases are kept.
+
+Check these before a long run:
+
+| | |
+|---|---|
+| Tool calling | Every task is solved through tool calls, so the server must be started with the model's tool-call parser. The printed command includes it. |
+| Context length | The first request of a task carries the declarations of all its tools: 76,000 to 95,000 tokens at the median in one run, and the largest request of a task was above 131,072 tokens in about half of the cases. A model served with a much smaller window cannot complete most tasks. |
+| Time | In the same run, on one H100, a task setting of 100 tasks took between two and a half and three hours. |
+| Request limit | One request may take 240 seconds. A model that generates slowly may need `--model_call_timeout_seconds`. |
+| Verifiers | The user simulator and the verifiers use Gemini by default, so `GEMINI_API_KEY` is needed as well. |
+
+The [vLLM guide](tools/vllm/README.md) covers each step, running the server
+and the evaluation on two machines, what to do when the server stops, and what
+a run records about the server.
+
 ## Outputs and metrics
 
 Evaluation artifacts are written under `output/`:
@@ -520,7 +575,7 @@ for documented behavior preserved in the paper runtime.
 - [Submitting to the leaderboard](docs/leaderboard-submission.md)
 - [Model names and routing](docs/model-routing.md)
 - [External agent harnesses](docs/harnesses.md)
-- [Adding a model](multiverse/models/configs/README.md) and [hosting vLLM](tools/vllm/README.md)
+- [Adding a model](multiverse/models/configs/README.md) and [evaluating a model served with vLLM](tools/vllm/README.md)
 - [Gold-trajectory replay](docs/gold_replay.md) and [replaying saved results](docs/offline_gold_replay.md)
 - [Task visualizer](visualizer/README.md)
 - [Developer guide](DEV_GUIDE.md) and [contribution guide](CONTRIBUTING.md)
