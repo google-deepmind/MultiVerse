@@ -203,6 +203,40 @@ models: `repository`, `max_model_len`, `tool_call_parser`, and
 `reasoning_parser` for a model that reasons. Add any other field of the table
 when your hardware needs it.
 
+`multiverse vllm_commands <alias>` prints the commands for the file. It starts
+nothing: the server and the evaluation stay separate commands that you run.
+
+```sh
+multiverse vllm_commands example_self_hosted_model
+```
+
+```sh
+# On the GPU machine (this machine): start the vLLM server and leave it running.
+vllm serve Qwen/Qwen3.6-35B-A3B-FP8 \
+  --host 127.0.0.1 \
+  --port 8777 \
+  --served-model-name example-self-hosted-model \
+  --max-model-len 65536 \
+  --enable-auto-tool-choice \
+  --tool-call-parser qwen3_coder \
+  --reasoning-parser qwen3
+
+# On the evaluation machine (this machine, another terminal): check that the server answers, then evaluate.
+curl -s http://127.0.0.1:8777/v1/models
+multiverse eval --eval_name example-self-hosted-model --action_models example_self_hosted_model
+```
+
+When the GPU machine is another machine, `--gpu_host USER@HOST[:PORT]` adds
+the SSH command that forwards the server's port to the evaluation machine:
+
+```sh
+ssh -NT -L 8777:127.0.0.1:8777 -p 22 user@gpu-host
+```
+
+`--port` selects another loopback port than 8777. The output then also sets
+`LOCAL_VLLM_API_BASE` before the evaluation. The command works for a managed
+file too, and for `vllm/<name>` in place of the alias.
+
 ### Managed form
 
 Copy the [managed example](examples/vllm.json) into this directory. Its pinned

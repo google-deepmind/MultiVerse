@@ -97,17 +97,18 @@ def validate_revision(value: Any) -> str:
   return value
 
 
-def server_option_args(
+def server_option_groups(
     settings: Any, fields: Collection[str] | None = None
-) -> tuple[str, ...]:
-  """Return the vLLM flags of the settings that are present, in fixed order.
+) -> tuple[tuple[str, ...], ...]:
+  """Return the vLLM flags of the settings that are present, one per group.
 
-  `settings` is any object with the deployment fields as attributes. A field
-  that is None adds nothing, so the server's own default applies. A boolean
-  field adds its switch when it is true and nothing when it is false. `fields`
-  limits the result to some of the fields; the order stays the fixed one.
+  `settings` is any object with the deployment fields as attributes. A group
+  is a flag with its value, or a switch alone. A field that is None adds
+  nothing, so the server's own default applies. A boolean field adds its
+  switch when it is true and nothing when it is false. `fields` limits the
+  result to some of the fields; the order stays the fixed one.
   """
-  args: list[str] = []
+  groups: list[tuple[str, ...]] = []
   for field, flag, takes_value in _SERVER_OPTIONS:
     if fields is not None and field not in fields:
       continue
@@ -115,7 +116,18 @@ def server_option_args(
     if value is None:
       continue
     if takes_value:
-      args.extend((flag, str(value)))
+      groups.append((flag, str(value)))
     elif value:
-      args.append(flag)
-  return tuple(args)
+      groups.append((flag,))
+  return tuple(groups)
+
+
+def server_option_args(
+    settings: Any, fields: Collection[str] | None = None
+) -> tuple[str, ...]:
+  """Return `server_option_groups` as one flat argument list."""
+  return tuple(
+      argument
+      for group in server_option_groups(settings, fields)
+      for argument in group
+  )

@@ -65,6 +65,10 @@ vllm serve <repository> --host 127.0.0.1 --port 8777 \
 multiverse eval --action_models vllm/my-served-model --eval_name my-model
 ```
 
+`multiverse vllm_commands <alias>` prints these commands for a model file with
+a `deployment` section, with the SSH port forward when `--gpu_host` names
+another machine. It starts nothing. See the
+[model configuration guide](../multiverse/models/configs/README.md#vllm-models-in-the-same-directory).
 For the attested deployment, see the
 [vLLM deployment guide](../tools/vllm/README.md).
 

@@ -1447,5 +1447,57 @@ def harness_serve(
         pass
 
 
+@cli.command("vllm_commands")
+@click.argument("model")
+@click.option(
+    "--gpu_host",
+    default=None,
+    metavar="USER@HOST[:PORT]",
+    help=(
+        "SSH destination of the GPU machine, when it is not this machine. The"
+        " output then includes the command that forwards the server's port."
+    ),
+)
+@click.option(
+    "--port",
+    type=click.IntRange(1, 65535),
+    default=None,
+    help=(
+        "Loopback port of the vLLM server, on the GPU machine and on this"
+        " one (default: 8777, the port of the default local endpoint)."
+    ),
+)
+def vllm_commands(model, gpu_host, port):
+  """Print the commands that serve a vLLM model yourself and evaluate it.
+
+  MODEL is the alias of a vLLM model file that has a deployment section, or
+  vllm/<name>. The output is three blocks to copy: the `vllm serve` command
+  for the GPU machine, with --gpu_host the SSH command that forwards its
+  port, and the check and `multiverse eval` command for this machine.
+
+  Nothing is started. The server and the evaluation stay separate commands
+  that you run.
+  """
+  # The evaluation package is imported here, not at the top of the module:
+  # the CLI package stays importable without the repository on the path. It
+  # is found in the checkout that holds this file, whatever the directory
+  # the command is run from.
+  checkout = str(Path(__file__).resolve().parents[2])
+  if checkout not in sys.path:
+    sys.path.append(checkout)
+  try:
+    from multiverse.vllm_deployment.self_hosted import render_commands
+    from multiverse.vllm_deployment.self_hosted import SelfHostedCommandError
+  except ImportError as error:
+    raise click.ClickException(
+        "run multiverse from a MultiVerse source checkout with its"
+        f" dependencies installed ({error})"
+    ) from error
+  try:
+    click.echo(render_commands(model, gpu_host=gpu_host, port=port))
+  except SelfHostedCommandError as error:
+    raise click.ClickException(str(error)) from error
+
+
 if __name__ == "__main__":
   cli()
