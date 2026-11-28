@@ -37,6 +37,7 @@ COMMIT = "1f" * 20
 EARLIER_COMMIT = "2e" * 20
 SCORED_AT = "2026-11-28T12:30:00.000000Z"
 MODEL_DIR = "trial-model"
+MODEL_URL = "https://example.org/trial-model"
 # What a result file records about its action model, and the part of it that
 # a submission states. The record also holds settings a submission leaves out.
 MODEL_BEHAVIOR = {
@@ -297,7 +298,7 @@ def submission(records=None, reference=REFERENCE):
               "name": MODEL_NAME,
               "developer": "Trial Lab",
               "access": "open",
-              "url": "https://example.org/trial-model",
+              "url": MODEL_URL,
           },
           "harness": "bare",
           "submitter": {"name": "Trial Lab", "url": "https://example.org"},

@@ -43,6 +43,8 @@ ENTRY_OPTIONS = [
     "Trial Lab",
     "--model_access",
     "open",
+    "--model_url",
+    builders.MODEL_URL,
     "--submitter",
     "Trial Lab",
 ]
@@ -875,3 +877,17 @@ def test_main_prints_how_many_tasks_were_run_again(
   assert {json.dumps(task["attempts"]) for task in tasks.values()} == {
       '{"scored": 1, "skipped": 0}'
   }
+
+
+def test_the_command_needs_the_page_of_the_model(tmp_path, capsys):
+  arguments = [
+      argument
+      for argument in ENTRY_OPTIONS
+      if argument not in ("--model_url", builders.MODEL_URL)
+  ]
+
+  with pytest.raises(SystemExit) as stopped:
+    submit.main([str(tmp_path), *arguments])
+
+  assert stopped.value.code == 2
+  assert "--model_url" in capsys.readouterr().err

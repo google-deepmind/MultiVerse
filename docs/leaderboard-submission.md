@@ -61,13 +61,16 @@ multiverse submit my-model-ST my-model-IF my-model-MT my-model-MTIF \
   --model_name "My Model" \
   --model_developer "My Lab" \
   --model_access open \
+  --model_url https://huggingface.co/my-lab/my-model \
   --submitter "My Lab"
 ```
 
 The evaluations are given by name (under `output/results/`) or by the path of
 their folder, in any order. `--model_access` is `open` for an open-weight
-model and `closed` for a proprietary one. `--model_url` and `--submitter_url`
-add links to the entry.
+model and `closed` for a proprietary one. `--model_url` is the public page
+that best represents the model, such as its announcement, its Hugging Face
+model card or its paper: the model name on the leaderboard links to it.
+`--submitter_url` adds a link for the submitter.
 
 Without `--publish` nothing leaves your machine. The command reads the newest
 result file of every case, reports each problem with the evaluation it belongs
@@ -90,7 +93,8 @@ writes no files.
 ```bash
 multiverse submit my-model-ST my-model-IF my-model-MT my-model-MTIF \
   --model_name "My Model" --model_developer "My Lab" \
-  --model_access open --submitter "My Lab" \
+  --model_access open --model_url https://huggingface.co/my-lab/my-model \
+  --submitter "My Lab" \
   --publish --trajectories_repo my-lab/multiverse-trajectories
 ```
 
@@ -203,7 +207,7 @@ A score file is one JSON object with `"format":
 | --- | --- |
 | `release`, `split` | `v1.1.0`, `validation` |
 | `entry.id` | `<model id>-<harness>`; also the name of the file |
-| `entry.model` | `id`, `name`, `developer`, `access` (`open` or `closed`), optional `url` |
+| `entry.model` | `id`, `name`, `developer`, `access` (`open` or `closed`), and `url`, the public page that best represents the model |
 | `entry.harness` | `bare`, `hermes`, `opencode`, `openhands` or `openclaw` |
 | `entry.submitter` | `name`, optional `url` |
 | `entry.submitted_on` | The date of the submission |

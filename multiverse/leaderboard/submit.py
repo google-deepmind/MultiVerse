@@ -16,7 +16,8 @@
 
   multiverse submit EVAL_ST EVAL_IF EVAL_MT EVAL_MTIF
       --model_name "My Model" --model_developer "My Lab"
-      --model_access open --submitter "My Lab"
+      --model_access open --model_url https://huggingface.co/my-lab/my-model
+      --submitter "My Lab"
 
 Without --publish nothing leaves this machine: the command checks the four
 evaluations and writes the score file and the trajectory archive. With
@@ -64,8 +65,8 @@ def build_submission(
     model_developer: str,
     model_access: str,
     submitter: str,
+    model_url: str,
     model_id: str | None = None,
-    model_url: str | None = None,
     submitter_url: str | None = None,
     action_model: str | None = None,
     repository: str | None = None,
@@ -86,9 +87,8 @@ def build_submission(
       "name": model_name,
       "developer": model_developer,
       "access": model_access,
+      "url": model_url,
   }
-  if model_url:
-    model["url"] = model_url
   submitter_entry = {"name": submitter}
   if submitter_url:
     submitter_entry["url"] = submitter_url
@@ -274,7 +274,15 @@ def _parser() -> argparse.ArgumentParser:
           " underscores. Default: the model name in that form."
       ),
   )
-  parser.add_argument("--model_url", help="Public page of the model (https).")
+  parser.add_argument(
+      "--model_url",
+      required=True,
+      help=(
+          "Public page that best represents the model: its announcement, its"
+          " Hugging Face model card, its paper, or the like (https). The model"
+          " name on the leaderboard links to it."
+      ),
+  )
   parser.add_argument(
       "--submitter",
       required=True,

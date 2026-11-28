@@ -480,7 +480,8 @@ not a model failure: run the same command again to
 ```bash
 multiverse submit my-model-ST my-model-IF my-model-MT my-model-MTIF \
   --model_name "My Model" --model_developer "My Lab" \
-  --model_access open --submitter "My Lab"
+  --model_access open --model_url https://huggingface.co/my-lab/my-model \
+  --submitter "My Lab"
 ```
 
 The command reads the newest result of each of the 400 tasks and checks that
@@ -497,7 +498,8 @@ trajectory archive:
 ```bash
 multiverse submit my-model-ST my-model-IF my-model-MT my-model-MTIF \
   --model_name "My Model" --model_developer "My Lab" \
-  --model_access open --submitter "My Lab" \
+  --model_access open --model_url https://huggingface.co/my-lab/my-model \
+  --submitter "My Lab" \
   --publish --trajectories_repo my-lab/multiverse-trajectories
 ```
 

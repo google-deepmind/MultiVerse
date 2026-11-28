@@ -1172,14 +1172,28 @@ def test_an_address_that_is_not_https(valid, part, url):
   document, _ = valid
   document["entry"][part]["url"] = url
 
-  assert only(submission_errors(document)) == (
-      f"entry.{part}.url must be an https address"
+  assert (
+      only(submission_errors(document))
+      == {
+          "model": (
+              "entry.model.url must be the https address of a page about the"
+              " model"
+          ),
+          "submitter": "entry.submitter.url must be an https address",
+      }[part]
   )
 
 
-def test_the_addresses_of_the_model_and_the_submitter_are_optional(valid):
+def test_an_entry_needs_the_page_of_its_model(valid):
+  # The model name on the leaderboard links to it.
   document, _ = valid
   del document["entry"]["model"]["url"]
+
+  assert only(submission_errors(document)) == "entry.model lacks url"
+
+
+def test_the_address_of_the_submitter_is_optional(valid):
+  document, _ = valid
   del document["entry"]["submitter"]["url"]
 
   assert submission_errors(document) == []
