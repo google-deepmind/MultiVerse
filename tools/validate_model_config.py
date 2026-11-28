@@ -429,6 +429,22 @@ def main(argv=None):
       )
   except (OSError, ValueError, TypeError) as error:
     report["errors"].append(str(error))
+  # A file is checked against the built-in agent and every harness, but it
+  # is wrong only for what it was checked for: the harnesses named with
+  # --harness, every harness of the shipped files with --all, and otherwise
+  # the built-in agent. A file that states too little for another harness,
+  # as a self-hosted model's file does for OpenCode, is told what to add.
+  if args.harness or args.all:
+    deciding = set(args.harness or HARNESSES)
+  else:
+    deciding = {"llm_agent"}
+  for model in report["models"]:
+    for row in model["harnesses"]:
+      if (
+          row["status"] == "configuration_error"
+          and row["harness"] not in deciding
+      ):
+        row["status"] = "not_configured"
   failed = bool(report["errors"]) or any(
       row["status"] == "configuration_error"
       for model in report["models"]
@@ -456,7 +472,9 @@ def main(argv=None):
         print(f"    Sources: {json.dumps(row['sources'], sort_keys=True)}")
         if "selection" in row:
           print(f"    Select: {row['selection']}")
-        if "error" in row:
+        if row["status"] == "not_configured":
+          print(f"    To run under {row['harness']}: {row['error']}")
+        elif "error" in row:
           print(f"    Fix: {row['error']}")
         for note in row["notes"]:
           print(f"    {note}")

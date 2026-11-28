@@ -398,6 +398,13 @@ uv run python tools/validate_model_config.py --all --json
 uv run python tools/validate_model_config.py --file multiverse/model_registry/configs/examples/anthropic-adaptive.json --harness openclaw --harness hermes
 ```
 
+The checker shows a file under the built-in agent and under every harness. It
+exits with an error only for what the file was checked for: the harnesses
+named with `--harness`, every harness with `--all`, and otherwise the built-in
+agent. A file that states too little for another harness is shown as
+`not_configured` for it, with what to add: the file of a self-hosted model
+with its four facts, for example, lacks the output limit that OpenCode needs.
+
 The checker reads files only: no credentials, provider calls, Docker startup,
 or generated-file writes. It checks candidates against the current registry
 for duplicate identities and expands all variants. Checking an existing registry

@@ -334,14 +334,50 @@ def test_checker_incomplete_limits_and_missing_prices(tmp_path):
           "generation": {},
       })
   )
+  # The file is right for the built-in agent. What OpenCode needs in
+  # addition is said, and is no error of a file that was not checked for it.
   result, report = run_check("--file", path)
-  assert result.returncode == 1
+  assert result.returncode == 0
   rows = {r["harness"]: r for r in report["models"][0]["harnesses"]}
-  assert rows["opencode"]["status"] == "configuration_error"
+  assert rows["opencode"]["status"] == "not_configured"
   assert "capabilities.context_window" in rows["opencode"]["error"]
   assert rows["openclaw"]["status"] == "external_verification_required"
   assert rows["llm_agent"]["status"] == "valid_local_configuration"
   assert "Pricing" in report["models"][0]["information"][0]
+
+  # Checked for OpenCode, the same file is wrong.
+  result, report = run_check("--file", path, "--harness", "opencode")
+  assert result.returncode == 1
+  (row,) = report["models"][0]["harnesses"]
+  assert row["status"] == "configuration_error"
+  assert "capabilities.context_window" in row["error"]
+
+
+def test_checker_accepts_the_file_of_a_self_hosted_model_with_four_facts(
+    tmp_path,
+):
+  path = tmp_path / "self-hosted.json"
+  path.write_text(
+      json.dumps({
+          "alias": "self_hosted_test_model",
+          "name": "self-hosted-test-model",
+          "provider": "vllm",
+          "deployment": {
+              "repository": "thinkingmachines/Inkling-2-Mini",
+              "max_model_len": 262144,
+              "tool_call_parser": "inkling",
+              "reasoning_parser": "inkling",
+          },
+      })
+  )
+
+  result, report = run_check("--file", path)
+
+  assert result.returncode == 0
+  rows = {r["harness"]: r for r in report["models"][0]["harnesses"]}
+  assert rows["llm_agent"]["status"] != "configuration_error"
+  assert rows["opencode"]["status"] == "not_configured"
+  assert "capabilities.max_output_tokens" in rows["opencode"]["error"]
 
 
 def test_checker_alias_and_native_cap_sources():
