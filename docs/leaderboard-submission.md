@@ -11,19 +11,22 @@ the [external agent harnesses](harnesses.md).
 
 ## 1. Evaluate the validation set
 
-One command evaluates the four task settings, one after another. In it,
-`my_model` is the model to evaluate: the `alias` in the model's configuration
-file, or a `provider/model` reference such as `openai/gpt-6-luna`. `my-model`
-is a name that you choose for the results:
+One command evaluates the four task settings, one after another. The
+examples of this guide use the model of the
+[README's walkthrough](../README.md#5-evaluate-a-model-of-your-own),
+Qwen3.5-0.8B with the model configuration `qwen3_5_0_8b`:
 
 ```bash
 multiverse eval \
-  --eval_name my-model \
-  --action_models my_model
+  --eval_name qwen3.5-0.8b \
+  --action_models qwen3_5_0_8b
 ```
 
-Each setting is an evaluation of its own, saved as `<eval_name>-<SETTING>`:
-here `my-model-ST`, `my-model-IF`, `my-model-MT`, and `my-model-MTIF`. The
+`--action_models` takes a model configuration or a `provider/model` reference
+such as `openai/gpt-6-luna`, and `--eval_name` is a name that you choose for
+the results. Each setting is an evaluation of its own, saved as
+`<eval_name>-<SETTING>`: here `qwen3.5-0.8b-ST`, `qwen3.5-0.8b-IF`,
+`qwen3.5-0.8b-MT`, and `qwen3.5-0.8b-MTIF`. The
 defaults of `--data_version` and `--api_version` are the release of the
 leaderboard, `v1.1.0`. `--settings` limits a call to the settings you name,
 for example to resume one of them.
@@ -62,11 +65,12 @@ run must meet these conditions. `multiverse submit` checks each of them.
 ## 2. Check and pack
 
 ```bash
-multiverse submit my-model-ST my-model-IF my-model-MT my-model-MTIF \
-  --model_name "My Model" \
-  --model_developer "My Lab" \
+multiverse submit \
+  qwen3.5-0.8b-ST qwen3.5-0.8b-IF qwen3.5-0.8b-MT qwen3.5-0.8b-MTIF \
+  --model_name "Qwen3.5-0.8B" \
+  --model_developer "Alibaba" \
   --model_access open \
-  --model_url https://huggingface.co/my-lab/my-model \
+  --model_url https://huggingface.co/Qwen/Qwen3.5-0.8B \
   --submitter "My Lab"
 ```
 
@@ -87,7 +91,8 @@ to, and on success prints the success rates and writes two files to
 | `<entry>.json` | The score file: the entry, the settings of the run, and the verdict of every check for each of the 400 tasks |
 | `<entry>.trajectories.tar.gz` | The trajectory archive: for each task, the result file without the database states |
 
-`<entry>` is the identifier of the model, then the harness: `my_model-bare`.
+`<entry>` is the identifier of the model, then the harness:
+`qwen3_5_0_8b-bare`.
 The identifier is the model name in lowercase with underscores; give another
 one with `--model_id` (lowercase letters, digits and underscores), which a
 name without ASCII letters or digits needs. A submission that fails a check
@@ -96,9 +101,10 @@ writes no files.
 ## 3. Publish
 
 ```bash
-multiverse submit my-model-ST my-model-IF my-model-MT my-model-MTIF \
-  --model_name "My Model" --model_developer "My Lab" \
-  --model_access open --model_url https://huggingface.co/my-lab/my-model \
+multiverse submit \
+  qwen3.5-0.8b-ST qwen3.5-0.8b-IF qwen3.5-0.8b-MT qwen3.5-0.8b-MTIF \
+  --model_name "Qwen3.5-0.8B" --model_developer "Alibaba" \
+  --model_access open --model_url https://huggingface.co/Qwen/Qwen3.5-0.8B \
   --submitter "My Lab" \
   --publish --trajectories_repo my-lab/multiverse-trajectories
 ```

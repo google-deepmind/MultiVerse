@@ -263,25 +263,22 @@ a large context length.
 A full evaluation covers the four task settings. Data release `v1.1.0` has 100
 tasks in each setting.
 
-The command below has two names to replace with your own:
-
-- `my_model` is the model to evaluate. For a model of your own, it is the
-  `alias` in the model's configuration file: `qwen3_5_0_8b` in step 5. For a
-  model of an API provider, it is a `provider/model` reference such as
-  `openai/gpt-6-luna`. Both are described under
-  [selecting tasks and models](#selecting-tasks-and-models).
-- `my-model` is a name that you choose for the results.
-
 ```bash
 multiverse eval \
-  --eval_name my-model \
-  --action_models my_model
+  --eval_name qwen3.5-0.8b \
+  --action_models qwen3_5_0_8b
 ```
+
+`--action_models` names the model as in the two debug runs: `qwen3_5_0_8b` is
+the model configuration written in step 5, and a model of an API provider is
+named as `provider/model`, for example `openai/gpt-6-luna`. Both are described
+under [selecting tasks and models](#selecting-tasks-and-models). `--eval_name`
+is a name that you choose for the results.
 
 Without `--settings`, the command evaluates the four settings one after
 another and builds the Docker image once. Each setting is a run of its own,
-saved as `<eval_name>-<SETTING>`: here `my-model-ST`, `my-model-IF`,
-`my-model-MT`, and `my-model-MTIF`.
+saved as `<eval_name>-<SETTING>`: here `qwen3.5-0.8b-ST`, `qwen3.5-0.8b-IF`,
+`qwen3.5-0.8b-MT`, and `qwen3.5-0.8b-MTIF`.
 
 Run the same command again to [resume](#resuming-evaluations) an evaluation
 that was interrupted, or to retry cases that were skipped for an
@@ -293,7 +290,7 @@ These four evaluations are the ones that `multiverse submit` takes for a
 ### 7. Inspect the results
 
 ```bash
-multiverse view my-model-ST my-model-IF my-model-MT my-model-MTIF
+multiverse view qwen3.5-0.8b-ST qwen3.5-0.8b-IF qwen3.5-0.8b-MT qwen3.5-0.8b-MTIF
 ```
 
 Open `http://localhost:5000` to inspect the trajectories, scores, and errors of
@@ -306,7 +303,7 @@ The viewer also opens runs that are still in progress and writes nothing into
 their folders, so you can use it to monitor a full evaluation while it runs.
 Each case's result file is written when the case finishes. Start the viewer in
 a second terminal once the first run has created its folder,
-`output/results/my-model-ST/`, and reload the page to see the cases that have
+`output/results/qwen3.5-0.8b-ST/`, and reload the page to see the cases that have
 finished since. A case that a run has not finished is shown as "Not finished",
 in neutral colors, and is counted neither as a result nor as an error. The card
 of each run at the top of the page gives the number of such cases. A run that
@@ -577,19 +574,18 @@ opens a pull request on the leaderboard repository, the repository checks the
 pull request, and the leaderboard is rebuilt once a maintainer merges it.
 
 **1. Evaluate the four task settings.** Run them with the default user
-simulator, verifier, and limit on model calls, from committed code. As in
-[step 6](#6-run-a-full-evaluation), `my_model` is the `alias` in the model's
-configuration file or a `provider/model` reference, and `my-model` is a name
-that you choose for the results:
+simulator, verifier, and limit on model calls, from committed code. This is
+the full evaluation of [step 6](#6-run-a-full-evaluation), here for the model
+of step 5:
 
 ```bash
 multiverse eval \
-  --eval_name my-model \
-  --action_models my_model
+  --eval_name qwen3.5-0.8b \
+  --action_models qwen3_5_0_8b
 ```
 
-The command saves one evaluation for each setting: `my-model-ST`,
-`my-model-IF`, `my-model-MT`, and `my-model-MTIF`. The defaults of
+The command saves one evaluation for each setting: `qwen3.5-0.8b-ST`,
+`qwen3.5-0.8b-IF`, `qwen3.5-0.8b-MT`, and `qwen3.5-0.8b-MTIF`. The defaults of
 `--data_version` and `--api_version` are the release of the leaderboard,
 `v1.1.0`.
 
@@ -600,9 +596,10 @@ not a model failure: run the same command again to
 **2. Check and pack.** Hand the four evaluations to `multiverse submit`:
 
 ```bash
-multiverse submit my-model-ST my-model-IF my-model-MT my-model-MTIF \
-  --model_name "My Model" --model_developer "My Lab" \
-  --model_access open --model_url https://huggingface.co/my-lab/my-model \
+multiverse submit \
+  qwen3.5-0.8b-ST qwen3.5-0.8b-IF qwen3.5-0.8b-MT qwen3.5-0.8b-MTIF \
+  --model_name "Qwen3.5-0.8B" --model_developer "Alibaba" \
+  --model_access open --model_url https://huggingface.co/Qwen/Qwen3.5-0.8B \
   --submitter "My Lab"
 ```
 
@@ -618,9 +615,10 @@ attempted. Nothing leaves your machine at this step.
 trajectory archive:
 
 ```bash
-multiverse submit my-model-ST my-model-IF my-model-MT my-model-MTIF \
-  --model_name "My Model" --model_developer "My Lab" \
-  --model_access open --model_url https://huggingface.co/my-lab/my-model \
+multiverse submit \
+  qwen3.5-0.8b-ST qwen3.5-0.8b-IF qwen3.5-0.8b-MT qwen3.5-0.8b-MTIF \
+  --model_name "Qwen3.5-0.8B" --model_developer "Alibaba" \
+  --model_access open --model_url https://huggingface.co/Qwen/Qwen3.5-0.8B \
   --submitter "My Lab" \
   --publish --trajectories_repo my-lab/multiverse-trajectories
 ```

@@ -34,11 +34,8 @@ directory:
 hf download google/MultiVerse --repo-type dataset --revision v1.1.0 \
   --local-dir MultiVerse-v1.1.0
 multiverse eval --input MultiVerse-v1.1.0/data/ST \
-  --eval_name my-model-ST --action_models my_model
+  --eval_name local-copy-ST --action_models openai/gpt-6-luna
 ```
-
-Here `my_model` is the `alias` in the configuration file of the model to
-evaluate, and `my-model-ST` is a name that you choose for the results.
 
 ## Rows and task JSON
 

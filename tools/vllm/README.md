@@ -53,12 +53,16 @@ tasks.
 ## 1. Describe the model
 
 Add one JSON file under `multiverse/model_registry/configs/`. Start from
-[`examples/vllm-self-hosted.json`](../../multiverse/model_registry/configs/examples/vllm-self-hosted.json):
+[`examples/vllm-self-hosted.json`](../../multiverse/model_registry/configs/examples/vllm-self-hosted.json).
+This guide uses the model of the
+[README's walkthrough](../../README.md#5-evaluate-a-model-of-your-own),
+[`Qwen/Qwen3.5-0.8B`](https://huggingface.co/Qwen/Qwen3.5-0.8B), in the file
+`multiverse/model_registry/configs/qwen3.5-0.8b.json`:
 
 ```json
 {
-  "alias": "my_model",
-  "name": "my-model",
+  "alias": "qwen3_5_0_8b",
+  "name": "qwen3.5-0.8b",
   "provider": "vllm",
   "capabilities": {
     "context_window": 262144,
@@ -69,16 +73,19 @@ Add one JSON file under `multiverse/model_registry/configs/`. Start from
   },
   "generation": {"thinking_level": "high"},
   "deployment": {
-    "repository": "organization/model",
+    "repository": "Qwen/Qwen3.5-0.8B",
     "max_model_len": 262144,
-    "tool_call_parser": "the parser vLLM documents for the model",
-    "reasoning_parser": "the reasoning parser, if the model reasons"
+    "tool_call_parser": "qwen3_coder",
+    "reasoning_parser": "qwen3"
   }
 }
 ```
 
 - `alias` is the name you pass to `--action_models`; `name` is the name the
   server is told to serve.
+- `deployment.repository` is the model's repository on Hugging Face, and
+  `tool_call_parser` and `reasoning_parser` are the parsers that vLLM
+  documents for the model.
 - `deployment` describes how the server is started. Only `repository` and
   `max_model_len` are required. Every other field is optional, and a field you
   leave out is not passed to vLLM, so vLLM's own default applies. The
@@ -94,7 +101,7 @@ Check the file without starting anything:
 
 ```bash
 uv run python tools/validate_model_config.py \
-  --file multiverse/model_registry/configs/my-model.json
+  --file multiverse/model_registry/configs/qwen3.5-0.8b.json
 ```
 
 For a first try, a file is not needed: `--action_models vllm/<served-name>`
@@ -104,7 +111,7 @@ settings and no reasoning.
 ## 2. Print the commands
 
 ```bash
-multiverse vllm_commands my_model --gpu_host user@gpu-host
+multiverse vllm_commands qwen3_5_0_8b --gpu_host user@gpu-host
 ```
 
 This prints the `vllm serve` command for the GPU machine, the SSH command that
@@ -147,13 +154,14 @@ address, query strings and fragments are rejected.
 Run one task first, then everything:
 
 ```bash
-multiverse eval --eval_name my-model-debug --action_models my_model \
+multiverse eval --eval_name qwen3.5-0.8b-debug --action_models qwen3_5_0_8b \
   --settings ST --limit 1
-multiverse eval --eval_name my-model --action_models my_model
+multiverse eval --eval_name qwen3.5-0.8b --action_models qwen3_5_0_8b
 ```
 
 The second command evaluates the four task settings one after another and
-saves them as `my-model-ST`, `my-model-IF`, `my-model-MT` and `my-model-MTIF`.
+saves them as `qwen3.5-0.8b-ST`, `qwen3.5-0.8b-IF`, `qwen3.5-0.8b-MT` and
+`qwen3.5-0.8b-MTIF`.
 
 `MULTIVERSE_MAX_THREADS` sets how many tasks run in parallel (default 4). More
 is not always faster: all parallel conversations share the server's cache, and
@@ -196,7 +204,7 @@ per second one request gets is the time the longest allowed response needs.
 Then either lower `max_output_tokens` in the model file, or raise the limit:
 
 ```bash
-multiverse eval --eval_name my-model --action_models my_model \
+multiverse eval --eval_name qwen3.5-0.8b --action_models qwen3_5_0_8b \
   --model_call_timeout_seconds 900
 ```
 
