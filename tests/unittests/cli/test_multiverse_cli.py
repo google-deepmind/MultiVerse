@@ -2220,6 +2220,46 @@ class TestReleasedApiRuntimes(unittest.TestCase):
     self.assertEqual(result.exit_code, 0, result.output)
     self.assertNotIn("--max_concurrency", mocks["run"].call_args.args[0])
 
+  def test_the_bare_harness_is_the_default_of_the_harness_option(self):
+    by_default, default_mocks, _ = self._invoke_released_eval(
+        ["--settings", "ST", "--eval_name", "run"]
+    )
+    named, named_mocks, _ = self._invoke_released_eval(
+        ["--settings", "ST", "--eval_name", "run", "--harness", "bare"]
+    )
+
+    self.assertEqual(by_default.exit_code, 0, by_default.output)
+    self.assertEqual(named.exit_code, 0, named.output)
+    command = default_mocks["run"].call_args.args[0]
+    # The runner is told an end-user harness only, and no command line names
+    # the agent: the harness decides it.
+    self.assertNotIn("--harness", command)
+    self.assertNotIn("--agent", command)
+    self.assertEqual(named_mocks["run"].call_args.args[0], command)
+    # One image: the harness image is built for an end-user harness only.
+    self.assertEqual(default_mocks["build"].call_count, 1)
+    self.assertEqual(named_mocks["build"].call_count, 1)
+
+  def test_an_end_user_harness_is_passed_to_the_runner_without_an_agent(self):
+    result, mocks, _ = self._invoke_released_eval(
+        ["--settings", "ST", "--eval_name", "run", "--harness", "openhands"]
+    )
+
+    self.assertEqual(result.exit_code, 0, result.output)
+    command = mocks["run"].call_args.args[0]
+    self.assertEqual(command[command.index("--harness") + 1], "openhands")
+    self.assertNotIn("--agent", command)
+
+  def test_the_help_of_eval_names_the_bare_harness_as_the_default(self):
+    result = CliRunner().invoke(multiverse_cli.cli, ["eval", "--help"])
+
+    self.assertEqual(result.exit_code, 0, result.output)
+    # The help text is wrapped to the width of the terminal.
+    text = " ".join(result.output.split())
+    self.assertIn("[bare|opencode|openclaw|openhands|hermes]", text)
+    self.assertIn("[default: bare]", text)
+    self.assertNotIn("--agent", text)
+
   def test_eval_refuses_fewer_than_one_task_at_once(self):
     result, mocks, _ = self._invoke_released_eval(
         ["--settings", "ST", "--max_concurrency", "0"]
@@ -2484,10 +2524,10 @@ class TestReleasedApiRuntimes(unittest.TestCase):
     result, _, runs = self._invoke_released_eval(["--settings", "ST", "IF"])
 
     self.assertEqual(result.exit_code, 0, result.output)
-    # The date, the model and the agent; the task settings are saved inside
+    # The date, the model and the harness; the task settings are saved inside
     # the one name, as for a name that was given.
-    generated = cli_runtime.generated_eval_name("gemini_3_flash", "llm_agent")
-    self.assertRegex(generated, r"^\d{6}-gemini_3_flash-llm$")
+    generated = cli_runtime.generated_eval_name("gemini_3_flash", None)
+    self.assertRegex(generated, r"^\d{6}-gemini_3_flash-bare$")
     self.assertEqual(
         [name for name, _ in runs], [f"{generated}/ST", f"{generated}/IF"]
     )
@@ -2499,28 +2539,29 @@ class TestReleasedApiRuntimes(unittest.TestCase):
     day = datetime.date(2026, 11, 28)
     name = functools.partial(cli_runtime.generated_eval_name, today=day)
 
+    # Without an end-user harness, the name says the bare harness.
     self.assertEqual(
-        name("gemini_3_5_flash", "llm_agent"), "261128-gemini_3_5_flash-llm"
+        name("gemini_3_5_flash", None), "261128-gemini_3_5_flash-bare"
     )
-    # A provider/model reference, a harness, a self-hosted model.
+    # A provider/model reference, an end-user harness, a self-hosted model.
     self.assertEqual(
         name("openai/gpt-6-luna", "openhands"),
         "261128-openai_gpt-6-luna-openhands",
     )
     self.assertEqual(
-        name("inkling_2_mini", "llm_agent", vllm_profile="local"),
-        "261128-inkling_2_mini-llm-vllm-local",
+        name("inkling_2_mini", None, vllm_profile="local"),
+        "261128-inkling_2_mini-bare-vllm-local",
     )
     # One --input dataset is part of the name, and so is the placement of
     # the developer instructions when it is not the default.
     self.assertEqual(
         name(
             "gemini_3_5_flash",
-            "llm_agent",
+            None,
             dataset="MultiVerse-v1.1.0-ST",
             instructions_in_user_turn=True,
         ),
-        "261128-MultiVerse-v1.1.0-ST-gemini_3_5_flash-llm-diuser",
+        "261128-MultiVerse-v1.1.0-ST-gemini_3_5_flash-bare-diuser",
     )
 
   def test_eval_of_an_input_dataset_without_a_name_names_the_dataset(self):
@@ -2529,7 +2570,9 @@ class TestReleasedApiRuntimes(unittest.TestCase):
 
     self.assertEqual(result.exit_code, 0, result.output)
     ((name, _),) = runs
-    self.assertRegex(name, r"^\d{6}-MultiVerse-v1\.1\.0-MT-gemini_3_flash-llm$")
+    self.assertRegex(
+        name, r"^\d{6}-MultiVerse-v1\.1\.0-MT-gemini_3_flash-bare$"
+    )
 
   def test_eval_data_version_is_selected_apart_from_the_api_version(self):
     result, mocks, runs = self._invoke_released_eval(

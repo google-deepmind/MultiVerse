@@ -174,7 +174,7 @@ def evaluation_message(
       None when the display of the call did not follow its runs to the end.
     eval_name: The --eval_name of the call, if one was given.
     action_model: The action model of the call.
-    harness: The harness of the call, or None for the built-in agent.
+    harness: The harness of the call, or None for the bare harness.
     seconds: How long the call took, from the image build on.
     exit_status: The exit status of the command, which is all that is known
       of a call without `progress`.
@@ -184,7 +184,7 @@ def evaluation_message(
   subject = (
       f"MultiVerse evaluation {title}" if title else "MultiVerse evaluation"
   )
-  agent = f"{harness} harness" if harness else "built-in agent"
+  agent = f"{harness} harness" if harness else "bare harness"
   if progress is None:
     mark = _WARNING if exit_status else _COMPLETE
     headline = (
@@ -295,7 +295,7 @@ def start_message(
   Args:
     eval_name: The --eval_name of the call, if one was given.
     action_model: The action model of the call.
-    harness: The harness of the call, or None for the built-in agent.
+    harness: The harness of the call, or None for the bare harness.
     settings: The task settings that the call evaluates, in order.
     viewer_address: The address of the result viewer of the call, if one
       runs.
@@ -305,7 +305,7 @@ def start_message(
       if eval_name
       else "MultiVerse evaluation"
   )
-  agent = f"{harness} harness" if harness else "built-in agent"
+  agent = f"{harness} harness" if harness else "bare harness"
   details = [action_model, agent]
   if settings:
     details.append(" ".join(settings))
@@ -347,7 +347,7 @@ class EvaluationNotification:
       webhook_url: The URL of the Slack incoming webhook.
       eval_name: The --eval_name of the call, if one was given.
       action_model: The action model of the call.
-      harness: The harness of the call, or None for the built-in agent.
+      harness: The harness of the call, or None for the bare harness.
       settings: The task settings that the call evaluates, in order.
       viewer_address: The address of the result viewer of the call, if one
         runs.

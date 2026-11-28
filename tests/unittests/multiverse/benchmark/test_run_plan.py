@@ -26,7 +26,6 @@ from multiverse.benchmark.run_plan import RunPlan
 def _args(**updates):
   values = {
       "eval_name": "eval",
-      "agent": "harness_agent",
       "harness": "opencode",
       "action_model": "action",
       "user_simulator_model": "user-simulator",
@@ -35,6 +34,24 @@ def _args(**updates):
   }
   values.update(updates)
   return SimpleNamespace(**values)
+
+
+def test_the_harness_decides_the_agent():
+  """No argument names the agent of a run."""
+
+  def agent(harness):
+    return RunPlan.from_args(
+        _args(harness=harness),
+        input_path="datasets/tasks.parquet",
+        sample_selector=None,
+        tool_version="v1.0.0",
+    ).agent
+
+  # An end-user harness is driven by the harness agent.
+  for harness in ("opencode", "openclaw", "openhands", "hermes"):
+    assert agent(harness) == "harness_agent"
+  # Without one, the run is under the bare harness: the LLM agent.
+  assert agent(None) == "llm_agent"
 
 
 def test_from_args_normalizes_immutable_identity():

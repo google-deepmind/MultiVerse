@@ -14,7 +14,7 @@
 
 """Trusted per-HTTP-attempt admission proxy for OpenRouter harness calls.
 
-External harness SDKs own their retry loops.  Gating the evaluator's complete
+End-user harness SDKs own their retry loops.  Gating the evaluator's complete
 ``runtime.execute()`` call therefore holds a scarce provider slot while the
 model runs tools or sleeps between retries.  This fixed-origin proxy places the
 same cross-process capacity lease around each actual OpenRouter HTTP request

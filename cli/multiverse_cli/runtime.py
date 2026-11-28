@@ -253,6 +253,14 @@ RELEASED_DATASET = "google/MultiVerse"
 TASK_SETTINGS = ("ST", "IF", "MT", "MTIF")
 DEFAULT_DATA_VERSION = "v1.1.0"
 
+# The harnesses of `multiverse eval --harness`. The bare harness, a plain loop
+# of model calls and tool calls, is the default; the others are the end-user
+# harnesses. The evaluation code defines the same names in
+# `multiverse.harnesses.common.registry`; this package does not import the
+# evaluation code, and a test compares the two.
+BARE_HARNESS = "bare"
+END_USER_HARNESS_NAMES = ("opencode", "openclaw", "openhands", "hermes")
+
 
 def eval_name_part(text: str) -> str:
   """Makes a string safe as a part of an evaluation name."""
@@ -261,7 +269,7 @@ def eval_name_part(text: str) -> str:
 
 def generated_eval_name(
     action_model: str,
-    agent: str,
+    harness: str | None,
     *,
     dataset: str | None = None,
     vllm_profile: str | None = None,
@@ -270,14 +278,14 @@ def generated_eval_name(
 ) -> str:
   """Returns the name of an evaluation that was given none.
 
-  The name is `YYMMDD[-{dataset}]-{model}-{agent}[-vllm-{profile}][-diuser]`.
+  The name is `YYMMDD[-{dataset}]-{model}-{harness}[-vllm-{profile}][-diuser]`.
   `multiverse eval` names an evaluation of the released dataset without the
   dataset part, because its task settings are saved inside the name; an
   evaluation of one `--input` dataset has the short name of that dataset.
 
   Args:
     action_model: The action model as it was given.
-    agent: The harness, or the agent (`llm_agent`, shown as `llm`).
+    harness: The end-user harness, or None for the bare harness (`bare`).
     dataset: The short name of the one dataset of the evaluation, if any.
     vllm_profile: The access profile of a vLLM model, if the run has one.
     instructions_in_user_turn: Whether developer instructions are placed in
@@ -286,16 +294,14 @@ def generated_eval_name(
     today: The date in UTC, for tests.
   """
   today = today or datetime.datetime.now(datetime.timezone.utc).date()
-  if agent.endswith("_agent"):
-    agent = agent[: -len("_agent")]
-  agent = eval_name_part(agent)
+  harness = eval_name_part(harness or BARE_HARNESS)
   if vllm_profile:
-    agent = f"{agent}-vllm-{eval_name_part(vllm_profile)}"
+    harness = f"{harness}-vllm-{eval_name_part(vllm_profile)}"
   parts = [
       today.strftime("%y%m%d"),
       eval_name_part(dataset or ""),
       eval_name_part(action_model.replace("/", "_")),
-      agent,
+      harness,
       "diuser" if instructions_in_user_turn else "",
   ]
   return "-".join(part for part in parts if part)

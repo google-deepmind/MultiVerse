@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Shared execution state for external harness turns."""
+"""Shared execution state for end-user harness turns."""
 
 import time
 from typing import Any

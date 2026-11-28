@@ -68,8 +68,9 @@ MultiVerse evaluates tool-using agents in simulated application environments.
 Tasks combine user requests, developer instructions, and database state. Agents
 interact with debranded APIs, and the evaluator checks their final state,
 responses, and instruction following. The framework supports single-turn and
-multi-turn tasks, a built-in agent (the bare harness of the paper), and
-external agent harnesses (the end-user harnesses of the paper).
+multi-turn tasks, the bare harness (a plain loop of model calls and tool
+calls), and four end-user harnesses (OpenCode, OpenClaw, OpenHands, and
+Hermes).
 
 This checkout releases debranded **APIs v1.0.0 and v1.1.0**. Select the API
 version matching your data release. The benchmark tasks are the Hugging Face
@@ -374,7 +375,7 @@ message when it starts, which shows that the connection works:
 
 ```text
 🎬 MultiVerse evaluation inkling-2-mini: started
-inkling_2_mini, built-in agent, ST IF MT MTIF
+inkling_2_mini, bare harness, ST IF MT MTIF
 📊 Results, while it runs: http://203.0.113.7:5000
 ```
 
@@ -432,10 +433,11 @@ See [outputs and metrics](#outputs-and-metrics) for the files and how to interpr
 incomplete runs, and the [results viewer guide](results-viewer/README.md) for
 comparing runs and frontend development.
 
-## Evaluating a model under a harness
+## Evaluating a model under an end-user harness
 
-With `--harness`, an agent harness runs the model in place of the built-in
-agent: `opencode`, `openclaw`, `openhands`, or `hermes`.
+`--harness` names the harness that runs the model. The default is `bare`, the
+bare harness: a plain loop of model calls and tool calls. The other values are
+the end-user harnesses: `opencode`, `openclaw`, `openhands`, and `hermes`.
 
 ```bash
 uv run multiverse eval \
@@ -446,13 +448,14 @@ uv run multiverse eval \
   --limit 1
 ```
 
-The settings of a model have one source, whichever agent runs it: the model's
-configuration if it has one, and otherwise the default settings in
+The settings of a model have one source, whichever harness runs it: the
+model's configuration if it has one, and otherwise the default settings in
 [`multiverse/model_registry/configs/_default.json`](multiverse/model_registry/configs/_default.json).
-The built-in agent and the four harness integrations read the same record, and
-the check request before the image build is sent for a model under a harness
-as well. Each harness then sends the settings through its own client, and
-keeps its own budgets for one call and for the context.
+The bare harness and the four end-user harness integrations read the same
+record, and the check request before the image build is sent for a model under
+an end-user harness as well. Each end-user harness then sends the settings
+through its own client, and keeps its own budgets for one call and for the
+context.
 
 OpenCode needs two values that have no default. It takes the context window
 and the output limit of a model from its model catalog, which a run builds
@@ -460,18 +463,18 @@ from the model configurations. With `--harness opencode`, a model without a
 configuration therefore stops the command before the image is built, with a
 message that names the two fields to state.
 
-The [external harness guide](docs/harnesses.md) describes the images and the
-options of each harness.
+The [end-user harness guide](docs/harnesses.md) describes the images and the
+options of each end-user harness.
 
 ### Tested models and new models
 
-The integration of a harness with a model breaks easily. Every harness has its
-own client code for each provider, and a newly released model often comes with
-request fields or response formats that a harness does not handle yet. The
-integrations here are made to accept as many models as possible, but expect
-some debugging when you run a new model under a harness. They have been run
-with the models below, each under all four harnesses, and each of these models
-has a shipped configuration:
+The integration of an end-user harness with a model breaks easily. Every
+end-user harness has its own client code for each provider, and a newly
+released model often comes with request fields or response formats that a
+harness does not handle yet. The integrations here are made to accept as many
+models as possible, but expect some debugging when you run a new model under
+an end-user harness. They have been run with the models below, each under all
+four end-user harnesses, and each of these models has a shipped configuration:
 
 - OpenAI: GPT 5.4, GPT 5.6 Sol, GPT 6 Astra, GPT 6.1 Sol
 - Anthropic: Claude Opus 4.6, Claude Sonnet 5, Claude Fable 5, Claude Sonnet
@@ -528,14 +531,15 @@ named in one of two ways:
   output, and its reasoning carried over between the calls of a task. The
   default settings are stated in one file,
   [`multiverse/model_registry/configs/_default.json`](multiverse/model_registry/configs/_default.json),
-  and every agent reads them from it, the built-in one and the harnesses.
+  and every harness reads them from it, the bare harness and the end-user
+  harnesses.
 - **The alias of a model file**, such as `gemini_3_1_pro_high`. A model needs
   a file in
   [`multiverse/model_registry/configs/`](multiverse/model_registry/configs/)
   in three cases only: you serve it yourself, its provider does not accept the
   default settings, or it runs under OpenCode. The file states what the
   defaults cannot know and nothing else. The repository ships the files of the
-  models that the harness integrations have been run with, and a
+  models that the end-user harness integrations have been run with, and a
   `provider/model` reference to one of them uses its file. The
   [configurations folder](multiverse/model_registry/configs/README.md) shows
   the file for each case.
@@ -548,12 +552,13 @@ name that the provider does not serve and a key that it does not accept stop
 the command in the same way. A provider that rejects only the temperature
 does not stop it: the run then sends no temperature, and the provider's own
 applies. `--no_model_check` skips the request. The request is sent for every
-model without a configuration: the action model, with or without a harness,
-the user simulator, and the verifier.
+model without a configuration: the action model, under the bare harness or an
+end-user harness, the user simulator, and the verifier.
 
-With `--harness`, the model runs inside OpenCode, OpenClaw, OpenHands, or
-Hermes. See [evaluating a model under a harness](#evaluating-a-model-under-a-harness)
-for the settings that a harness reads, and for the models that the harness
+`--harness` names the harness that runs the model: `bare`, the default, or an
+end-user harness (`opencode`, `openclaw`, `openhands`, or `hermes`). See
+[evaluating a model under an end-user harness](#evaluating-a-model-under-an-end-user-harness)
+for the settings that an end-user harness reads, and for the models that the
 integrations have been run with.
 
 `--user_simulator_model` selects the model that plays the user in multi-turn
@@ -572,7 +577,7 @@ keeps its scored ones.
 See the [model-routing guide](docs/model-routing.md) for provider names and
 transports, and the [model configuration guide](multiverse/model_registry/configs/README.md)
 for adding a model. For OpenCode, OpenClaw, OpenHands, and Hermes, use the
-[external harness guide](docs/harnesses.md).
+[end-user harness guide](docs/harnesses.md).
 
 ## Outputs and metrics
 
@@ -622,7 +627,7 @@ the reason that the outcome report gives.
 
 ### Token usage
 
-For the built-in agent, each model call in a case's trajectory (the `ai`
+For the bare harness, each model call in a case's trajectory (the `ai`
 entries of `model_logs`) records the tokens its provider reported, in
 `usage_metadata`. The case records their sum in `agent_token_usage`, together
 with `model_calls_with_usage`, the number of calls behind the sum.
@@ -645,7 +650,7 @@ reports the cache and reasoning counts only if it supports them.
 
 The counts cover the agent under evaluation. Calls of the user simulator and of
 the verifiers are not included, and a call that was retried after a failure is
-counted once. Runs under an external harness record `null` for
+counted once. Runs under an end-user harness record `null` for
 `agent_token_usage`.
 
 ## Resuming evaluations
@@ -840,7 +845,7 @@ detectable. Preserve the canaries when redistributing data, results, or API
 files; the [canary notice](CANARY.md) describes both. Evaluation keeps the
 canaries of tasks and results out of agent, simulator, and judge inputs.
 
-Datasets must match the shipped schema and connector names. External harnesses
+Datasets must match the shipped schema and connector names. End-user harnesses
 check the live tool schema against the approved debranded surface before
 starting an agent. See the [known API limitations](docs/api-runtime-known-limitations.md)
 for documented behavior preserved in the paper runtime.
@@ -852,7 +857,7 @@ for documented behavior preserved in the paper runtime.
 | `multiverse/` | Evaluation, agents, harness integration, and task JSON helpers |
 | `cli/` | The `multiverse` command |
 | `api_runtime/` | Versioned API releases, their file lists and manifests, and the local cache |
-| `docker/patches/<harness>/` | Patches and startup modules for external harnesses |
+| `docker/patches/<harness>/` | Patches and startup modules for end-user harnesses |
 | [`results-viewer/`](results-viewer/README.md) | React source and served assets for `multiverse view` |
 | [`visualizer/`](visualizer/README.md) | Task visualizer of `multiverse visualize`: reference trajectory, database states, and playground GUIs |
 | `docs/` | Model routing, harness use, task data format and schema, replay, and version-specific API limitations |
@@ -863,7 +868,7 @@ for documented behavior preserved in the paper runtime.
 - [Result files](docs/result-files.md)
 - [Submitting to the validation set leaderboard](docs/leaderboard-submission.md)
 - [Model names and routing](docs/model-routing.md)
-- [External agent harnesses](docs/harnesses.md)
+- [End-user harnesses](docs/harnesses.md)
 - [When a model needs a file](multiverse/model_registry/configs/README.md), the [model configuration reference](docs/model-configuration.md), and [evaluating a model served with vLLM](tools/vllm/README.md)
 - [Gold-trajectory replay](docs/gold_replay.md) and [replaying saved results](docs/offline_gold_replay.md)
 - [Task visualizer](visualizer/README.md)

@@ -41,9 +41,11 @@ from multiverse_cli.release import DEFAULT_VERIFIER_MODEL
 from multiverse_cli.release import normalize_api_version
 from multiverse_cli.route_policy import is_vertex_provider
 from multiverse_cli.runtime import APPROVED_TOOL_VERSION
+from multiverse_cli.runtime import BARE_HARNESS
 from multiverse_cli.runtime import build_docker_image as _build_docker_image
 from multiverse_cli.runtime import check_uv_installed
 from multiverse_cli.runtime import DEFAULT_DATA_VERSION as _DEFAULT_DATA_VERSION
+from multiverse_cli.runtime import END_USER_HARNESS_NAMES
 from multiverse_cli.runtime import generated_eval_name as _generated_eval_name
 from multiverse_cli.runtime import HUB_REFERENCE_PREFIX as _HUB_REFERENCE_PREFIX
 from multiverse_cli.runtime import INPUT_HELP as _INPUT_HELP
@@ -689,7 +691,7 @@ def cli():
         "Name for the evaluation, which holds the results of one model. A"
         " task setting of the released dataset is saved as"
         " <eval_name>/<SETTING>. If omitted, the evaluation is named"
-        " YYMMDD-{model}-{agent}, with the short name of the dataset after"
+        " YYMMDD-{model}-{harness}, with the short name of the dataset after"
         " the date for --input, and the command says the name."
     ),
 )
@@ -784,11 +786,13 @@ def cli():
 )
 @click.option(
     "--harness",
-    type=click.Choice(["opencode", "openclaw", "openhands", "hermes"]),
-    default=None,
+    type=click.Choice([BARE_HARNESS, *END_USER_HARNESS_NAMES]),
+    default=BARE_HARNESS,
+    show_default=True,
     help=(
-        "External agent harness that runs the action model in place of the"
-        " built-in agent. Its lifecycle is managed automatically."
+        "The harness that runs the action model: the bare harness, a plain"
+        " loop of model calls and tool calls, or an end-user harness, whose"
+        " lifecycle is managed automatically."
     ),
 )
 @click.option(
@@ -797,10 +801,10 @@ def cli():
     type=click.Choice(["system", "user"]),
     default=None,
     help=(
-        "Where a task's developer instructions go, for every agent type:"
-        " 'system' (default) puts them in the system prompt, which for a"
-        " harness run is the harness's own system prompt channel, and 'user'"
-        " concatenates them onto the first user turn."
+        "Where a task's developer instructions go, under every harness:"
+        " 'system' (default) puts them in the system prompt, which under an"
+        " end-user harness is the harness's own system prompt channel, and"
+        " 'user' concatenates them onto the first user turn."
     ),
 )
 @click.option(
@@ -986,6 +990,11 @@ def eval(
         "--max_retries evaluates the cases that are not scored again, and"
         " --force_score evaluates no case; the two are not combined"
     )
+  # From here on `harness` names an end-user harness, and is None for the bare
+  # harness: the evaluation code and the result files name end-user harnesses
+  # only.
+  if harness == BARE_HARNESS:
+    harness = None
   slack_webhook_url = _slack_webhook_url()
   vllm_profile = _validate_vllm_cli_selection(
       [action_model, user_simulator_model, verifier_model], vllm_profile
@@ -995,7 +1004,7 @@ def eval(
     # that it is saved, shown and resumed like a named one.
     eval_name = _generated_eval_name(
         action_model,
-        harness or "llm_agent",
+        harness,
         dataset=_input_dataset_name(input_path),
         vllm_profile=vllm_profile,
         instructions_in_user_turn=_instructions_in_user_turn(
@@ -1019,9 +1028,6 @@ def eval(
     _env_setup.ask_for_api_keys(_env_setup.Terminal(), env_file)
   if not no_sync:
     check_uv_installed()
-
-  # A harness run uses the harness agent; any other run, the built-in agent.
-  agent = "harness_agent" if harness else "llm_agent"
 
   content_tar = resolve_content_tar(api_version=api_version)
 
@@ -1231,8 +1237,6 @@ def eval(
     command += [
         "--eval_name",
         run_eval_name,
-        "--agent",
-        agent,
         "--user_simulator_model",
         user_simulator_model,
         "--action_model",

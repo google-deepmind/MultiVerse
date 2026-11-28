@@ -364,7 +364,7 @@ def test_local_default_endpoint_is_one_route_on_every_path(
   ):
     monkeypatch.delenv(name, raising=False)
 
-  # Model factory (built-in agent, user simulator, verifier).
+  # Model factory (bare harness, user simulator, verifier).
   assert ModelFactory.get_llm(model).api_base == DEFAULT_LOCAL_VLLM_BASE
   # Harness paths: process environment, frozen view, and frozen snapshot.
   ambient = resolve_vllm_harness_route(model)
@@ -447,7 +447,7 @@ def test_local_address_of_the_run_is_one_route_on_every_path(
   # The process environment of a worker of this run.
   monkeypatch.setenv(LOCAL_VLLM_BASE_SETTING, api_base)
 
-  # Model factory (built-in agent, user simulator, verifier).
+  # Model factory (bare harness, user simulator, verifier).
   assert ModelFactory.get_llm(model).api_base == api_base
   # Harness paths: process environment, frozen view, and frozen snapshot.
   ambient = resolve_vllm_harness_route(model)

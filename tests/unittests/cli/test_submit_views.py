@@ -436,7 +436,7 @@ def test_a_submission_that_passed_shows_everything_the_command_prints(
   # The entry: no warning mark, and the scores of the plain output.
   entry = text[text.index("╭─ Entry as the board will show it") :]
   entry = entry[: entry.index("╰")]
-  assert "│ Trial Model   Trial Lab · open · built-in agent" in entry
+  assert "│ Trial Model   Trial Lab · open · bare harness" in entry
   assert "│ Submitted by Trial Lab" in entry
   assert "⚠" not in text
   assert _line_with(entry, "Average").split()[1:-1] == [
@@ -750,4 +750,4 @@ def test_a_terminal_without_unicode_gets_ascii_marks(checked):
   text.encode("ascii")
   assert "| + No case ran from code with uncommitted changes." in text
   assert "| . Developer instructions were placed in the system message." in text
-  assert "| ! Trial Model   Trial Lab - open - built-in agent" in text
+  assert "| ! Trial Model   Trial Lab - open - bare harness" in text

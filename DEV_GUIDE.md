@@ -324,7 +324,7 @@ silently disappear from the score denominator.
 
 A sample's developer instructions (`environment_config.developer_instruction.
 instruction_text`) go into the **system** prompt for every agent type by
-default. For the built-in agent that is the composed action prompt; for
+default. For the bare harness that is the composed action prompt; for
 harnesses the complete benchmark system block is delivered through the
 harness's own additive system-prompt channel. Benchmark instructions and global
 context stay in that channel under both DI placements.
@@ -340,8 +340,8 @@ fixed on both sides of the comparison:
 
 | Configuration | System message | First user message |
 |---|---|---|
-| Built-in agent + system DI | Benchmark instructions → global context → DI | Task query |
-| Built-in agent + user DI | Benchmark instructions → global context | DI → task query |
+| Bare harness + system DI | Benchmark instructions → global context → DI | Task query |
+| Bare harness + user DI | Benchmark instructions → global context | DI → task query |
 | Harness + system DI | Native prefix → benchmark instructions → global context → DI → native remainder | Task query |
 | Harness + user DI | Native prefix → benchmark instructions → global context → native remainder | DI → task query |
 

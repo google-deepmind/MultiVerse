@@ -129,7 +129,7 @@ class TestAgentTokenUsageFromHistory(unittest.TestCase):
   def test_history_without_usage_gives_none(self):
     from multiverse.execution.record import agent_token_usage_from_history
 
-    # The messages an external harness returns carry no usage.
+    # The messages an end-user harness returns carry no usage.
     history = [{"type": "ai", "data": {"content": "done", "tool_calls": []}}]
     self.assertIsNone(agent_token_usage_from_history(history))
     self.assertIsNone(agent_token_usage_from_history(None))

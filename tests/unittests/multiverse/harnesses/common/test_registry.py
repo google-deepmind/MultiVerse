@@ -14,15 +14,40 @@
 
 """Tests for multiverse.harnesses.common.registry."""
 
+from multiverse_cli import runtime as cli_runtime
 import pytest
 
+from multiverse.harnesses.common.registry import agent_type
+from multiverse.harnesses.common.registry import BARE_HARNESS
+from multiverse.harnesses.common.registry import END_USER_HARNESS_NAMES
 from multiverse.harnesses.common.registry import get_harness_definition
-from multiverse.harnesses.common.registry import HARNESS_NAMES
 
 
 def test_registry_has_one_stable_entry_per_supported_harness():
-  assert HARNESS_NAMES == ("opencode", "openclaw", "openhands", "hermes")
-  assert len(set(HARNESS_NAMES)) == len(HARNESS_NAMES)
+  assert END_USER_HARNESS_NAMES == (
+      "opencode",
+      "openclaw",
+      "openhands",
+      "hermes",
+  )
+  assert len(set(END_USER_HARNESS_NAMES)) == len(END_USER_HARNESS_NAMES)
+
+
+def test_the_command_names_the_harnesses_as_the_evaluation_code_does():
+  # The command package does not import the evaluation code, so it states the
+  # names of `--harness` itself.
+  assert cli_runtime.BARE_HARNESS == BARE_HARNESS == "bare"
+  assert cli_runtime.END_USER_HARNESS_NAMES == END_USER_HARNESS_NAMES
+  assert BARE_HARNESS not in END_USER_HARNESS_NAMES
+
+
+def test_the_harness_decides_the_agent_type():
+  # The bare harness, which the evaluation code writes as no harness.
+  assert agent_type(None) == "llm_agent"
+  assert agent_type("") == "llm_agent"
+  assert agent_type(BARE_HARNESS) == "llm_agent"
+  for harness in END_USER_HARNESS_NAMES:
+    assert agent_type(harness) == "harness_agent"
 
 
 def test_registry_records_only_real_runtime_differences():

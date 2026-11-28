@@ -14,7 +14,7 @@
 
 """Dynamic, host-wide capacity tracking for the generic harness-startup gate.
 
-Every external harness (opencode, hermes, openhands, llm, and OpenClaw's own
+Every harness (opencode, hermes, openhands, llm, and OpenClaw's own
 brief startup phase before it acquires its separate full-lifetime active
 lease -- see openclaw_capacity.py) passes through one shared, host-wide
 startup admission gate. This module owns that gate's capacity *policy*:

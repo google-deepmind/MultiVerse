@@ -12,17 +12,17 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Contracts and policies shared by external harness backends."""
+"""Contracts and policies shared by end-user harness backends."""
 
 from multiverse.harnesses.common.protocol import HarnessTurn
 from multiverse.harnesses.common.protocol import NativeActivity
 from multiverse.harnesses.common.protocol import SemanticCall
+from multiverse.harnesses.common.registry import END_USER_HARNESS_NAMES
 from multiverse.harnesses.common.registry import get_harness_definition
-from multiverse.harnesses.common.registry import HARNESS_NAMES
 from multiverse.harnesses.common.registry import HarnessDefinition
 
 __all__ = [
-    "HARNESS_NAMES",
+    "END_USER_HARNESS_NAMES",
     "HarnessDefinition",
     "HarnessTurn",
     "NativeActivity",

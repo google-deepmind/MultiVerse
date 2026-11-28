@@ -133,7 +133,7 @@ def test_the_image_build_is_one_line_with_the_time_it_has_taken():
   text = _drawn(progress, now)
 
   assert "sol-validation    gpt_5_6_sol" in text
-  assert "MultiVerse v1.1.0 validation, built-in agent" in text
+  assert "MultiVerse v1.1.0 validation, bare harness" in text
   assert "ST    IF    MT    MTIF" in text
   assert "Building the evaluation image  0:42" in text
   assert "Full output: output/logs/eval_console_" in text
@@ -581,7 +581,7 @@ def test_an_input_dataset_is_one_run_without_setting_names():
 
   header = _drawn(progress, 2.0, info=info).split("╰")[0]
 
-  assert "dataset /data/tasks.parquet, built-in agent" in header
+  assert "dataset /data/tasks.parquet, bare harness" in header
   assert "running" not in header
 
   progress.finish_run(0, False, 3.0)

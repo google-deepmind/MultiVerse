@@ -21,8 +21,8 @@ The model reference determines which transport MultiVerse uses:
 - `vllm/<served-model>`, or the alias of a vLLM model file, uses vLLM's
   OpenAI-compatible HTTP API. It needs no further option: the access profile is
   `local`, your own vLLM server, unless `--vllm_profile hosted` is given.
-- An unregistered bare name has no provider route and is rejected by the
-  built-in agent (`llm_agent`). An unknown prefix is also rejected; use
+- An unregistered name without a prefix has no provider route and is rejected
+  by the bare harness. An unknown prefix is also rejected; use
   `litellm/<provider>/<model>` when LiteLLM owns that provider route.
 
 LiteLLM is a client-side translation library in the evaluation process, not a
@@ -78,10 +78,10 @@ guide](../tools/vllm/README.md) walks through serving a model yourself and
 evaluating it. For the attested deployment, see [Secured vLLM
 deployment](../tools/vllm/secured-deployment.md).
 
-The native-client rule above applies to `llm_agent`, user simulator models, and
-verifier models, which use MultiVerse's model factory. External harnesses
-(`opencode`, `openclaw`, `openhands`, and `hermes`) own their model routing and
-do not use `llm_agent`'s client selection.
+The native-client rule above applies to the bare harness, user simulator
+models, and verifier models, which use MultiVerse's model factory. End-user
+harnesses (`opencode`, `openclaw`, `openhands`, and `hermes`) own their model
+routing and do not use the client selection of the bare harness.
 
 Provider credentials are read from the matching environment variable, such as
 `OPENAI_API_KEY` for both native `openai/...` and explicit

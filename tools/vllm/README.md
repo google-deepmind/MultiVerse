@@ -33,7 +33,7 @@ machine.
 | Verifiers | The user simulator and the verifiers use Gemini by default, so `GEMINI_API_KEY` is needed even when the evaluated model is your own. |
 
 Numbers from one run of a self-hosted model on one H100 (data release v1.1.0,
-built-in agent, the four task settings of 100 tasks each). Token counts
+bare harness, the four task settings of 100 tasks each). Token counts
 depend on the model's tokenizer, so read them as orders of magnitude:
 
 - The first request of a task had a median of 87,000 to 95,000 tokens,
@@ -235,7 +235,7 @@ reports differs from `capabilities.context_window` in the model file.
 
 ## Harnesses, user simulator and verifiers
 
-A vLLM model can be the action model of the built-in agent and of Hermes,
+A vLLM model can be the action model of the bare harness and of Hermes,
 OpenClaw, OpenCode and OpenHands, and it can be the user simulator or the
 verifier alongside any of them. Each harness uses the selected model's own key
 variable; the generic OpenAI credentials are not redirected. Hermes, OpenCode

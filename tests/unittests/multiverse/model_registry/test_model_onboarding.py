@@ -334,7 +334,7 @@ def test_checker_incomplete_limits_and_missing_prices(tmp_path):
           "generation": {},
       })
   )
-  # The file is right for the built-in agent. What OpenCode needs in
+  # The file is right for the bare harness. What OpenCode needs in
   # addition is said, and is no error of a file that was not checked for it.
   result, report = run_check("--file", path)
   assert result.returncode == 0
@@ -342,7 +342,7 @@ def test_checker_incomplete_limits_and_missing_prices(tmp_path):
   assert rows["opencode"]["status"] == "not_configured"
   assert "capabilities.context_window" in rows["opencode"]["error"]
   assert rows["openclaw"]["status"] == "external_verification_required"
-  assert rows["llm_agent"]["status"] == "valid_local_configuration"
+  assert rows["bare"]["status"] == "valid_local_configuration"
   assert "Pricing" in report["models"][0]["information"][0]
 
   # Checked for OpenCode, the same file is wrong.
@@ -375,7 +375,7 @@ def test_checker_accepts_the_file_of_a_self_hosted_model_with_four_facts(
 
   assert result.returncode == 0
   rows = {r["harness"]: r for r in report["models"][0]["harnesses"]}
-  assert rows["llm_agent"]["status"] != "configuration_error"
+  assert rows["bare"]["status"] != "configuration_error"
   assert rows["opencode"]["status"] == "not_configured"
   assert "capabilities.max_output_tokens" in rows["opencode"]["error"]
 
@@ -387,7 +387,7 @@ def test_checker_alias_and_native_cap_sources():
   assert result.returncode == 0
   assert report["models"][0]["alias"] == "gemini_3_1_pro_high"
   assert report["models"][0]["generation"]["thinking_level"] == "high"
-  _, report = run_check("--model", "gpt_5_6_sol", "--harness", "llm_agent")
+  _, report = run_check("--model", "gpt_5_6_sol", "--harness", "bare")
   assert report["models"][0]["advertised_limits"]["max_output_tokens"] == 128000
   assert (
       report["models"][0]["harnesses"][0]["request_limits"]["output"] == 128000
@@ -417,7 +417,7 @@ def test_checker_does_not_access_network_or_load_credentials(monkeypatch):
 
 def test_checker_reports_both_deployment_forms_and_the_default_profile():
   result, report = run_check(
-      "--file", EXAMPLES / "vllm-self-hosted.json", "--harness", "llm_agent"
+      "--file", EXAMPLES / "vllm-self-hosted.json", "--harness", "bare"
   )
   assert result.returncode == 0, result.stderr
   row = report["models"][0]["harnesses"][0]
@@ -430,7 +430,7 @@ def test_checker_reports_both_deployment_forms_and_the_default_profile():
       "--file",
       EXAMPLES / "vllm.json",
       "--harness",
-      "llm_agent",
+      "bare",
       "--vllm_profile",
       "hosted",
   )
@@ -442,7 +442,7 @@ def test_checker_reports_both_deployment_forms_and_the_default_profile():
 
 
 def test_checker_routes_openai_through_responses_on_every_harness():
-  for harness in ("llm_agent", "hermes", "openhands"):
+  for harness in ("bare", "hermes", "openhands"):
     result, report = run_check(
         "--file", EXAMPLES / "openai-responses.json", "--harness", harness
     )

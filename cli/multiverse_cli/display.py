@@ -377,7 +377,7 @@ class ProgressDisplay:
       runs: The (task setting, dataset reference, run name) of each run.
       eval_name: The --eval_name of the call, if one was given.
       action_model: The action model of the call.
-      harness: The harness of the call, or None for the built-in agent.
+      harness: The harness of the call, or None for the bare harness.
       viewer_address: The address of the result viewer of the call, if one
         runs.
       max_retries: The --max_retries of the call.
@@ -608,7 +608,7 @@ def evaluation_display(
     runs: The (task setting, dataset reference, run name) of each run.
     eval_name: The --eval_name of the call, if one was given.
     action_model: The action model of the call.
-    harness: The harness of the call, or None for the built-in agent.
+    harness: The harness of the call, or None for the bare harness.
     full_output: Whether --full_output was given.
     viewer_address: The address of the result viewer of the call, if one
       runs.

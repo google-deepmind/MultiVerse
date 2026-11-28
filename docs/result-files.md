@@ -99,7 +99,7 @@ version of the format described here (currently `1`).
 | --- | --- |
 | **Identity** | |
 | `schema_version` | Version of this format |
-| `sample_id`, `model_name`, `agent` | The case. `agent` is `llm_agent` for the built-in agent and `harness_agent` for an external harness |
+| `sample_id`, `model_name`, `agent` | The case. `agent` is `llm_agent` for the bare harness and `harness_agent` for an end-user harness |
 | `api_version`, `user_simulator_model`, `verifier_model`, `scored_at` | The API version of the simulated services, the two other models of the run, and when the case was scored |
 | `multiverse_inference_identity`, `multiverse_scoring_identity` | The settings the case was run and scored under. Resuming a run compares them to decide whether a stored result still applies |
 | `contamination_canary` | The canary of the task. See the [canary notice](../CANARY.md) |

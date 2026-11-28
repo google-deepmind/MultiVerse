@@ -29,7 +29,7 @@ sys.dont_write_bytecode = True
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 HARNESSES = (
-    "llm_agent",
+    "bare",
     "opencode",
     "openclaw",
     "hermes",
@@ -290,7 +290,7 @@ def check_registration(path, registration, harnesses, vllm_profile=None):
               " can use the SDK's thinking-budget mapping rather"
               " than a thinking-level field."
           )
-      elif harness == "llm_agent":
+      elif harness == "bare":
         if info.provider == "openai" and info.max_tokens is None:
           row["request_limits"]["output"] = None
           row["sources"][
@@ -429,15 +429,15 @@ def main(argv=None):
       )
   except (OSError, ValueError, TypeError) as error:
     report["errors"].append(str(error))
-  # A file is checked against the built-in agent and every harness, but it
-  # is wrong only for what it was checked for: the harnesses named with
+  # A file is checked against the bare harness and every end-user harness, but
+  # it is wrong only for what it was checked for: the harnesses named with
   # --harness, every harness of the shipped files with --all, and otherwise
-  # the built-in agent. A file that states too little for another harness,
+  # the bare harness. A file that states too little for another harness,
   # as a self-hosted model's file does for OpenCode, is told what to add.
   if args.harness or args.all:
     deciding = set(args.harness or HARNESSES)
   else:
-    deciding = {"llm_agent"}
+    deciding = {"bare"}
   for model in report["models"]:
     for row in model["harnesses"]:
       if (

@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Authoritative registry for supported external harness capabilities."""
+"""Authoritative registry of the harnesses and of the agent that runs each."""
 
 from __future__ import annotations
 
@@ -59,10 +59,30 @@ _HARNESS_DEFINITIONS = (
     ),
 )
 
-HARNESS_NAMES = tuple(definition.name for definition in _HARNESS_DEFINITIONS)
+# The end-user harnesses.
+END_USER_HARNESS_NAMES = tuple(
+    definition.name for definition in _HARNESS_DEFINITIONS
+)
 _HARNESS_BY_NAME = {
     definition.name: definition for definition in _HARNESS_DEFINITIONS
 }
+
+# The bare harness is a plain loop of model calls and tool calls. It is the
+# default of `multiverse eval --harness`. The evaluation code names an end-user
+# harness only, so a run under the bare harness has no harness name (None).
+BARE_HARNESS = "bare"
+
+# The agent that runs the model: the LLM agent under the bare harness, the
+# harness agent under an end-user harness.
+LLM_AGENT = "llm_agent"
+HARNESS_AGENT = "harness_agent"
+
+
+def agent_type(harness: str | None) -> str:
+  """Return the agent type of a run: the harness decides it, nothing else."""
+  if not harness or harness == BARE_HARNESS:
+    return LLM_AGENT
+  return HARNESS_AGENT
 
 
 def get_harness_definition(name: str) -> HarnessDefinition:
@@ -73,4 +93,12 @@ def get_harness_definition(name: str) -> HarnessDefinition:
     raise ValueError(f"Unknown harness type: {name}") from None
 
 
-__all__ = ["HARNESS_NAMES", "HarnessDefinition", "get_harness_definition"]
+__all__ = [
+    "BARE_HARNESS",
+    "HARNESS_AGENT",
+    "END_USER_HARNESS_NAMES",
+    "HarnessDefinition",
+    "LLM_AGENT",
+    "agent_type",
+    "get_harness_definition",
+]

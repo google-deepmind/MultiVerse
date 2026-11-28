@@ -24,8 +24,9 @@ named as `provider/model` without a file, for example
 | Reasoning between the calls of a task | Carried over |
 
 The defaults are stated in one file in the configurations folder,
-[`_default.json`](../multiverse/model_registry/configs/_default.json). Every agent reads them from it: the built-in
-agent, the user simulator, the verifiers, and the four harness integrations.
+[`_default.json`](../multiverse/model_registry/configs/_default.json).
+Everything that calls a model reads them from it: the bare harness, the user
+simulator, the verifiers, and the four end-user harness integrations.
 A model without a configuration is handled as a configuration that states
 only `alias`, `name` and `provider`, so the two cannot differ.
 
@@ -61,7 +62,7 @@ builds from the configurations, and these two have no default. With
 `--harness opencode`, a model without a configuration stops the command before
 the image build, with a message that names the two fields. OpenClaw, OpenHands
 and Hermes do not require a configuration: they read the same defaults as the
-built-in agent, and take the limits from their own model metadata.
+bare harness, and take the limits from their own model metadata.
 
 ## Quick start
 
@@ -398,10 +399,10 @@ uv run python tools/validate_model_config.py --all --json
 uv run python tools/validate_model_config.py --file multiverse/model_registry/configs/examples/anthropic-adaptive.json --harness openclaw --harness hermes
 ```
 
-The checker shows a file under the built-in agent and under every harness. It
-exits with an error only for what the file was checked for: the harnesses
-named with `--harness`, every harness with `--all`, and otherwise the built-in
-agent. A file that states too little for another harness is shown as
+The checker shows a file under the bare harness and under every end-user
+harness. It exits with an error only for what the file was checked for: the
+harnesses named with `--harness`, every harness with `--all`, and otherwise
+the bare harness. A file that states too little for another harness is shown as
 `not_configured` for it, with what to add: the file of a self-hosted model
 with its four facts, for example, lacks the output limit that OpenCode needs.
 
@@ -425,7 +426,7 @@ acceptance. Missing pricing is informational and does not prevent evaluation.
 
 | Mode | What is derived automatically, and what to check |
 | --- | --- |
-| Native `llm_agent` | Uses shared generation settings and sends the declared output cap, except to OpenRouter. |
+| Bare harness | Uses shared generation settings and sends the declared output cap, except to OpenRouter. |
 | OpenCode | Catalog metadata and standard provider reasoning options derive from shared settings. Every selected ID needs declared context/output limits. Responses replay settings generate the matching provider options. |
 | OpenClaw | Gateway registration, template mechanics, and supported modalities derive from the provider and the declared limits. Explicit endpoint overrides take precedence. OpenRouter models use the gateway's own context discovery and output budget. Manual thinking uses the gateway SDK's effort-to-budget mapping; the shared manual budget is not forwarded on that path, which the checker flags for external verification. |
 | Hermes | Anthropic declarations supply the thinking request format for each exact model ID. References without a configuration file (local overrides, unregistered IDs) are matched by model-name prefix. OpenRouter context uses live discovery. |

@@ -1194,7 +1194,7 @@ class TestMakeOpenhandsReasoningConfig(unittest.TestCase):
 
   def test_claude_ids_without_a_configuration_get_the_default_reasoning(self):
     # A model that no configuration describes runs with the default
-    # settings, under a harness as under the built-in agent: for Anthropic,
+    # settings, under a harness as under the bare harness: for Anthropic,
     # adaptive thinking at high effort. The format comes from the default
     # settings file, never from a guess on the model name.
     adaptive_high = {

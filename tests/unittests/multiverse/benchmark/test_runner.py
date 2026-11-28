@@ -2036,7 +2036,6 @@ class TestEvalNameDeveloperInstructionFlag(unittest.TestCase):
     return SimpleNamespace(
         input="/datasets/tasks.parquet",
         action_model="gemini_3_1_pro_high",
-        agent="harness_agent",
         harness="opencode",
         vllm_profile=None,
     )
@@ -4123,7 +4122,6 @@ class TestFilterSamples(unittest.TestCase):
         "input": "/datasets/tasks.parquet",
         "action_model": "vllm/model",
         "harness": None,
-        "agent": "llm_agent",
     }
     local = runner.generate_eval_name(
         SimpleNamespace(**base, vllm_profile="local")
@@ -4133,8 +4131,9 @@ class TestFilterSamples(unittest.TestCase):
     )
 
     self.assertNotEqual(local, hosted)
-    self.assertTrue(local.endswith("-llm-vllm-local"))
-    self.assertTrue(hosted.endswith("-llm-vllm-hosted"))
+    # Without an end-user harness the name says the bare harness.
+    self.assertTrue(local.endswith("-bare-vllm-local"))
+    self.assertTrue(hosted.endswith("-bare-vllm-hosted"))
 
   def test_duplicate_sample_ids_are_scheduled_once(self):
     from multiverse.benchmark import tasks as sample_extraction
@@ -5924,7 +5923,7 @@ class TestUpdateRunSnapshot(unittest.TestCase):
       self,
   ):
     """Such a model runs with the default settings and what the check request
-    found, under the built-in agent and under a harness alike. A result is
+    found, under the bare harness and under a harness alike. A result is
     reused only for the settings it was produced with."""
     from multiverse.benchmark import runner as runner_mod
     from multiverse.model_registry import model_config

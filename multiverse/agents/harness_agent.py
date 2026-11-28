@@ -12,10 +12,10 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Harness agent that delegates execution to an external harness (OpenCode or OpenClaw).
+"""Harness agent that delegates execution to an end-user harness (OpenCode or OpenClaw).
 
 The agent runs a whole turn inside one step():
-- Owns conversation context internally (the external harness maintains it)
+- Owns conversation context internally (the end-user harness maintains it)
 - Captures tool calls via harness server's call log
 - Returns complete response with tool_calls populated
 - Bypasses the iterative tool-calling loop in evaluate.py
@@ -157,7 +157,7 @@ def _raise_trace_control_request_error(
 
 
 class HarnessAgent(BaseAgent):
-  """Agent that delegates execution to an external harness (OpenCode or OpenClaw).
+  """Agent that delegates execution to an end-user harness (OpenCode or OpenClaw).
 
   The harness runs in a separate Docker container connected to a harness
   server (``multiverse.tool_server.harness_server``). This agent sends prompts,
@@ -417,7 +417,7 @@ class HarnessAgent(BaseAgent):
 
   def _requires_trusted_call_log(self) -> bool:
     """Whether a missing call log would invalidate native reconciliation."""
-    # Every supported external harness is reconciled against the independent
+    # Every supported end-user harness is reconciled against the independent
     # MultiVerse-server receipt. A missing receipt cannot mean "zero calls";
     # only a successfully fetched, explicitly empty list can establish that.
     return True
@@ -483,7 +483,7 @@ class HarnessAgent(BaseAgent):
   def _step_impl(
       self, conversation_history: List[Any], call_type: str = "default"
   ) -> Tuple[AIMessage, Dict[str, Any]]:
-    """Execute one turn through the external harness."""
+    """Execute one turn through the end-user harness."""
     del call_type
 
     # Reset per-step usage; each backend stashes the real numbers below.
@@ -492,7 +492,7 @@ class HarnessAgent(BaseAgent):
         "output_tokens": 0,
         "total_tokens": 0,
         "model_calls": 0,
-        # Before the external harness is invoked, zero calls is exact. If a
+        # Before the end-user harness is invoked, zero calls is exact. If a
         # trusted preflight such as call-log reset fails, preserve that zero
         # instead of fabricating the generic one-call fallback.
         "model_calls_complete": True,

@@ -113,7 +113,7 @@ def test_the_defaults_are_the_ones_of_the_default_settings_file(monkeypatch):
 
 
 def test_harness_adapters_read_the_same_record(monkeypatch):
-  """A harness asks for the reasoning that the built-in agent asks for."""
+  """A harness asks for the reasoning that the bare harness asks for."""
   from multiverse.utils import model_utils
 
   name = "anthropic/a-model-without-a-file"

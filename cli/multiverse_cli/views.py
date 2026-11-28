@@ -199,7 +199,7 @@ def _settings_line(progress: EvaluationProgress) -> Text | None:
 
 
 def _header(progress: EvaluationProgress, info: CallInfo) -> Panel:
-  agent = f"{info.harness} harness" if info.harness else "built-in agent"
+  agent = f"{info.harness} harness" if info.harness else "bare harness"
   lines = [
       Text.assemble(
           (_title(progress, info), "bold"),
@@ -915,9 +915,7 @@ def _entry(checked: dict, screen: _Screen) -> Panel:
   """The entry as a row of the leaderboard, with the reasons for its mark."""
   model = checked["model"]
   agent = (
-      f"{checked['harness']} harness"
-      if checked["harness"]
-      else "built-in agent"
+      f"{checked['harness']} harness" if checked["harness"] else "bare harness"
   )
   separator = " - " if screen.ascii_only else " · "
   lines = [

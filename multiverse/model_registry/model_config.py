@@ -1627,7 +1627,7 @@ def default_native_model_info(provider: str, model_name: str) -> ModelInfo:
 
   Such a model is a configuration that states only its name and provider:
   the record is built by the same code as a configuration file, so every
-  setting is the default of configs/_default.json. The built-in agent, the
+  setting is the default of configs/_default.json. The bare harness, the
   user simulator, the verifiers and every harness adapter read this record.
 
   The check request of `multiverse.providers.default_settings_check` finds what

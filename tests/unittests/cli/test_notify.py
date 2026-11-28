@@ -146,7 +146,7 @@ def test_cases_without_a_score_are_counted_with_the_retries_that_were_made():
       lines[0]
       == "⚠️ MultiVerse evaluation name: finished, 3 cases are not scored"
   )
-  assert lines[1] == "some_model, built-in agent, 1 min"
+  assert lines[1] == "some_model, bare harness, 1 min"
   # The pass count of a run with results of earlier starts is not known.
   assert lines[3] == (
       "⚠️ MT: 97/100 scored, 2 skipped, 1 ended with an error, after 2 retries"
@@ -168,7 +168,7 @@ def test_an_interrupted_call_says_where_it_stopped():
 
   assert _message(progress) == [
       "⏹️ MultiVerse evaluation name: interrupted",
-      "some_model, built-in agent, 3 h 12 min",
+      "some_model, bare harness, 3 h 12 min",
       "⏹️ ST: interrupted after 0 of 100 cases",
       "⏳ MT: not started",
   ]
@@ -203,7 +203,7 @@ def test_a_call_that_ended_before_its_first_run_names_the_step():
           "⚠️ MultiVerse evaluation name: did not start, it ended during the"
           " image build"
       ),
-      "some_model, built-in agent, under a minute",
+      "some_model, bare harness, under a minute",
   ]
   progress.images_built(1.0)
   assert "the check of the host dependencies" in _message(progress)[0]
@@ -212,7 +212,7 @@ def test_a_call_that_ended_before_its_first_run_names_the_step():
 def test_a_call_without_a_name_takes_the_name_its_runner_gave():
   progress = EvaluationProgress([(None, None)], 0.0)
   progress.start_run(1, 0.0)
-  progress.apply({**_started(2), "eval_name": "261128-ST-some_model-llm"}, 1.0)
+  progress.apply({**_started(2), "eval_name": "261128-ST-some_model-bare"}, 1.0)
   progress.apply(_complete(2, 1), 1.0)
   progress.finish_run(0, False, 2.0)
   progress.finish()
@@ -220,9 +220,11 @@ def test_a_call_without_a_name_takes_the_name_its_runner_gave():
   lines = _message(progress, eval_name=None)
 
   assert lines[0].startswith(
-      "🎉 MultiVerse evaluation 261128-ST-some_model-llm:"
+      "🎉 MultiVerse evaluation 261128-ST-some_model-bare:"
   )
-  assert lines[2] == "✅ 261128-ST-some_model-llm: 2/2 scored, 1 passed (50.0%)"
+  assert (
+      lines[2] == "✅ 261128-ST-some_model-bare: 2/2 scored, 1 passed (50.0%)"
+  )
 
 
 def test_a_call_whose_display_stopped_gives_only_its_exit_status():
@@ -231,7 +233,7 @@ def test_a_call_whose_display_stopped_gives_only_its_exit_status():
           "⚠️ MultiVerse evaluation name: ended with exit status 1; what its"
           " runs scored is in the output of the command"
       ),
-      "some_model, built-in agent, 3 h 12 min",
+      "some_model, bare harness, 3 h 12 min",
   ]
 
 
@@ -388,7 +390,7 @@ def test_the_start_of_a_call_is_one_line_with_what_it_evaluates():
       eval_name=None, action_model="a<b", harness=None
   ).split("\n") == [
       "🎬 MultiVerse evaluation: started",
-      "a&lt;b, built-in agent",
+      "a&lt;b, bare harness",
   ]
 
 
@@ -404,7 +406,7 @@ def test_the_notification_sends_a_message_at_the_start_and_one_at_the_end():
     send.assert_called_once_with(
         _URL,
         "🎬 MultiVerse evaluation name: started\n"
-        "some_model, built-in agent, ST MT",
+        "some_model, bare harness, ST MT",
     )
     notification.watch(_Display(progress))
 
@@ -412,7 +414,7 @@ def test_the_notification_sends_a_message_at_the_start_and_one_at_the_end():
   send.assert_called_with(
       _URL,
       "🎉 MultiVerse evaluation name: finished, every case is scored\n"
-      "some_model, built-in agent, 5 min\n"
+      "some_model, bare harness, 5 min\n"
       "✅ ST: 2/2 scored, 1 passed (50.0%)",
   )
 
@@ -564,7 +566,7 @@ def test_eval_sends_a_message_when_it_starts_and_one_when_it_has_ended():
   assert start_url == end_url == _URL
   assert start.split("\n") == [
       "🎬 MultiVerse evaluation name: started",
-      "some_model, built-in agent, ST MT",
+      "some_model, bare harness, ST MT",
   ]
   lines = end.split("\n")
   assert (

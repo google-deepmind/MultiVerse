@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Canonical whole-turn evidence shared by external harness backends."""
+"""Canonical whole-turn evidence shared by end-user harness backends."""
 
 from __future__ import annotations
 

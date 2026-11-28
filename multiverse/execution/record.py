@@ -103,9 +103,9 @@ def step_and_api_call_counts_from_history(history: List) -> tuple[int, int]:
 def agent_token_usage_from_history(history: List) -> Optional[Dict[str, Any]]:
   """Return the token usage of the agent's model calls, summed over history.
 
-  The built-in agent attaches the usage its provider reported to the `ai`
+  The bare harness attaches the usage its provider reported to the `ai`
   message of each call, so the sum always agrees with the logged trajectory.
-  The messages an external harness returns carry no usage, and a history
+  The messages an end-user harness returns carry no usage, and a history
   without any gives None: unknown, not zero. Calls that were retried after a
   failure are not in the history and are not counted.
   """

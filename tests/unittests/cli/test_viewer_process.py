@@ -261,7 +261,7 @@ def test_eval_without_a_name_starts_the_viewer_of_the_generated_name():
 
   assert result.exit_code == 0, result.output
   ((evaluation, _),) = _RecordingViewer.made
-  assert evaluation == runtime.generated_eval_name("some_model", "llm_agent")
+  assert evaluation == runtime.generated_eval_name("some_model", None)
   assert display.call_args.kwargs["viewer_address"] == "http://127.0.0.1:5000"
   assert run.called
 

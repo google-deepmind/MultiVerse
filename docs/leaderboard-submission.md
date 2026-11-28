@@ -7,8 +7,8 @@ a score file and a trajectory archive, and opens the pull request that adds
 the two files, and with them the entry, to the leaderboard. A submission
 needs a GitHub account and nothing else.
 
-An entry is one model under one harness: the built-in agent (`bare`) or one of
-the [external agent harnesses](harnesses.md).
+An entry is one model under one harness: the bare harness (`bare`) or one of
+the [end-user harnesses](harnesses.md).
 
 ## 1. Evaluate the validation set
 

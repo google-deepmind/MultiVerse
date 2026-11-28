@@ -766,7 +766,7 @@ def harness_startup_admission(
     wait_seconds: float | None = None,
     cancel_event=None,
 ) -> Iterator[None]:
-  """Hold one host-wide slot while an external harness stack starts.
+  """Hold one host-wide slot while an end-user harness stack starts.
 
   Capacity is dynamic by default: it starts conservative and adapts to
   observed startup evidence (see startup_capacity.py). Passing an explicit

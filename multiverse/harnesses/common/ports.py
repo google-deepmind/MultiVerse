@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Cross-process port-block reservations for external harness lifecycles."""
+"""Cross-process port-block reservations for end-user harness lifecycles."""
 
 from __future__ import annotations
 

@@ -20,6 +20,7 @@ import dataclasses
 import os
 from typing import Optional
 
+from multiverse.harnesses.common.registry import agent_type
 from multiverse.model_registry.model_config import validate_vllm_selection
 
 
@@ -130,7 +131,8 @@ class RunPlan:
         sample_selector=(
             None if sample_selector is None else str(sample_selector)
         ),
-        agent=str(args.agent),
+        # The harness decides the agent; no command line names it.
+        agent=agent_type(args.harness),
         harness=args.harness,
         action_models=(str(args.action_model),),
         user_simulator_model=str(args.user_simulator_model),

@@ -31,8 +31,8 @@ before any task, shows that at once:
 
 What the check finds is written as JSON (`--resolved_out`), and the launcher
 hands it to the run in `RESOLVED_DEFAULT_SETTINGS_ENV`, so that every request
-of the run uses the settings that were checked. The built-in agent and the
-harness adapters read the same record, so the check holds for both.
+of the run uses the settings that were checked. The bare harness and the
+end-user harness adapters read the same record, so the check holds for both.
 
 The context window and the output limit of a model are facts about the model
 and have no default. OpenCode cannot run a model without them, so a model
@@ -433,7 +433,7 @@ def opencode_limits_message(model_name: str) -> Optional[str]:
         " this model that states capabilities.context_window and"
         " capabilities.max_output_tokens: copy"
         f" multiverse/model_registry/configs/examples/{example}, and see"
-        " multiverse/model_registry/configs/README.md. The built-in agent and"
+        " multiverse/model_registry/configs/README.md. The bare harness and"
         " the other harnesses do not need the two limits."
     )
   return None

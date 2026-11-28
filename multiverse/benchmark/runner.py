@@ -82,7 +82,7 @@ from multiverse.harnesses.common.lifecycle import MULTIVERSE_RUN_OWNER_VERSION
 from multiverse.harnesses.common.lifecycle import MULTIVERSE_RUN_PID
 from multiverse.harnesses.common.lifecycle import MULTIVERSE_RUN_STARTTIME
 from multiverse.harnesses.common.lifecycle import runtime_image_metadata
-from multiverse.harnesses.common.registry import HARNESS_NAMES
+from multiverse.harnesses.common.registry import END_USER_HARNESS_NAMES
 from multiverse.harnesses.common.startup_admission import admission_policy_metadata
 from multiverse.model_registry.model_config import canonical_model_name
 from multiverse.model_registry.model_config import capture_model_catalog_snapshot
@@ -1325,7 +1325,7 @@ def generate_eval_name(args):
   )
   return generated_eval_name(
       args.action_model,
-      getattr(args, "harness", None) or getattr(args, "agent", "") or "",
+      getattr(args, "harness", None),
       dataset=sample_extraction.dataset_name(input_path),
       vllm_profile=getattr(args, "vllm_profile", None),
       instructions_in_user_turn=(
@@ -4089,14 +4089,6 @@ if __name__ == "__main__":
       help="Docker image tag to use",
   )
   parser.add_argument(
-      "--agent",
-      default="llm_agent",
-      help=(
-          "Agent type to use for evaluation: llm_agent, or harness_agent"
-          " with --harness."
-      ),
-  )
-  parser.add_argument(
       "--action_model",
       required=True,
       help=(
@@ -4202,8 +4194,11 @@ if __name__ == "__main__":
       "--harness",
       type=str,
       default=None,
-      choices=HARNESS_NAMES,
-      help="External harness type. Manages harness lifecycle per sample.",
+      choices=END_USER_HARNESS_NAMES,
+      help=(
+          "End-user harness that runs the action model; its lifecycle is"
+          " managed per sample. Default: the bare harness."
+      ),
   )
   parser.add_argument(
       "--input",

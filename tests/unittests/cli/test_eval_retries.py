@@ -365,7 +365,7 @@ def test_only_the_first_start_deletes_results_with_force():
 def test_a_retry_continues_the_name_that_the_command_generated():
   # Without --eval_name the command names the evaluation once, after the
   # date among other things, and every retry runs under that name.
-  generated = runtime.generated_eval_name("some_model", "llm_agent")
+  generated = runtime.generated_eval_name("some_model", None)
   result, run, _ = _invoke_eval(
       ["--settings", "ST", "--max_retries", "1"],
       _runner([
