@@ -50,7 +50,7 @@ dependencies = [
   "langchain_openai==0.3.30",
   "langchain_anthropic==0.3.19",
   "deepdiff==8.6.0",
-  "wcmatch==10.1",
+  "wcmatch==11.2",
   "rfc3339_validator==0.1.4",
   "icalendar==7.0.3",
   "reportlab==4.4.4",
