@@ -129,8 +129,8 @@ For an existing local or external vLLM server, a JSON file with `provider:
 It does not register a server profile with the secured deployment controller.
 The [Qwen3-1.7B test model](vllm-qwen3-1.7b-e2e.json) uses this form because
 its 65,536-token test server needs Hugging Face overrides the controller does
-not support. Select its endpoint with `--vllm_profile local` and the
-`LOCAL_VLLM_*` environment variables.
+not support. Its endpoint is the `local` profile, which is the default: no
+`--vllm_profile` is needed.
 
 Copy [the vLLM template](examples/vllm.json) into this directory. Its pinned
 SmolLM3 revision is a concrete example; choose server limits and parsers that
@@ -148,14 +148,17 @@ fail validation rather than being silently discarded. Variants share the same
 server settings and may override supported evaluation settings.
 
 ```sh
-uv run python tools/validate_model_config.py --file path/to/model.json --vllm_profile local
+uv run python tools/validate_model_config.py --file path/to/model.json
 multiverse eval --action_models example_local_model --user_simulator_model example_local_model \
-  --verifier_model example_local_model --vllm_profile local \
+  --verifier_model example_local_model \
   --input hf://datasets/google/MultiVerse@v1.1.0/data/ST
 ```
 
-Set `LOCAL_VLLM_API_BASE` and `LOCAL_VLLM_API_KEY` in the runner environment
-for `--vllm_profile local`, or the `HOSTED_VLLM_*` variables for `hosted` (see
+A vLLM model runs with the `local` access profile unless `--vllm_profile
+hosted` is given. The `local` endpoint is `LOCAL_VLLM_API_BASE`; when that
+variable is unset or empty it is `http://127.0.0.1:8777/v1`. Set
+`LOCAL_VLLM_API_KEY` only for a server started with `--api-key`. The `hosted`
+profile reads the `HOSTED_VLLM_*` variables and has no default endpoint (see
 the [deployment guide](../../../tools/vllm/README.md)).
 
 Only top-level JSON files are discovered. API and vLLM documents can sit side by

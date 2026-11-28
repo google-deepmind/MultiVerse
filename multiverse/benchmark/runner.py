@@ -4129,8 +4129,9 @@ if __name__ == "__main__":
       choices=("local", "hosted"),
       default=None,
       help=(
-          "Routing/trust profile for all vllm/<model> references. Required"
-          " when any action, user simulator, or verifier model uses vllm/."
+          "Routing/trust profile for every vLLM model in this run. Default:"
+          " local when an action, user simulator, or verifier model is a vLLM"
+          " model. hosted is used only when given."
       ),
   )
   parser.add_argument(

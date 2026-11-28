@@ -133,7 +133,9 @@ def test_both_readers_reject_invalid_declarations(tmp_path, update, field):
         ("hosted", "HOSTED_VLLM_API_KEY", "HOSTED_VLLM_API_BASE"),
     ],
 )
-def test_registered_alias_and_wire_bind_same_route(profile, key, base):
+def test_registered_alias_and_wire_bind_same_route(
+    profile, key, base, monkeypatch
+):
   alias = "vllm_qwen3_6_35b_a3b"
   wire = "vllm/qwen3.6-35b-a3b"
   models.validate_vllm_selection([alias], profile)
@@ -143,8 +145,11 @@ def test_registered_alias_and_wire_bind_same_route(profile, key, base):
   assert first.api_key_env == key
   assert first.api_base_env == base
   assert first.provider_contract_version == 1
-  with pytest.raises(ValueError, match="profile"):
-    models.get_model_configuration(alias)
+  # Without a profile, in the argument or the environment, both are local.
+  monkeypatch.delenv("MULTIVERSE_VLLM_PROFILE", raising=False)
+  local = models.get_model_configuration(alias, vllm_profile="local")
+  assert models.get_model_configuration(alias) == local
+  assert models.get_model_configuration(wire) == local
 
 
 def test_client_only_vllm_registration_keeps_transport_validation(tmp_path):
@@ -218,13 +223,15 @@ alias = 'vllm_qwen3_6_35b_a3b'
 for selected in ([alias], ['gpt_4o', alias], ['gpt_4o', 'gpt_4o', alias]):
   for profile in ('local', 'hosted'):
     assert _validate_vllm_cli_selection(selected, profile) == profile
-  try:
-    _validate_vllm_cli_selection(selected, None)
-  except UsageError as error:
-    assert 'requires --vllm_profile' in str(error)
-  else:
-    raise AssertionError('missing profile was accepted')
+  assert _validate_vllm_cli_selection(selected, None) == 'local'
+assert _validate_vllm_cli_selection(['vllm/served-model'], None) == 'local'
 assert _validate_vllm_cli_selection(['gpt_4o'], None) is None
+try:
+  _validate_vllm_cli_selection(['gpt_4o'], 'local')
+except UsageError as error:
+  assert 'requires at least one' in str(error)
+else:
+  raise AssertionError('a profile without a vLLM model was accepted')
 """
   result = subprocess.run(
       [sys.executable, "-I", "-c", script],

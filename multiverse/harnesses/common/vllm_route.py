@@ -24,6 +24,7 @@ from typing import TYPE_CHECKING
 
 from multiverse.credentials.rotation import credential_pool_fingerprint
 from multiverse.credentials.rotation import resolve_api_keys
+from multiverse.credentials.views import resolve_vllm_api_base
 from multiverse.credentials.views import validate_vllm_base
 from multiverse.models.model_config import get_model_api_key
 from multiverse.models.model_config import get_model_configuration
@@ -77,6 +78,8 @@ def resolve_vllm_harness_route(
     key = get_model_api_key(action_model) or ""
     base = os.environ.get(info.api_base_env or "", "")
     keys = resolve_api_keys(info.api_key_env)
+  # One rule for every source: an unset local endpoint is the default one.
+  base = resolve_vllm_api_base(info.vllm_profile, info.api_base_env, base)
   validate_vllm_base(base, info.vllm_profile)
   if not key and info.vllm_profile == "hosted":
     raise ValueError(

@@ -127,7 +127,10 @@ def test_vllm_profile_is_frozen_and_applies_to_every_model_role():
 @pytest.mark.parametrize(
     ("models", "profile", "message"),
     (
-        (("vllm/model",), None, "requires"),
+        # A plan records the resolved profile. The runner resolves the
+        # default (local) before it builds the plan, so a vLLM run can never
+        # be recorded without one.
+        (("vllm/model",), None, "already be normalized"),
         (("model",), "hosted", "requires at least one"),
         (("local_vllm/model",), None, "unsupported vLLM prefix"),
         (("hosted_vllm/model",), "hosted", "unsupported vLLM prefix"),

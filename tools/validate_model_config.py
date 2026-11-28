@@ -165,9 +165,11 @@ def check_registration(path, registration, harnesses, vllm_profile=None):
     try:
       if info.transport == "vllm":
         row["status"] = "external_verification_required"
+        # The local profile is the default and needs no option.
         row["selection"] = (
-            f"{registration.alias} --vllm_profile"
-            f" {vllm_profile or 'local|hosted'}"
+            f"{registration.alias} --vllm_profile hosted"
+            if vllm_profile == "hosted"
+            else registration.alias
         )
         row["notes"].append(
             "Static configuration only; endpoint readiness and tool calling"

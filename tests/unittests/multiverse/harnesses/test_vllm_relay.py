@@ -25,6 +25,8 @@ from unittest.mock import Mock
 
 import pytest
 
+from multiverse.credentials.views import DEFAULT_LOCAL_VLLM_API_BASE
+from multiverse.harnesses.common.vllm_route import resolve_vllm_harness_route
 from multiverse.harnesses.openclaw import vllm_relay
 from multiverse.llm.provider_proxy import create_vllm_capacity_proxy
 
@@ -170,6 +172,34 @@ def test_relay_binds_owned_gateway_and_closes_its_thread_and_listener(
     relay.close()
   assert not relay._thread.is_alive()
   assert server.socket.fileno() == -1
+
+
+def test_relay_forwards_to_the_default_local_endpoint_when_none_is_set(
+    monkeypatch,
+):
+  monkeypatch.setenv("MULTIVERSE_VLLM_PROFILE", "local")
+  monkeypatch.setattr(
+      vllm_relay,
+      "run_docker",
+      lambda *a, **k: SimpleNamespace(stdout=json.dumps([_network()])),
+  )
+  server = ThreadingHTTPServer(("127.0.0.1", 0), lambda *args: None)
+  server.close_active_requests = lambda timeout_seconds: None
+  create = Mock(return_value=server)
+  monkeypatch.setattr(vllm_relay, "create_vllm_capacity_proxy", create)
+  # The frozen environment of a run that left LOCAL_VLLM_API_BASE unset.
+  route = resolve_vllm_harness_route(
+      "vllm/qwen3-1.7b-e2e", provider_environment={}
+  )
+  relay = vllm_relay.start_vllm_bridge_relay(
+      isolation=SimpleNamespace(trusted_network_id="owned-network"),
+      route=route,
+      port=7104,
+  )
+  try:
+    assert create.call_args.kwargs["api_base"] == DEFAULT_LOCAL_VLLM_API_BASE
+  finally:
+    relay.close()
 
 
 def test_relay_close_cancels_accepted_incomplete_requests():

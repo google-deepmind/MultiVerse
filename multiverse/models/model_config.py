@@ -226,6 +226,9 @@ _HERMES_ANTICIPATED_ADAPTIVE_ONLY_PREFIXES = (
 
 VLLM_PROFILE_ENV = "MULTIVERSE_VLLM_PROFILE"
 VLLM_PROFILES = frozenset({"local", "hosted"})
+# The profile of a vLLM model when none is given: the user's own endpoint.
+# The attested hosted profile is used only when it is asked for.
+DEFAULT_VLLM_PROFILE = "local"
 _UNSUPPORTED_VLLM_PROVIDERS = frozenset({"local_vllm", "hosted_vllm"})
 _NATIVE_PROVIDER_PREFIXES = {
     "anthropic": "anthropic",
@@ -1442,7 +1445,12 @@ def validate_vllm_selection(
     *,
     value_for_name: Optional[Callable[[str], Optional[str]]] = None,
 ) -> Optional[str]:
-  """Validate the public vLLM syntax before any model/client is resolved."""
+  """Validate the public vLLM syntax before any model/client is resolved.
+
+  Returns the profile of the run: the given one, `DEFAULT_VLLM_PROFILE` when a
+  vLLM model is selected and no profile is given, or None when no vLLM model
+  is selected.
+  """
   for model_name in dict.fromkeys(model_names):
     validate_vertex_disabled_for_model(
         model_name, value_for_name=value_for_name
@@ -1478,9 +1486,7 @@ def validate_vllm_selection(
       except ValueError:
         pass
   if generic_refs and normalized_profile is None:
-    raise ValueError(
-        "vllm/<model> requires --vllm_profile local or --vllm_profile hosted"
-    )
+    return DEFAULT_VLLM_PROFILE
   if normalized_profile is not None and not generic_refs:
     raise ValueError(
         "--vllm_profile requires at least one vllm/<model> reference"
@@ -1491,7 +1497,11 @@ def validate_vllm_selection(
 def _vllm_route_settings(profile: str) -> tuple[str, str]:
   if profile == "local":
     return ("LOCAL_VLLM_API_KEY", "LOCAL_VLLM_API_BASE")
-  return ("HOSTED_VLLM_API_KEY", "HOSTED_VLLM_API_BASE")
+  if profile == "hosted":
+    return ("HOSTED_VLLM_API_KEY", "HOSTED_VLLM_API_BASE")
+  raise ValueError(
+      "vLLM profile must be one of: " + ", ".join(sorted(VLLM_PROFILES))
+  )
 
 
 @dataclass(frozen=True)
@@ -1505,9 +1515,7 @@ class _ModelReference:
   litellm_model_name: Optional[str] = None
 
 
-def _parse_model_reference(
-    model_name: str, vllm_profile: Optional[str]
-) -> _ModelReference:
+def _parse_model_reference(model_name: str) -> _ModelReference:
   """Parse one model reference without changing case in the served model id."""
   if not isinstance(model_name, str) or not model_name.strip():
     raise ValueError("Model reference must be a non-empty string")
@@ -1529,10 +1537,6 @@ def _parse_model_reference(
   if prefix == "vllm":
     if not _has_served_model(served_name):
       raise ValueError("vLLM model references must be 'vllm/<model>'")
-    if vllm_profile is None:
-      raise ValueError(
-          "vllm/<model> requires an explicit local or hosted vLLM profile"
-      )
     return _ModelReference(
         lookup_key=f"vllm/{served_name}",
         provider="vllm",
@@ -1588,11 +1592,7 @@ def _parse_model_reference(
   )
 
 
-def _bind_vllm_route(info: ModelInfo, profile: Optional[str]) -> ModelInfo:
-  if profile is None:
-    raise ValueError(
-        "vllm models require an explicit local or hosted vLLM profile"
-    )
+def _bind_vllm_route(info: ModelInfo, profile: str) -> ModelInfo:
   key_env, base_env = _vllm_route_settings(profile)
   return replace(
       info,
@@ -1769,9 +1769,15 @@ def _get_model_configuration_cached(
   1. Check built-in Model enum.
   2. Check optional models.json file.
   3. Fallback to a default ModelInfo for unknown models.
+
+  A vLLM model with no profile given is bound to `DEFAULT_VLLM_PROFILE`.
   """
   print(f"Resolving model configuration for: {model_name}")
-  reference = _parse_model_reference(model_name, vllm_profile)
+  # The profile a vLLM route is bound to. `vllm_profile` itself stays as it
+  # was given: it is part of this function's cache key, and a model of
+  # another transport has no profile.
+  vllm_route_profile = vllm_profile or DEFAULT_VLLM_PROFILE
+  reference = _parse_model_reference(model_name)
 
   # Layer 1: Check built-in Model enum
   try:
@@ -1781,7 +1787,7 @@ def _get_model_configuration_cached(
     info = None
   if info is not None:
     return (
-        _bind_vllm_route(info, vllm_profile)
+        _bind_vllm_route(info, vllm_route_profile)
         if info.transport == "vllm"
         else info
     )
@@ -1790,7 +1796,7 @@ def _get_model_configuration_cached(
   if reference.transport == "vllm":
     for info in ModelConfig.MODEL_CONFIGS.values():
       if info.provider == "vllm" and info.name == reference.model_name:
-        return _bind_vllm_route(info, vllm_profile)
+        return _bind_vllm_route(info, vllm_route_profile)
 
   # Layer 2: Check the run-bound catalog, or the file for manual callers.
   frozen_catalog = os.environ.get(MODEL_CATALOG_SNAPSHOT_ENV)
@@ -1876,11 +1882,7 @@ def _get_model_configuration_cached(
               " supported native provider"
           )
         name = model_data.get("name", default_name)
-        route_profile = vllm_profile if transport == "vllm" else None
-        if transport == "vllm" and route_profile is None:
-          raise ValueError(
-              "vLLM models require an explicit local or hosted vLLM profile"
-          )
+        route_profile = vllm_route_profile if transport == "vllm" else None
         default_key_env = PROVIDER_API_KEY_ENVS.get(provider, "not_needed")
         default_base_env = None
         if transport == "vllm":
@@ -1952,7 +1954,7 @@ def _get_model_configuration_cached(
 
   # Layer 3a: vLLM is one transport with an explicit routing/trust profile.
   if reference.transport == "vllm":
-    key_env, base_env = _vllm_route_settings(vllm_profile)
+    key_env, base_env = _vllm_route_settings(vllm_route_profile)
     return ModelInfo(
         name=reference.model_name,
         provider="vllm",
@@ -1962,7 +1964,7 @@ def _get_model_configuration_cached(
         default_temperature=1.0,
         max_tokens=None,
         transport="vllm",
-        vllm_profile=vllm_profile,
+        vllm_profile=vllm_route_profile,
     )
 
   # Layer 3b: LiteLLM is opt-in and keeps its inner provider/model reference.
@@ -2029,7 +2031,11 @@ def _reject_vertex_model_configuration(
 def get_model_configuration(
     model_name: str, *, vllm_profile: Optional[str] = None
 ) -> ModelInfo:
-  """Resolve a model using an explicit transport and optional vLLM profile."""
+  """Resolve a model using an explicit transport and optional vLLM profile.
+
+  The vLLM profile is the given one, else the one in `VLLM_PROFILE_ENV`, else
+  `DEFAULT_VLLM_PROFILE`.
+  """
   reject_vertex_model_reference(model_name)
   profile = normalize_vllm_profile(
       vllm_profile
@@ -2163,9 +2169,8 @@ def canonical_model_dir_name(
   try:
     info = get_model_configuration(model, vllm_profile=vllm_profile)
   except ValueError:
-    # Reserved or unsupported prefixes and a missing vLLM profile are
-    # configuration errors. Never turn them into apparently valid result
-    # directories.
+    # Reserved or unsupported prefixes are configuration errors. Never turn
+    # them into apparently valid result directories.
     raise
   except Exception:
     return bind_vllm_route(model.replace("/", "_"), action_is_vllm=False)

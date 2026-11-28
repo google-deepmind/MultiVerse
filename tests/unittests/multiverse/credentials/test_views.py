@@ -32,8 +32,12 @@ from multiverse.credentials.environment import VertexRoutingUnsupportedError
 from multiverse.credentials.rotation import resolve_api_keys
 from multiverse.credentials.views import create_credential_snapshot
 from multiverse.credentials.views import credential_snapshot_scope
+from multiverse.credentials.views import DEFAULT_LOCAL_VLLM_API_BASE
+from multiverse.credentials.views import DEFAULT_LOCAL_VLLM_PORT
 from multiverse.credentials.views import get_active_credential_snapshot
 from multiverse.credentials.views import install_credential_snapshot
+from multiverse.credentials.views import resolve_vllm_api_base
+from multiverse.credentials.views import validate_vllm_base
 from multiverse.llm.provider_capacity import capacity_policy_environment
 from multiverse.models.model_config import ModelConfig
 
@@ -771,16 +775,150 @@ def test_vllm_hosted_profile_freezes_selected_route_key_and_profile(tmp_path):
     snapshot.cleanup()
 
 
-def test_vllm_snapshot_requires_explicit_profile(tmp_path):
+def test_vllm_snapshot_without_a_profile_is_local(tmp_path):
   source = tmp_path / ".env"
   _write_env(
       source,
-      "LOCAL_VLLM_API_BASE=http://127.0.0.1:8777/v1\n",
+      "LOCAL_VLLM_API_BASE=http://127.0.0.1:8779/v1\n"
+      "HOSTED_VLLM_API_KEY=unselected-hosted-key\n"
+      "HOSTED_VLLM_API_BASE=http://127.0.0.1:8778/v1\n",
   )
 
-  with pytest.raises(ValueError, match="requires --vllm_profile"):
-    create_credential_snapshot(
+  snapshot = create_credential_snapshot(
+      ["vllm/arbitrary-model"], env_path=source, environ={}
+  )
+  try:
+    assert snapshot.value("MULTIVERSE_VLLM_PROFILE") == "local"
+    assert snapshot.api_base_for_model("vllm/arbitrary-model") == (
+        "http://127.0.0.1:8779/v1"
+    )
+    assert snapshot.value("HOSTED_VLLM_API_BASE") == ""
+  finally:
+    snapshot.cleanup()
+
+
+def test_resolve_vllm_api_base_defaults_only_the_local_setting():
+  default = DEFAULT_LOCAL_VLLM_API_BASE
+  assert default == "http://127.0.0.1:8777/v1"
+  assert default == f"http://127.0.0.1:{DEFAULT_LOCAL_VLLM_PORT}/v1"
+  validate_vllm_base(default, "local")
+  for unset in (None, "", "   "):
+    assert resolve_vllm_api_base("local", "LOCAL_VLLM_API_BASE", unset) == (
+        default
+    )
+    # The hosted profile, and an endpoint setting a record names itself,
+    # have no default: the caller reports them as missing.
+    assert resolve_vllm_api_base("hosted", "HOSTED_VLLM_API_BASE", unset) == ""
+    assert resolve_vllm_api_base("hosted", "LOCAL_VLLM_API_BASE", unset) == ""
+    assert resolve_vllm_api_base("local", "CUSTOM_VLLM_BASE", unset) == ""
+    assert resolve_vllm_api_base(None, "LOCAL_VLLM_API_BASE", unset) == ""
+  configured = "http://127.0.0.1:18777/v1/"
+  for profile, name in (
+      ("local", "LOCAL_VLLM_API_BASE"),
+      ("hosted", "HOSTED_VLLM_API_BASE"),
+  ):
+    assert resolve_vllm_api_base(profile, name, configured) == configured
+
+
+@pytest.mark.parametrize(
+    "env_text",
+    ["", "LOCAL_VLLM_API_BASE=\n", 'LOCAL_VLLM_API_BASE="  "\n'],
+    ids=["unset", "empty", "blank"],
+)
+def test_vllm_local_profile_defaults_the_endpoint(tmp_path, env_text):
+  source = tmp_path / ".env"
+  _write_env(source, env_text)
+  explicit_source = tmp_path / "explicit.env"
+  _write_env(
+      explicit_source, f"LOCAL_VLLM_API_BASE={DEFAULT_LOCAL_VLLM_API_BASE}\n"
+  )
+  model_name = "vllm/arbitrary-model"
+
+  snapshot = create_credential_snapshot(
+      [model_name], env_path=source, environ={}
+  )
+  explicit = create_credential_snapshot(
+      [model_name], env_path=explicit_source, environ={}, vllm_profile="local"
+  )
+  try:
+    assert snapshot.api_base_for_model(model_name) == (
+        DEFAULT_LOCAL_VLLM_API_BASE
+    )
+    # The effective endpoint is what every reader of the snapshot gets: the
+    # frozen environment, the evaluation container's env file, and the route
+    # fingerprint, which is the same as when the default is written out.
+    view = snapshot.view_for_model(model_name)
+    assert dict(view.environment) == {
+        "LOCAL_VLLM_API_BASE": DEFAULT_LOCAL_VLLM_API_BASE,
+        "MULTIVERSE_VLLM_PROFILE": "local",
+    }
+    assert dict(view.environment) == dict(
+        explicit.view_for_model(model_name).environment
+    )
+    assert f"LOCAL_VLLM_API_BASE={DEFAULT_LOCAL_VLLM_API_BASE}\n" in Path(
+        view.env_file
+    ).read_text(encoding="utf-8")
+    fingerprint = snapshot.route_fingerprint_for_model(model_name)
+    assert fingerprint is not None
+    assert fingerprint == explicit.route_fingerprint_for_model(model_name)
+    assert snapshot.scoring_route_fingerprint_for_model(model_name) == (
+        explicit.scoring_route_fingerprint_for_model(model_name)
+    )
+  finally:
+    snapshot.cleanup()
+    explicit.cleanup()
+
+
+def test_installed_local_default_reaches_the_process_environment(tmp_path):
+  source = tmp_path / ".env"
+  _write_env(source, "")
+  with credential_snapshot_scope():
+    snapshot = create_credential_snapshot(
         ["vllm/arbitrary-model"], env_path=source, environ={}
+    )
+    install_credential_snapshot(snapshot)
+    assert os.environ["LOCAL_VLLM_API_BASE"] == DEFAULT_LOCAL_VLLM_API_BASE
+    assert os.environ["MULTIVERSE_VLLM_PROFILE"] == "local"
+
+
+def test_vllm_hosted_profile_has_no_default_endpoint(tmp_path):
+  source = tmp_path / ".env"
+  _write_env(source, "HOSTED_VLLM_API_KEY=inference-token\n")
+
+  with pytest.raises(
+      ValueError, match="missing runtime setting.*HOSTED_VLLM_API_BASE"
+  ):
+    create_credential_snapshot(
+        ["vllm/arbitrary-model"],
+        env_path=source,
+        environ={},
+        vllm_profile="hosted",
+    )
+
+
+def test_vllm_record_with_its_own_endpoint_setting_has_no_default(tmp_path):
+  source = tmp_path / ".env"
+  _write_env(source, "")
+  model_info = SimpleNamespace(
+      provider="vllm",
+      api_key_env="LOCAL_VLLM_API_KEY",
+      api_base_env="CUSTOM_VLLM_BASE",
+      transport="vllm",
+      vllm_profile="local",
+  )
+
+  with (
+      mock.patch(
+          "multiverse.models.model_config.get_model_configuration",
+          return_value=model_info,
+      ),
+      pytest.raises(ValueError, match="missing runtime setting.*CUSTOM_VLLM"),
+  ):
+    create_credential_snapshot(
+        ["vllm/arbitrary-model"],
+        env_path=source,
+        environ={},
+        vllm_profile="local",
     )
 
 

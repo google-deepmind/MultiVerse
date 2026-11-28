@@ -23,6 +23,7 @@ from typing import Union
 from multiverse.credentials.environment import require_vertex_disabled
 from multiverse.credentials.rotation import resolve_api_keys
 from multiverse.credentials.views import get_active_credential_snapshot
+from multiverse.credentials.views import resolve_vllm_api_base
 from multiverse.credentials.views import validate_vllm_base
 from multiverse.exceptions import SetupInfrastructureError
 from multiverse.llm.anthropic_client import AnthropicClient
@@ -282,7 +283,9 @@ class ModelFactory:
               ),
           )
         api_base_env = api_base_env.strip()
-        api_base = os.getenv(api_base_env)
+        api_base = resolve_vllm_api_base(
+            profile, api_base_env, os.getenv(api_base_env)
+        )
         if not api_base:
           raise SetupInfrastructureError(
               error_kind="missing_endpoint",

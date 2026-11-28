@@ -765,9 +765,38 @@ class TestGetModelConfiguration(unittest.TestCase):
     self.assertIsNone(info.max_tokens)
     self.assertEqual(info.transport, "vllm")
 
-  def test_vllm_requires_profile(self):
-    with self.assertRaisesRegex(ValueError, "explicit local or hosted"):
-      get_model_configuration("vllm/qwen3.6-35b-a3b-fp8")
+  def test_vllm_without_a_profile_is_local(self):
+    with patch.dict(os.environ):
+      os.environ.pop("MULTIVERSE_VLLM_PROFILE", None)
+      for reference in ("vllm/qwen3.6-35b-a3b-fp8", "vllm/arbitrary-model"):
+        with self.subTest(reference=reference):
+          info = get_model_configuration(reference)
+          self.assertEqual(info.transport, "vllm")
+          self.assertEqual(info.vllm_profile, "local")
+          self.assertEqual(info.api_key_env, "LOCAL_VLLM_API_KEY")
+          self.assertEqual(info.api_base_env, "LOCAL_VLLM_API_BASE")
+          self.assertEqual(
+              info, get_model_configuration(reference, vllm_profile="local")
+          )
+
+  def test_vllm_profile_from_the_environment_wins_over_the_default(self):
+    with patch.dict(os.environ, {"MULTIVERSE_VLLM_PROFILE": "hosted"}):
+      info = get_model_configuration("vllm/qwen3.6-35b-a3b-fp8")
+      explicit = get_model_configuration(
+          "vllm/qwen3.6-35b-a3b-fp8", vllm_profile="local"
+      )
+
+    self.assertEqual(info.vllm_profile, "hosted")
+    self.assertEqual(info.api_base_env, "HOSTED_VLLM_API_BASE")
+    self.assertEqual(explicit.vllm_profile, "local")
+
+  def test_profile_default_does_not_bind_other_transports(self):
+    with patch.dict(os.environ):
+      os.environ.pop("MULTIVERSE_VLLM_PROFILE", None)
+      info = get_model_configuration("openai/gpt-new")
+
+    self.assertEqual(info.transport, "native")
+    self.assertIsNone(info.vllm_profile)
 
   def test_unsupported_vllm_prefixes_are_rejected_not_aliased(self):
     for prefix in ("local_vllm", "hosted_vllm", "LOCAL_VLLM"):
@@ -904,15 +933,40 @@ class TestGetModelConfiguration(unittest.TestCase):
       )
 
   def test_invalid_vllm_references_never_become_result_directories(self):
-    with self.assertRaisesRegex(ValueError, "explicit local or hosted"):
-      canonical_model_dir_name("vllm/model")
     with self.assertRaisesRegex(ValueError, "unsupported vLLM prefix"):
       canonical_model_dir_name("local_vllm/model", vllm_profile="local")
+    with self.assertRaisesRegex(ValueError, "must be 'vllm/<model>'"):
+      canonical_model_dir_name("vllm/")
+
+  def test_vllm_result_directory_without_a_profile_is_the_local_one(self):
+    with patch.dict(os.environ):
+      os.environ.pop("MULTIVERSE_VLLM_PROFILE", None)
+      self.assertEqual(
+          canonical_model_dir_name("vllm/model"),
+          canonical_model_dir_name("vllm/model", vllm_profile="local"),
+      )
+      self.assertEqual(
+          canonical_model_dir_name("vllm/model"), "vllm_local_model"
+      )
+
+  def test_validate_vllm_selection_defaults_to_local(self):
+    self.assertEqual(validate_vllm_selection(["vllm/model"], None), "local")
+    self.assertEqual(
+        validate_vllm_selection(["vllm_qwen3_6_35b_a3b"], None), "local"
+    )
+    self.assertEqual(
+        validate_vllm_selection(
+            ["openai/model", "gemini_3_flash", "vllm/model"], None
+        ),
+        "local",
+    )
+    self.assertEqual(
+        validate_vllm_selection(["vllm/model"], "hosted"), "hosted"
+    )
+    self.assertIsNone(validate_vllm_selection(["openai/model"], None))
 
   def test_validate_vllm_selection_is_fail_closed(self):
     self.assertEqual(validate_vllm_selection(["vllm/model"], "LOCAL"), "local")
-    with self.assertRaisesRegex(ValueError, "requires --vllm_profile"):
-      validate_vllm_selection(["vllm/model"], None)
     with self.assertRaisesRegex(ValueError, "requires at least one"):
       validate_vllm_selection(["openai/model"], "local")
     with self.assertRaisesRegex(ValueError, "unsupported vLLM prefix"):

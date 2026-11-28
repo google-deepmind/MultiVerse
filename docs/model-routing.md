@@ -18,8 +18,9 @@ The model reference determines which transport MultiVerse uses:
   that SDK path; vLLM never borrows it.
 - `litellm/<provider>/<model>` explicitly opts into `LiteLLMClient`. For
   example, `litellm/openai/gpt-5.6-sol` uses LiteLLM's OpenAI adapter.
-- `vllm/<served-model>` uses vLLM's OpenAI-compatible HTTP API and requires
-  `--vllm_profile local` or `--vllm_profile hosted`.
+- `vllm/<served-model>`, or the alias of a vLLM model file, uses vLLM's
+  OpenAI-compatible HTTP API. It needs no further option: the access profile is
+  `local`, your own vLLM server, unless `--vllm_profile hosted` is given.
 - An unregistered bare name has no provider route and is rejected by the
   built-in agent (`llm_agent`). An unknown prefix is also rejected; use
   `litellm/<provider>/<model>` when LiteLLM owns that provider route.
@@ -40,8 +41,31 @@ multiverse eval --input "$MULTIVERSE_DATASET" \
   --action_models litellm/openai/gpt-5.6-sol --eval_name openai-litellm
 ```
 
-For vLLM access profiles (`--vllm_profile local` for a user-managed endpoint,
-`hosted` for the managed, attested endpoint), see the
+A vLLM model has one of two access profiles, selected with `--vllm_profile`:
+
+- `local` is the default. The endpoint is a vLLM server that you run, read
+  from `LOCAL_VLLM_API_BASE`. When that variable is unset or empty, the
+  endpoint is `http://127.0.0.1:8777/v1`. It must be a loopback URL: the server
+  on this machine, or the local end of an SSH forward to the GPU machine. Set
+  `LOCAL_VLLM_API_KEY` only when the server was started with `--api-key`.
+- `hosted` is the managed, attested deployment. It is used only when
+  `--vllm_profile hosted` is given, and its endpoint, `HOSTED_VLLM_API_BASE`,
+  has no default.
+
+A run records the profile and a fingerprint of the endpoint, so leaving
+`LOCAL_VLLM_API_BASE` unset and setting it to the default value are the same
+route. `--vllm_profile` without a vLLM model in the run is an error.
+
+```bash
+# On the GPU machine (or this one): serve the model on the default port.
+vllm serve <repository> --host 127.0.0.1 --port 8777 \
+  --served-model-name my-served-model
+
+# On the evaluation machine: no profile and no endpoint variable are needed.
+multiverse eval --action_models vllm/my-served-model --eval_name my-model
+```
+
+For the attested deployment, see the
 [vLLM deployment guide](../tools/vllm/README.md).
 
 The native-client rule above applies to `llm_agent`, user simulator models, and

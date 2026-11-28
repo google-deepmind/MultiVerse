@@ -346,6 +346,121 @@ def test_local_preflight_returns_only_unattested_non_secret_provenance():
   assert API_KEY not in rendered
 
 
+def test_default_profile_and_endpoint_are_the_written_out_local_route(
+    tmp_path, monkeypatch
+):
+  """No profile and no endpoint give the route of `local` at the default."""
+  from multiverse.credentials.views import create_credential_snapshot
+  from multiverse.credentials.views import DEFAULT_LOCAL_VLLM_API_BASE
+  from multiverse.models.model_config import canonical_model_dir_name
+
+  monkeypatch.delenv("MULTIVERSE_VLLM_PROFILE", raising=False)
+  model = "vllm/qwen3-1.7b-e2e"
+  sessions = []
+
+  def session_factory():
+    sessions.append(
+        _Session(
+            response=_Response(
+                payload=_models_payload("qwen3-1.7b-e2e"), headers={}
+            )
+        )
+    )
+    return sessions[-1]
+
+  defaulted = create_credential_snapshot(
+      [model], env_path=tmp_path / "absent.env", environ={}
+  )
+  written_out = create_credential_snapshot(
+      [model],
+      env_path=tmp_path / "absent.env",
+      environ={"LOCAL_VLLM_API_BASE": DEFAULT_LOCAL_VLLM_API_BASE},
+      vllm_profile="local",
+  )
+  try:
+    routing = preflight_selected_vllm(
+        [model],
+        defaulted,
+        vllm_profile=None,
+        report_path=None,
+        session_factory=session_factory,
+    )
+    explicit = _preflight_local(
+        [model], written_out, session_factory=session_factory
+    )
+    route_fingerprints = {
+        snapshot.route_fingerprint_for_model(model)
+        for snapshot in (defaulted, written_out)
+    }
+  finally:
+    defaulted.cleanup()
+    written_out.cleanup()
+
+  assert [session.calls[0][0] for session in sessions] == [
+      "http://127.0.0.1:8777/v1/models"
+  ] * 2
+  assert routing["profile"] == "local"
+  assert routing["trust"] == "user_managed_unattested"
+  assert routing["endpoints"] == [{
+      "api_base_sha256": (
+          hashlib.sha256(DEFAULT_LOCAL_VLLM_API_BASE.encode()).hexdigest()
+      ),
+      "configured_models": ["qwen3-1.7b-e2e"],
+      "reported_model_count": 1,
+  }]
+  _assert_canonical_fingerprint(routing)
+  # One route: the same run metadata record, model route fingerprint, and
+  # result folder whether the default was written out or left unset.
+  assert routing == explicit
+  assert len(route_fingerprints) == 1 and None not in route_fingerprints
+  folders = {
+      canonical_model_dir_name(
+          model,
+          vllm_profile=record["profile"],
+          vllm_routing_fingerprint=record["fingerprint"],
+      )
+      for record in (routing, explicit)
+  }
+  assert folders == {
+      f"vllm_local_qwen3-1.7b-e2e__{routing['fingerprint'][:12]}"
+  }
+
+
+def test_local_not_listening_message_names_the_setting_and_its_default(
+    tmp_path,
+):
+  refused = requests.ConnectionError()
+  refused.__cause__ = ConnectionRefusedError(
+      errno.ECONNREFUSED, "connection refused"
+  )
+  with pytest.raises(TransientInfrastructureError) as local:
+    _preflight_local(
+        ["vllm/model-a"],
+        _Snapshot(api_key=""),
+        session_factory=lambda: _Session(error=refused),
+    )
+  assert local.value.error_kind == "endpoint_unavailable"
+  assert "LOCAL_VLLM_API_BASE" in str(local.value)
+  assert "http://127.0.0.1:8777/v1" in str(local.value)
+
+  report_path = _write_report(tmp_path / "report.json")
+  with (
+      patch(
+          "multiverse.vllm_deployment.benchmark_preflight.get_model_configuration",
+          return_value=_hosted_configuration(),
+      ),
+      pytest.raises(TransientInfrastructureError) as hosted,
+  ):
+    _preflight_hosted(
+        [MODEL_ALIAS],
+        _Snapshot(),
+        report_path=report_path,
+        session_factory=lambda: _Session(error=refused),
+    )
+  assert "LOCAL_VLLM_API_BASE" not in str(hosted.value)
+  assert "8777" not in str(hosted.value)
+
+
 def test_local_preflight_preserves_case_and_supports_keyless_endpoint():
   session = _Session(
       response=_Response(
@@ -1017,6 +1132,59 @@ def test_runner_plumbs_unified_vllm_routing_into_run_metadata(monkeypatch):
       "vllm/qwen3.6-35b-a3b-fp8": None,
       "gemini_3_5_flash": None,
   }
+
+
+@pytest.mark.parametrize("given", [None, "local", "hosted"])
+def test_runner_resolves_the_vllm_profile_before_it_builds_the_plan(
+    monkeypatch, given
+):
+  """No --vllm_profile is `local`; the plan and the environment record it."""
+  from multiverse.benchmark import runner as runner_mod
+
+  # The runner owns this variable: it writes the resolved profile for the
+  # code it calls. setenv also restores the caller's environment afterwards.
+  monkeypatch.setenv("MULTIVERSE_VLLM_PROFILE", "hosted")
+
+  class _StopAtPlan(Exception):
+    pass
+
+  seen = {}
+
+  def from_args(run_args, **_kwargs):
+    seen["plan_profile"] = run_args.vllm_profile
+    seen["environment"] = os.environ.get("MULTIVERSE_VLLM_PROFILE")
+    raise _StopAtPlan
+
+  args = SimpleNamespace(
+      harness=None,
+      agent="llm_agent",
+      input="/datasets/tasks.parquet",
+      eval_name="local-eval",
+      action_models=[LOCAL_MODEL_ALIAS],
+      user_simulator_model="gemini_3_5_flash",
+      verifier_model="gemini_3_5_flash",
+      samples=None,
+      image_name="sha256:" + "a" * 64,
+  )
+  if given is not None:
+    args.vllm_profile = given
+  with (
+      patch.object(
+          runner_mod.sample_extraction,
+          "resolve_input_reference",
+          return_value="/datasets/tasks.parquet",
+      ),
+      patch.object(runner_mod, "_preflight_sample_selection"),
+      patch.object(runner_mod.RunPlan, "from_args", side_effect=from_args),
+      pytest.raises(_StopAtPlan),
+  ):
+    runner_mod.main(args)
+
+  expected = given or "local"
+  assert seen == {"plan_profile": expected, "environment": expected}
+  assert args.vllm_profile == expected
+  plan = RunPlan(**{**_local_run_plan().__dict__, "vllm_profile": expected})
+  assert plan.metadata_identity()["vllm_profile"] == expected
 
 
 def test_runner_preflight_failure_happens_before_cleanup_metadata_or_schedule():

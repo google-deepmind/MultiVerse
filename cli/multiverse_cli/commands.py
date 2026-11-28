@@ -182,6 +182,7 @@ def _api_version_option(function):
 
 
 _UNSUPPORTED_VLLM_PREFIXES = frozenset({"local_vllm", "hosted_vllm"})
+_DEFAULT_VLLM_PROFILE = "local"
 # Vertex AI routing is not supported. A selector set to anything other than an
 # empty or false value is rejected. Every name in the configuration set is
 # unset before the runner starts and is rejected when a models.json record
@@ -483,7 +484,12 @@ def _load_model_documents(checkout: Path):
 
 
 def _validate_vllm_cli_selection(model_names, profile):
-  """Validate model syntax using only dependency-free document decoding."""
+  """Validate model syntax using only dependency-free document decoding.
+
+  Returns the vLLM profile of the run: the given one, `local` when a vLLM
+  model is selected and no profile is given, or None when no vLLM model is
+  selected.
+  """
   _reject_vertex_cli_environment()
   checkout = Path(__file__).resolve().parents[2]
   documents = _load_model_documents(checkout)
@@ -528,9 +534,9 @@ def _validate_vllm_cli_selection(model_names, profile):
     elif model_name in aliases:
       generic_refs.append(model_name)
   if generic_refs and profile is None:
-    raise click.UsageError(
-        "vllm/<model> requires --vllm_profile local or --vllm_profile hosted"
-    )
+    # The same default as multiverse.models.model_config.DEFAULT_VLLM_PROFILE:
+    # the user's own endpoint. The attested deployment is asked for by name.
+    return _DEFAULT_VLLM_PROFILE
   if profile is not None and not generic_refs:
     raise click.UsageError(
         "--vllm_profile requires at least one vllm/<model> reference"
@@ -568,9 +574,10 @@ def cli():
     type=click.Choice(["local", "hosted"], case_sensitive=False),
     default=None,
     help=(
-        "Routing/trust profile for every vllm/<model> reference in this run."
-        " Required when any action, user simulator, or verifier model uses"
-        " vllm/."
+        "Routing/trust profile for every vLLM model in this run (action, user"
+        " simulator, or verifier). Default: local, your own vLLM server at"
+        " LOCAL_VLLM_API_BASE (default http://127.0.0.1:8777/v1). hosted is"
+        " the attested deployment and is used only when given."
     ),
 )
 @click.option(

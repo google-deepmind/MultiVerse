@@ -22,6 +22,7 @@ from types import SimpleNamespace
 import pytest
 
 from multiverse.credentials.views import create_credential_snapshot
+from multiverse.credentials.views import DEFAULT_LOCAL_VLLM_API_BASE
 from multiverse.exceptions import SetupInfrastructureError
 from multiverse.harnesses.common.vllm_route import resolve_vllm_harness_route
 from multiverse.harnesses.common.vllm_route import VLLM_HARNESS_KEY_ENV
@@ -325,10 +326,93 @@ def test_openclaw_vllm_temperature_reaches_native_agent_params(
 
 def test_frozen_vllm_route_never_borrows_ambient_credentials(monkeypatch):
   monkeypatch.setenv("MULTIVERSE_VLLM_PROFILE", "local")
-  monkeypatch.setenv("LOCAL_VLLM_API_BASE", "http://127.0.0.1:8777/v1")
+  monkeypatch.setenv("LOCAL_VLLM_API_BASE", "http://127.0.0.1:9999/v1")
   monkeypatch.setenv("LOCAL_VLLM_API_KEY", "ambient-key")
-  with pytest.raises(ValueError):
-    resolve_vllm_harness_route("vllm/qwen3-1.7b-e2e", provider_environment={})
+  # A frozen environment without the endpoint gets the default endpoint and
+  # no key, never the ambient ones.
+  route = resolve_vllm_harness_route(
+      "vllm/qwen3-1.7b-e2e", provider_environment={}
+  )
+  assert route.api_base == DEFAULT_LOCAL_VLLM_API_BASE
+  assert route.api_key == "local-vllm-keyless"
+
+
+def test_frozen_hosted_vllm_route_has_no_default_endpoint(monkeypatch):
+  monkeypatch.setenv("MULTIVERSE_VLLM_PROFILE", "hosted")
+  monkeypatch.setenv("HOSTED_VLLM_API_BASE", "http://127.0.0.1:9999/v1")
+  monkeypatch.setenv("HOSTED_VLLM_API_KEY", "ambient-key")
+  with pytest.raises(ValueError, match="HOSTED_VLLM_API_BASE"):
+    resolve_vllm_harness_route(
+        "vllm/qwen3-1.7b-e2e",
+        provider_environment={"HOSTED_VLLM_API_KEY": "frozen-key"},
+    )
+
+
+def test_local_default_endpoint_is_one_route_on_every_path(
+    tmp_path, monkeypatch
+):
+  """Unset and written-out default endpoints resolve to the same route."""
+  model = "vllm/qwen3-1.7b-e2e"
+  for name in (
+      "MULTIVERSE_VLLM_PROFILE",
+      "LOCAL_VLLM_API_BASE",
+      "LOCAL_VLLM_API_KEY",
+      "LOCAL_VLLM_API_KEYS",
+  ):
+    monkeypatch.delenv(name, raising=False)
+
+  # Model factory (built-in agent, user simulator, verifier).
+  assert ModelFactory.get_llm(model).api_base == DEFAULT_LOCAL_VLLM_API_BASE
+  # Harness paths: process environment, frozen view, and frozen snapshot.
+  ambient = resolve_vllm_harness_route(model)
+  frozen = resolve_vllm_harness_route(model, provider_environment={})
+  snapshot = create_credential_snapshot(
+      [model], env_path=tmp_path / "absent.env", environ={}
+  )
+  explicit = create_credential_snapshot(
+      [model],
+      env_path=tmp_path / "absent.env",
+      environ={"LOCAL_VLLM_API_BASE": DEFAULT_LOCAL_VLLM_API_BASE},
+      vllm_profile="local",
+  )
+  try:
+    from_snapshot = resolve_vllm_harness_route(
+        model, credential_snapshot=snapshot
+    )
+    from_view = resolve_vllm_harness_route(
+        model,
+        provider_environment=dict(snapshot.view_for_model(model).environment),
+    )
+    openhands = build_openhands_eval_environment(
+        action_model=model, mcp_port=7101, credential_snapshot=snapshot
+    )
+    written_out = resolve_vllm_harness_route(
+        model, credential_snapshot=explicit
+    )
+  finally:
+    snapshot.cleanup()
+    explicit.cleanup()
+  routes = (ambient, frozen, from_snapshot, from_view, written_out)
+  assert {route.api_base for route in routes} == {DEFAULT_LOCAL_VLLM_API_BASE}
+  assert {route.model.vllm_profile for route in routes} == {"local"}
+  assert openhands["OPENHANDS_BASE_URL"] == DEFAULT_LOCAL_VLLM_API_BASE
+  # Hermes and OpenCode write the endpoint into their own configuration.
+  opencode = build_opencode_config(
+      model=model,
+      mcp_url="http://127.0.0.1:7101/mcp",
+      model_info=frozen.model,
+      vllm_route=frozen,
+  )
+  assert opencode["provider"]["vllm"]["options"]["baseURL"] == (
+      DEFAULT_LOCAL_VLLM_API_BASE
+  )
+  hermes = build_hermes_config(
+      model=model,
+      mcp_url="http://127.0.0.1:7101/sse",
+      model_info=frozen.model,
+      vllm_route=frozen,
+  )
+  assert hermes["model"]["base_url"] == DEFAULT_LOCAL_VLLM_API_BASE
 
 
 def test_hosted_vllm_route_requires_its_own_key(monkeypatch):

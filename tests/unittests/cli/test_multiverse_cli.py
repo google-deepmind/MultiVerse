@@ -715,6 +715,93 @@ class TestDockerImageIdentity(unittest.TestCase):
     model_index = command.index("--action_models") + 1
     self.assertEqual(command[model_index], "vllm/CaseSensitive-Model")
 
+  def _runner_commands(self, arguments):
+    """The runner commands of one `multiverse eval` call, one per run."""
+    evaluator_id = "sha256:" + "e" * 64
+    with (
+        patch.object(multiverse_cli, "_preflight_dataset_or_exit"),
+        patch.object(multiverse_cli, "check_uv_installed"),
+        patch.object(
+            multiverse_cli, "resolve_content_tar", return_value="content.tar"
+        ),
+        patch.object(multiverse_cli, "_preflight_samples_or_exit"),
+        patch.object(
+            multiverse_cli, "_sync_host_environment", return_value=False
+        ),
+        patch.object(
+            multiverse_cli, "_build_docker_image", return_value=evaluator_id
+        ),
+        patch.object(
+            multiverse_cli, "_run_evaluation_process", return_value=(0, None)
+        ) as run,
+    ):
+      result = CliRunner().invoke(multiverse_cli.cli, ["eval", *arguments])
+
+    self.assertEqual(result.exit_code, 0, result.output)
+    return [call.args[0] for call in run.call_args_list]
+
+  def test_eval_without_a_vllm_profile_runs_every_setting_as_local(self):
+    """A vLLM model with no --vllm_profile is the user's own endpoint."""
+    for selection in (
+        ["--action_models", "vllm/served-model"],
+        ["--action_models", "vllm_qwen3_6_35b_a3b_fp8_a40"],
+        [
+            "--action_models",
+            "gemini_3_1_pro_high",
+            "--verifier_model",
+            "vllm/served-model",
+        ],
+        [
+            "--action_models",
+            "gemini_3_1_pro_high",
+            "--user_simulator_model",
+            "vllm_qwen3_1_7b_e2e",
+        ],
+    ):
+      with self.subTest(selection=selection):
+        commands = self._runner_commands(
+            ["--eval_name", "default-profile-test", *selection]
+        )
+        # One runner per task setting, each with the resolved profile.
+        self.assertEqual(len(commands), len(multiverse_cli._TASK_SETTINGS))
+        for command in commands:
+          self.assertEqual(command.count("--vllm_profile"), 1)
+          self.assertEqual(
+              command[command.index("--vllm_profile") + 1], "local"
+          )
+
+  def test_eval_uses_hosted_only_when_it_is_given(self):
+    commands = self._runner_commands([
+        "--eval_name",
+        "hosted-profile-test",
+        "--action_models",
+        "vllm/served-model",
+        "--vllm_profile",
+        "hosted",
+    ])
+    for command in commands:
+      self.assertEqual(command[command.index("--vllm_profile") + 1], "hosted")
+
+  def test_eval_without_a_vllm_model_forwards_no_profile(self):
+    commands = self._runner_commands(
+        ["--eval_name", "api-test", "--action_models", "gemini_3_1_pro_high"]
+    )
+    for command in commands:
+      self.assertNotIn("--vllm_profile", command)
+
+  def test_cli_vllm_defaults_match_the_evaluation_package(self):
+    """The CLI cannot import the evaluation package at start, so its help
+    text and default repeat two constants; they must not drift."""
+    from multiverse.credentials.views import DEFAULT_LOCAL_VLLM_API_BASE
+    from multiverse.models.model_config import DEFAULT_VLLM_PROFILE
+
+    self.assertEqual(multiverse_cli._DEFAULT_VLLM_PROFILE, DEFAULT_VLLM_PROFILE)
+    result = CliRunner().invoke(multiverse_cli.cli, ["eval", "--help"])
+    self.assertEqual(result.exit_code, 0, result.output)
+    help_text = " ".join(result.output.split())
+    self.assertIn(f"(default {DEFAULT_LOCAL_VLLM_API_BASE})", help_text)
+    self.assertIn(f"Default: {DEFAULT_VLLM_PROFILE}", help_text)
+
   def _invoke_eval(self, extra_arguments):
     evaluator_id = "sha256:" + "e" * 64
 
@@ -2451,21 +2538,28 @@ class TestCliHelp(unittest.TestCase):
     self.assertIn("--vllm_profile", res.output)
     self.assertIn("--harness", res.output)
 
-  def test_eval_rejects_vllm_reference_without_profile_before_setup(self):
+  def test_eval_accepts_vllm_reference_without_profile(self):
+    """A vLLM model with no --vllm_profile passes validation as `local`.
+
+    Asserts the call gets past the vLLM validation -- `check_uv_installed`
+    runs -- rather than stopping with a usage error.
+    """
     with (
         patch.object(multiverse_cli, "_preflight_dataset_or_exit"),
         patch.object(multiverse_cli, "check_uv_installed") as check_uv,
-        patch.object(multiverse_cli, "_build_docker_image") as build,
+        patch.object(
+            multiverse_cli,
+            "resolve_content_tar",
+            side_effect=RuntimeError("stop"),
+        ),
     ):
       res = self.runner.invoke(
           multiverse_cli.cli,
           ["eval", "--action_models", "vllm/model"],
       )
 
-    self.assertEqual(res.exit_code, 2, res.output)
-    self.assertIn("requires --vllm_profile", res.output)
-    check_uv.assert_not_called()
-    build.assert_not_called()
+    self.assertNotIn("--vllm_profile", res.output)
+    check_uv.assert_called_once()
 
   def test_eval_rejects_profile_without_vllm_reference_before_setup(self):
     with (

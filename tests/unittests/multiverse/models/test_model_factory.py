@@ -27,6 +27,7 @@ import pytest
 from multiverse.credentials.environment import VERTEX_RUNTIME_SETTING_NAMES
 from multiverse.credentials.environment import VERTEX_SELECTOR_NAMES
 from multiverse.credentials.views import create_credential_snapshot
+from multiverse.credentials.views import DEFAULT_LOCAL_VLLM_API_BASE
 from multiverse.credentials.views import install_credential_snapshot
 from multiverse.exceptions import SetupInfrastructureError
 from multiverse.llm.litellm_runtime import litellm
@@ -619,6 +620,54 @@ class TestModelFactoryGetLLM(unittest.TestCase):
     self.assertEqual(caught.exception.error_kind, "invalid_endpoint")
     self.assertEqual(caught.exception.phase, "vllm_local_client")
     litellm_client.assert_not_called()
+
+  def test_vllm_local_endpoint_defaults_when_the_setting_is_unset_or_empty(
+      self,
+  ):
+    for environment in ({}, {"LOCAL_VLLM_API_BASE": ""}):
+      for profile in ("local", None):
+        with (
+            self.subTest(environment=environment, profile=profile),
+            patch(
+                "multiverse.models.model_factory.resolve_api_keys",
+                return_value=[],
+            ),
+            patch.dict("os.environ", environment, clear=True),
+            patch(
+                "multiverse.models.model_factory.LiteLLMClient"
+            ) as litellm_client,
+        ):
+          ModelFactory.get_llm(
+              "vllm/locally-served-model", vllm_profile=profile
+          )
+
+          kwargs = litellm_client.call_args.kwargs
+          self.assertEqual(kwargs["api_base"], DEFAULT_LOCAL_VLLM_API_BASE)
+          self.assertEqual(kwargs["model_info"].vllm_profile, "local")
+
+  def test_vllm_local_record_with_its_own_endpoint_setting_has_no_default(self):
+    info = _info(
+        name="locally-served-model",
+        provider="vllm",
+        api_key_env="LOCAL_VLLM_API_KEY",
+        api_base_env="CUSTOM_VLLM_BASE",
+        transport="vllm",
+        vllm_profile="local",
+    )
+    with (
+        patch(
+            "multiverse.models.model_factory.get_model_configuration",
+            return_value=info,
+        ),
+        patch(
+            "multiverse.models.model_factory.resolve_api_keys",
+            return_value=[],
+        ),
+        patch.dict("os.environ", {}, clear=True),
+    ):
+      with self.assertRaises(SetupInfrastructureError) as caught:
+        ModelFactory.get_llm("vllm/locally-served-model", vllm_profile="local")
+    self.assertEqual(caught.exception.error_kind, "missing_endpoint")
 
 
 class TestModelFactoryProviderDispatch(unittest.TestCase):

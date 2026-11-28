@@ -99,7 +99,13 @@ _HOSTED_VLLM_RUNTIME_SETTING_NAMES = (
     "HOSTED_VLLM_API_BASE",
     "MULTIVERSE_VLLM_DEPLOYMENT_REPORT",
 )
-_LOCAL_VLLM_RUNTIME_SETTING_NAMES = ("LOCAL_VLLM_API_BASE",)
+LOCAL_VLLM_API_BASE_ENV = "LOCAL_VLLM_API_BASE"
+# The endpoint of the local vLLM profile when LOCAL_VLLM_API_BASE is unset or
+# empty: `vllm serve --host 127.0.0.1 --port 8777` on this machine, or the
+# local end of an SSH forward to it. The hosted profile has no default.
+DEFAULT_LOCAL_VLLM_PORT = 8777
+DEFAULT_LOCAL_VLLM_API_BASE = f"http://127.0.0.1:{DEFAULT_LOCAL_VLLM_PORT}/v1"
+_LOCAL_VLLM_RUNTIME_SETTING_NAMES = (LOCAL_VLLM_API_BASE_ENV,)
 _VLLM_PROFILE_SETTING_NAME = "MULTIVERSE_VLLM_PROFILE"
 _RUNTIME_SETTING_NAMES = (
     *_SHARED_RUNTIME_SETTING_NAMES,
@@ -193,9 +199,28 @@ def validate_vllm_base(value: str, profile: str | None) -> None:
   if profile not in {"local", "hosted"}:
     raise ValueError("vLLM profile must be 'local' or 'hosted'")
   setting_name = (
-      "LOCAL_VLLM_API_BASE" if profile == "local" else "HOSTED_VLLM_API_BASE"
+      LOCAL_VLLM_API_BASE_ENV if profile == "local" else "HOSTED_VLLM_API_BASE"
   )
   _validate_vllm_loopback_base(value, setting_name)
+
+
+def resolve_vllm_api_base(
+    profile: str | None, setting_name: str | None, configured: str | None
+) -> str:
+  """Return the endpoint a vLLM model uses: the configured one, or a default.
+
+  `configured` is the value of the setting named `setting_name`, read by the
+  caller from its own source (a frozen snapshot, an env file, or the process
+  environment). A non-empty value is returned unchanged. Only the local
+  profile's own setting, LOCAL_VLLM_API_BASE, has a default,
+  `DEFAULT_LOCAL_VLLM_API_BASE`; every other unset endpoint stays empty, so
+  the caller reports it as missing. Pure: nothing is read, written or printed.
+  """
+  if configured is not None and configured.strip():
+    return configured
+  if profile == "local" and setting_name == LOCAL_VLLM_API_BASE_ENV:
+    return DEFAULT_LOCAL_VLLM_API_BASE
+  return ""
 
 
 def _write_environment_file(
@@ -491,6 +516,7 @@ def create_credential_snapshot(
   model_providers: dict[str, str] = {}
   model_transports: dict[str, str] = {}
   model_runtime_setting_names: dict[str, set[str]] = {}
+  vllm_base_values: dict[str, str] = {}
   normalized_base_names = set(_ANTHROPIC_RUNTIME_SETTING_NAMES)
   selected_key_names: set[str] = set()
   selected_runtime_setting_names = set(_SHARED_RUNTIME_SETTING_NAMES)
@@ -592,12 +618,18 @@ def create_credential_snapshot(
       selected_runtime_setting_names.add(base_name)
       model_base_names[model_name] = base_name
       if is_vllm:
-        base_value = read(base_name)
+        base_value = resolve_vllm_api_base(
+            route_profile, base_name, read(base_name)
+        )
         if not base_value:
           raise ValueError(
               f"missing runtime setting for {model_name}: {base_name}"
           )
         validate_vllm_base(base_value, route_profile)
+        # Freeze the effective endpoint, so the route fingerprint, the
+        # preflight, the host clients and the container env files all use
+        # the same value whether it was set or defaulted.
+        vllm_base_values[base_name] = base_value
     if is_vllm and route_profile == "hosted":
       if not key_name:
         raise ValueError(
@@ -657,7 +689,7 @@ def create_credential_snapshot(
   for name in sorted(selected_runtime_setting_names):
     if name == VLLM_PROFILE_ENV:
       continue
-    value = read(name)
+    value = vllm_base_values.get(name) or read(name)
     if name in normalized_base_names:
       value = _normalize_api_base_url(value)
     if value:

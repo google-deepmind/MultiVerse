@@ -27,6 +27,8 @@ from typing import Callable
 import requests
 
 from multiverse.credentials.views import CredentialSnapshot
+from multiverse.credentials.views import DEFAULT_LOCAL_VLLM_API_BASE
+from multiverse.credentials.views import LOCAL_VLLM_API_BASE_ENV
 from multiverse.credentials.views import validate_vllm_base
 from multiverse.exceptions import SetupInfrastructureError
 from multiverse.exceptions import TransientInfrastructureError
@@ -52,6 +54,22 @@ def _phase(profile: str) -> str:
 
 def _endpoint_label(phase: str) -> str:
   return "local vLLM" if phase == _phase("local") else "hosted vLLM"
+
+
+def _not_listening_detail(phase: str) -> str:
+  """Say that nothing answers, and for the local profile where it looked."""
+  detail = (
+      f"the configured {_endpoint_label(phase)} loopback endpoint is not"
+      " listening"
+  )
+  if phase == _phase("local"):
+    # The setting name and the public default are not secrets; the endpoint
+    # a user configured is never copied into a message.
+    detail += (
+        f"; start the vLLM server, or set {LOCAL_VLLM_API_BASE_ENV} when it is"
+        f" not at the default {DEFAULT_LOCAL_VLLM_API_BASE}"
+    )
+  return detail
 
 
 def _setup(
@@ -294,13 +312,13 @@ def _probe_models_endpoint(
       }:
         raise _setup(
             "endpoint_unavailable",
-            f"the configured {endpoint} loopback endpoint is not listening",
+            _not_listening_detail(phase),
             phase=phase,
         ) from None
       if socket_errno == errno.ECONNREFUSED:
         raise _transient(
             "endpoint_unavailable",
-            f"the configured {endpoint} loopback endpoint is not listening",
+            _not_listening_detail(phase),
             phase=phase,
         ) from None
       raise _transient(
