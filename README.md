@@ -262,6 +262,15 @@ a large context length.
 A full evaluation covers the four task settings. Data release `v1.1.0` has 100
 tasks in each setting.
 
+The command below has two names to replace with your own:
+
+- `my_model` is the model to evaluate. For a model of your own, it is the
+  `alias` in the model's configuration file: `qwen3_5_0_8b` in step 5. For a
+  model of an API provider, it is a `provider/model` reference such as
+  `openai/gpt-6-luna`. Both are described under
+  [selecting tasks and models](#selecting-tasks-and-models).
+- `my-model` is a name that you choose for the results.
+
 ```bash
 multiverse eval \
   --eval_name my-model \
@@ -273,10 +282,6 @@ another and builds the Docker image once. Each setting is a run of its own,
 saved as `<eval_name>-<SETTING>`: here `my-model-ST`, `my-model-IF`,
 `my-model-MT`, and `my-model-MTIF`.
 
-`my_model` stands for the model to evaluate: the alias of a model file, such
-as `qwen3_5_0_8b` from step 5, or a `provider/model` reference such as
-`openai/gpt-6-luna` for a model of an API provider. Both are described under
-[selecting tasks and models](#selecting-tasks-and-models).
 Run the same command again to [resume](#resuming-evaluations) an evaluation
 that was interrupted, or to retry cases that were skipped for an
 infrastructure failure; with `--settings`, it does so for the settings you
@@ -531,7 +536,10 @@ opens a pull request on the leaderboard repository, the repository checks the
 pull request, and the leaderboard is rebuilt once a maintainer merges it.
 
 **1. Evaluate the four task settings.** Run them with the default user
-simulator, verifier, and limit on model calls, from committed code:
+simulator, verifier, and limit on model calls, from committed code. As in
+[step 6](#6-run-a-full-evaluation), `my_model` is the `alias` in the model's
+configuration file or a `provider/model` reference, and `my-model` is a name
+that you choose for the results:
 
 ```bash
 multiverse eval \

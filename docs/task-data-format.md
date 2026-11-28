@@ -37,6 +37,9 @@ multiverse eval --input MultiVerse-v1.1.0/data/ST \
   --eval_name my-model-ST --action_models my_model
 ```
 
+Here `my_model` is the `alias` in the configuration file of the model to
+evaluate, and `my-model-ST` is a name that you choose for the results.
+
 ## Rows and task JSON
 
 The [task schema](task-schema.md) lists every field of the task JSON, with

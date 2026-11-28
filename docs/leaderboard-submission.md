@@ -11,7 +11,10 @@ the [external agent harnesses](harnesses.md).
 
 ## 1. Evaluate the validation set
 
-One command evaluates the four task settings, one after another:
+One command evaluates the four task settings, one after another. In it,
+`my_model` is the model to evaluate: the `alias` in the model's configuration
+file, or a `provider/model` reference such as `openai/gpt-6-luna`. `my-model`
+is a name that you choose for the results:
 
 ```bash
 multiverse eval \
