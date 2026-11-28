@@ -47,6 +47,7 @@ import dataclasses
 import json
 import os
 from pathlib import Path
+import re
 import sys
 from typing import Optional
 from typing import Sequence
@@ -60,8 +61,25 @@ REJECTED = "rejected"
 UNKNOWN_MODEL = "unknown_model"
 CREDENTIAL = "credential"
 NOT_CHECKED = "not_checked"
-# Outcomes that would fail every request of the evaluation as well.
-_STOPPING_OUTCOMES = frozenset({REJECTED, UNKNOWN_MODEL, CREDENTIAL})
+# OpenRouter routes a request to one of several hosts of a model and leaves
+# out a parameter that the model does not take, without an error. Its model
+# list states what a model takes, and a request that no host can serve is
+# answered with 404.
+NO_TOOL_USE = "no_tool_use"
+NO_REASONING = "no_reasoning"
+NO_ENDPOINT = "no_endpoint"
+# Outcomes that would fail every request of the evaluation as well, or run
+# it without the reasoning that the default settings ask for.
+_STOPPING_OUTCOMES = frozenset({
+    REJECTED,
+    UNKNOWN_MODEL,
+    CREDENTIAL,
+    NO_TOOL_USE,
+    NO_REASONING,
+    NO_ENDPOINT,
+})
+
+OPENROUTER_MODEL_LIST_URL = "https://openrouter.ai/api/v1/models"
 
 _CHECK_TOOL = {
     "name": "report",
@@ -125,13 +143,17 @@ def describe_settings(info) -> str:
   return ", ".join(parts)
 
 
-def classify_failure(error: BaseException) -> tuple[str, Optional[int]]:
+def classify_failure(
+    error: BaseException, provider: Optional[str] = None
+) -> tuple[str, Optional[int]]:
   """Sort a failed check request by what an evaluation would meet.
 
   The HTTP status decides. 401 and 403 are a credential the provider does
   not accept, 404 a model name it does not serve, 408, 429 and 5xx a
   provider that could not answer now. Every other status is the provider's
-  answer to the request itself, which the settings caused.
+  answer to the request itself, which the settings caused. OpenRouter also
+  answers 404 when it knows the model and none of its hosts can serve the
+  request, so its 404 is not read as an unknown name.
   """
   from multiverse.models.exceptions import APIKeyMissingError
   from multiverse.models.exceptions import ModelNotSupportedError
@@ -147,12 +169,38 @@ def classify_failure(error: BaseException) -> tuple[str, Optional[int]]:
   if status in (401, 403):
     return CREDENTIAL, status
   if status == 404:
-    return UNKNOWN_MODEL, status
+    return (NO_ENDPOINT if provider == "openrouter" else UNKNOWN_MODEL), status
   if status in (408, 429) or status >= 500:
     return NOT_CHECKED, status
   if 400 <= status <= 499:
     return REJECTED, status
   return NOT_CHECKED, status
+
+
+def openrouter_supported_parameters(
+    model_name: str,
+) -> tuple[bool, Optional[frozenset]]:
+  """Whether OpenRouter's model list has this model, and what it takes.
+
+  Returns (listed, parameters). `listed` is False only when the list was
+  read and has no entry of exactly this name. `parameters` is None when the
+  list could not be read or states none for the model; the check request
+  alone then decides.
+  """
+  import urllib.request
+
+  try:
+    with urllib.request.urlopen(OPENROUTER_MODEL_LIST_URL, timeout=30) as reply:
+      models = json.load(reply)["data"]
+    for model in models:
+      if model.get("id") == model_name:
+        parameters = model.get("supported_parameters")
+        if isinstance(parameters, list):
+          return True, frozenset(str(name) for name in parameters)
+        return True, None
+  except Exception:  # noqa: BLE001 - the list is an optional source
+    return True, None
+  return False, None
 
 
 def anthropic_output_limit(info) -> Optional[int]:
@@ -199,7 +247,7 @@ def _attempt(model_name: str, info, resolved: dict) -> CheckOutcome:
   try:
     send_check_request(model_name, info)
   except Exception as error:  # noqa: BLE001 - the provider's answer is the result
-    outcome, status = classify_failure(error)
+    outcome, status = classify_failure(error, info.provider)
     return CheckOutcome(
         model_name, outcome, status, _error_text(error), dict(resolved), info
     )
@@ -217,8 +265,25 @@ def check_model(model_name: str) -> CheckOutcome:
     if limit is not None:
       resolved["max_tokens"] = limit
       info = dataclasses.replace(info, max_tokens=limit)
+  listed = True
+  if info.provider == "openrouter":
+    listed, parameters = openrouter_supported_parameters(info.name)
+    if parameters is not None:
+      if "tools" not in parameters:
+        return CheckOutcome(model_name, NO_TOOL_USE, info=info)
+      if not parameters & {"reasoning", "reasoning_effort"}:
+        return CheckOutcome(model_name, NO_REASONING, info=info)
+      if "temperature" not in parameters:
+        resolved["send_temperature"] = False
+        info = dataclasses.replace(
+            info, supports_sampling=False, default_temperature=None
+        )
 
   outcome = _attempt(model_name, info, resolved)
+  if not listed and outcome.outcome in (REJECTED, NO_ENDPOINT):
+    # OpenRouter's list has no model of this name, and the request failed:
+    # the name is the cause, not a setting.
+    return dataclasses.replace(outcome, outcome=UNKNOWN_MODEL)
   if outcome.outcome != REJECTED or info.request_temperature() is None:
     return outcome
   # The request carried a temperature. Whether that is what the provider
@@ -233,6 +298,8 @@ def check_model(model_name: str) -> CheckOutcome:
 
 def _error_text(error: BaseException) -> str:
   text = " ".join(str(error).split())
+  # OpenRouter's answers carry the identifier of the account.
+  text = re.sub(r"(['\"]user_id['\"]:\s*['\"])[^'\"]*", r"\1[REDACTED]", text)
   name = type(error).__name__
   if not text:
     return name
@@ -260,7 +327,7 @@ def report(outcome: CheckOutcome, credential_values=()) -> str:
     ]
     if outcome.resolved.get("send_temperature") is False:
       lines.append(
-          "  The provider rejects a temperature for this model, so the run"
+          "  The provider takes no temperature for this model, so the run"
           " sends none and the provider's own applies."
       )
     if "max_tokens" in outcome.resolved:
@@ -291,6 +358,33 @@ def report(outcome: CheckOutcome, credential_values=()) -> str:
         f"Error: {model}: the provider does not serve a model of this name,"
         f" or the key has no access to it{status}: {detail}\n"
         "  Check the name after the slash against the provider's model list."
+    )
+  if outcome.outcome == NO_TOOL_USE:
+    return (
+        f"Error: {model}: OpenRouter's model list states no tool use for"
+        " this model, and every MultiVerse task is solved with tool calls.\n"
+        "  Evaluate a model that supports tool use."
+    )
+  if outcome.outcome == NO_REASONING:
+    return (
+        f"Error: {model} has no configuration file, and OpenRouter's model"
+        " list states no reasoning parameter for it. OpenRouter would leave"
+        " the default reasoning setting out without an error, and the model"
+        " would run without reasoning.\n"
+        "  Add a configuration file for this model with"
+        ' "supports_thinking": false: copy multiverse/models/configs/'
+        "examples/openrouter.json, and see multiverse/models/configs/"
+        "README.md."
+    )
+  if outcome.outcome == NO_ENDPOINT:
+    return (
+        f"Error: {model}: OpenRouter found no host that serves this"
+        f" request{status}.\n"
+        f"  Sent: {settings}, with one tool.\n"
+        f"  Answer: {detail}\n"
+        "  The answer names what no host supports. If it is a setting, add a"
+        " configuration file that sets it differently: copy"
+        " multiverse/models/configs/examples/openrouter.json."
     )
   example = _EXAMPLE_BY_PROVIDER.get(info.provider, "an example")
   return (

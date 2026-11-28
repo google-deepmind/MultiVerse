@@ -15,6 +15,7 @@
 """A model without a configuration file and the check request for it."""
 
 import dataclasses
+import io
 import json
 from unittest.mock import patch
 
@@ -219,10 +220,12 @@ def test_a_wrapped_provider_error_keeps_its_status():
     assert check.classify_failure(error) == (check.REJECTED, 400)
 
 
-def _check(model, answers, output_limit=None):
+def _check(model, answers, output_limit=None, openrouter_list=(True, None)):
   """`check_model` with the request replaced; returns outcome and requests.
 
   `answers` is, for each request in order, None or the error it raises.
+  `openrouter_list` is what OpenRouter's model list says about the model:
+  (listed, parameters).
   """
   sent = []
   remaining = list(answers)
@@ -238,9 +241,146 @@ def _check(model, answers, output_limit=None):
       patch.object(
           check, "anthropic_output_limit", return_value=output_limit
       ) as limit,
+      patch.object(
+          check, "openrouter_supported_parameters", return_value=openrouter_list
+      ),
   ):
     outcome = check.check_model(model)
   return outcome, sent, limit
+
+
+_OPENROUTER = "openrouter/vendor/a-model-without-a-file"
+
+
+def test_openrouter_model_without_tool_use_is_stopped_before_a_request():
+  outcome, sent, _ = _check(
+      _OPENROUTER,
+      [],
+      openrouter_list=(True, frozenset({"reasoning", "temperature"})),
+  )
+
+  assert outcome.outcome == check.NO_TOOL_USE
+  assert sent == []
+  assert "states no tool use for this model" in check.report(outcome)
+
+
+def test_openrouter_model_without_reasoning_is_stopped_before_a_request():
+  """OpenRouter leaves an unsupported reasoning setting out without an
+  error, so a request cannot show that the model would run without it."""
+  outcome, sent, _ = _check(
+      _OPENROUTER,
+      [],
+      openrouter_list=(True, frozenset({"tools", "temperature"})),
+  )
+
+  assert outcome.outcome == check.NO_REASONING
+  assert sent == []
+  message = check.report(outcome)
+  assert "states no reasoning parameter for it" in message
+  assert '"supports_thinking": false' in message
+  assert "multiverse/models/configs/examples/openrouter.json" in message
+
+
+def test_openrouter_model_without_temperature_runs_without_one():
+  outcome, sent, _ = _check(
+      _OPENROUTER,
+      [None],
+      openrouter_list=(True, frozenset({"tools", "reasoning"})),
+  )
+
+  assert outcome.outcome == check.ACCEPTED
+  assert outcome.resolved == {"send_temperature": False}
+  assert [info.request_temperature() for info in sent] == [None]
+  assert "takes no temperature for this model" in check.report(outcome)
+
+
+def test_openrouter_model_with_everything_is_sent_the_plain_defaults():
+  outcome, sent, _ = _check(
+      _OPENROUTER,
+      [None],
+      openrouter_list=(
+          True,
+          frozenset({"tools", "reasoning_effort", "temperature"}),
+      ),
+  )
+
+  assert outcome.outcome == check.ACCEPTED
+  assert outcome.resolved == {}
+  assert sent[0].request_temperature() == 1.0
+
+
+def test_openrouter_name_that_its_list_does_not_have_is_an_unknown_model():
+  answer = "vendor/a-model-without-a-file is not a valid model ID"
+  outcome, _, _ = _check(
+      _OPENROUTER, [_ProviderError(400, answer)], openrouter_list=(False, None)
+  )
+
+  assert outcome.outcome == check.UNKNOWN_MODEL
+  message = check.report(outcome)
+  assert "does not serve a model of this name" in message
+  assert answer in message
+
+
+def test_openrouter_request_decides_when_its_list_cannot_be_read():
+  outcome, sent, _ = _check(_OPENROUTER, [None], openrouter_list=(True, None))
+
+  assert outcome.outcome == check.ACCEPTED
+  assert len(sent) == 1
+
+
+def test_openrouter_404_is_a_request_that_no_host_serves():
+  error = _ProviderError(404, "No endpoints found that support tool use.")
+
+  assert check.classify_failure(error, "openrouter") == (check.NO_ENDPOINT, 404)
+  assert check.classify_failure(error, "openai") == (check.UNKNOWN_MODEL, 404)
+  outcome, _, _ = _check(_OPENROUTER, [error])
+  message = check.report(outcome)
+  assert "found no host that serves this request (HTTP 404)" in message
+  assert "No endpoints found that support tool use." in message
+
+
+def test_openrouter_list_is_read_by_exact_model_name():
+  listing = {
+      "data": [
+          {
+              "id": "vendor/model",
+              "supported_parameters": ["tools", "reasoning"],
+          },
+          {"id": "vendor/bare"},
+      ]
+  }
+
+  class _Reply(io.BytesIO):
+
+    def __enter__(self):
+      return self
+
+    def __exit__(self, *exc):
+      return False
+
+  def lookup(name):
+    with patch(
+        "urllib.request.urlopen",
+        return_value=_Reply(json.dumps(listing).encode()),
+    ):
+      return check.openrouter_supported_parameters(name)
+
+  assert lookup("vendor/model") == (True, frozenset({"tools", "reasoning"}))
+  assert lookup("vendor/bare") == (True, None)
+  assert lookup("vendor/other") == (False, None)
+  with patch("urllib.request.urlopen", side_effect=OSError("no network")):
+    assert check.openrouter_supported_parameters("vendor/model") == (True, None)
+
+
+def test_the_account_identifier_in_an_openrouter_answer_is_not_printed():
+  error = _ProviderError(
+      400, "{'error': {'message': 'bad'}, 'user_id': 'user_abc123'}"
+  )
+
+  text = check._error_text(error)
+
+  assert "user_abc123" not in text
+  assert "'user_id': '[REDACTED]'" in text
 
 
 def test_accepted_defaults_change_nothing_for_the_run():
@@ -271,7 +411,7 @@ def test_a_rejected_temperature_is_dropped_and_does_not_stop_the_run():
   )
   message = check.report(outcome)
   assert "accepts the default settings" in message
-  assert "rejects a temperature for this model" in message
+  assert "takes no temperature for this model" in message
 
 
 def test_a_rejected_reasoning_setting_stops_the_run():

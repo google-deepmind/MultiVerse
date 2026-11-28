@@ -29,6 +29,12 @@ one check request with these settings and one tool:
   no temperature, and the provider's own applies.
 - Anthropic requires an output cap in every request. The check reads the
   model's maximum from Anthropic's model list, and the run sends that.
+- OpenRouter leaves a setting that a model does not take out of the request
+  without an error, so the check reads OpenRouter's model list first. A model
+  without a reasoning parameter stops the command, because it would run
+  without reasoning; a model without tool use stops it too, because every
+  task needs tool calls; a model without a temperature parameter runs without
+  one.
 - A model name that the provider does not serve, and a key that it does not
   accept, stop the command as well.
 
@@ -37,8 +43,9 @@ and an Anthropic model gets an output cap of 64,000 tokens.
 
 Write a configuration for a model that departs from these defaults, for a
 lower effort or a second variant of a model, for OpenRouter host pins, for a
-vLLM deployment, and for a run under OpenCode, which needs the limits of the
-model.
+vLLM deployment, and for a run under an external harness. A harness adds a
+reasoning setting only for a model that a configuration describes, and
+OpenCode needs the limits of the model.
 
 ## Quick start
 
