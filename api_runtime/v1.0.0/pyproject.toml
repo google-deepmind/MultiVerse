@@ -31,7 +31,7 @@ dependencies = [
   "qdrant-client==1.14.3",
   "Whoosh==2.7.4",
   "scikit-learn>=1.6.0",
-  "gdown==5.2.0",
+  "gdown==5.2.2",
   "openpyxl==3.1.2",
   "python-pptx==0.6.21",
   "tqdm==4.66.1",
