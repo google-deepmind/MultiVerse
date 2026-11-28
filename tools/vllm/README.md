@@ -73,7 +73,7 @@ This guide uses the model of the
 }
 ```
 
-- `alias` is the name you pass to `--action_models`; `name` is the name the
+- `alias` is the name you pass to `--action_model`; `name` is the name the
   server is told to serve.
 - `deployment.repository` is the model's repository on Hugging Face, and
   `tool_call_parser` and `reasoning_parser` are the parsers that vLLM
@@ -96,7 +96,7 @@ uv run python tools/validate_model_config.py \
   --file multiverse/model_registry/configs/qwen3.5-0.8b.json
 ```
 
-For a first try, a file is not needed: `--action_models vllm/<served-name>`
+For a first try, a file is not needed: `--action_model vllm/<served-name>`
 evaluates whatever model the server serves under that name, with generic
 settings and no reasoning.
 
@@ -155,9 +155,9 @@ Skip this step when the GPU is in the evaluation machine.
 Run one task first, then everything:
 
 ```bash
-multiverse eval --eval_name qwen3.5-0.8b-debug --action_models qwen3_5_0_8b \
+multiverse eval --eval_name qwen3.5-0.8b-debug --action_model qwen3_5_0_8b \
   --settings ST --limit 1
-multiverse eval --eval_name qwen3.5-0.8b --action_models qwen3_5_0_8b
+multiverse eval --eval_name qwen3.5-0.8b --action_model qwen3_5_0_8b
 ```
 
 The second command evaluates the four task settings one after another and
@@ -205,7 +205,7 @@ per second one request gets is the time the longest allowed response needs.
 Then either lower `max_output_tokens` in the model file, or raise the limit:
 
 ```bash
-multiverse eval --eval_name qwen3.5-0.8b --action_models qwen3_5_0_8b \
+multiverse eval --eval_name qwen3.5-0.8b --action_model qwen3_5_0_8b \
   --model_call_timeout_seconds 900
 ```
 

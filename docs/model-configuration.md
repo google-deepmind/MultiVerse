@@ -13,7 +13,7 @@ adapter work.
 
 Often not. A model of `openai`, `anthropic`, `google`, or `openrouter` can be
 named as `provider/model` without a file, for example
-`--action_models openai/gpt-6-luna`. It then runs with the default settings:
+`--action_model openai/gpt-6-luna`. It then runs with the default settings:
 
 | Setting | Default |
 | --- | --- |
@@ -198,7 +198,7 @@ controller. All three are evaluated the same way:
 
 ```sh
 uv run python tools/validate_model_config.py --file path/to/model.json
-multiverse eval --eval_name example-self-hosted-model --action_models example_self_hosted_model
+multiverse eval --eval_name example-self-hosted-model --action_model example_self_hosted_model
 ```
 
 A vLLM model runs with the `local` access profile unless `--vllm_profile
@@ -278,7 +278,7 @@ vllm serve Qwen/Qwen3.6-35B-A3B-FP8 \
 
 # On the evaluation machine (this machine, another terminal): check that the server answers, then evaluate.
 curl -s http://127.0.0.1:8777/v1/models
-multiverse eval --eval_name example-self-hosted-model --action_models example_self_hosted_model
+multiverse eval --eval_name example-self-hosted-model --action_model example_self_hosted_model
 ```
 
 When the GPU machine is another machine, `--vllm_host HOST` names it. The
@@ -363,7 +363,7 @@ never remapped. A `manual_budget` Claude without
 selecting one is refused. A model with `supports_thinking: false` gets no
 thinking configuration from any harness.
 `MULTIVERSE_REASONING_EFFORT` is a Hermes-only run override: the runner checks
-it against each action model's ladder before the run starts and refuses it
+it against the action model's ladder before the run starts and refuses it
 for any other harness (use a variant's `thinking_level` instead).
 
 ## Provider examples
@@ -578,7 +578,7 @@ rejected as an unknown field.
   subdirectory are not loaded as built-in model configurations.
 - Keep one file per `(provider, name)` pair. Register different settings for
   that same model under `variants`, rather than duplicating files.
-- Select the root `alias` or a variant key with `--action_models`. A filename
+- Select the root `alias` or a variant key with `--action_model`. A filename
   or a file's position does not select a reasoning variant. Use the alias to
   preserve variant-specific behavior instead of relying on shared wire-ID lookup.
 - Variants merge nested objects. Arrays replace inherited arrays; `null`
@@ -601,18 +601,20 @@ and verifier models. Then replace the example alias and dataset reference:
 export MULTIVERSE_DATASET=hf://datasets/google/MultiVerse@v1.1.0/data/ST
 
 uv run multiverse eval --eval_name model_smoke \
-  --action_models example_openai_responses --input "$MULTIVERSE_DATASET" --limit 1
+  --action_model example_openai_responses --input "$MULTIVERSE_DATASET" --limit 1
 
 uv run multiverse eval --eval_name model_smoke_opencode --harness opencode \
-  --action_models example_openai_responses --input "$MULTIVERSE_DATASET" --limit 1
+  --action_model example_openai_responses --input "$MULTIVERSE_DATASET" --limit 1
 ```
 
 Use `--harness hermes`, `--harness openhands`, or `--harness openclaw` for the
 other harnesses. Test every mode you intend to support; a native-client pass
 does not validate a harness's request translation. To select a variant, use
-its alias, for example `--action_models gemini_3_1_pro_low`.
-Pass multiple aliases as a comma-separated list, for example
-`--action_models gemini_3_1_pro_low,gemini_3_1_pro_high`.
+its alias, for example `--action_model gemini_3_1_pro_low`.
+To compare variants, evaluate each under an `--eval_name` of its own. A
+variant is the same model with other settings: under the `--eval_name` of
+another variant its cases are run again, and the newest result of a case is
+the one that counts.
 
 ## Common validation errors
 
@@ -664,7 +666,7 @@ gets the rest from it. The record above keeps reasoning on and temperature
 `1.0`, and changes the effort and the output cap. A record of another provider
 gets no defaults from that file and states its thinking settings itself.
 
-Select this record with `--action_models openai/gpt-5.6-sol`, or use the
+Select this record with `--action_model openai/gpt-5.6-sol`, or use the
 explicit `litellm/openai/gpt-5.6-sol` transport where supported; the record
 resolves to the same settings either way. Output-cap forwarding still depends
 on the adapter as described above. A `provider/model` reference of the four

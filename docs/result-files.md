@@ -8,12 +8,12 @@ readers who process results with their own code. The
 
 ```text
 output/results/<eval_name>/<SETTING>/
-  <model>/<sample_id>.<run_ts>.json   one case: trajectory, database states, scores
+  <sample_id>.<run_ts>.json           one case: trajectory, database states, scores
   run_metadata.<run_ts>.json          settings of one invocation
   run_metadata.json                   the newest invocation, and all of them under `runs`
   outcome_report.<run_ts>.json        counts by outcome and the category of each case
   skip_report.<run_ts>.md             the skipped cases of one invocation, for reading
-  result_summary.csv                  one row per task, one group of columns per model
+  result_summary.csv                  one row per task
   scoring_disagreements.json          cases whose checks disagree with one another
 ```
 
@@ -28,15 +28,28 @@ either one run or the group of the runs of one evaluation: `multiverse eval`
 does not save a run inside the folder of another run, or under the name of a
 group.
 
-A case is one task run by one model.
+An evaluation holds the results of one model. Each result file names it in
+`model_name`: the resolved name of the action model, such as
+`gemini-3.5-flash`. For a model on your own vLLM server the name ends with a
+fingerprint of the vLLM route, as in `vllm_local_qwen3.5-0.8b__a3a1a8f711ae`;
+the address of the server is not part of it.
+`multiverse eval` does not add results of another model to an evaluation; it
+asks for another `--eval_name`. The same model with another setting of its
+configuration, such as its reasoning effort, continues the evaluation, and
+the cases recorded under the other setting are run again.
+
+A case is one task of a run. The result files of a run are the JSON files
+whose names start with a sample ID; every other file in the folder is a record
+of the run.
 
 - `run_ts` names one invocation of `multiverse eval`: its start time in UTC as
   `YYYYMMDD_HHMMSS_ffffff`, then `-` and eight hexadecimal digits. Running a
   case again adds a file with a later `run_ts`. The newest file of a case is
   its result; earlier ones are kept.
 - `sample_id` is `NNNNN_<task_id>`: the position of the task in the input
-  dataset, then the `task_id` of the dataset.
-- `result_summary.csv` exists only when every case of the run is scored.
+  dataset as five digits, then the `task_id` of the dataset.
+- `result_summary.csv` exists only when every case of the run is scored. The
+  names of its value columns start with the name of the model.
 - Every time in these files is in UTC, written as ISO 8601 with `Z`. The one
   exception is `context_description`, which holds the simulated date and time
   of the task.
@@ -73,8 +86,8 @@ what the model file's `deployment` section declares, `null` where the section
 leaves a field out, and they are absent for a model without that section. They
 are declarations and are not checked against the server. The object is
 recorded in `run_metadata` only: it is not part of the route fingerprint, of
-the result folder name, or of any result file, so a server restarted with
-another context window or vLLM version continues the same run.
+the model name, or of any result file, so a server restarted with another
+context window or vLLM version continues the same run.
 
 ## A result file
 
@@ -123,9 +136,9 @@ Inspection and Rubrics checks of the
 [README](../README.md#outputs-and-metrics). A case passes when the final
 assertion and the DB check pass and no applicable optional check fails.
 
-Database states are most of a result file: a file is several megabytes, and a
-run of 400 tasks takes a few gigabytes per model. The files compress to less
-than a tenth of their size.
+Database states are most of a result file: a file is several megabytes, and
+the 400 tasks of an evaluation take a few gigabytes. The files compress to
+less than a tenth of their size.
 
 ## The trajectory
 

@@ -345,7 +345,7 @@ export HOSTED_VLLM_API_BASE=http://127.0.0.1:18777/v1
 export HOSTED_VLLM_API_KEY='the protected inference token value'
 export MULTIVERSE_VLLM_DEPLOYMENT_REPORT=/secure/local/qwen-deployment.json
 uv run multiverse eval \
-  --action_models vllm/qwen3.6-35b-a3b-fp8 \
+  --action_model vllm/qwen3.6-35b-a3b-fp8 \
   --vllm_profile hosted \
   --input hf://datasets/google/MultiVerse@v1.1.0/data/ST \
   --samples TASK_ID

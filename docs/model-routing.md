@@ -34,11 +34,11 @@ export MULTIVERSE_DATASET=hf://datasets/google/MultiVerse@v1.1.0/data/ST
 
 # Native OpenAI SDK and Responses API.
 multiverse eval --input "$MULTIVERSE_DATASET" \
-  --action_models openai/gpt-5.6-sol --eval_name openai-native
+  --action_model openai/gpt-5.6-sol --eval_name openai-native
 
 # Explicit LiteLLM transport.
 multiverse eval --input "$MULTIVERSE_DATASET" \
-  --action_models litellm/openai/gpt-5.6-sol --eval_name openai-litellm
+  --action_model litellm/openai/gpt-5.6-sol --eval_name openai-litellm
 ```
 
 A vLLM model has one of two access profiles, selected with `--vllm_profile`:
@@ -62,7 +62,7 @@ vllm serve Qwen/Qwen3.5-0.8B --host 127.0.0.1 --port 8777 \
   --served-model-name qwen3.5-0.8b
 
 # On the evaluation machine: no profile and no address are needed.
-multiverse eval --action_models vllm/qwen3.5-0.8b --eval_name qwen3.5-0.8b
+multiverse eval --action_model vllm/qwen3.5-0.8b --eval_name qwen3.5-0.8b
 ```
 
 `vllm/<served-name>` names the model by the name the server serves it under,

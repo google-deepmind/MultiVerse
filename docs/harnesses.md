@@ -13,22 +13,22 @@ export MULTIVERSE_DATASET=hf://datasets/google/MultiVerse@v1.1.0/data/ST
 
 # OpenCode harness (native MCP)
 multiverse eval --input "$MULTIVERSE_DATASET" --harness opencode \
-  --action_models google/gemini-3.1-pro-preview \
+  --action_model google/gemini-3.1-pro-preview \
   --eval_name opencode-eval
 
 # OpenClaw harness (skill-based)
 multiverse eval --input "$MULTIVERSE_DATASET" --harness openclaw \
-  --action_models google/gemini-3.1-pro-preview \
+  --action_model google/gemini-3.1-pro-preview \
   --eval_name openclaw-eval
 
 # OpenHands harness
 multiverse eval --input "$MULTIVERSE_DATASET" --harness openhands \
-  --action_models google/gemini-3.1-pro-preview \
+  --action_model google/gemini-3.1-pro-preview \
   --eval_name openhands-eval
 
 # Hermes harness
 multiverse eval --input "$MULTIVERSE_DATASET" --harness hermes \
-  --action_models google/gemini-3.1-pro-preview \
+  --action_model google/gemini-3.1-pro-preview \
   --eval_name hermes-eval
 ```
 
@@ -38,7 +38,7 @@ the evaluation worker. OpenClaw splits its external-agent role across an
 untrusted sandbox and a trusted boundary. Containers and model sessions are
 fresh per sample and are stopped after evaluation.
 
-`--action_models` sets the model for the external agent (the same flag the built-in `llm_agent` uses). All standard options apply: `--samples`, `--limit`, `--force`, etc.
+`--action_model` sets the model for the external agent (the same flag the built-in `llm_agent` uses). All standard options apply: `--samples`, `--limit`, `--force`, etc.
 
 A harness reads the settings of the model from the same record as the built-in
 agent: the model's configuration if it has one, and otherwise the default

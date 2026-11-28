@@ -141,12 +141,12 @@ task with a model of an API provider. It needs no GPU and no configuration.
 ```bash
 multiverse eval \
   --eval_name debug-run \
-  --action_models openai/gpt-6-luna \
+  --action_model openai/gpt-6-luna \
   --settings ST \
   --limit 1
 ```
 
-`--action_models` names the model to evaluate as `provider/model`, here
+`--action_model` names the model to evaluate as `provider/model`, here
 OpenAI's `gpt-6-luna`. Any model of a supported provider can be named this
 way. Nothing has to be configured: the model runs with the default settings,
 which are reasoning at high effort, temperature 1.0, and the longest output
@@ -193,7 +193,7 @@ JSON
 
 | Field | What to write for your model |
 |---|---|
-| `alias` | The name you pass to `--action_models`. |
+| `alias` | The name you pass to `--action_model`. |
 | `name` | The name the server serves the model under. |
 | `deployment.repository` | The repository name on Hugging Face. |
 | `deployment.max_model_len` | The context length in tokens. |
@@ -223,7 +223,7 @@ vllm serve Qwen/Qwen3.5-0.8B \
 ```bash
 multiverse eval \
   --eval_name qwen3.5-0.8b-debug \
-  --action_models qwen3_5_0_8b \
+  --action_model qwen3_5_0_8b \
   --settings ST \
   --limit 1
 ```
@@ -255,7 +255,7 @@ vllm serve Qwen/Qwen3.5-0.8B \
 # On the evaluation machine
 multiverse eval \
   --eval_name qwen3.5-0.8b-debug \
-  --action_models qwen3_5_0_8b \
+  --action_model qwen3_5_0_8b \
   --vllm_host gpu-host \
   --vllm_port 8777 \
   --settings ST \
@@ -305,16 +305,17 @@ tasks in each setting.
 ```bash
 multiverse eval \
   --eval_name qwen3.5-0.8b \
-  --action_models qwen3_5_0_8b
+  --action_model qwen3_5_0_8b
 ```
 
-`--action_models` names the model as in the two debug runs: `qwen3_5_0_8b` is
+`--action_model` names the model as in the two debug runs: `qwen3_5_0_8b` is
 the model file written under
 [evaluating a model of your own](#evaluating-a-model-of-your-own), and a model
 of an API provider is named as `provider/model`, for example
 `openai/gpt-6-luna`. Both are described
 under [selecting tasks and models](#selecting-tasks-and-models). `--eval_name`
-is a name that you choose for the results.
+is a name that you choose for the results. An evaluation holds the results of
+one model, so each model gets a name of its own.
 
 Without `--settings`, the command evaluates the four settings one after
 another and builds the Docker image once. Each setting is a run of its own,
@@ -365,7 +366,7 @@ agent: `opencode`, `openclaw`, `openhands`, or `hermes`.
 ```bash
 multiverse eval \
   --eval_name debug-run-openhands \
-  --action_models openai/gpt-6-luna \
+  --action_model openai/gpt-6-luna \
   --harness openhands \
   --settings ST \
   --limit 1
@@ -434,16 +435,16 @@ Use the [task explorer](https://multiverse-benchmark.com/deep-dive.html#explorer
 to find `task_id` values.
 The generated `sample_id` adds a file-position prefix,
 `NNNNN_<task_id>`; use the underlying `task_id` for `--samples`. `--limit N`
-limits the selected tasks of each setting, for each action model separately.
+limits the selected tasks of each setting.
 
 ```bash
 multiverse eval --settings MT \
   --eval_name multi-turn --limit 5 \
-  --action_models openai/gpt-6-luna
+  --action_model openai/gpt-6-luna
 ```
 
-`--action_models` accepts a comma-separated list of models. A model is named
-in one of two ways:
+`--action_model` takes the one model that the evaluation is of. A model is
+named in one of two ways:
 
 - **A `provider/model` reference**, such as `openai/gpt-6-luna`: any model
   that the provider serves, sent to it under the name after the slash. The
@@ -507,7 +508,7 @@ Evaluation artifacts are written under `output/`:
 | --- | --- |
 | `output/logs/` | Runner, worker, harness, and container diagnostics |
 | `output/samples/` | Materialized tasks used by the evaluation |
-| `output/results/<eval_name>/<SETTING>/<model_name>/<sample_id>.<run_ts>.json` | A case's trajectory, scores, and token usage. Running the case again adds a file; the newest one counts |
+| `output/results/<eval_name>/<SETTING>/<sample_id>.<run_ts>.json` | A case's trajectory, scores, and token usage. Running the case again adds a file; the newest one counts |
 | `output/results/<eval_name>/<SETTING>/outcome_report.<run_ts>.json` | Counts of scored, skipped, and unresolved cases for that invocation |
 | `output/results/<eval_name>/<SETTING>/result_summary.csv` | Aggregate scores once the selected run is complete |
 
@@ -580,12 +581,17 @@ cases, retries missing, corrupt, and skipped results, and finishes scoring
 inference records that have not yet been scored.
 
 Reuse depends on the task's executable inputs, schema identity, agent and
-harness, action and simulator models and their non-secret settings, call budget,
-and harness execution settings. Changing these reruns the affected inference.
+harness, the non-secret settings of the action model, the simulator model and
+its settings, call budget, and harness execution settings. Changing these
+reruns the affected inference.
 Changes only to verifier configuration or scoring inputs can reuse inference
 and rerun scoring. Changes to code, API release files, Docker images, or
 provider endpoints do not by themselves force a rerun. Use `--force` when those
 changes require new inference.
+
+An evaluation holds the results of one model. With another `--action_model`
+under the same `--eval_name`, the command stops before it evaluates anything;
+use another `--eval_name` for another model.
 
 To replace inference and scores for selected cases, append `--force` to the
 original command. **This deletes their prior result files.** If interrupted
@@ -617,7 +623,7 @@ the [full evaluation](#running-a-full-evaluation), here for the model of
 ```bash
 multiverse eval \
   --eval_name qwen3.5-0.8b \
-  --action_models qwen3_5_0_8b
+  --action_model qwen3_5_0_8b
 ```
 
 The command saves one evaluation for each setting: `qwen3.5-0.8b/ST`,

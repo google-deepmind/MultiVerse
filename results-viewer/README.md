@@ -29,13 +29,16 @@ runs:
 multiverse view first-run second-run --port 5000
 ```
 
+A run is the results of one model, so each run is one column, under the name
+of its model and of the run.
+
 A run that has not started may be named next to runs that have, for example
 the later runs of a series: it is shown as an empty dotted card, "Not
 started", and loaded when its folder has results. So is a task setting that
 its evaluation has not started. Each sample card counts
 results only over the runs that include its task. Runs on different task sets
-shown together are not missing each other's tasks, and hiding the model of a
-run removes the tasks that only that run includes from the list.
+shown together are not missing each other's tasks, and hiding a run removes
+the tasks that only that run includes from the list.
 
 The viewer listens on `127.0.0.1`, so it is reachable from the same machine
 only. Pass `--host 0.0.0.0` to serve other machines; anyone who can reach the
@@ -51,7 +54,7 @@ a result nor as an error. Any other case without a result file is shown as an
 error. The query of such a case is read from the task files of the run.
 
 The line beside the filters counts the samples listed and, over the visible
-models, their results by outcome: pass, fail, error, and not finished. The
+runs, their results by outcome: pass, fail, error, and not finished. The
 tasks of a run that has not started are not known, so they are not counted;
 the line says how many runs have not started.
 

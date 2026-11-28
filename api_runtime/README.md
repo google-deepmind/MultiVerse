@@ -28,7 +28,7 @@ From the repository root:
 ```bash
 multiverse eval --input hf://datasets/google/MultiVerse@v1.1.0/data/ST \
   --api_version v1.1.0 \
-  --action_models gemini_3_1_pro_high --eval_name first-run
+  --action_model gemini_3_1_pro_high --eval_name first-run
 multiverse playground --api_version v1.0.0 --toolset contacts
 ```
 

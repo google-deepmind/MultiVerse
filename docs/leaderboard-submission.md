@@ -20,10 +20,10 @@ Qwen3.5-0.8B with the model configuration `qwen3_5_0_8b`:
 ```bash
 multiverse eval \
   --eval_name qwen3.5-0.8b \
-  --action_models qwen3_5_0_8b
+  --action_model qwen3_5_0_8b
 ```
 
-`--action_models` takes a model configuration or a `provider/model` reference
+`--action_model` takes a model configuration or a `provider/model` reference
 such as `openai/gpt-6-luna`, and `--eval_name` is a name that you choose for
 the results. Each setting is an evaluation of its own, saved as
 `<eval_name>/<SETTING>`: here `qwen3.5-0.8b/ST`, `qwen3.5-0.8b/IF`,
@@ -61,8 +61,8 @@ run must meet these conditions. `multiverse submit` checks each of them.
   generates at, and set a longer limit with `--model_call_timeout_seconds`
   where needed, also when resuming. The limits the cases ran under are part of
   the submission.
-- **One model per submission.** If an evaluation holds several models, select
-  one with `--action_model`.
+- **One model per submission.** The four evaluations are of the same model,
+  as the four settings of one `--eval_name` are.
 
 ## 2. Check and pack
 
