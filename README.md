@@ -648,8 +648,8 @@ retries end as soon as every case is scored.
 
 ```bash
 uv run multiverse eval \
-  --eval_name qwen3.5-0.8b \
-  --action_model qwen3_5_0_8b \
+  --eval_name inkling-2-mini \
+  --action_model inkling_2_mini \
   --max_retries 10
 ```
 

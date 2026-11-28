@@ -371,7 +371,7 @@ def test_a_command_that_eval_rejects_asks_nothing(env_file):
             ("openai/gpt-5.4", "openai/gpt-5.4", "anthropic/claude-opus-5-5"),
             False,
         ),
-        (("qwen3_5_0_8b", "openai/gpt-5.4", "openai/gpt-5.4"), False),
+        (("inkling_2_mini", "openai/gpt-5.4", "openai/gpt-5.4"), False),
     ],
 )
 def test_a_run_needs_the_gemini_key_when_one_of_its_models_is_gemini(
