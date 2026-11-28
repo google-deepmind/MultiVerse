@@ -14,9 +14,10 @@
 
 """What a built-in model file states, and what it leaves to the defaults.
 
-A configuration of an API provider states only what differs from the default
-settings; with the defaults filled in, every file is a full declaration. A
-vLLM configuration writes its thinking and sampling facts out.
+A configuration states only what differs from the default settings; with the
+defaults filled in, every file is a full declaration. The defaults of an API
+provider are in `_default.json` and the ones of a model served with vLLM in
+`_vllm_default.json`.
 """
 
 from __future__ import annotations
@@ -36,6 +37,7 @@ from multiverse.model_registry.model_documents import model_document_paths
 from multiverse.model_registry.shared_settings import API_PROVIDERS
 from multiverse.model_registry.shared_settings import default_settings
 from multiverse.model_registry.shared_settings import require_full_declaration
+from multiverse.model_registry.shared_settings import vllm_default_settings
 from multiverse.model_registry.shared_settings import with_default_declaration
 
 _FILES = model_document_paths(MODEL_CONFIG_DIR) + sorted(
@@ -43,19 +45,26 @@ _FILES = model_document_paths(MODEL_CONFIG_DIR) + sorted(
 )
 
 
-def _defaulted_settings():
-  """Every setting that the default settings file states, for all providers
-  or for one of them."""
-  defaults = default_settings()
+def _defaulted_settings(*sources):
+  """Every setting that the given default sections state."""
   fields = set()
-  for sections in (defaults, *defaults["providers"].values()):
+  for sections in sources:
     for section in ("capabilities", "generation"):
       fields.update((section, field) for field in sections.get(section, {}))
   return tuple(sorted(fields))
 
 
-# The settings that a configuration of an API provider may leave out.
-_DEFAULTED = _defaulted_settings()
+# The settings that a configuration of an API provider may leave out: the
+# ones of `_default.json`, for all providers or for one of them.
+_DEFAULTED = _defaulted_settings(
+    default_settings(), *default_settings()["providers"].values()
+)
+# The settings that a vLLM configuration may leave out: the ones of
+# `_vllm_default.json`, and the context window, which is the server's
+# `max_model_len`.
+_VLLM_DEFAULTED = _defaulted_settings(vllm_default_settings()) + (
+    ("capabilities", "context_window"),
+)
 
 
 def _declarations(path: Path):
@@ -102,11 +111,10 @@ def test_builtin_config_states_only_what_differs_from_the_defaults(path):
   written-out default cannot go stale when the default changes."""
   stated = json.loads(path.read_text(encoding="utf-8"))
   stated.pop("variants", None)
-  if stated["provider"] not in API_PROVIDERS:
-    # A vLLM configuration states its facts in full.
-    require_full_declaration(stated)
-    return
-  for section, field in _DEFAULTED:
+  defaulted = (
+      _DEFAULTED if stated["provider"] in API_PROVIDERS else _VLLM_DEFAULTED
+  )
+  for section, field in defaulted:
     assert stated.get(section) != {}, f"{section}: empty section"
     if field not in stated.get(section, {}):
       continue
@@ -116,6 +124,87 @@ def test_builtin_config_states_only_what_differs_from_the_defaults(path):
     assert _normal(stated[section][field]) != _normal(
         default
     ), f"{section}.{field} states the default {default!r}; leave it out"
+
+
+def test_a_self_hosted_model_states_only_its_server(tmp_path):
+  """Repository, context length and parsers are what only the author of the
+  file knows. The context window is the server's, the model reasons because
+  the server is given a reasoning parser, and the rest is a default."""
+  document = {
+      "alias": "own_model",
+      "name": "own-model",
+      "provider": "vllm",
+      "deployment": {
+          "repository": "Org/Own-Model",
+          "max_model_len": 32768,
+          "tool_call_parser": "hermes",
+          "reasoning_parser": "qwen3",
+      },
+  }
+  (tmp_path / "own.json").write_text(json.dumps(document))
+
+  ((_, registration),) = _load_model_registrations(tmp_path)
+  info = registration.to_model_info()
+
+  assert info.context_window == 32768
+  assert info.supports_thinking is True
+  assert info.thinking_level == "HIGH"
+  assert info.thinking_efforts == ("low", "medium", "high")
+  assert info.supports_sampling is True
+  assert info.request_temperature() == 1.0
+  assert info.max_tokens is None
+
+
+def test_a_self_hosted_model_without_a_reasoning_parser_does_not_reason(
+    tmp_path,
+):
+  document = {
+      "alias": "plain_model",
+      "name": "plain-model",
+      "provider": "vllm",
+      "deployment": {
+          "repository": "Org/Plain-Model",
+          "max_model_len": 32768,
+          "tool_call_parser": "hermes",
+      },
+  }
+  (tmp_path / "plain.json").write_text(json.dumps(document))
+
+  ((_, registration),) = _load_model_registrations(tmp_path)
+  info = registration.to_model_info()
+
+  assert info.supports_thinking is False
+  assert info.thinking_level is None
+  assert info.thinking_efforts is None
+  assert info.context_window == 32768
+
+
+def test_a_self_hosted_model_keeps_what_its_file_states(tmp_path):
+  document = {
+      "alias": "stated_model",
+      "name": "stated-model",
+      "provider": "vllm",
+      "capabilities": {
+          "context_window": 16000,
+          "max_output_tokens": 4000,
+          "supports_thinking": False,
+      },
+      "deployment": {
+          "repository": "Org/Stated-Model",
+          "max_model_len": 32768,
+          "tool_call_parser": "hermes",
+          "reasoning_parser": "qwen3",
+      },
+  }
+  (tmp_path / "stated.json").write_text(json.dumps(document))
+
+  ((_, registration),) = _load_model_registrations(tmp_path)
+  info = registration.to_model_info()
+
+  assert info.context_window == 16000
+  assert info.max_tokens == 4000
+  assert info.supports_thinking is False
+  assert info.thinking_level is None
 
 
 def test_a_configuration_can_be_three_lines(tmp_path):
@@ -198,14 +287,38 @@ def test_a_manual_budget_model_gets_no_effort_filled_in():
   assert "thinking_level" not in declared["generation"]
 
 
-def test_a_vllm_configuration_keeps_its_explicit_rules():
+def test_a_vllm_configuration_gets_the_vllm_defaults():
+  """Without a deployment section nothing says whether the server separates
+  reasoning, so the default of `_vllm_default.json` holds: reasoning on."""
   document = {"alias": "local", "name": "served", "provider": "vllm"}
 
-  assert with_default_declaration(document) is document
-  with pytest.raises(ValueError, match="generation: section is required"):
-    require_full_declaration(document)
-  with pytest.raises(ValueError, match=r"capabilities\.supports_thinking"):
-    require_full_declaration({**document, "generation": {}, "capabilities": {}})
+  declared = with_default_declaration(document)
+
+  assert document == {"alias": "local", "name": "served", "provider": "vllm"}
+  require_full_declaration(declared)
+  assert declared["capabilities"] == {
+      "supports_thinking": True,
+      "supports_sampling": True,
+      "thinking_efforts": ["low", "medium", "high"],
+  }
+  assert declared["generation"] == {
+      "thinking_level": "high",
+      "default_temperature": 1.0,
+  }
+
+
+def test_a_limit_above_the_served_length_is_reported_against_the_server():
+  document = {
+      "alias": "local",
+      "name": "served",
+      "provider": "vllm",
+      "capabilities": {"max_output_tokens": 40000},
+      "deployment": {"repository": "Org/Model", "max_model_len": 32768},
+  }
+
+  declared = with_default_declaration(document)
+
+  assert "context_window" not in declared["capabilities"]
 
 
 def _document(**changes):

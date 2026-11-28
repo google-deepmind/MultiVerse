@@ -165,9 +165,20 @@ def run_check(*args):
   return result, json.loads(result.stdout)
 
 
+def _write_google_with_low_variant(path):
+  """The Google example with a ladder of its own and a second alias at the
+  lower effort."""
+  document = json.loads((EXAMPLES / "google.json").read_text())
+  document["capabilities"]["thinking_efforts"] = ["low", "high"]
+  document["variants"] = {
+      "example_google_low": {"generation": {"thinking_level": "low"}}
+  }
+  path.write_text(json.dumps(document), encoding="utf-8")
+  return path
+
+
 def test_checker_candidate_variants_no_network_credentials_or_writes(tmp_path):
-  path = tmp_path / "unrelated-filename.json"
-  path.write_bytes((EXAMPLES / "google.json").read_bytes())
+  path = _write_google_with_low_variant(tmp_path / "unrelated-filename.json")
   before = path.read_bytes()
   result, report = run_check("--file", path, "--harness", "opencode")
   assert result.returncode == 0, result.stderr
@@ -578,9 +589,12 @@ def test_checker_redacts_endpoint_credentials(tmp_path):
   )
 
 
-def test_checker_explains_inherited_and_variant_settings():
+def test_checker_explains_inherited_and_variant_settings(tmp_path):
   _, report = run_check(
-      "--file", EXAMPLES / "google.json", "--harness", "opencode"
+      "--file",
+      _write_google_with_low_variant(tmp_path / "google.json"),
+      "--harness",
+      "opencode",
   )
   low = next(
       model

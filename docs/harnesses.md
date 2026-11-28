@@ -43,7 +43,7 @@ fresh per sample and are stopped after evaluation.
 A harness reads the settings of the model from the same record as the built-in
 agent: the model's configuration if it has one, and otherwise the default
 settings in
-[`multiverse/model_registry/configs/default.json`](../multiverse/model_registry/configs/default.json)
+[`multiverse/model_registry/configs/_default.json`](../multiverse/model_registry/configs/_default.json)
 (reasoning at effort high, temperature 1.0). A `provider/model` reference
 without a configuration is therefore given the same settings under OpenClaw,
 OpenHands, and Hermes as with the built-in agent. OpenCode also needs the context window and

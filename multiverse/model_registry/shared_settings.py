@@ -31,6 +31,7 @@ from typing import Optional
 from multiverse.model_registry.harness_options import validate_options
 from multiverse.model_registry.model_documents import default_settings_for
 from multiverse.model_registry.model_documents import read_default_settings
+from multiverse.model_registry.model_documents import read_vllm_default_settings
 
 
 @dataclass(frozen=True)
@@ -72,7 +73,7 @@ class ModelGeneration:
 REQUIRED_CAPABILITIES = ("supports_thinking", "supports_sampling")
 
 # The providers whose models have default settings. The defaults themselves
-# are not in code: they are read from configs/default.json, the one source
+# are not in code: they are read from configs/_default.json, the one source
 # for a model without a configuration, for what a configuration leaves out,
 # and for the record that harness adapters read.
 API_PROVIDERS = frozenset({"openai", "anthropic", "google", "openrouter"})
@@ -89,8 +90,14 @@ _EFFORT_DEFAULTS = frozenset({"thinking_efforts", "thinking_level"})
 
 @functools.lru_cache(maxsize=None)
 def default_settings() -> dict:
-  """The default settings file, read once."""
+  """The default settings file of the API providers, read once."""
   return read_default_settings()
+
+
+@functools.lru_cache(maxsize=None)
+def vllm_default_settings() -> dict:
+  """The default settings file of models served with vLLM, read once."""
+  return read_vllm_default_settings()
 
 
 @dataclass(frozen=True)
@@ -435,15 +442,18 @@ def with_default_declaration(data: dict) -> dict:
   """A configuration of an API provider, with what it leaves out filled in.
 
   Such a file states only what differs from the defaults of
-  configs/default.json. A value that the file states, also an explicit null,
+  configs/_default.json. A value that the file states, also an explicit null,
   is kept as it is, and `require_full_declaration` then holds for the result.
 
   Whether a model reasons and whether it samples are filled in first, since
   they decide which other defaults apply: a model that does not reason gets
   no effort and no reasoning replay, and a manual-budget model, which sends a
-  token budget, gets no effort. A document of another provider is returned
-  unchanged.
+  token budget, gets no effort. A vLLM configuration gets the defaults of
+  configs/_vllm_default.json (see `_with_vllm_defaults`), and a document of
+  any other provider is returned unchanged.
   """
+  if data.get("provider") == "vllm":
+    return _with_vllm_defaults(data)
   if data.get("provider") not in API_PROVIDERS:
     return data
   data = copy.deepcopy(data)
@@ -473,6 +483,53 @@ def with_default_declaration(data: dict) -> dict:
     for field, value in defaults[section].items():
       if field in _EFFORT_DEFAULTS and not sends_effort:
         continue
+      if field in _REASONING_DEFAULTS and not reasons:
+        continue
+      data[section].setdefault(field, copy.deepcopy(value))
+  return data
+
+
+def _with_vllm_defaults(data: dict) -> dict:
+  """A configuration of a model served with vLLM, with what it leaves out.
+
+  The file states the facts that only its author knows: the repository, the
+  context length and the parsers of the server, in the `deployment` section.
+  Two settings follow from that section. The context window is the server's
+  `max_model_len`, and the model reasons exactly when the server is given a
+  `reasoning_parser`, which is what separates its reasoning from its answer.
+  Everything else is a default of configs/_vllm_default.json. A value that
+  the file states is kept as it is.
+  """
+  data = copy.deepcopy(data)
+  for section in ("capabilities", "generation"):
+    if data.get(section) is None:
+      data[section] = {}
+  capabilities = data["capabilities"]
+  if not isinstance(capabilities, dict) or not isinstance(
+      data["generation"], dict
+  ):
+    return data
+  deployment = data.get("deployment")
+  if isinstance(deployment, dict):
+    served = deployment.get("max_model_len")
+    # A stated limit above what the server serves is reported against the
+    # server's length, which the file states, and not against a context
+    # window that the file does not state.
+    if type(served) is int and not any(
+        type(capabilities.get(limit)) is int and capabilities[limit] > served
+        for limit in ("max_input_tokens", "max_output_tokens")
+    ):
+      capabilities.setdefault("context_window", served)
+    capabilities.setdefault(
+        "supports_thinking", deployment.get("reasoning_parser") is not None
+    )
+  defaults = vllm_default_settings()
+  for flag in REQUIRED_CAPABILITIES:
+    if flag in defaults["capabilities"]:
+      capabilities.setdefault(flag, defaults["capabilities"][flag])
+  reasons = capabilities.get("supports_thinking") is True
+  for section in ("capabilities", "generation"):
+    for field, value in defaults[section].items():
       if field in _REASONING_DEFAULTS and not reasons:
         continue
       data[section].setdefault(field, copy.deepcopy(value))

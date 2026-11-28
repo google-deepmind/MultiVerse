@@ -3,10 +3,7 @@
   "name": "example-local-model",
   "provider": "vllm",
   "capabilities": {
-    "context_window": 65536,
-    "max_output_tokens": 2048,
-    "supports_thinking": false,
-    "supports_sampling": true
+    "max_output_tokens": 2048
   },
   "generation": {
     "default_temperature": 0.0

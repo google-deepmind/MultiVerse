@@ -249,7 +249,7 @@ THINKING_EFFORT_LEVELS = ("minimal", "low", "medium", "high", "xhigh", "max")
 # every provider family accepts on every model. Anything else (Gemini Flash
 # minimal, GPT-5 minimal, Claude 4.6+ max, Claude 4.7+/GPT xhigh) is accepted
 # only when the model declares it; Anthropic has no minimal effort at all.
-# The ladder is the one of the default settings file, configs/default.json.
+# The ladder is the one of the default settings file, configs/_default.json.
 _DEFAULT_THINKING_EFFORTS = tuple(
     default_settings()["capabilities"]["thinking_efforts"]
 )
@@ -1625,7 +1625,7 @@ def default_native_model_info(provider: str, model_name: str) -> ModelInfo:
 
   Such a model is a configuration that states only its name and provider:
   the record is built by the same code as a configuration file, so every
-  setting is the default of configs/default.json. The built-in agent, the
+  setting is the default of configs/_default.json. The built-in agent, the
   user simulator, the verifiers and every harness adapter read this record.
 
   The check request of `multiverse.providers.default_settings_check` finds what

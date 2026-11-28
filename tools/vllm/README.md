@@ -64,14 +64,6 @@ This guide uses the model of the
   "alias": "qwen3_5_0_8b",
   "name": "qwen3.5-0.8b",
   "provider": "vllm",
-  "capabilities": {
-    "context_window": 262144,
-    "max_output_tokens": 16384,
-    "supports_thinking": true,
-    "supports_sampling": true,
-    "thinking_efforts": ["low", "medium", "high"]
-  },
-  "generation": {"thinking_level": "high"},
   "deployment": {
     "repository": "Qwen/Qwen3.5-0.8B",
     "max_model_len": 262144,
@@ -89,13 +81,13 @@ This guide uses the model of the
 - `deployment` describes how the server is started. Only `repository` and
   `max_model_len` are required. Every other field is optional, and a field you
   leave out is not passed to vLLM, so vLLM's own default applies. The
-  [model configuration guide](../../multiverse/model_registry/configs/README.md#managed-vllm-models-in-the-same-directory)
+  [model configuration guide](../../docs/model-configuration.md#managed-vllm-models-in-the-same-directory)
   lists all fields.
-- `capabilities.context_window` must be the window the server serves, which is
-  `deployment.max_model_len`.
-- A model that does not reason has `"supports_thinking": false`, no
-  `thinking_efforts`, an empty `generation` section, and no
-  `reasoning_parser`.
+- Everything else is a default, read from
+  [`_vllm_default.json`](../../multiverse/model_registry/configs/_vllm_default.json).
+  The context window is `deployment.max_model_len`, and the model reasons, at
+  effort high, when the file names a `reasoning_parser`. Leave the parser out
+  for a model that does not reason.
 
 Check the file without starting anything:
 

@@ -718,10 +718,7 @@ def test_readme_example_is_a_valid_configuration(tmp_path, example_path):
   if registration.provider == "google":
     assert {
         r.alias: r.to_model_info().thinking_level for _, r in registrations
-    } == {
-        "example_google": "HIGH",
-        "example_google_low": "LOW",
-    }
+    } == {"example_google": "HIGH"}
   if registration.capabilities.thinking_contract == "manual_budget":
     assert (
         registration.generation.thinking_budget_tokens

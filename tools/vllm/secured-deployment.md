@@ -21,7 +21,7 @@ single-A40 FP8 profile is also available:
 | `qwen3.6-35b-a3b-fp8-a40` | 1 A40 | `qwen3.6-35b-a3b-fp8` / `vllm/qwen3.6-35b-a3b-fp8` |
 
 To add a model, follow the [vLLM section of the model configuration
-guide](../../multiverse/model_registry/configs/README.md#managed-vllm-models-in-the-same-directory).
+guide](../../docs/model-configuration.md#managed-vllm-models-in-the-same-directory).
 A profile of the secured deployment is a `deployment` section that has a
 `profile_id`, a full commit as its `revision`, and a `tensor_parallel_size`.
 The model file format does not demand these; the tools on this page check for

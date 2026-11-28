@@ -8,20 +8,9 @@
     "input_modalities": [
       "text",
       "image"
-    ],
-    "thinking_efforts": [
-      "low",
-      "high"
     ]
   },
   "metadata": {
     "display_name": "Example google"
-  },
-  "variants": {
-    "example_google_low": {
-      "generation": {
-        "thinking_level": "low"
-      }
-    }
   }
 }

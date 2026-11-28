@@ -50,6 +50,7 @@ from multiverse.model_registry.shared_settings import ModelGeneration
 from multiverse.model_registry.shared_settings import parse_section
 from multiverse.model_registry.shared_settings import project_runtime_fields
 from multiverse.model_registry.shared_settings import require_full_declaration
+from multiverse.model_registry.shared_settings import with_default_declaration
 from multiverse.vllm_deployment.server_options import OPTION_VALUE_FIELDS
 from multiverse.vllm_deployment.server_options import validate_option_value
 from multiverse.vllm_deployment.server_options import validate_revision
@@ -606,8 +607,10 @@ def validate_model_deployment(
 
 def model_deployment(data: dict) -> tuple[str | None, ModelProfile]:
   """Project a decoded document without importing the evaluation registry."""
+  # The same defaults and the same contract as the evaluation registry's
+  # reader: what the file leaves out is filled in before anything reads it.
+  data = with_default_declaration(data)
   generation = parse_section("generation", data.get("generation", {}))
-  # Same explicit-declaration contract as the evaluation registry's reader.
   require_full_declaration(data)
   capabilities = parse_section("capabilities", data.get("capabilities", {}))
   project_runtime_fields(

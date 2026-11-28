@@ -91,7 +91,7 @@ def test_a_model_without_a_file_is_a_configuration_with_only_its_name(
 
 
 def test_the_defaults_are_the_ones_of_the_default_settings_file(monkeypatch):
-  """configs/default.json is read, not mirrored in code: another file gives
+  """configs/_default.json is read, not mirrored in code: another file gives
   another record."""
   from multiverse.model_registry import shared_settings
 
@@ -753,7 +753,7 @@ def test_the_default_settings_file_is_not_a_model(tmp_path):
 def test_the_default_settings_file_holds_only_settings_with_a_default(
     tmp_path, content, message
 ):
-  path = tmp_path / "default.json"
+  path = tmp_path / "_default.json"
   path.write_text(content)
 
   with pytest.raises(ValueError, match=message.replace(".", r"\.")):

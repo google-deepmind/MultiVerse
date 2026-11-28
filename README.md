@@ -157,8 +157,7 @@ step and name it in step 6 as in the first evaluation.
 | The context length in tokens | 262,144 |
 | The names of its tool-call parser and reasoning parser in vLLM | `qwen3_coder` and `qwen3` |
 
-**Write the model's file.** This file is all that MultiVerse knows about the
-model:
+**Write the model's file.** It states the three facts, and nothing else:
 
 ```bash
 cat > multiverse/model_registry/configs/qwen3.5-0.8b.json <<'JSON'
@@ -166,16 +165,6 @@ cat > multiverse/model_registry/configs/qwen3.5-0.8b.json <<'JSON'
   "alias": "qwen3_5_0_8b",
   "name": "qwen3.5-0.8b",
   "provider": "vllm",
-  "capabilities": {
-    "context_window": 262144,
-    "max_output_tokens": 16384,
-    "supports_thinking": true,
-    "supports_sampling": true,
-    "thinking_efforts": ["low", "medium", "high"]
-  },
-  "generation": {
-    "thinking_level": "high"
-  },
   "deployment": {
     "repository": "Qwen/Qwen3.5-0.8B",
     "max_model_len": 262144,
@@ -191,10 +180,14 @@ JSON
 | `alias` | The name you pass to `--action_models`: lowercase letters, digits and underscores. |
 | `name` | The name the server serves the model under: lowercase letters, digits, `.`, `_` and `-`. |
 | `deployment.repository` | The repository name. |
-| `deployment.max_model_len` and `capabilities.context_window` | The context length, the same number in both. |
+| `deployment.max_model_len` | The context length. |
 | `deployment.tool_call_parser` | The tool-call parser. Every task is solved through tool calls, so it is needed. |
-| `deployment.reasoning_parser` | The reasoning parser. For a model that does not reason, leave it out, set `supports_thinking` to `false`, remove `thinking_efforts`, and write `"generation": {}`. |
-| `capabilities.max_output_tokens` | The longest answer to one request. |
+| `deployment.reasoning_parser` | The reasoning parser. Leave it out for a model that does not reason. |
+
+Every other setting is a default, read from
+[`_vllm_default.json`](multiverse/model_registry/configs/_vllm_default.json):
+reasoning at effort high when the file names a reasoning parser, temperature
+1.0, and no output cap below what the context leaves.
 
 Check the file, then commit it. A leaderboard submission records the commit of
 the code that ran, and it requires that nothing in the checkout was left
@@ -364,7 +357,7 @@ multiverse eval \
 
 The settings of a model have one source, whichever agent runs it: the model's
 configuration if it has one, and otherwise the default settings in
-[`multiverse/model_registry/configs/default.json`](multiverse/model_registry/configs/default.json).
+[`multiverse/model_registry/configs/_default.json`](multiverse/model_registry/configs/_default.json).
 The built-in agent and the four harness integrations read the same record, and
 the check request before the image build is sent for a model under a harness
 as well. Each harness then sends the settings through its own client, and
@@ -425,17 +418,18 @@ in one of two ways:
   high effort, temperature 1.0, no limit below the model's own on input and
   output, and its reasoning carried over between the calls of a task. The
   default settings are stated in one file,
-  [`multiverse/model_registry/configs/default.json`](multiverse/model_registry/configs/default.json),
+  [`multiverse/model_registry/configs/_default.json`](multiverse/model_registry/configs/_default.json),
   and every agent reads them from it, the built-in one and the harnesses.
-- **The alias of a model configuration**, such as `gemini_3_1_pro_high`. A
-  configuration is one JSON file in
-  [`multiverse/model_registry/configs/`](multiverse/model_registry/configs/) for a model that
-  departs from the defaults: one that takes no reasoning setting, a lower
-  effort, or stated limits. It states only what differs from `default.json`.
-  The repository ships configurations for a number of models, and a
+- **The alias of a model file**, such as `gemini_3_1_pro_high`. A model needs
+  a file in
+  [`multiverse/model_registry/configs/`](multiverse/model_registry/configs/)
+  in three cases only: you serve it yourself, its provider does not accept the
+  default settings, or it runs under OpenCode. The file states what the
+  defaults cannot know and nothing else. The repository ships the files of the
+  models that the harness integrations have been run with, and a
   `provider/model` reference to one of them uses its file. The
-  [model configuration guide](multiverse/model_registry/configs/README.md) describes
-  how to add one.
+  [configurations folder](multiverse/model_registry/configs/README.md) shows
+  the file for each case.
 
 For a model without a configuration, `multiverse eval` sends its provider one
 check request with the default settings before the image is built. If the
@@ -740,7 +734,7 @@ for documented behavior preserved in the paper runtime.
 - [Submitting to the leaderboard](docs/leaderboard-submission.md)
 - [Model names and routing](docs/model-routing.md)
 - [External agent harnesses](docs/harnesses.md)
-- [Adding a model](multiverse/model_registry/configs/README.md) and [evaluating a model served with vLLM](tools/vllm/README.md)
+- [When a model needs a file](multiverse/model_registry/configs/README.md), the [model configuration reference](docs/model-configuration.md), and [evaluating a model served with vLLM](tools/vllm/README.md)
 - [Gold-trajectory replay](docs/gold_replay.md) and [replaying saved results](docs/offline_gold_replay.md)
 - [Task visualizer](visualizer/README.md)
 - [Developer guide](DEV_GUIDE.md) and [contribution guide](CONTRIBUTING.md)

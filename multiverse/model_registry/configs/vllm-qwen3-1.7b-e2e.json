@@ -5,8 +5,7 @@
   "capabilities": {
     "context_window": 65536,
     "max_output_tokens": 1024,
-    "supports_thinking": false,
-    "supports_sampling": true
+    "supports_thinking": false
   },
   "generation": {
     "default_temperature": 0.0

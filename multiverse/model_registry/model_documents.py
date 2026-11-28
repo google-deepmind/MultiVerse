@@ -72,14 +72,29 @@ def read_json_object(path: Path) -> dict:
   return value
 
 
-# The one file in the configuration directory that describes no model: the
-# default settings of every model of an API provider. A model without a
-# configuration runs with them, a configuration states only what differs from
-# them, and harness adapters read the same record.
-DEFAULT_SETTINGS_FILE = "default.json"
+# The two files in the configuration directory that describe no model: the
+# default settings. `_default.json` holds the ones of every model of an API
+# provider, and `_vllm_default.json` the ones of a model served with vLLM. A
+# model without a configuration runs with them, a configuration states only
+# what differs from them, and harness adapters read the same record. Their
+# names start with an underscore, so that a listing of the directory shows
+# them first; no model file starts with one.
+DEFAULT_SETTINGS_FILE = "_default.json"
+VLLM_DEFAULT_SETTINGS_FILE = "_vllm_default.json"
 DEFAULT_SETTINGS_PATH = (
     Path(__file__).resolve().parent / "configs" / DEFAULT_SETTINGS_FILE
 )
+VLLM_DEFAULT_SETTINGS_PATH = (
+    Path(__file__).resolve().parent / "configs" / VLLM_DEFAULT_SETTINGS_FILE
+)
+# The Anthropic request format and the OpenAI reasoning replay do not exist
+# on the vLLM transport, so they have no vLLM default.
+_VLLM_DEFAULT_SETTING_FIELDS = {
+    "capabilities": frozenset(
+        {"supports_thinking", "supports_sampling", "thinking_efforts"}
+    ),
+    "generation": frozenset({"thinking_level", "default_temperature"}),
+}
 _DEFAULT_SETTING_FIELDS = {
     "capabilities": frozenset({
         "supports_thinking",
@@ -93,14 +108,16 @@ _DEFAULT_SETTING_FIELDS = {
 }
 
 
-def _validate_default_sections(settings: dict, path: str) -> None:
+def _validate_default_sections(
+    settings: dict, path: str, fields: dict = _DEFAULT_SETTING_FIELDS
+) -> None:
   for section, value in settings.items():
     location = f"{path}{section}"
-    if section not in _DEFAULT_SETTING_FIELDS:
+    if section not in fields:
       raise ValueError(f"{location}: unknown section")
     if not isinstance(value, dict):
       raise ValueError(f"{location}: expected an object")
-    unknown = value.keys() - _DEFAULT_SETTING_FIELDS[section]
+    unknown = value.keys() - fields[section]
     if unknown:
       raise ValueError(
           f"{location}.{sorted(unknown)[0]}: not a setting with a default"
@@ -128,6 +145,24 @@ def read_default_settings(path: Path = DEFAULT_SETTINGS_PATH) -> dict:
   return {**settings, "providers": providers}
 
 
+def read_vllm_default_settings(
+    path: Path = VLLM_DEFAULT_SETTINGS_PATH,
+) -> dict:
+  """Read the default settings of a model served with vLLM.
+
+  The file has the `capabilities` and `generation` sections only.
+  """
+  try:
+    settings = read_json_object(path)
+    _validate_default_sections(settings, "", _VLLM_DEFAULT_SETTING_FIELDS)
+  except (OSError, ValueError) as error:
+    raise ValueError(f"{path}: {error}") from error
+  return {
+      section: settings.get(section, {})
+      for section in _VLLM_DEFAULT_SETTING_FIELDS
+  }
+
+
 def default_settings_for(provider: str, defaults: dict) -> dict:
   """The default sections of one provider: the shared ones, then its own."""
   merged = {
@@ -147,7 +182,7 @@ def model_document_paths(directory: Path, paths=None) -> list[Path]:
   result = [
       p
       for p in sorted(paths if paths is not None else directory.glob("*.json"))
-      if p.is_file() and p.name != DEFAULT_SETTINGS_FILE
+      if p.is_file() and not p.name.startswith("_")
   ]
   if not result:
     raise ValueError(
