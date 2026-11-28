@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { useEvalData } from './hooks/useEvalData.js';
 import { useFilters } from './hooks/useFilters.js';
 import { useTheme } from './hooks/useTheme.js';
@@ -92,9 +92,37 @@ export default function App() {
     setSelectedSampleId(prev => prev === sampleId ? null : sampleId);
   }
 
+  // Keep the open sample in view in the list. Opening a sample turns the grid
+  // of cards into a narrow list, and closing it turns the list back into the
+  // grid; either way every card moves, so the list is scrolled to put the
+  // card of that sample in the middle. Choosing another card of the narrow
+  // list scrolls only when that card is not fully in view.
+  const lastSelectedRef = useRef(null);
+  const keepScrollRef = useRef(false);
+  useLayoutEffect(() => {
+    const previous = lastSelectedRef.current;
+    lastSelectedRef.current = selectedSampleId;
+    if (keepScrollRef.current) {
+      keepScrollRef.current = false;
+      return;
+    }
+    const list = listRef.current;
+    const target = selectedSampleId || previous;
+    const row = target ? document.getElementById(`row-${target}`) : null;
+    if (!list || !row) return;
+    const listRect = list.getBoundingClientRect();
+    const rowRect = row.getBoundingClientRect();
+    const layoutChanged = !selectedSampleId || !previous;
+    const inView = rowRect.top >= listRect.top && rowRect.bottom <= listRect.bottom;
+    if (!layoutChanged && inView) return;
+    list.scrollTop += rowRect.top - listRect.top - Math.max(0, (list.clientHeight - rowRect.height) / 2);
+  }, [selectedSampleId]);
+
   // The first screen: the sample list from its top, with no sample open. The
   // filters are kept, as they are when the page is loaded again.
   function handleHome() {
+    // The list goes to its top, not to the sample that was open.
+    if (selectedSampleId) keepScrollRef.current = true;
     setSelectedSampleId(null);
     setAnalyticsOpen(false);
     setFullscreen(false);
