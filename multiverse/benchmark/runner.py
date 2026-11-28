@@ -51,6 +51,7 @@ from multiverse.benchmark.endpoint_watch import ModelEndpointWatch
 from multiverse.benchmark.eval_lock import acquire_eval_run_lock
 from multiverse.benchmark.eval_lock import EvalAlreadyRunningError
 from multiverse.benchmark.eval_lock import release_eval_run_lock
+from multiverse.benchmark.progress_events import ProgressEvents
 from multiverse.benchmark.run_plan import RunPlan
 from multiverse.benchmark.scheduler import build_schedule
 from multiverse.benchmark.worker import run_task_worker
@@ -2665,6 +2666,9 @@ def _main_impl(args):
   runtime_build_record, runtime_build_record_error = (
       _consume_runtime_build_attestation_from_environment()
   )
+  # Reports to the progress display of `multiverse eval`; without one, every
+  # call on it returns at once.
+  progress = ProgressEvents.from_environment()
   if (
       getattr(args, "force", False) is True
       and getattr(args, "force_score", False) is True
@@ -3281,6 +3285,13 @@ def _main_impl(args):
         "[hermes] limiting this self-improving run to one worker because"
         " its containers share one curator-managed skills pool"
     )
+  progress.run_started(
+      eval_name=plan.eval_name,
+      action_models=plan.action_models,
+      scheduled=total_tasks,
+      reused=schedule.skipped_count,
+      workers=num_workers,
+  )
 
   # A run that uses a vLLM endpoint repeats the endpoint check of the start of
   # the run when a case ends as a transient vLLM skip. If the endpoint is gone,
@@ -3393,6 +3404,8 @@ def _main_impl(args):
               "shutdown_cleanup_failures": worker_shutdown_cleanup_failures,
               "curator_usage_queue": curator_usage_queue,
               "on_task_completed": checkpoint_result,
+              "on_task_started": progress.case_started,
+              "on_task_scoring": progress.case_scoring,
           },
           daemon=True,
       )
@@ -3439,8 +3452,16 @@ def _main_impl(args):
                       unstarted_after_endpoint_loss,
                   )
               )
+              progress.notice(
+                  "warning",
+                  endpoint_unreachable_message(
+                      endpoint_watch.unreachable_detail,
+                      unstarted_after_endpoint_loss,
+                  ),
+              )
           pbar.update(1)
           pbar.set_postfix(ok=success_count, err=error_count)
+          progress.case_finished(result, scheduled_by_identity)
         except queue.Empty:
           pbar.refresh()
           continue
@@ -3979,6 +4000,7 @@ def _main_impl(args):
     _record_run_timing(
         plan.eval_name, _eval_started_at, utc_now(), _elapsed_min
     )
+    progress.run_finished(selected_cases, outcome_report, declared_matrix)
     if unstarted_after_endpoint_loss is not None:
       # Repeated here so that it is the last line of the run. The exit status
       # tells `multiverse eval` not to start the remaining task settings.
@@ -4047,6 +4069,9 @@ def _main_impl(args):
     )
   else:
     logger.warning(f"Could not find summary CSV at {csv_path}")
+  progress.run_finished(
+      selected_cases, outcome_report, declared_matrix, summary_csv=csv_path
+  )
 
   # Total wall-clock for the whole eval (inference + scoring + final curator +
   # CSV). Logged once and persisted into run_metadata.json.

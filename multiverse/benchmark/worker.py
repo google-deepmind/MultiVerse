@@ -1036,6 +1036,8 @@ def run_task_worker(
     shutdown_cleanup_failures: Queue | None = None,
     curator_usage_queue: Queue | None = None,
     on_task_completed: Callable[[WorkerOutcome], None] | None = None,
+    on_task_started: Callable[[str, str], None] | None = None,
+    on_task_scoring: Callable[[str, str], None] | None = None,
 ):
   """Worker function that processes tasks from the queue"""
 
@@ -1093,6 +1095,8 @@ def run_task_worker(
       log_dir = publication.stage_log_dir
       verifier_model = spec.verifier_model
       do_inference = spec.do_inference
+      if on_task_started is not None:
+        on_task_started(sample_id, action_model)
 
       if curator_failure is not None:
         blocked = RuntimeError(
@@ -1304,6 +1308,8 @@ def run_task_worker(
           tqdm.write(
               f"[Sample {idx}] Scoring {sample_id} with rater {verifier_model}"
           )
+          if on_task_scoring is not None:
+            on_task_scoring(sample_id, action_model)
           scored, score_err, scorer_failure = _run_autoraters_on_host(
               eval_name,
               sample_id,
