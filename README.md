@@ -321,7 +321,7 @@ machine in a terminal of its own, with the account and the port of the GPU
 machine's SSH line in place of `USER` and `SSH_PORT`:
 
 ```bash
-export GPU_HOST=203.0.113.7  # the address in the SSH line of the GPU machine
+export GPU_HOST=127.0.0.1  # replace with the public IP address of the GPU machine
 ssh -N -o ServerAliveInterval=15 -L 8777:127.0.0.1:8777 \
   -p SSH_PORT USER@${GPU_HOST}
 ```
@@ -408,19 +408,18 @@ The command shows how to create a
 [Slack incoming webhook](https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks/),
 asks for its URL, sends a test message to your channel, and saves the URL in
 `.env` as `SLACK_WEBHOOK_URL`. From then on, every `multiverse eval` posts a
-message when it starts, which shows that the connection works. This one is of
-an evaluation started with `--viewer_host 0.0.0.0`:
+message when it starts, which shows that the connection works:
 
 ```text
 🎬 MultiVerse evaluation inkling-2-mini: started
 inkling_2_mini, bare harness, ST IF MT MTIF
-📊 Results, while it runs: http://203.0.113.7:5000
+📊 Results, while it runs: http://127.0.0.1:5000 (it opens on the evaluation machine only; with --viewer_host 0.0.0.0 it opens from other machines)
 ```
 
 and one when it ends, which says how it ended and, for each setting, how many
 cases are scored and how many passed. The link is the result viewer of the
-evaluation. It opens from other machines when the evaluation is started with
-`--viewer_host 0.0.0.0`, and then has the address of the evaluation machine.
+evaluation. When the evaluation is started with `--viewer_host 0.0.0.0`, the
+link has the address of the evaluation machine and opens from other machines.
 
 ## Inspecting the results in real time while an evaluation is running
 

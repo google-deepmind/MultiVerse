@@ -163,7 +163,7 @@ the evaluation machine, with the account and the port of the GPU machine's SSH
 line in place of `USER` and `SSH_PORT`:
 
 ```bash
-export GPU_HOST=203.0.113.7  # the address in the SSH line of the GPU machine
+export GPU_HOST=127.0.0.1  # replace with the public IP address of the GPU machine
 ssh -N -o ServerAliveInterval=15 -L 8777:127.0.0.1:8777 \
   -p SSH_PORT USER@${GPU_HOST}
 ```
