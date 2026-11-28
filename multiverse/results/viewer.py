@@ -2080,10 +2080,13 @@ def main():
       description='Serve MultiVerse Evaluation Results'
   )
   parser.add_argument(
-      'eval_arg',
+      'evaluations',
+      nargs='+',
+      metavar='EVAL',
       help=(
-          'Evaluation name(s) OR path(s) to results dir(s), comma-separated to'
-          ' view several runs side by side (e.g. "run-a,run-b").'
+          'Evaluation names under the results directory, or paths of results'
+          ' directories. Name several, separated by spaces, to view them side'
+          ' by side (e.g. "run-a run-b").'
       ),
   )
   parser.add_argument('--port', type=int, default=5000, help='Port to serve on')
@@ -2113,17 +2116,17 @@ def main():
   global EVAL_DIRS, REGENERATE_CSV
   REGENERATE_CSV = args.regenerate
   resolved = []
-  for token in args.eval_arg.split(','):
-    token = token.strip()
-    if not token:
+  for name in args.evaluations:
+    name = name.strip()
+    if not name:
       continue
     # An existing directory is used as-is; otherwise treat it as an eval name
-    # under the default results directory. A token with a path separator that
+    # under the default results directory. A name with a path separator that
     # names no directory yet is kept as that path.
     base_dir = (
-        token
-        if os.path.isdir(token) or os.sep in token
-        else os.path.join(RESULTS_DIR, token)
+        name
+        if os.path.isdir(name) or os.sep in name
+        else os.path.join(RESULTS_DIR, name)
     )
     resolved.append(os.path.normpath(base_dir))
 
@@ -2134,16 +2137,26 @@ def main():
   # shown as not started and loaded when its folder has content. With no
   # started run there is nothing to show, and a wrong name is the likely cause.
   waiting = [base_dir for base_dir in resolved if not _run_started(base_dir)]
+  # Each argument is one evaluation. Names joined by commas are read as one
+  # name, which matches no folder.
+  comma_note = (
+      'A name with a comma is read as one evaluation. Separate several'
+      ' evaluations with spaces.'
+      if any(',' in base_dir for base_dir in waiting)
+      else None
+  )
   if len(waiting) == len(resolved):
     for base_dir in waiting:
       print(f'Error: Directory not found or empty at {base_dir}')
-    print('Please provide a valid path or evaluation name.')
+    print(comma_note or 'Please provide a valid path or evaluation name.')
     sys.exit(1)
   for base_dir in waiting:
     print(
         f'Not started yet: {base_dir} has no results. It is shown as a run'
         ' that has not started and is loaded when the run starts.'
     )
+  if comma_note:
+    print(comma_note)
   EVAL_DIRS = resolved
 
   if args.debug_load:

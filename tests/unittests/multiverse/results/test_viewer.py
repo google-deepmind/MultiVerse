@@ -14,7 +14,9 @@
 
 """Tests for multiverse.results.viewer."""
 
+import contextlib
 import csv
+import io
 import json
 import os
 import re
@@ -1185,14 +1187,15 @@ class TestViewerAddress(unittest.TestCase):
 
 class TestRunsNamedBeforeTheyStart(unittest.TestCase):
 
-  def _main(self, make_started):
+  def _main(self, make_started, joined_by_comma=False):
     with tempfile.TemporaryDirectory() as directory:
       started = os.path.join(directory, "started")
       later = os.path.join(directory, "later")
       if make_started:
         os.makedirs(os.path.join(started, "model"))
+      named = [f"{started},{later}"] if joined_by_comma else [started, later]
       with (
-          mock.patch.object(sys, "argv", ["viewer", f"{started},{later}"]),
+          mock.patch.object(sys, "argv", ["viewer", *named]),
           mock.patch.object(v.app, "run") as run,
           mock.patch.object(v, "EVAL_DIRS", []),
       ):
@@ -1210,6 +1213,16 @@ class TestRunsNamedBeforeTheyStart(unittest.TestCase):
   def test_viewer_stops_when_no_named_run_has_results(self):
     with self.assertRaises(SystemExit):
       self._main(make_started=False)
+
+  def test_names_joined_by_a_comma_are_one_name_and_the_viewer_says_so(self):
+    output = io.StringIO()
+    with (
+        contextlib.redirect_stdout(output),
+        self.assertRaises(SystemExit),
+    ):
+      self._main(make_started=True, joined_by_comma=True)
+
+    self.assertIn("Separate several evaluations with spaces", output.getvalue())
 
 
 if __name__ == "__main__":

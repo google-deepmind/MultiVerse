@@ -1063,7 +1063,7 @@ def eval(
 
 
 @cli.command()
-@click.argument("eval_arg")
+@click.argument("evaluations", nargs=-1, required=True, metavar="EVAL...")
 @click.option("--port", default=5000, help="Port to serve the results view on.")
 @click.option(
     "--host",
@@ -1078,12 +1078,12 @@ def eval(
     is_flag=True,
     help="Force-regenerate each eval's result_summary.csv even if up to date.",
 )
-def view(eval_arg, port, host, regenerate):
+def view(evaluations, port, host, regenerate):
   """View evaluation results in a web interface.
 
-  EVAL_ARG can be an evaluation name (e.g., 'eval-run-1') or a direct path to
-  the results directory. Pass several comma-separated to view multiple runs
-  together in one view (e.g. 'run-a,run-b' or 'run-a,/abs/path/to/run-b');
+  Each EVAL is an evaluation name (e.g., 'eval-run-1') or a direct path to
+  its results directory. Name several, separated by spaces, to view them
+  together in one view (e.g. 'run-a run-b' or 'run-a /abs/path/to/run-b');
   their columns are lumped into the same UI, conflicting parameters and all.
 
   A run with cases that are not scored opens as well, also while it is going:
@@ -1097,7 +1097,7 @@ def view(eval_arg, port, host, regenerate):
       sys.executable,
       "-m",
       "multiverse.results.viewer",
-      eval_arg,
+      *evaluations,
       "--port",
       str(port),
       "--host",
@@ -1107,7 +1107,8 @@ def view(eval_arg, port, host, regenerate):
     command.append("--regenerate")
 
   click.echo(
-      f"### Launching Result Viewer for '{eval_arg}' on {host}:{port}... ###"
+      f"### Launching Result Viewer for {', '.join(evaluations)} on"
+      f" {host}:{port}... ###"
   )
   try:
     subprocess.run(command, check=True)

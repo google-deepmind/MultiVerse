@@ -2813,6 +2813,26 @@ class TestCliHelp(unittest.TestCase):
         command = run.call_args.args[0]
         self.assertEqual(command[command.index("--host") + 1], host)
 
+  def test_view_takes_several_evaluations_as_separate_arguments(self):
+    with patch.object(multiverse_cli.subprocess, "run") as run:
+      res = self.runner.invoke(
+          multiverse_cli.cli, ["view", "run-a", "/results/run-b", "--port", "1"]
+      )
+
+    self.assertEqual(res.exit_code, 0, res.output)
+    command = run.call_args.args[0]
+    viewer = command.index("multiverse.results.viewer")
+    self.assertEqual(
+        command[viewer + 1 : viewer + 3], ["run-a", "/results/run-b"]
+    )
+
+  def test_view_needs_an_evaluation(self):
+    with patch.object(multiverse_cli.subprocess, "run") as run:
+      res = self.runner.invoke(multiverse_cli.cli, ["view"])
+
+    self.assertNotEqual(res.exit_code, 0)
+    run.assert_not_called()
+
   def test_playground_help(self):
     res = self.runner.invoke(multiverse_cli.cli, ["playground", "--help"])
     self.assertEqual(res.exit_code, 0)

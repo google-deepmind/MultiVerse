@@ -160,7 +160,7 @@ These four evaluations are the ones that `multiverse submit` takes for a
 ### 6. Inspect the results
 
 ```bash
-multiverse view my-model-ST,my-model-IF,my-model-MT,my-model-MTIF
+multiverse view my-model-ST my-model-IF my-model-MT my-model-MTIF
 ```
 
 Open `http://localhost:5000` to inspect the trajectories, scores, and errors of

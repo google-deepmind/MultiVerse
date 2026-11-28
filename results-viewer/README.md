@@ -18,11 +18,11 @@ multiverse view debug-run-ST
 ```
 
 Open `http://localhost:5000`. Evaluation names resolve under `output/results/`.
-You can also pass an existing results directory, or comma-separated names and
-paths to compare several runs:
+You can also pass an existing results directory, or several names and paths
+separated by spaces to compare several runs:
 
 ```bash
-multiverse view first-run,second-run --port 5000
+multiverse view first-run second-run --port 5000
 ```
 
 A run that has not started may be named next to runs that have, for example
