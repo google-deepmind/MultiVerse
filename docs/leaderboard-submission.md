@@ -11,23 +11,26 @@ the [external agent harnesses](harnesses.md).
 
 ## 1. Evaluate the validation set
 
-Run one evaluation per task setting, each under its own `--eval_name`:
+One command evaluates the four task settings, one after another:
 
 ```bash
-for setting in ST IF MT MTIF; do
-  multiverse eval \
-    --input hf://datasets/google/MultiVerse@v1.1.0/data/$setting \
-    --api_version v1.1.0 \
-    --eval_name my-model-$setting \
-    --action_models my_model
-done
+multiverse eval \
+  --eval_name my-model \
+  --action_models my_model
 ```
+
+Each setting is an evaluation of its own, saved as `<eval_name>-<SETTING>`:
+here `my-model-ST`, `my-model-IF`, `my-model-MT`, and `my-model-MTIF`. The
+defaults of `--data_version` and `--api_version` are the release of the
+leaderboard, `v1.1.0`. `--settings` limits a call to the settings you name,
+for example to resume one of them.
 
 For the results to be comparable with the entries of the leaderboard, the
 run must meet these conditions. `multiverse submit` checks each of them.
 
 - **The released tasks.** The input is the unchanged task file of each setting
-  of `v1.1.0`, from the Hub or from a local copy with the same bytes.
+  of `v1.1.0`, from the Hub or, with one `--input` evaluation for each
+  setting, from a local copy with the same bytes.
 - **The default settings.** API version `v1.1.0`, the default user simulator
   and verifier models, and the default limit on model calls. Do not pass
   `--user_simulator_model` or `--verifier_model`.

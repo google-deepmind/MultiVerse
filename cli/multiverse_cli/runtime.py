@@ -244,6 +244,48 @@ INPUT_HELP = (
 )
 
 
+# The released tasks are a Hugging Face dataset with one directory for each
+# task setting. A data release is a revision of it named after the version,
+# and is selected on its own: it is not tied to the API release.
+RELEASED_DATASET = "google/MultiVerse"
+TASK_SETTINGS = ("ST", "IF", "MT", "MTIF")
+DEFAULT_DATA_VERSION = "v1.1.0"
+_DATA_VERSION_RE = re.compile(r"[vV]?(\d+\.\d+\.\d+)")
+
+
+def normalize_data_version(value: str) -> str:
+  """Accept a data release with or without its leading v."""
+  match = _DATA_VERSION_RE.fullmatch(str(value).strip())
+  if match is None:
+    raise ValueError(
+        f"{value!r} is not a data release; expected a version such as"
+        f" {DEFAULT_DATA_VERSION}"
+    )
+  return f"v{match[1]}"
+
+
+def parse_task_settings(value: str) -> tuple[str, ...]:
+  """Read a comma-separated list of task settings, in the order given."""
+  settings = tuple(part.strip().upper() for part in str(value).split(","))
+  unknown = [setting for setting in settings if setting not in TASK_SETTINGS]
+  if unknown:
+    raise ValueError(
+        f"{', '.join(repr(setting) for setting in unknown)} is not a task"
+        f" setting; choose from {', '.join(TASK_SETTINGS)}"
+    )
+  if len(set(settings)) != len(settings):
+    raise ValueError("a task setting is named more than once")
+  return settings
+
+
+def released_dataset_reference(setting: str, data_version: str) -> str:
+  """The dataset reference of one task setting of a data release."""
+  return (
+      f"{HUB_REFERENCE_PREFIX}datasets/{RELEASED_DATASET}"
+      f"@{data_version}/data/{setting}"
+  )
+
+
 def validate_input_reference(ctx, param, value):
   """Accept a Hugging Face dataset reference or an existing local path."""
   if value is None or str(value).startswith(HUB_REFERENCE_PREFIX):
@@ -495,6 +537,24 @@ def check_uv_installed() -> None:
         err=True,
     )
     raise SystemExit(1)
+
+
+def preflight_dataset_or_exit(reference: str) -> None:
+  """Stop before an expensive image build when a dataset cannot be read.
+
+  Reading a Hub reference downloads its files into the Hugging Face cache,
+  where the evaluation finds them again.
+  """
+  try:
+    project_root = os.getcwd()
+    sys.path.insert(0, project_root)
+    from multiverse.benchmark import tasks as sample_extraction
+
+    sample_extraction.dataset_files(reference)
+  except Exception as error:  # noqa: BLE001
+    if type(error).__name__ in ("DatasetUnavailableError", "FileNotFoundError"):
+      click.echo(f"Error: {error}", err=True)
+      raise SystemExit(1) from None
 
 
 def preflight_samples_or_exit(samples, input_path) -> None:

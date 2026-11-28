@@ -34,17 +34,74 @@ from multiverse_cli.route_policy import is_vertex_provider
 from multiverse_cli.runtime import APPROVED_TOOL_VERSION
 from multiverse_cli.runtime import build_docker_image as _build_docker_image
 from multiverse_cli.runtime import check_uv_installed
+from multiverse_cli.runtime import DEFAULT_DATA_VERSION as _DEFAULT_DATA_VERSION
 from multiverse_cli.runtime import INPUT_HELP as _INPUT_HELP
 from multiverse_cli.runtime import inspect_docker_image_id as _inspect_docker_image_id
+from multiverse_cli.runtime import normalize_data_version as _normalize_data_version
 from multiverse_cli.runtime import normalize_input_reference as _normalize_input_reference
+from multiverse_cli.runtime import parse_task_settings as _parse_task_settings
+from multiverse_cli.runtime import preflight_dataset_or_exit as _preflight_dataset_or_exit
 from multiverse_cli.runtime import preflight_samples_or_exit as _preflight_samples_or_exit
+from multiverse_cli.runtime import released_dataset_reference as _released_dataset_reference
 from multiverse_cli.runtime import require_docker_image_id as _require_docker_image_id
 from multiverse_cli.runtime import require_explicit_input as _require_explicit_input
 from multiverse_cli.runtime import resolve_api_source_root
 from multiverse_cli.runtime import resolve_content_tar
 from multiverse_cli.runtime import resolve_docker_image_id as _resolve_docker_image_id
 from multiverse_cli.runtime import sync_host_environment as _sync_host_environment
+from multiverse_cli.runtime import TASK_SETTINGS as _TASK_SETTINGS
 from multiverse_cli.runtime import validate_input_reference as _validate_input_reference
+
+
+def _task_settings_option(ctx, param, value):
+  if value is None:
+    return None
+  try:
+    return _parse_task_settings(value)
+  except ValueError as error:
+    raise click.BadParameter(str(error)) from error
+
+
+def _data_version_option(ctx, param, value):
+  if value is None:
+    return None
+  try:
+    return _normalize_data_version(value)
+  except ValueError as error:
+    raise click.BadParameter(str(error)) from error
+
+
+def _evaluation_runs(eval_name, input_path, settings, data_version, samples):
+  """The runs of one `multiverse eval` call: (setting, dataset, run name).
+
+  `--input` names one dataset, which is one run under `--eval_name`. Without
+  it, each selected task setting of the released dataset is a run of its own
+  with its own results folder, `<eval_name>-<SETTING>`. The name always has
+  the setting, so a later call for some of the settings continues the same
+  runs.
+  """
+  if input_path:
+    if settings is not None or data_version is not None:
+      raise click.UsageError(
+          "--input names the dataset itself; it is not combined with"
+          " --settings or --data_version"
+      )
+    return [(None, input_path, eval_name)]
+  settings = settings or _TASK_SETTINGS
+  if samples and len(settings) != 1:
+    raise click.UsageError(
+        "--samples names tasks of one task setting; select that setting with"
+        " --settings"
+    )
+  version = data_version or _DEFAULT_DATA_VERSION
+  return [
+      (
+          setting,
+          _released_dataset_reference(setting, version),
+          f"{eval_name}-{setting}" if eval_name else None,
+      )
+      for setting in settings
+  ]
 
 
 def _api_version_option(function):
@@ -432,8 +489,9 @@ def cli():
     "--eval_name",
     default=None,
     help=(
-        "Name for the evaluation run. If omitted, an auto-generated name is"
-        " used: YYMMDD-{dataset}-{models}-{harness}[-{flags}]."
+        "Name for the evaluation run. A task setting of the released dataset"
+        " is saved as <eval_name>-<SETTING>. If omitted, an auto-generated"
+        " name is used: YYMMDD-{dataset}-{models}-{harness}[-{flags}]."
     ),
 )
 @click.option(
@@ -503,7 +561,8 @@ def cli():
     default=None,
     help=(
         "Comma-separated task IDs to evaluate (the task_id values of the"
-        " dataset). Default: every task in --input."
+        " dataset). They belong to one task setting, selected with --settings,"
+        " or to the dataset of --input. Default: every task."
     ),
 )
 @click.option(
@@ -528,11 +587,35 @@ def cli():
     ),
 )
 @click.option(
+    "--settings",
+    callback=_task_settings_option,
+    default=None,
+    help=(
+        "Comma-separated task settings of the released dataset to evaluate:"
+        f" {', '.join(_TASK_SETTINGS)} (default: all of them). Each setting is"
+        " a run of its own, one after another."
+    ),
+)
+@click.option(
+    "--data_version",
+    callback=_data_version_option,
+    default=None,
+    help=(
+        "Data release of the released dataset to evaluate (default:"
+        f" {_DEFAULT_DATA_VERSION}). It is selected independently of"
+        " --api_version."
+    ),
+)
+@click.option(
     "--input",
     "input_path",
     callback=_validate_input_reference,
     default=None,
-    help=f"Dataset to evaluate (required). {_INPUT_HELP}",
+    help=(
+        "A dataset to evaluate in place of the released dataset, as one run"
+        " named --eval_name. Not combined with --settings or --data_version."
+        f" {_INPUT_HELP}"
+    ),
 )
 @click.option(
     "--model_call_timeout_seconds",
@@ -594,6 +677,8 @@ def eval(
     samples,
     harness,
     developer_instruction_placement,
+    settings,
+    data_version,
     input_path,
     model_call_timeout_seconds,
     no_sync,
@@ -602,10 +687,18 @@ def eval(
     hermes_persistent_skills,
     api_version=DEFAULT_API_VERSION,
 ):
-  """Run a new evaluation."""
+  """Run a new evaluation.
+
+  Without --input, the four task settings of the released dataset are
+  evaluated one after another, each as a run of its own that is saved as
+  <eval_name>-<SETTING>. --settings selects some of them, and --data_version
+  the data release.
+  """
   if force and force_score:
     raise click.UsageError("--force and --force_score are mutually exclusive")
-  _require_explicit_input(input_path)
+  runs = _evaluation_runs(
+      eval_name, input_path, settings, data_version, samples
+  )
   models_list = [model.strip() for model in action_models.split(",")]
   vllm_profile = _validate_vllm_cli_selection(
       [*models_list, user_simulator_model, verifier_model], vllm_profile
@@ -620,8 +713,13 @@ def eval(
 
   # Preflight --samples before the (slow) Docker build, using the same
   # side-effect-free resolver the runner uses, so a typo fails in seconds
-  # instead of building an image and then "succeeding" with zero tasks.
-  _preflight_samples_or_exit(samples, input_path)
+  # instead of building an image and then "succeeding" with zero tasks. A
+  # setting of the released dataset is read first for the same reason: a data
+  # release that does not exist stops here, once, and not in every run.
+  for setting, reference, _ in runs:
+    if setting is not None:
+      _preflight_dataset_or_exit(reference)
+    _preflight_samples_or_exit(samples, reference)
 
   click.echo(f"### Building Docker image (content: {content_tar})... ###")
   try:
@@ -729,59 +827,60 @@ def eval(
       click.echo(f"Error syncing dependencies: {e}", err=True)
       sys.exit(1)
 
-  # Use sys.executable to run with the current Python interpreter (from activated venv)
-  command = [
-      sys.executable,
-      "-m",
-      "multiverse.benchmark.runner",
-      "--image_name",
-      eval_image_id,
-      "--api_version",
-      api_version,
-  ]
-  # Only forward --eval_name when given; the benchmark runner generates one.
-  if eval_name:
-    command.extend(["--eval_name", eval_name])
-  command += [
-      "--agent",
-      agent,
-      "--user_simulator_model",
-      user_simulator_model,
-      "--action_models",
-      *models_list,
-  ]
+  def runner_command(run_eval_name, reference):
+    """The runner invocation of one run: one dataset, one results folder."""
+    # Use sys.executable to run with the current Python interpreter (from activated venv)
+    command = [
+        sys.executable,
+        "-m",
+        "multiverse.benchmark.runner",
+        "--image_name",
+        eval_image_id,
+        "--api_version",
+        api_version,
+    ]
+    # Only forward --eval_name when given; the benchmark runner generates one.
+    if run_eval_name:
+      command.extend(["--eval_name", run_eval_name])
+    command += [
+        "--agent",
+        agent,
+        "--user_simulator_model",
+        user_simulator_model,
+        "--action_models",
+        *models_list,
+    ]
 
-  if vllm_profile:
-    command.extend(["--vllm_profile", vllm_profile])
+    if vllm_profile:
+      command.extend(["--vllm_profile", vllm_profile])
 
-  command.extend(["--verifier_model", verifier_model])
+    command.extend(["--verifier_model", verifier_model])
 
-  if force:
-    command.append("--force")
+    if force:
+      command.append("--force")
 
-  if force_score:
-    command.append("--force_score")
+    if force_score:
+      command.append("--force_score")
 
-  if limit is not None:
-    command.extend(["--limit", str(limit)])
+    if limit is not None:
+      command.extend(["--limit", str(limit)])
 
-  if samples is not None:
-    command.extend(["--samples", samples])
+    if samples is not None:
+      command.extend(["--samples", samples])
 
-  if harness:
-    command.extend(["--harness", harness])
+    if harness:
+      command.extend(["--harness", harness])
 
-  if input_path:
-    command.extend(["--input", _normalize_input_reference(input_path)])
+    command.extend(["--input", _normalize_input_reference(reference)])
 
-  if hermes_self_improving:
-    command.append("--hermes_self_improving")
-  if hermes_curator_cadence:
-    command.extend(["--hermes_curator_cadence", hermes_curator_cadence])
-  if hermes_persistent_skills:
-    command.extend(["--hermes_persistent_skills", hermes_persistent_skills])
+    if hermes_self_improving:
+      command.append("--hermes_self_improving")
+    if hermes_curator_cadence:
+      command.extend(["--hermes_curator_cadence", hermes_curator_cadence])
+    if hermes_persistent_skills:
+      command.extend(["--hermes_persistent_skills", hermes_persistent_skills])
+    return command
 
-  click.echo(f"### Running evaluation: {' '.join(command)} ###")
   # Pass the user-facing `multiverse eval ...` invocation to the benchmark runner so it can
   # record the friendly, re-runnable form in run_metadata.json.
   run_env = {
@@ -817,17 +916,39 @@ def eval(
           **({"hermes": hermes_image_id} if hermes_image_built else {}),
       },
   }
-  return_code, requested_signal = _run_evaluation_process(
-      command,
-      env=run_env,
-      runtime_build_attestation=runtime_build_attestation,
-  )
-  if requested_signal is not None:
-    raise click.exceptions.Exit(128 + requested_signal)
-  if return_code != 0:
+  # The runs share the images built above. A run that ends with an error does
+  # not stop the task settings after it; an interrupt stops everything.
+  failed_settings = []
+  for position, (setting, reference, run_eval_name) in enumerate(runs, 1):
+    command = runner_command(run_eval_name, reference)
+    if setting is not None:
+      click.echo(
+          f"### Task setting {setting} ({position} of {len(runs)}):"
+          f" {reference} ###"
+      )
+    click.echo(f"### Running evaluation: {' '.join(command)} ###")
+    return_code, requested_signal = _run_evaluation_process(
+        command,
+        env=run_env,
+        runtime_build_attestation=runtime_build_attestation,
+    )
+    if requested_signal is not None:
+      raise click.exceptions.Exit(128 + requested_signal)
+    if return_code != 0:
+      click.echo(
+          "Evaluation script failed: "
+          + str(subprocess.CalledProcessError(return_code, command)),
+          err=True,
+      )
+      if len(runs) == 1:
+        sys.exit(1)
+      failed_settings.append(setting)
+  if failed_settings:
     click.echo(
-        "Evaluation script failed: "
-        + str(subprocess.CalledProcessError(return_code, command)),
+        "The evaluation of"
+        f" {', '.join(failed_settings)} ended with an error; see the messages"
+        " above. Run the same command again to resume: finished cases are"
+        " reused.",
         err=True,
     )
     sys.exit(1)

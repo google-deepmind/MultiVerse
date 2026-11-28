@@ -41,7 +41,8 @@ The commands below use Bash on Linux and run from the repository root.
 - **Git**, to clone the repository.
 - **[uv](https://docs.astral.sh/uv/)**, for Python dependencies. The checkout
   selects Python 3.12; uv can install it if needed.
-- **Model provider credentials** and a debranded benchmark dataset.
+- **Model provider credentials.** The benchmark tasks are downloaded from
+  Hugging Face on first use.
 
 Node.js is not required for evaluation or the results viewer. The optional
 [task visualizer](visualizer/README.md) has additional setup requirements.
@@ -87,58 +88,63 @@ Google AI Studio; Vertex providers and `GEMINI_USE_VERTEX` /
 
 A debug run evaluates one task, to check the setup before a full evaluation.
 
-Every evaluation requires `--input`, a dataset reference that names the tasks
-of one setting (`ST`, `IF`, `MT` or `MTIF`); there is no bundled default
-dataset. The example reads the single-turn tasks of data release `v1.1.0`
-from the Hugging Face dataset. The files are downloaded once into the Hugging
-Face cache; if the dataset repository is private or gated, set `HF_TOKEN` to
-an access token that can read it. A local copy works as well: pass a Parquet
-task file or a directory such as `MultiVerse-v1.1.0/data/ST`. See the
-[task data format](docs/task-data-format.md) for the reference forms. The
-tasks must use the shipped schema and debranded connector names.
-
-The example selects `v1.1.0`; with data release `v1.0.0` use `@v1.0.0` in
-the reference and `--api_version v1.0.0`. If omitted, the API version comes
-from `MULTIVERSE_API_VERSION` in the shell, then defaults to `v1.1.0`.
-
 ```bash
 multiverse eval \
-  --input hf://datasets/google/MultiVerse@v1.1.0/data/ST \
-  --api_version v1.1.0 \
   --eval_name debug-run \
   --action_models gemini_3_1_pro_high \
+  --settings ST \
   --limit 1
 ```
 
-`--limit 1` selects one task. The run goes through every part of an
-evaluation once: the Docker image, the dataset download, the calls to the
-model, and the verifiers. The CLI builds the required Docker image
-automatically, using Docker's normal layer cache. Model calls use your
-configured provider accounts. `multiverse view debug-run` opens the result, as
+`--settings ST` selects the single-turn tasks and `--limit 1` the first of
+them. The run goes through every part of an evaluation once: the Docker
+image, the dataset download, the calls to the model, and the verifiers. The
+CLI builds the required Docker image automatically, using Docker's normal
+layer cache. Model calls use your configured provider accounts. The result is
+saved as `debug-run-ST`, and `multiverse view debug-run-ST` opens it, as
 described in step 6.
+
+The tasks are read from the Hugging Face dataset
+[`google/MultiVerse`](https://huggingface.co/datasets/google/MultiVerse),
+which has one directory for each task setting (`ST`, `IF`, `MT`, `MTIF`). The
+files are downloaded once into the Hugging Face cache; if the dataset
+repository is private or gated, set `HF_TOKEN` to an access token that can
+read it. `--data_version` selects the data release and `--api_version` the API
+release, each on its own. Both default to `v1.1.0`, and the API version can
+also come from `MULTIVERSE_API_VERSION` in the shell. For data release
+`v1.0.0`, pass `--data_version v1.0.0 --api_version v1.0.0`.
+
+To evaluate a local copy of the dataset, or tasks of your own, pass `--input`
+with a dataset reference in place of `--settings`: a Parquet task file, a
+directory such as `MultiVerse-v1.1.0/data/ST`, or a Hugging Face reference.
+Such an evaluation is one run, saved under `--eval_name` as given. See the
+[task data format](docs/task-data-format.md) for the reference forms. The
+tasks must use the shipped schema and debranded connector names.
 
 ### 5. Run a full evaluation
 
-A full evaluation covers the four task settings, each under its own
-`--eval_name`. Data release `v1.1.0` has 100 tasks in each setting.
+A full evaluation covers the four task settings. Data release `v1.1.0` has 100
+tasks in each setting.
 
 ```bash
-for setting in ST IF MT MTIF; do
-  multiverse eval \
-    --input hf://datasets/google/MultiVerse@v1.1.0/data/$setting \
-    --api_version v1.1.0 \
-    --eval_name my-model-$setting \
-    --action_models my_model
-done
+multiverse eval \
+  --eval_name my-model \
+  --action_models my_model
 ```
+
+Without `--settings`, the command evaluates the four settings one after
+another and builds the Docker image once. Each setting is a run of its own,
+saved as `<eval_name>-<SETTING>`: here `my-model-ST`, `my-model-IF`,
+`my-model-MT`, and `my-model-MTIF`.
 
 Replace `my_model` with the model to evaluate: a shipped name such as
 `gemini_3_1_pro_high`, or a model that you add as the
 [model configuration guide](multiverse/models/configs/README.md) describes.
 Run the same command again to [resume](#resuming-evaluations) an evaluation
 that was interrupted, or to retry cases that were skipped for an
-infrastructure failure. These four evaluations are the ones that
-`multiverse submit` takes for a
+infrastructure failure; with `--settings`, it does so for the settings you
+name. A setting that ends with an error does not stop the settings after it.
+These four evaluations are the ones that `multiverse submit` takes for a
 [leaderboard submission](#submitting-to-the-leaderboard).
 
 ### 6. Inspect the results
@@ -149,9 +155,9 @@ multiverse view my-model-ST,my-model-IF,my-model-MT,my-model-MTIF
 
 Open `http://localhost:5000` to inspect the trajectories, scores, and errors of
 the four evaluations on one page. Results are saved under
-`output/results/<eval_name>/`. The viewer listens on `127.0.0.1`; pass
-`--host 0.0.0.0` to reach it from another machine. A single evaluation is
-opened by its name alone, for example `multiverse view debug-run`.
+`output/results/<eval_name>-<SETTING>/`. The viewer listens on `127.0.0.1`;
+pass `--host 0.0.0.0` to reach it from another machine. A single evaluation is
+opened by its name alone, for example `multiverse view debug-run-ST`.
 
 The viewer also opens runs that are still in progress and writes nothing into
 their folders, so you can use it to monitor a full evaluation while it runs.
@@ -170,17 +176,17 @@ comparing runs and frontend development.
 
 ## Selecting tasks and models
 
-`--input` selects one setting of the dataset, and an evaluation runs every task
-in it. To run a subset, pass `--samples` with one `task_id` or a comma-separated
-list of them.
+`--settings` takes one task setting or a comma-separated list of them, and an
+evaluation runs every task of each. To run a subset of one setting, pass that
+setting and `--samples` with one `task_id` or a comma-separated list of them.
 
 Use the [task browser](#browsing-tasks-and-apis) to find `task_id` values.
 The generated `sample_id` adds a file-position prefix,
 `NNNNN_<task_id>`; use the underlying `task_id` for `--samples`. `--limit N`
-limits the selected tasks for each action model separately.
+limits the selected tasks of each setting, for each action model separately.
 
 ```bash
-multiverse eval --input hf://datasets/google/MultiVerse@v1.1.0/data/MT \
+multiverse eval --settings MT \
   --eval_name multi-turn --limit 5 \
   --action_models gemini_3_1_pro_high
 ```
@@ -308,19 +314,19 @@ automatic pipeline: `multiverse submit` checks your finished evaluations and
 opens a pull request on the leaderboard repository, the repository checks the
 pull request, and the leaderboard is rebuilt once a maintainer merges it.
 
-**1. Evaluate the four task settings.** Run each under its own `--eval_name`,
-with the default user simulator, verifier, and limit on model calls, from
-committed code:
+**1. Evaluate the four task settings.** Run them with the default user
+simulator, verifier, and limit on model calls, from committed code:
 
 ```bash
-for setting in ST IF MT MTIF; do
-  multiverse eval \
-    --input hf://datasets/google/MultiVerse@v1.1.0/data/$setting \
-    --api_version v1.1.0 \
-    --eval_name my-model-$setting \
-    --action_models my_model
-done
+multiverse eval \
+  --eval_name my-model \
+  --action_models my_model
 ```
+
+The command saves one evaluation for each setting: `my-model-ST`,
+`my-model-IF`, `my-model-MT`, and `my-model-MTIF`. The defaults of
+`--data_version` and `--api_version` are the release of the leaderboard,
+`v1.1.0`.
 
 Every case has to be scored. A case skipped for an infrastructure failure is
 not a model failure: run the same command again to

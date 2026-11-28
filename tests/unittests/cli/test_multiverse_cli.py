@@ -394,7 +394,7 @@ class TestDockerImageIdentity(unittest.TestCase):
 
   def test_eval_exits_130_after_runner_finishes_interrupt_cleanup(self):
     with (
-        patch.object(multiverse_cli, "_require_explicit_input"),
+        patch.object(multiverse_cli, "_preflight_dataset_or_exit"),
         patch.object(multiverse_cli, "check_uv_installed"),
         patch.object(
             multiverse_cli, "_sync_host_environment", return_value=False
@@ -431,7 +431,7 @@ class TestDockerImageIdentity(unittest.TestCase):
   def test_eval_no_sync_bypasses_only_host_sync(self):
     image_id = "sha256:" + "e" * 64
     with (
-        patch.object(multiverse_cli, "_require_explicit_input"),
+        patch.object(multiverse_cli, "_preflight_dataset_or_exit"),
         patch.object(multiverse_cli, "check_uv_installed") as check_uv,
         patch.object(
             multiverse_cli, "resolve_content_tar", return_value="content.tar"
@@ -451,6 +451,8 @@ class TestDockerImageIdentity(unittest.TestCase):
               "eval",
               "--action_models",
               "gemini_3_1_pro_high",
+              "--settings",
+              "ST",
               "--no_sync",
           ],
       )
@@ -552,7 +554,7 @@ class TestDockerImageIdentity(unittest.TestCase):
 
     with (
         patch.dict(os.environ, {"OPENCODE_IMAGE": ""}),
-        patch.object(multiverse_cli, "_require_explicit_input"),
+        patch.object(multiverse_cli, "_preflight_dataset_or_exit"),
         patch.object(multiverse_cli, "check_uv_installed"),
         patch.object(
             multiverse_cli, "resolve_content_tar", return_value="content.tar"
@@ -628,7 +630,7 @@ class TestDockerImageIdentity(unittest.TestCase):
 
     with (
         patch.dict(os.environ, {"OPENCODE_IMAGE": "custom/opencode:1"}),
-        patch.object(multiverse_cli, "_require_explicit_input"),
+        patch.object(multiverse_cli, "_preflight_dataset_or_exit"),
         patch.object(multiverse_cli, "check_uv_installed"),
         patch.object(
             multiverse_cli, "resolve_content_tar", return_value="content.tar"
@@ -678,7 +680,7 @@ class TestDockerImageIdentity(unittest.TestCase):
     runner = CliRunner()
 
     with (
-        patch.object(multiverse_cli, "_require_explicit_input"),
+        patch.object(multiverse_cli, "_preflight_dataset_or_exit"),
         patch.object(multiverse_cli, "check_uv_installed"),
         patch.object(
             multiverse_cli, "resolve_content_tar", return_value="content.tar"
@@ -717,7 +719,7 @@ class TestDockerImageIdentity(unittest.TestCase):
     evaluator_id = "sha256:" + "e" * 64
 
     with (
-        patch.object(multiverse_cli, "_require_explicit_input"),
+        patch.object(multiverse_cli, "_preflight_dataset_or_exit"),
         patch.object(multiverse_cli, "check_uv_installed"),
         patch.object(
             multiverse_cli, "resolve_content_tar", return_value="content.tar"
@@ -835,7 +837,7 @@ class TestDockerImageIdentity(unittest.TestCase):
 
     with (
         patch.dict(os.environ, {"OPENCODE_IMAGE": "registry/opencode:test"}),
-        patch.object(multiverse_cli, "_require_explicit_input"),
+        patch.object(multiverse_cli, "_preflight_dataset_or_exit"),
         patch.object(multiverse_cli, "check_uv_installed"),
         patch.object(
             multiverse_cli, "resolve_content_tar", return_value="content.tar"
@@ -1792,13 +1794,248 @@ class TestReleasedApiRuntimes(unittest.TestCase):
         "hf://datasets/google/MultiVerse@v1.1.0/data/ST"
     )
 
-  def test_eval_requires_dataset_before_build(self):
-    with patch.object(multiverse_cli, "_build_docker_image") as build:
+  def _invoke_released_eval(self, arguments, run_results=None):
+    """Run `multiverse eval` with every step outside the command mocked.
+
+    Returns the result, the mocks and the (run name, dataset) of each runner
+    invocation, in order.
+    """
+    with (
+        patch.object(multiverse_cli, "check_uv_installed"),
+        patch.object(
+            multiverse_cli,
+            "resolve_content_tar",
+            return_value="api_runtime/v1.1.0/content.tar",
+        ),
+        patch.object(
+            multiverse_cli, "_sync_host_environment", return_value=False
+        ),
+        patch.object(
+            multiverse_cli, "_preflight_dataset_or_exit"
+        ) as dataset_preflight,
+        patch.object(
+            multiverse_cli, "_preflight_samples_or_exit"
+        ) as samples_preflight,
+        patch.object(
+            multiverse_cli,
+            "_build_docker_image",
+            return_value="sha256:" + "e" * 64,
+        ) as build,
+        patch.object(
+            multiverse_cli,
+            "_run_evaluation_process",
+            side_effect=run_results,
+            return_value=(0, None),
+        ) as run,
+    ):
       result = CliRunner().invoke(
-          multiverse_cli.cli, ["eval", "--action_models", "gemini_3_flash"]
+          multiverse_cli.cli,
+          ["eval", "--action_models", "gemini_3_flash", *arguments],
       )
+    runs = []
+    for call in run.call_args_list:
+      command = call.args[0]
+      runs.append((
+          (
+              command[command.index("--eval_name") + 1]
+              if "--eval_name" in command
+              else None
+          ),
+          command[command.index("--input") + 1],
+      ))
+    mocks = {
+        "dataset_preflight": dataset_preflight,
+        "samples_preflight": samples_preflight,
+        "build": build,
+        "run": run,
+    }
+    return result, mocks, runs
+
+  def test_eval_runs_the_four_settings_of_the_released_dataset(self):
+    """Each setting is a run of its own on its own data file and in its own
+    results folder, which is what `multiverse submit` reads. The image is
+    built once for all of them."""
+    result, mocks, runs = self._invoke_released_eval(
+        ["--eval_name", "my-model"]
+    )
+
+    self.assertEqual(result.exit_code, 0, result.output)
+    self.assertEqual(
+        runs,
+        [
+            (
+                f"my-model-{setting}",
+                f"hf://datasets/google/MultiVerse@v1.1.0/data/{setting}",
+            )
+            for setting in ("ST", "IF", "MT", "MTIF")
+        ],
+    )
+    mocks["build"].assert_called_once()
+    self.assertEqual(
+        [call.args[0] for call in mocks["dataset_preflight"].call_args_list],
+        [reference for _, reference in runs],
+    )
+
+  def test_eval_settings_select_and_order_the_runs(self):
+    result, _, runs = self._invoke_released_eval(
+        ["--eval_name", "my-model", "--settings", "mt, ST"]
+    )
+
+    self.assertEqual(result.exit_code, 0, result.output)
+    self.assertEqual(
+        runs,
+        [
+            ("my-model-MT", "hf://datasets/google/MultiVerse@v1.1.0/data/MT"),
+            ("my-model-ST", "hf://datasets/google/MultiVerse@v1.1.0/data/ST"),
+        ],
+    )
+
+  def test_eval_names_the_setting_also_for_one_setting(self):
+    """A later call for one setting of an evaluation continues its run."""
+    result, _, runs = self._invoke_released_eval(
+        ["--eval_name", "my-model", "--settings", "IF"]
+    )
+
+    self.assertEqual(result.exit_code, 0, result.output)
+    self.assertEqual([name for name, _ in runs], ["my-model-IF"])
+
+  def test_eval_without_a_name_leaves_each_name_to_the_runner(self):
+    result, _, runs = self._invoke_released_eval(["--settings", "ST,IF"])
+
+    self.assertEqual(result.exit_code, 0, result.output)
+    self.assertEqual([name for name, _ in runs], [None, None])
+
+  def test_eval_data_version_is_selected_apart_from_the_api_version(self):
+    result, mocks, runs = self._invoke_released_eval(
+        ["--settings", "ST", "--data_version", "1.0.0"]
+    )
+
+    self.assertEqual(result.exit_code, 0, result.output)
+    self.assertEqual(
+        [reference for _, reference in runs],
+        ["hf://datasets/google/MultiVerse@v1.0.0/data/ST"],
+    )
+    command = mocks["run"].call_args.args[0]
+    self.assertEqual(command[command.index("--api_version") + 1], "v1.1.0")
+
+  def test_eval_input_is_one_run_under_the_given_name(self):
+    reference = "hf://datasets/my-lab/tasks@main/data/ST"
+    result, mocks, runs = self._invoke_released_eval(
+        ["--eval_name", "my-tasks", "--input", reference]
+    )
+
+    self.assertEqual(result.exit_code, 0, result.output)
+    self.assertEqual(runs, [("my-tasks", reference)])
+    mocks["dataset_preflight"].assert_not_called()
+
+  def test_eval_rejects_input_with_settings_or_data_version(self):
+    reference = "hf://datasets/google/MultiVerse@v1.1.0/data/ST"
+    for extra in (["--settings", "ST"], ["--data_version", "v1.1.0"]):
+      with self.subTest(extra=extra):
+        result, mocks, _ = self._invoke_released_eval(
+            ["--input", reference, *extra]
+        )
+        self.assertEqual(result.exit_code, 2, result.output)
+        self.assertIn("not combined with", result.output)
+        mocks["build"].assert_not_called()
+
+  def test_eval_rejects_unknown_settings_and_versions(self):
+    for arguments, message in (
+        (["--settings", "ST,XL"], "'XL' is not a task setting"),
+        (["--settings", "ST,st"], "named more than once"),
+        (["--settings", ""], "is not a task setting"),
+        (["--data_version", "latest"], "is not a data release"),
+    ):
+      with self.subTest(arguments=arguments):
+        result, mocks, _ = self._invoke_released_eval(arguments)
+        self.assertEqual(result.exit_code, 2, result.output)
+        self.assertIn(message, result.output)
+        mocks["build"].assert_not_called()
+
+  def test_eval_samples_need_one_setting(self):
+    result, mocks, _ = self._invoke_released_eval(["--samples", "task-a"])
+    self.assertEqual(result.exit_code, 2, result.output)
+    self.assertIn("select that setting with --settings", result.output)
+    mocks["build"].assert_not_called()
+
+    result, mocks, runs = self._invoke_released_eval(
+        ["--samples", "task-a", "--settings", "MT"]
+    )
+    self.assertEqual(result.exit_code, 0, result.output)
+    mocks["samples_preflight"].assert_called_once_with(
+        "task-a", "hf://datasets/google/MultiVerse@v1.1.0/data/MT"
+    )
+    self.assertEqual(len(runs), 1)
+
+  def test_eval_goes_on_to_the_next_setting_after_a_failed_run(self):
+    result, _, runs = self._invoke_released_eval(
+        ["--eval_name", "my-model"],
+        run_results=[(0, None), (1, None), (0, None), (1, None)],
+    )
+
     self.assertEqual(result.exit_code, 1, result.output)
-    self.assertIn("pass --input", result.output)
+    self.assertEqual(len(runs), 4)
+    self.assertIn(
+        "The evaluation of IF, MTIF ended with an error", result.output
+    )
+
+  def test_eval_interrupt_stops_the_remaining_settings(self):
+    result, _, runs = self._invoke_released_eval(
+        ["--eval_name", "my-model"],
+        run_results=[(0, None), (130, signal.SIGINT)],
+    )
+
+    self.assertEqual(result.exit_code, 128 + signal.SIGINT, result.output)
+    self.assertEqual([name for name, _ in runs], ["my-model-ST", "my-model-IF"])
+
+  def test_data_versions_and_task_settings(self):
+    self.assertEqual(cli_runtime.normalize_data_version("1.1.0"), "v1.1.0")
+    self.assertEqual(cli_runtime.normalize_data_version(" V2.10.3 "), "v2.10.3")
+    for value in ("", "v1.1", "main", "v1.1.0-rc1"):
+      with self.subTest(value=value):
+        with self.assertRaises(ValueError):
+          cli_runtime.normalize_data_version(value)
+    self.assertEqual(cli_runtime.parse_task_settings("MTIF,st"), ("MTIF", "ST"))
+    self.assertEqual(
+        cli_runtime.released_dataset_reference("MT", "v1.0.0"),
+        "hf://datasets/google/MultiVerse@v1.0.0/data/MT",
+    )
+
+  def test_unreadable_dataset_stops_before_the_image_build(self):
+    """A data release that does not exist is reported once, with the cause,
+    and no image is built."""
+    from multiverse.benchmark import tasks as sample_extraction
+
+    reference = "hf://datasets/google/MultiVerse@v9.9.9/data/ST"
+    with (
+        patch.object(
+            sample_extraction,
+            "dataset_files",
+            side_effect=sample_extraction.DatasetUnavailableError(
+                f"Cannot download {reference}"
+            ),
+        ),
+        patch.object(multiverse_cli, "check_uv_installed"),
+        patch.object(
+            multiverse_cli,
+            "resolve_content_tar",
+            return_value="api_runtime/v1.1.0/content.tar",
+        ),
+        patch.object(multiverse_cli, "_build_docker_image") as build,
+    ):
+      result = CliRunner().invoke(
+          multiverse_cli.cli,
+          [
+              "eval",
+              "--action_models",
+              "gemini_3_flash",
+              "--data_version",
+              "v9.9.9",
+          ],
+      )
+
+    self.assertEqual(result.exit_code, 1, result.output)
+    self.assertIn(f"Cannot download {reference}", result.output)
     build.assert_not_called()
 
   def test_samples_require_explicit_dataset(self):
@@ -2047,7 +2284,7 @@ class TestCliHelp(unittest.TestCase):
 
   def test_eval_rejects_vllm_reference_without_profile_before_setup(self):
     with (
-        patch.object(multiverse_cli, "_require_explicit_input"),
+        patch.object(multiverse_cli, "_preflight_dataset_or_exit"),
         patch.object(multiverse_cli, "check_uv_installed") as check_uv,
         patch.object(multiverse_cli, "_build_docker_image") as build,
     ):
@@ -2063,7 +2300,7 @@ class TestCliHelp(unittest.TestCase):
 
   def test_eval_rejects_profile_without_vllm_reference_before_setup(self):
     with (
-        patch.object(multiverse_cli, "_require_explicit_input"),
+        patch.object(multiverse_cli, "_preflight_dataset_or_exit"),
         patch.object(multiverse_cli, "check_uv_installed") as check_uv,
         patch.object(multiverse_cli, "_build_docker_image") as build,
     ):
@@ -2096,7 +2333,7 @@ class TestCliHelp(unittest.TestCase):
         command.extend(["--vllm_profile", profile])
       with (
           self.subTest(model=model),
-          patch.object(multiverse_cli, "_require_explicit_input"),
+          patch.object(multiverse_cli, "_preflight_dataset_or_exit"),
           patch.object(multiverse_cli, "check_uv_installed") as check_uv,
           patch.object(multiverse_cli, "_build_docker_image") as build,
       ):
@@ -2119,7 +2356,7 @@ class TestCliHelp(unittest.TestCase):
     ):
       with (
           self.subTest(model=model),
-          patch.object(multiverse_cli, "_require_explicit_input"),
+          patch.object(multiverse_cli, "_preflight_dataset_or_exit"),
           patch.object(multiverse_cli, "check_uv_installed") as check_uv,
           patch.object(multiverse_cli, "_build_docker_image") as build,
       ):
@@ -2144,7 +2381,7 @@ class TestCliHelp(unittest.TestCase):
     ):
       with (
           self.subTest(model=model),
-          patch.object(multiverse_cli, "_require_explicit_input"),
+          patch.object(multiverse_cli, "_preflight_dataset_or_exit"),
           patch.object(multiverse_cli, "check_uv_installed") as check_uv,
           patch.object(
               multiverse_cli,
@@ -2170,7 +2407,7 @@ class TestCliHelp(unittest.TestCase):
           encoding="utf-8",
       )
       with (
-          patch.object(multiverse_cli, "_require_explicit_input"),
+          patch.object(multiverse_cli, "_preflight_dataset_or_exit"),
           patch.object(multiverse_cli, "check_uv_installed") as check_uv,
           patch.object(multiverse_cli, "_build_docker_image") as build,
       ):
@@ -2189,7 +2426,7 @@ class TestCliHelp(unittest.TestCase):
           "GOOGLE_GENAI_USE_VERTEXAI=true\n", encoding="utf-8"
       )
       with (
-          patch.object(multiverse_cli, "_require_explicit_input"),
+          patch.object(multiverse_cli, "_preflight_dataset_or_exit"),
           patch.object(multiverse_cli, "check_uv_installed") as check_uv,
           patch.object(multiverse_cli, "_build_docker_image") as build,
       ):
@@ -2213,7 +2450,7 @@ class TestCliHelp(unittest.TestCase):
         with self.runner.isolated_filesystem():
           Path(".env").write_text(assignment, encoding="utf-8")
           with (
-              patch.object(multiverse_cli, "_require_explicit_input"),
+              patch.object(multiverse_cli, "_preflight_dataset_or_exit"),
               patch.object(multiverse_cli, "check_uv_installed") as check_uv,
               patch.object(multiverse_cli, "_build_docker_image") as build,
           ):
@@ -2240,7 +2477,7 @@ class TestCliHelp(unittest.TestCase):
           encoding="utf-8",
       )
       with (
-          patch.object(multiverse_cli, "_require_explicit_input"),
+          patch.object(multiverse_cli, "_preflight_dataset_or_exit"),
           patch.object(multiverse_cli, "check_uv_installed") as check_uv,
           patch.object(multiverse_cli, "_build_docker_image") as build,
       ):
@@ -2264,7 +2501,7 @@ class TestCliHelp(unittest.TestCase):
           Path(".env").write_text(file_text, encoding="utf-8")
           with (
               patch.dict(os.environ, {"GEMINI_USE_VERTEX": "true"}),
-              patch.object(multiverse_cli, "_require_explicit_input"),
+              patch.object(multiverse_cli, "_preflight_dataset_or_exit"),
               patch.object(multiverse_cli, "check_uv_installed") as check_uv,
               patch.object(
                   multiverse_cli,

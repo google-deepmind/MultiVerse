@@ -10,8 +10,12 @@ default revision holds the latest version.
 
 ## Dataset references
 
-Every command that reads tasks takes a dataset reference, which names the
-tasks of one setting. A reference is one of:
+A dataset reference names the tasks of one setting. Commands that read tasks
+take it as `--input`. `multiverse eval` needs none for the released dataset:
+`--settings` names the task settings (all four by default) and
+`--data_version` the data release, and each setting is read from
+`hf://datasets/google/MultiVerse@<data_version>/data/<SETTING>`. A reference
+is one of:
 
 - `hf://datasets/<repository>[@<revision>]/<path>`: a directory or a Parquet
   file inside a Hugging Face dataset repository, for example
