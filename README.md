@@ -122,6 +122,9 @@ inside Docker, so they do not require the `apis` extra on the host.
 
 ### 3. Configure credentials
 
+The first `multiverse eval` in a terminal asks for your API keys and saves
+them in `.env`. To write the file yourself instead:
+
 ```bash
 cp .env.example .env
 ```

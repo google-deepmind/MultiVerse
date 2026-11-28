@@ -57,11 +57,26 @@ def no_result_viewer_is_started():
 
 
 @pytest.fixture(autouse=True)
-def no_slack_message_is_sent():
+def no_slack_message_is_sent(monkeypatch):
   """`multiverse eval` reads SLACK_WEBHOOK_URL from the .env of the checkout.
 
-  A developer may have a real webhook there, and no test may post to it. A
-  test that is about the message replaces this stand-in with its own.
+  A developer may have a real webhook there or in the shell, and no test may
+  post to it. The stand-in covers the tests that call the command, and the
+  webhook is taken out of the environment for the tests that start the
+  command as a process of its own, in a folder without a .env. A test that
+  is about the message replaces the stand-in with its own.
   """
+  monkeypatch.delenv("SLACK_WEBHOOK_URL", raising=False)
   with mock.patch.object(commands, "_slack_webhook_url", return_value=None):
     yield
+
+
+@pytest.fixture(autouse=True)
+def no_api_key_is_asked_for(monkeypatch):
+  """`multiverse eval` asks for the Gemini key in a terminal that has none.
+
+  A test that runs the command on a pseudo-terminal would wait for an answer
+  that nobody types. A key is therefore in the environment of every test, as
+  on a machine that is set up; a test that is about the questions removes it.
+  """
+  monkeypatch.setenv("GEMINI_API_KEY", "a-key-of-the-tests")

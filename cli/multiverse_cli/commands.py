@@ -151,6 +151,19 @@ _PROVIDER_REFERENCE_PREFIXES = (
 )
 
 
+def _uses_gemini(model_names) -> bool:
+  """Returns whether one of the models of a run is a Gemini model.
+
+  A Gemini model is named by an alias that starts with `gemini`, as the
+  default user simulator and verifier are, or by a `google/` or `gemini/`
+  reference.
+  """
+  return any(
+      str(name).lower().startswith(("gemini", "google/"))
+      for name in model_names
+  )
+
+
 def _check_default_settings_or_exit(model_names, opencode_models=()):
   """Stop before the image build when a provider rejects the default settings.
 
@@ -956,6 +969,17 @@ def eval(
   vllm_profile = _validate_vllm_cli_selection(
       [action_model, user_simulator_model, verifier_model], vllm_profile
   )
+  # A run with a Gemini model, which the default user simulator and verifiers
+  # are, needs the Gemini key. In a terminal a missing one is asked for here,
+  # with the keys of the other providers, and saved in .env. Elsewhere
+  # nothing is asked, and the run says which key it misses.
+  env_file = _env_setup.env_file_path()
+  if (
+      _uses_gemini([action_model, user_simulator_model, verifier_model])
+      and not _env_setup.is_set(env_file, _env_setup.GEMINI_KEY)
+      and _env_setup.interactive()
+  ):
+    _env_setup.ask_for_api_keys(_env_setup.Terminal(), env_file)
   if not no_sync:
     check_uv_installed()
 

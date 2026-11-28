@@ -36,6 +36,8 @@ from multiverse_cli import commands
 from multiverse_cli import env_setup
 import pytest
 
+from tests.unittests.cli.test_eval_display import _invoke_eval
+
 _URL = "https://hooks.slack.com/services/T000/B000/secret-part"
 _KEYS = (
     "GEMINI_API_KEY",
@@ -301,6 +303,83 @@ def test_multiverse_slack_needs_a_terminal(env_file):
   assert not env_file.exists()
 
 
+def test_eval_without_a_terminal_asks_nothing(env_file):
+  with mock.patch.object(env_setup, "ask_for_api_keys") as ask:
+    result, run, _ = _invoke_eval(["--eval_name", "name", "--settings", "ST"])
+
+  assert result.exit_code == 0, result.output
+  ask.assert_not_called()
+  run.assert_called_once()
+
+
+def _eval_in_a_stand_in_terminal(arguments):
+  with (
+      mock.patch.object(env_setup, "interactive", return_value=True),
+      mock.patch.object(env_setup, "Terminal"),
+      mock.patch.object(env_setup, "ask_for_api_keys") as ask,
+  ):
+    result, run, _ = _invoke_eval(["--eval_name", "name", *arguments])
+  return result, run, ask
+
+
+def test_eval_in_a_terminal_asks_for_the_keys_before_anything_is_built(
+    env_file,
+):
+  result, run, ask = _eval_in_a_stand_in_terminal(["--settings", "ST"])
+
+  assert result.exit_code == 0, result.output
+  ask.assert_called_once()
+  assert ask.call_args.args[1] == str(env_file)
+  run.assert_called_once()
+
+
+def test_eval_with_a_gemini_key_asks_nothing(env_file):
+  env_file.write_text("GEMINI_API_KEY=gemini-key\n")
+
+  _, _, ask = _eval_in_a_stand_in_terminal(["--settings", "ST"])
+
+  ask.assert_not_called()
+
+
+def test_eval_that_uses_no_gemini_model_asks_nothing(env_file):
+  _, _, ask = _eval_in_a_stand_in_terminal([
+      "--settings",
+      "ST",
+      "--user_simulator_model",
+      "openai/gpt-5.4",
+      "--verifier_model",
+      "openai/gpt-5.4",
+  ])
+
+  ask.assert_not_called()
+
+
+def test_a_command_that_eval_rejects_asks_nothing(env_file):
+  result, _, ask = _eval_in_a_stand_in_terminal(["--force", "--force_score"])
+
+  assert result.exit_code == 2
+  ask.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "models, needed",
+    [
+        (("openai/gpt-5.4", "gemini_3_5_flash", "gemini_3_1_pro_high"), True),
+        (("gemini_3_8_flash", "openai/gpt-5.4", "openai/gpt-5.4"), True),
+        (("google/gemini-3.5-flash", "openai/gpt-5.4", "openai/gpt-5.4"), True),
+        (
+            ("openai/gpt-5.4", "openai/gpt-5.4", "anthropic/claude-opus-5-5"),
+            False,
+        ),
+        (("qwen3_5_0_8b", "openai/gpt-5.4", "openai/gpt-5.4"), False),
+    ],
+)
+def test_a_run_needs_the_gemini_key_when_one_of_its_models_is_gemini(
+    models, needed
+):
+  assert commands._uses_gemini(models) is needed
+
+
 # The commands on a pseudo-terminal.
 
 # `multiverse slack` as it is, except that the message is not sent.
@@ -407,3 +486,56 @@ def test_multiverse_slack_on_a_terminal_saves_the_webhook(tmp_path):
   assert (tmp_path / ".env").read_text() == f"SLACK_WEBHOOK_URL={_URL}\n"
   # What was pasted is not echoed by the terminal.
   assert _URL not in text
+
+
+# `multiverse eval` as it is, except for the build and the runner.
+_EVAL_LAUNCHER = """
+import sys
+from unittest.mock import patch
+
+from multiverse_cli import commands
+
+sys.argv[1:] = ["eval", "--eval_name", "demo", "--action_model", "some_model",
+                "--settings", "ST"]
+
+def run(command, **options):
+  print("RUNNER STARTED", flush=True)
+  return 0, None
+
+with (
+    patch.object(commands, "_preflight_dataset_or_exit"),
+    patch.object(commands, "_preflight_samples_or_exit"),
+    patch.object(commands, "_preflight_evaluation_model_or_exit"),
+    patch.object(commands, "_check_default_settings_or_exit", return_value=None),
+    patch.object(commands, "check_uv_installed"),
+    patch.object(commands, "resolve_content_tar", return_value="content.tar"),
+    patch.object(commands, "_sync_host_environment", return_value=False),
+    patch.object(commands, "_build_docker_image", return_value="sha256:" + "e" * 64),
+    patch.object(commands, "_run_evaluation_process", side_effect=run),
+):
+  commands.cli()
+"""
+
+
+def test_eval_on_a_terminal_asks_for_the_keys_and_then_runs(tmp_path):
+  exit_code, text = _type_on_a_terminal(
+      tmp_path,
+      _EVAL_LAUNCHER,
+      # The name of a key is in its prompt; the first one is in the text
+      # before the prompts too, and is typed when its prompt is there.
+      [
+          ("GEMINI_API_KEY", "gemini-key"),
+          ("OPENAI_API_KEY (for", ""),
+          ("ANTHROPIC_API_KEY (for", "anthropic-key"),
+          ("OPENROUTER_API_KEY (for", ""),
+      ],
+  )
+
+  assert exit_code == 0, text
+  assert "GEMINI_API_KEY is not set." in text
+  assert (tmp_path / ".env").read_text() == (
+      "GEMINI_API_KEY=gemini-key\nANTHROPIC_API_KEY=anthropic-key\n"
+  )
+  assert "gemini-key" not in text and "anthropic-key" not in text
+  # The evaluation goes on after the questions.
+  assert text.index("Saved in .env") < text.index("MultiVerse evaluation")
