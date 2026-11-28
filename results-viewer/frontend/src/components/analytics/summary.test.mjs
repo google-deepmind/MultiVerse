@@ -56,6 +56,21 @@ test('a case the run has not finished counts as a missing result, not as an erro
   assert.equal(result.overview.evaluated, 3);
 });
 
+test('a run on another task set is not missing the task, and agreement needs two runs that include it', () => {
+  const meta = { a: { eval_name: 'st' }, b: { eval_name: 'mt' } };
+  const samples = [
+    { sample_id: 'in-st', runs: ['st'], models: { a: {} } },
+    { sample_id: 'in-mt', runs: ['mt'], models: { b: {} } },
+    { sample_id: 'in-both', runs: ['st', 'mt'], models: { a: {} } },
+  ];
+  const result = summarize(samples, { 'in-st': { a: passed }, 'in-mt': { b: passed }, 'in-both': { a: passed } }, visible, meta);
+  assert.equal(result.overview.total, 4);
+  assert.equal(result.overview.pass, 3);
+  assert.equal(result.overview.missing, 1);
+  assert.equal(result.consistency.eligible, 0);
+  assert.equal(result.consistency.excluded, 3);
+});
+
 test('unknown evidence and rater exceptions do not become successes or failures; null checks are not applicable', () => {
   const samples = [sample('none'), sample('partial'), sample('rater-error'), sample('known-fail'), sample('setup')];
   const csv = {

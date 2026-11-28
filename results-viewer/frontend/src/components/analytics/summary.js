@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { getSampleModelStatus } from '../../utils.js';
+import { getSampleModelStatus, runCoversTask } from '../../utils.js';
 import { VERIFIERS } from '../../constants.js';
 
 export const SETTINGS = [
@@ -150,6 +150,8 @@ export function summarize(samples, csvData = {}, visibleModels = new Set(), mode
     const outcomes = [];
     keys.forEach((key, columnIndex) => {
       const info = sample.models?.[key];
+      // The run of this column does not include the task: not a missing result.
+      if (!info && !runCoversTask(sample, modelsMeta[key]?.eval_name)) return;
       const metrics = csvData[sample.sample_id]?.[key] || {};
       const outcome = cellOutcome(sample, key, metrics, csvData);
       outcomes.push(outcome);
@@ -187,7 +189,8 @@ export function summarize(samples, csvData = {}, visibleModels = new Set(), mode
         countOutcome(service.columns[columnIndex], outcome);
       }
     });
-    if (keys.length >= 2 && outcomes.every(outcome => outcome === 'pass' || outcome === 'fail')) {
+    // Agreement needs two columns whose runs include the task.
+    if (outcomes.length >= 2 && outcomes.every(outcome => outcome === 'pass' || outcome === 'fail')) {
       consistency.eligible++;
       if (outcomes.every(outcome => outcome === 'pass')) consistency.allPass.push(sample);
       else if (outcomes.every(outcome => outcome === 'fail')) consistency.allFail.push(sample);

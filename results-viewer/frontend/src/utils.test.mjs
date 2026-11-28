@@ -15,7 +15,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { VERIFIERS, AUTORATER_METRIC_MAP, TERMINATION_BADGE, getTerminationDetails, getTerminationReason, getNotRunState } from './constants.js';
-import { getSampleModelStatus, getVoteTally, hasSplitVotes } from './utils.js';
+import { getSampleModelStatus, getVoteTally, hasSplitVotes, runCoversTask, columnsOfTask } from './utils.js';
 
 const sample = { sample_id: 'task', models: { run: {} } };
 const passed = { final_assertion_outcome: true, autorater_dblevel_outcome: true };
@@ -83,4 +83,18 @@ test('a case the run has not finished is neither a verdict nor an error', () => 
   assert.equal(getNotRunState({ not_run: 'evaluation_interrupted_cleanup_failed' }).label, 'Run interrupted');
   assert.equal(getNotRunState({ skipped: true }), null);
   assert.equal(getNotRunState(undefined), null);
+});
+
+test('a column owes a result only for the tasks of its run', () => {
+  const meta = { 'm · st': { eval_name: 'st' }, 'm · mt': { eval_name: 'mt' }, 'n · st': { eval_name: 'st' } };
+  const visible = new Set(Object.keys(meta));
+  const task = { sample_id: 'task', runs: ['st'], models: { 'm · st': {} } };
+  assert.equal(runCoversTask(task, 'st'), true);
+  assert.equal(runCoversTask(task, 'mt'), false);
+  // The second model of the same run owes the task; the other run does not.
+  assert.deepEqual(columnsOfTask(task, visible, meta), ['m · st', 'n · st']);
+  // A column that has a result is kept whatever the list says.
+  assert.deepEqual(columnsOfTask({ ...task, runs: [] }, visible, meta), ['m · st']);
+  // Without the list (an older server) every column includes the task.
+  assert.deepEqual(columnsOfTask({ sample_id: 'task', models: {} }, visible, meta), [...visible]);
 });

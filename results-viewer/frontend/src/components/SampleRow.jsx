@@ -14,7 +14,7 @@
 
 import React from 'react';
 import { VERIFIERS, TERMINATION_BADGE, getTerminationReason, getNotRunState } from '../constants.js';
-import { getSampleModelStatus, getVoteTally } from '../utils.js';
+import { getSampleModelStatus, getVoteTally, columnsOfTask } from '../utils.js';
 import { TASK_SETTINGS, getTaskSetting } from '../hooks/useFilters.js';
 import '../cards.css';
 
@@ -29,7 +29,9 @@ function shortId(sampleId) {
 
 export default function SampleRow({ sample, visibleModels, csvData, modelsMeta, isSelected, onSelect }) {
 
-  const models = Array.from(visibleModels);
+  // Only the columns whose run includes this task: a run on another task set
+  // is not missing a result for it.
+  const models = columnsOfTask(sample, visibleModels, modelsMeta);
   const taskSetting = getTaskSetting(sample);
   const taskSettingDescription = TASK_SETTINGS.find(({ key }) => key === taskSetting).description;
 
@@ -88,7 +90,11 @@ export default function SampleRow({ sample, visibleModels, csvData, modelsMeta, 
     counts.notFinished && `${counts.notFinished} not finished`,
     counts.missing && `${counts.missing} missing`,
   ].filter(Boolean);
+  // One column gets the state as a word; several get the counts.
+  const soleState = counts.pass ? 'Passed' : counts.fail ? 'Failed' : counts.error ? 'Error'
+    : counts.unscored ? 'Unscored' : counts.notFinished ? 'Not finished' : 'Missing';
   const outcomeText = models.length === 0 ? 'No models visible'
+    : models.length === 1 ? soleState
     : counts.pass === models.length ? 'All passed'
     : outcomeParts.join(' · ');
   const outcomeTone = counts.fail ? 'fail' : counts.error ? 'error'

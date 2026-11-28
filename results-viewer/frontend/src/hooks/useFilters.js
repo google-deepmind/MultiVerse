@@ -14,7 +14,7 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import { AUTORATER_METRIC_MAP, TERMINATION_BADGE, getTerminationReason } from '../constants.js';
-import { getSampleModelStatus, orderModelKeys, hasSplitVotes } from '../utils.js';
+import { getSampleModelStatus, orderModelKeys, hasSplitVotes, columnsOfTask } from '../utils.js';
 
 const LS_KEY = 'multiverse-filters-v1';
 
@@ -152,6 +152,13 @@ export function useFilters(allData, csvData, modelsMeta, evalNames) {
   const filteredData = useMemo(() => {
     let filtered = allData;
 
+    // A task is listed when a visible column has, or owes, a result for it.
+    // Hiding the model of a run, or filtering by run, removes the tasks that
+    // only that run includes.
+    if (effectiveVisibleModels.size > 0) {
+      filtered = filtered.filter(s => columnsOfTask(s, effectiveVisibleModels, modelsMeta).length > 0);
+    }
+
     // Free-text search on query or sample id
     if (searchText.trim()) {
       const q = searchText.trim().toLowerCase();
@@ -260,7 +267,7 @@ export function useFilters(allData, csvData, modelsMeta, evalNames) {
     // 'id' = default ordering (position in allData)
 
     return filtered;
-  }, [allData, csvData, effectiveVisibleModels, activeAutoraterFilters, activeToolApiFilters, activeTaskSettingFilters, activeTerminationFilters, showFailedOnly, showDivergencesOnly, showSplitVotesOnly, searchText, sortBy]);
+  }, [allData, csvData, modelsMeta, effectiveVisibleModels, activeAutoraterFilters, activeToolApiFilters, activeTaskSettingFilters, activeTerminationFilters, showFailedOnly, showDivergencesOnly, showSplitVotesOnly, searchText, sortBy]);
 
   // Aggregated pass/fail stats for filtered samples
   const filteredStats = useMemo(() => {

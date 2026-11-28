@@ -100,6 +100,21 @@ export function hasSplitVotes(metrics) {
   });
 }
 
+// A task belongs to the runs the server lists in `sample.runs`. A column owes
+// a result only for the tasks of its run, so runs on different task sets
+// shown side by side are not missing each other's tasks. Without the list
+// (an older server) every column is taken to include the task.
+export function runCoversTask(sample, evalName) {
+  return !Array.isArray(sample.runs) || !evalName || sample.runs.includes(evalName);
+}
+
+// The visible columns that have, or owe, a result for this task.
+export function columnsOfTask(sample, visibleModels, modelsMeta) {
+  return Array.from(visibleModels).filter(
+    m => sample.models[m] || runCoversTask(sample, modelsMeta?.[m]?.eval_name)
+  );
+}
+
 export function getSampleModelStatus(sample, model, csvData) {
   const info = sample.models[model];
   if (!info) return null;

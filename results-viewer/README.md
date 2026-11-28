@@ -25,6 +25,13 @@ paths to compare several runs:
 multiverse view first-run,second-run --port 5000
 ```
 
+A run that has not started may be named next to runs that have, for example
+the later runs of a series: it is shown as an empty dotted card, "Not
+started", and loaded when its folder has results. Each sample card counts
+results only over the runs that include its task. Runs on different task sets
+shown together are not missing each other's tasks, and hiding the model of a
+run removes the tasks that only that run includes from the list.
+
 The viewer listens on `127.0.0.1`, so it is reachable from the same machine
 only. Pass `--host 0.0.0.0` to serve other machines; anyone who can reach the
 port can then read the results.

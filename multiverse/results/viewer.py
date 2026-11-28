@@ -601,6 +601,59 @@ def _load_gold_for_sample(sample_id):
   return None
 
 
+def _run_started(base_dir):
+  """Whether a run has written anything into its results folder.
+
+  A run named on the command line before it starts has no folder yet, or an
+  empty one. It is shown as a run that has not started and is loaded once
+  its folder has content.
+  """
+  try:
+    with os.scandir(base_dir) as entries:
+      return any(True for _ in entries)
+  except (FileNotFoundError, NotADirectoryError):
+    return False
+
+
+def _declared_sample_ids(metadata):
+  """The tasks a run was started on, from its run metadata, as a set."""
+  cases = (metadata or {}).get('declared_cases')
+  if not isinstance(cases, list):
+    return set()
+  return {
+      case['sample_id']
+      for case in cases
+      if isinstance(case, dict) and isinstance(case.get('sample_id'), str)
+  }
+
+
+def _runs_of_each_task(declared_ids, result_ids):
+  """Map sample_id -> names of the runs that include the task, in run order.
+
+  A run includes the tasks its metadata declares and the tasks it has results
+  for. A run without a declared task list is taken to include the tasks of
+  every loaded run that it shares a task with, so that a result missing from
+  one of two runs on the same tasks still counts as missing.
+  """
+  known = {
+      eval_name: set(ids) | declared_ids.get(eval_name, set())
+      for eval_name, ids in result_ids.items()
+  }
+  covered = {}
+  for eval_name, ids in known.items():
+    covered[eval_name] = set(ids)
+    if declared_ids.get(eval_name):
+      continue
+    for other_ids in known.values():
+      if result_ids[eval_name] & other_ids:
+        covered[eval_name] |= other_ids
+  runs = {}
+  for eval_name, ids in covered.items():
+    for sample_id in ids:
+      runs.setdefault(sample_id, []).append(eval_name)
+  return runs
+
+
 def _load_combined():
   """Load every eval dir and fold them into one dataset with namespaced
   columns. Conflicting run parameters across evals are intentionally NOT
@@ -612,9 +665,15 @@ def _load_combined():
   models_meta = {}  # model_key -> {eval_name, model_name, dir}
   evals_meta = {}  # eval_name -> run_metadata (or None when absent)
   incomplete_runs = {}  # eval_name -> notice, for runs with unscored cases
+  not_started_runs = []  # eval names whose results folder has no content yet
+  declared_ids = {}  # eval_name -> sample ids its metadata declares
+  result_ids = {}  # eval_name -> sample ids it has results or cases for
 
   for base_dir in EVAL_DIRS:
     eval_name = _eval_name_of(base_dir)
+    if not _run_started(base_dir):
+      not_started_runs.append(eval_name)
+      continue
     # base_dir may be an explicit directory outside RESULTS_DIR (the CLI
     # documents accepting one), so generate_csv must read/write there
     # directly rather than reconstructing a path from eval_name alone.
@@ -644,6 +703,8 @@ def _load_combined():
           base_dir, blocked, data
       )
     evals_meta[eval_name] = _read_run_metadata(base_dir)
+    declared_ids[eval_name] = _declared_sample_ids(evals_meta[eval_name])
+    result_ids[eval_name] = {s['sample_id'] for s in data['samples']}
 
     # Authoritative turn-type / instruction-following from the sample defs;
     # falls back to the per-sample run-output heuristic when unavailable.
@@ -706,8 +767,12 @@ def _load_combined():
       for model_name, metrics in per_model.items():
         dst[_model_key(eval_name, model_name, multi)] = metrics
 
+  # A column owes a result only for the tasks of its run. Runs on different
+  # task sets shown side by side are not missing each other's tasks.
+  runs_of_task = _runs_of_each_task(declared_ids, result_ids)
   for s in combined.values():
     s['tool_apis'] = sorted(s['tool_apis'])
+    s['runs'] = runs_of_task.get(s['sample_id'], [])
 
   return {
       'samples': sorted(combined.values(), key=lambda s: s['sample_id']),
@@ -715,6 +780,7 @@ def _load_combined():
       'models_meta': models_meta,
       'evals_meta': evals_meta,
       'incomplete_runs': incomplete_runs,
+      'not_started_runs': not_started_runs,
   }
 
 
@@ -764,6 +830,7 @@ def get_data():
           'sample_id': s['sample_id'],
           'query': s['query'],
           'models': {},
+          'runs': s.get('runs', []),
           'tool_apis': s.get('tool_apis', []),
           'tool_api_model_counts': s.get('tool_api_model_counts', {}),
           'is_multiturn': s.get('is_multiturn', False),
@@ -803,6 +870,7 @@ def get_data():
         'models_meta': models_meta,
         'evals_meta': full_data.get('evals_meta', {}),
         'incomplete_runs': full_data.get('incomplete_runs', {}),
+        'not_started_runs': full_data.get('not_started_runs', []),
         # The page names the judge only when a run used another one.
         'default_verifier_model': DEFAULT_VERIFIER_MODEL,
     })
@@ -2047,19 +2115,32 @@ def main():
     if not token:
       continue
     # An existing directory is used as-is; otherwise treat it as an eval name
-    # under the default results directory.
+    # under the default results directory. A token with a path separator that
+    # names no directory yet is kept as that path.
     base_dir = (
-        token if os.path.isdir(token) else os.path.join(RESULTS_DIR, token)
+        token
+        if os.path.isdir(token) or os.sep in token
+        else os.path.join(RESULTS_DIR, token)
     )
-    if not os.path.isdir(base_dir):
-      print(f'Error: Directory not found at {base_dir}')
-      print('Please provide a valid path or evaluation name.')
-      sys.exit(1)
     resolved.append(os.path.normpath(base_dir))
 
   if not resolved:
     print('Error: no evaluation names or paths provided.')
     sys.exit(1)
+  # A run that has not started yet may be named next to runs that have: it is
+  # shown as not started and loaded when its folder has content. With no
+  # started run there is nothing to show, and a wrong name is the likely cause.
+  waiting = [base_dir for base_dir in resolved if not _run_started(base_dir)]
+  if len(waiting) == len(resolved):
+    for base_dir in waiting:
+      print(f'Error: Directory not found or empty at {base_dir}')
+    print('Please provide a valid path or evaluation name.')
+    sys.exit(1)
+  for base_dir in waiting:
+    print(
+        f'Not started yet: {base_dir} has no results. It is shown as a run'
+        ' that has not started and is loaded when the run starts.'
+    )
   EVAL_DIRS = resolved
 
   if args.debug_load:

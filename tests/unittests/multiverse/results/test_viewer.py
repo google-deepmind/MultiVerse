@@ -1054,6 +1054,69 @@ class TestIncompleteRun(unittest.TestCase):
     with self.assertRaisesRegex(RuntimeError, "unsupported schema"):
       v._load_combined()
 
+  def test_run_that_has_not_started_is_named_and_loads_nothing(self):
+    later = os.path.join(os.path.dirname(self.eval_dir), "later")
+    with mock.patch.object(v, "EVAL_DIRS", [self.eval_dir, later]):
+      data = v._load_combined()
+      with mock.patch.dict(v._data_cache, {"key": None, "data": None}):
+        payload = v.app.test_client().get("/api/data").get_json()
+
+    self.assertEqual(data["not_started_runs"], ["later"])
+    self.assertEqual(list(data["evals_meta"]), ["run"])
+    self.assertEqual(payload["not_started_runs"], ["later"])
+    self.assertEqual(payload["eval_names"], ["run", "later"])
+    # An empty folder is a run that has not started either.
+    os.makedirs(later)
+    with mock.patch.object(v, "EVAL_DIRS", [self.eval_dir, later]):
+      self.assertEqual(v._load_combined()["not_started_runs"], ["later"])
+
+  def test_each_task_names_the_runs_that_include_it(self):
+    data = v._load_combined()
+
+    self.assertEqual(
+        {sample["sample_id"]: sample["runs"] for sample in data["samples"]},
+        {"00001_scored": ["run"], "00002_lost": ["run"]},
+    )
+
+
+class TestRunsOfEachTask(unittest.TestCase):
+  """A column owes a result only for the tasks of its run."""
+
+  def test_runs_on_different_task_sets_do_not_include_each_other(self):
+    runs = v._runs_of_each_task(
+        {"st": {"a", "b"}, "mt": {"c"}},
+        {"st": {"a", "b"}, "mt": {"c"}},
+    )
+
+    self.assertEqual(runs, {"a": ["st"], "b": ["st"], "c": ["mt"]})
+
+  def test_declared_task_without_a_result_belongs_to_its_run(self):
+    runs = v._runs_of_each_task(
+        {"first": {"a", "b"}, "second": {"a", "b"}},
+        {"first": {"a", "b"}, "second": {"a"}},
+    )
+
+    self.assertEqual(runs, {"a": ["first", "second"], "b": ["first", "second"]})
+
+  def test_run_without_a_task_list_shares_the_tasks_of_an_overlapping_run(self):
+    runs = v._runs_of_each_task(
+        {},
+        {"first": {"a", "b"}, "second": {"a"}, "other": {"z"}},
+    )
+
+    self.assertEqual(
+        runs,
+        {"a": ["first", "second"], "b": ["first", "second"], "z": ["other"]},
+    )
+
+  def test_declared_task_list_is_not_widened_by_an_overlapping_run(self):
+    runs = v._runs_of_each_task(
+        {"subset": {"a"}},
+        {"all": {"a", "b"}, "subset": {"a"}},
+    )
+
+    self.assertEqual(runs, {"a": ["all", "subset"], "b": ["all"]})
+
 
 class TestViewerAddress(unittest.TestCase):
 
@@ -1064,6 +1127,7 @@ class TestViewerAddress(unittest.TestCase):
         mock.patch.object(v.app, "run") as run,
         mock.patch.object(v, "EVAL_DIRS", []),
     ):
+      os.makedirs(os.path.join(directory, "model"))
       v.main()
     return run.call_args.kwargs
 
@@ -1072,6 +1136,35 @@ class TestViewerAddress(unittest.TestCase):
 
   def test_host_option_is_passed_to_the_server(self):
     self.assertEqual(self._run_main("--host", "0.0.0.0")["host"], "0.0.0.0")
+
+
+class TestRunsNamedBeforeTheyStart(unittest.TestCase):
+
+  def _main(self, make_started):
+    with tempfile.TemporaryDirectory() as directory:
+      started = os.path.join(directory, "started")
+      later = os.path.join(directory, "later")
+      if make_started:
+        os.makedirs(os.path.join(started, "model"))
+      with (
+          mock.patch.object(sys, "argv", ["viewer", f"{started},{later}"]),
+          mock.patch.object(v.app, "run") as run,
+          mock.patch.object(v, "EVAL_DIRS", []),
+      ):
+        v.main()
+        return v.EVAL_DIRS, run.called
+
+  def test_run_without_results_is_kept_next_to_a_run_that_has_them(self):
+    eval_dirs, served = self._main(make_started=True)
+
+    self.assertEqual(
+        [os.path.basename(path) for path in eval_dirs], ["started", "later"]
+    )
+    self.assertTrue(served)
+
+  def test_viewer_stops_when_no_named_run_has_results(self):
+    with self.assertRaises(SystemExit):
+      self._main(make_started=False)
 
 
 if __name__ == "__main__":

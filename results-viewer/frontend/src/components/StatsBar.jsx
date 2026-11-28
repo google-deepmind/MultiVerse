@@ -17,7 +17,7 @@ import { getSampleModelStatus, getEvalColor, orderModelKeys } from '../utils.js'
 import { VERIFIERS } from '../constants.js';
 import RunParamsPopup from './RunParamsPopup.jsx';
 
-export default function StatsBar({ evalName, evalNames, modelsMeta, evalsMeta, allData, csvData, visibleModels, toggleModel }) {
+export default function StatsBar({ evalName, evalNames, modelsMeta, evalsMeta, notStartedRuns, allData, csvData, visibleModels, toggleModel }) {
   const [runParams, setRunParams] = useState(null);
 
   // Chevron scroll affordance: show an edge button only when the card row has
@@ -188,6 +188,24 @@ export default function StatsBar({ evalName, evalNames, modelsMeta, evalsMeta, a
           </div>
         );
         })}
+        {/* A run named on the command line that has no results yet: an empty
+            card in its place, filled when the run starts. */}
+        {(notStartedRuns || []).map(ev => (
+          <div key={ev} className="stats-model-card-wrap">
+            <div
+              className="stats-model-card stats-model-card--not-started"
+              title="This run has no results folder yet. It is loaded when the run starts: load the page again to see it."
+            >
+              <div className="stats-model-eval-row">
+                <span className="eval-badge" style={{ background: getEvalColor(ev, evals) }} title={`Run: ${ev}`}>
+                  {ev}
+                </span>
+              </div>
+              <div className="stats-model-name">Not started</div>
+              <div className="stats-not-started-note">No results yet</div>
+            </div>
+          </div>
+        ))}
       </div>
       {canRight && (
         <button

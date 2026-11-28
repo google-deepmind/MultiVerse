@@ -19,7 +19,7 @@ import Icon from './Icon.jsx';
 import brandMark from '../assets/multiverse-service-orbit-mark.svg';
 import brandMarkInverse from '../assets/multiverse-service-orbit-mark-inverse.svg';
 
-export default function Header({ evalName, evalNames, modelsMeta, evalsMeta, allData, csvData, visibleModels, toggleModel, quickFilters, fullscreen, onToggleFullscreen, onAnalyticsClick, onHome, theme, onToggleTheme }) {
+export default function Header({ evalName, evalNames, modelsMeta, evalsMeta, notStartedRuns, allData, csvData, visibleModels, toggleModel, quickFilters, fullscreen, onToggleFullscreen, onAnalyticsClick, onHome, theme, onToggleTheme }) {
   // The brand is a link to the page itself. A plain click returns to the
   // sample list without loading the data again; a click that opens a new tab
   // or window is left to the browser.
@@ -48,6 +48,7 @@ export default function Header({ evalName, evalNames, modelsMeta, evalsMeta, all
             evalNames={evalNames}
             modelsMeta={modelsMeta}
             evalsMeta={evalsMeta}
+            notStartedRuns={notStartedRuns}
             allData={allData}
             csvData={csvData}
             visibleModels={visibleModels}

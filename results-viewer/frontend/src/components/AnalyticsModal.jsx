@@ -107,7 +107,7 @@ export default function AnalyticsModal({ isOpen, onClose, visibleModels, allData
           <div className="insight-fact"><span>Task success</span><strong>{percent(overview.rate)}</strong><small>{number(overview.pass)} of {number(overview.evaluated)} scored attempts</small></div>
           <div className="insight-fact"><span>Passed in every column</span><strong>{data.columns.length > 1 ? number(consistency.allPass.length) : '—'}</strong><small>{data.columns.length > 1 ? `of ${number(consistency.eligible)} comparable tasks` : 'Compare two or more columns'}</small></div>
           <div className="insight-fact"><span>Mixed outcomes</span><strong>{data.columns.length > 1 ? number(consistency.mixed.length) : '—'}</strong><small>{data.columns.length > 1 ? 'Tasks with both a pass and a fail' : 'Compare two or more columns'}</small></div>
-          <div className="insight-fact"><span>Scoring coverage</span><strong>{number(overview.evaluated)}<em> / {number(overview.total)}</em></strong><small>{number(overview.errors)} skipped or setup errors · {number(overview.unscored)} unscored · {number(overview.missing)} missing</small></div>
+          <div className="insight-fact"><span>Scoring coverage</span><strong>{number(overview.evaluated)}<em> / {number(overview.total)}</em></strong><small>{number(overview.errors)} skipped or setup errors · {number(overview.unscored)} unscored · {number(overview.missing)} without a result</small></div>
         </div>
 
         <Panel title="Success by task setting" description="Missing or unscored results, skipped attempts, and setup errors are excluded from both the numerator and denominator." className="insight-full">

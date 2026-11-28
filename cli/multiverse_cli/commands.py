@@ -869,8 +869,11 @@ def view(eval_arg, port, host, regenerate):
   together in one view (e.g. 'run-a,run-b' or 'run-a,/abs/path/to/run-b');
   their columns are lumped into the same UI, conflicting parameters and all.
 
-  A run with cases that are not scored opens as well: its result files are
-  shown, cases without one are listed as errors, and no summary is written.
+  A run with cases that are not scored opens as well, also while it is going:
+  its result files are shown, a case it has not finished is marked as having
+  no result yet, and no summary is written. A run that has not started may be
+  named next to runs that have; it is shown as not started and loaded when it
+  starts.
   """
   # Use sys.executable to run with the current Python interpreter
   command = [
