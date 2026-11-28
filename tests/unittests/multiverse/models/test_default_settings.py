@@ -86,12 +86,12 @@ def test_a_harness_gets_no_reasoning_setting_for_a_model_without_a_file(
 
 
 def test_a_configured_model_is_the_same_for_clients_and_harnesses():
-  for reference in ("openai/gpt-6-sol", "gemini_3_1_pro_high"):
+  for reference in ("openai/gpt-6.1-sol", "gemini_3_1_pro_high"):
     assert not uses_default_settings(reference)
     assert get_client_model_configuration(reference) == (
         get_model_configuration(reference)
     )
-  assert get_model_configuration("openai/gpt-6-sol").max_tokens == 128000
+  assert get_model_configuration("openai/gpt-6.1-sol").max_tokens == 128000
 
 
 def test_other_transports_keep_their_own_defaults():
@@ -528,7 +528,7 @@ def _run_check(models, outcomes, tmp_path=None):
 def test_only_models_without_a_file_get_a_request(capsys):
   name = "openai/a-model-without-a-file"
   status, sent, _ = _run_check(
-      ["gemini_3_5_flash", "openai/gpt-6-sol", name, name],
+      ["gemini_3_5_flash", "openai/gpt-6.1-sol", name, name],
       {name: check.CheckOutcome(name, check.ACCEPTED)},
   )
 
@@ -539,7 +539,7 @@ def test_only_models_without_a_file_get_a_request(capsys):
 
 def test_nothing_is_sent_when_every_model_has_a_file(tmp_path):
   status, sent, create = _run_check(
-      ["gemini_3_5_flash", "openai/gpt-6-sol"], {}, tmp_path
+      ["gemini_3_5_flash", "openai/gpt-6.1-sol"], {}, tmp_path
   )
 
   assert status == 0

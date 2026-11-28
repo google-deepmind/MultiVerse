@@ -77,7 +77,7 @@ def _model_options(info):
         ("gpt-5.5", None),
         ("gpt-5.5", "gpt-7"),  # a name the pinned SDK does not recognize
         ("o3-2025-04-16", None),
-        ("gpt-6-sol", None),  # responses_reasoning_replay
+        ("gpt-6.1-sol", None),  # responses_reasoning_replay
     ],
 )
 def test_every_openai_thinking_model_gets_reasoning_defaults(
@@ -127,7 +127,7 @@ def test_replay_model_still_rejects_conflicting_options(tmp_path, authored):
   with pytest.raises(ValueError, match="replay"):
     _info(
         tmp_path,
-        "gpt-6-sol",
+        "gpt-6.1-sol",
         advanced={"opencode": {"options": authored}},
     )
 
