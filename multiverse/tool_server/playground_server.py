@@ -27,6 +27,8 @@ from typing import Optional
 from fastapi import Body
 from fastapi import FastAPI
 from fastapi import HTTPException
+from fastapi.openapi.docs import get_redoc_html
+from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.responses import FileResponse
 from fastapi.responses import HTMLResponse
 from fastapi.responses import RedirectResponse
@@ -47,10 +49,14 @@ logger = logging.getLogger("api_server")
 # in this variable so that the banner names a URL that works.
 PUBLIC_PORT_ENV = "MULTIVERSE_PLAYGROUND_PORT"
 
-# The mark has its own dark tile, so one image serves both themes.
-LOGO_PATH = os.path.join(
-    os.path.dirname(os.path.abspath(__file__)), "static", "logo.svg"
-)
+# The favicon of the playground: the MultiVerse mark on an orange tile. Each
+# web page of the repository has a tile of its own color and a tab title that
+# starts with its own name, so that browser tabs can be told apart (the colors
+# are listed in visualizer/branding/README.md).
+STATIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
+FAVICONS = {"favicon.svg": "image/svg+xml", "favicon-32.png": "image/png"}
+PLAYGROUND_TITLE = "API playground · MultiVerse"
+REFERENCE_TITLE = "API reference · MultiVerse"
 
 
 @asynccontextmanager
@@ -72,7 +78,30 @@ app = FastAPI(
         " services. To call tools with a form, open /playground."
     ),
     lifespan=lifespan,
+    # The two reference pages are served below with the playground's own tab
+    # title and favicon in place of the framework's.
+    docs_url=None,
+    redoc_url=None,
 )
+
+
+@app.get("/docs", include_in_schema=False)
+def get_api_reference():
+  return get_swagger_ui_html(
+      openapi_url=app.openapi_url,
+      title=REFERENCE_TITLE,
+      swagger_favicon_url="/playground/favicon-32.png",
+  )
+
+
+@app.get("/redoc", include_in_schema=False)
+def get_api_reference_redoc():
+  return get_redoc_html(
+      openapi_url=app.openapi_url,
+      title=REFERENCE_TITLE,
+      redoc_favicon_url="/playground/favicon-32.png",
+  )
+
 
 # Global structure to hold API metadata for the custom UI
 API_STRUCTURE = {}
@@ -702,15 +731,16 @@ PLAYGROUND_HTML = """<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MultiVerse Playground</title>
-<link rel="icon" type="image/svg+xml" href="/playground/logo.svg">
+<title>__TITLE__</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/playground/favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="/playground/favicon.svg">
 <script>try { if (localStorage.getItem('multiverse_theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}</script>
 <style>__STYLE__</style>
 </head>
 <body>
 <header class="top">
   <div class="brand">
-    <img class="brand-mark" src="/playground/logo.svg" width="38" height="38" alt="" onerror="this.remove()">
+    <img class="brand-mark" src="/playground/favicon.svg" width="38" height="38" alt="" onerror="this.remove()">
     <div><div class="brand-name">MultiVerse</div><h1>API playground</h1></div>
   </div>
   <div class="context">
@@ -740,17 +770,21 @@ def get_root():
 
 @app.get("/playground", response_class=HTMLResponse, include_in_schema=False)
 def get_custom_playground():
-  html_content = PLAYGROUND_HTML.replace("__STYLE__", PLAYGROUND_STYLE).replace(
-      "__SCRIPT__", PLAYGROUND_SCRIPT
+  html_content = (
+      PLAYGROUND_HTML.replace("__TITLE__", PLAYGROUND_TITLE)
+      .replace("__STYLE__", PLAYGROUND_STYLE)
+      .replace("__SCRIPT__", PLAYGROUND_SCRIPT)
   )
   return HTMLResponse(content=html_content)
 
 
-@app.get("/playground/logo.svg", include_in_schema=False)
-def get_playground_logo():
-  if not os.path.isfile(LOGO_PATH):
+@app.get("/playground/{name}", include_in_schema=False)
+def get_playground_favicon(name: str):
+  media_type = FAVICONS.get(name)
+  path = os.path.join(STATIC_DIR, name)
+  if media_type is None or not os.path.isfile(path):
     raise HTTPException(status_code=404, detail="Not Found")
-  return FileResponse(LOGO_PATH, media_type="image/svg+xml")
+  return FileResponse(path, media_type=media_type)
 
 
 # Path to APIs. In Docker this is /content/APIs. Local fallback.

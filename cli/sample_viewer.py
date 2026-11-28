@@ -51,10 +51,14 @@ DATASET = ""
 
 PER_PAGE = 20
 QUERY_PREVIEW_CHARS = 260
-# The mark has its own dark tile, so one image serves both themes.
-LOGO_PATH = os.path.join(
-    PROJECT_ROOT, "results-viewer", "static", "favicon.svg"
+# The favicon of the task browser: the MultiVerse mark on a blue tile. Each web
+# page of the repository has a tile of its own color and a tab title that
+# starts with its own name, so that browser tabs can be told apart (the colors
+# are listed in visualizer/branding/README.md).
+STATIC_DIR = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "sample_viewer_static"
 )
+FAVICONS = {"favicon.svg": "image/svg+xml", "favicon-32.png": "image/png"}
 
 # The list entries of TASKS. The list object is kept so that a replaced TASKS
 # is noticed.
@@ -591,15 +595,16 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MultiVerse Task Browser</title>
-<link rel="icon" type="image/svg+xml" href="/logo.svg">
+<title>Task browser · MultiVerse</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <script>try { if (localStorage.getItem('multiverse_theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}</script>
 <style>{{ style | safe }}</style>
 </head>
 <body data-search="{{ filters.search }}">
 <header class="top">
   <div class="brand">
-    <img class="brand-mark" src="/logo.svg" width="38" height="38" alt="" onerror="this.remove()">
+    <img class="brand-mark" src="/favicon.svg" width="38" height="38" alt="" onerror="this.remove()">
     <div><div class="brand-name">MultiVerse</div><h1>Task browser</h1></div>
   </div>
   <div class="context">
@@ -932,11 +937,13 @@ def task_json(index: int):
   )
 
 
-@app.route("/logo.svg")
-def logo():
-  if not os.path.isfile(LOGO_PATH):
+@app.route("/favicon.svg", defaults={"name": "favicon.svg"})
+@app.route("/favicon-32.png", defaults={"name": "favicon-32.png"})
+def favicon(name: str):
+  path = os.path.join(STATIC_DIR, name)
+  if not os.path.isfile(path):
     abort(404)
-  return send_file(LOGO_PATH, mimetype="image/svg+xml", max_age=3600)
+  return send_file(path, mimetype=FAVICONS[name], max_age=3600)
 
 
 def run_server(

@@ -38,7 +38,9 @@ def test_health_check():
 def test_playground_html():
   response = client.get("/playground")
   assert response.status_code == 200
-  assert "MultiVerse Playground" in response.text
+  # The tab title starts with the name of the page, so that the tabs of the
+  # MultiVerse pages can be told apart when they are narrow.
+  assert "<title>API playground · MultiVerse</title>" in response.text
 
 
 def test_playground_page_loads_nothing_from_other_hosts():
@@ -46,7 +48,17 @@ def test_playground_page_loads_nothing_from_other_hosts():
   text = client.get("/playground").text
   assert "https://" not in text
   assert "http://" not in text
-  assert "__STYLE__" not in text and "__SCRIPT__" not in text
+  for placeholder in ("__TITLE__", "__STYLE__", "__SCRIPT__"):
+    assert placeholder not in text
+
+
+@pytest.mark.parametrize("path", ["/docs", "/redoc"])
+def test_reference_pages_have_their_own_title_and_the_playground_icon(path):
+  response = client.get(path)
+  assert response.status_code == 200
+  assert "<title>API reference · MultiVerse</title>" in response.text
+  assert "/playground/favicon-32.png" in response.text
+  assert "fastapi.tiangolo.com" not in response.text
 
 
 def test_root_leads_to_the_playground():
@@ -55,11 +67,27 @@ def test_root_leads_to_the_playground():
   assert response.headers["location"] == "/playground"
 
 
-def test_playground_logo_is_served():
-  response = client.get("/playground/logo.svg")
+def test_playground_favicon_is_served_in_its_own_color():
+  response = client.get("/playground/favicon.svg")
   assert response.status_code == 200
   assert response.headers["content-type"].startswith("image/svg+xml")
   assert response.text.lstrip().startswith("<svg")
+  # The orange tile of the playground, not the tile of another page.
+  assert 'fill="#c96a12"' in response.text
+
+  png = client.get("/playground/favicon-32.png")
+  assert png.status_code == 200
+  assert png.headers["content-type"] == "image/png"
+  assert png.content.startswith(b"\x89PNG")
+
+  page = client.get("/playground").text
+  assert 'href="/playground/favicon.svg"' in page
+  assert 'href="/playground/favicon-32.png"' in page
+
+
+def test_only_the_favicon_files_are_served_from_the_static_folder():
+  assert client.get("/playground/logo.svg").status_code == 404
+  assert client.get("/playground/..%2Fserving.py").status_code == 404
 
 
 def test_api_info_counts_the_registered_tools(monkeypatch):

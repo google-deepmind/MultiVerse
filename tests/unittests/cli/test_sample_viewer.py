@@ -164,6 +164,24 @@ class TestTaskBrowserPages(unittest.TestCase):
     )
     self.assertEqual(self.client.get("/api/task/2").status_code, 404)
 
+  def test_tab_title_starts_with_the_page_name(self):
+    text = self.client.get("/").get_data(as_text=True)
+    self.assertIn("<title>Task browser · MultiVerse</title>", text)
+
+  def test_favicon_is_served_in_its_own_color(self):
+    svg = self.client.get("/favicon.svg")
+    self.assertEqual(svg.status_code, 200)
+    self.assertEqual(svg.mimetype, "image/svg+xml")
+    # The blue tile of the task browser, not the tile of another page.
+    self.assertIn('fill="#2468c8"', svg.get_data(as_text=True))
+    png = self.client.get("/favicon-32.png")
+    self.assertEqual(png.status_code, 200)
+    self.assertEqual(png.mimetype, "image/png")
+    self.assertTrue(png.data.startswith(b"\x89PNG"))
+    page = self.client.get("/").get_data(as_text=True)
+    self.assertIn('href="/favicon.svg"', page)
+    self.assertIn('href="/favicon-32.png"', page)
+
   def test_search_text_is_escaped_in_the_page(self):
     text = self.client.get(
         "/?search=%3Cscript%3Ealert(1)%3C/script%3E"
