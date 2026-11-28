@@ -1268,27 +1268,40 @@ class TestRunPlanPreflight(unittest.TestCase):
     )
     task_queue = Queue()
     results_queue = Queue()
-    results_queue.put(
-        worker_mod.WorkerOutcome(
-            "error",
-            "sample-0",
-            "claude_sonnet_5",
-            None,
-            "OUTPUT_DISPOSITION_JSON: "
-            + json.dumps(
-                {
-                    "disposition": "transient_infra",
-                    "error_kind": "upstream_5xx",
-                    "http_status": 500,
-                    "phase": "model_call",
-                    "provider": "vllm",
-                },
-                sort_keys=True,
-            ),
-        )
+    failed_case = worker_mod.WorkerOutcome(
+        "error",
+        "sample-0",
+        "claude_sonnet_5",
+        None,
+        "OUTPUT_DISPOSITION_JSON: "
+        + json.dumps(
+            {
+                "disposition": "transient_infra",
+                "error_kind": "upstream_5xx",
+                "http_status": 500,
+                "phase": "model_call",
+                "provider": "vllm",
+            },
+            sort_keys=True,
+        ),
     )
     worker_thread = MagicMock()
     worker_thread.is_alive.return_value = False
+
+    def make_thread(*_args, kwargs=None, **_options):
+      # The first worker ran the failed case. As the real worker does, it
+      # checkpoints the case before it reports it and before it would take
+      # another one. Every other thread of the runner does nothing.
+      checkpoint = (kwargs or {}).get("on_task_completed")
+      if checkpoint is not None and worker_thread.start.side_effect is None:
+
+        def run_failed_case():
+          worker_thread.start.side_effect = lambda: None
+          checkpoint(failed_case)
+          results_queue.put(failed_case)
+
+        worker_thread.start.side_effect = run_failed_case
+      return worker_thread
 
     with tempfile.TemporaryDirectory() as td:
       outcome_path = os.path.join(td, "outcome.json")
@@ -1413,9 +1426,8 @@ class TestRunPlanPreflight(unittest.TestCase):
               "Queue",
               side_effect=[task_queue, results_queue, Queue()],
           ),
-          patch.object(
-              runner_mod.threading, "Thread", return_value=worker_thread
-          ),
+          patch.object(runner_mod.threading, "Thread", side_effect=make_thread),
+          patch.object(runner_mod, "_checkpoint_worker_result"),
       ]
       with ExitStack() as stack:
         for context in contexts:

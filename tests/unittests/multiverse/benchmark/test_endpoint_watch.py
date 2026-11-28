@@ -193,6 +193,68 @@ class ModelEndpointWatchTest(unittest.TestCase):
     self.assertEqual(check.calls, 2)
 
 
+class StopRunTest(unittest.TestCase):
+  """The decision is made by the worker that ran the failed case."""
+
+  def test_a_dead_endpoint_removes_the_waiting_cases(self):
+    watch = ModelEndpointWatch(_Check(failure=_endpoint_down))
+    tasks = queue.Queue()
+    for name in ("waiting-1", "waiting-2"):
+      tasks.put(name)
+
+    self.assertIsNone(watch.unstarted_cases())
+    watch.stop_run_if_endpoint_gone(_skip(), tasks)
+
+    self.assertTrue(tasks.empty())
+    self.assertEqual(watch.unstarted_cases(), 2)
+
+  def test_an_answering_endpoint_leaves_the_waiting_cases(self):
+    watch = ModelEndpointWatch(_Check())
+    tasks = queue.Queue()
+    tasks.put("waiting")
+
+    watch.stop_run_if_endpoint_gone(_skip(), tasks)
+    watch.stop_run_if_endpoint_gone("unrelated failure", tasks)
+
+    self.assertEqual(tasks.qsize(), 1)
+    self.assertIsNone(watch.unstarted_cases())
+
+  def test_cases_that_fail_together_start_no_further_case(self):
+    # Two workers lose the endpoint in the same moment. Each asks before it
+    # takes its next case, so neither starts one of the three that wait. With
+    # the decision in the thread that collects the results, a worker took one
+    # of them first (seen in a run against a server that was stopped).
+    check = _Check(failure=_endpoint_down)
+    watch = ModelEndpointWatch(check)
+    tasks = queue.Queue()
+    for name in ("fails-1", "fails-2", "waiting-1", "waiting-2", "waiting-3"):
+      tasks.put(name)
+    both_running = threading.Barrier(2)
+    started = []
+
+    def worker():
+      while True:
+        try:
+          name = tasks.get(timeout=0.2)
+        except queue.Empty:
+          return
+        started.append(name)
+        if name.startswith("fails"):
+          both_running.wait(timeout=5)
+          watch.stop_run_if_endpoint_gone(_skip(), tasks)
+        tasks.task_done()
+
+    workers = [threading.Thread(target=worker, daemon=True) for _ in range(2)]
+    for thread in workers:
+      thread.start()
+    for thread in workers:
+      thread.join(timeout=10)
+
+    self.assertEqual(sorted(started), ["fails-1", "fails-2"])
+    self.assertEqual(watch.unstarted_cases(), 3)
+    self.assertEqual(check.calls, 1)
+
+
 class DrainUnstartedTasksTest(unittest.TestCase):
 
   def test_waiting_cases_are_removed_and_counted(self):

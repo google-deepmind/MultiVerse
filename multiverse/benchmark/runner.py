@@ -44,7 +44,6 @@ from tqdm import tqdm
 
 from multiverse.benchmark import tasks as sample_extraction
 from multiverse.benchmark.docker import run_docker
-from multiverse.benchmark.endpoint_watch import drain_unstarted_tasks
 from multiverse.benchmark.endpoint_watch import endpoint_unreachable_message
 from multiverse.benchmark.endpoint_watch import MODEL_ENDPOINT_UNREACHABLE_EXIT_CODE
 from multiverse.benchmark.endpoint_watch import ModelEndpointWatch
@@ -3383,6 +3382,9 @@ def _main_impl(args):
         final_log_dir=log_dir,
         credential_snapshot=credential_snapshot,
     )
+    if endpoint_watch is not None and result.status != "success":
+      # In the worker, before it takes its next case.
+      endpoint_watch.stop_run_if_endpoint_gone(result.error_message, task_queue)
 
   try:
     for i in range(num_workers):
@@ -3439,18 +3441,18 @@ def _main_impl(args):
             if (
                 endpoint_watch is not None
                 and unstarted_after_endpoint_loss is None
-                and endpoint_watch.case_shows_endpoint_gone(
-                    result.error_message
-                )
             ):
-              # Cases already running end on their own; nothing is cancelled.
-              unstarted_after_endpoint_loss = drain_unstarted_tasks(task_queue)
-              endpoint_message = endpoint_unreachable_message(
-                  endpoint_watch.unreachable_detail,
-                  unstarted_after_endpoint_loss,
-              )
-              tqdm.write(f"[Runner] {endpoint_message}")
-              progress.notice("warning", endpoint_message)
+              # The worker that ran a failed case has removed the waiting ones
+              # if the endpoint is gone. Cases already running end on their
+              # own; nothing is cancelled.
+              unstarted_after_endpoint_loss = endpoint_watch.unstarted_cases()
+              if unstarted_after_endpoint_loss is not None:
+                endpoint_message = endpoint_unreachable_message(
+                    endpoint_watch.unreachable_detail,
+                    unstarted_after_endpoint_loss,
+                )
+                tqdm.write(f"[Runner] {endpoint_message}")
+                progress.notice("warning", endpoint_message)
           pbar.update(1)
           pbar.set_postfix(ok=success_count, err=error_count)
           progress.case_finished(result, scheduled_by_identity)

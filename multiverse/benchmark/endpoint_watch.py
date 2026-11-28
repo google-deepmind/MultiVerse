@@ -17,6 +17,7 @@
 from __future__ import annotations
 
 import queue
+import threading
 import time
 from typing import Callable
 from typing import Optional
@@ -45,6 +46,11 @@ class ModelEndpointWatch:
   the run. A request that merely took too long leaves the endpoint answering,
   so the run goes on; a server that is down fails the check, and the run
   should start no further cases.
+
+  The worker that ran the failed case asks, before it takes another case
+  (`stop_run_if_endpoint_gone`). Asked later, from the thread that collects
+  the results, the decision came after a free worker had already started one
+  more case against the dead endpoint.
   """
 
   def __init__(
@@ -63,12 +69,36 @@ class ModelEndpointWatch:
     self._check_endpoint = check_endpoint
     self._clock = clock
     self._last_answer_at: Optional[float] = None
+    self._lock = threading.Lock()
+    self._unstarted: Optional[int] = None
     self.unreachable_detail: Optional[str] = None
 
   @property
   def unreachable(self) -> bool:
     """Whether a check found the endpoint unusable."""
     return self.unreachable_detail is not None
+
+  def stop_run_if_endpoint_gone(
+      self, error_message: Optional[str], task_queue: queue.Queue
+  ) -> None:
+    """Removes the waiting cases when a failed case shows the endpoint gone.
+
+    Workers whose cases end at the same moment wait for the one check.
+
+    Args:
+      error_message: The error text of the case that just failed.
+      task_queue: The queue the workers take their cases from.
+    """
+    with self._lock:
+      if self.case_shows_endpoint_gone(error_message):
+        self._unstarted = (self._unstarted or 0) + drain_unstarted_tasks(
+            task_queue
+        )
+
+  def unstarted_cases(self) -> Optional[int]:
+    """The number of cases removed, or None while the run goes on."""
+    with self._lock:
+      return self._unstarted
 
   def case_shows_endpoint_gone(self, error_message: Optional[str]) -> bool:
     """Returns whether a failed case shows that the endpoint is gone.
