@@ -164,6 +164,11 @@ Evaluation artifacts are written under `output/`:
 | `output/results/<eval_name>/outcome_report.<run_ts>.json` | Counts of scored, skipped, and unresolved cases for that invocation |
 | `output/results/<eval_name>/result_summary.csv` | Aggregate scores once the selected run is complete |
 
+Every file of a run, every field of a result file, and the shape of a
+trajectory are described in the [result files guide](docs/result-files.md).
+A result file states the version of its format in `schema_version`, and all
+recorded times are in UTC.
+
 The current checks are:
 
 | Check | What it evaluates |
@@ -323,6 +328,7 @@ for documented behavior preserved in the paper runtime.
 ## Further documentation
 
 - [Task data format](docs/task-data-format.md) and [task schema](docs/task-schema.md)
+- [Result files](docs/result-files.md)
 - [Model names and routing](docs/model-routing.md)
 - [External agent harnesses](docs/harnesses.md)
 - [Adding a model](multiverse/models/configs/README.md) and [hosting vLLM](tools/vllm/README.md)

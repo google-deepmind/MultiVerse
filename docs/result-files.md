@@ -1,0 +1,126 @@
+# Result files
+
+This page describes what an evaluation run writes under `output/results/`, for
+readers who process results with their own code. The
+[results viewer](../results-viewer/README.md) reads the same files.
+
+## Layout of a run
+
+```text
+output/results/<eval_name>/
+  <model>/<sample_id>.<run_ts>.json   one case: trajectory, database states, scores
+  run_metadata.<run_ts>.json          settings of one invocation
+  run_metadata.json                   the newest invocation, and all of them under `runs`
+  outcome_report.<run_ts>.json        counts by outcome and the category of each case
+  skip_report.<run_ts>.md             the skipped cases of one invocation, for reading
+  result_summary.csv                  one row per task, one group of columns per model
+  scoring_disagreements.json          cases whose checks disagree with one another
+```
+
+A case is one task run by one model.
+
+- `run_ts` names one invocation of `multiverse eval`: its start time in UTC as
+  `YYYYMMDD_HHMMSS_ffffff`, then `-` and eight hexadecimal digits. Running a
+  case again adds a file with a later `run_ts`. The newest file of a case is
+  its result; earlier ones are kept.
+- `sample_id` is `NNNNN_<task_id>`: the position of the task in the input
+  dataset, then the `task_id` of the dataset.
+- `result_summary.csv` exists only when every case of the run is scored.
+- Every time in these files is in UTC, written as ISO 8601 with `Z`. The one
+  exception is `context_description`, which holds the simulated date and time
+  of the task.
+
+`run_metadata` records what is needed to tell runs apart: the command, the
+action, user simulator and verifier models with their routes, the harness, the
+API version, the hash of the input dataset (`dataset_sha256`), the code commit
+(`git_commit`, `git_dirty`), the image ids, and the limit on model calls. Its
+paths are those of the machine that ran the evaluation.
+
+## A result file
+
+A result file is one JSON object. Its first field, `schema_version`, is the
+version of the format described here (currently `1`).
+
+| Field | Content |
+| --- | --- |
+| **Identity** | |
+| `schema_version` | Version of this format |
+| `sample_id`, `model_name`, `agent` | The case. `agent` is `llm_agent` for the built-in agent and `harness_agent` for an external harness |
+| `api_version`, `user_simulator_model`, `verifier_model`, `scored_at` | The API version of the simulated services, the two other models of the run, and when the case was scored |
+| `multiverse_inference_identity`, `multiverse_scoring_identity` | The settings the case was run and scored under. Resuming a run compares them to decide whether a stored result still applies |
+| `contamination_canary` | The canary of the task. See the [canary notice](../CANARY.md) |
+| **The task, copied from the dataset** | |
+| `query`, `context_description` | The user query and the simulated date and time |
+| `multiturn_info` | The user goals of a multi-turn task as text; empty for a single-turn task |
+| `developer_instructions`, `developer_instruction_text` | The developer instructions with their rubrics, and their text; `null` for a task without them |
+| `case_description` | The expected outcome of the task |
+| `available_apis` | The services connected to the task |
+| `rubrics`, `assertion_code`, `reference_response`, `gold_diff` | What the verifiers check against: the rubrics by verifier, the final assertions, the reference final response (empty when the task has none) and the reference database changes |
+| **The run** | |
+| `model_logs` | The trajectory. See below |
+| `final_response_text` | The agent's final response |
+| `termination_reason`, `termination_error` | How the run ended: `completed`, or the reason it stopped |
+| `number_of_model_calls`, `number_of_api_calls`, `number_of_turns` | Model calls, tool calls, and agent turns (1 for a single-turn task) |
+| `agent_token_usage` | Tokens of the agent's model calls. See [token usage](../README.md#token-usage) |
+| `time_taken_minutes` | Minutes spent by the agent and the user simulator, without scoring |
+| `with_thinking`, `developer_instruction_placement`, `developer_instruction_injection` | Whether the model supports reasoning, which message carried the developer instructions, and, for a harness, the evidence that they reached its system prompt |
+| `skipped`, `skip_kind`, `skip_reason`, `failure_disposition` | Present on a skipped case: an infrastructure or security failure, which is not a model failure |
+| **Database states** | |
+| `initial_db_state`, `final_db_state` | The databases of the services before and after the run |
+| `db_diff` | The changes the agent made, as a JSON list in a string |
+| `gold_final` | The initial state with the reference changes applied |
+| **Scores** | |
+| `final_assertion_outcome`, `final_assertion_errors`, `assertion_failing_line`, `setup_errors` | The verdict of the final assertions and, when they fail, why |
+| `autorater_dimension_status` | For each verifier: `scored`, `not_applicable` or `error` |
+| `autorater_votes` | Every pass of every verifier, with its verdict and rationale |
+| `autorater_<verifier>_outcome`, `_result`, `_majority_pass` | The majority verdict of one verifier, the rationale of the pass that represents it, and the number of that pass |
+
+The verifier names in these fields are `dblevel` (database changes against the
+reference changes), `inspection` (final response against the reference
+response) and `rubrics` (developer instructions). They are the DB level,
+Inspection and Rubrics checks of the
+[README](../README.md#outputs-and-metrics). A case passes when the final
+assertion and the DB check pass and no applicable optional check fails.
+
+Database states are most of a result file: a file is several megabytes, and a
+run of 400 tasks takes a few gigabytes per model. The files compress to less
+than a tenth of their size.
+
+## The trajectory
+
+`model_logs` is the list of messages of the run, in order. Each message is
+`{"type": ..., "data": {...}}`:
+
+| `type` | `data` |
+| --- | --- |
+| `system` | `content`: the system prompt, with the developer instructions when they are placed there |
+| `human` | `content`: a user message. The first one starts with `USER_QUERY:`. A multi-turn trajectory ends with an empty user message when the dialogue is over |
+| `ai` | One model call. `content` is a string or a list of blocks of type `text`, `thinking` (reasoning) and `tool_use`; `tool_calls` lists the calls as `{id, name, args}`; `usage_metadata` holds the token counts of the call |
+| `tool` | One tool result: `tool_call_id`, `name`, and `content` |
+
+Three points matter when parsing:
+
+- **Tool results are text.** `tool.data.content` is the string the agent
+  received: the Python literal form of the value the tool returned, not JSON
+  (`{'id': 1, 'done': True}`). `ast.literal_eval` reads it.
+- **The last entry is a summary, not a message.** It has no `type`. Its
+  `execution_successful` is the verdict of the final assertions, and its
+  `function_calls` repeats every tool call with its response.
+- **`ai` messages carry provider fields.** Besides the fields above, an `ai`
+  message keeps what its provider returned for replay and diagnosis, for
+  example `finish_reason`, `terminal_outcome`, `gemini_replay`,
+  `responses_output`, `reasoning_details` or `served_by`. Which ones are
+  present depends on the provider. A harness run adds fields that tie its
+  messages to the harness's own turns.
+
+Of the trajectory, the verifiers read the visible text, the tool calls and the
+tool results. They do not read reasoning, token counts, or the provider
+fields.
+
+## Compatibility
+
+`schema_version` changes when a field is renamed or removed, or when its type
+or meaning changes. Adding a field does not change it, so a reader should
+ignore fields it does not know. The trajectory of a harness run, and the
+provider fields of `ai` messages, follow the harness and the provider and can
+gain fields in the same way.
