@@ -6,7 +6,7 @@ email_validator==2.2.0
 thefuzz==0.22.1
 python-Levenshtein==0.27.1
 google-genai==1.38.0
-python-dotenv==1.1.0
+python-dotenv==1.2.2
 json-repair==0.44.1
 beautifulsoup4==4.13.4
 readability-lxml==0.8.4.1
