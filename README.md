@@ -110,13 +110,14 @@ cd MultiVerse
 ### 2. Install the CLI and dependencies
 
 ```bash
-uv sync
-source .venv/bin/activate
-multiverse --help
+uv run multiverse --help
 ```
 
-`uv sync` installs the CLI through the repository's development dependency
-group. Keep that group enabled for these commands. Evaluation and the
+The first call creates the environment of the checkout in `.venv` and installs
+the CLI and its dependencies; later calls reuse it. Every command below starts
+with `uv run`, so no environment has to be activated, in this terminal or in
+another one. `uv run` installs the CLI through the repository's development
+dependency group, which it enables by default. Evaluation and the
 [task visualizer](visualizer/README.md#quick-start) run the API simulation
 inside Docker, so they do not require the `apis` extra on the host.
 
@@ -145,7 +146,7 @@ The quickest way to see a whole evaluation, and the files it writes, is one
 task with a model of an API provider. It needs no GPU and no configuration.
 
 ```bash
-multiverse eval \
+uv run multiverse eval \
   --eval_name debug-run \
   --action_model openai/gpt-6-luna \
   --settings ST \
@@ -162,14 +163,14 @@ answer if it does not accept the reasoning setting. See
 [selecting tasks and models](#selecting-tasks-and-models).
 
 `--settings ST` selects the single-turn tasks and `--limit 1` the first of
-them. The run goes through every part of an evaluation once: the Docker
-image, the dataset download, the calls to the model, and the verifiers. The
-CLI builds the required Docker image automatically, using Docker's normal
-layer cache. Model calls use your configured provider accounts. The result is
-saved as `debug-run/ST`. While the run is going, its result viewer is at the
-address the command shows; afterwards `multiverse view debug-run` opens the
-results. See
-[inspecting the results](#inspecting-the-results-in-real-time-while-an-evaluation-is-running).
+them. The run goes through every part of an evaluation once: the Docker image,
+the dataset download, the calls to the model, and the verifiers. The CLI builds
+the required Docker image automatically, using Docker's normal layer cache.
+Model calls use your configured provider accounts. The result is saved as
+`debug-run/ST`. While the run is going, its result viewer is at the address the
+command shows; afterwards `uv run multiverse view debug-run` opens the results.
+See [inspecting the
+results](#inspecting-the-results-in-real-time-while-an-evaluation-is-running).
 [Outputs and metrics](#outputs-and-metrics) describes the files of a result.
 
 ## Evaluating a model of your own
@@ -213,8 +214,8 @@ accepts up to 1,048,576 tokens; 262,144 is the length that leaves room on an
 80 GB GPU for four tasks at once.
 
 **Start the server** on the GPU machine with the command that
-`multiverse vllm_commands inkling_2_mini` prints for the file, and leave it
-running:
+`uv run multiverse vllm_commands inkling_2_mini` prints for the file, and leave
+it running:
 
 ```bash
 # Inkling 2 Mini needs vLLM 0.35.0 or newer. Until that version is released,
@@ -237,7 +238,7 @@ vllm serve thinkingmachines/Inkling-2-Mini \
 **Evaluate one task:**
 
 ```bash
-multiverse eval \
+uv run multiverse eval \
   --eval_name inkling-2-mini-debug \
   --action_model inkling_2_mini \
   --settings ST \
@@ -269,7 +270,7 @@ vllm serve thinkingmachines/Inkling-2-Mini \
   --reasoning-parser inkling
 
 # On the evaluation machine
-multiverse eval \
+uv run multiverse eval \
   --eval_name inkling-2-mini-debug \
   --action_model inkling_2_mini \
   --vllm_host GPU_HOST \
@@ -281,8 +282,9 @@ multiverse eval \
 Replace `GPU_HOST` with the name or the IP address of the GPU machine.
 `--vllm_port` is the port under which the evaluation machine reaches the
 server. A rented machine may map the server's port to another number;
-`--vllm_port` is then that number. `multiverse vllm_commands inkling_2_mini
---vllm_host GPU_HOST` prints both commands for the model's file.
+`--vllm_port` is then that number.
+`uv run multiverse vllm_commands inkling_2_mini --vllm_host GPU_HOST` prints
+both commands for the model's file.
 
 The requests travel over plain HTTP, and a server that listens on the network
 answers anyone who reaches its port. Start it with `--api-key KEY` and set
@@ -320,7 +322,7 @@ A full evaluation covers the four task settings. Data release `v1.1.0` has 100
 tasks in each setting.
 
 ```bash
-multiverse eval \
+uv run multiverse eval \
   --eval_name inkling-2-mini \
   --action_model inkling_2_mini
 ```
@@ -352,7 +354,7 @@ A full evaluation takes hours. To be notified on Slack when it starts and
 when it ends, run this once before you start it:
 
 ```bash
-multiverse slack
+uv run multiverse slack
 ```
 
 The command shows how to create a
@@ -381,7 +383,7 @@ The address is reachable from the evaluation machine only. To open the page
 from another machine, or to ask for another port:
 
 ```bash
-multiverse eval \
+uv run multiverse eval \
   --eval_name inkling-2-mini \
   --action_model inkling_2_mini \
   --viewer_host 0.0.0.0 \
@@ -402,7 +404,7 @@ its folder has results.
 After the evaluation, or for another evaluation, start the viewer yourself:
 
 ```bash
-multiverse view inkling-2-mini
+uv run multiverse view inkling-2-mini
 ```
 
 The page shows the trajectories, scores, and errors of the four task settings
@@ -410,9 +412,9 @@ together. Results are saved under `output/results/<eval_name>/<SETTING>/`.
 `multiverse view` listens on `127.0.0.1:5000`; pass `--host 0.0.0.0` to reach
 it from another machine and `--port` for another port. One task setting is
 opened by its name with the setting, for example
-`multiverse view inkling-2-mini/ST`. The evaluation of the quickstart is opened
-with `multiverse view debug-run`, which shows the settings it did not run as
-"Not started".
+`uv run multiverse view inkling-2-mini/ST`. The evaluation of the quickstart is
+opened with `uv run multiverse view debug-run`, which shows the settings it did
+not run as "Not started".
 
 See [outputs and metrics](#outputs-and-metrics) for the files and how to interpret
 incomplete runs, and the [results viewer guide](results-viewer/README.md) for
@@ -424,7 +426,7 @@ With `--harness`, an agent harness runs the model in place of the built-in
 agent: `opencode`, `openclaw`, `openhands`, or `hermes`.
 
 ```bash
-multiverse eval \
+uv run multiverse eval \
   --eval_name debug-run-openhands \
   --action_model openai/gpt-6-luna \
   --harness openhands \
@@ -498,7 +500,7 @@ The generated `sample_id` adds a file-position prefix,
 limits the selected tasks of each setting.
 
 ```bash
-multiverse eval --settings MT \
+uv run multiverse eval --settings MT \
   --eval_name multi-turn --limit 5 \
   --action_model openai/gpt-6-luna
 ```
@@ -645,7 +647,7 @@ with cases that are not scored is run again, up to that many times, and the
 retries end as soon as every case is scored.
 
 ```bash
-multiverse eval \
+uv run multiverse eval \
   --eval_name qwen3.5-0.8b \
   --action_model qwen3_5_0_8b \
   --max_retries 10
@@ -696,7 +698,7 @@ the [full evaluation](#running-a-full-evaluation), here for the model of
 [evaluating a model of your own](#evaluating-a-model-of-your-own):
 
 ```bash
-multiverse eval \
+uv run multiverse eval \
   --eval_name inkling-2-mini \
   --action_model inkling_2_mini
 ```
@@ -714,7 +716,7 @@ not a model failure: run the same command again to
 the name they were saved under:
 
 ```bash
-multiverse submit inkling-2-mini \
+uv run multiverse submit inkling-2-mini \
   --model_name "Inkling 2 Mini" --model_developer "Thinking Machines Lab" \
   --model_access open \
   --model_url https://huggingface.co/thinkingmachines/Inkling-2-Mini \
@@ -737,7 +739,7 @@ that entry; that is how a submitter corrects their own. The names of this
 example are those of such an entry:
 
 ```bash
-multiverse submit inkling-2-mini \
+uv run multiverse submit inkling-2-mini \
   --model_name "Inkling 2 Mini" --model_developer "Thinking Machines Lab" \
   --model_access open \
   --model_url https://huggingface.co/thinkingmachines/Inkling-2-Mini \
@@ -776,7 +778,7 @@ assertion code, and the states of the services.
 To explore the simulated APIs without a dataset:
 
 ```bash
-multiverse playground --api_version v1.1.0 --toolset notes_and_lists
+uv run multiverse playground --api_version v1.1.0 --toolset notes_and_lists
 ```
 
 The playground runs in Docker. Open `http://localhost:8000/playground`: choose a
@@ -789,7 +791,7 @@ select several, or set `--port` to change the port.
 To open a task with its simulated services running, start the task visualizer:
 
 ```bash
-multiverse visualize
+uv run multiverse visualize
 ```
 
 The visualizer runs in Docker. Open `http://localhost:7500` when the command

@@ -26,10 +26,10 @@ and the other data files do not carry it.
 From the repository root:
 
 ```bash
-multiverse eval --input hf://datasets/google/MultiVerse@v1.1.0/data/ST \
+uv run multiverse eval --input hf://datasets/google/MultiVerse@v1.1.0/data/ST \
   --api_version v1.1.0 \
   --action_model gemini_3_1_pro_high --eval_name first-run
-multiverse playground --api_version v1.0.0 --toolset contacts
+uv run multiverse playground --api_version v1.0.0 --toolset contacts
 ```
 
 Evaluation, playground, and harness serving accept `--api_version`. Without
@@ -50,13 +50,13 @@ the same bytes, and its SHA256 identifies the release.
 To build the archive for a direct `docker build`, and print its path:
 
 ```bash
-.venv/bin/python -m multiverse_cli.api_archive build v1.1.0
+uv run python -m multiverse_cli.api_archive build v1.1.0
 ```
 
 To compare both release folders with their file lists and manifests:
 
 ```bash
-.venv/bin/python -m multiverse_cli.api_archive check
+uv run python -m multiverse_cli.api_archive check
 ```
 
 The module needs only the Python standard library, so
@@ -74,7 +74,7 @@ the file list. The cache is ignored by Git and Docker build contexts.
 To prepare a release and print its local path:
 
 ```bash
-.venv/bin/python -c 'from multiverse_cli.runtime import resolve_api_runtime_root; print(resolve_api_runtime_root("v1.0.0"))'
+uv run python -c 'from multiverse_cli.runtime import resolve_api_runtime_root; print(resolve_api_runtime_root("v1.0.0"))'
 ```
 
 Preparation validates the listed paths, copies regular files only, publishes a
@@ -101,7 +101,7 @@ A pull request that changes release files rewrites the file list and both
 manifests from the folder, and commits them with the files:
 
 ```bash
-.venv/bin/python -m multiverse_cli.api_archive update v1.1.0
+uv run python -m multiverse_cli.api_archive update v1.1.0
 ```
 
 `update` lists every file in the folder except Python bytecode and pytest

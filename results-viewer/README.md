@@ -11,10 +11,10 @@ prepares simulated environments to explore initial and reference final states.
 ## View a run
 
 After completing the [repository setup](../README.md#setup-and-installation-of-dependencies),
-run from the repository root with the virtual environment active:
+run from the repository root:
 
 ```bash
-multiverse view debug-run
+uv run multiverse view debug-run
 ```
 
 Open `http://localhost:5000`. While an evaluation runs, `multiverse eval`
@@ -24,12 +24,12 @@ the time after a run and for comparing runs. Evaluation names resolve under
 The name of an evaluation of the released dataset stands for the runs of its
 task settings, `debug-run/ST`, `debug-run/IF`, `debug-run/MT` and
 `debug-run/MTIF`; one of them is named with its setting, as in
-`multiverse view debug-run/ST`. You can also pass an existing results
+`uv run multiverse view debug-run/ST`. You can also pass an existing results
 directory, or several names and paths separated by spaces to compare several
 runs:
 
 ```bash
-multiverse view first-run second-run --port 5000
+uv run multiverse view first-run second-run --port 5000
 ```
 
 A run is the results of one model, so each run is one column, under the name
@@ -89,8 +89,8 @@ changes; CI rebuilds them and checks for differences.
 
 ## Develop the frontend
 
-Start `multiverse view debug-run --port 5000` from the repository root in one
-terminal. In another terminal:
+Start `uv run multiverse view debug-run --port 5000` from the repository root
+in one terminal. In another terminal:
 
 ```bash
 cd results-viewer/frontend

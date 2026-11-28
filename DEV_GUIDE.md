@@ -92,14 +92,14 @@ selected.
 The supported direct module entrypoints are:
 
 ```bash
-python -m multiverse.benchmark.runner
-python -m multiverse.execution.worker
-python -m multiverse.benchmark.tasks
-python -m multiverse.results.csv_report
-python -m multiverse.results.summary
-python -m multiverse.results.viewer
-python -m multiverse.tool_server.playground_server
-python -m multiverse.tool_server.harness_server
+uv run python -m multiverse.benchmark.runner
+uv run python -m multiverse.execution.worker
+uv run python -m multiverse.benchmark.tasks
+uv run python -m multiverse.results.csv_report
+uv run python -m multiverse.results.summary
+uv run python -m multiverse.results.viewer
+uv run python -m multiverse.tool_server.playground_server
+uv run python -m multiverse.tool_server.harness_server
 ```
 
 Most users should use the corresponding `multiverse` commands instead of invoking
@@ -196,7 +196,7 @@ shows the tasks of the released dataset. For any dataset, this command prints
 the task IDs:
 
 ```bash
-python -c 'import sys; from multiverse.benchmark import tasks; print("\n".join(tasks.dataset_task_ids(sys.argv[1])))' "$MULTIVERSE_DATASET"
+uv run python -c 'import sys; from multiverse.benchmark import tasks; print("\n".join(tasks.dataset_task_ids(sys.argv[1])))' "$MULTIVERSE_DATASET"
 task_id='replace-with-a-task-id-from-your-dataset'
 ```
 
@@ -257,7 +257,7 @@ You're now inside the container at `/content`.
 **Step 3: Run the evaluation**
 
 ```bash
-python -m multiverse.execution.worker \
+uv run python -m multiverse.execution.worker \
   --action_model gemini_3_1_pro_high \
   --eval_name quick-test
 ```
@@ -288,11 +288,12 @@ Run tests on the host; see [CONTRIBUTING.md](CONTRIBUTING.md#tests).
 
 ## Harness development & debugging
 
-### How `multiverse eval --harness` works (production)
+### How `uv run multiverse eval --harness` works (production)
 
-In production, `multiverse eval --harness hermes|opencode|openhands|openclaw`
-manages the full lifecycle. For each sample, the packaged benchmark runner
-delegates Docker and workspace ownership to the shared harness lifecycle:
+In production,
+`uv run multiverse eval --harness hermes|opencode|openhands|openclaw` manages
+the full lifecycle. For each sample, the packaged benchmark runner delegates
+Docker and workspace ownership to the shared harness lifecycle:
 
 ```
 multiverse.benchmark.runner (per sample):
@@ -329,7 +330,7 @@ harness's own additive system-prompt channel. Benchmark instructions and global
 context stay in that channel under both DI placements.
 
 Placement is selectable for every agent type with
-`multiverse eval --developer_instruction_placement {system|user}` (or
+`uv run multiverse eval --developer_instruction_placement {system|user}` (or
 `MULTIVERSE_DEVELOPER_INSTRUCTION_PLACEMENT`), so either arm of an A/B can be held
 fixed on both sides of the comparison:
 
@@ -405,7 +406,7 @@ extend the nonce-bound sideband when adding a terminal path.
 For developing and debugging harness integrations, use the manual three-terminal workflow instead. This gives full control over each container's lifecycle: you can inspect call logs, test individual tool calls, and iterate without waiting for the full eval pipeline.
 
 Complete the [setup](README.md#setup-and-installation-of-dependencies) first and
-run each terminal from the repository root with the virtual environment active.
+run each terminal from the repository root.
 Choose a task in the
 [task explorer](https://multiverse-benchmark.com/deep-dive.html#explorer), or
 print the task IDs of your dataset as under [API runtime](#api-runtime), and
@@ -415,7 +416,7 @@ use its `task_id` below. For scored runs and harness configuration, see the
 ### Terminal 1: Start the harness server
 
 ```bash
-multiverse harness_serve 'replace-with-a-task-id-from-your-dataset' \
+uv run multiverse harness_serve 'replace-with-a-task-id-from-your-dataset' \
   --api_version v1.1.0 \
   --input "$MULTIVERSE_DATASET" --port 7018 --mcp_port 7019
 ```
@@ -437,7 +438,7 @@ dev/run_openclaw.sh google/gemini-2.5-flash
 This standalone path intentionally uses host networking and is useful for
 interactive debugging only. It does not reproduce the scored run's per-sample
 network, credential, lease, cleanup, trace, and terminal-sealing boundary.
-Use `multiverse eval --harness openclaw` for benchmark results.
+Use `uv run multiverse eval --harness openclaw` for benchmark results.
 
 The wrapper runs `dev/openclaw_gateway.py`. For additional options,
 run `python -m dev.openclaw_gateway --help` from the repository root.
@@ -454,7 +455,7 @@ those connectors, or substitute tools from your task's schema.
 curl -s http://localhost:7018/contacts/list_contacts -X POST -H "Content-Type: application/json" -d '{}'
 
 # Test MCP
-python -m dev.mcp_debug http://localhost:7019/sse
+uv run python -m dev.mcp_debug http://localhost:7019/sse
 
 # Send prompt to OpenCode
 docker exec opencode-harness opencode run --attach http://localhost:4096 "List my contacts"

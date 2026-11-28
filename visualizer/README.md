@@ -32,7 +32,7 @@ From the repository root, with the
 running:
 
 ```bash
-multiverse visualize
+uv run multiverse visualize
 ```
 
 Open <http://localhost:7500> when the command reports that the visualizer is
@@ -47,16 +47,16 @@ first call takes longer, because it builds the image.
 
 ```bash
 # Some task settings, separated by spaces.
-multiverse visualize --settings ST MT
+uv run multiverse visualize --settings ST MT
 
 # Data release v1.0.0, with the API release that matches it shown first.
-multiverse visualize --data_version v1.0.0 --api_version v1.0.0
+uv run multiverse visualize --data_version v1.0.0 --api_version v1.0.0
 
 # Another port of this machine.
-multiverse visualize --port 7600
+uv run multiverse visualize --port 7600
 
 # Another dataset: one or more references, separated by spaces.
-multiverse visualize --input hf://datasets/<repository>@<revision>/data/ST
+uv run multiverse visualize --input hf://datasets/<repository>@<revision>/data/ST
 ```
 
 - `--settings` and `--data_version` select from the released dataset. The data
@@ -137,7 +137,7 @@ the repository importer:
 
 ```bash
 VIZ_DATA_DIR=/absolute/path/to/validation-viewer \
-  .venv/bin/python visualizer/scripts/import_dataset.py \
+  uv run python visualizer/scripts/import_dataset.py \
   --input hf://datasets/google/MultiVerse@v1.1.0/data/{ST,IF,MT,MTIF}
 VIZ_DATA_DIR=/absolute/path/to/validation-viewer \
   bash visualizer/scripts/run.sh
@@ -171,7 +171,7 @@ before serving them. Use the same API release and data directory for both:
 ```bash
 # Build the service GUIs as well as the generic tool/state browser.
 bash visualizer/desktop-gui/build.sh
-.venv/bin/python visualizer/scripts/prepare_dataset.py \
+uv run python visualizer/scripts/prepare_dataset.py \
   --data_dir /absolute/path/to/validation-viewer --environment v1.1.0 \
   --workers 4 --snapshots_only
 VIZ_DATA_DIR=/absolute/path/to/validation-viewer VIZ_READ_ONLY=1 \
@@ -290,8 +290,8 @@ From the repository root, run the snapshot tests and API roundtrip checks
 with the environment installed in the quick start:
 
 ```bash
-.venv/bin/python -m pytest tests/unittests/visualizer/test_calendar_snapshot_loading.py
-.venv/bin/python -m unittest discover -s visualizer/tests -p test_calendar_state_roundtrip.py
+uv run python -m pytest tests/unittests/visualizer/test_calendar_snapshot_loading.py
+uv run python -m unittest discover -s visualizer/tests -p test_calendar_state_roundtrip.py
 ```
 
 ## Docker image

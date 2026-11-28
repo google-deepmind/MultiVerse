@@ -18,7 +18,7 @@ examples of this guide use the model of the
 Inkling 2 Mini with the model configuration `inkling_2_mini`:
 
 ```bash
-multiverse eval \
+uv run multiverse eval \
   --eval_name inkling-2-mini \
   --action_model inkling_2_mini
 ```
@@ -67,7 +67,7 @@ run must meet these conditions. `multiverse submit` checks each of them.
 ## 2. Check and pack
 
 ```bash
-multiverse submit inkling-2-mini \
+uv run multiverse submit inkling-2-mini \
   --model_name "Inkling 2 Mini" \
   --model_developer "Thinking Machines Lab" \
   --model_access open \
@@ -78,8 +78,9 @@ multiverse submit inkling-2-mini \
 The evaluations are given by the name they were saved under (a folder under
 `output/results/`) or by the path of that folder. Evaluations in folders of
 their own, such as one `--input` evaluation for each setting, are given one by
-one, by name or by path, in any order: `multiverse submit eval-ST eval-IF
-eval-MT eval-MTIF` with the same options. `--model_access` is `open` for an
+one, by name or by path, in any order:
+`uv run multiverse submit eval-ST eval-IF eval-MT eval-MTIF` with the same
+options. `--model_access` is `open` for an
 open-weight model and `closed` for a proprietary one. `--model_url` is the
 public page that best represents the model, such as its announcement, its
 Hugging Face model card or its paper: the model name on the leaderboard links
@@ -112,7 +113,7 @@ those of such an entry. Running the example without `--publish` sends
 nothing.
 
 ```bash
-multiverse submit inkling-2-mini \
+uv run multiverse submit inkling-2-mini \
   --model_name "Inkling 2 Mini" --model_developer "Thinking Machines Lab" \
   --model_access open \
   --model_url https://huggingface.co/thinkingmachines/Inkling-2-Mini \

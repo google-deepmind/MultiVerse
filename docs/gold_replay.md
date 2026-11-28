@@ -12,13 +12,12 @@ states, see [offline gold and assertion replay](offline_gold_replay.md).
 ## Inspect a task
 
 Complete the [setup guide](../README.md#setup-and-installation-of-dependencies)
-first. Run these commands from the repository root with the virtual environment
-activated:
+first. Run these commands from the repository root:
 
 ```bash
 hf download google/MultiVerse --repo-type dataset --revision v1.0.0 \
   --local-dir /absolute/path/to/dataset
-PYTHONPATH=.:cli python -m multiverse.gold_replay.run \
+PYTHONPATH=.:cli uv run python -m multiverse.gold_replay.run \
   --input /absolute/path/to/dataset/data/ST \
   --api_version v1.0.0 \
   --index 0 --family ST
@@ -95,7 +94,7 @@ produced complete evidence suitable for judging, not that the task passed.
 First inspect the planned verifier dimensions and vote count:
 
 ```bash
-PYTHONPATH=.:cli python -m multiverse.gold_replay.verify \
+PYTHONPATH=.:cli uv run python -m multiverse.gold_replay.verify \
   --input /absolute/path/to/replay-output/ST0/score_inputs.json.gz
 ```
 
@@ -113,7 +112,7 @@ dependencies and build the matching image there. Keep the judge credential
 file outside that checkout and pass its absolute path:
 
 ```bash
-python tools/run_gold_replay_batch.py \
+uv run python tools/run_gold_replay_batch.py \
   --dataset_dir /absolute/path/to/dataset \
   --output_dir /absolute/path/to/new-batch-output \
   --image "multiverse-gold-replay:$replay_version" \

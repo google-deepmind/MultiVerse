@@ -33,7 +33,7 @@ directory:
 ```bash
 hf download google/MultiVerse --repo-type dataset --revision v1.1.0 \
   --local-dir MultiVerse-v1.1.0
-multiverse eval --input MultiVerse-v1.1.0/data/ST \
+uv run multiverse eval --input MultiVerse-v1.1.0/data/ST \
   --eval_name local-copy-ST --action_model openai/gpt-6-luna
 ```
 

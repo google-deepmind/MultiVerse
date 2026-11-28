@@ -1,8 +1,8 @@
 # Model names and routing
 
 Complete the [setup guide](../README.md#setup-and-installation-of-dependencies)
-first. Run these commands from the repository root with the virtual environment
-activated and a debranded dataset supplied through `--input`. The default user
+first. Run these commands from the repository root, with a debranded dataset
+supplied through `--input`. The default user
 simulator and verifiers use Gemini, even when the action model uses another
 provider.
 
@@ -33,11 +33,11 @@ same named provider through deliberately different client implementations:
 export MULTIVERSE_DATASET=hf://datasets/google/MultiVerse@v1.1.0/data/ST
 
 # Native OpenAI SDK and Responses API.
-multiverse eval --input "$MULTIVERSE_DATASET" \
+uv run multiverse eval --input "$MULTIVERSE_DATASET" \
   --action_model openai/gpt-5.6-sol --eval_name openai-native
 
 # Explicit LiteLLM transport.
-multiverse eval --input "$MULTIVERSE_DATASET" \
+uv run multiverse eval --input "$MULTIVERSE_DATASET" \
   --action_model litellm/openai/gpt-5.6-sol --eval_name openai-litellm
 ```
 
@@ -62,7 +62,7 @@ vllm serve thinkingmachines/Inkling-2-Mini --host 127.0.0.1 --port 8777 \
   --served-model-name inkling-2-mini
 
 # On the evaluation machine: no profile and no address are needed.
-multiverse eval --action_model vllm/inkling-2-mini --eval_name inkling-2-mini
+uv run multiverse eval --action_model vllm/inkling-2-mini --eval_name inkling-2-mini
 ```
 
 `vllm/<served-name>` names the model by the name the server serves it under,
@@ -70,13 +70,13 @@ here the model of the
 [README's walkthrough](../README.md#evaluating-a-model-of-your-own), and needs
 no model file.
 
-`multiverse vllm_commands <alias>` prints these commands for a model file with
-a `deployment` section, for a server on another machine when `--vllm_host`
-names it. It starts nothing. See the
-[model configuration guide](model-configuration.md#vllm-models-in-the-same-directory).
-The [vLLM guide](../tools/vllm/README.md) walks through serving a model
-yourself and evaluating it. For the attested deployment, see
-[Secured vLLM deployment](../tools/vllm/secured-deployment.md).
+`uv run multiverse vllm_commands <alias>` prints these commands for a model
+file with a `deployment` section, for a server on another machine when
+`--vllm_host` names it. It starts nothing. See the [model configuration
+guide](model-configuration.md#vllm-models-in-the-same-directory). The [vLLM
+guide](../tools/vllm/README.md) walks through serving a model yourself and
+evaluating it. For the attested deployment, see [Secured vLLM
+deployment](../tools/vllm/secured-deployment.md).
 
 The native-client rule above applies to `llm_agent`, user simulator models, and
 verifier models, which use MultiVerse's model factory. External harnesses

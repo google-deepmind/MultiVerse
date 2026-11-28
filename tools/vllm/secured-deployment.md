@@ -210,7 +210,7 @@ Set the path to the trusted server configuration and name the profile:
 
 ```bash
 export MULTIVERSE_VLLM_SERVER_CONFIG=/etc/multiverse-vllm/server.json
-python -m multiverse.vllm_deployment.operator \
+uv run python -m multiverse.vllm_deployment.operator \
   --server_config "$MULTIVERSE_VLLM_SERVER_CONFIG" \
   prefetch --profile_id qwen3.6-35b-a3b
 ```
@@ -234,7 +234,7 @@ Run the controller in a dedicated terminal or service unit:
 
 ```bash
 export MULTIVERSE_VLLM_SERVER_CONFIG=/etc/multiverse-vllm/server.json
-python -m multiverse.vllm_deployment.operator \
+uv run python -m multiverse.vllm_deployment.operator \
   --server_config "$MULTIVERSE_VLLM_SERVER_CONFIG" \
   controller
 ```
@@ -252,7 +252,7 @@ not accept a report path and leaves no report that the benchmark could mistake
 for a live deployment.
 
 ```bash
-python -m multiverse.vllm_deployment.operator \
+uv run python -m multiverse.vllm_deployment.operator \
   --server_config "$MULTIVERSE_VLLM_SERVER_CONFIG" \
   smoke --profile_id qwen3.6-35b-a3b
 ```
@@ -262,7 +262,7 @@ exact verified instance on success. Every failure still removes the instance.
 
 ```bash
 export MULTIVERSE_VLLM_DEPLOYMENT_REPORT=/srv/multiverse-vllm/state/qwen-deployment.json
-python -m multiverse.vllm_deployment.operator \
+uv run python -m multiverse.vllm_deployment.operator \
   --server_config "$MULTIVERSE_VLLM_SERVER_CONFIG" \
   deploy --profile_id qwen3.6-35b-a3b \
   --report "$MULTIVERSE_VLLM_DEPLOYMENT_REPORT"
@@ -287,7 +287,7 @@ the only accepted cleanup target. There is no cleanup-by-name or cleanup-all
 operation.
 
 ```bash
-python -m multiverse.vllm_deployment.operator \
+uv run python -m multiverse.vllm_deployment.operator \
   --server_config "$MULTIVERSE_VLLM_SERVER_CONFIG" \
   stop 0123456789abcdef0123456789abcdef
 ```
@@ -319,7 +319,7 @@ token files, then point the same command at the local ends of the forwards:
 ```bash
 export MULTIVERSE_VLLM_SERVER_CONFIG=/secure/local/server.json
 export MULTIVERSE_VLLM_DEPLOYMENT_REPORT=/secure/local/qwen-deployment.json
-python -m multiverse.vllm_deployment.operator \
+uv run python -m multiverse.vllm_deployment.operator \
   --server_config "$MULTIVERSE_VLLM_SERVER_CONFIG" \
   deploy --profile_id qwen3.6-35b-a3b \
   --report "$MULTIVERSE_VLLM_DEPLOYMENT_REPORT" \

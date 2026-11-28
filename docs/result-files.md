@@ -18,8 +18,9 @@ output/results/<eval_name>/<SETTING>/
 ```
 
 Each task setting of the released dataset (`ST`, `IF`, `MT`, `MTIF`) is a run
-of its own, in the folder `<SETTING>` of its evaluation: `multiverse eval
---eval_name inkling-2-mini` writes `output/results/inkling-2-mini/ST/`,
+of its own, in the folder `<SETTING>` of its evaluation:
+`uv run multiverse eval --eval_name inkling-2-mini` writes
+`output/results/inkling-2-mini/ST/`,
 `output/results/inkling-2-mini/IF/`, and so on. The name of such a run is
 `inkling-2-mini/ST`, and `run_metadata.json` and the reports record it as
 `eval_name`. An evaluation with `--input` is one run, and its files are in

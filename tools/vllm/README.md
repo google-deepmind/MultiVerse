@@ -96,7 +96,7 @@ settings and no reasoning.
 ## 2. Print the commands
 
 ```bash
-multiverse vllm_commands inkling_2_mini --vllm_host GPU_HOST
+uv run multiverse vllm_commands inkling_2_mini --vllm_host GPU_HOST
 ```
 
 This prints the `vllm serve` command for the GPU machine, a check, and the
@@ -136,8 +136,8 @@ evaluation machine reaches it over the network.
 
 Skip this step when the GPU is in the evaluation machine.
 
-- **The address.** `multiverse eval --vllm_host HOST --vllm_port PORT` calls
-  the server at `http://HOST:PORT/v1`. The defaults are `127.0.0.1` and
+- **The address.** `uv run multiverse eval --vllm_host HOST --vllm_port PORT`
+  calls the server at `http://HOST:PORT/v1`. The defaults are `127.0.0.1` and
   `8777`. `HOST` is a name or an IP address, without a scheme or a path.
 - **The port.** `PORT` is the port under which the evaluation machine reaches
   the server. A rented machine often maps the server's port to another
@@ -158,9 +158,9 @@ Skip this step when the GPU is in the evaluation machine.
 Run one task first, then everything:
 
 ```bash
-multiverse eval --eval_name inkling-2-mini-debug --action_model inkling_2_mini \
+uv run multiverse eval --eval_name inkling-2-mini-debug --action_model inkling_2_mini \
   --settings ST --limit 1
-multiverse eval --eval_name inkling-2-mini --action_model inkling_2_mini
+uv run multiverse eval --eval_name inkling-2-mini --action_model inkling_2_mini
 ```
 
 The second command evaluates the four task settings one after another and
@@ -208,7 +208,7 @@ per second one request gets is the time the longest allowed response needs.
 Then either lower `max_output_tokens` in the model file, or raise the limit:
 
 ```bash
-multiverse eval --eval_name inkling-2-mini --action_model inkling_2_mini \
+uv run multiverse eval --eval_name inkling-2-mini --action_model inkling_2_mini \
   --model_call_timeout_seconds 900
 ```
 
@@ -247,9 +247,9 @@ To check a new model with one tiny task whose result can be verified without a
 model-based grade:
 
 ```sh
-PYTHONPATH="$PWD:$PWD/cli" .venv/bin/python tools/vllm/create_e2e_sample.py \
+PYTHONPATH="$PWD:$PWD/cli" uv run python tools/vllm/create_e2e_sample.py \
   --output_dir /tmp/vllm-e2e-samples
-python tools/vllm/verify_e2e_result.py output/results/<eval-name>
+uv run python tools/vllm/verify_e2e_result.py output/results/<eval-name>
 ```
 
 ## Troubleshooting

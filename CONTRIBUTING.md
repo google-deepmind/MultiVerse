@@ -105,7 +105,7 @@ The results viewer and the task visualizer are React apps with checks of their o
 A model configuration is one JSON file in `multiverse/model_registry/configs/` that states only what differs from the defaults. Check it before you open the pull request:
 
 ```bash
-python tools/validate_model_config.py --file multiverse/model_registry/configs/<file>.json
+uv run python tools/validate_model_config.py --file multiverse/model_registry/configs/<file>.json
 ```
 
 The [model configuration guide](docs/model-configuration.md) describes the fields.

@@ -1,9 +1,9 @@
 # External agent harnesses
 
 Complete the [setup guide](../README.md#setup-and-installation-of-dependencies)
-first. Run the examples from the repository root with the virtual environment
-activated. For harness internals and manual server use, see the
-[developer guide](../DEV_GUIDE.md#harness-development--debugging).
+first. Run the examples from the repository root. For harness internals and
+manual server use, see the [developer
+guide](../DEV_GUIDE.md#harness-development--debugging).
 
 Evaluate external agent systems (OpenCode, OpenClaw, OpenHands, Hermes) against MultiVerse samples. The harness manages per-sample container lifecycle automatically.
 
@@ -12,22 +12,22 @@ Evaluate external agent systems (OpenCode, OpenClaw, OpenHands, Hermes) against 
 export MULTIVERSE_DATASET=hf://datasets/google/MultiVerse@v1.1.0/data/ST
 
 # OpenCode harness (native MCP)
-multiverse eval --input "$MULTIVERSE_DATASET" --harness opencode \
+uv run multiverse eval --input "$MULTIVERSE_DATASET" --harness opencode \
   --action_model google/gemini-3.1-pro-preview \
   --eval_name opencode-eval
 
 # OpenClaw harness (skill-based)
-multiverse eval --input "$MULTIVERSE_DATASET" --harness openclaw \
+uv run multiverse eval --input "$MULTIVERSE_DATASET" --harness openclaw \
   --action_model google/gemini-3.1-pro-preview \
   --eval_name openclaw-eval
 
 # OpenHands harness
-multiverse eval --input "$MULTIVERSE_DATASET" --harness openhands \
+uv run multiverse eval --input "$MULTIVERSE_DATASET" --harness openhands \
   --action_model google/gemini-3.1-pro-preview \
   --eval_name openhands-eval
 
 # Hermes harness
-multiverse eval --input "$MULTIVERSE_DATASET" --harness hermes \
+uv run multiverse eval --input "$MULTIVERSE_DATASET" --harness hermes \
   --action_model google/gemini-3.1-pro-preview \
   --eval_name hermes-eval
 ```
