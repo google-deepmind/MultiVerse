@@ -74,6 +74,18 @@ MAX_CHANGED_PATHS = 500
 # They decide what the model is asked to do, so a reader needs them to compare
 # two entries: the limits on input and output, sampling, reasoning, and the
 # route the requests take.
+# How a self-hosted model was served, as its model configuration declares it:
+# the model files, their precision, and the parsers that turn the model's
+# output into tool calls and reasoning. An invocation records them in its run
+# metadata, and a submission states them with the settings of the action model.
+SERVING_FIELDS = (
+    "repository",
+    "revision",
+    "quantization",
+    "dtype",
+    "tool_call_parser",
+    "reasoning_parser",
+)
 MODEL_SETTING_FIELDS = (
     "name",
     "provider",
@@ -91,6 +103,7 @@ MODEL_SETTING_FIELDS = (
     "openrouter_provider_pin",
     "openrouter_quantization_pin",
     "vllm_profile",
+    *SERVING_FIELDS,
 )
 # Which message carries the developer instructions of a task.
 INSTRUCTION_PLACEMENTS = ("system", "user")

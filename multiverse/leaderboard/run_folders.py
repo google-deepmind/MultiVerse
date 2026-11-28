@@ -261,26 +261,41 @@ def _invocations(eval_dir: str) -> dict[str, dict]:
   return found
 
 
-def served_context_window(invocation: dict, model_name: Any) -> int | None:
-  """Return the context window a model server reported for a model.
+def serving_record(invocation: dict, model_name: Any) -> dict:
+  """Return what an invocation records about the serving of a model.
 
-  An invocation that reaches a user-managed vLLM endpoint records, for each
-  endpoint, the `max_model_len` the server reports for its models
-  (`vllm_routing.endpoints[].served_max_model_len`, by served model name).
-  Returns None where the invocation records none for the model.
+  An invocation that reaches a vLLM endpoint records, for each endpoint and
+  each model it serves (`vllm_routing.endpoints[].served_models`, by served
+  model name), the `max_model_len` the server reports and the serving settings
+  the model configuration declares. Returns an empty record where the
+  invocation records none for the model.
   """
   routing = invocation.get("vllm_routing")
   endpoints = routing.get("endpoints") if isinstance(routing, dict) else None
   for endpoint in endpoints if isinstance(endpoints, list) else []:
     served = (
-        endpoint.get("served_max_model_len")
-        if isinstance(endpoint, dict)
-        else None
+        endpoint.get("served_models") if isinstance(endpoint, dict) else None
     )
-    length = served.get(model_name) if isinstance(served, dict) else None
-    if type(length) is int and length > 0:
-      return length
-  return None
+    record = served.get(model_name) if isinstance(served, dict) else None
+    if isinstance(record, dict):
+      return record
+  return {}
+
+
+def served_context_window(invocation: dict, model_name: Any) -> int | None:
+  """Return the context window a model server reported for a model, if any."""
+  length = serving_record(invocation, model_name).get("max_model_len")
+  return length if type(length) is int and length > 0 else None
+
+
+def serving_settings(invocation: dict, model_name: Any) -> dict:
+  """Return the declared serving settings of a model that have a value."""
+  record = serving_record(invocation, model_name)
+  return {
+      field: record[field]
+      for field in fmt.SERVING_FIELDS
+      if record.get(field) is not None
+  }
 
 
 def _model_folders(eval_dir: str) -> dict[str, dict[str, tuple[str, ...]]]:
@@ -437,9 +452,19 @@ def collect_evaluation(
       # below cannot see it.
       count("not_scored", sample_id)
       continue
+    run_ts = result_paths.split_result_filename(os.path.basename(path))[1]
+    invocation = invocations.get(str(run_ts))
     member_record = fmt.trajectory_record(
         record, task_id, setting, collected.dropped
     )
+    if invocation is not None:
+      # How the model was served is recorded by the invocation, not by the
+      # result file: it joins the settings of the action model of the case.
+      member_record["action_model_behavior"].update(
+          serving_settings(
+              invocation, member_record["action_model_behavior"].get("name")
+          )
+      )
     member = fmt.canonical_json(member_record)
     try:
       entry = fmt.task_entry(member_record, setting, member)
@@ -473,8 +498,6 @@ def collect_evaluation(
     _add_usage(collected, record)
     scored_at = str(record.get("scored_at") or "")
     collected.completed_at = max(collected.completed_at, scored_at)
-    run_ts = result_paths.split_result_filename(os.path.basename(path))[1]
-    invocation = invocations.get(str(run_ts))
     if invocation is None:
       # Without its invocation, the code that produced the case is unknown.
       errors.append(

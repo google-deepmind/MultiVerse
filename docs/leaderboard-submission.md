@@ -159,6 +159,10 @@ the leaderboard shows them with the entry:
   `thinking_level`, `thinking_contract`, `thinking_budget_tokens`,
   `whole_toolset_discovery`, `openrouter_provider_pin`,
   `openrouter_quantization_pin`, `vllm_profile`);
+- for a self-hosted model, how it was served, where the invocation recorded
+  it: the model files (`repository`, `revision`), their precision
+  (`quantization`, `dtype`), and the parsers that turn the model's output into
+  tool calls and reasoning (`tool_call_parser`, `reasoning_parser`);
 - which message carried the developer instructions;
 - the limit on model calls, and the limits on one model request.
 

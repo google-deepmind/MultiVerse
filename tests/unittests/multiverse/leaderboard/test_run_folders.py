@@ -1758,13 +1758,14 @@ def test_cases_under_two_instruction_placements_are_refused(tmp_path):
 # ---------------------------------------------------------------------------
 
 
-def invocation_with_served_window(length, model="trial-model-001"):
+def invocation_with_served_window(length, model="trial-model-001", **serving):
+  """An invocation that recorded how its model server served a model."""
   return {
       **builders.invocation(),
       "vllm_routing": {
           "endpoints": [
               {"configured_models": [model]},
-              {"served_max_model_len": {model: length}},
+              {"served_models": {model: {"max_model_len": length, **serving}}},
           ]
       },
   }
@@ -1806,3 +1807,46 @@ def test_a_declared_window_the_server_did_not_serve_is_refused(tmp_path):
       " window of 131072 tokens, and the model configuration declares 262144;"
       " declare the window the server serves"
   )
+
+
+def test_the_declared_serving_of_a_model_joins_its_settings(tmp_path):
+  # The parsers and the precision of a self-hosted model decide what the
+  # model's output becomes; the invocation records them, the result file not.
+  folders = builders.write_evaluations(tmp_path, per_setting=1)
+  builders.write_metadata(
+      folders[0],
+      [
+          invocation_with_served_window(
+              262144,
+              repository="trial-lab/trial-model",
+              revision="0123abc",
+              quantization="fp8",
+              tool_call_parser="hermes",
+              reasoning_parser=None,
+              gpu_memory_utilization=0.9,
+          )
+      ],
+  )
+
+  _, collected = collect(folders[0])
+
+  assert collected.errors == []
+  (member,) = collected.members.values()
+  assert json.loads(member)["action_model_behavior"] == {
+      **builders.MODEL_SETTINGS,
+      "repository": "trial-lab/trial-model",
+      "revision": "0123abc",
+      "quantization": "fp8",
+      "tool_call_parser": "hermes",
+  }
+  assert list(collected.model_settings.values()) == [1]
+
+
+def test_an_invocation_without_a_serving_record_adds_nothing(tmp_path):
+  folders = builders.write_evaluations(tmp_path, per_setting=1)
+
+  _, collected = collect(folders[0])
+
+  (member,) = collected.members.values()
+  assert json.loads(member)["action_model_behavior"] == builders.MODEL_SETTINGS
+  assert run_folders.serving_settings(builders.invocation(), "any") == {}
