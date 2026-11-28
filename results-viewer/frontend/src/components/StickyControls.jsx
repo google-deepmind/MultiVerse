@@ -210,14 +210,17 @@ export default function StickyControls({
         <div className="filter-row-divider" />
 
         {/* The samples listed and, over the visible models, the outcome of
-            their results. The swatches are the colors of the sample cards. */}
+            their results. The swatches are the colors of the sample cards.
+            Until the results are loaded there is nothing to count. */}
         <span className="samples-summary" role="status">
           <strong>Samples</strong>
-          <span className="samples-count">
-            {filteredData.length.toLocaleString()}
-            {filteredData.length !== allData.length && ` / ${allData.length.toLocaleString()}`}
-          </span>
-          {outcomeCounts.map(({ key, pip, count, label, title }) => (
+          {N > 0 && (
+            <span className="samples-count">
+              {filteredData.length.toLocaleString()}
+              {filteredData.length !== allData.length && ` / ${allData.length.toLocaleString()}`}
+            </span>
+          )}
+          {N > 0 && outcomeCounts.map(({ key, pip, count, label, title }) => (
             <span key={key} className="samples-outcome" title={title}>
               <i className={`legend-swatch ${pip}`} />{count.toLocaleString()} {label}
             </span>

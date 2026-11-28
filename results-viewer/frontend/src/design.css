@@ -175,6 +175,13 @@ button, a, input, select, [role="button"] { -webkit-tap-highlight-color: transpa
 main#sample-list { min-height: 0; padding: 0; margin: 0; max-width: none; }
 .list-panel { padding: 16px 28px 28px; }
 main.has-detail .list-panel { flex-basis: clamp(300px, 28%, 400px); padding: 16px; }
+/* What is shown in place of the cards (loading, an error, no matching sample)
+   sits in the middle of the list area, not in the first cell of the grid. */
+.app-container .list-panel:has(> .viewer-state, > .sample-empty-state) { display: flex; flex-wrap: nowrap; align-items: center; align-content: center; justify-content: center; }
+.list-panel > .viewer-state, .list-panel > .sample-empty-state { width: auto; max-width: 560px; }
+/* While the results load, or when they cannot be loaded, the page has no
+   cards yet: the message is in the middle of the screen. */
+.list-panel > .viewer-state { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: max-content; max-width: min(560px, calc(100vw - 32px)); margin: 0; }
 .viewer-state { width: 100%; align-self: center; padding: 60px 24px; text-align: center; color: var(--text-muted); font-size: 16px; }
 .viewer-state strong { display: block; color: var(--text); font-weight: 500; font-size: 20px; }
 .viewer-state p { margin: 10px 0; }
