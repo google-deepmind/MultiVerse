@@ -137,7 +137,6 @@ def _safe_path_part(value: str) -> str:
 def _existing_result_state(
     result_path: Optional[str],
     *,
-    retry_budgeted: bool,
     expected_sample_id: str,
     expected_model_name: str,
 ) -> tuple[Optional[str], Optional[dict]]:
@@ -153,10 +152,7 @@ def _existing_result_state(
         or payload.get("model_name") != expected_model_name
     ):
       return None, payload
-    return (
-        classify_result_state(payload, retry_budgeted=retry_budgeted),
-        payload,
-    )
+    return classify_result_state(payload), payload
   except (json.JSONDecodeError, OSError):
     return None, None
 
@@ -245,7 +241,6 @@ def build_schedule(
     run_timestamp: str,
     force: bool,
     force_score: bool,
-    retry_budgeted: bool,
     limit: Optional[int],
     inference_identities: Optional[Mapping[str, dict]] = None,
     scoring_identities: Optional[Mapping[str, dict]] = None,
@@ -315,7 +310,6 @@ def build_schedule(
       source_result = next(iter(sample_versions), None)
       result_state, existing = _existing_result_state(
           source_result,
-          retry_budgeted=retry_budgeted,
           expected_sample_id=sample_id,
           expected_model_name=model_dir,
       )

@@ -153,7 +153,6 @@ def _build(tmp_path: Path, *, sample_files=None, **overrides):
       "run_timestamp": "20260728_010203",
       "force": False,
       "force_score": False,
-      "retry_budgeted": False,
       "limit": None,
       "inference_identities": {"action": _INFERENCE_IDENTITY},
       "scoring_identities": {"action": _SCORING_IDENTITY},
@@ -501,7 +500,6 @@ def test_vllm_profiles_cannot_resume_each_others_results(tmp_path):
         run_timestamp="20260728_010203",
         force=False,
         force_score=False,
-        retry_budgeted=False,
         limit=None,
         inference_identities={model: _INFERENCE_IDENTITY},
         resume_source_validator=lambda _path, _model, _sample: (
@@ -551,7 +549,6 @@ def test_resumed_task_keeps_ordinal_from_complete_declared_selection(tmp_path):
         run_timestamp="20260728_010203",
         force=False,
         force_score=False,
-        retry_budgeted=False,
         limit=None,
         inference_identities={"action": _INFERENCE_IDENTITY},
         resume_source_validator=lambda _path, _model, _sample: (
@@ -834,7 +831,6 @@ def test_force_score_ignores_missing_and_typed_skipped_cells(tmp_path):
         run_timestamp="20260728_010203",
         force=False,
         force_score=True,
-        retry_budgeted=False,
         limit=None,
         inference_identities={
             action_model: _INFERENCE_IDENTITY for action_model in model_names
@@ -908,7 +904,6 @@ def test_force_score_schedules_all_scoreable_cells_without_mutating_sources(
         run_timestamp="20260728_010203",
         force=False,
         force_score=True,
-        retry_budgeted=False,
         limit=None,
         inference_identities={
             action_model: _INFERENCE_IDENTITY for action_model in model_names
@@ -988,7 +983,6 @@ def test_limit_counts_samples_not_model_cells(tmp_path):
         run_timestamp="20260728_010203",
         force=False,
         force_score=False,
-        retry_budgeted=False,
         limit=1,
         output=mock.Mock(),
     )

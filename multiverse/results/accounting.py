@@ -156,7 +156,6 @@ def _build_case_binding(
   if (
       classify_result_state(
           payload,
-          retry_budgeted=False,
           require_valid_scoring_stamp=True,
       )
       != "scored"
@@ -523,7 +522,6 @@ def scheduled_case_outcome(task: dict) -> dict:
   if (
       classify_result_state(
           result,
-          retry_budgeted=False,
           require_valid_scoring_stamp=True,
       )
       == "scored"

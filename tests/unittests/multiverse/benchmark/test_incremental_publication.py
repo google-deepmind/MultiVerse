@@ -89,7 +89,6 @@ def schedule_factory(tmp_path, monkeypatch):
         run_timestamp=timestamp,
         force=False,
         force_score=False,
-        retry_budgeted=False,
         limit=None,
         inference_identities={"action": inference},
         scoring_identities={"action": scoring},

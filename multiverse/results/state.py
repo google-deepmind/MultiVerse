@@ -23,7 +23,6 @@ from multiverse.verification.score_outputs import has_autorater_outputs
 from multiverse.verification.scoring import autorater_dimension_status
 from multiverse.verification.scoring import validate_scoring_stamp
 
-_BUDGET_TERMINATION_REASONS = ("model_call_budget",)
 _SCOREABLE_TERMINATION_REASONS = frozenset({
     "completed",
     "content_filter",
@@ -38,7 +37,6 @@ _SCOREABLE_TERMINATION_REASONS = frozenset({
 
 def classify_result_state(
     existing: dict,
-    retry_budgeted: bool = False,
     *,
     require_valid_scoring_stamp: bool = False,
 ) -> Optional[str]:
@@ -52,11 +50,6 @@ def classify_result_state(
   is also accepted as execution evidence.
   """
   if existing.get("skipped"):
-    return None
-  if (
-      retry_budgeted
-      and existing.get("termination_reason") in _BUDGET_TERMINATION_REASONS
-  ):
     return None
   if (
       "termination_reason" in existing

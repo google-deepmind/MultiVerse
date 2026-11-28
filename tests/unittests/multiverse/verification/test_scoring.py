@@ -407,7 +407,7 @@ class TestVerdictParsers(unittest.TestCase):
 
 
 class TestClassifyResultState(unittest.TestCase):
-  """Existing-result → scheduling-state mapping, incl. --retry_budgeted."""
+  """Existing-result → scheduling-state mapping."""
 
   SCORED = _complete_scored_payload()
 
@@ -510,19 +510,11 @@ class TestClassifyResultState(unittest.TestCase):
     payload["final_assertion_outcome"] = None
     self.assertIsNone(classify_result_state(payload))
 
-  def test_model_call_budget_out_kept_without_flag(self):
+  def test_a_run_that_ended_on_the_model_call_budget_stays_scored(self):
+    """Running out of model calls is a failure of the agent, so a resume
+    keeps the result and does not run the case again."""
     payload = dict(self.SCORED, termination_reason="model_call_budget")
     self.assertEqual(classify_result_state(payload), "scored")
-
-  def test_model_call_budget_out_reruns_with_flag(self):
-    payload = dict(self.SCORED, termination_reason="model_call_budget")
-    self.assertIsNone(classify_result_state(payload, retry_budgeted=True))
-
-  def test_non_budget_termination_unaffected_by_flag(self):
-    payload = dict(self.SCORED, termination_reason="completed")
-    self.assertEqual(
-        classify_result_state(payload, retry_budgeted=True), "scored"
-    )
 
   def test_all_skip_kinds_auto_retry(self):
     """Every skip kind (container death, no skip kind, attributed infra)

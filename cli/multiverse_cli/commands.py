@@ -492,14 +492,6 @@ def cli():
     ),
 )
 @click.option(
-    "--retry_budgeted",
-    is_flag=True,
-    help=(
-        "Also re-run samples whose latest result terminated on the"
-        " model-call budget instead of keeping their scored failure."
-    ),
-)
-@click.option(
     "--limit",
     type=int,
     default=None,
@@ -598,7 +590,6 @@ def eval(
     verifier_model,
     force,
     force_score,
-    retry_budgeted,
     limit,
     samples,
     harness,
@@ -770,9 +761,6 @@ def eval(
 
   if force_score:
     command.append("--force_score")
-
-  if retry_budgeted:
-    command.append("--retry_budgeted")
 
   if limit is not None:
     command.extend(["--limit", str(limit)])

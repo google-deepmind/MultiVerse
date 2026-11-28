@@ -504,7 +504,7 @@ def _validated_staged_inference_only_result(
       return False, "inference-only result has no certified termination reason"
     if not isinstance(candidate.get("final_assertion_outcome"), bool):
       return False, "inference-only result has no completed assertion boundary"
-  if classify_result_state(candidate, retry_budgeted=False) != "inputs_only":
+  if classify_result_state(candidate) != "inputs_only":
     return False, "inference-only result is not in the re-scoreable state"
   return True, ""
 
@@ -566,7 +566,6 @@ def _validated_staged_scored_result(
   if (
       classify_result_state(
           candidate,
-          retry_budgeted=False,
           require_valid_scoring_stamp=True,
       )
       != "scored"

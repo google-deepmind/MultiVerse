@@ -3122,7 +3122,6 @@ def _main_impl(args):
         run_timestamp=RUN_TIMESTAMP,
         force=args.force,
         force_score=args.force_score,
-        retry_budgeted=args.retry_budgeted,
         limit=args.limit,
         inference_identities=inference_identities,
         scoring_identities=scoring_identities,
@@ -4115,15 +4114,6 @@ if __name__ == "__main__":
           " state, and rerun the verifiers. Does not rerun inference or"
           " modify the original result. Missing and skipped samples are"
           " ignored."
-      ),
-  )
-  parser.add_argument(
-      "--retry_budgeted",
-      action="store_true",
-      help=(
-          "Also re-run inference AND scoring for samples whose latest result"
-          " terminated on the model-call budget. Default: those budget-outs"
-          " are scored agent failures and are not re-run."
       ),
   )
   parser.add_argument(

@@ -151,10 +151,9 @@ evaluation:
 - `skipped`: the attempts that ended as an infrastructure failure.
 
 Retrying a skipped case is part of a normal run. A task with more than one
-scored attempt was run again after it already had a result, for example with
-`--force` or `--retry_budgeted`. The newest result of a task is the one
-submitted, and the entry shows on the leaderboard how many tasks were run
-again after a scored result.
+scored attempt was run again after it already had a result, which `--force`
+does. The newest result of a task is the one submitted, and the entry shows on
+the leaderboard how many tasks were run again after a scored result.
 
 `multiverse submit` counts the attempts from the result files and the outcome
 reports of the evaluation, and prints both totals. A result that was scored

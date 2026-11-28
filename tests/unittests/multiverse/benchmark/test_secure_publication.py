@@ -3619,7 +3619,7 @@ def test_finalize_scoring_failed_rollout_publishes_inference_only(
   assert final_path.exists()
   assert not Path(task["publication"].stage_dir).exists()
   published = runner.json.loads(final_path.read_bytes())
-  assert classify_result_state(published, retry_budgeted=False) == "inputs_only"
+  assert classify_result_state(published) == "inputs_only"
   assert SCORING_IDENTITY_FIELD not in published
   outcome = scheduled_case_outcome(task)
   assert outcome["category"] == "unresolved"
@@ -3719,7 +3719,7 @@ def test_finalize_publishes_inference_only_after_real_scoring_failure(
       "inspection": "not_applicable",
       "rubrics": "error",
   }
-  assert classify_result_state(published, retry_budgeted=False) == "inputs_only"
+  assert classify_result_state(published) == "inputs_only"
   assert SCORING_IDENTITY_FIELD not in published
   assert scheduled_case_outcome(task)["reason"] == "scoring_failed"
 
