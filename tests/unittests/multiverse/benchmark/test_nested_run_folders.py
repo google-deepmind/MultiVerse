@@ -1,0 +1,560 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+"""Tests that a task setting is saved in the folder of its evaluation."""
+
+# The runner is run on a run named `my-model/ST` with its real file writers.
+# The model and the containers are replaced: a worker writes a scored result
+# into the private staging of its task, as a container and the scorer would.
+
+from contextlib import ExitStack
+import json
+import os
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import MagicMock
+from unittest.mock import patch
+
+import pytest
+
+from multiverse.benchmark import eval_lock
+from multiverse.benchmark import runner as runner_mod
+from multiverse.benchmark import scheduler as scheduler_mod
+from multiverse.benchmark.worker import WorkerOutcome
+from multiverse.results import csv_report
+from multiverse.results import metadata as metadata_mod
+from multiverse.results.inference_identity import INFERENCE_IDENTITY_FIELD
+from multiverse.results.inference_identity import SCORING_IDENTITY_FIELD
+from multiverse.results.paths import result_path
+from multiverse.results.paths import RUN_TS_ENV
+from multiverse.verification.result_preparation import save_inference_result
+
+MODEL = "gemini_3_1_pro_high"
+MODEL_DIR = "model"
+SAMPLES = ("00001_first", "00002_second")
+FIRST_RUN_TS = "20261128_100000_000000-aaaaaaaa"
+SECOND_RUN_TS = "20261128_110000_000000-bbbbbbbb"
+THIRD_RUN_TS = "20261128_120000_000000-cccccccc"
+
+
+def _scored_result(task):
+  """What the container and the scorer leave in the staging of one task."""
+  return {
+      "sample_id": task.sample_id,
+      "model_name": MODEL_DIR,
+      "query": "Complete the test task.",
+      "model_logs": [{"type": "ai", "data": {"content": "done"}}],
+      "termination_reason": "completed",
+      "final_assertion_outcome": True,
+      "scored_at": "2026-11-28T10:00:00Z",
+      "verifier_model": task.verifier_model,
+      "autorater_dimension_status": {
+          "dblevel": "scored",
+          "inspection": "not_applicable",
+          "rubrics": "not_applicable",
+      },
+      "autorater_dblevel_result": "Evaluation: CORRECT_CHANGES",
+      "autorater_dblevel_outcome": True,
+      "autorater_dblevel_majority_pass": 1,
+      "autorater_votes": [
+          {
+              "pass": ordinal,
+              "dblevel": {
+                  "result": "Evaluation: CORRECT_CHANGES",
+                  "outcome": True,
+              },
+          }
+          for ordinal in range(1, 4)
+      ],
+      INFERENCE_IDENTITY_FIELD: task.inference_identity,
+      SCORING_IDENTITY_FIELD: task.scoring_identity,
+  }
+
+
+class NestedRun:
+  """Runs the runner on temporary results, logs and staging directories."""
+
+  def __init__(self, root: Path):
+    self.root = root
+    self.results = root / "output" / "results"
+    self.logs = root / "output" / "logs"
+    self.output = root / "output"
+    self.locks = root / "locks"
+    self.locks.mkdir()
+    self.sample_dir = root / "samples"
+    self.sample_dir.mkdir()
+    self.schedules = []
+    self.started = []
+    self.lock_files = []
+    self.stage_roots = []
+    self.staged_results = []
+
+  def _worker(self, task_queue, results_queue, _worker_id, _names, **options):
+    while True:
+      task = task_queue.get()
+      try:
+        if task is None:
+          return
+        self.started.append((task.sample_id, task.do_inference))
+        self.lock_files.append(sorted(os.listdir(self.locks)))
+        staged = Path(task.publication.stage_result_path)
+        self.stage_roots.append(
+            os.path.relpath(task.publication.stage_dir, self.output)
+        )
+        self.staged_results.append(
+            os.path.relpath(staged, task.publication.stage_dir)
+        )
+        if task.do_inference:
+          staged.parent.mkdir(parents=True, exist_ok=True)
+          staged.write_text(json.dumps(_scored_result(task)))
+        log = Path(task.publication.stage_log_dir) / f"{task.sample_id}.log"
+        log.write_text("task log")
+        outcome = WorkerOutcome(
+            "success", task.sample_id, task.action_model, str(log)
+        )
+        options["on_task_completed"](outcome)
+        results_queue.put(outcome)
+      finally:
+        task_queue.task_done()
+
+  def _write_sample(self, _directory, sample, overwrite=True):
+    path = self.sample_dir / f"{sample['sample_id']}.json"
+    path.write_text(json.dumps(sample))
+    return str(path)
+
+  def run(self, eval_name, run_ts, **flags):
+    """Run one invocation; return its exit status (0 when it finished)."""
+    hermes = flags.get("hermes_self_improving", False)
+    args = SimpleNamespace(
+        agent="harness_agent" if hermes else "llm_agent",
+        harness="hermes" if hermes else None,
+        input="/datasets/tasks.parquet",
+        eval_name=eval_name,
+        action_models=[MODEL],
+        user_simulator_model=MODEL,
+        verifier_model=MODEL,
+        samples=flags.get("samples"),
+        image_name="sha256:" + "e" * 64,
+        force=flags.get("force", False),
+        force_score=flags.get("force_score", False),
+        limit=None,
+        hermes_self_improving=hermes,
+        hermes_curator_cadence="per_eval" if hermes else None,
+        hermes_persistent_skills=None,
+    )
+    snapshot = SimpleNamespace(
+        credential_values=(), value=MagicMock(return_value=None)
+    )
+    run_metadata = {
+        "dataset_sha256": "d" * 64,
+        "git_commit": "f" * 40,
+        "git_dirty": False,
+    }
+
+    def write_run_metadata(plan, **options):
+      metadata = {**plan.metadata_identity(), **run_metadata}
+      if options.get("harness_execution") is not None:
+        metadata["harness_execution"] = options["harness_execution"]
+      metadata_mod.update_run_snapshot(
+          str(self.results), plan.eval_name, run_ts, metadata
+      )
+      return metadata
+
+    real_build_schedule = scheduler_mod.build_schedule
+
+    def build_schedule(*positional, **options):
+      schedule = real_build_schedule(*positional, **options)
+      self.schedules.append(schedule)
+      return schedule
+
+    samples = [
+        {"sample_id": sample_id, "task_id": sample_id.split("_", 1)[1]}
+        for sample_id in SAMPLES
+    ]
+    contexts = [
+        patch.object(
+            runner_mod.sample_extraction,
+            "resolve_input_reference",
+            return_value=args.input,
+        ),
+        patch.object(runner_mod, "_preflight_sample_selection"),
+        patch.object(
+            runner_mod, "create_credential_snapshot", return_value=snapshot
+        ),
+        patch.object(runner_mod, "install_credential_snapshot"),
+        patch.object(runner_mod, "_model_route_fingerprints", return_value={}),
+        patch.object(
+            runner_mod, "_model_scoring_route_fingerprints", return_value={}
+        ),
+        patch.object(runner_mod, "preflight_selected_vllm", return_value=None),
+        patch.object(
+            runner_mod, "_freeze_primary_runtime_images", return_value={}
+        ),
+        patch.object(runner_mod, "cleanup_orphan_containers"),
+        patch.object(runner_mod, "configure_runtime_images"),
+        patch.object(
+            runner_mod, "_write_run_metadata", side_effect=write_run_metadata
+        ),
+        patch.object(runner_mod, "_print_api_key_for_model"),
+        patch.object(runner_mod, "load_dataset_tasks", return_value=samples),
+        patch.object(runner_mod.sample_extraction, "assign_sample_ids"),
+        patch.object(
+            runner_mod.sample_extraction,
+            "write_sample",
+            side_effect=self._write_sample,
+        ),
+        patch.object(
+            runner_mod, "canonical_model_dir_name", return_value=MODEL_DIR
+        ),
+        patch.object(runner_mod, "build_schedule", side_effect=build_schedule),
+        patch.object(runner_mod, "run_task_worker", side_effect=self._worker),
+        patch.object(
+            runner_mod, "run_docker", return_value=MagicMock(returncode=0)
+        ),
+        patch.object(runner_mod, "RUN_TIMESTAMP", run_ts),
+        patch.object(runner_mod, "RESULTS_DIR", str(self.results)),
+        patch.object(runner_mod, "OUTPUT_DIR", str(self.output)),
+        patch.object(runner_mod, "LOGS_DIR", str(self.logs)),
+        patch.object(runner_mod, "SAMPLES_DIR", str(self.root / "sample-root")),
+        patch.object(csv_report, "RESULTS_DIR", str(self.results)),
+        patch.object(runner_mod, "_TERMINATION_SIGNAL", None),
+        patch.object(
+            eval_lock.tempfile, "gettempdir", return_value=str(self.locks)
+        ),
+    ]
+    with ExitStack() as stack:
+      for context in contexts:
+        stack.enter_context(context)
+      try:
+        runner_mod.main(args)
+      except SystemExit as stopped:
+        return stopped.code
+    return 0
+
+  def tree(self, directory: Path) -> list[str]:
+    """Every file and empty folder below a directory, as relative paths."""
+    listed = []
+    for folder, folders, files in os.walk(directory):
+      relative = os.path.relpath(folder, directory)
+      for name in files:
+        listed.append(os.path.normpath(os.path.join(relative, name)))
+      if not folders and not files:
+        listed.append(os.path.normpath(relative) + os.sep)
+    return sorted(listed)
+
+
+@pytest.fixture
+def nested(tmp_path):
+  return NestedRun(tmp_path)
+
+
+def test_the_container_saves_a_result_under_the_name_of_the_run(
+    tmp_path, monkeypatch
+):
+  """The evaluation container gets the name of the run as `--eval_name` and
+  writes the result of its case below its results directory."""
+  monkeypatch.setenv(RUN_TS_ENV, FIRST_RUN_TS)
+  results = tmp_path / "results"
+
+  saved = save_inference_result(
+      "my-model/ST",
+      MODEL_DIR,
+      {"sample_id": SAMPLES[0], "model_logs": []},
+      results_dir=str(results),
+  )
+
+  expected = (
+      results
+      / "my-model"
+      / "ST"
+      / MODEL_DIR
+      / f"{SAMPLES[0]}.{FIRST_RUN_TS}.json"
+  )
+  assert saved == str(expected)
+  assert json.loads(expected.read_text())["sample_id"] == SAMPLES[0]
+  # In the container the results directory is `results` in the working
+  # directory, and a model name with a slash is one folder.
+  assert result_path("my-model/ST", "provider/model", SAMPLES[0]) == (
+      "results/my-model/ST/provider_model",
+      f"results/my-model/ST/provider_model/{SAMPLES[0]}.{FIRST_RUN_TS}.json",
+  )
+
+
+def test_every_file_of_a_nested_run_is_in_its_folder(nested, capsys):
+  status = nested.run("my-model/ST", FIRST_RUN_TS)
+
+  printed = capsys.readouterr().out
+  assert status == 0, printed
+  ts = FIRST_RUN_TS
+  assert nested.tree(nested.results) == sorted([
+      f"my-model/ST/{MODEL_DIR}/{SAMPLES[0]}.{ts}.json",
+      f"my-model/ST/{MODEL_DIR}/{SAMPLES[1]}.{ts}.json",
+      f"my-model/ST/outcome_report.{ts}.json",
+      "my-model/ST/result_summary.csv",
+      "my-model/ST/run_metadata.json",
+      "my-model/ST/run_metadata.lock",
+      f"my-model/ST/run_metadata.{ts}.json",
+      "my-model/ST/scoring_disagreements.json",
+      f"my-model/ST/skip_report.{ts}.md",
+  ])
+  # The log directory of the run is a folder of its own in the folder of the
+  # evaluation, and the private staging of the run is gone.
+  assert nested.tree(nested.logs) == sorted([
+      f"my-model/ST_{ts}/{SAMPLES[0]}.log",
+      f"my-model/ST_{ts}/{SAMPLES[1]}.log",
+      f"my-model/ST_{ts}/runner.log",
+  ])
+  assert nested.tree(nested.output / ".staging") == ["my-model-ST/"]
+  # While it ran, each task was staged below the staging folder of the run.
+  assert len(nested.stage_roots) == 2
+  for stage_dir in nested.stage_roots:
+    parts = Path(stage_dir).parts
+    assert parts[:2] == (".staging", "my-model-ST"), stage_dir
+    assert parts[2].startswith(f"{ts}-p"), stage_dir
+    assert len(parts) == 4, stage_dir
+  # Inside the staging of a task, the container writes the result under the
+  # name of the run, as it does under the results directory.
+  assert sorted(nested.staged_results) == [
+      f"results/my-model/ST/{MODEL_DIR}/{sample}.{ts}.json"
+      for sample in SAMPLES
+  ]
+  # Nothing was written beside the results and the logs.
+  assert sorted(os.listdir(nested.output)) == [".staging", "logs", "results"]
+  assert sorted(os.listdir(nested.results)) == ["my-model"]
+  assert sorted(os.listdir(nested.results / "my-model")) == ["ST"]
+
+  run_dir = nested.results / "my-model" / "ST"
+  index = json.loads((run_dir / "run_metadata.json").read_text())
+  assert index["eval_name"] == "my-model/ST"
+  assert [run["run_ts"] for run in index["runs"]] == [ts]
+  assert index["outcome_accounting"]["publication_gate_state"] == "final"
+  assert index["outcome_accounting"]["path"] == str(
+      run_dir / f"outcome_report.{ts}.json"
+  )
+  report = json.loads((run_dir / f"outcome_report.{ts}.json").read_text())
+  assert report["eval_name"] == "my-model/ST"
+  assert report["publication_gate_passed"] is True
+  assert report["scored"] == report["attempted"] == 2
+  assert sorted(
+      case["result_artifact"]["identifier"] for case in report["declared_cases"]
+  ) == [f"{MODEL_DIR}/{sample}.{ts}.json" for sample in SAMPLES]
+  skip_report = (run_dir / f"skip_report.{ts}.md").read_text()
+  assert "- Evaluation: `my-model/ST`" in skip_report
+  ledger = json.loads((run_dir / "scoring_disagreements.json").read_text())
+  assert ledger["evaluation"] == "my-model/ST"
+  summary = (run_dir / "result_summary.csv").read_text()
+  assert all(sample in summary for sample in SAMPLES)
+  assert "multiverse view my-model/ST" in printed
+
+
+def test_the_same_command_again_reuses_the_finished_cases(nested, capsys):
+  assert nested.run("my-model/ST", FIRST_RUN_TS) == 0
+  first = nested.tree(nested.results / "my-model" / "ST" / MODEL_DIR)
+
+  status = nested.run("my-model/ST", SECOND_RUN_TS)
+
+  assert status == 0, capsys.readouterr().out
+  resumed = nested.schedules[-1]
+  assert resumed.skipped_count == 2
+  assert resumed.tasks == ()
+  assert [case["state_at_start"] for case in resumed.selected_cases] == [
+      "scored",
+      "scored",
+  ]
+  # No case ran again, and no result file was added.
+  assert len(nested.started) == 2
+  run_dir = nested.results / "my-model" / "ST"
+  assert nested.tree(run_dir / MODEL_DIR) == first
+  index = json.loads((run_dir / "run_metadata.json").read_text())
+  assert [run["run_ts"] for run in index["runs"]] == [
+      FIRST_RUN_TS,
+      SECOND_RUN_TS,
+  ]
+  report = json.loads(
+      (run_dir / f"outcome_report.{SECOND_RUN_TS}.json").read_text()
+  )
+  assert report["publication_gate_passed"] is True
+  assert [case["execution_mode"] for case in report["declared_cases"]] == [
+      "fully_resumed",
+      "fully_resumed",
+  ]
+  assert sorted(os.listdir(nested.logs / "my-model")) == [
+      f"ST_{FIRST_RUN_TS}",
+      f"ST_{SECOND_RUN_TS}",
+  ]
+
+
+def test_samples_select_cases_of_a_nested_run(nested, capsys):
+  assert nested.run("my-model/ST", FIRST_RUN_TS, samples="second") == 0
+  model_dir = nested.results / "my-model" / "ST" / MODEL_DIR
+  assert nested.tree(model_dir) == [f"{SAMPLES[1]}.{FIRST_RUN_TS}.json"]
+
+  # The whole setting afterwards runs only the case that is left.
+  status = nested.run("my-model/ST", SECOND_RUN_TS)
+
+  assert status == 0, capsys.readouterr().out
+  resumed = nested.schedules[-1]
+  assert resumed.skipped_count == 1
+  assert [task.sample_id for task in resumed.tasks] == [SAMPLES[0]]
+  assert nested.tree(model_dir) == [
+      f"{SAMPLES[0]}.{SECOND_RUN_TS}.json",
+      f"{SAMPLES[1]}.{FIRST_RUN_TS}.json",
+  ]
+
+
+def test_force_runs_the_cases_of_a_nested_run_again(nested, capsys):
+  assert nested.run("my-model/ST", FIRST_RUN_TS) == 0
+
+  status = nested.run("my-model/ST", SECOND_RUN_TS, force=True)
+
+  assert status == 0, capsys.readouterr().out
+  assert [task.do_inference for task in nested.schedules[-1].tasks] == [
+      True,
+      True,
+  ]
+  # --force removes the earlier result files of the cases it runs again.
+  assert nested.tree(nested.results / "my-model" / "ST" / MODEL_DIR) == [
+      f"{sample}.{SECOND_RUN_TS}.json" for sample in SAMPLES
+  ]
+
+
+def test_force_score_selects_the_results_of_a_nested_run(nested, capsys):
+  """--force_score copies the newest result of each case and scores the copy.
+
+  The worker of this test scores nothing, so the run ends as not completely
+  scored. What is checked is which results the run selects and where the
+  scored copies would be saved.
+  """
+  assert nested.run("my-model/ST", FIRST_RUN_TS) == 0
+
+  status = nested.run("my-model/ST", SECOND_RUN_TS, force_score=True)
+
+  capsys.readouterr()
+  assert "not completely scored" in status
+  tasks = nested.schedules[-1].tasks
+  assert [task.do_inference for task in tasks] == [False, False]
+  assert [task.recheck_assertion for task in tasks] == [True, True]
+  model_dir = nested.results / "my-model" / "ST" / MODEL_DIR
+  assert [task.source_result_path for task in tasks] == [
+      str(model_dir / f"{sample}.{FIRST_RUN_TS}.json") for sample in SAMPLES
+  ]
+  assert [task.publication.final_result_path for task in tasks] == [
+      str(model_dir / f"{sample}.{SECOND_RUN_TS}.json") for sample in SAMPLES
+  ]
+  # The original result files are kept as they are.
+  assert nested.tree(model_dir) == [
+      f"{sample}.{FIRST_RUN_TS}.json" for sample in SAMPLES
+  ]
+
+
+def test_the_hermes_skill_pool_of_a_nested_run_is_beside_its_results(
+    nested, capsys
+):
+  """Without --hermes_persistent_skills the pool of a self-improving run is
+  kept in the folder of the run. The run is stopped where the pool is read
+  for the first time, before a worker starts."""
+  pools = []
+
+  def stop_at_the_pool(pool):
+    pools.append(pool)
+    raise KeyboardInterrupt
+
+  with patch.object(
+      runner_mod, "_snapshot_hermes_skill_files", side_effect=stop_at_the_pool
+  ):
+    status = nested.run("my-model/ST", FIRST_RUN_TS, hermes_self_improving=True)
+
+  capsys.readouterr()
+  assert status == 130
+  run_dir = nested.results / "my-model" / "ST"
+  assert pools == [str(run_dir / "hermes_skills")]
+  assert (run_dir / "hermes_skills").is_dir()
+  index = json.loads((run_dir / "run_metadata.json").read_text())
+  assert index["harness_execution"]["persistent_skills_dir"] == pools[0]
+  # The interrupted run closed its outcome report and removed its staging.
+  report = json.loads(
+      (run_dir / f"outcome_report.{FIRST_RUN_TS}.json").read_text()
+  )
+  assert report["publication_gate_state"] == "interrupted"
+  assert nested.tree(nested.output / ".staging") == ["my-model-ST/"]
+  assert os.listdir(nested.locks) == []
+
+
+def test_two_evaluations_do_not_share_the_lock_of_a_setting(nested, capsys):
+  assert nested.run("my-model/ST", FIRST_RUN_TS) == 0
+  assert nested.run("other-model/ST", SECOND_RUN_TS) == 0
+  assert nested.run("my-model/IF", THIRD_RUN_TS) == 0
+
+  capsys.readouterr()
+  # The lock files that existed while the first task of each run was running:
+  # one lock for each run, and no two runs used the same one.
+  held = nested.lock_files[::2]
+  assert all(len(files) == 1 for files in held), held
+  assert len({files[0] for files in held}) == 3
+  assert [files[0] for files in held] == [
+      os.path.basename(eval_lock.eval_run_lock_path(str(nested.results / name)))
+      for name in ("my-model/ST", "other-model/ST", "my-model/IF")
+  ]
+  # A finished run leaves no lock file behind.
+  assert os.listdir(nested.locks) == []
+  assert sorted(os.listdir(nested.results)) == ["my-model", "other-model"]
+  assert sorted(os.listdir(nested.results / "my-model")) == ["IF", "ST"]
+
+
+def test_a_setting_is_not_saved_inside_the_folder_of_a_run(nested, capsys):
+  # A run made with --input was saved earlier under the name of the evaluation.
+  assert nested.run("my-model", FIRST_RUN_TS) == 0
+  before = nested.tree(nested.output)
+
+  status = nested.run("my-model/ST", SECOND_RUN_TS)
+
+  capsys.readouterr()
+  assert isinstance(status, str)
+  assert "Cannot save the run 'my-model/ST'" in status
+  assert f"{nested.results / 'my-model'} is the folder of the run" in status
+  assert "one run or a group of runs" in status
+  # It stopped before anything was written.
+  assert nested.tree(nested.output) == before
+  assert os.listdir(nested.locks) == []
+  assert len(nested.schedules) == 1
+
+
+def test_a_run_is_not_saved_under_the_name_of_a_group(nested, capsys):
+  assert nested.run("my-model/ST", FIRST_RUN_TS) == 0
+  assert nested.run("my-model/MT", SECOND_RUN_TS) == 0
+  before = nested.tree(nested.output)
+
+  status = nested.run("my-model", THIRD_RUN_TS)
+
+  capsys.readouterr()
+  assert isinstance(status, str)
+  assert "Cannot save the run 'my-model'" in status
+  assert f"{nested.results / 'my-model'} is a group of runs" in status
+  assert "(it holds my-model/MT, my-model/ST)" in status
+  assert nested.tree(nested.output) == before
+  assert os.listdir(nested.locks) == []
+  assert len(nested.schedules) == 2
+
+
+def test_a_run_and_a_setting_continue_under_their_own_names(nested, capsys):
+  """The checks stop a new run only: a run and a setting that were started
+  earlier are resumed under the same names."""
+  assert nested.run("flat-run", FIRST_RUN_TS) == 0
+  assert nested.run("my-model/ST", SECOND_RUN_TS) == 0
+
+  assert nested.run("flat-run", THIRD_RUN_TS) == 0
+  assert nested.schedules[-1].skipped_count == 2
+  assert nested.run("my-model/ST", "20261128_130000_000000-dddddddd") == 0
+  assert nested.schedules[-1].skipped_count == 2
+  capsys.readouterr()

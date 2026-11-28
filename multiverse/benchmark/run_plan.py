@@ -23,21 +23,32 @@ from typing import Optional
 from multiverse.model_registry.model_config import validate_vllm_selection
 
 
-# Every downstream path.join(results/logs dir, eval_name, ...) trusts this
-# value to name exactly one child directory. An explicit --eval_name skips
-# the generator's own sanitization (generate_eval_name/_sanitize_eval_part
-# in runner.py), so validation belongs here instead -- RunPlan is the one
-# immutable construction point both the generated and explicit paths go
-# through, and every consumer (result_path, scheduler, accounting,
-# csv_report, ...) reads plan.eval_name, never a separately re-validated
-# copy.
+# A run is named by one path component (`my-run`) or by two (`my-model/ST`):
+# a task setting of the released dataset is saved as `<eval_name>/<SETTING>`,
+# inside the folder of its evaluation. Every downstream path.join(results/logs
+# dir, eval_name, ...) trusts this value to name exactly that directory, one
+# or two levels below. An explicit --eval_name skips the generator's own
+# sanitization (generate_eval_name/_sanitize_eval_part in runner.py), so
+# validation belongs here instead -- RunPlan is the one immutable construction
+# point both the generated and explicit paths go through, and every consumer
+# (result_path, scheduler, accounting, csv_report, ...) reads plan.eval_name,
+# never a separately re-validated copy.
 def _validate_eval_name(eval_name: str) -> None:
-  if os.path.isabs(eval_name) or "/" in eval_name or "\\" in eval_name:
+  components = eval_name.split("/")
+  if os.path.isabs(eval_name) or "\\" in eval_name or len(components) > 2:
     raise ValueError(
-        "RunPlan eval_name must be one path component, not"
-        f" {eval_name!r} (no separators, not absolute)"
+        "RunPlan eval_name must be one or two path components, not"
+        f" {eval_name!r} (at most one '/', no backslash, not absolute)"
     )
-  if eval_name in (".", "..") or os.path.normpath(eval_name) != eval_name:
+  # Each component is a directory name on its own. An empty one comes from a
+  # leading, trailing or doubled '/'.
+  if (
+      any(
+          not component.strip() or component in (".", "..")
+          for component in components
+      )
+      or os.path.normpath(eval_name) != eval_name
+  ):
     raise ValueError(
         f"RunPlan eval_name {eval_name!r} is not a safe directory name"
     )

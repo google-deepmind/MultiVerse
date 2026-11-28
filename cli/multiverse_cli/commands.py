@@ -79,9 +79,9 @@ def _evaluation_runs(eval_name, input_path, settings, data_version, samples):
 
   `--input` names one dataset, which is one run under `--eval_name`. Without
   it, each selected task setting of the released dataset is a run of its own
-  with its own results folder, `<eval_name>-<SETTING>`. The name always has
-  the setting, so a later call for some of the settings continues the same
-  runs.
+  with its own results folder inside the folder of the evaluation,
+  `<eval_name>/<SETTING>`. The name always has the setting, so a later call
+  for some of the settings continues the same runs.
   """
   if input_path:
     if settings is not None or data_version is not None:
@@ -90,6 +90,12 @@ def _evaluation_runs(eval_name, input_path, settings, data_version, samples):
           " --settings or --data_version"
       )
     return [(None, input_path, eval_name)]
+  if eval_name and ("/" in eval_name or "\\" in eval_name):
+    # The runner accepts at most the two components <eval_name>/<SETTING>.
+    raise click.UsageError(
+        "--eval_name names one folder and has no path separator; each task"
+        " setting is saved inside it as <eval_name>/<SETTING>"
+    )
   settings = settings or _TASK_SETTINGS
   if samples and len(settings) != 1:
     raise click.UsageError(
@@ -101,7 +107,7 @@ def _evaluation_runs(eval_name, input_path, settings, data_version, samples):
       (
           setting,
           _released_dataset_reference(setting, version),
-          f"{eval_name}-{setting}" if eval_name else None,
+          f"{eval_name}/{setting}" if eval_name else None,
       )
       for setting in settings
   ]
@@ -563,7 +569,7 @@ def cli():
     default=None,
     help=(
         "Name for the evaluation run. A task setting of the released dataset"
-        " is saved as <eval_name>-<SETTING>. If omitted, an auto-generated"
+        " is saved as <eval_name>/<SETTING>. If omitted, an auto-generated"
         " name is used: YYMMDD-{dataset}-{models}-{harness}[-{flags}]."
     ),
 )
@@ -775,7 +781,7 @@ def eval(
 
   Without --input, the four task settings of the released dataset are
   evaluated one after another, each as a run of its own that is saved as
-  <eval_name>-<SETTING>. --settings selects some of them, and --data_version
+  <eval_name>/<SETTING>. --settings selects some of them, and --data_version
   the data release.
   """
   if force and force_score:

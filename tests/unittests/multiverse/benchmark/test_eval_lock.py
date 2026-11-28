@@ -66,6 +66,52 @@ def test_same_name_under_another_results_root_is_a_different_eval(tmp_path):
   eval_lock.release_eval_run_lock(second)
 
 
+def test_the_same_setting_of_two_evaluations_does_not_share_a_lock(tmp_path):
+  """A task setting is saved as `<eval_name>/<SETTING>`. The lock is that of
+  the folder of the run, so it is not shared with the same setting of another
+  evaluation, with another setting of the same one, or with a run in a folder
+  of its own."""
+  results = tmp_path / "results"
+  runs = ("my-model/ST", "other-model/ST", "my-model/IF", "my-model-ST")
+  paths = [eval_lock.eval_run_lock_path(str(results / run)) for run in runs]
+  assert len(set(paths)) == len(runs)
+
+  held = [eval_lock.acquire_eval_run_lock(str(results / run)) for run in runs]
+  try:
+    assert sorted(os.listdir(os.path.dirname(paths[0]))) == sorted(
+        os.path.basename(path) for path in paths
+    )
+    # A second run of the same setting of the same evaluation is refused.
+    with pytest.raises(eval_lock.EvalAlreadyRunningError) as raised:
+      eval_lock.acquire_eval_run_lock(str(results / "my-model" / "ST"))
+    assert "my-model/ST" in str(raised.value)
+  finally:
+    for lock_fd in held:
+      eval_lock.release_eval_run_lock(lock_fd)
+
+
+def test_runner_locks_the_folder_of_a_nested_run(tmp_path, monkeypatch):
+  results = tmp_path / "results"
+  monkeypatch.setattr(runner_mod, "RESULTS_DIR", str(results))
+  monkeypatch.setattr(runner_mod, "_EVAL_RUN_LOCK_FD", None)
+
+  runner_mod._hold_eval_run_lock("my-model/ST")
+  try:
+    with pytest.raises(eval_lock.EvalAlreadyRunningError):
+      eval_lock.acquire_eval_run_lock(str(results / "my-model" / "ST"))
+    # The same setting of another evaluation, and the group's other settings,
+    # are free.
+    for free in ("other-model/ST", "my-model/IF", "my-model"):
+      eval_lock.release_eval_run_lock(
+          eval_lock.acquire_eval_run_lock(str(results / free))
+      )
+    # Taking the lock creates nothing under the results directory.
+    assert not results.exists()
+  finally:
+    held, runner_mod._EVAL_RUN_LOCK_FD = runner_mod._EVAL_RUN_LOCK_FD, None
+    eval_lock.release_eval_run_lock(held)
+
+
 def test_symlinked_eval_dir_shares_the_lock_of_its_target(tmp_path):
   real = tmp_path / "real"
   real.mkdir()

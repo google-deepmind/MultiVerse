@@ -2127,8 +2127,8 @@ class TestReleasedApiRuntimes(unittest.TestCase):
 
   def test_eval_runs_the_four_settings_of_the_released_dataset(self):
     """Each setting is a run of its own on its own data file and in its own
-    results folder, which is what `multiverse submit` reads. The image is
-    built once for all of them."""
+    results folder inside the folder of the evaluation, which is what
+    `multiverse submit` reads. The image is built once for all of them."""
     result, mocks, runs = self._invoke_released_eval(
         ["--eval_name", "my-model"]
     )
@@ -2138,7 +2138,7 @@ class TestReleasedApiRuntimes(unittest.TestCase):
         runs,
         [
             (
-                f"my-model-{setting}",
+                f"my-model/{setting}",
                 f"hf://datasets/google/MultiVerse@v1.1.0/data/{setting}",
             )
             for setting in ("ST", "IF", "MT", "MTIF")
@@ -2159,8 +2159,8 @@ class TestReleasedApiRuntimes(unittest.TestCase):
     self.assertEqual(
         runs,
         [
-            ("my-model-MT", "hf://datasets/google/MultiVerse@v1.1.0/data/MT"),
-            ("my-model-ST", "hf://datasets/google/MultiVerse@v1.1.0/data/ST"),
+            ("my-model/MT", "hf://datasets/google/MultiVerse@v1.1.0/data/MT"),
+            ("my-model/ST", "hf://datasets/google/MultiVerse@v1.1.0/data/ST"),
         ],
     )
 
@@ -2171,7 +2171,32 @@ class TestReleasedApiRuntimes(unittest.TestCase):
     )
 
     self.assertEqual(result.exit_code, 0, result.output)
-    self.assertEqual([name for name, _ in runs], ["my-model-IF"])
+    self.assertEqual([name for name, _ in runs], ["my-model/IF"])
+
+  def test_eval_name_of_the_settings_is_one_folder_name(self):
+    """The runner takes at most <eval_name>/<SETTING>, so a name with a path
+    separator stops here, before the image build."""
+    for eval_name in ("lab/my-model", "my-model/ST", "lab\\my-model"):
+      with self.subTest(eval_name=eval_name):
+        result, mocks, runs = self._invoke_released_eval(
+            ["--eval_name", eval_name, "--settings", "ST"]
+        )
+        self.assertEqual(result.exit_code, 2, result.output)
+        self.assertIn("--eval_name names one folder", result.output)
+        self.assertIn("<eval_name>/<SETTING>", result.output)
+        mocks["build"].assert_not_called()
+        self.assertEqual(runs, [])
+
+  def test_eval_input_keeps_a_name_of_two_components_as_given(self):
+    """With --input the run is saved under --eval_name as it is, so a run can
+    be saved into the folder of an evaluation by naming its setting."""
+    reference = "hf://datasets/my-lab/tasks@main/data/ST"
+    result, _, runs = self._invoke_released_eval(
+        ["--eval_name", "my-model/ST", "--input", reference]
+    )
+
+    self.assertEqual(result.exit_code, 0, result.output)
+    self.assertEqual(runs, [("my-model/ST", reference)])
 
   def test_eval_without_a_name_leaves_each_name_to_the_runner(self):
     result, _, runs = self._invoke_released_eval(["--settings", "ST,IF"])
@@ -2260,7 +2285,7 @@ class TestReleasedApiRuntimes(unittest.TestCase):
     )
 
     self.assertEqual(result.exit_code, 128 + signal.SIGINT, result.output)
-    self.assertEqual([name for name, _ in runs], ["my-model-ST", "my-model-IF"])
+    self.assertEqual([name for name, _ in runs], ["my-model/ST", "my-model/IF"])
 
   def test_eval_stops_the_remaining_settings_when_the_endpoint_is_gone(self):
     endpoint_gone = cli_runtime.MODEL_ENDPOINT_UNREACHABLE_EXIT_CODE
@@ -2270,7 +2295,7 @@ class TestReleasedApiRuntimes(unittest.TestCase):
     )
 
     self.assertEqual(result.exit_code, endpoint_gone, result.output)
-    self.assertEqual([name for name, _ in runs], ["my-model-ST", "my-model-IF"])
+    self.assertEqual([name for name, _ in runs], ["my-model/ST", "my-model/IF"])
     self.assertIn("The task settings MT, MTIF were not started", result.output)
     self.assertNotIn("Evaluation script failed", result.output)
     self.assertNotIn("ended with an error", result.output)
@@ -2283,7 +2308,7 @@ class TestReleasedApiRuntimes(unittest.TestCase):
     )
 
     self.assertEqual(result.exit_code, endpoint_gone, result.output)
-    self.assertEqual([name for name, _ in runs], ["my-model-ST"])
+    self.assertEqual([name for name, _ in runs], ["my-model/ST"])
     self.assertNotIn("were not started", result.output)
 
   def test_data_versions_and_task_settings(self):

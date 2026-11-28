@@ -15,6 +15,7 @@
 """Tests for multiverse.benchmark.run_plan."""
 
 from dataclasses import FrozenInstanceError
+import os
 from types import SimpleNamespace
 
 import pytest
@@ -197,16 +198,33 @@ def test_invalid_identity_is_rejected(field, value):
         "..",
         ".",
         "/etc/passwd",
-        "nested/traversal",
+        "nested/deeper/traversal",
         "nested\\traversal",
+        # Two components at most, each a directory name on its own.
+        "a/b/c",
+        "a//b",
+        "a/..",
+        "../a",
+        "a/.",
+        "./a",
+        "/a",
+        "a/",
+        "/",
+        "a/ ",
+        " /a",
+        "a\\b",
+        "a/b\\c",
+        "my-model/ST/",
+        "my-model/ST/..",
     ),
 )
 def test_eval_name_rejects_path_escape_attempts(eval_name):
   """An explicit --eval_name bypasses generate_eval_name's own
   sanitization entirely, so RunPlan -- the one construction point every
   path-joining consumer (result_path, scheduler, accounting, csv_report)
-  reads from -- must reject anything that isn't a single safe directory
-  name before it can escape RESULTS_DIR/LOGS_DIR.
+  reads from -- must reject anything that isn't one safe directory name, or
+  two for a run in the folder of its evaluation, before it can escape
+  RESULTS_DIR/LOGS_DIR.
   """
   values = {
       "eval_name": eval_name,
@@ -234,3 +252,49 @@ def test_eval_name_accepts_ordinary_generated_names():
       tool_version="v1.0.0",
   )
   assert plan.eval_name == "260807-IF-validation-gpt_5_4-opencode"
+
+
+@pytest.mark.parametrize(
+    "eval_name",
+    (
+        "my-model",
+        "my-model/ST",
+        "my-model/MTIF",
+        "debug-run/ST",
+        "a/b",
+        "a.b_c-1/IF",
+        "..a/b..",
+        " leading/space ",
+    ),
+)
+def test_eval_name_accepts_one_or_two_safe_components(eval_name):
+  """A task setting of the released dataset is saved in the folder of its
+  evaluation, so its run is named `<eval_name>/<SETTING>`."""
+  plan = RunPlan.from_args(
+      _args(eval_name=eval_name),
+      input_path="datasets/tasks.parquet",
+      sample_selector=None,
+      tool_version="v1.0.0",
+  )
+
+  assert plan.eval_name == eval_name
+  assert plan.metadata_identity()["eval_name"] == eval_name
+  # The name is the folder of the run below the results directory, as it is.
+  results_dir = os.path.abspath("results")
+  run_dir = os.path.normpath(os.path.join(results_dir, eval_name))
+  assert run_dir == os.path.join(results_dir, eval_name)
+  assert os.path.commonpath((results_dir, run_dir)) == results_dir
+  assert run_dir != results_dir
+
+
+def test_eval_name_messages_say_what_a_name_may_be():
+  from multiverse.benchmark.run_plan import _validate_eval_name
+
+  for eval_name in ("a/b/c", "a//b", "a\\b", "/a"):
+    with pytest.raises(ValueError, match="one or two path components"):
+      _validate_eval_name(eval_name)
+  for eval_name in ("a/", "a/..", "./a", "..", " "):
+    with pytest.raises(ValueError, match="not a safe directory name"):
+      _validate_eval_name(eval_name)
+  for eval_name in ("my-model", "my-model/ST"):
+    _validate_eval_name(eval_name)

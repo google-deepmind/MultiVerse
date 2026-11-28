@@ -105,6 +105,8 @@ from multiverse.results.metadata import git_head_info as _git_head_info
 from multiverse.results.metadata import run_snapshot_path as _run_snapshot_path
 from multiverse.results.metadata import update_run_snapshot as _update_run_snapshot
 from multiverse.results.publication import finalize_staged_tasks as _finalize_staged_tasks
+from multiverse.results.run_layout import check_run_folder_is_free
+from multiverse.results.run_layout import RunFolderConflictError
 from multiverse.results.scoring_failure import PUBLISHED_INFERENCE_ONLY_STATUS
 from multiverse.results.skip_report import write_skip_report
 from multiverse.results.summary import summarize_results_from_csv
@@ -2748,6 +2750,12 @@ def _main_impl(args):
   # gate, so a concurrent run of the same eval supersedes this one's gate.
   # Held until main() releases it, before any run metadata is written.
   _hold_eval_run_lock(plan.eval_name)
+  # A folder under the results directory is one run or a group of runs. Stop
+  # before anything is written when the folder of this run would be both.
+  try:
+    check_run_folder_is_free(RESULTS_DIR, plan.eval_name)
+  except RunFolderConflictError as error:
+    raise SystemExit(str(error)) from error
   _hermes_self = getattr(args, "hermes_self_improving", False) is True
   try:
     _validate_hermes_si_causal_preflight(

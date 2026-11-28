@@ -596,7 +596,9 @@ def test_eval_name_is_one_safe_path_component():
     name = eval_name_for(profile)
     assert name == profile.served_model_name
     _validate_eval_name(name)
-    _validate_eval_name(f"{name}-MTIF")
+    # The name of a task setting that is saved under it.
+    _validate_eval_name(f"{name}/MTIF")
+    assert "/" not in name
   assert eval_name_for(_profile(served_model_name="a.b_c-1")) == "a.b_c-1"
 
 
