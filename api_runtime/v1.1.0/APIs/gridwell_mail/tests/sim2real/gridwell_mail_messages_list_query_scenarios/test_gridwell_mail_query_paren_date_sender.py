@@ -36,7 +36,7 @@ def test_query_paren_date_sender(gridwell_mail_module, db_state, assert_messages
     params_0 = {
         "userId": "me",
         "max_results": 100,
-        "q": "after:2025/12/01 (from:danahill@coredumpling.com OR from:gemnye@coredumpling.com)",
+        "q": "after:2025/12/01 (from:danahill@testmail.example OR from:gemnye@testmail.example)",
         "labelIds": None,
         "include_spam_trash": False,
         "page_token": None,

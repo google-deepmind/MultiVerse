@@ -5,12 +5,12 @@
     "v1.0.0": {
       "manifest": "v1.0.0/manifest.json",
       "archive": "v1.0.0/content.tar",
-      "sha256": "03217c54a88311e32932f26251e2b203541f78bd051ee968103e5f6155bd88a8"
+      "sha256": "30ca587423e4c3601193d0f84173649a51e9a0c84b6015e2369d9c191d58de16"
     },
     "v1.1.0": {
       "manifest": "v1.1.0/manifest.json",
       "archive": "v1.1.0/content.tar",
-      "sha256": "ccca555bbee7ec43563be63134ae8ad963994d7e0a913c956b275f9d8a0e00bf"
+      "sha256": "912066673f89c2dcdad4281f7b528cee11b44a36a118cd0b043081edac125d72"
     }
   }
 }

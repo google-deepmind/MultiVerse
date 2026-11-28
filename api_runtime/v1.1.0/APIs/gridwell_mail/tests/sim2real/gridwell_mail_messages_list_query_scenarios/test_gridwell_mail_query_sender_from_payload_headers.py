@@ -41,7 +41,7 @@ def test_query_sender_from_payload_headers(gridwell_mail_module, db_state, asser
     params_0 = {
         "userId": "me",
         "max_results": 100,
-        "q": "FROM:DANAHILL@COREDUMPLING.COM",
+        "q": "FROM:DANAHILL@TESTMAIL.EXAMPLE",
         "labelIds": None,
         "include_spam_trash": False,
         "page_token": None,

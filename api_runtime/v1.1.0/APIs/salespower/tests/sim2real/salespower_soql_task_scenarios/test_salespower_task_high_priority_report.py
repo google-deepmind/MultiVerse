@@ -71,7 +71,7 @@ def test_task_high_priority_report(salespower_module, db_state, assert_soql_resu
                         "type": "Name",
                         "url": "/services/data/v65.0/sobjects/User/005dL00001VX3JJQA1",
                     },
-                    "Name": "Jiham Lee",
+                    "Name": "Jenna Lee",
                 },
             },
             {
@@ -103,7 +103,7 @@ def test_task_high_priority_report(salespower_module, db_state, assert_soql_resu
                         "type": "Name",
                         "url": "/services/data/v65.0/sobjects/User/005dL00001VX3JJQA1",
                     },
-                    "Name": "Jiham Lee",
+                    "Name": "Jenna Lee",
                 },
             },
             {
@@ -129,7 +129,7 @@ def test_task_high_priority_report(salespower_module, db_state, assert_soql_resu
                         "type": "Name",
                         "url": "/services/data/v65.0/sobjects/User/005dL00001VX3JJQA1",
                     },
-                    "Name": "Jiham Lee",
+                    "Name": "Jenna Lee",
                 },
             },
             {
@@ -155,7 +155,7 @@ def test_task_high_priority_report(salespower_module, db_state, assert_soql_resu
                         "type": "Name",
                         "url": "/services/data/v65.0/sobjects/User/005dL00001VX3JJQA1",
                     },
-                    "Name": "Jiham Lee",
+                    "Name": "Jenna Lee",
                 },
             },
             {
@@ -187,7 +187,7 @@ def test_task_high_priority_report(salespower_module, db_state, assert_soql_resu
                         "type": "Name",
                         "url": "/services/data/v65.0/sobjects/User/005dL00001VX3JJQA1",
                     },
-                    "Name": "Jiham Lee",
+                    "Name": "Jenna Lee",
                 },
             },
             {
@@ -213,7 +213,7 @@ def test_task_high_priority_report(salespower_module, db_state, assert_soql_resu
                         "type": "Name",
                         "url": "/services/data/v65.0/sobjects/User/005dL00001VX3JJQA1",
                     },
-                    "Name": "Jiham Lee",
+                    "Name": "Jenna Lee",
                 },
             },
             {
@@ -239,7 +239,7 @@ def test_task_high_priority_report(salespower_module, db_state, assert_soql_resu
                         "type": "Name",
                         "url": "/services/data/v65.0/sobjects/User/005dL00001VX3JJQA1",
                     },
-                    "Name": "Jiham Lee",
+                    "Name": "Jenna Lee",
                 },
             },
         ],

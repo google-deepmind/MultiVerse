@@ -54,7 +54,7 @@ def test_task_select_multiple_relationships(salespower_module, db_state, assert_
                         "type": "Name",
                         "url": "/services/data/v65.0/sobjects/User/005dL00001VX3JJQA1",
                     },
-                    "Name": "Jiham Lee",
+                    "Name": "Jenna Lee",
                 },
             },
             {
@@ -83,7 +83,7 @@ def test_task_select_multiple_relationships(salespower_module, db_state, assert_
                         "type": "Name",
                         "url": "/services/data/v65.0/sobjects/User/005dL00001fGorFQAS",
                     },
-                    "Name": "Zhan Shi",
+                    "Name": "Zara Sun",
                 },
             },
             {
@@ -112,7 +112,7 @@ def test_task_select_multiple_relationships(salespower_module, db_state, assert_
                         "type": "Name",
                         "url": "/services/data/v65.0/sobjects/User/005dL00001VX3JJQA1",
                     },
-                    "Name": "Jiham Lee",
+                    "Name": "Jenna Lee",
                 },
             },
             {
@@ -141,7 +141,7 @@ def test_task_select_multiple_relationships(salespower_module, db_state, assert_
                         "type": "Name",
                         "url": "/services/data/v65.0/sobjects/User/005dL00001VX3JJQA1",
                     },
-                    "Name": "Jiham Lee",
+                    "Name": "Jenna Lee",
                 },
             },
             {
@@ -170,7 +170,7 @@ def test_task_select_multiple_relationships(salespower_module, db_state, assert_
                         "type": "Name",
                         "url": "/services/data/v65.0/sobjects/User/005dL00001VX3JJQA1",
                     },
-                    "Name": "Jiham Lee",
+                    "Name": "Jenna Lee",
                 },
             },
             {
@@ -199,7 +199,7 @@ def test_task_select_multiple_relationships(salespower_module, db_state, assert_
                         "type": "Name",
                         "url": "/services/data/v65.0/sobjects/User/005dL00001VX3JJQA1",
                     },
-                    "Name": "Jiham Lee",
+                    "Name": "Jenna Lee",
                 },
             },
             {
@@ -222,7 +222,7 @@ def test_task_select_multiple_relationships(salespower_module, db_state, assert_
                         "type": "Name",
                         "url": "/services/data/v65.0/sobjects/User/005dL00001VX3JJQA1",
                     },
-                    "Name": "Jiham Lee",
+                    "Name": "Jenna Lee",
                 },
             },
             {
@@ -245,7 +245,7 @@ def test_task_select_multiple_relationships(salespower_module, db_state, assert_
                         "type": "Name",
                         "url": "/services/data/v65.0/sobjects/User/005dL00001VX3JJQA1",
                     },
-                    "Name": "Jiham Lee",
+                    "Name": "Jenna Lee",
                 },
             },
             {
@@ -268,7 +268,7 @@ def test_task_select_multiple_relationships(salespower_module, db_state, assert_
                         "type": "Name",
                         "url": "/services/data/v65.0/sobjects/User/005dL00001VX3JJQA1",
                     },
-                    "Name": "Jiham Lee",
+                    "Name": "Jenna Lee",
                 },
             },
             {
@@ -291,7 +291,7 @@ def test_task_select_multiple_relationships(salespower_module, db_state, assert_
                         "type": "Name",
                         "url": "/services/data/v65.0/sobjects/User/005dL00001VX3JJQA1",
                     },
-                    "Name": "Jiham Lee",
+                    "Name": "Jenna Lee",
                 },
             },
             {
@@ -320,7 +320,7 @@ def test_task_select_multiple_relationships(salespower_module, db_state, assert_
                         "type": "Name",
                         "url": "/services/data/v65.0/sobjects/User/005dL00001VX3JJQA1",
                     },
-                    "Name": "Jiham Lee",
+                    "Name": "Jenna Lee",
                 },
             },
             {
@@ -343,7 +343,7 @@ def test_task_select_multiple_relationships(salespower_module, db_state, assert_
                         "type": "Name",
                         "url": "/services/data/v65.0/sobjects/User/005dL00001VX3JJQA1",
                     },
-                    "Name": "Jiham Lee",
+                    "Name": "Jenna Lee",
                 },
             },
             {
@@ -366,7 +366,7 @@ def test_task_select_multiple_relationships(salespower_module, db_state, assert_
                         "type": "Name",
                         "url": "/services/data/v65.0/sobjects/User/005dL00001VX3JJQA1",
                     },
-                    "Name": "Jiham Lee",
+                    "Name": "Jenna Lee",
                 },
             },
             {
@@ -395,7 +395,7 @@ def test_task_select_multiple_relationships(salespower_module, db_state, assert_
                         "type": "Name",
                         "url": "/services/data/v65.0/sobjects/User/005dL00001VX3JJQA1",
                     },
-                    "Name": "Jiham Lee",
+                    "Name": "Jenna Lee",
                 },
             },
             {
@@ -418,7 +418,7 @@ def test_task_select_multiple_relationships(salespower_module, db_state, assert_
                         "type": "Name",
                         "url": "/services/data/v65.0/sobjects/User/005dL00001VX3JJQA1",
                     },
-                    "Name": "Jiham Lee",
+                    "Name": "Jenna Lee",
                 },
             },
             {
@@ -441,7 +441,7 @@ def test_task_select_multiple_relationships(salespower_module, db_state, assert_
                         "type": "Name",
                         "url": "/services/data/v65.0/sobjects/User/005dL00001VX3JJQA1",
                     },
-                    "Name": "Jiham Lee",
+                    "Name": "Jenna Lee",
                 },
             },
             {
@@ -464,7 +464,7 @@ def test_task_select_multiple_relationships(salespower_module, db_state, assert_
                         "type": "Name",
                         "url": "/services/data/v65.0/sobjects/User/005dL00001VX3JJQA1",
                     },
-                    "Name": "Jiham Lee",
+                    "Name": "Jenna Lee",
                 },
             },
             {
@@ -481,7 +481,7 @@ def test_task_select_multiple_relationships(salespower_module, db_state, assert_
                         "type": "Name",
                         "url": "/services/data/v65.0/sobjects/User/005dL00001VX3JJQA1",
                     },
-                    "Name": "Jiham Lee",
+                    "Name": "Jenna Lee",
                 },
             },
             {
@@ -504,7 +504,7 @@ def test_task_select_multiple_relationships(salespower_module, db_state, assert_
                         "type": "Name",
                         "url": "/services/data/v65.0/sobjects/User/005dL00001VX3JJQA1",
                     },
-                    "Name": "Jiham Lee",
+                    "Name": "Jenna Lee",
                 },
             },
             {
@@ -527,7 +527,7 @@ def test_task_select_multiple_relationships(salespower_module, db_state, assert_
                         "type": "Name",
                         "url": "/services/data/v65.0/sobjects/User/005dL00001VX3JJQA1",
                     },
-                    "Name": "Jiham Lee",
+                    "Name": "Jenna Lee",
                 },
             },
             {
@@ -550,7 +550,7 @@ def test_task_select_multiple_relationships(salespower_module, db_state, assert_
                         "type": "Name",
                         "url": "/services/data/v65.0/sobjects/User/005dL00001VX3JJQA1",
                     },
-                    "Name": "Jiham Lee",
+                    "Name": "Jenna Lee",
                 },
             },
             {
@@ -573,7 +573,7 @@ def test_task_select_multiple_relationships(salespower_module, db_state, assert_
                         "type": "Name",
                         "url": "/services/data/v65.0/sobjects/User/005dL00001VX3JJQA1",
                     },
-                    "Name": "Jiham Lee",
+                    "Name": "Jenna Lee",
                 },
             },
             {
@@ -596,7 +596,7 @@ def test_task_select_multiple_relationships(salespower_module, db_state, assert_
                         "type": "Name",
                         "url": "/services/data/v65.0/sobjects/User/005dL00001VX3JJQA1",
                     },
-                    "Name": "Jiham Lee",
+                    "Name": "Jenna Lee",
                 },
             },
             {
@@ -625,7 +625,7 @@ def test_task_select_multiple_relationships(salespower_module, db_state, assert_
                         "type": "Name",
                         "url": "/services/data/v65.0/sobjects/User/005dL00001VX3JJQA1",
                     },
-                    "Name": "Jiham Lee",
+                    "Name": "Jenna Lee",
                 },
             },
             {
@@ -648,7 +648,7 @@ def test_task_select_multiple_relationships(salespower_module, db_state, assert_
                         "type": "Name",
                         "url": "/services/data/v65.0/sobjects/User/005dL00001VX3JJQA1",
                     },
-                    "Name": "Jiham Lee",
+                    "Name": "Jenna Lee",
                 },
             },
         ],

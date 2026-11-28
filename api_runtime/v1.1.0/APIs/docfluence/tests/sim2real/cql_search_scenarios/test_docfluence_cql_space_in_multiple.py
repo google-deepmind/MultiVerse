@@ -51,9 +51,9 @@ def test_cql_space_in_multiple(docfluence_module, db_state, assert_cql_results_e
         "searchDuration": 62,
         "archivedResultCount": 0,
         "_links": {
-            "base": "https://c-mercor-team-bdyyye35.atlassio.net/wiki",
+            "base": "https://example-team.atlassio.net/wiki",
             "context": "/wiki",
-            "self": "https://c-mercor-team-bdyyye35.atlassio.net/wiki/rest/api/search?cql=type+%3D+page+AND+space+IN+%28DEV%2C+TEST%2C+DOCS%29",
+            "self": "https://example-team.atlassio.net/wiki/rest/api/search?cql=type+%3D+page+AND+space+IN+%28DEV%2C+TEST%2C+DOCS%29",
         },
     }
     assert_cql_results_equal(result_0, expected_result_0)

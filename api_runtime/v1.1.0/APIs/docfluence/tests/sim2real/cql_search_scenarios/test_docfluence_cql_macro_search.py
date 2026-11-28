@@ -51,9 +51,9 @@ def test_cql_macro_search(docfluence_module, db_state, assert_cql_results_equal)
         "searchDuration": 111,
         "archivedResultCount": 0,
         "_links": {
-            "base": "https://c-mercor-team-bdyyye35.atlassio.net/wiki",
+            "base": "https://example-team.atlassio.net/wiki",
             "context": "/wiki",
-            "self": "https://c-mercor-team-bdyyye35.atlassio.net/wiki/rest/api/search?cql=type+%3D+page+AND+macro+%3D+code",
+            "self": "https://example-team.atlassio.net/wiki/rest/api/search?cql=type+%3D+page+AND+macro+%3D+code",
         },
     }
     assert_cql_results_equal(result_0, expected_result_0)

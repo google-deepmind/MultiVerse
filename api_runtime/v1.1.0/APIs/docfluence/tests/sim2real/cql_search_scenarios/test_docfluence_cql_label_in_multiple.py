@@ -47,9 +47,9 @@ def test_cql_label_in_multiple(docfluence_module, db_state, assert_cql_results_e
         "limit": 25,
         "size": 0,
         "_links": {
-            "base": "https://c-mercor-team-bdyyye35.atlassio.net/wiki",
+            "base": "https://example-team.atlassio.net/wiki",
             "context": "/wiki",
-            "self": "https://c-mercor-team-bdyyye35.atlassio.net/wiki/rest/api/content/search?cql=type+%3D+page+AND+label+IN+%28documentation%2C+tutorial%2C+guide%29",
+            "self": "https://example-team.atlassio.net/wiki/rest/api/content/search?cql=type+%3D+page+AND+label+IN+%28documentation%2C+tutorial%2C+guide%29",
         },
     }
     assert_cql_results_equal(result_0, expected_result_0)

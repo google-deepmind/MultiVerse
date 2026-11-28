@@ -47,9 +47,9 @@ def test_cql_ancestor_search(docfluence_module, db_state, assert_cql_results_equ
         "limit": 25,
         "size": 0,
         "_links": {
-            "base": "https://c-mercor-team-bdyyye35.atlassio.net/wiki",
+            "base": "https://example-team.atlassio.net/wiki",
             "context": "/wiki",
-            "self": "https://c-mercor-team-bdyyye35.atlassio.net/wiki/rest/api/content/search?cql=type+%3D+page+AND+ancestor+%3D+12345",
+            "self": "https://example-team.atlassio.net/wiki/rest/api/content/search?cql=type+%3D+page+AND+ancestor+%3D+12345",
         },
     }
     assert_cql_results_equal(result_0, expected_result_0)

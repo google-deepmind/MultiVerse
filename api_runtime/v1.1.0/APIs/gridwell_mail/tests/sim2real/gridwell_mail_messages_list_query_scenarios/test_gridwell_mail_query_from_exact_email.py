@@ -36,7 +36,7 @@ def test_query_from_exact_email(gridwell_mail_module, db_state, assert_messages_
     params_0 = {
         "userId": "me",
         "max_results": 100,
-        "q": "from:danahill@coredumpling.com",
+        "q": "from:danahill@testmail.example",
         "labelIds": None,
         "include_spam_trash": False,
         "page_token": None,

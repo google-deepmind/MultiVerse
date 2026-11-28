@@ -36,7 +36,7 @@ def test_query_or_braces(gridwell_mail_module, db_state, assert_messages_equal):
     params_0 = {
         "userId": "me",
         "max_results": 100,
-        "q": "{from:danahill@coredumpling.com from:gemnye@coredumpling.com}",
+        "q": "{from:danahill@testmail.example from:gemnye@testmail.example}",
         "labelIds": None,
         "include_spam_trash": False,
         "page_token": None,

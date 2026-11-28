@@ -1,11 +1,11 @@
 {
   "users": {
     "712020:f420f903-a366-47ef-b6bf-5e36c058fa42": {
-      "name": "zhan_shi",
+      "name": "zara_sun",
       "key": "712020:f420f903-a366-47ef-b6bf-5e36c058fa42",
       "active": true,
-      "emailAddress": "zhanshi@coredumpling.com",
-      "displayName": "Zhan Shi",
+      "emailAddress": "zarasun@testmail.example",
+      "displayName": "Zara Sun",
       "profile": {
         "bio": "",
         "joined": "2024-01-01"
@@ -855,12 +855,12 @@
     "API": {
       "key": "API",
       "name": "Backend API",
-      "lead": "zhan_shi"
+      "lead": "zara_sun"
     },
     "WEBAPP": {
       "key": "WEBAPP",
       "name": "Web Application",
-      "lead": "zhan_shi"
+      "lead": "zara_sun"
     }
   },
   "groups": {
@@ -879,39 +879,39 @@
       "name": "atlassio-addons-admin",
       "users": []
     },
-    "zira-users-coredumpling": {
+    "zira-users-testmail": {
       "groupId": "fbc301aa-355f-4678-acf0-444dcb4f9a92",
-      "name": "zira-users-coredumpling",
+      "name": "zira-users-testmail",
       "users": []
     },
-    "zira-admins-coredumpling": {
+    "zira-admins-testmail": {
       "groupId": "859825f0-77bc-4e15-804c-dd66533c88a3",
-      "name": "zira-admins-coredumpling",
+      "name": "zira-admins-testmail",
       "users": []
     },
-    "docfluence-users-coredumpling": {
+    "docfluence-users-testmail": {
       "groupId": "7f16b0fe-c161-462f-b006-14a70dbfc5ee",
-      "name": "docfluence-users-coredumpling",
+      "name": "docfluence-users-testmail",
       "users": []
     },
-    "docfluence-admins-coredumpling": {
+    "docfluence-admins-testmail": {
       "groupId": "8c0470c4-2b0d-46cc-af55-625ab94dabfc",
-      "name": "docfluence-admins-coredumpling",
+      "name": "docfluence-admins-testmail",
       "users": []
     },
-    "docfluence-guests-coredumpling": {
+    "docfluence-guests-testmail": {
       "groupId": "d356f84f-e699-4f85-b4fb-bf868416303b",
-      "name": "docfluence-guests-coredumpling",
+      "name": "docfluence-guests-testmail",
       "users": []
     },
-    "zira-user-access-admins-coredumpling": {
+    "zira-user-access-admins-testmail": {
       "groupId": "e2006f2d-d19c-4bd0-931f-7dc570fc25bf",
-      "name": "zira-user-access-admins-coredumpling",
+      "name": "zira-user-access-admins-testmail",
       "users": []
     },
-    "docfluence-user-access-admins-coredumpling": {
+    "docfluence-user-access-admins-testmail": {
       "groupId": "18c1ed61-0b60-460c-9cbe-cda3aeb040b7",
-      "name": "docfluence-user-access-admins-coredumpling",
+      "name": "docfluence-user-access-admins-testmail",
       "users": []
     }
   },

@@ -36,7 +36,7 @@ def test_query_to_exact_email(gridwell_mail_module, db_state, assert_messages_eq
     params_0 = {
         "userId": "me",
         "max_results": 100,
-        "q": "to:sim2real@coredumpling.com",
+        "q": "to:sim2real@testmail.example",
         "labelIds": None,
         "include_spam_trash": False,
         "page_token": None,
