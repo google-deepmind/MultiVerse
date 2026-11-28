@@ -14,6 +14,7 @@
 
 """Both API releases retain their reviewed file bytes and offline defaults."""
 
+from importlib import metadata
 import io
 import json
 import os
@@ -23,13 +24,34 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import tomllib
 
 from multiverse_cli import api_archive
 from multiverse_cli.release import SUPPORTED_API_VERSIONS
 from multiverse_cli.runtime import resolve_api_runtime_root
+from packaging.requirements import Requirement
 import pytest
 
 _PROJECT_ROOT = Path(__file__).resolve().parents[3]
+
+
+def _missing_api_packages() -> list[str]:
+  """Returns the packages of the `apis` extra that are not installed.
+
+  The API code imports them. They are an optional extra of the project, so an
+  environment made without `--extra apis` does not have them.
+  """
+  project = tomllib.loads((_PROJECT_ROOT / "pyproject.toml").read_text())
+  missing = []
+  for line in project["project"]["optional-dependencies"]["apis"]:
+    requirement = Requirement(line)
+    if requirement.marker is not None and not requirement.marker.evaluate():
+      continue
+    try:
+      metadata.distribution(requirement.name)
+    except metadata.PackageNotFoundError:
+      missing.append(requirement.name)
+  return missing
 
 
 @pytest.mark.parametrize("version", SUPPORTED_API_VERSIONS)
@@ -127,6 +149,14 @@ def test_python_files_carry_the_tool_canary_and_no_task_canary(version):
 
 @pytest.mark.parametrize("version", SUPPORTED_API_VERSIONS)
 def test_both_service_surfaces_import_with_live_services_disabled(version):
+  # Importing the services imports the packages of the `apis` extra.
+  missing = _missing_api_packages()
+  if missing:
+    pytest.skip(
+        f"{len(missing)} packages of the optional extra `apis` are not"
+        f" installed, for example {missing[0]}; run the tests with"
+        " `uv run --extra apis pytest`"
+    )
   # Shared module names require process isolation when switching API releases.
   content = resolve_api_runtime_root(version, _PROJECT_ROOT)
   program = r"""
