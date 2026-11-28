@@ -122,7 +122,19 @@ For the dev container (`dev/run_dev.sh`) and harness debugging, see [DEV_GUIDE.m
 
 The release uses one task schema, documented in [docs/task-schema.md](docs/task-schema.md), and two debranded API snapshots under [`api_runtime/`](api_runtime/README.md). See [README.md](README.md#task-schema-and-api-runtime) and [DEV_GUIDE.md](DEV_GUIDE.md#api-runtime).
 
-A pull request may change the files of an API release (`api_runtime/<version>/`). In the same pull request, run `uv run python -m multiverse_cli.api_archive update <version>`, which rewrites the release's `SHA256SUMS` and the manifests for the changed files; continuous integration fails when the files, the file list, and the manifests disagree. Describe in the pull request how the behavior of the API changes, because results from before and after the change come from different API files. A Python file added to a release starts like the existing ones: the license header, then the comment with the tool canary of [CANARY.md](CANARY.md), then the module docstring.
+A pull request may change the files of an API release (`api_runtime/<version>/`). In the same pull request, run `uv run python -m multiverse_cli.api_archive update <version>`, which rewrites the release's `SHA256SUMS` and the manifests for the changed files; continuous integration fails when the files, the file list, and the manifests disagree. Describe in the pull request how the behavior of the API changes, because results from before and after the change come from different API files, and say which of the three kinds of update below it is. A Python file added to a release starts like the existing ones: the license header, then the comment with the tool canary of [CANARY.md](CANARY.md), then the module docstring.
+
+### Versions of the API and data releases
+
+The API releases and the data releases have versions of three numbers, such as `v1.1.0`. Each number stands for one kind of update:
+
+| Number | Kind of update | Examples |
+|---|---|---|
+| First | A very large update. | The data is extended by a large number of tasks. |
+| Second | An update that is not backward compatible. The data and the APIs are released together under the new version, because the new tasks need the new APIs. | A function of an API gets another signature; tasks use a service that the earlier APIs do not have. |
+| Third | A small update of the data or of the APIs that does not require an update of the other. | The wording of a task is corrected; a small bug in an API is fixed and the function signatures stay as they are. |
+
+A data release and an API release therefore work together when their first two numbers are the same. Their third numbers may differ.
 
 ## PR guidelines
 
