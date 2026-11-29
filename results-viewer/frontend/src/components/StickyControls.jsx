@@ -18,6 +18,13 @@ import Icon from './Icon.jsx';
 import { VERIFIERS, TERMINATION_BADGE, getTerminationReason } from '../constants.js';
 import { TASK_SETTINGS, getTaskSetting } from '../hooks/useFilters.js';
 
+// An estimated duration in hours and minutes: "5 h 18 min", "40 min".
+function formatDuration(seconds) {
+  const minutes = Math.max(1, Math.round(seconds / 60));
+  const hours = Math.floor(minutes / 60);
+  return hours > 0 ? `${hours} h ${minutes % 60} min` : `${minutes} min`;
+}
+
 export default function StickyControls({
   showFailedOnly,
   showDivergencesOnly,
@@ -40,6 +47,7 @@ export default function StickyControls({
   filteredData,
   filteredStats,
   notStartedRuns,
+  timeLeft,
   allData,
   csvData,
   visibleModels,
@@ -138,6 +146,7 @@ export default function StickyControls({
   // Pass, fail and error are always listed, as the legend of the card colors;
   // the other outcomes only when there are any.
   const runsNotStarted = notStartedRuns || [];
+  const estimates = Object.entries(timeLeft || {});
   const stats = filteredStats || {};
   const outcomeCounts = [
     { key: 'pass', pip: 'pip-pass', label: 'pass', always: true, title: 'Results that pass every verifier' },
@@ -233,6 +242,18 @@ export default function StickyControls({
               + {runsNotStarted.length} {runsNotStarted.length === 1 ? 'run' : 'runs'} not started
             </span>
           )}
+          {/* The time each running evaluation needs for its cases left, as
+              the server estimated it at this load. */}
+          {estimates.length > 0 && <span className="samples-divider" aria-hidden="true">|</span>}
+          {estimates.map(([run, { seconds, cases }]) => (
+            <span
+              key={run}
+              className="samples-outcome"
+              title={`${run}: estimated from the evaluation so far, at this load. ${cases} cases left in this and its later task settings, each at the time per case of its setting's latest run; a setting that has not started at that of ST for IF and of MT for MTIF. Load the page again to update it.`}
+            >
+              {estimates.length > 1 && `${run.split('/')[0]}: `}About {formatDuration(seconds)} left for all settings
+            </span>
+          ))}
         </span>
 
         <label className="sort-label">

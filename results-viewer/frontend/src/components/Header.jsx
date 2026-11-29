@@ -28,7 +28,7 @@ function refreshTitle(refreshing, refreshError, loadedAt) {
   return `Refresh the results (loaded at ${time})`;
 }
 
-export default function Header({ evalName, evalNames, modelsMeta, evalsMeta, notStartedRuns, timeLeft, allData, csvData, visibleModels, toggleModel, quickFilters, fullscreen, onToggleFullscreen, onAnalyticsClick, onHome, onRefresh, refreshing, refreshError, loadedAt, theme, onToggleTheme }) {
+export default function Header({ evalName, evalNames, modelsMeta, evalsMeta, notStartedRuns, allData, csvData, visibleModels, toggleModel, quickFilters, fullscreen, onToggleFullscreen, onAnalyticsClick, onHome, onRefresh, refreshing, refreshError, loadedAt, theme, onToggleTheme }) {
   // The brand is a link to the page itself. A plain click returns to the
   // sample list without loading the data again; a click that opens a new tab
   // or window is left to the browser.
@@ -71,7 +71,6 @@ export default function Header({ evalName, evalNames, modelsMeta, evalsMeta, not
             modelsMeta={modelsMeta}
             evalsMeta={evalsMeta}
             notStartedRuns={notStartedRuns}
-            timeLeft={timeLeft}
             allData={allData}
             csvData={csvData}
             visibleModels={visibleModels}

@@ -155,7 +155,6 @@ export default function App() {
         modelsMeta={modelsMeta}
         evalsMeta={evalsMeta}
         notStartedRuns={notStartedRuns}
-        timeLeft={timeLeft}
         allData={allData}
         csvData={csvData}
         visibleModels={effectiveVisibleModels}
@@ -210,6 +209,7 @@ export default function App() {
         filteredData={filteredData}
         filteredStats={filteredStats}
         notStartedRuns={notStartedRuns}
+        timeLeft={timeLeft}
         allData={allData}
         csvData={csvData}
         visibleModels={effectiveVisibleModels}

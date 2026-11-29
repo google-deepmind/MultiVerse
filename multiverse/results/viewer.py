@@ -896,6 +896,28 @@ def _time_left(eval_dirs, evals_meta):
   return estimates
 
 
+def _time_left_of_runs_going(data):
+  """`_time_left` of the loaded runs, for the runs that are still going.
+
+  A run is going while its outcome report lists a case as in progress; a run
+  that was stopped has no estimate.
+  """
+  models_meta = data.get('models_meta', {})
+  going = {
+      models_meta[key]['eval_name']
+      for sample in data.get('samples', [])
+      for key, entry in sample.get('models', {}).items()
+      if entry.get('not_run') == 'evaluation_in_progress' and key in models_meta
+  }
+  return {
+      run: estimate
+      for run, estimate in _time_left(
+          EVAL_DIRS, data.get('evals_meta', {})
+      ).items()
+      if run in going
+  }
+
+
 def _load_combined():
   """Load every eval dir and fold them into one dataset with namespaced
   columns. Conflicting run parameters across evals are intentionally NOT
@@ -1124,7 +1146,7 @@ def get_data():
         'not_started_runs': full_data.get('not_started_runs', []),
         # The time each running evaluation needs for its cases left, from
         # the result files as they are at this load.
-        'time_left': _time_left(EVAL_DIRS, full_data.get('evals_meta', {})),
+        'time_left': _time_left_of_runs_going(full_data),
         # The page names the judge only when a run used another one.
         'default_verifier_model': DEFAULT_VERIFIER_MODEL,
     })

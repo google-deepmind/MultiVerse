@@ -17,14 +17,7 @@ import { getSampleModelStatus, getEvalColor, orderModelKeys } from '../utils.js'
 import { VERIFIERS } from '../constants.js';
 import RunParamsPopup from './RunParamsPopup.jsx';
 
-// An estimated duration in hours and minutes: "5 h 18 min", "40 min".
-function formatDuration(seconds) {
-  const minutes = Math.max(1, Math.round(seconds / 60));
-  const hours = Math.floor(minutes / 60);
-  return hours > 0 ? `${hours} h ${minutes % 60} min` : `${minutes} min`;
-}
-
-export default function StatsBar({ evalName, evalNames, modelsMeta, evalsMeta, notStartedRuns, timeLeft, allData, csvData, visibleModels, toggleModel }) {
+export default function StatsBar({ evalName, evalNames, modelsMeta, evalsMeta, notStartedRuns, allData, csvData, visibleModels, toggleModel }) {
   const [runParams, setRunParams] = useState(null);
 
   // Chevron scroll affordance: show an edge button only when the card row has
@@ -173,14 +166,6 @@ export default function StatsBar({ evalName, evalNames, modelsMeta, evalsMeta, n
                   : 'Cases without a result file: the run was interrupted before it finished them.'}
               >
                 Not finished: {notRunCount}/{total}
-              </div>
-            )}
-            {notRunCount > 0 && runStillGoing && evName && (timeLeft || {})[evName] && (
-              <div
-                className="stats-model-not-run"
-                title={`Estimated from this evaluation so far, at this load: ${timeLeft[evName].cases} cases left in this and its later task settings, each at the time per case of its setting's latest run (a setting that has not started at that of ST for IF and of MT for MTIF). Load the page again to update it.`}
-              >
-                About {formatDuration(timeLeft[evName].seconds)} left
               </div>
             )}
             <div className="stats-model-details">
