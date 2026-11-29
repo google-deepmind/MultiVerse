@@ -163,9 +163,9 @@ export default function App() {
   if (!sample) {
     return (
       <div className="app">
-        <ThemeToggle theme={theme} onToggle={toggleTheme} className="floating" />
         <SampleLoader
           theme={theme}
+          onToggleTheme={toggleTheme}
           samples={sampleList}
           onLoaded={(s) => { setSample(s); setTab('trajectory'); }}
           readOnly={readOnly}

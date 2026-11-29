@@ -16,12 +16,13 @@ import { useState } from 'react';
 import multiverseLockupInverse from '../../../branding/multiverse-service-orbit-lockup-inverse.svg';
 import multiverseLockup from '../../../branding/multiverse-service-orbit-lockup.svg';
 import type { DatasetInfo, SampleSummary } from '../types';
-import type { Theme } from './ThemeToggle';
+import ThemeToggle, { type Theme } from './ThemeToggle';
 
 export default function SampleLoader({
-  theme = 'dark', samples, onLoaded, readOnly = false, dataset,
+  theme = 'dark', onToggleTheme, samples, onLoaded, readOnly = false, dataset,
 }: {
   theme?: Theme;
+  onToggleTheme?: () => void;
   samples: SampleSummary[];
   onLoaded: (s: SampleSummary) => void;
   readOnly?: boolean;
@@ -44,6 +45,8 @@ export default function SampleLoader({
 
   return (
     <section className={`screen loader-screen${dataset ? ' catalog-loader' : ''}`}>
+      {/* Inside the scrolling screen, so its right gap starts at the scrollbar. */}
+      {onToggleTheme && <ThemeToggle theme={theme} onToggle={onToggleTheme} className="floating" />}
       <div className="loader-hero">
         <img className="loader-logo" src={theme === 'dark' ? multiverseLockupInverse : multiverseLockup}
           alt="MultiVerse" width="208" height="56" />
