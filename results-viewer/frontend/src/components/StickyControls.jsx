@@ -128,7 +128,6 @@ export default function StickyControls({
     { value: 'id', label: 'Default order' },
     { value: 'failures', label: 'Most failures' },
     { value: 'divergences', label: 'Divergences' },
-    { value: 'toolCalls', label: 'Tool APIs' },
   ];
 
   // The search box and the one-click filters are in the header

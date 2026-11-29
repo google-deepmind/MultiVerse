@@ -17,6 +17,8 @@ import { AUTORATER_METRIC_MAP, TERMINATION_BADGE, getTerminationReason } from '.
 import { getSampleModelStatus, orderModelKeys, hasSplitVotes, columnsOfTask, countOutcomes } from '../utils.js';
 
 const LS_KEY = 'multiverse-filters-v1';
+// The orders of the sample list that the Sort menu offers.
+const SORT_ORDERS = ['id', 'failures', 'divergences'];
 
 export const TASK_SETTINGS = [
   { key: 'ST', description: 'Single-turn' },
@@ -86,7 +88,8 @@ export function useFilters(allData, csvData, modelsMeta, evalNames) {
   const [showDivergencesOnly, setShowDivergencesOnly] = useState(saved?.showDivergencesOnly ?? false);
   const [showSplitVotesOnly, setShowSplitVotesOnly] = useState(saved?.showSplitVotesOnly ?? false);
   const [searchText, setSearchText] = useState(saved?.searchText ?? '');
-  const [sortBy, setSortBy] = useState(saved?.sortBy ?? 'id');
+  // A saved order that the page no longer offers falls back to the default.
+  const [sortBy, setSortBy] = useState(SORT_ORDERS.includes(saved?.sortBy) ? saved.sortBy : 'id');
 
   // When data loads, init visibleModels
   useEffect(() => {
@@ -266,10 +269,6 @@ export function useFilters(allData, csvData, modelsMeta, evalNames) {
           return Math.min(passes, fails);
         }
         return divergenceScore(b) - divergenceScore(a);
-      });
-    } else if (sortBy === 'toolCalls') {
-      filtered = [...filtered].sort((a, b) => {
-        return (b.tool_apis || []).length - (a.tool_apis || []).length;
       });
     } else {
       filtered = inTaskSettingOrder(filtered);
