@@ -16,6 +16,7 @@
 
 import argparse
 import ast
+import datetime
 import difflib
 import hashlib
 import io
@@ -50,6 +51,7 @@ from multiverse.results.paths import clean_sample_id
 from multiverse.results.paths import find_latest_result
 from multiverse.results.paths import latest_results_in_dir
 from multiverse.results.paths import result_versions_in_dir
+from multiverse.results.paths import split_result_filename
 from multiverse.results.run_layout import group_settings
 from multiverse.results.run_layout import is_run_name
 from multiverse.results.run_layout import run_name
@@ -760,6 +762,140 @@ def _runs_of_each_task(declared_ids, result_ids):
   return runs
 
 
+# Before a task setting has a pace of its own, its cases are taken to last as
+# long as those of the setting with the same kind of task.
+_PACE_SOURCE = {'IF': 'ST', 'MTIF': 'MT'}
+
+
+def _settings_in_command(command):
+  """The task settings that an eval command names with --settings, or None."""
+  try:
+    words = shlex.split(command or '')
+  except ValueError:
+    return None
+  named = []
+  taking = False
+  for word in words:
+    if word.startswith('--settings='):
+      named.extend(word.split('=', 1)[1].replace(',', ' ').split())
+      taking = False
+    elif word == '--settings':
+      taking = True
+    elif word.startswith('-'):
+      taking = False
+    elif taking:
+      named.append(word)
+  return [setting for setting in named if setting in TASK_SETTINGS] or None
+
+
+def _utc_seconds(text):
+  """Seconds since the epoch of a UTC time written as in run metadata."""
+  try:
+    return datetime.datetime.fromisoformat(
+        str(text).replace('Z', '+00:00')
+    ).timestamp()
+  except ValueError:
+    return None
+
+
+def _setting_progress(base_dir, metadata):
+  """Return (cases, cases left, seconds per case or None) of a started run.
+
+  The pace is that of the latest invocation of the run that finished a case:
+  the time from its start to its latest result file, divided by the result
+  files it wrote. A pause between invocations is not counted, nor the time
+  since the latest result, so a run that has stopped keeps its estimate.
+  """
+  cases = metadata.get('declared_case_count')
+  if type(cases) is not int:
+    cases = len(_declared_sample_ids(metadata))
+  versions = result_versions_in_dir(base_dir)
+  left = max(0, cases - len(versions))
+  finished = {}  # run_ts -> modification times of the result files it wrote
+  for paths in versions.values():
+    for path in paths:
+      _, run_ts = split_result_filename(os.path.basename(path))
+      try:
+        finished.setdefault(run_ts, []).append(os.path.getmtime(path))
+      except OSError:
+        continue
+  for run in reversed(metadata.get('runs') or []):
+    if not isinstance(run, dict):
+      continue
+    times = finished.get(run.get('run_ts'))
+    started = _utc_seconds(run.get('timestamp'))
+    if times and started is not None:
+      return cases, left, max(0.0, max(times) - started) / len(times)
+  return cases, left, None
+
+
+def _time_left(eval_dirs, evals_meta):
+  """Estimate the time each evaluation needs for the cases it has left.
+
+  An evaluation is the group of task settings of one name, run one after
+  another. Its cases left are those of its started settings without a result
+  file, and every case of the settings that its command includes and that have
+  not started; such a setting is taken to have as many cases as the setting
+  its pace comes from. Each case takes the time per case of its setting (see
+  `_setting_progress`), or of `_PACE_SOURCE` or the setting before it while it
+  has none.
+
+  Returns {run name: {'seconds', 'cases'}}, keyed by the started setting that
+  has cases left; an evaluation without one, or without a pace for some case
+  left, has no estimate.
+  """
+  groups = {}
+  for base_dir in eval_dirs:
+    name = _eval_name_of(base_dir)
+    group, _, setting = name.rpartition('/')
+    if setting not in TASK_SETTINGS:
+      group, setting = name, None
+    groups.setdefault(group, []).append((setting, base_dir, name))
+  estimates = {}
+  for runs in groups.values():
+    progress = {}  # setting -> (cases, cases left, seconds per case)
+    included = None
+    running = None
+    for setting, base_dir, name in runs:
+      metadata = evals_meta.get(name)
+      if not isinstance(metadata, dict):
+        continue
+      progress[setting] = _setting_progress(base_dir, metadata)
+      included = included or _settings_in_command(metadata.get('command'))
+      if running is None and progress[setting][1] > 0:
+        running = name
+    if running is None:
+      continue
+    seconds = 0.0
+    cases_left = 0
+    previous = None  # (cases, seconds per case) of the last setting with a pace
+    for setting, _, _ in runs:
+      if setting is not None and included and setting not in included:
+        continue
+      own = progress.get(setting)
+      source = progress.get(_PACE_SOURCE.get(setting))
+      if source is None or source[2] is None:
+        source = (previous[0], None, previous[1]) if previous else None
+      if own is not None:
+        _, left, pace = own
+      else:
+        # Not started: as many cases as the setting its pace comes from.
+        left = source[0] if source else None
+        pace = None
+      if pace is None and source is not None:
+        pace = source[2]
+      if left is None or (left and pace is None):
+        seconds = None
+        break
+      seconds += left * (pace or 0)
+      cases_left += left
+      if own is not None and own[2] is not None:
+        previous = (own[0], own[2])
+    if seconds is not None:
+      estimates[running] = {'seconds': round(seconds), 'cases': cases_left}
+  return estimates
+
+
 def _load_combined():
   """Load every eval dir and fold them into one dataset with namespaced
   columns. Conflicting run parameters across evals are intentionally NOT
@@ -986,6 +1122,9 @@ def get_data():
         'evals_meta': full_data.get('evals_meta', {}),
         'incomplete_runs': full_data.get('incomplete_runs', {}),
         'not_started_runs': full_data.get('not_started_runs', []),
+        # The time each running evaluation needs for its cases left, from
+        # the result files as they are at this load.
+        'time_left': _time_left(EVAL_DIRS, full_data.get('evals_meta', {})),
         # The page names the judge only when a run used another one.
         'default_verifier_model': DEFAULT_VERIFIER_MODEL,
     })

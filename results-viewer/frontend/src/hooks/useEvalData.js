@@ -24,6 +24,9 @@ export function useEvalData() {
   const [evalsMeta, setEvalsMeta] = useState({});
   const [defaultVerifierModel, setDefaultVerifierModel] = useState(null);
   const [notStartedRuns, setNotStartedRuns] = useState([]);
+  // run name -> {seconds, cases}: the time a running evaluation needs for its
+  // cases left, estimated by the server at each load.
+  const [timeLeft, setTimeLeft] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   // The state of the Refresh button: a load that is going, why the last one
@@ -50,6 +53,7 @@ export function useEvalData() {
     setEvalsMeta(payload.evals_meta || {});
     setDefaultVerifierModel(payload.default_verifier_model || null);
     setNotStartedRuns(payload.not_started_runs || []);
+    setTimeLeft(payload.time_left || {});
     setError(null);
     setLoadedAt(new Date());
     setDataVersion(version => version + 1);
@@ -80,5 +84,5 @@ export function useEvalData() {
     }
   }, [load]);
 
-  return { allData, setAllData, csvData, evalName, evalNames, modelsMeta, evalsMeta, defaultVerifierModel, notStartedRuns, loading, error, refresh, refreshing, refreshError, loadedAt, dataVersion };
+  return { allData, setAllData, csvData, evalName, evalNames, modelsMeta, evalsMeta, defaultVerifierModel, notStartedRuns, timeLeft, loading, error, refresh, refreshing, refreshError, loadedAt, dataVersion };
 }

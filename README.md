@@ -461,8 +461,11 @@ folder of a run that still has cases to score. Each case's result file is
 written when the case finishes. A case that a run has not finished is shown as
 "Not finished", in neutral colors, and is counted neither as a result nor as
 an error. The card of each run at the top of the page gives the number of such
-cases. A run that has not started is shown as an empty card, "Not started",
-and is loaded once its folder has results.
+cases. While a run is going, its card also estimates the time the evaluation
+needs for its cases left, in this and its later task settings, from the time
+per case so far; it is computed again at each load of the page. A run that has
+not started is shown as an empty card, "Not started", and is loaded once its
+folder has results.
 
 After the evaluation, or for another evaluation, start the viewer yourself:
 

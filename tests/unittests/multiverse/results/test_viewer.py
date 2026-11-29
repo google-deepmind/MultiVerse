@@ -16,6 +16,7 @@
 
 import contextlib
 import csv
+import datetime
 import io
 import json
 import os
@@ -1763,3 +1764,76 @@ class TestGroupsOfRuns(unittest.TestCase):
 
 if __name__ == "__main__":
   unittest.main()
+
+
+class TestTimeLeft(unittest.TestCase):
+  """The time an evaluation needs for its cases left, from its pace so far."""
+
+  START = 1_800_000_000  # an instant, in seconds since the epoch
+
+  def _setting(self, group, setting, cases, done, per_case, command):
+    folder = os.path.join(group, setting)
+    os.makedirs(folder)
+    run_ts = "20261129_160348_733985-9f7a50d8"
+    started = datetime.datetime.fromtimestamp(
+        self.START, datetime.timezone.utc
+    ).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+    with open(os.path.join(folder, "run_metadata.json"), "w") as f:
+      json.dump(
+          {
+              "declared_case_count": cases,
+              "command": command,
+              "runs": [{"run_ts": run_ts, "timestamp": started}],
+          },
+          f,
+      )
+    for index in range(done):
+      path = os.path.join(folder, f"{index:05d}_case{index}.{run_ts}.json")
+      with open(path, "w") as f:
+        f.write("{}")
+      finished = self.START + per_case * (index + 1)
+      os.utime(path, (finished, finished))
+
+  def _estimate(self, group):
+    dirs = v._expand_groups([group])
+    meta = {
+        v._eval_name_of(d): v._read_run_metadata(d)
+        for d in dirs
+        if v._run_started(d)
+    }
+    return v._time_left(dirs, meta)
+
+  def test_each_setting_at_its_own_pace_and_a_later_one_at_its_kind(self):
+    with tempfile.TemporaryDirectory() as root:
+      group = os.path.join(root, "demo")
+      command = "uv run multiverse eval --eval_name demo --settings ST MT MTIF"
+      self._setting(group, "ST", cases=2, done=2, per_case=60, command=command)
+      self._setting(group, "MT", cases=4, done=2, per_case=120, command=command)
+
+      # MT: 2 cases left at 120 s. MTIF has not started: as many cases as MT,
+      # at its pace. IF is not in the command.
+      self.assertEqual(
+          self._estimate(group), {"demo/MT": {"seconds": 720, "cases": 6}}
+      )
+
+  def test_no_estimate_without_a_finished_case_to_measure(self):
+    with tempfile.TemporaryDirectory() as root:
+      group = os.path.join(root, "demo")
+      self._setting(
+          group,
+          "ST",
+          cases=3,
+          done=0,
+          per_case=60,
+          command="uv run multiverse eval --eval_name demo",
+      )
+
+      self.assertEqual(self._estimate(group), {})
+
+  def test_a_finished_evaluation_has_no_estimate(self):
+    with tempfile.TemporaryDirectory() as root:
+      group = os.path.join(root, "demo")
+      command = "uv run multiverse eval --eval_name demo --settings ST"
+      self._setting(group, "ST", cases=2, done=2, per_case=60, command=command)
+
+      self.assertEqual(self._estimate(group), {})

@@ -25,7 +25,7 @@ import AnalyticsModal from './components/AnalyticsModal.jsx';
 
 export default function App() {
   const [theme, toggleTheme] = useTheme();
-  const { allData, setAllData, csvData, evalName, evalNames, modelsMeta, evalsMeta, defaultVerifierModel, notStartedRuns, loading, error, refresh, refreshing, refreshError, loadedAt, dataVersion } = useEvalData();
+  const { allData, setAllData, csvData, evalName, evalNames, modelsMeta, evalsMeta, defaultVerifierModel, notStartedRuns, timeLeft, loading, error, refresh, refreshing, refreshError, loadedAt, dataVersion } = useEvalData();
   const {
     visibleModels,
     effectiveVisibleModels,
@@ -155,6 +155,7 @@ export default function App() {
         modelsMeta={modelsMeta}
         evalsMeta={evalsMeta}
         notStartedRuns={notStartedRuns}
+        timeLeft={timeLeft}
         allData={allData}
         csvData={csvData}
         visibleModels={effectiveVisibleModels}

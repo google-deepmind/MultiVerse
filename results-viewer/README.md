@@ -56,7 +56,11 @@ filters, the search and the open case stay as they are, and the button says
 when the results on the page were loaded. A case that has no result file is shown with what the run's outcome
 report says about it. A case the run has not finished, because the run is
 still going or was stopped, is marked "Not finished" and is counted neither as
-a result nor as an error. Any other case without a result file is shown as an
+a result nor as an error. While the run is going, the card of the setting that
+is running also says about how long the evaluation needs for its cases left:
+each setting at the time per case of its latest run so far, and a setting that
+has not started at that of ST for IF and of MT for MTIF. It is estimated again
+at each load of the page. Any other case without a result file is shown as an
 error. The query of such a case is read from the task files of the run.
 
 The line beside the filters counts the samples listed and, over the visible
