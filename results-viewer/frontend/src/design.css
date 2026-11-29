@@ -256,14 +256,18 @@ main.has-detail .list-panel { flex-basis: clamp(300px, 28%, 400px); padding: 16p
 .chat-msg.msg-run-aborted { width: 95%; max-width: 95%; margin: 0 auto 1.5rem; padding: 10px 14px; border: 1px solid color-mix(in srgb, var(--danger) 45%, var(--border)); border-left-width: 4px; border-radius: 8px; background: color-mix(in srgb, var(--danger) 9%, var(--surface)); color: var(--text); font-size: 14px; }
 .msg-run-aborted-label { margin-bottom: 4px; color: var(--danger); font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 .msg-run-aborted-reason { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
-/* A hint of the annotator in a gold trajectory: a note across the column,
-   apart from the user's messages. */
-.chat-msg.msg-hint { width: 95%; max-width: 95%; margin: 0 auto 1rem; padding: 10px 14px; border: 1px dashed color-mix(in srgb, var(--accent) 55%, var(--border)); border-left: 4px solid var(--accent); border-radius: 8px; background: color-mix(in srgb, var(--accent) 7%, var(--surface)); color: var(--text); font-size: 14px; }
-.msg-hint-label { margin-bottom: 4px; color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+/* A hint of the annotator in a gold trajectory: a message in the text of the
+   other messages, set apart from the user's by its label and dashed border. */
+.chat-msg.msg-hint { width: 95%; max-width: 95%; margin: 0 auto 1rem; border: 1px dashed var(--border); background: transparent; color: var(--text); }
+.msg-hint-label { margin-bottom: 4px; color: var(--text-muted); font-size: 14px; }
 .tool-call { font-size: 13px; background: #10191c; border-color: var(--border); border-radius: 7px; }
 .tool-header, .tool-response-header { background: #213035; border-color: var(--border); padding: 9px 10px; font-size: 13px; }
-/* Arguments and responses wrap, so a long line reads without scrolling. */
-.tool-args, .tool-response { font-size: 13px; line-height: 1.55; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: hidden; }
+/* Arguments and responses wrap, so a long line reads without scrolling, and a
+   long one scrolls within a fixed height. */
+.tool-args, .tool-response { font-size: 13px; line-height: 1.55; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: hidden; max-height: 420px; overflow-y: auto; }
+/* Code in a message is set as the tool calls are. */
+.md-content pre { font-size: 13px; line-height: 1.55; }
+.md-content pre, .md-content pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
 .tool-name { color: var(--accent); }
 .json-tree { font-size: 13px; line-height: 1.6; }
 .gold-column { border-left-color: var(--warning); background: #23271f; }

@@ -15,6 +15,7 @@
 """Web viewer for evaluation results."""
 
 import argparse
+import ast
 import difflib
 import hashlib
 import io
@@ -23,6 +24,7 @@ import os
 import shlex
 import sys
 import tempfile
+import textwrap
 import threading
 import time
 
@@ -475,6 +477,54 @@ def _is_agent_message(step):
   return 'text' in step and step['text'].get('role') == 'AGENT'
 
 
+def _code_step_call(code_step):
+  """The tool call that a gold code step records, or None.
+
+  Many gold trajectories record each tool call as a code step: a
+  `# Function Call: <service>.<method>` comment, the call in Python syntax with
+  keyword arguments, and its output as JSON that holds the response under
+  `result`. The call is named as agents see the tool, `<service>_<method>`.
+  An argument that is not a Python literal is kept as its source text.
+
+  Args:
+    code_step: The `code` of the step, with `code` and `code_output`.
+
+  Returns:
+    (name, arguments, response), with response None when there is no output;
+    None when the code is not one call with keyword arguments.
+  """
+  try:
+    tree = ast.parse(textwrap.dedent(code_step.get('code') or ''))
+  except SyntaxError:
+    return None
+  if (
+      len(tree.body) != 1
+      or not isinstance(tree.body[0], ast.Expr)
+      or not isinstance(tree.body[0].value, ast.Call)
+  ):
+    return None
+  call = tree.body[0].value
+  if call.args or any(keyword.arg is None for keyword in call.keywords):
+    return None
+  arguments = {}
+  for keyword in call.keywords:
+    try:
+      arguments[keyword.arg] = ast.literal_eval(keyword.value)
+    except ValueError:
+      arguments[keyword.arg] = ast.unparse(keyword.value)
+  output = code_step.get('code_output')
+  response = output or None
+  if output:
+    try:
+      parsed = json.loads(output)
+    except ValueError:
+      parsed = output
+    if isinstance(parsed, dict) and set(parsed) == {'result'}:
+      parsed = parsed['result']
+    response = parsed
+  return ast.unparse(call.func).replace('.', '_'), arguments, response
+
+
 def _gold_to_chat_logs(gold, multiturn=False):
   """Adapt gold trajectory steps into ChatView's `logs` shape.
 
@@ -569,11 +619,29 @@ def _gold_to_chat_logs(gold, multiturn=False):
       started = True
     elif 'code' in step:
       c = step['code']
-      body = '```python\n' + (c.get('code') or '') + '\n```'
-      out = c.get('code_output')
-      if out:
-        body += '\n\n**Output:**\n```\n' + out + '\n```'
-      logs.append({'type': 'ai', 'data': {'content': body, 'tool_calls': []}})
+      call = _code_step_call(c)
+      if call is not None:
+        # Shown as a tool call, as the calls of the runs are.
+        name, arguments, response = call
+        call_id = f'gold-{counter}'
+        counter += 1
+        logs.append({
+            'type': 'ai',
+            'data': {
+                'content': '',
+                'tool_calls': [
+                    {'id': call_id, 'name': name, 'args': arguments}
+                ],
+            },
+        })
+        if response is not None:
+          responses.append({'id': call_id, 'response': response})
+      else:
+        body = '```python\n' + (c.get('code') or '') + '\n```'
+        out = c.get('code_output')
+        if out:
+          body += '\n\n**Output:**\n```\n' + out + '\n```'
+        logs.append({'type': 'ai', 'data': {'content': body, 'tool_calls': []}})
       started = True
     elif 'function_call' in step:
       fc = step['function_call']

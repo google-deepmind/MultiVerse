@@ -787,6 +787,41 @@ class TestGoldToChatLogs(unittest.TestCase):
         (e["type"], e["data"]["content"]) for e in logs if e["data"]["content"]
     ]
 
+  def test_code_step_is_shown_as_the_tool_call_it_records(self):
+    gold = {
+        "steps": [{
+            "code": {
+                "code": (
+                    "# Function Call: githut.search_repositories\n"
+                    'githut.search_repositories(\n    query="sdk",\n'
+                    "    page=1,\n    owner=None\n)"
+                ),
+                "code_output": '{\n  "result": "{\'items\': []}"\n}',
+            }
+        }]
+    }
+    logs = v._gold_to_chat_logs(gold)
+
+    self.assertEqual(
+        logs[0]["data"]["tool_calls"],
+        [{
+            "id": "gold-0",
+            "name": "githut_search_repositories",
+            "args": {"query": "sdk", "page": 1, "owner": None},
+        }],
+    )
+    self.assertEqual(
+        logs[-1]["function_calls"],
+        [{"id": "gold-0", "response": "{'items': []}"}],
+    )
+
+  def test_code_step_that_is_not_one_call_stays_code(self):
+    gold = {"steps": [{"code": {"code": "# f(x=1)", "code_output": ""}}]}
+    logs = v._gold_to_chat_logs(gold)
+
+    self.assertEqual(logs[0]["data"]["tool_calls"], [])
+    self.assertIn("```python", logs[0]["data"]["content"])
+
   def test_user_step_after_a_tool_response_is_a_hint(self):
     steps = [
         {"text": {"content": "USER_QUERY:\nreply", "role": "USER"}},
