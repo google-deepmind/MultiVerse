@@ -1775,9 +1775,7 @@ class TestTimeLeft(unittest.TestCase):
     folder = os.path.join(group, setting)
     os.makedirs(folder)
     run_ts = "20261129_160348_733985-9f7a50d8"
-    started = datetime.datetime.fromtimestamp(
-        self.START, datetime.timezone.utc
-    ).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+    started = self._started()
     with open(os.path.join(folder, "run_metadata.json"), "w") as f:
       json.dump(
           {
@@ -1793,6 +1791,11 @@ class TestTimeLeft(unittest.TestCase):
         f.write("{}")
       finished = self.START + per_case * (index + 1)
       os.utime(path, (finished, finished))
+
+  def _started(self):
+    return datetime.datetime.fromtimestamp(
+        self.START, datetime.timezone.utc
+    ).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
   def _estimate(self, group):
     dirs = v._expand_groups([group])
@@ -1813,7 +1816,15 @@ class TestTimeLeft(unittest.TestCase):
       # MT: 2 cases left at 120 s. MTIF has not started: as many cases as MT,
       # at its pace. IF is not in the command.
       self.assertEqual(
-          self._estimate(group), {"demo/MT": {"seconds": 720, "cases": 6}}
+          self._estimate(group),
+          {
+              "demo/MT": {
+                  "seconds": 720,
+                  "cases": 6,
+                  # The start of the evaluation's first invocation.
+                  "started_at": self._started(),
+              }
+          },
       )
 
   def test_no_estimate_without_a_finished_case_to_measure(self):

@@ -180,7 +180,7 @@ button, a, input, select, [role="button"] { -webkit-tap-highlight-color: transpa
 .samples-summary strong { margin-right: -6px; color: var(--text); font-size: 15px; font-weight: 500; }
 .samples-count { margin-right: 3px; }
 .samples-outcome { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
-.samples-divider { color: var(--border); }
+.samples-divider { color: var(--text-muted); }
 .legend-swatch { display: inline-block; height: 7px; width: 7px; border-radius: 2px; }
 main#sample-list { min-height: 0; padding: 0; margin: 0; max-width: none; }
 .list-panel { padding: 16px 28px 28px; }

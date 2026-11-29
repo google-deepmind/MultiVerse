@@ -840,9 +840,11 @@ def _time_left(eval_dirs, evals_meta):
   `_setting_progress`), or of `_PACE_SOURCE` or the setting before it while it
   has none.
 
-  Returns {run name: {'seconds', 'cases'}}, keyed by the started setting that
-  has cases left; an evaluation without one, or without a pace for some case
-  left, has no estimate.
+  Returns {run name: {'seconds', 'cases', 'started_at'}}, keyed by the
+  started setting that has cases left; `started_at` is the start of the
+  evaluation's first invocation, as its run metadata writes it. An evaluation
+  without such a setting, or without a pace for some case left, has no
+  estimate.
   """
   groups = {}
   for base_dir in eval_dirs:
@@ -856,11 +858,17 @@ def _time_left(eval_dirs, evals_meta):
     progress = {}  # setting -> (cases, cases left, seconds per case)
     included = None
     running = None
+    started = None  # (seconds, text) of the first invocation's start
     for setting, base_dir, name in runs:
       metadata = evals_meta.get(name)
       if not isinstance(metadata, dict):
         continue
       progress[setting] = _setting_progress(base_dir, metadata)
+      for run in metadata.get('runs') or []:
+        text = run.get('timestamp') if isinstance(run, dict) else None
+        at = _utc_seconds(text)
+        if at is not None and (started is None or at < started[0]):
+          started = (at, text)
       included = included or _settings_in_command(metadata.get('command'))
       if running is None and progress[setting][1] > 0:
         running = name
@@ -892,7 +900,11 @@ def _time_left(eval_dirs, evals_meta):
       if own is not None and own[2] is not None:
         previous = (own[0], own[2])
     if seconds is not None:
-      estimates[running] = {'seconds': round(seconds), 'cases': cases_left}
+      estimates[running] = {
+          'seconds': round(seconds),
+          'cases': cases_left,
+          'started_at': started[1] if started else None,
+      }
   return estimates
 
 

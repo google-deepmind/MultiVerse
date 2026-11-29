@@ -462,10 +462,10 @@ written when the case finishes. A case that a run has not finished is shown as
 "Not finished", in neutral colors, and is counted neither as a result nor as
 an error. The card of each run at the top of the page gives the number of such
 cases. While a run is going, the line of counts above the samples ends with
-the time the evaluation needs to finish all its settings, estimated from the
-time per case so far; it is computed again at each load of the page. A run that has
-not started is shown as an empty card, "Not started", and is loaded once its
-folder has results.
+the start of the evaluation, the time it needs to finish all its settings, and
+when it would end, estimated from the time per case so far and again at each
+load of the page. A run that has not started is shown as an empty card, "Not
+started", and is loaded once its folder has results.
 
 After the evaluation, or for another evaluation, start the viewer yourself:
 

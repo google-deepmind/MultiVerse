@@ -25,6 +25,11 @@ function formatDuration(seconds) {
   return hours > 0 ? `${hours} h ${minutes % 60} min` : `${minutes} min`;
 }
 
+// A time of day with its date, in the reader's time zone: "Nov 29, 10:01".
+function formatTime(date) {
+  return date.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
 export default function StickyControls({
   showFailedOnly,
   showDivergencesOnly,
@@ -245,13 +250,15 @@ export default function StickyControls({
           {/* The time each running evaluation needs for its cases left, as
               the server estimated it at this load. */}
           {estimates.length > 0 && <span className="samples-divider" aria-hidden="true">|</span>}
-          {estimates.map(([run, { seconds, cases }]) => (
+          {estimates.map(([run, { seconds, cases, started_at: startedAt }]) => (
             <span
               key={run}
               className="samples-outcome"
               title={`${run}: estimated from the evaluation so far, at this load. ${cases} cases left in this and its later task settings, each at the time per case of its setting's latest run; a setting that has not started at that of ST for IF and of MT for MTIF. Load the page again to update it.`}
             >
-              {estimates.length > 1 && `${run.split('/')[0]}: `}About {formatDuration(seconds)} left for all settings
+              {estimates.length > 1 && `${run.split('/')[0]}: `}
+              {startedAt && `Started ${formatTime(new Date(startedAt))} · `}
+              About {formatDuration(seconds)} left in total · Ends about {formatTime(new Date(Date.now() + seconds * 1000))}
             </span>
           ))}
         </span>
