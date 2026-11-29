@@ -156,11 +156,11 @@ class TaskRuntimePreparer:
       task_id = dataset.get("task_id", "")
       evaluation_data["sample_id"] = dataset.get("sample_id", task_id)
 
-      # Keep the saved-result gold_diff contract while reading canonical tasks.
+      # Keep the saved-result gold_db_diff contract while reading canonical tasks.
       reference_db_diff = dataset.get("verification", {}).get(
           "gold_db_diff", ""
       )
-      evaluation_data["gold_diff"] = (
+      evaluation_data["gold_db_diff"] = (
           json.loads(reference_db_diff) if reference_db_diff else {}
       )
 
@@ -168,7 +168,7 @@ class TaskRuntimePreparer:
 
       # Check if thinking was used based on model configuration
       model_info = get_model_configuration(self.model_name)
-      evaluation_data["with_thinking"] = model_info.supports_thinking
+      evaluation_data["agent_model_supports_thinking"] = model_info.supports_thinking
 
       print("Modules: ", modules)
 

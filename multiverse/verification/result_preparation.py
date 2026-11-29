@@ -85,11 +85,11 @@ def prepare_inference_inputs(eval_data: Dict[str, Any]) -> None:
 
   if (
       eval_data.get("initial_db_state") is not None
-      and eval_data.get("gold_diff") is not None
+      and eval_data.get("gold_db_diff") is not None
   ):
     # The UI uses this for initial/golden/actual three-way diffs.
-    eval_data["gold_final"] = DiffCalculator.apply_diff(
-        eval_data["initial_db_state"], eval_data["gold_diff"]
+    eval_data["gold_final_db_state"] = DiffCalculator.apply_diff(
+        eval_data["initial_db_state"], eval_data["gold_db_diff"]
     )
 
 
@@ -293,9 +293,9 @@ def _authoritative_scoring_context(
     if raw_gold_diff:
       if not isinstance(raw_gold_diff, str):
         raise TypeError("gold_db_diff must be encoded JSON")
-      gold_diff = json.loads(raw_gold_diff)
+      gold_db_diff = json.loads(raw_gold_diff)
     else:
-      gold_diff = {}
+      gold_db_diff = {}
   except (
       AttributeError,
       KeyError,
@@ -315,5 +315,5 @@ def _authoritative_scoring_context(
       "rubrics": prepared.rubrics,
       "reference_response": verification.get("reference_response", None),
       "multiturn_info": prepared.multiturn_information or "",
-      "gold_diff": gold_diff,
+      "gold_db_diff": gold_db_diff,
   }

@@ -130,7 +130,7 @@ def test_canary_does_not_change_model_inputs(
   assert results[1]["reference_response"] == "Done"
   assert results[1]["available_services"] == ["slick"]
   assert results[1]["assertion_code"] == "assert final"
-  assert results[1]["gold_diff"] == {"message": "sent"}
+  assert results[1]["gold_db_diff"] == {"message": "sent"}
   assert CANARY not in json.dumps([runtimes, results])
   if multiturn:
     briefing = runtimes[1]["multi_turn_configuration"][
@@ -204,7 +204,7 @@ def test_canary_of_a_result_record_stays_out_of_verifier_requests(monkeypatch):
       ],
       "initial_db_state": {"slick": {"messages": []}},
       "final_db_state": {"slick": {"messages": ["sent"]}},
-      "gold_diff": {"message": "sent"},
+      "gold_db_diff": {"message": "sent"},
       "reference_response": "Done",
       "final_response_text": "The update is sent",
       "developer_instruction_text": "Use the chosen channel.",

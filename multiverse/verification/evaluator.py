@@ -900,7 +900,7 @@ class Evaluator:
             - logs: The execution logs
             - initial_state: Initial database state (optional)
             - final_state: Final database state (optional)
-            - gold_final: Golden final state (optional)
+            - gold_final_db_state: Golden final state (optional)
         row_index: Row index for logging purposes (optional)
         model_diff: Diff already computed from these states in this voting
             invocation; persisted diffs must not be supplied here.
@@ -947,7 +947,7 @@ class Evaluator:
       has_database_data = (
           "initial_db_state" in model_data
           and "final_db_state" in model_data
-          and "gold_diff" in model_data
+          and "gold_db_diff" in model_data
       )
 
       if has_database_data:
@@ -958,7 +958,7 @@ class Evaluator:
 
         model_data["db_diff"] = model_diff
 
-        golden_diff = model_data["gold_diff"]
+        golden_diff = model_data["gold_db_diff"]
 
         # Run the database evaluation; catch errors per-rater.
         try:

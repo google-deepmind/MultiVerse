@@ -1688,8 +1688,8 @@ def _annotate_alignment(
   return aligned
 
 
-def _build_three_way_rows(initial_db, gold_final, final_db, db_diff, gold_diff):
-  """Join db_diff and gold_diff by path and produce per-line-aligned rows.
+def _build_three_way_rows(initial_db, gold_final_db_state, final_db, db_diff, gold_db_diff):
+  """Join db_diff and gold_db_diff by path and produce per-line-aligned rows.
 
   Categories (path-level):
     - match:        agent-actual matches golden
@@ -1699,17 +1699,17 @@ def _build_three_way_rows(initial_db, gold_final, final_db, db_diff, gold_diff):
   """
   if isinstance(db_diff, str):
     db_diff = json.loads(db_diff) if db_diff.strip() else []
-  if isinstance(gold_diff, str):
-    gold_diff = json.loads(gold_diff) if gold_diff.strip() else []
+  if isinstance(gold_db_diff, str):
+    gold_db_diff = json.loads(gold_db_diff) if gold_db_diff.strip() else []
   if not isinstance(db_diff, list):
     db_diff = []
-  if not isinstance(gold_diff, list):
-    gold_diff = []
+  if not isinstance(gold_db_diff, list):
+    gold_db_diff = []
 
   by_path = {}
   for entry in db_diff:
     by_path.setdefault(tuple(entry['path']), {})['actual'] = entry
-  for entry in gold_diff:
+  for entry in gold_db_diff:
     by_path.setdefault(tuple(entry['path']), {})['golden'] = entry
 
   rows = []
@@ -1717,7 +1717,7 @@ def _build_three_way_rows(initial_db, gold_final, final_db, db_diff, gold_diff):
     pair = by_path[path]
     initial = _lookup_path(initial_db, path)
     golden = (
-        _lookup_path(gold_final, path) if gold_final is not None else _MISSING
+        _lookup_path(gold_final_db_state, path) if gold_final_db_state is not None else _MISSING
     )
     actual = _lookup_path(final_db, path)
 
@@ -1782,15 +1782,15 @@ def db_diff_view(sample_id):
 
   initial_db = content.get('initial_db_state') or {}
   final_db = content.get('final_db_state') or {}
-  gold_final = content.get('gold_final')
+  gold_final_db_state = content.get('gold_final_db_state')
   db_diff = content.get('db_diff') or '[]'
-  gold_diff = content.get('gold_diff') or '[]'
+  gold_db_diff = content.get('gold_db_diff') or '[]'
 
   rows = _build_three_way_rows(
-      initial_db, gold_final, final_db, db_diff, gold_diff
+      initial_db, gold_final_db_state, final_db, db_diff, gold_db_diff
   )
-  has_gold_final = gold_final is not None
-  has_gold_diff = bool(gold_diff and gold_diff != '[]' and gold_diff != {})
+  has_gold_final = gold_final_db_state is not None
+  has_gold_diff = bool(gold_db_diff and gold_db_diff != '[]' and gold_db_diff != {})
 
   return render_template(
       'db_diff_3way.html',

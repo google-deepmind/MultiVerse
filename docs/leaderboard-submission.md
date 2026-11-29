@@ -361,7 +361,7 @@ It also holds `action_model_behavior`: the settings of the agent model from
 the inference identity of the result file, as listed under
 [run settings](#run-settings). Every other field of a result file is left out,
 among them the database states (`initial_db_state`, `final_db_state`,
-`gold_final`), the fields copied from the task, and the identity records.
+`gold_final_db_state`), the fields copied from the task, and the identity records.
 
 Of each message in `trajectory` the archive keeps `content`, and for a model
 message `tool_calls` (`id`, `name`, `args`), `usage_metadata` and

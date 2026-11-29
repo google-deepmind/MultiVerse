@@ -82,7 +82,7 @@ def test_votes_reuse_computed_diff_with_fresh_evaluators(retry_first_vote):
       "trajectory": [],
       "initial_db_state": {"value": 1},
       "final_db_state": {"value": 2},
-      "gold_diff": [],
+      "gold_db_diff": [],
       "db_diff": "stale persisted diff",
   }
   expected_diff = [{"path": ["value"], "d1_content": 1, "d2_content": 2}]
@@ -664,7 +664,7 @@ def test_context_limit_is_typed_unresolved_not_a_false_verdict():
       "trajectory": [],
       "initial_db_state": {},
       "final_db_state": {},
-      "gold_diff": [],
+      "gold_db_diff": [],
   }
   failure = {}
   with (
@@ -813,7 +813,7 @@ def test_single_pass_does_not_call_rubric_rater_when_not_applicable():
       "trajectory": [],
       "initial_db_state": {},
       "final_db_state": {},
-      "gold_diff": [],
+      "gold_db_diff": [],
       "developer_instructions": [
           {"rubrics": [{"rubric": "disabled", "applicable": False}]}
       ],
@@ -837,7 +837,7 @@ def test_single_pass_rejects_missing_applicable_rubric_verdict():
       "trajectory": [],
       "initial_db_state": {},
       "final_db_state": {},
-      "gold_diff": [],
+      "gold_db_diff": [],
       **_applicable_rubric(),
   }
   with (

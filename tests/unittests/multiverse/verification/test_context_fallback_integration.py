@@ -272,7 +272,7 @@ def _inputs():
       "trajectory": [],
       "initial_db_state": {},
       "final_db_state": {},
-      "gold_diff": [],
+      "gold_db_diff": [],
       "reference_response": "Answer",
   }
 

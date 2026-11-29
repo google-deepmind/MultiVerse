@@ -22,8 +22,8 @@ evaluation_data = {
     "trajectory": None,
     "initial_db_state": None,
     "final_db_state": None,
-    "gold_diff": None,
-    "gold_final": None,
+    "gold_db_diff": None,
+    "gold_final_db_state": None,
     "reference_response": None,
     # Agent's final response text, compared against reference_response by
     # the final response verifier in the post-hoc evaluation phase.
@@ -44,7 +44,7 @@ evaluation_data = {
     # Wall-clock minutes spent in user-sim/action-agent work. Measurement only;
     # evaluation/assertion time is excluded and no score is time-capped.
     "time_taken_minutes": None,
-    "with_thinking": False,
+    "agent_model_supports_thinking": False,
     "verifier_dblevel_result": None,
     "verifier_dblevel_error": None,
     "verifier_final_response_result": None,

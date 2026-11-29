@@ -50,7 +50,7 @@ class TestEvaluatorInstructionInjection(unittest.TestCase):
         "developer_instruction_text": instruction,
         "initial_db_state": {"a": 1},
         "final_db_state": {"a": 2},
-        "gold_diff": {},
+        "gold_db_diff": {},
     }
 
     # Act

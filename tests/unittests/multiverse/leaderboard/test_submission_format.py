@@ -391,7 +391,7 @@ def test_trajectory_record_drops_the_database_states_and_the_task_copies():
   for field in (
       "initial_db_state",
       "final_db_state",
-      "gold_final",
+      "gold_final_db_state",
       "query",
       "case_description",
       "rubrics",

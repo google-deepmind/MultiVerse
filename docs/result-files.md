@@ -110,7 +110,7 @@ version of the format described here (currently `1`).
 | `developer_instructions`, `developer_instruction_text` | The developer instructions with their rubrics, and their text; `null` for a task without them |
 | `case_description` | The expected outcome of the task |
 | `available_services` | Lowercase connector names, such as `["gridwell_mail", "slick"]` |
-| `rubrics`, `assertion_code`, `reference_response`, `gold_diff` | What the verifiers check against: the rubrics by verifier, the final assertions, the reference final response (empty when the task has none) and the reference database changes |
+| `rubrics`, `assertion_code`, `reference_response`, `gold_db_diff` | What the verifiers check against: the rubrics by verifier, the final assertions, the reference final response (empty when the task has none) and the reference database changes |
 | **The run** | |
 | `trajectory` | The trajectory. See below |
 | `final_response_text` | The agent's final response |
@@ -119,12 +119,12 @@ version of the format described here (currently `1`).
 | `agent_token_usage`, `user_simulator_token_usage`, `verifier_token_usage` | Tokens of the model calls of the agent, of the user simulator and of the verifiers, each on its own. See [token usage](../README.md#token-usage) |
 | `time_taken_minutes` | Minutes spent by the agent and the user simulator, without scoring |
 | `model_call_timeout_seconds` | The limit on one request to a model that the case ran under, in seconds (`--model_call_timeout_seconds`) |
-| `with_thinking`, `developer_instruction_placement`, `developer_instruction_injection` | Whether the model supports reasoning, which message carried the developer instructions, and, for an end-user harness, the evidence that they reached its system prompt |
+| `agent_model_supports_thinking`, `developer_instruction_placement`, `developer_instruction_injection` | Whether the model supports reasoning, which message carried the developer instructions, and, for an end-user harness, the evidence that they reached its system prompt |
 | `skipped`, `skip_kind`, `skip_reason`, `failure_disposition` | Present on a skipped case: an infrastructure or security failure, which is not a model failure |
 | **Database states** | |
 | `initial_db_state`, `final_db_state` | The databases of the services before and after the run |
 | `db_diff` | The changes the agent made, as a JSON list in a string |
-| `gold_final` | The initial state with the reference changes applied |
+| `gold_final_db_state` | The initial state with the reference changes applied |
 | **Scores** | |
 | `final_assertion_outcome`, `final_assertion_errors`, `assertion_failing_line`, `setup_errors` | The verdict of the final assertions and, when they fail, why |
 | `verifier_dimension_status` | For each verifier: `scored`, `not_applicable` or `error` |

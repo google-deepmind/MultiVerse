@@ -46,7 +46,7 @@ class TestRubricRouting(unittest.TestCase):
         },
         "initial_db_state": {"a": 1},
         "final_db_state": {"a": 2},
-        "gold_diff": {},
+        "gold_db_diff": {},
     })
 
     call_args = evaluator.evaluate_database_level.call_args
@@ -71,7 +71,7 @@ class TestRubricRouting(unittest.TestCase):
         "trajectory": "test logs",
         "initial_db_state": {"a": 1},
         "final_db_state": {"a": 2},
-        "gold_diff": {},
+        "gold_db_diff": {},
     })
 
     self.assertEqual(evaluator.evaluate_database_level.call_args.args[3], "")
@@ -107,7 +107,7 @@ class TestRubricRouting(unittest.TestCase):
         },
         "initial_db_state": {"mail": {"thread": "2:00 and roast"}},
         "final_db_state": {"mail": {"reply": "See you at 2:00"}},
-        "gold_diff": {},
+        "gold_db_diff": {},
     })
 
     call_args = evaluator.evaluate_database_level.call_args.args
@@ -137,7 +137,7 @@ class TestRubricRouting(unittest.TestCase):
         "rubrics": {"TRACE": [], "DB": [], "FINAL_RESPONSE": []},
         "initial_db_state": {"a": 1},
         "final_db_state": {"a": 2},
-        "gold_diff": {},
+        "gold_db_diff": {},
     })
 
     self.assertEqual(

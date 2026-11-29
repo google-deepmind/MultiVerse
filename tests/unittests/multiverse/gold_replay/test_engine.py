@@ -512,7 +512,7 @@ def test_worker_persists_synthetic_success_and_failure_without_models(
   def prepare(*_a, **kwargs):
     assert kwargs["agent_type"] == "gold_replay"
     evaluation_state.evaluation_data.update(
-        query="Synthetic unit test", rubrics=[], gold_diff=[]
+        query="Synthetic unit test", rubrics=[], gold_db_diff=[]
     )
     return runtime
 

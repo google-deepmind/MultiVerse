@@ -210,7 +210,7 @@ class TestLazyResultLoading(unittest.TestCase):
         ],
         "initial_db_state": {"large": ["source state"] * 1000},
         "final_db_state": {"large": ["changed state"] * 1000},
-        "gold_final": {"large": ["gold state"] * 1000},
+        "gold_final_db_state": {"large": ["gold state"] * 1000},
         "number_of_model_calls": 4,
         "number_of_tool_calls": 2,
         "termination_reason": "completed",
@@ -961,7 +961,7 @@ class TestDbDiffView(unittest.TestCase):
     })
 
     self.assertEqual(response.status_code, 200)
-    # Arguments: initial, gold_final, final, db_diff, gold_diff.
+    # Arguments: initial, gold_final_db_state, final, db_diff, gold_db_diff.
     self.assertEqual(build_rows.call_args.args[3], "newer-run-diff")
 
   def test_missing_result_is_404(self):

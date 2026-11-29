@@ -250,7 +250,7 @@ def result_record(task_id, position=1, *, reference=REFERENCE, **fields):
       # Database states, which an archive leaves out.
       "initial_db_state": {"mail": {"sent": []}},
       "final_db_state": {"mail": {"sent": ["note"]}},
-      "gold_final": {"mail": {"sent": ["note"]}},
+      "gold_final_db_state": {"mail": {"sent": ["note"]}},
       "db_diff": '[{"path": ["mail", "sent", 0]}]',
       "trajectory": trajectory(),
       "final_response_text": "The note is sent.",

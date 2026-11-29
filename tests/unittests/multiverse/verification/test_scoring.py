@@ -796,8 +796,8 @@ class TestSaveInferenceResult(unittest.TestCase):
           }],
           "initial_db_state": {"a": 1},
           "final_db_state": {"a": 2},
-          # gold_diff omitted — the DiffCalculator format isn't this test's
-          # subject, and without it preparation skips gold_final.
+          # gold_db_diff omitted — the DiffCalculator format isn't this test's
+          # subject, and without it preparation skips gold_final_db_state.
       }
       with patch.dict(os.environ, {"MULTIVERSE_RUN_TS": "20260101_000000"}):
         out = save_inference_result(
@@ -1046,7 +1046,7 @@ class TestRunVerifiers(unittest.TestCase):
               "trajectory": [{"execution_successful": True}],
               "initial_db_state": {"x": 1},
               "final_db_state": {"x": 2},
-              "gold_diff": [],
+              "gold_db_diff": [],
               # A stored file may carry no per-sample provenance. Scoring
               # must preserve that uncertainty rather than stamping the
               # current runtime identity onto the stored run.
@@ -1320,7 +1320,7 @@ class TestMajorityVoting(unittest.TestCase):
         "trajectory": [],
         "initial_db_state": {},
         "final_db_state": {},
-        "gold_diff": {},
+        "gold_db_diff": {},
         "developer_instructions": [
             {"rubrics": [{"rubric": "Do X", "applicable": True}]}
         ],
@@ -1362,7 +1362,7 @@ class TestMajorityVoting(unittest.TestCase):
         "trajectory": [],
         "initial_db_state": {},
         "final_db_state": {},
-        "gold_diff": {},
+        "gold_db_diff": {},
         "reference_response": "expected",
         "developer_instructions": [
             {"rubrics": [{"rubric": "Do X", "applicable": True}]}
@@ -1404,7 +1404,7 @@ class TestMajorityVoting(unittest.TestCase):
         "trajectory": [],
         "initial_db_state": {},
         "final_db_state": {},
-        "gold_diff": {},
+        "gold_db_diff": {},
         "reference_response": "Sent",
         "final_response_text": "Done",
         "developer_instruction_text": "Name the destination.",
@@ -1929,7 +1929,7 @@ class TestScoringContextPersistenceAndRehydration(unittest.TestCase):
               "rubrics": {"DB": [], "TRACE": [], "FINAL_RESPONSE": []},
               "reference_response": None,
               "multiturn_info": "forged context",
-              "gold_diff": {"forged": True},
+              "gold_db_diff": {"forged": True},
           },
       ):
         with self.subTest(staged=bool(staged)):
@@ -1958,7 +1958,7 @@ class TestScoringContextPersistenceAndRehydration(unittest.TestCase):
               "authoritative follow-up goal", eval_data["multiturn_info"]
           )
           self.assertEqual(
-              eval_data["gold_diff"], {"gridwell_mail": {"created": ["m1"]}}
+              eval_data["gold_db_diff"], {"gridwell_mail": {"created": ["m1"]}}
           )
 
   def test_strict_scoring_fails_closed_when_source_is_unavailable(self):

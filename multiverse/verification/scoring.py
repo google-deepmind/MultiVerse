@@ -473,7 +473,7 @@ def _run_verifiers_inplace(
       eval_data.get("trajectory") is not None
       and eval_data.get("initial_db_state") is not None
       and eval_data.get("final_db_state") is not None
-      and eval_data.get("gold_diff") is not None
+      and eval_data.get("gold_db_diff") is not None
   ):
     _raise_if_scoring_cancelled(cancel_event)
     result = llm_evaluator.evaluate_model_data(
