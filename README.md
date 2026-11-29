@@ -913,8 +913,7 @@ Task data follows the [task data format](docs/task-data-format.md). Every task
 carries a `contamination_canary`, and every result record carries the canary
 of its task: tasks and results should be excluded from training corpora. Every
 Python file of an API release carries a different marker, the tool canary, in
-a comment. It asks for no exclusion and makes training on the tool code
-detectable. Preserve the canaries when redistributing data, results, or API
+a comment. It makes training on the tool code detectable. Preserve the canaries when redistributing data, results, or API
 files; the [canary notice](CANARY.md) describes both. Evaluation keeps the
 canaries of tasks and results out of agent, user simulator, and verifier
 inputs.
