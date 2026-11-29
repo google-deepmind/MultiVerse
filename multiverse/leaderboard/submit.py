@@ -103,10 +103,16 @@ def build_submission(
     model_url: str,
     model_id: str | None = None,
     submitter_url: str | None = None,
+    method: str | None = None,
+    method_url: str | None = None,
     today: str | None = None,
     progress=None,
 ) -> tuple[dict | None, dict[str, bytes], run_folders.Collected]:
   """Read the evaluations of one model into a score file and its members.
+
+  `method` names the agent of the submitter's own around the model (a loop,
+  a prompting scheme), and `method_url` a page about it; the entry is then
+  "<model> w/ <method>" under the harness the runs used.
 
   Returns (None, {}, collected) when the evaluations cannot be submitted;
   `collected.errors` then says why.
@@ -134,9 +140,25 @@ def build_submission(
         f" underscores; {model_id!r} is none. Pass one with --model_id"
     )
     return None, {}, collected
+  method_entry = None
+  if method is not None:
+    method_entry = {"id": fmt.model_id_of(method), "name": method}
+    if method_url:
+      method_entry["url"] = method_url
+    if not fmt.is_model_id(method_entry["id"]):
+      collected.errors.append(
+          "the method needs a name with ASCII letters or digits, from which"
+          f" its identifier is made; {method!r} has none"
+      )
+      return None, {}, collected
+  elif method_url:
+    collected.errors.append("--method_url needs --method")
+    return None, {}, collected
+  method_id = method_entry["id"] if method_entry else None
   collected.errors += fmt.check_entry({
-      "id": fmt.entry_id_of(model_id, fmt.BARE_HARNESS),
+      "id": fmt.entry_id_of(model_id, fmt.BARE_HARNESS, method_id),
       "model": model,
+      **({"method": method_entry} if method_entry else {}),
       "harness": fmt.BARE_HARNESS,
       "submitter": submitter_entry,
       "submitted_on": submitted_on,
@@ -196,8 +218,9 @@ def build_submission(
       "release": reference["release"],
       "split": reference["split"],
       "entry": {
-          "id": fmt.entry_id_of(model_id, harness),
+          "id": fmt.entry_id_of(model_id, harness, method_id),
           "model": model,
+          **({"method": method_entry} if method_entry else {}),
           "harness": harness,
           "submitter": submitter_entry,
           "submitted_on": submitted_on,
@@ -340,7 +363,8 @@ class _Events(ProgressPipe):
         release=document["release"],
         split=document["split"],
         entry_id=entry["id"],
-        model=entry["model"],
+        # The name of the entry's row: "<model> w/ <method>" with a method.
+        model={**entry["model"], "name": fmt.entry_name(entry)},
         harness=None if harness == fmt.BARE_HARNESS else harness,
         submitter=entry["submitter"]["name"],
         summary=document["summary"],
@@ -428,6 +452,18 @@ def _parser() -> argparse.ArgumentParser:
   )
   parser.add_argument("--submitter_url", help="Public page of the submitter.")
   parser.add_argument(
+      "--method",
+      help=(
+          "Name of your own agent around the model, such as a loop or a"
+          " prompting scheme, if the runs used one. The entry is then shown as"
+          " '<model> w/ <method>' under the harness the runs used."
+      ),
+  )
+  parser.add_argument(
+      "--method_url",
+      help="Public page about the method (https), such as its paper or code.",
+  )
+  parser.add_argument(
       "--output",
       help=(
           "Folder for the score file and the trajectory archive. Default:"
@@ -477,6 +513,8 @@ def main(argv: list[str] | None = None) -> int:
       model_id=args.model_id,
       model_url=args.model_url,
       submitter_url=args.submitter_url,
+      method=args.method,
+      method_url=args.method_url,
       progress=read,
   )
   if not_evaluations:

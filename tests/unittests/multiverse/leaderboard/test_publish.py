@@ -719,6 +719,20 @@ def test_pull_request_body_ends_with_the_boxes_the_submitter_ticks(valid):
   assert body.endswith(f"- [ ] {publish.CONFIRMATIONS[-1]}\n")
 
 
+def test_pull_request_body_names_the_method(valid):
+  document, _ = valid
+  assert "| Method |" not in publish.pull_request_body(document)
+
+  document["entry"]["method"] = {"id": "my_loop", "name": "My Loop"}
+  assert "| Method | My Loop |" in publish.pull_request_body(document)
+
+  document["entry"]["method"]["url"] = "https://example.org/my-loop"
+  assert (
+      "| Method | My Loop (https://example.org/my-loop) |"
+      in publish.pull_request_body(document)
+  )
+
+
 def test_the_pull_request_names_the_tasks_that_were_run_again(valid):
   document, _ = valid
   first, second = sorted(document["tasks"])[:2]

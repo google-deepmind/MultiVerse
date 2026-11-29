@@ -217,9 +217,31 @@ def model_id_of(name: str) -> str:
   return re.sub(r"[^a-z0-9]+", "_", str(name).lower()).strip("_")
 
 
-def entry_id_of(model_id: str, harness: str) -> str:
-  """Return the identifier of an entry: a model under a harness."""
-  return f"{model_id}-{harness}"
+def entry_model_id_of(model_id: str, method_id: str | None = None) -> str:
+  """Return the identifier of an entry's row: the model, with its method."""
+  return f"{model_id}_w_{method_id}" if method_id else model_id
+
+
+def entry_id_of(
+    model_id: str, harness: str, method_id: str | None = None
+) -> str:
+  """Return the identifier of an entry: a model, with its method, under a harness."""
+  return f"{entry_model_id_of(model_id, method_id)}-{harness}"
+
+
+def entry_model_id(entry: dict) -> str:
+  """Return the identifier of the row of an entry on the leaderboard."""
+  method = entry.get("method")
+  return entry_model_id_of(
+      entry["model"]["id"], method["id"] if method else None
+  )
+
+
+def entry_name(entry: dict) -> str:
+  """Return the name of the row of an entry: "<model> w/ <method>"."""
+  method = entry.get("method")
+  name = entry["model"]["name"]
+  return f"{name} w/ {method['name']}" if method else name
 
 
 def score_file_path(release: str, entry_id: str) -> str:
@@ -715,11 +737,30 @@ def _check_entry(entry: Any, errors: list[str]) -> None:
       entry,
       "entry",
       ("id", "model", "harness", "submitter", "submitted_on"),
-      (),
+      ("method",),
       errors,
   ):
     return
   model, submitter = entry["model"], entry["submitter"]
+  # The agent of the submitter's own around the model, where there is one.
+  method = entry.get("method")
+  method_id = None
+  if method is not None and _keys(
+      method, "entry.method", ("id", "name"), ("url",), errors
+  ):
+    if is_model_id(method["id"]):
+      method_id = method["id"]
+    else:
+      errors.append(
+          "entry.method.id must be lowercase letters, digits and underscores"
+      )
+    if not _text(method["name"], 60):
+      errors.append("entry.method.name must be 1 to 60 printable characters")
+    if "url" in method and not _url(method["url"]):
+      errors.append(
+          "entry.method.url must be the https address of a page about the"
+          " method"
+      )
   if _keys(
       model,
       "entry.model",
@@ -750,9 +791,12 @@ def _check_entry(entry: Any, errors: list[str]) -> None:
   if entry["harness"] not in HARNESSES:
     errors.append(f"entry.harness must be one of {', '.join(HARNESSES)}")
   elif isinstance(model, dict) and entry["id"] != entry_id_of(
-      str(model.get("id")), entry["harness"]
+      str(model.get("id")), entry["harness"], method_id
   ):
-    errors.append("entry.id must be '<entry.model.id>-<entry.harness>'")
+    errors.append(
+        "entry.id must be '<entry.model.id>-<entry.harness>', or"
+        " '<entry.model.id>_w_<entry.method.id>-<entry.harness>' with a method"
+    )
   date = entry["submitted_on"]
   try:
     if not (isinstance(date, str) and _DATE.fullmatch(date)):

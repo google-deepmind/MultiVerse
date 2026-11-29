@@ -1065,7 +1065,8 @@ def test_bad_entry_id(valid, entry_id):
   document["entry"]["id"] = entry_id
 
   assert only(submission_errors(document)) == (
-      "entry.id must be '<entry.model.id>-<entry.harness>'"
+      "entry.id must be '<entry.model.id>-<entry.harness>', or"
+      " '<entry.model.id>_w_<entry.method.id>-<entry.harness>' with a method"
   )
 
 
@@ -1232,6 +1233,43 @@ def test_a_section_that_is_not_an_object(valid, section, name, value):
   document[section] = value
 
   assert only(submission_errors(document)) == f"{name} must be an object"
+
+
+def test_an_entry_with_a_method(valid):
+  document, _ = valid
+  entry = document["entry"]
+  entry["method"] = {"id": "my_loop", "name": "My Loop"}
+  entry["id"] = fmt.entry_id_of(entry["model"]["id"], "bare", "my_loop")
+  assert submission_errors(document) == []
+  assert entry["id"] == f"{entry['model']['id']}_w_my_loop-bare"
+
+  # The id of the entry names the method.
+  entry["id"] = fmt.entry_id_of(entry["model"]["id"], "bare")
+  assert only(submission_errors(document)).startswith("entry.id must be")
+
+
+@pytest.mark.parametrize(
+    "method, error",
+    [
+        ({"name": "My Loop"}, "entry.method lacks id"),
+        ({"id": "My Loop", "name": "My Loop"}, "entry.method.id must be"),
+        ({"id": "loop", "name": ""}, "entry.method.name must be"),
+        (
+            {"id": "loop", "name": "Loop", "url": "http://x"},
+            "entry.method.url must be",
+        ),
+    ],
+)
+def test_a_bad_method(valid, method, error):
+  document, _ = valid
+  entry = document["entry"]
+  entry["method"] = method
+  if "id" in method and fmt.is_model_id(method["id"]):
+    entry["id"] = fmt.entry_id_of(entry["model"]["id"], "bare", method["id"])
+
+  errors = submission_errors(document)
+
+  assert errors and errors[0].startswith(error), errors
 
 
 def test_parts_of_the_entry_and_the_run_that_are_not_objects(valid):

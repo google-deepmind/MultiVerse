@@ -33,14 +33,18 @@ LEADERBOARD_REPOSITORY = "multiverse-benchmark/multiverse-benchmark.github.io"
 # What the submitter confirms by ticking the boxes of the pull request.
 CONFIRMATIONS = (
     (
-        "The tasks, the simulated services, the prompts, the verifiers, and the"
-        " scoring were used unchanged."
+        "The tasks, the tools and simulated services, the user simulator, the"
+        " verifiers, and the scoring were used unchanged; any change to the"
+        " agent is declared as a method."
     ),
     (
         "Each task has one scored attempt; tasks were run again only after an"
         " infrastructure failure."
     ),
-    "Neither the model nor the prompts were tuned on the validation tasks.",
+    (
+        "Neither the model nor any prompt or method was tuned on the validation"
+        " tasks."
+    ),
 )
 _API = "https://api.github.com"
 _USER_AGENT = "multiverse-submit"
@@ -126,6 +130,19 @@ def pull_request_body(document: dict) -> str:
       "",
       "| | |",
       "| --- | --- |",
+      *(
+          [
+              f"| Method | {entry['method']['name']}"
+              + (
+                  f" ({entry['method']['url']})"
+                  if "url" in entry["method"]
+                  else ""
+              )
+              + " |"
+          ]
+          if "method" in entry
+          else []
+      ),
       (
           f"| Model | {entry['model']['name']} ({entry['model']['developer']},"
           f" {entry['model']['access']}) |"
@@ -301,7 +318,7 @@ def open_pull_request(
           201,
       )["sha"],
   }
-  model = document["entry"]["model"]["name"]
+  model = fmt.entry_name(document["entry"])
   title = (
       f"Leaderboard submission: {model} ({document['entry']['harness']},"
       f" {release} {document['split']})"

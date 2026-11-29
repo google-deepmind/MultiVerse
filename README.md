@@ -756,8 +756,8 @@ rebuilt once a maintainer merges it.
 
 **Before you submit.** A maintainer reviews every submission by hand, so the
 leaderboard takes at most one submission pull request per GitHub account, and
-one per model, in any seven days; a pull request that comes sooner is closed
-automatically. Anyone can submit a publicly available model, also one they did
+one per model and method, in any seven days; a pull request that comes sooner
+is closed automatically. Anyone can submit a publicly available model, also one they did
 not develop; a model that is not publicly available can only be submitted by
 its developer. Submit from a GitHub account that is clearly connected to you or
 your organization, not a throwaway one (the owner of the token
@@ -768,10 +768,17 @@ so they are not guaranteed to be accurate. The
 [submission guide](docs/leaderboard-submission.md#submission-rules) gives the
 details.
 
+**Your own agent.** A model with an agent of your own around it, such as your
+own loop or prompting scheme, can be submitted too: name it with `--method`
+(and a page about it with `--method_url`) in steps 2 and 3. The entry is then
+shown as "<model> w/ <method>" under the harness it ran on, next to the model
+without it.
+
 **1. Evaluate the four task settings.** Run them with the default user
 simulator, verifier, and limit on model calls, and without changes to the
-tasks, the simulated services, the prompts, the verifiers, or the scoring;
-changes needed to run your model are fine. This is
+tasks, the tools and simulated services, the user simulator, the verifiers, or
+the scoring; changes needed to run your model are fine, and changes to the
+agent are declared as a method. This is
 the [full evaluation](#running-a-full-evaluation), here for the model of
 [evaluating a model of your own](#evaluating-a-model-of-your-own):
 
@@ -839,10 +846,11 @@ logged in with `gh auth login`, is used without a question. No other account
 is needed.
 
 The description of the pull request ends with three boxes. Tick them on GitHub
-to confirm that the tasks, simulated services, prompts, verifiers, and scoring
-were used unchanged, that each task has one scored attempt (tasks run again
-only after an infrastructure failure), and that neither the model nor the
-prompts were tuned on the validation tasks.
+to confirm that the tasks, tools and simulated services, user simulator,
+verifiers, and scoring were used unchanged and any change to the agent is
+declared as a method, that each task has one scored attempt (tasks run again
+only after an infrastructure failure), and that neither the model nor any
+prompt or method was tuned on the validation tasks.
 
 **What happens next.** The leaderboard repository checks the pull request
 automatically and posts the result as a comment. The score file has to cover

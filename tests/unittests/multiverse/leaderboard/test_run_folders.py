@@ -1192,6 +1192,49 @@ def test_a_given_model_id_names_the_entry(evaluation_folders):
   assert document["entry"]["model"]["name"] == "通义千问"
 
 
+def test_a_method_names_the_entry_with_the_model(evaluation_folders):
+  document, _, collected = build(
+      evaluation_folders,
+      method="My Loop",
+      method_url="https://example.org/my-loop",
+  )
+
+  assert collected.errors == []
+  entry = document["entry"]
+  assert entry["id"] == "trial_model_w_my_loop-bare"
+  assert entry["method"] == {
+      "id": "my_loop",
+      "name": "My Loop",
+      "url": "https://example.org/my-loop",
+  }
+  assert fmt.entry_name(entry) == f"{builders.MODEL_NAME} w/ My Loop"
+  assert fmt.entry_model_id(entry) == "trial_model_w_my_loop"
+  assert fmt.check_entry(entry) == []
+
+
+@pytest.mark.parametrize(
+    "options, error",
+    [
+        ({"method": "通义"}, "the method needs a name with ASCII letters"),
+        (
+            {"method_url": "https://example.org/x"},
+            "--method_url needs --method",
+        ),
+        (
+            {"method": "Loop", "method_url": "ftp://x"},
+            "entry.method.url must be the https address",
+        ),
+    ],
+)
+def test_a_method_that_the_leaderboard_would_refuse_stops_before_reading(
+    options, error
+):
+  document, _, collected = build(["/no/such/folder"], **options)
+
+  assert document is None
+  assert only_error(collected).startswith(error)
+
+
 def test_an_entry_that_the_leaderboard_would_refuse_stops_before_reading():
   document, _, collected = build(
       ["/no/such/folder"], model_developer="Lab <b>", submitter_url="ftp://x"

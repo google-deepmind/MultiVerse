@@ -42,14 +42,22 @@ run must meet these conditions. `multiverse submit` checks each of them.
 - **The default settings.** API version `v1.1.0`, the default user simulator
   and verifier models, and the default limit on model calls. Do not pass
   `--user_simulator_model` or `--verifier_model`.
-- **An unchanged evaluation.** Change nothing that decides what the agent is
-  asked or how it is scored: the tasks, the simulated services (API code and
-  databases), the agent prompt and loop of the bare harness, the user
-  simulator and its prompt, the verifiers, their prompts and the number of
-  votes, and the scoring. Changes needed to run your model are fine, such as a
-  model file or a fix in the client code that connects a provider to an
-  end-user harness. Neither committed nor uncommitted changes are recorded;
-  you confirm this rule when you publish (see below).
+- **An unchanged evaluation.** Change nothing that comes from the benchmark:
+  the tasks and the content they give the agent (the user query and the
+  developer instructions), the tools and the simulated services (API code and
+  databases), the user simulator and its prompt, the verifiers, their prompts
+  and the number of votes, and the scoring. Changes needed to run your model
+  are fine, such as a model file or a fix in the client code that connects a
+  provider to an end-user harness. Neither committed nor uncommitted changes
+  are recorded; you confirm this rule when you publish (see below).
+- **Your own agent is a method.** An agent of your own around the model,
+  such as your own loop, planning, memory, tool-use strategy, or prompting
+  around the task content, is welcome. Name it with `--method` (and give a page
+  about it with `--method_url`): the entry is then shown as
+  "<model> w/ <method>" under the harness it ran on, next to the model
+  without it. Without `--method`, the agent prompt and loop of the harness
+  must be unchanged. A method may not use the verifiers' output or the
+  reference answers during a run.
 - **Every case scored.** All 100 tasks of each setting need a scored result.
   Skipped cases are infrastructure failures, not model failures:
   `--max_retries` evaluates them again, and if some are left, run the same
@@ -87,8 +95,10 @@ options. `--model_access` is `open` for an
 open-weight model and `closed` for a proprietary one. `--model_url` is the
 public page that best represents the model, such as its announcement, its
 Hugging Face model card or its paper: the model name on the leaderboard links
-to it. `--submitter_url` adds a link for the submitter. Both addresses must
-start with `https://`.
+to it. `--submitter_url` adds a link for the submitter. `--method` names your
+own agent around the model, and `--method_url` a page about it, which the
+method's name on the leaderboard links to; both are optional. Every address
+must start with `https://`.
 
 Without `--publish` nothing leaves your machine. The command reads the newest
 result file of every case, reports each problem with the evaluation it belongs
@@ -140,11 +150,13 @@ none.
 The description of the pull request ends with three boxes. Tick them on GitHub
 to confirm that:
 
-- the tasks, the simulated services, the prompts, the verifiers, and the
-  scoring were used unchanged;
+- the tasks, the tools and simulated services, the user simulator, the
+  verifiers, and the scoring were used unchanged, and any change to the agent
+  is declared as a method;
 - each task has one scored attempt, and tasks were run again only after an
   infrastructure failure;
-- neither the model nor the prompts were tuned on the validation tasks.
+- neither the model nor any prompt or method was tuned on the validation
+  tasks.
 
 If one does not apply, say why in a comment on the pull request.
 
@@ -159,16 +171,16 @@ both files.
 A maintainer reviews every submission by hand before it is merged. These rules
 keep this review possible.
 
-**At most one submission pull request per GitHub account, and one per model,
-in any seven days.** The leaderboard repository applies this rule
+**At most one submission pull request per GitHub account, and one per model
+and method, in any seven days.** The leaderboard repository applies this rule
 automatically when a pull request is opened. It closes the pull request, with
 a comment, when another pull request that adds or changes submission files was
 opened less than seven days before it and
 
 - was opened by the same GitHub account, or
-- has a score file with the same model identifier (`--model_id`, or the one
-  made from `--model_name`) or the same model page (`--model_url`), whoever
-  opened it.
+- has a score file with the same model, by its identifier (`--model_id`, or
+  the one made from `--model_name`) or its page (`--model_url`), and the same
+  method (`--method`), or no method in both, whoever opened it.
 
 The earlier pull request counts whether it is still open, was merged, or was
 closed by a maintainer or by its author. A pull request that this rule closed
@@ -212,7 +224,9 @@ verifier votes, but neither the evaluation nor the verification is run again,
 so results submitted by anyone other than the maintainers are not guaranteed
 to be accurate or free of fabrication. For a controlled comparison, run the
 evaluation yourself. If you suspect that a submission is fabricated, comment
-on its pull request, tagging @multiverse-benchmark.
+on its
+[pull request](https://github.com/multiverse-benchmark/multiverse-benchmark.github.io/pulls?q=is%3Apr),
+tagging @multiverse-benchmark.
 
 ## What becomes public
 
@@ -305,8 +319,9 @@ A score file is one JSON object with `"format":
 | Field | Content |
 | --- | --- |
 | `release`, `split` | `v1.1.0`, `validation` |
-| `entry.id` | `<model id>-<harness>`; also the name of the file |
+| `entry.id` | `<model id>-<harness>`, or `<model id>_w_<method id>-<harness>` with a method; also the name of the file |
 | `entry.model` | `id`, `name`, `developer`, `access` (`open` or `closed`), and `url`, the public page that best represents the model |
+| `entry.method` | Only with `--method`: `id` (the name in lowercase with underscores), `name`, and `url` where given |
 | `entry.harness` | `bare`, `hermes`, `opencode`, `openhands` or `openclaw` |
 | `entry.submitter` | `name`, optional `url` |
 | `entry.submitted_on` | The date of the submission |
