@@ -758,7 +758,10 @@ rebuilt once a maintainer merges it.
 leaderboard takes at most one submission pull request per GitHub account, and
 one per model, in any seven days; a pull request that comes sooner is closed
 automatically. A submission is merged only when the maintainers can confirm
-that the submitted model is the submitter's own. An account that abuses the
+that the submitted model is the submitter's own, so the token that
+`multiverse submit --publish` uses should belong to a GitHub account that is
+clearly connected to you or your organization, not a throwaway one. An account
+that abuses the
 submission process can be permanently blocked from submitting. The
 [submission guide](docs/leaderboard-submission.md#submission-limits-and-ownership)
 gives the details.

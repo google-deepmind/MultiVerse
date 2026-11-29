@@ -176,8 +176,14 @@ on the pull request, and a maintainer can reopen it.
 the maintainers can confirm that the submitted model belongs to the
 submitter: for example, when the Hugging Face account or organization that
 publishes the model matches the GitHub account that opened the pull request.
-When this is not clear, a maintainer asks on the pull request for information
-that connects your GitHub account to the organization that publishes the
+That account is the owner of the token that `multiverse submit --publish` uses
+(from `GITHUB_TOKEN`, `GH_TOKEN`, `.env`, or the logged-in GitHub CLI), not the
+`--submitter` name. Use a token of an account that is clearly connected to you
+or your organization, such as one whose profile shows your name and
+affiliation, not a throwaway account: the maintainers cannot connect a
+throwaway account to the model, so the submission waits for the identification
+below. When the connection is not clear, a maintainer asks on the pull request
+for information that connects your GitHub account to the organization that publishes the
 model: for example, your public membership of that organization on Hugging
 Face or GitHub, or a LinkedIn profile or institutional homepage that shows
 your affiliation and links to your GitHub account, or that your GitHub profile
