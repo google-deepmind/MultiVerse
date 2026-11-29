@@ -236,17 +236,18 @@ main.has-detail .list-panel { flex-basis: clamp(300px, 28%, 400px); padding: 16p
 .tab-btn { color: var(--text-muted); border-radius: 0; font-size: 14px; padding: 10px 4px; margin: 0; }
 .tab-btn:hover { background: #ffffff05; color: var(--text); }
 .column-content { padding: 16px; }
-.chat-msg { font-size: 16px; max-width: 95%; padding: 12px 14px; border-radius: 9px; box-shadow: none; }
+.chat-msg { font-size: 14px; max-width: 95%; padding: 12px 14px; border-radius: 9px; box-shadow: none; }
 .msg-user { background: #244e51; border: 1px solid #39666a; }
 .msg-model { background: #1e2c30; border-color: #34484e; color: var(--text); }
 .msg-system { background: #172427; border-color: #304449; color: #b9cccf; font-size: 14px; }
 /* Markdown inside a message: headings close to the size of the text around
    them, not the page's heading sizes, and lists indented inside the message. */
 .md-content :is(h1, h2, h3, h4, h5, h6) { margin: .9em 0 .35em; color: inherit; font-weight: 700; line-height: 1.35; letter-spacing: 0; }
-.md-content h1 { font-size: 19px; }
-.md-content h2 { font-size: 18px; }
-.md-content h3 { font-size: 17px; }
-.md-content :is(h4, h5, h6) { font-size: 16px; }
+.md-content :is(p, ul, ol, li, blockquote, dl, table) { font-size: inherit; }
+.md-content h1 { font-size: 17px; }
+.md-content h2 { font-size: 16px; }
+.md-content h3 { font-size: 15px; }
+.md-content :is(h4, h5, h6) { font-size: 14px; }
 .md-content > :first-child { margin-top: 0; }
 .md-content > :last-child { margin-bottom: 0; }
 .md-content :is(ul, ol) { margin: 0 0 .5em; padding-left: 1.7em; }
