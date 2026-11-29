@@ -127,9 +127,12 @@ the score file `<entry>.json` and, beside it, the trajectory archive
 and its size. An archive may be 95 MB at most: GitHub refuses a file of more
 than 100 MB.
 
-The command needs a GitHub token: set `GITHUB_TOKEN` or `GH_TOKEN`, or log in
-with the GitHub CLI (`gh auth login`). Without a token it tells you how to add the two files
-by hand.
+The command needs a GitHub account and a token that can fork a public
+repository and open a pull request. It takes the token from `GITHUB_TOKEN` or
+`GH_TOKEN`; with neither set, it asks a logged-in GitHub CLI (`gh auth login`).
+A personal access token (classic) with the `public_repo` scope is enough. The
+fork is made under your account if you have none. Without a token the command
+tells you how to add the two files by hand.
 
 The leaderboard repository checks the pull request automatically and posts the
 result as a comment. A maintainer then merges it, and the leaderboard is

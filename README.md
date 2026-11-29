@@ -800,8 +800,17 @@ uv run multiverse submit inkling-2-mini \
 This opens a pull request that adds the two files, the score file and the
 trajectory archive, to the
 [leaderboard repository](https://github.com/multiverse-benchmark/multiverse-benchmark.github.io/tree/main/submissions).
-It needs a GitHub token (`GITHUB_TOKEN` or `GH_TOKEN`, or a logged-in GitHub
-CLI) and no other account.
+The pull request comes from a fork of the leaderboard repository under your
+GitHub account; the command makes the fork if you have none. It needs a GitHub
+account and a token that can fork a public repository and open a pull
+request, found in one of two ways:
+
+- log in with the [GitHub CLI](https://cli.github.com/) (`gh auth login`), or
+- set `GITHUB_TOKEN` or `GH_TOKEN` to a personal access token (classic) with
+  the `public_repo` scope.
+
+No other account is needed. Without a token the command tells you how to add
+the two files by hand.
 
 **What happens next.** The leaderboard repository checks the pull request
 automatically and posts the result as a comment. The score file has to cover
