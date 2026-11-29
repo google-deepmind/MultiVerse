@@ -1821,6 +1821,7 @@ class TestTimeLeft(unittest.TestCase):
               "demo/MT": {
                   "seconds": 720,
                   "cases": 6,
+                  "total": 10,
                   # The start of the evaluation's first invocation.
                   "started_at": self._started(),
               }

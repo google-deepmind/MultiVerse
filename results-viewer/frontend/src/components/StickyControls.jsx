@@ -250,14 +250,15 @@ export default function StickyControls({
           {/* The time each running evaluation needs for its cases left, as
               the server estimated it at this load. */}
           {estimates.length > 0 && <span className="samples-divider" aria-hidden="true">|</span>}
-          {estimates.map(([run, { seconds, cases, started_at: startedAt }]) => (
+          {estimates.map(([run, { seconds, cases, total, started_at: startedAt }]) => (
             <span
               key={run}
               className="samples-outcome"
-              title={`${run}: estimated from the evaluation so far, at this load. ${cases} cases left in this and its later task settings, each at the time per case of its setting's latest run; a setting that has not started at that of ST for IF and of MT for MTIF. Load the page again to update it.`}
+              title={`${run}: estimated from the evaluation so far, at this load. ${total - cases} of ${total} cases done, ${cases} left in this and its later task settings, each at the time per case of its setting's latest run; a setting that has not started at that of ST for IF and of MT for MTIF. Load the page again to update it.`}
             >
               {estimates.length > 1 && `${run.split('/')[0]}: `}
               {startedAt && `Started ${formatTime(new Date(startedAt))} · `}
+              {total > 0 && `${Math.floor((100 * (total - cases)) / total)}% done · `}
               About {formatDuration(seconds)} left in total · Ends around {formatTime(new Date(Date.now() + seconds * 1000))}
             </span>
           ))}

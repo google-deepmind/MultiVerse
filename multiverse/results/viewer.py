@@ -840,11 +840,12 @@ def _time_left(eval_dirs, evals_meta):
   `_setting_progress`), or of `_PACE_SOURCE` or the setting before it while it
   has none.
 
-  Returns {run name: {'seconds', 'cases', 'started_at'}}, keyed by the
-  started setting that has cases left; `started_at` is the start of the
-  evaluation's first invocation, as its run metadata writes it. An evaluation
-  without such a setting, or without a pace for some case left, has no
-  estimate.
+  Returns {run name: {'seconds', 'cases', 'total', 'started_at'}}, keyed by
+  the started setting that has cases left: `cases` are the cases left and
+  `total` all cases of the evaluation, the settings not started counted as
+  above; `started_at` is the start of the evaluation's first invocation, as its
+  run metadata writes it. An evaluation without such a setting, or without a
+  pace for some case left, has no estimate.
   """
   groups = {}
   for base_dir in eval_dirs:
@@ -876,6 +877,7 @@ def _time_left(eval_dirs, evals_meta):
       continue
     seconds = 0.0
     cases_left = 0
+    total = 0
     previous = None  # (cases, seconds per case) of the last setting with a pace
     for setting, _, _ in runs:
       if setting is not None and included and setting not in included:
@@ -885,10 +887,10 @@ def _time_left(eval_dirs, evals_meta):
       if source is None or source[2] is None:
         source = (previous[0], None, previous[1]) if previous else None
       if own is not None:
-        _, left, pace = own
+        cases, left, pace = own
       else:
         # Not started: as many cases as the setting its pace comes from.
-        left = source[0] if source else None
+        cases = left = source[0] if source else None
         pace = None
       if pace is None and source is not None:
         pace = source[2]
@@ -897,12 +899,14 @@ def _time_left(eval_dirs, evals_meta):
         break
       seconds += left * (pace or 0)
       cases_left += left
+      total += cases
       if own is not None and own[2] is not None:
         previous = (own[0], own[2])
     if seconds is not None:
       estimates[running] = {
           'seconds': round(seconds),
           'cases': cases_left,
+          'total': total,
           'started_at': started[1] if started else None,
       }
   return estimates

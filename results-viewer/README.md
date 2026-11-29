@@ -62,10 +62,11 @@ The line beside the filters counts the samples listed and, over the visible
 runs, their results by outcome: pass, fail, error, and not finished. The
 tasks of a run that has not started are not known, so they are not counted;
 the line says how many runs have not started. While an evaluation is going, the
-line ends with its start, about how long it needs to finish all its settings,
-and when it would end: each setting at the time per case of its latest run so
-far, and a setting that has not started at that of ST for IF and of MT for
-MTIF, with as many cases. It is estimated again at each load of the page.
+line ends with its start, the share of its cases done, about how long it needs
+to finish all its settings, and when it would end: each setting at the time
+per case of its latest run so far, and a setting that has not started at that
+of ST for IF and of MT for MTIF, with as many cases. It is estimated again at
+each load of the page.
 
 The page names the verifier model (labelled "Judge") only when a run was scored
 by a model other than the default of `multiverse eval`, or when the runs shown
