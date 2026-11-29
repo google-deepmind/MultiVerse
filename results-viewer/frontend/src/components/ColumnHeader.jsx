@@ -249,7 +249,7 @@ export default function ColumnHeader({ modelName, modelDisplayName, evalName, ev
           if (md.number_of_turns != null) items.push(['Turns', md.number_of_turns]);
           if (md.number_of_steps != null) items.push(['Steps', md.number_of_steps]);
           if (md.number_of_model_calls != null) items.push(['Model calls', md.number_of_model_calls]);
-          if (md.number_of_api_calls != null) items.push(['Tool calls', md.number_of_api_calls]);
+          if (md.number_of_tool_calls != null) items.push(['Tool calls', md.number_of_tool_calls]);
           if (items.length === 0) return null;
           return (
             <div className="model-run-stats">

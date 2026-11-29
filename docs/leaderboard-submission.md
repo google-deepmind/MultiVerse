@@ -354,7 +354,7 @@ these fields of the task's [result file](result-files.md):
 | Group | Fields |
 | --- | --- |
 | The case | `schema_version`, `sample_id`, `model_name`, `agent`, `api_version`, `user_simulator_model`, `verifier_model`, `scored_at`, `contamination_canary` |
-| The run | `model_logs`, `final_response_text`, `termination_reason`, `number_of_model_calls`, `number_of_api_calls`, `number_of_turns`, `agent_token_usage`, `user_simulator_token_usage`, `verifier_token_usage`, `time_taken_minutes`, `model_call_timeout_seconds`, `developer_instruction_placement`, `db_diff` |
+| The run | `model_logs`, `final_response_text`, `termination_reason`, `number_of_model_calls`, `number_of_tool_calls`, `number_of_turns`, `agent_token_usage`, `user_simulator_token_usage`, `verifier_token_usage`, `time_taken_minutes`, `model_call_timeout_seconds`, `developer_instruction_placement`, `db_diff` |
 | The scores | `final_assertion_outcome`, `final_assertion_errors`, `assertion_failing_line`, `setup_errors`, `verifier_dimension_status`, `verifier_vote_results`, and `verifier_<verifier>_outcome`, `_result` and `_majority_pass` of each verifier |
 
 It also holds `action_model_behavior`: the settings of the action model from

@@ -29,7 +29,7 @@ evaluation_data = {
     # the inspection rater in the post-hoc evaluation phase.
     "final_response_text": None,
     "db_diff": None,
-    "number_of_api_calls": 0,
+    "number_of_tool_calls": 0,
     "number_of_model_calls": 0,
     # Token usage of the agent's model calls, summed over the task; None when
     # no call reported any (end-user harnesses, or a task that never ran).

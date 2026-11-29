@@ -93,7 +93,7 @@ const executionValues = () => ({ toolCalls: [], modelCalls: [], turns: [], minut
 function addExecution(target, info) {
   target.total++;
   const values = {
-    toolCalls: nonnegativeNumber(info.number_of_api_calls),
+    toolCalls: nonnegativeNumber(info.number_of_tool_calls),
     modelCalls: nonnegativeNumber(info.number_of_model_calls),
     turns: nonnegativeNumber(info.number_of_turns),
     minutes: nonnegativeNumber(info.time_taken_minutes) ?? parseMinutes(info.time_taken),

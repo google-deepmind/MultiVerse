@@ -115,7 +115,7 @@ version of the format described here (currently `1`).
 | `model_logs` | The trajectory. See below |
 | `final_response_text` | The agent's final response |
 | `termination_reason`, `termination_error` | How the run ended: `completed`, or the reason it stopped |
-| `number_of_model_calls`, `number_of_api_calls`, `number_of_turns` | Model calls, tool calls, and agent turns (1 for a single-turn task) |
+| `number_of_model_calls`, `number_of_tool_calls`, `number_of_turns` | Model calls, tool calls, and agent turns (1 for a single-turn task) |
 | `agent_token_usage`, `user_simulator_token_usage`, `verifier_token_usage` | Tokens of the model calls of the agent, of the user simulator and of the verifiers, each on its own. See [token usage](../README.md#token-usage) |
 | `time_taken_minutes` | Minutes spent by the agent and the user simulator, without scoring |
 | `model_call_timeout_seconds` | The limit on one request to a model that the case ran under, in seconds (`--model_call_timeout_seconds`) |

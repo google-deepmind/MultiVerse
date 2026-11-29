@@ -251,12 +251,16 @@ def test_execute_steps_for_harness_action_agent_mt_syncs_intermediates(
   assert isinstance(ch[3], ToolMessage)
   assert isinstance(ch[4], AIMessage) and ch[4].content == "Email sent."
 
-  # number_of_api_calls (derived from CH) counts the mirrored tool call.
-  from multiverse.execution.record import step_and_api_call_counts_from_history
+  # number_of_tool_calls (derived from CH) counts the mirrored tool call.
+  from multiverse.execution.record import step_and_tool_call_counts_from_history
   from multiverse.providers.messages import messages_to_dict
 
-  _, api_calls = step_and_api_call_counts_from_history(messages_to_dict(ch))
-  assert api_calls == 1, f"expected 1 api call derived from CH, got {api_calls}"
+  _, tool_call_count = step_and_tool_call_counts_from_history(
+      messages_to_dict(ch)
+  )
+  assert (
+      tool_call_count == 1
+  ), f"expected 1 tool call derived from CH, got {tool_call_count}"
 
 
 def test_execute_steps_harness_mt_preserves_intermediates_on_abort(

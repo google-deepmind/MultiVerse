@@ -48,7 +48,7 @@ from multiverse.execution.prompt_composition import developer_instruction_in_sys
 from multiverse.execution.prompt_composition import developer_instruction_placement
 from multiverse.execution.record import agent_token_usage_from_history
 from multiverse.execution.record import ExecutionRecord
-from multiverse.execution.record import step_and_api_call_counts_from_history
+from multiverse.execution.record import step_and_tool_call_counts_from_history
 from multiverse.execution.record import token_usage_of_calls
 from multiverse.execution.replay import ReplaySupport
 from multiverse.execution.response_normalization import is_empty_response_text
@@ -189,7 +189,7 @@ def resumed_model_call_publication_baseline(
   """
   if agent_type == "end_user_harness_agent":
     return harness_model_call_count_from_history(history)
-  steps, _ = step_and_api_call_counts_from_history(history)
+  steps, _ = step_and_tool_call_counts_from_history(history)
   return steps
 
 
@@ -1079,13 +1079,13 @@ class EvaluationOrchestrator(
       # Finalize the record. The evaluation worker owns the inference write.
       self.finalize_execution_record()
 
-      # number_of_api_calls is derived from the conversation history — the
+      # number_of_tool_calls is derived from the conversation history — the
       # single source of truth — for the same reason `function_calls` is
       # derived there: it stays consistent with the logged trajectory by
       # construction, and remains correct when a harness step() raised on a
       # timeout, watchdog abort, or infrastructure error.
       serialized_history = messages_to_dict(self.state.conversation_history)
-      steps_count, api_call_count = step_and_api_call_counts_from_history(
+      steps_count, tool_call_count = step_and_tool_call_counts_from_history(
           serialized_history
       )
       # number_of_model_calls is the *enforced* unit: cumulative model
@@ -1116,7 +1116,7 @@ class EvaluationOrchestrator(
           ),
           history_model_call_count,
       )
-      evaluation_data["number_of_api_calls"] = api_call_count
+      evaluation_data["number_of_tool_calls"] = tool_call_count
       # Tokens of the agent under evaluation only: the user simulator and the
       # verifiers are not part of the history. The user simulator's have a
       # field of their own; the verifiers' are added when the task is scored.

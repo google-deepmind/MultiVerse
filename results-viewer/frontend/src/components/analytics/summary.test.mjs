@@ -135,9 +135,9 @@ test('outcomes, errors, and split votes of a dimension outside the four verifier
 
 test('execution reports observed coverage, preserves zero counts, and uses documented duration units', () => {
   const samples = [
-    sample('one', { a: { number_of_api_calls: 0, number_of_model_calls: 4, number_of_turns: 1, time_taken: '01:30 minutes' } }),
-    sample('two', { a: { number_of_api_calls: '10', number_of_model_calls: 8, number_of_turns: 3, time_taken: 120 } }),
-    sample('three', { a: { number_of_api_calls: null, time_taken_minutes: 2.5 } }),
+    sample('one', { a: { number_of_tool_calls: 0, number_of_model_calls: 4, number_of_turns: 1, time_taken: '01:30 minutes' } }),
+    sample('two', { a: { number_of_tool_calls: '10', number_of_model_calls: 8, number_of_turns: 3, time_taken: 120 } }),
+    sample('three', { a: { number_of_tool_calls: null, time_taken_minutes: 2.5 } }),
   ];
   const result = summarize(samples, {}, new Set(['a']));
   assert.deepEqual(result.execution.toolCalls, { median: 5, mean: 5, min: 0, max: 10, observed: 2, total: 3 });

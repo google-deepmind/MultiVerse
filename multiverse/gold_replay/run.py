@@ -569,7 +569,7 @@ def replay_task(
             "model_name": args.action_model,
             "agent": "gold_replay",
             **api_identity,
-            "number_of_api_calls": record["calls"],
+            "number_of_tool_calls": record["calls"],
             "number_of_model_calls": 0,
             "user_simulator_model": args.user_simulator_model,
             "gold_replay_provenance": {

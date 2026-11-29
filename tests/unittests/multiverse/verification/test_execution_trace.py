@@ -21,7 +21,7 @@ import copy
 import pytest
 
 from multiverse.execution.engine import harness_model_call_count_from_history
-from multiverse.execution.record import step_and_api_call_counts_from_history
+from multiverse.execution.record import step_and_tool_call_counts_from_history
 from multiverse.verification.execution_trace import build_execution_trace
 
 
@@ -169,7 +169,7 @@ def test_native_v2_preserves_one_model_turn_with_ordered_chronology():
       if part["type"].startswith("harness_activity")
   )
   assert harness_model_call_count_from_history(entries) == 2
-  assert step_and_api_call_counts_from_history(entries) == (2, 2)
+  assert step_and_tool_call_counts_from_history(entries) == (2, 2)
 
 
 def test_native_v2_does_not_repeat_projected_native_activity():

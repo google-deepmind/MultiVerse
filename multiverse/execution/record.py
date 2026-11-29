@@ -67,16 +67,16 @@ def function_calls_from_history(history: List) -> List[Dict[str, Any]]:
   return calls
 
 
-def step_and_api_call_counts_from_history(history: List) -> tuple[int, int]:
-  """Return (number_of_steps, number_of_api_calls) derived from history.
+def step_and_tool_call_counts_from_history(history: List) -> tuple[int, int]:
+  """Return (number_of_steps, number_of_tool_calls) derived from history.
 
   Same single-source-of-truth pattern as ``function_calls_from_history``:
-  number_of_steps = count of `ai` messages, number_of_api_calls = total
+  number_of_steps = count of `ai` messages, number_of_tool_calls = total
   tool_calls across them. The serialized conversation is the authoritative
   record, including harness trajectories recovered after a timeout.
   """
   steps = 0
-  api_calls = 0
+  tool_call_count = 0
   seen_v2_turns = set()
   for msg in history or []:
     if isinstance(msg, dict) and msg.get("type") == "ai":
@@ -97,8 +97,8 @@ def step_and_api_call_counts_from_history(history: List) -> tuple[int, int]:
           steps += 1
       else:
         steps += 1
-      api_calls += len(data.get("tool_calls", []) or [])
-  return steps, api_calls
+      tool_call_count += len(data.get("tool_calls", []) or [])
+  return steps, tool_call_count
 
 
 def agent_token_usage_from_history(history: List) -> Optional[Dict[str, Any]]:

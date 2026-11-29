@@ -212,7 +212,7 @@ class TestLazyResultLoading(unittest.TestCase):
         "final_db_state": {"large": ["changed state"] * 1000},
         "gold_final": {"large": ["gold state"] * 1000},
         "number_of_model_calls": 4,
-        "number_of_api_calls": 2,
+        "number_of_tool_calls": 2,
         "termination_reason": "completed",
         "verifier_vote_results": [{"pass": 1, "dblevel": {"outcome": True}}],
         **changes,
@@ -242,7 +242,7 @@ class TestLazyResultLoading(unittest.TestCase):
     self.assertEqual(model["tool_apis"], ["mail"])
     self.assertEqual(model["number_of_turns"], 1)
     self.assertEqual(model["number_of_model_calls"], 4)
-    self.assertEqual(model["number_of_api_calls"], 2)
+    self.assertEqual(model["number_of_tool_calls"], 2)
     self.assertEqual(model["time_taken"], "00:00:12")
     self.assertEqual(
         model["_verbosity"], {"total_chars": 11, "num_responses": 2}
@@ -543,7 +543,7 @@ class TestTerminationDisplay(unittest.TestCase):
         "time_taken": "00:01:23",
         "number_of_turns": 2,
         "number_of_model_calls": 4,
-        "number_of_api_calls": 7,
+        "number_of_tool_calls": 7,
         "skipped": True,
         "skip_kind": "transient_infra",
         "failure_disposition": disposition,
@@ -572,7 +572,7 @@ class TestTerminationDisplay(unittest.TestCase):
         "time_taken",
         "number_of_turns",
         "number_of_model_calls",
-        "number_of_api_calls",
+        "number_of_tool_calls",
         "failure_disposition",
         "termination_category",
         "termination_source",

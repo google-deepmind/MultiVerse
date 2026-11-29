@@ -161,7 +161,7 @@ TRAJECTORY_FIELDS = (
     "final_response_text",
     "termination_reason",
     "number_of_model_calls",
-    "number_of_api_calls",
+    "number_of_tool_calls",
     "number_of_turns",
     *TOKEN_USAGE_FIELDS,
     "time_taken_minutes",
@@ -454,7 +454,7 @@ def task_entry(record: dict, setting: str, member: bytes) -> dict:
       "checks": verdicts,
       "termination": str(record.get("termination_reason") or "unknown"),
       "model_calls": _count(record.get("number_of_model_calls")),
-      "tool_calls": _count(record.get("number_of_api_calls")),
+      "tool_calls": _count(record.get("number_of_tool_calls")),
       "turns": _count(record.get("number_of_turns")),
       "trajectory_sha256": sha256_hex(member),
   }

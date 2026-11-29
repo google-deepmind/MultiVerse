@@ -101,7 +101,7 @@ _SUMMARY_ROOT_FIELDS = frozenset({
     'number_of_steps',
     'number_of_turns',
     'number_of_model_calls',
-    'number_of_api_calls',
+    'number_of_tool_calls',
     'skipped',
     'skip_reason',
     'skip_kind',
@@ -1139,7 +1139,7 @@ def get_data():
             'time_taken': m_data.get('time_taken'),
             'number_of_turns': m_data.get('number_of_turns'),
             'number_of_model_calls': m_data.get('number_of_model_calls'),
-            'number_of_api_calls': m_data.get('number_of_api_calls'),
+            'number_of_tool_calls': m_data.get('number_of_tool_calls'),
             'tool_apis': m_data.get('tool_apis', []),
         }
       lightweight_samples.append(light_s)
@@ -2219,7 +2219,7 @@ def load_eval_data(base_dir, summary_frame=None):
           'number_of_turns': number_of_turns,
           'number_of_steps': content.get('number_of_steps'),
           'number_of_model_calls': content.get('number_of_model_calls'),
-          'number_of_api_calls': content.get('number_of_api_calls'),
+          'number_of_tool_calls': content.get('number_of_tool_calls'),
           'skipped': content.get('skipped', False),
           'skip_reason': content.get('skip_reason'),
           'skip_kind': content.get('skip_kind'),

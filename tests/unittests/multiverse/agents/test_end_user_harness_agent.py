@@ -5865,12 +5865,12 @@ class TestPartialTrajectoryRecoveryOnTimeout(unittest.TestCase):
 
 
 class TestCountsFromHistory(unittest.TestCase):
-  """`number_of_steps` and `number_of_api_calls` derive from history (the
+  """`number_of_steps` and `number_of_tool_calls` derive from history (the
   same single source of truth as `function_calls`), so they stay correct on
   timeout-recovered paths."""
 
   def test_derived_counts_match_recovered_trajectory(self):
-    from multiverse.execution.record import step_and_api_call_counts_from_history
+    from multiverse.execution.record import step_and_tool_call_counts_from_history
 
     # Shape matches messages_to_dict output: each msg is {"type", "data"}.
     history = [
@@ -5899,15 +5899,15 @@ class TestCountsFromHistory(unittest.TestCase):
         },
         {"type": "tool", "data": {"tool_call_id": "c3", "content": "ok"}},
     ]
-    steps, api_calls = step_and_api_call_counts_from_history(history)
+    steps, tool_call_count = step_and_tool_call_counts_from_history(history)
     self.assertEqual(steps, 2)  # two `ai` messages
-    self.assertEqual(api_calls, 3)  # 2 + 1 tool calls across them
+    self.assertEqual(tool_call_count, 3)  # 2 + 1 tool calls across them
 
   def test_empty_history(self):
-    from multiverse.execution.record import step_and_api_call_counts_from_history
+    from multiverse.execution.record import step_and_tool_call_counts_from_history
 
-    self.assertEqual(step_and_api_call_counts_from_history([]), (0, 0))
-    self.assertEqual(step_and_api_call_counts_from_history(None), (0, 0))
+    self.assertEqual(step_and_tool_call_counts_from_history([]), (0, 0))
+    self.assertEqual(step_and_tool_call_counts_from_history(None), (0, 0))
 
 
 class TestEndUserHarnessAgentHermes(unittest.TestCase):

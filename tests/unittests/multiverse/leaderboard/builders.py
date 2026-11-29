@@ -256,7 +256,7 @@ def result_record(task_id, position=1, *, reference=REFERENCE, **fields):
       "final_response_text": "The note is sent.",
       "termination_reason": "completed",
       "number_of_model_calls": 2,
-      "number_of_api_calls": 1,
+      "number_of_tool_calls": 1,
       "number_of_turns": 1,
       "agent_token_usage": dict(TOKEN_USAGE),
       "user_simulator_token_usage": dict(USER_SIMULATOR_TOKEN_USAGE),

@@ -355,7 +355,7 @@ def test_task_entry_has_no_count_where_the_result_file_has_none():
       ST_TASK,
       termination_reason=None,
       number_of_model_calls=None,
-      number_of_api_calls=-1,
+      number_of_tool_calls=-1,
       number_of_turns=True,
   )
 
@@ -2203,7 +2203,7 @@ def test_the_trajectory_of_one_task_under_the_name_of_another(valid, tmp_path):
     "field, value, differing",
     [
         ("number_of_model_calls", 99, "model_calls"),
-        ("number_of_api_calls", 0, "tool_calls"),
+        ("number_of_tool_calls", 0, "tool_calls"),
         ("number_of_turns", 3, "turns"),
         ("termination_reason", "max_model_calls", "termination"),
         ("setting", "MT", "setting"),
