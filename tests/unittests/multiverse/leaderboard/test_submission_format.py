@@ -507,7 +507,7 @@ def test_trajectory_record_drops_and_counts_unknown_message_types():
       {"type": "human", "data": {"content": "h"}},
       {"type": "harness_event", "data": {"content": "compaction"}},
       {"type": "developer", "data": {"content": "d"}},
-      {"execution_successful": True, "function_calls": []},
+      {"execution_successful": True, "tool_call_results": []},
   ]
   dropped = {}
 

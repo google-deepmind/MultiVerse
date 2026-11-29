@@ -20,7 +20,7 @@ const system = content => ({ type: 'system', data: { content } });
 const human = content => ({ type: 'human', data: { content } });
 const ai = content => ({ type: 'ai', data: { content } });
 const tool = content => ({ type: 'tool', data: { content } });
-const summary = { function_calls: [] };
+const summary = { tool_call_results: [] };
 const kinds = logs => chatEntries(logs).map(({ kind }) => kind);
 
 test('the reason a run stopped stays after the last message, apart from the system prompt', () => {

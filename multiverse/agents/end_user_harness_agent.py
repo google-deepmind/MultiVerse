@@ -737,8 +737,8 @@ class EndUserHarnessAgent(BaseAgent):
           conversation_history, native_turns
       )
       # Rebuild the execution context from the native trajectory so the final
-      # `function_calls` log entry carries the SAME tool-call ids as the
-      # conversation_history `ai` messages. The results viewer (ChatView)
+      # execution record's `tool_call_results` carry the SAME tool-call ids as
+      # the conversation_history `ai` messages. The results viewer (ChatView)
       # pairs each call to its response by id via that entry — if the ids
       # came from the flat multiverse call log (a different id space than the
       # native trajectory) the responses would not render.

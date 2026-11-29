@@ -728,10 +728,10 @@ def test_execute_model_call(orchestrator):
   assert model_response == mock_model_response
   assert response == mock_response
   assert orchestrator.state.conversation_history[-1] == mock_model_response
-  from multiverse.execution.record import function_calls_from_history
+  from multiverse.execution.record import tool_call_results_from_history
   from multiverse.providers.messages import messages_to_dict
 
-  calls = function_calls_from_history(
+  calls = tool_call_results_from_history(
       messages_to_dict(orchestrator.state.conversation_history)
   )
   assert [call["id"] for call in calls] == ["tool_123"]

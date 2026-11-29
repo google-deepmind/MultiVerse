@@ -5866,7 +5866,7 @@ class TestPartialTrajectoryRecoveryOnTimeout(unittest.TestCase):
 
 class TestCountsFromHistory(unittest.TestCase):
   """`number_of_steps` and `number_of_tool_calls` derive from history (the
-  same single source of truth as `function_calls`), so they stay correct on
+  same single source of truth as `tool_call_results`), so they stay correct on
   timeout-recovered paths."""
 
   def test_derived_counts_match_recovered_trajectory(self):

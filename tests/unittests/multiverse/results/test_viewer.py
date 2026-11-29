@@ -194,7 +194,7 @@ class TestLazyResultLoading(unittest.TestCase):
             {
                 "type": "ai",
                 "data": {"content": ""},
-                "function_calls": [
+                "tool_call_results": [
                     {
                         "name": "mail_read",
                         "response": {"body": "A large result"},
@@ -247,7 +247,7 @@ class TestLazyResultLoading(unittest.TestCase):
     self.assertEqual(
         model["_verbosity"], {"total_chars": 11, "num_responses": 2}
     )
-    self.assertEqual(model["_function_calls"], [{"name": "mail_read"}] * 2)
+    self.assertEqual(model["_tool_call_results"], [{"name": "mail_read"}] * 2)
     self.assertEqual(
         data["csv_summary"]["00001_first"]["model"]["verifier_vote_results"],
         original["verifier_vote_results"],
@@ -676,7 +676,7 @@ class TestGoldToChatLogs(unittest.TestCase):
     )
     self.assertEqual(logs[1]["data"]["content"], "Done")
     self.assertEqual(
-        logs[2]["function_calls"],
+        logs[2]["tool_call_results"],
         [
             {"id": "gold-0", "response": "A"},
             {"id": "gold-1", "response": "B"},
@@ -749,7 +749,7 @@ class TestGoldToChatLogs(unittest.TestCase):
     # is exactly where ChatView reads tool responses from (last entry only).
     carrier = logs[-1]
     self.assertEqual(
-        carrier["function_calls"], [{"id": tc["id"], "response": "ok"}]
+        carrier["tool_call_results"], [{"id": tc["id"], "response": "ok"}]
     )
     # Carrier renders nothing: empty content, no tool_calls.
     self.assertEqual(carrier["data"]["content"], "")
@@ -812,7 +812,7 @@ class TestGoldToChatLogs(unittest.TestCase):
         }],
     )
     self.assertEqual(
-        logs[-1]["function_calls"],
+        logs[-1]["tool_call_results"],
         [{"id": "gold-0", "response": "{'items': []}"}],
     )
 
@@ -864,7 +864,7 @@ class TestGoldToChatLogs(unittest.TestCase):
   def test_no_responses_means_no_carrier(self):
     gold = {"steps": [{"text": {"content": "hi", "role": "USER"}}]}
     logs = v._gold_to_chat_logs(gold)
-    self.assertTrue(all("function_calls" not in e for e in logs))
+    self.assertTrue(all("tool_call_results" not in e for e in logs))
 
   def test_empty_steps(self):
     self.assertEqual(v._gold_to_chat_logs({"steps": []}), [])

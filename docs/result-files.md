@@ -161,7 +161,8 @@ Three points matter when parsing:
   (`{'id': 1, 'done': True}`). `ast.literal_eval` reads it.
 - **The last entry is a summary, not a message.** It has no `type`. Its
   `execution_successful` is the verdict of the final assertions, and its
-  `function_calls` repeats every tool call with its response.
+  `tool_call_results` repeats every tool call with its response, and
+  `number_of_tool_calls` counts them.
 - **`ai` messages carry provider fields.** Besides the fields above, an `ai`
   message keeps what its provider returned for replay and diagnosis, for
   example `finish_reason`, `terminal_outcome`, `gemini_replay`,

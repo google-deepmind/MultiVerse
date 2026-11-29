@@ -165,7 +165,7 @@ def model_logs():
       {
           "no_of_executions": 1,
           "execution_successful": True,
-          "function_calls": [{"name": "mail_send", "response": "ok"}],
+          "tool_call_results": [{"name": "mail_send", "response": "ok"}],
       },
   ]
 

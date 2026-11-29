@@ -22,8 +22,8 @@ import { chatEntries } from '../chatEntries.js';
 function buildToolResponseMap(logs) {
   const toolResponseMap = {};
   const lastEntry = logs[logs.length - 1];
-  if (lastEntry && lastEntry.function_calls) {
-    for (const fc of lastEntry.function_calls) {
+  if (lastEntry && lastEntry.tool_call_results) {
+    for (const fc of lastEntry.tool_call_results) {
       if (fc.id && fc.response !== undefined) {
         toolResponseMap[fc.id] = fc.response;
       }

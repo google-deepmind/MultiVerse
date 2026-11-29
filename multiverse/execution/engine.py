@@ -1080,7 +1080,8 @@ class EvaluationOrchestrator(
       self.finalize_execution_record()
 
       # number_of_tool_calls is derived from the conversation history — the
-      # single source of truth — for the same reason `function_calls` is
+      # single source of truth — for the same reason the execution record's
+      # `tool_call_results` are
       # derived there: it stays consistent with the logged trajectory by
       # construction, and remains correct when a harness step() raised on a
       # timeout, watchdog abort, or infrastructure error.

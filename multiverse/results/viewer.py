@@ -152,7 +152,11 @@ def _read_result_summary(path):
         continue
       if prefix == 'model_logs.item':
         if event == 'start_map':
-          log = {'data': {'tool_calls': []}, 'function_calls': [], '_chars': 0}
+          log = {
+              'data': {'tool_calls': []},
+              'tool_call_results': [],
+              '_chars': 0,
+          }
         elif event == 'end_map':
           if not log.pop('_has_data', False):
             log['data']['tool_calls'] = log.get('_root_tool_calls', [])
@@ -185,15 +189,15 @@ def _read_result_summary(path):
         else:
           log['data']['tool_calls'].append({'name': value})
       elif (
-          prefix == 'model_logs.item.function_calls.item'
+          prefix == 'model_logs.item.tool_call_results.item'
           and event == 'start_map'
       ):
-        log['function_calls'].append({'name': 'unknown'})
+        log['tool_call_results'].append({'name': 'unknown'})
       elif (
-          prefix == 'model_logs.item.function_calls.item.name'
+          prefix == 'model_logs.item.tool_call_results.item.name'
           and event == 'string'
       ):
-        log['function_calls'][-1]['name'] = value
+        log['tool_call_results'][-1]['name'] = value
       elif (
           prefix
           in (
@@ -531,9 +535,10 @@ def _gold_to_chat_logs(gold, multiturn=False):
   """Adapt gold trajectory steps into ChatView's `logs` shape.
 
   Mirrors how model `model_logs` are consumed: human/ai/system entries, plus a
-  trailing carrier entry whose `function_calls` holds every tool response keyed
-  by id (ChatView reads tool responses only off the last entry). function_call
-  steps are matched to their later function_call_response by name (FIFO).
+  trailing carrier entry whose `tool_call_results` holds every tool response
+  keyed by id (ChatView reads tool responses only off the last entry).
+  function_call steps are matched to their later function_call_response by
+  name (FIFO).
   Explicit assistant_message_id groups keep text and its calls in one bubble;
   steps without that id are rendered one at a time.
 
@@ -668,11 +673,11 @@ def _gold_to_chat_logs(gold, multiturn=False):
         responses.append({'id': match['id'], 'response': resp})
   if responses:
     # Invisible carrier: empty ai + no tool_calls renders nothing, but its
-    # function_calls feed ChatView's tool-response map.
+    # tool_call_results feed ChatView's tool-response map.
     logs.append({
         'type': 'ai',
         'data': {'content': '', 'tool_calls': []},
-        'function_calls': responses,
+        'tool_call_results': responses,
     })
   return logs
 
@@ -1216,12 +1221,12 @@ def _resolve_api(tool_name, apis):
   return best or 'other'
 
 
-def _summary_function_calls(model_data):
-  if '_function_calls' in model_data:
-    return model_data['_function_calls']
+def _summary_tool_call_results(model_data):
+  if '_tool_call_results' in model_data:
+    return model_data['_tool_call_results']
   logs = model_data.get('logs') or []
   last = logs[-1] if logs else None
-  return last.get('function_calls', []) if isinstance(last, dict) else []
+  return last.get('tool_call_results', []) if isinstance(last, dict) else []
 
 
 @app.route('/api/analytics/tool_calls')
@@ -1241,7 +1246,7 @@ def get_tool_call_analytics():
 
     for sample in full_data['samples']:
       for model_name, model_data in sample['models'].items():
-        for fc in _summary_function_calls(model_data):
+        for fc in _summary_tool_call_results(model_data):
           name = fc.get('name', 'unknown')
           api = _resolve_api(name, all_apis)
           if api not in by_api:
@@ -1300,7 +1305,7 @@ def get_tool_success_analytics():
         # Find which tools were called
         tools_used = set()
         apis_used = set()
-        for fc in _summary_function_calls(model_data):
+        for fc in _summary_tool_call_results(model_data):
           name = fc.get('name', 'unknown')
           tools_used.add(name)
           apis_used.add(_resolve_api(name, all_apis))
@@ -2197,8 +2202,8 @@ def load_eval_data(base_dir, summary_frame=None):
 
       model_entry = {
           '_result_path': os.path.abspath(fpath),
-          '_function_calls': (
-              logs[-1].get('function_calls', [])
+          '_tool_call_results': (
+              logs[-1].get('tool_call_results', [])
               if logs and isinstance(logs[-1], dict)
               else []
           ),

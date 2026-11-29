@@ -42,8 +42,8 @@ class ExecutionRecord:
     return copy.deepcopy(dict(self.data))
 
 
-def function_calls_from_history(history: List) -> List[Dict[str, Any]]:
-  """Rebuild the function_calls list from a conversation history.
+def tool_call_results_from_history(history: List) -> List[Dict[str, Any]]:
+  """Rebuild the execution record's tool_call_results from a history.
 
   Pairs each `ai` message tool_call with its `tool` message response by id.
   The viewer pairs tool calls to responses via this list, so the serialized
@@ -70,7 +70,7 @@ def function_calls_from_history(history: List) -> List[Dict[str, Any]]:
 def step_and_tool_call_counts_from_history(history: List) -> tuple[int, int]:
   """Return (number_of_steps, number_of_tool_calls) derived from history.
 
-  Same single-source-of-truth pattern as ``function_calls_from_history``:
+  Same single-source-of-truth pattern as ``tool_call_results_from_history``:
   number_of_steps = count of `ai` messages, number_of_tool_calls = total
   tool_calls across them. The serialized conversation is the authoritative
   record, including harness trajectories recovered after a timeout.
@@ -139,20 +139,20 @@ def create_execution_result_object(
     program_execution: int,
     final_assertion_passed: bool,
     final_assertion_errors: List,
-    function_calls: List,
+    tool_call_results: List,
     db_setup_errors: str = None,
     time: str = None,
     other_errors: str = None,
 ) -> Dict[str, Any]:
   chat_history = chat_history or []
-  function_calls = function_calls or []
+  tool_call_results = tool_call_results or []
   return {
       "no_of_executions": program_execution,
       "chat_length": len(chat_history),
       "execution_successful": final_assertion_passed,
       "final_assertion_errors": final_assertion_errors,
-      "function_calls": function_calls,
-      "no_of_function_calls": len(function_calls),
+      "tool_call_results": tool_call_results,
+      "number_of_tool_calls": len(tool_call_results),
       "db_setup_errors": db_setup_errors,
       "time_taken": time or "00:00 minutes",
       "other_errors": other_errors,
@@ -178,14 +178,14 @@ def build_execution_history(
         },
     })
 
-  function_calls = function_calls_from_history(history)
+  tool_call_results = tool_call_results_from_history(history)
   history.append(
       create_execution_result_object(
           chat_history=history,
           program_execution=program_execution,
           final_assertion_passed=final_assertion_passed,
           final_assertion_errors=final_assertion_errors,
-          function_calls=function_calls,
+          tool_call_results=tool_call_results,
           db_setup_errors=None,
           time=elapsed_time,
           other_errors=model_execution_error,
