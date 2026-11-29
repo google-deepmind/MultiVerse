@@ -754,6 +754,15 @@ finished evaluations and opens a pull request on the leaderboard repository,
 the repository checks the pull request, and the validation set leaderboard is
 rebuilt once a maintainer merges it.
 
+**Before you submit.** A maintainer reviews every submission by hand, so the
+leaderboard takes at most one submission pull request per GitHub account, and
+one per model, in any seven days; a pull request that comes sooner is closed
+automatically. A submission is merged only when the maintainers can confirm
+that the submitted model is the submitter's own. An account that abuses the
+submission process can be permanently blocked from submitting. The
+[submission guide](docs/leaderboard-submission.md#submission-limits-and-ownership)
+gives the details.
+
 **1. Evaluate the four task settings.** Run them with the default user
 simulator, verifier, and limit on model calls, and with no uncommitted change
 to the code; the file of your own model need not be committed. This is

@@ -142,6 +142,47 @@ result as a comment. A maintainer then merges it, and the leaderboard is
 rebuilt with the new entry and its trajectories. To correct an entry, run the
 command with `--publish` again: the new pull request replaces both files.
 
+## Submission limits and ownership
+
+A maintainer reviews every submission by hand before it is merged. Two rules
+keep this review possible.
+
+**At most one submission pull request per GitHub account, and one per model,
+in any seven days.** The leaderboard repository applies this rule
+automatically when a pull request is opened. It closes the pull request, with
+a comment, when another pull request that adds or changes submission files was
+opened less than seven days before it and
+
+- was opened by the same GitHub account, or
+- has a score file with the same model identifier (`--model_id`, or the one
+  made from `--model_name`) or the same model page (`--model_url`), whoever
+  opened it.
+
+The earlier pull request counts whether it is still open, was merged, or was
+closed by a maintainer or by its author. A pull request that this rule closed
+does not count, so one opened too soon does not make the wait longer; its
+comment says from when a new one is accepted. One pull request can add several
+entries, for example one model under several harnesses, so submit them
+together.
+
+To correct a pull request that is still open, run the same
+`multiverse submit ... --publish` command again. When every earlier pull
+request that counts is still open and comes from your account, the new pull
+request replaces them, and they are closed. A correction of an entry that is
+already merged is a new submission: if the rule closes it, say so in a comment
+on the pull request, and a maintainer can reopen it.
+
+**The model must be the submitter's own.** A submission is merged only when
+the maintainers can confirm that the submitted model belongs to the
+submitter: for example, when the Hugging Face account or organization that
+publishes the model matches the GitHub account that opened the pull request.
+When this is not clear, a maintainer asks for evidence on the pull request and
+merges it only once the evidence is given.
+
+An account that abuses the submission process, for example by repeatedly
+opening pull requests that the limit closes or by submitting a model that is
+not its own, can be permanently blocked from submitting to the leaderboard.
+
 ## What becomes public
 
 The score file and the trajectory archive are public once you publish: both
