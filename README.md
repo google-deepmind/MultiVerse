@@ -762,7 +762,9 @@ not develop; a model that is not publicly available can only be submitted by
 its developer. Submit from a GitHub account that is clearly connected to you or
 your organization, not a throwaway one (the owner of the token
 `multiverse submit --publish` uses). An account that abuses the submission
-process can be permanently blocked from submitting. The
+process can be permanently blocked from submitting. Submitted results rely on
+the trust and good faith of each submitter: the evaluation is not run again,
+so they are not guaranteed to be accurate. The
 [submission guide](docs/leaderboard-submission.md#submission-rules) gives the
 details.
 

@@ -204,6 +204,16 @@ opening pull requests that the limit closes, or by claiming a name or a model
 that is not its own, can be permanently blocked from submitting to the
 leaderboard.
 
+**About submitted entries.** The validation set leaderboard accepts
+submissions so that results are easy to access and share across the community,
+and it relies on the trust and good faith of each submitter. The checks
+confirm that an entry's numbers follow from its published trajectories and
+verifier votes, but neither the evaluation nor the verification is run again,
+so results submitted by anyone other than the maintainers are not guaranteed
+to be accurate or free of fabrication. For a controlled comparison, run the
+evaluation yourself. If you suspect that a submission is fabricated, comment
+on its pull request, tagging @multiverse-benchmark.
+
 ## What becomes public
 
 The score file and the trajectory archive are public once you publish: both
