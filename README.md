@@ -79,7 +79,7 @@ evaluation reads them from there.
 
 - **Get started:** [Prerequisites](#prerequisites) · [Setup](#setup-and-installation-of-dependencies) · [Quickstart](#quickstart)
 - **Evaluate:** [A model of your own](#evaluating-a-model-of-your-own) · [Full evaluation](#running-a-full-evaluation) · [Monitoring a run](#inspecting-the-results-in-real-time-while-an-evaluation-is-running) · [End-user harnesses](#evaluating-a-model-under-an-end-user-harness) · [Selecting tasks and models](#selecting-tasks-and-models) · [Resuming](#resuming-evaluations)
-- **Results:** [Outputs and metrics](#outputs-and-metrics) · [Submitting to the validation set leaderboard](#submitting-to-the-validation-set-leaderboard)
+- **Results:** [Outputs and metrics](#outputs-and-metrics) · [Submitting to leaderboard](#submitting-to-leaderboard)
 - **Reference:** [Browsing tasks and APIs](#browsing-tasks-and-apis) · [Task schema and API runtime](#task-schema-and-api-runtime) · [Repository layout](#repository-layout) · [Further documentation](#further-documentation) · [Citation](#citation) · [License](#license)
 
 ## Prerequisites
@@ -398,7 +398,7 @@ that was interrupted, or to evaluate the cases that are left; with
 `--settings`, it does so for the settings you name. A setting that ends with an
 error does not stop the settings after it. These four evaluations are the ones
 that `multiverse submit` takes for a [submission to the validation set
-leaderboard](#submitting-to-the-validation-set-leaderboard).
+leaderboard](#submitting-to-leaderboard).
 
 ### Getting notified on Slack
 
@@ -739,7 +739,7 @@ reruns the verifiers. The original result is preserved; agent inference and tool
 execution are not repeated. Missing and skipped cases are ignored. Verifier
 calls can incur model costs.
 
-## Submitting to the validation set leaderboard
+## Submitting to leaderboard
 
 The [validation set leaderboard](https://multiverse-benchmark.com) lists
 success rates on the 400 validation tasks of data release `v1.1.0`. A model is
