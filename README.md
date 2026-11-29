@@ -767,8 +767,10 @@ process can be permanently blocked from submitting. The
 details.
 
 **1. Evaluate the four task settings.** Run them with the default user
-simulator, verifier, and limit on model calls, and with no uncommitted change
-to the code; the file of your own model need not be committed. This is
+simulator, verifier, and limit on model calls, without changes to the tasks,
+the simulated services, the prompts, the verifiers, or the scoring, and with
+no uncommitted change to the code; the file of your own model need not be
+committed. This is
 the [full evaluation](#running-a-full-evaluation), here for the model of
 [evaluating a model of your own](#evaluating-a-model-of-your-own):
 

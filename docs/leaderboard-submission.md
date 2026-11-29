@@ -42,7 +42,14 @@ run must meet these conditions. `multiverse submit` checks each of them.
 - **The default settings.** API version `v1.1.0`, the default user simulator
   and verifier models, and the default limit on model calls. Do not pass
   `--user_simulator_model` or `--verifier_model`.
-- **Unchanged code.** A run from a working tree with uncommitted changes to
+- **An unchanged evaluation.** Change nothing that decides what the agent is
+  asked or how it is scored: the tasks, the simulated services (API code and
+  databases), the agent prompt and loop of the bare harness, the user
+  simulator and its prompt, the verifiers, their prompts and the number of
+  votes, and the scoring. Changes needed to run your model are fine, such as a
+  model file or a fix in the client code that connects a provider to an
+  end-user harness.
+- **Committed code.** A run from a working tree with uncommitted changes to
   the code is not accepted; commit such changes before the first evaluation.
   The file of your own model is not code and need not be committed: a new
   [model file](../multiverse/model_registry/configs/README.md) in the
