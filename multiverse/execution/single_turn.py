@@ -30,41 +30,30 @@ class SingleTurnPolicy:
     self._model_call_budget = ModelCallBudget(
         "action_agent", self.config.max_model_calls_allowed
     )
-    while self.state.program_execution <= self.config.max_program_executions:
-      print(f"Program execution no {self.state.program_execution}...\n")
-      run_program = True
+    while True:
+      if self._model_call_gate() is not None:
+        model_response, response = AIMessage(content=""), {}
+        should_run_final_assertions = True
+      else:
+        with agent_timer.tick():
+          model_response, response = self.execute_model_call()
+        self._account_action_step(response, "post-hoc")
+        should_run_final_assertions = (
+            not model_response.tool_calls
+            or isinstance(self.agent, EndUserHarnessAgent)
+            or self.state.model_execution_error
+        )
 
-      while run_program:
-        if self._model_call_gate() is not None:
-          model_response, response = AIMessage(content=""), {}
-          should_run_final_assertions = True
-        else:
-          with agent_timer.tick():
-            model_response, response = self.execute_model_call()
-          self._account_action_step(response, "post-hoc")
-          should_run_final_assertions = (
-              not model_response.tool_calls
-              or isinstance(self.agent, EndUserHarnessAgent)
-              or self.state.model_execution_error
-          )
-
-        if should_run_final_assertions:
-          self._finish_with_final_assertions(final_assertion_cells)
-          run_program = False
-        else:
-          for fc in response["function_responses"]:
-            self.state.conversation_history.append(
-                ToolMessage(
-                    content=str(fc["response"]),
-                    tool_call_id=fc["id"],
-                    name=fc.get("function_name", ""),
-                )
-            )
-          self.state.steps += 1
-
-      if self.state.final_assertion_passed or not run_program:
+      if should_run_final_assertions:
+        self._finish_with_final_assertions(final_assertion_cells)
         break
-      self.state.program_execution += 1
-
-    if self.state.program_execution > self.config.max_program_executions:
-      self.state.program_execution = self.config.max_program_executions
+      else:
+        for fc in response["function_responses"]:
+          self.state.conversation_history.append(
+              ToolMessage(
+                  content=str(fc["response"]),
+                  tool_call_id=fc["id"],
+                  name=fc.get("function_name", ""),
+              )
+          )
+        self.state.steps += 1

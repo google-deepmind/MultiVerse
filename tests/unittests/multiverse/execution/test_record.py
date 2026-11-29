@@ -118,7 +118,6 @@ class TestToolCallResultsFromHistory(unittest.TestCase):
         },
         {"type": "tool", "data": {"tool_call_id": "c1", "content": "R1"}},
         {
-            "no_of_executions": 1,
             "tool_call_results": [],
         },  # ExecutionResult entry
     ]
@@ -143,7 +142,6 @@ class TestToolCallResultsFromHistory(unittest.TestCase):
 
     history = build_execution_history(
         source,
-        program_execution=1,
         final_assertion_passed=True,
         final_assertion_errors=[],
         elapsed_time="00:01 minutes",
@@ -156,12 +154,11 @@ class TestToolCallResultsFromHistory(unittest.TestCase):
     self.assertEqual(
         [c["response"] for c in history[-1]["tool_call_results"]], ["R1", "R2"]
     )
-    self.assertTrue(history[-1]["execution_successful"])
+    self.assertTrue(history[-1]["final_assertion_passed"])
 
   def test_build_execution_history_adds_abort_marker(self):
     history = build_execution_history(
         [{"type": "human", "data": {"content": "hello"}}],
-        program_execution=2,
         final_assertion_passed=False,
         final_assertion_errors=["not reached"],
         elapsed_time="00:02 minutes",

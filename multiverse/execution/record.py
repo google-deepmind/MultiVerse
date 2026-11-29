@@ -136,7 +136,6 @@ def token_usage_of_calls(usages: List) -> Optional[Dict[str, Any]]:
 
 def create_execution_result_object(
     chat_history: List,
-    program_execution: int,
     final_assertion_passed: bool,
     final_assertion_errors: List,
     tool_call_results: List,
@@ -147,9 +146,8 @@ def create_execution_result_object(
   chat_history = chat_history or []
   tool_call_results = tool_call_results or []
   return {
-      "no_of_executions": program_execution,
       "number_of_messages": len(chat_history),
-      "execution_successful": final_assertion_passed,
+      "final_assertion_passed": final_assertion_passed,
       "final_assertion_errors": final_assertion_errors,
       "tool_call_results": tool_call_results,
       "number_of_tool_calls": len(tool_call_results),
@@ -162,7 +160,6 @@ def create_execution_result_object(
 def build_execution_history(
     chat_history: List,
     *,
-    program_execution: int,
     final_assertion_passed: bool,
     final_assertion_errors: List,
     elapsed_time: str,
@@ -182,7 +179,6 @@ def build_execution_history(
   history.append(
       create_execution_result_object(
           chat_history=history,
-          program_execution=program_execution,
           final_assertion_passed=final_assertion_passed,
           final_assertion_errors=final_assertion_errors,
           tool_call_results=tool_call_results,

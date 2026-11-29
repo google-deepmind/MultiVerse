@@ -67,10 +67,10 @@ def prepare_inference_inputs(eval_data: Dict[str, Any]) -> None:
     execution_item = logs_list[-1]
     if (
         isinstance(execution_item, dict)
-        and "execution_successful" in execution_item
+        and "final_assertion_passed" in execution_item
     ):
       eval_data["final_assertion_outcome"] = execution_item.get(
-          "execution_successful"
+          "final_assertion_passed"
       )
     else:
       # Do not invent False when the terminal execution record is missing.

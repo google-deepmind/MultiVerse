@@ -139,7 +139,7 @@ def recheck_assertion(sample_path: str, result_path: str) -> bool:
       and trajectory
       and isinstance(trajectory[-1], dict)
   ):
-    trajectory[-1]["execution_successful"] = success
+    trajectory[-1]["final_assertion_passed"] = success
     trajectory[-1]["final_assertion_errors"] = errors
 
   atomic_write_json(result_path, result)

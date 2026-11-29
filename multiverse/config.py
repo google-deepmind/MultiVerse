@@ -38,7 +38,6 @@ SAMPLES_DIR.mkdir(parents=True, exist_ok=True)
 # === Default Files ===
 
 # === Evaluation Parameters ===
-MAX_PROGRAM_EXECUTIONS = 1  # How many times a program can be executed
 
 # Maximum model invocations ("steps") allowed for one task, enforced live and
 # uniformly across all agents. A "step" is one model invocation (one LLM

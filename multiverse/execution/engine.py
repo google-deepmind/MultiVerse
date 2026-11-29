@@ -28,7 +28,6 @@ from multiverse.config import AGENT_TURN_DEADLINE_SECONDS
 from multiverse.config import FINAL_ASSERTION_BUDGET_SECONDS
 from multiverse.config import LLM_CALL_TIMEOUT_SECONDS
 from multiverse.config import MAX_MODEL_CALLS_ALLOWED
-from multiverse.config import MAX_PROGRAM_EXECUTIONS
 from multiverse.config import PROJECT_ROOT
 from multiverse.config import WATCHDOG_INACTIVITY_THRESHOLD
 from multiverse.credentials.environment import EnvConfig
@@ -247,7 +246,6 @@ class EvaluationConfig:
   """Configuration class for evaluation parameters."""
 
   def __init__(self, model_name, agent_type="bare_harness_agent"):
-    self.max_program_executions = MAX_PROGRAM_EXECUTIONS
     self.max_model_calls_allowed = MAX_MODEL_CALLS_ALLOWED
     self.model_name = model_name
     self.agent_type = agent_type
@@ -257,7 +255,6 @@ class EvaluationState:
   """Class to manage evaluation state and results."""
 
   def __init__(self):
-    self.program_execution = 1
     self.steps = 1
     # Conversation turns: ST is single-turn (reported as 1); for MT this counts
     # the action-agent turns (one per user-sim/action-agent exchange).

@@ -205,7 +205,7 @@ class TestLazyResultLoading(unittest.TestCase):
                     },
                 ],
                 "time_taken": "00:00:12",
-                "execution_successful": True,
+                "final_assertion_passed": True,
             },
         ],
         "initial_db_state": {"large": ["source state"] * 1000},

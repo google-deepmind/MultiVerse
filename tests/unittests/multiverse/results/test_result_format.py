@@ -80,7 +80,7 @@ def test_a_written_result_states_its_version_and_has_no_retired_field(
       "sample_id": "00001_task",
       "trajectory": [
           {"type": "ai", "data": {"content": "done"}},
-          {"execution_successful": True, "final_assertion_errors": []},
+          {"final_assertion_passed": True, "final_assertion_errors": []},
       ],
   }
 

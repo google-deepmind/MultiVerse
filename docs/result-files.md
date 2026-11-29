@@ -160,7 +160,7 @@ Three points matter when parsing:
   received: the Python literal form of the value the tool returned, not JSON
   (`{'id': 1, 'done': True}`). `ast.literal_eval` reads it.
 - **The last entry is a summary, not a message.** It has no `type`. Its
-  `execution_successful` records the final assertion verdict.
+  `final_assertion_passed` records the final assertion verdict.
   `tool_call_results` lists each tool call with its response, and
   `number_of_tool_calls` counts those calls.
 - **`ai` messages carry provider fields.** Besides the fields above, an `ai`

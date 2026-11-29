@@ -163,8 +163,7 @@ def trajectory():
       },
       # The last entry of a real trajectory: a summary without a `type`.
       {
-          "no_of_executions": 1,
-          "execution_successful": True,
+          "final_assertion_passed": True,
           "tool_call_results": [{"name": "mail_send", "response": "ok"}],
       },
   ]

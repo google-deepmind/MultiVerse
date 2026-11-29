@@ -1996,13 +1996,11 @@ def test_finalize_execution_record_populates_canonical_trajectory(orchestrator):
   from multiverse.execution.evaluation_state import evaluation_data
 
   orchestrator.state.conversation_history = [HumanMessage(content="hi")]
-  orchestrator.state.program_execution = 1
 
   history = orchestrator.finalize_execution_record()
 
   assert evaluation_data["trajectory"] is history
   assert history[0]["type"] == "human"
-  assert history[-1]["no_of_executions"] == 1
 
 
 def test_finalize_execution_record_uses_unfrozen_agent_duration(orchestrator):
@@ -2029,7 +2027,6 @@ def test_finalize_execution_record_appends_error_marker_when_aborted(
       HumanMessage(content="hi"),
       AIMessage(content="working on it"),
   ]
-  orchestrator.state.program_execution = 1
   orchestrator.config.model_name = "test_model"
   orchestrator.state.model_execution_error = "OpenCode execution timed out"
 
@@ -2053,7 +2050,6 @@ def test_finalize_execution_record_no_error_marker_on_success(
       HumanMessage(content="hi"),
       AIMessage(content="done"),
   ]
-  orchestrator.state.program_execution = 1
   orchestrator.config.model_name = "test_model"
   orchestrator.state.model_execution_error = None
 

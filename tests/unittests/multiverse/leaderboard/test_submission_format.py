@@ -517,7 +517,7 @@ def test_trajectory_record_drops_and_counts_unknown_message_types():
       {"type": "human", "data": {"content": "h"}},
       {"type": "harness_event", "data": {"content": "compaction"}},
       {"type": "developer", "data": {"content": "d"}},
-      {"execution_successful": True, "tool_call_results": []},
+      {"final_assertion_passed": True, "tool_call_results": []},
   ]
   dropped = {}
 
@@ -2365,7 +2365,7 @@ def test_a_trajectory_record_has_no_foreign_message_part():
         ),
         ({"type": "note", "data": {}}, "has an unknown type"),
         ({"type": ["ai"], "data": {}}, "has an unknown type"),
-        ({"no_of_executions": 1}, "is not a trajectory message"),
+        ({"number_of_messages": 1}, "is not a trajectory message"),
         (
             {
                 "type": "ai",

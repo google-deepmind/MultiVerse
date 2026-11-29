@@ -81,7 +81,6 @@ class FinalizationSupport:
       elapsed_time = f"{minutes:02d}:{seconds:02d} minutes"
     history = build_execution_history(
         messages_to_dict(self.state.conversation_history),
-        program_execution=self.state.program_execution,
         final_assertion_passed=self.state.final_assertion_passed,
         final_assertion_errors=self.state.final_assertion_errors,
         elapsed_time=elapsed_time,

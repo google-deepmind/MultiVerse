@@ -174,7 +174,7 @@ def _read_result_summary(path):
       elif prefix in (
           'trajectory.item.type',
           'trajectory.item.time_taken',
-          'trajectory.item.execution_successful',
+          'trajectory.item.final_assertion_passed',
       ) and event not in ('map_key', 'start_map', 'start_array'):
         log[prefix.rsplit('.', 1)[-1]] = value
       elif (
@@ -2194,12 +2194,12 @@ def load_eval_data(base_dir, summary_frame=None):
         )
 
       # Try to find execution result in logs or root
-      # The final execution record holds "execution_successful".
+      # The final execution record holds "final_assertion_passed".
       if isinstance(logs, list) and len(logs) > 0:
         last_entry = logs[-1]
         if isinstance(last_entry, dict):
-          if 'execution_successful' in last_entry:
-            success = last_entry['execution_successful']
+          if 'final_assertion_passed' in last_entry:
+            success = last_entry['final_assertion_passed']
           time_taken = last_entry.get('time_taken')
 
       model_entry = {

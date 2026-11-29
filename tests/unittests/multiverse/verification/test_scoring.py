@@ -488,7 +488,7 @@ class TestClassifyResultState(unittest.TestCase):
           termination_reason=reason,
           trajectory=[{
               "type": "execution",
-              "execution_successful": False,
+              "final_assertion_passed": False,
           }],
       )
       self.assertEqual(classify_result_state(payload), "scored")
@@ -511,7 +511,7 @@ class TestClassifyResultState(unittest.TestCase):
         termination_reason="malformed",
         trajectory=[{
             "type": "execution",
-            "execution_successful": False,
+            "final_assertion_passed": False,
         }],
     )
     payload["termination_reason"] = "malformed"
@@ -789,7 +789,7 @@ class TestSaveInferenceResult(unittest.TestCase):
           "sample_id": "00001_task",
           "query": "test query",
           "trajectory": [{
-              "execution_successful": True,
+              "final_assertion_passed": True,
               "db_setup_errors": None,
               "initial_assertion_errors": None,
               "final_assertion_errors": None,
@@ -1043,7 +1043,7 @@ class TestRunVerifiers(unittest.TestCase):
               "sample_id": "S1",
               "model_name": "m",
               "query": "q",
-              "trajectory": [{"execution_successful": True}],
+              "trajectory": [{"final_assertion_passed": True}],
               "initial_db_state": {"x": 1},
               "final_db_state": {"x": 2},
               "gold_db_diff": [],
@@ -2230,7 +2230,7 @@ class TestVerifierPromptDesign260724(unittest.TestCase):
 class TestH12NoFabricatedVerdict(unittest.TestCase):
   """H12: an absent terminal record must never become a scored failure.
 
-  `execution_item.get("execution_successful", False)` turned a partial
+  `execution_item.get("final_assertion_passed", False)` turned a partial
   payload — one whose last trajectory entry is an AI message rather than the
   execution result — into a fabricated assertion FAILURE. Absent data must
   leave the outcome None so the sample stays unscored and re-rateable.
@@ -2259,7 +2259,7 @@ class TestH12NoFabricatedVerdict(unittest.TestCase):
     logs = [
         {"type": "ai", "data": {"content": "done"}},
         {
-            "execution_successful": False,
+            "final_assertion_passed": False,
             "final_assertion_errors": ["AssertionError: nope"],
         },
     ]
@@ -2269,7 +2269,7 @@ class TestH12NoFabricatedVerdict(unittest.TestCase):
   def test_genuine_terminal_success_still_scores_true(self):
     logs = [
         {"type": "ai", "data": {"content": "done"}},
-        {"execution_successful": True},
+        {"final_assertion_passed": True},
     ]
     data = self._prepare(logs)
     self.assertIs(data["final_assertion_outcome"], True)

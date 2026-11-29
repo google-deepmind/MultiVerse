@@ -1155,7 +1155,7 @@ def test_force_score_worker_patches_and_scores_a_copy(tmp_path):
           "assertion_code": "assert False",
           "final_assertion_outcome": False,
           "trajectory": [{
-              "execution_successful": False,
+              "final_assertion_passed": False,
               "final_assertion_errors": ["old error"],
           }],
           "verifier_dblevel_result": "old score",
@@ -1181,7 +1181,7 @@ def test_force_score_worker_patches_and_scores_a_copy(tmp_path):
     copied = runner.json.loads(Path(result_path).read_text(encoding="utf-8"))
     copied["assertion_code"] = "assert True"
     copied["final_assertion_outcome"] = True
-    copied["trajectory"][-1]["execution_successful"] = True
+    copied["trajectory"][-1]["final_assertion_passed"] = True
     Path(result_path).write_text(runner.json.dumps(copied), encoding="utf-8")
     return str(stage / "logs" / "assertion_recheck.log")
 

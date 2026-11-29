@@ -289,78 +289,68 @@ class MultiTurnPolicy:
     self._model_call_budget = ModelCallBudget(
         "action_agent", self.config.max_model_calls_allowed
     )
-    while self.state.program_execution <= self.config.max_program_executions:
-      print(f"Program execution no {self.state.program_execution}...\n")
-      run_program = True
-      started = self.state.resumed_from_history
-      if started:
-        print(
-            "Resuming from conversation history - action agent already"
-            " initialized"
-        )
+    started = self.state.resumed_from_history
+    if started:
+      print(
+          "Resuming from conversation history - action agent already"
+          " initialized"
+      )
 
-      while run_program:
-        model_call_limit_hit = self._model_call_gate() is not None
-        print(f"\n### Step no {self.state.steps} ###\n")
-        resuming_this_turn = self.state.resumed_from_history
-        if model_call_limit_hit:
-          user_simulation_agent_response = None
-        elif resuming_this_turn:
-          self.state.resumed_from_history = False
-          user_simulation_agent_response = None
-        elif not started:
-          user_simulation_agent_response = self.MT_configuration["query_text"]
-          self.state.user_agent_history.append(
-              AIMessage(content=user_simulation_agent_response)
+    while True:
+      model_call_limit_hit = self._model_call_gate() is not None
+      print(f"\n### Step no {self.state.steps} ###\n")
+      resuming_this_turn = self.state.resumed_from_history
+      if model_call_limit_hit:
+        user_simulation_agent_response = None
+      elif resuming_this_turn:
+        self.state.resumed_from_history = False
+        user_simulation_agent_response = None
+      elif not started:
+        user_simulation_agent_response = self.MT_configuration["query_text"]
+        self.state.user_agent_history.append(
+            AIMessage(content=user_simulation_agent_response)
+        )
+      else:
+        with agent_timer.tick("user_sim_llm"):
+          user_simulation_agent_response = (
+              self.execute_steps_for_user_simulation_agent()
           )
-        else:
-          with agent_timer.tick("user_sim_llm"):
-            user_simulation_agent_response = (
-                self.execute_steps_for_user_simulation_agent()
+
+      if model_call_limit_hit or (
+          not user_simulation_agent_response and not resuming_this_turn
+      ):
+        should_run_final_assertions = True
+      else:
+        if user_simulation_agent_response:
+          if not started:
+            self.initialize_action_agent_interaction(
+                user_simulation_agent_response,
+                additional_data,
+                developer_instruction_text,
+                global_context_variables,
+            )
+            started = True
+          else:
+            self.state.action_agent_history.append(
+                HumanMessage(
+                    MULTI_TURN_ACTION_FOLLOWUP_USER_PROMPT.format(
+                        user_simulation_agent_response
+                    )
+                )
             )
 
-        if model_call_limit_hit or (
-            not user_simulation_agent_response and not resuming_this_turn
-        ):
-          should_run_final_assertions = True
-        else:
-          if user_simulation_agent_response:
-            if not started:
-              self.initialize_action_agent_interaction(
-                  user_simulation_agent_response,
-                  additional_data,
-                  developer_instruction_text,
-                  global_context_variables,
-              )
-              started = True
-            else:
-              self.state.action_agent_history.append(
-                  HumanMessage(
-                      MULTI_TURN_ACTION_FOLLOWUP_USER_PROMPT.format(
-                          user_simulation_agent_response
-                      )
-                  )
-              )
+        with agent_timer.tick("action_agent"):
+          self.execute_steps_for_action_agent()
+        self.state.turns += 1
+        should_run_final_assertions = (
+            self.state.model_execution_error is not None
+        )
 
-          with agent_timer.tick("action_agent"):
-            self.execute_steps_for_action_agent()
-          self.state.turns += 1
-          should_run_final_assertions = (
-              self.state.model_execution_error is not None
-          )
-
-        if should_run_final_assertions:
-          self._finish_with_final_assertions(final_assertion_cells)
-          run_program = False
-        else:
-          self.state.steps += 1
-
-      if self.state.final_assertion_passed or not run_program:
+      if should_run_final_assertions:
+        self._finish_with_final_assertions(final_assertion_cells)
         break
-      self.state.program_execution += 1
-
-    if self.state.program_execution > self.config.max_program_executions:
-      self.state.program_execution = self.config.max_program_executions
+      else:
+        self.state.steps += 1
 
   def _append_tool_messages(self, response):
     for function_response in (response or {}).get(
