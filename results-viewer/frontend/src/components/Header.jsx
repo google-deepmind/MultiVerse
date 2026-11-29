@@ -49,7 +49,7 @@ export default function Header({ evalName, evalNames, modelsMeta, evalsMeta, not
           <div className="brand-row">
             <a className="workspace-brand" href="/" onClick={handleHomeClick} title="Back to the sample list">
               <img className="brand-mark" src={theme === 'dark' ? brandMarkInverse : brandMark} width="38" height="38" alt="" aria-hidden="true" draggable={false} />
-              <div><div className="brand-name">MultiVerse</div><h1>Result explorer</h1></div>
+              <div><div className="brand-name">MultiVerse</div><h1>Result viewer</h1></div>
             </a>
             <button
               className={`refresh-btn outline secondary${refreshing ? ' refreshing' : ''}${refreshError ? ' failed' : ''}`}

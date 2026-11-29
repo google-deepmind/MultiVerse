@@ -18,7 +18,7 @@ import { useLayoutEffect, useState } from 'react';
 
 export type Theme = 'light' | 'dark';
 
-// The result explorer and the API playground use the same key. The iframes
+// The result viewer and the API playground use the same key. The iframes
 // are served from this origin, so they read it and follow its changes.
 const THEME_KEY = 'multiverse_theme';
 

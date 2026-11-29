@@ -1,8 +1,7 @@
 # Result viewer
 
-The result viewer (its page is titled "Result explorer") displays saved
-evaluation runs: model trajectories, scores, reference trajectories,
-analytics, database differences, and assertion code.
+The result viewer displays saved evaluation runs: model trajectories, scores,
+reference trajectories, analytics, database differences, and assertion code.
 Its Flask backend is `multiverse/results/viewer.py`. It can refresh derived
 CSV summaries while loading results; it does not execute benchmark tasks.
 
@@ -70,7 +69,7 @@ MTIF, with as many cases. It is estimated again at each load of the page.
 
 The page names the verifier model (labelled "Judge") only when a run was scored
 by a model other than the default of `multiverse eval`, or when the runs shown
-were scored by different models. Clicking "Result explorer" at the top returns
+were scored by different models. Clicking "Result viewer" at the top returns
 to the sample list.
 
 A gold trajectory was produced by running an agent under an annotator's
