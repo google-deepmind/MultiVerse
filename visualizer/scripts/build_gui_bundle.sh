@@ -30,7 +30,7 @@ favicon_assets=(
   favicon.ico
   favicon-32.png
 )
-brand_assets=(multiverse-service-orbit-mark.svg "${favicon_assets[@]}")
+brand_assets=(multiverse-service-orbit-mark.svg multiverse-service-orbit-mark-inverse.svg "${favicon_assets[@]}")
 if [[ "$mode" == "--check" ]]; then
   cmp "$source_file" "$output_dir/index.html"
   test -d "$output_dir/assets"

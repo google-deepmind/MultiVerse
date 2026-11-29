@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -7,8 +7,18 @@
 <link rel="icon" type="image/x-icon" href="./assets/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
 <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" sizes="any">
+<script>
+  // Same theme as the task visualizer around this iframe (same origin, same key).
+  (function(){
+    const apply=t=>{document.documentElement.dataset.theme=t==='light'?'light':'dark'};
+    try{apply(localStorage.getItem('multiverse_theme'))}catch(e){apply(null)}
+    addEventListener('storage',e=>{if(e.key==='multiverse_theme')apply(e.newValue)});
+  })();
+</script>
 <style>
-  :root{--bg:#f6f7f9;--panel:#fff;--line:#e4e7eb;--ink:#1f2933;--muted:#6b7280;--accent:#2563eb}
+  :root{color-scheme:light;--bg:#f6f7f9;--panel:#fff;--line:#e4e7eb;--line-soft:#f0f2f4;--hover:#f0f4ff;--ink:#1f2933;--muted:#6b7280;--accent:#2563eb;--accent-ink:#2563eb}
+  :root[data-theme="dark"]{color-scheme:dark;--bg:#1c1d21;--panel:#25262b;--line:#3a3c43;--line-soft:#2f3036;--hover:#2d3240;--ink:#e6e7eb;--muted:#9a9fa8;--accent:#3b82f6;--accent-ink:#7aa7ff}
+  :root[data-theme="dark"] .logo-light,:root:not([data-theme="dark"]) .logo-dark{display:none}
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
   header{display:flex;align-items:center;gap:16px;padding:10px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
@@ -16,16 +26,16 @@
   header .meta{font-size:12px;color:var(--muted)}
   .wrap{display:flex;height:calc(100vh - 49px)}
   .sidebar{width:220px;border-right:1px solid var(--line);overflow:auto;background:var(--panel)}
-  .svc{padding:9px 16px;font-size:13px;cursor:pointer;border-bottom:1px solid #f0f2f4;display:flex;justify-content:space-between}
-  .svc:hover{background:#f0f4ff}.svc.active{background:var(--accent);color:#fff}
+  .svc{padding:9px 16px;font-size:13px;cursor:pointer;border-bottom:1px solid var(--line-soft);display:flex;justify-content:space-between}
+  .svc:hover{background:var(--hover)}.svc.active{background:var(--accent);color:#fff}
   .svc small{color:var(--muted)}.svc.active small{color:#dbe4ff}
   .main{flex:1;display:flex;flex-direction:column;overflow:hidden}
   .tabs{display:flex;gap:4px;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--panel);align-items:center}
-  .tab{padding:5px 12px;font-size:13px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}
-  .tab.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .tab{padding:5px 12px;font-size:13px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);cursor:pointer}
+  .tab.active{background:var(--ink);color:var(--panel);border-color:var(--ink)}
   .tab-right{margin-left:auto;display:flex;gap:8px}
-  button.act{font-size:12px;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}
-  button.act:hover{background:#f0f4ff}
+  button.act{font-size:12px;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);cursor:pointer}
+  button.act:hover{background:var(--hover)}
   .content{flex:1;overflow:auto;padding:16px}
   pre{margin:0;font-size:12px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
   .tool{border:1px solid var(--line);border-radius:8px;margin-bottom:10px;background:var(--panel)}
@@ -34,19 +44,20 @@
   .tool .desc{font-size:12px;color:var(--muted);margin-top:3px;max-width:70ch}
   .tool>.body{border-top:1px solid var(--line);padding:12px;display:none}
   .tool.open>.body{display:block}
-  textarea{width:100%;min-height:80px;font-family:ui-monospace,Menlo,monospace;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:8px}
+  textarea{width:100%;min-height:80px;font-family:ui-monospace,Menlo,monospace;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:8px;background:var(--panel);color:var(--ink)}
   .row{display:flex;gap:8px;align-items:center;margin-top:8px}
   .result{margin-top:10px;border-radius:6px;padding:10px;font-size:12px;background:#0f172a;color:#e2e8f0;max-height:340px;overflow:auto}
   .result.err{background:#450a0a;color:#fecaca}
-  .search{margin-bottom:10px;width:100%;padding:7px 10px;border:1px solid var(--line);border-radius:6px;font-size:13px}
+  .search{margin-bottom:10px;width:100%;padding:7px 10px;border:1px solid var(--line);border-radius:6px;font-size:13px;background:var(--panel);color:var(--ink)}
   .empty{color:var(--muted);font-size:13px;padding:20px 4px}
   .params{font-size:11px;color:var(--muted);margin:6px 0}
-  code.k{color:#2563eb}
+  code.k{color:var(--accent-ink)}
 </style>
 </head>
 <body>
 <header>
-  <img src="./assets/multiverse-service-orbit-mark.svg" alt="MultiVerse" width="28" height="28" />
+  <img class="logo-light" src="./assets/multiverse-service-orbit-mark.svg" alt="MultiVerse" width="28" height="28" />
+  <img class="logo-dark" src="./assets/multiverse-service-orbit-mark-inverse.svg" alt="MultiVerse" width="28" height="28" />
   <h1>MultiVerse Playground</h1>
   <span class="meta" id="read-only" hidden>Read-only</span>
   <span class="meta" id="meta">loading…</span>

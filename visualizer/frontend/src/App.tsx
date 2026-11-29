@@ -13,12 +13,14 @@
 // limitations under the License.
 
 import { useCallback, useEffect, useState } from 'react';
+import multiverseMarkInverse from '../../branding/multiverse-service-orbit-mark-inverse.svg';
 import multiverseMark from '../../branding/multiverse-service-orbit-mark.svg';
 import { api } from './api';
 import DatabaseView from './components/DatabaseView';
 import DiffView from './components/DiffView';
 import PlaygroundView from './components/PlaygroundView';
 import SampleLoader from './components/SampleLoader';
+import ThemeToggle, { useTheme } from './components/ThemeToggle';
 import TrajectoryView from './components/TrajectoryView';
 import type {
   DatasetInfo, DiffEntry, EnvStatus, EnvironmentInfo, PlaygroundMode, PlaygroundModes, SampleSummary, Trajectory,
@@ -44,6 +46,7 @@ const ENV_LABEL: Record<EnvStatus['status'], string> = {
 const DEBUG = new URLSearchParams(window.location.search).has('debug');
 
 export default function App() {
+  const [theme, toggleTheme] = useTheme();
   const [environments, setEnvironments] =
     useState<Record<string, EnvironmentInfo>>({});
   const [envName, setEnvName] = useState('default');
@@ -162,7 +165,9 @@ export default function App() {
   if (!sample) {
     return (
       <div className="app">
+        <ThemeToggle theme={theme} onToggle={toggleTheme} className="floating" />
         <SampleLoader
+          theme={theme}
           samples={sampleList}
           environments={environments}
           envName={envName}
@@ -190,7 +195,8 @@ export default function App() {
           role="button"
           tabIndex={0}
         >
-          <img className="brand-mark" src={multiverseMark} alt="MultiVerse" width="32" height="32" />
+          <img className="brand-mark" src={theme === 'dark' ? multiverseMarkInverse : multiverseMark}
+            alt="MultiVerse" width="32" height="32" />
           <span className="brand-name">Task Visualizer</span>
         </div>
         <div className="sample-chip">
@@ -218,6 +224,7 @@ export default function App() {
             <span className={`dot ${dotCls}`} />
             {ENV_LABEL[envStatus.status]}
           </div>
+          <ThemeToggle theme={theme} onToggle={toggleTheme} />
         </div>
       </header>
 

@@ -13,13 +13,16 @@
 // limitations under the License.
 
 import { useRef, useState } from 'react';
+import multiverseLockupInverse from '../../../branding/multiverse-service-orbit-lockup-inverse.svg';
 import multiverseLockup from '../../../branding/multiverse-service-orbit-lockup.svg';
 import { api } from '../api';
 import type { DatasetInfo, EnvironmentInfo, SampleSummary } from '../types';
+import type { Theme } from './ThemeToggle';
 
 export default function SampleLoader({
-  samples, environments, envName, onEnvChange, onLoaded, refresh, readOnly = false, dataset,
+  theme = 'dark', samples, environments, envName, onEnvChange, onLoaded, refresh, readOnly = false, dataset,
 }: {
+  theme?: Theme;
   samples: SampleSummary[];
   environments: Record<string, EnvironmentInfo>;
   envName: string;
@@ -67,7 +70,8 @@ export default function SampleLoader({
   return (
     <section className={`screen loader-screen${dataset ? ' catalog-loader' : ''}`}>
       <div className="loader-hero">
-        <img className="loader-logo" src={multiverseLockup} alt="MultiVerse" width="208" height="56" />
+        <img className="loader-logo" src={theme === 'dark' ? multiverseLockupInverse : multiverseLockup}
+          alt="MultiVerse" width="208" height="56" />
         <h1>Task Visualizer</h1>
         <p>Inspect golden trajectories and explore environment state.</p>
         {readOnly && <span className="read-only-label">Read-only</span>}
