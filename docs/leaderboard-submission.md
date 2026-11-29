@@ -129,7 +129,8 @@ than 100 MB.
 
 The command needs a GitHub account and a token that can fork a public
 repository and open a pull request; a personal access token (classic) with the
-`public_repo` scope is enough. It takes the token from `GITHUB_TOKEN` or
+`public_repo` scope, which gives write access to public repositories, is
+enough. It takes the token from `GITHUB_TOKEN` or
 `GH_TOKEN`, then from `GITHUB_TOKEN` in `.env`, then from a logged-in GitHub
 CLI (`gh auth login`). With none of them, a terminal asks for the token and
 saves it in `.env` as `GITHUB_TOKEN`; elsewhere the command tells you how to

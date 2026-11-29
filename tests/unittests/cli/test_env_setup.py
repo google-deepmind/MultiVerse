@@ -614,3 +614,42 @@ def test_eval_on_a_terminal_asks_for_the_keys_and_then_runs(tmp_path):
   assert "gemini-key" not in text and "anthropic-key" not in text
   # The evaluation goes on after the questions.
   assert text.index("Saved in .env") < text.index("MultiVerse evaluation")
+
+
+# `multiverse submit --publish` as it is, with no token anywhere: no variable,
+# none in .env (the test removes both), and no logged-in GitHub CLI.
+_SUBMIT_LAUNCHER = """
+import os
+from pathlib import Path
+import sys
+from unittest.mock import patch
+
+from multiverse_cli import commands
+
+# The checkout, for the package that the submission runs in a process of its own.
+root = str(Path(commands.__file__).resolve().parents[2])
+sys.path.insert(0, root)
+os.environ["PYTHONPATH"] = os.pathsep.join([root, os.environ["PYTHONPATH"]])
+sys.argv[1:] = ["submit", "no-such-evaluation", "--model_name", "Trial Model",
+                "--model_developer", "Trial Lab", "--model_access", "open",
+                "--model_url", "https://example.com/model", "--submitter",
+                "Trial Lab", "--publish"]
+
+with patch("multiverse.leaderboard.publish.github_token", return_value=None):
+  commands.cli()
+"""
+
+
+def test_submit_on_a_terminal_asks_for_the_token_and_then_goes_on(tmp_path):
+  exit_code, text = _type_on_a_terminal(
+      tmp_path, _SUBMIT_LAUNCHER, [("GITHUB_TOKEN", "typed-token")]
+  )
+
+  assert "GitHub token" in text and "scopes=public_repo" in text
+  assert (tmp_path / ".env").read_text() == "GITHUB_TOKEN=typed-token\n"
+  assert "typed-token" not in text
+  # The submission goes on after the question, in its own display, and stops
+  # at the evaluations, which do not exist.
+  assert exit_code == 1, text
+  saved = text.index("Saved in .env")
+  assert "no-such-evaluation" in text[saved:]

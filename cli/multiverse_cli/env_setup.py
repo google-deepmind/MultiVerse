@@ -269,7 +269,8 @@ def ask_for_github_token(terminal, path: str) -> str:
       [
           "--publish opens a pull request on the leaderboard repository from",
           "a fork under your GitHub account, so it needs a GitHub token.",
-          "Create a classic token with the public_repo scope at",
+          "Create a classic token with the public_repo scope (write access to",
+          "public repositories) at",
           GITHUB_TOKEN_PAGE,
           "",
           f"The token is saved in {_shown(path)} as {GITHUB_TOKEN}. What you",

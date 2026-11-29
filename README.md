@@ -808,7 +808,8 @@ trajectory archive, to the
 The pull request comes from a fork of the leaderboard repository under your
 GitHub account; the command makes the fork if you have none. It needs a GitHub
 account and a token that can fork a public repository and open a pull
-request: a personal access token (classic) with the `public_repo` scope
+request: a personal access token (classic) with the `public_repo` scope,
+which gives write access to public repositories
 ([create one](https://github.com/settings/tokens/new?scopes=public_repo&description=MultiVerse%20leaderboard%20submission)).
 When no token is set up, the command asks for it in the terminal and saves it
 in `.env` as `GITHUB_TOKEN`, so it is asked for once. A token in
