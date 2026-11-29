@@ -250,6 +250,7 @@ export default function StickyControls({
           {/* The time each running evaluation needs for its cases left, as
               the server estimated it at this load. */}
           {estimates.length > 0 && <span className="samples-divider" aria-hidden="true">|</span>}
+          {estimates.length > 0 && <strong>Progress</strong>}
           {estimates.map(([run, { seconds, cases, total, started_at: startedAt }]) => (
             <span
               key={run}
