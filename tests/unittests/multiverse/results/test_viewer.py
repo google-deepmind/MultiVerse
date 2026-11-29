@@ -244,6 +244,7 @@ class TestLazyResultLoading(unittest.TestCase):
         "data": {"content": "Done"},
         "final_assertion_passed": False,
         "time_taken": "00:45 minutes",
+        "tool_call_results": [{"name": "stray"}],
     }
     for verdict in (True, False, None):
       with self.subTest(verdict=verdict):
@@ -254,6 +255,8 @@ class TestLazyResultLoading(unittest.TestCase):
         model = data["samples"][0]["models"]["model"]
         self.assertIs(model["success"], verdict)
         self.assertIsNone(model["time_taken"])
+        self.assertEqual(model["_tool_call_results"], [])
+        self.assertEqual(v._summary_tool_call_results({"logs": [last_message]}), [])
 
   def test_summary_does_not_materialize_large_json_fields(self):
     path, original = self.write_result("00001_first")

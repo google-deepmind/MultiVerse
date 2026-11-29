@@ -1223,12 +1223,15 @@ def _resolve_api(tool_name, apis):
   return best or 'other'
 
 
+def _trajectory_summary(logs):
+  last = logs[-1] if isinstance(logs, list) and logs else None
+  return last if isinstance(last, dict) and 'type' not in last else {}
+
+
 def _summary_tool_call_results(model_data):
   if '_tool_call_results' in model_data:
     return model_data['_tool_call_results']
-  logs = model_data.get('logs') or []
-  last = logs[-1] if logs else None
-  return last.get('tool_call_results', []) if isinstance(last, dict) else []
+  return _trajectory_summary(model_data.get('logs')).get('tool_call_results', [])
 
 
 @app.route('/api/analytics/tool_calls')
@@ -2176,7 +2179,6 @@ def load_eval_data(base_dir, summary_frame=None):
       logs = content.get('trajectory', [])
       root_verdict = content.get('final_assertion_verdict')
       success = root_verdict if isinstance(root_verdict, bool) else None
-      time_taken = None
       # The engine records the number of agent turns. Counting `human`
       # entries instead gives one too many for a multi-turn case, whose
       # trajectory ends with the empty entry of the finished dialogue, so
@@ -2195,21 +2197,14 @@ def load_eval_data(base_dir, summary_frame=None):
             else 0
         )
 
-      if isinstance(logs, list) and logs:
-        last_entry = logs[-1]
-        if isinstance(last_entry, dict) and 'type' not in last_entry:
-          assertion_passed = last_entry.get('final_assertion_passed')
-          if isinstance(assertion_passed, bool):
-            success = assertion_passed
-          time_taken = last_entry.get('time_taken')
+      trailer = _trajectory_summary(logs)
+      assertion_passed = trailer.get('final_assertion_passed')
+      if isinstance(assertion_passed, bool):
+        success = assertion_passed
 
       model_entry = {
           '_result_path': os.path.abspath(fpath),
-          '_tool_call_results': (
-              logs[-1].get('tool_call_results', [])
-              if logs and isinstance(logs[-1], dict)
-              else []
-          ),
+          '_tool_call_results': trailer.get('tool_call_results', []),
           '_verbosity': {
               'total_chars': sum(
                   e.get('_chars', 0)
@@ -2223,7 +2218,7 @@ def load_eval_data(base_dir, summary_frame=None):
               ),
           },
           'success': success,
-          'time_taken': time_taken,
+          'time_taken': trailer.get('time_taken'),
           'number_of_turns': number_of_turns,
           'number_of_steps': content.get('number_of_steps'),
           'number_of_model_calls': content.get('number_of_model_calls'),
