@@ -126,6 +126,8 @@
 [data-theme] .tool-call { background: var(--background-color); color: var(--text); }
 [data-theme] .tool-header,
 [data-theme] .tool-response-header { background: var(--pastel-lavender); color: var(--text); }
+/* Tool calls a step lighter than the user's messages. */
+[data-theme="light"] :is(.tool-header, .tool-response-header, .tool-args, .tool-response) { background: #f6f7f9; }
 [data-theme] .tool-response-section,
 [data-theme] .tool-response-section[open] > .tool-response-header { border-color: var(--border); }
 [data-theme] .gold-column { background: var(--surface); }
