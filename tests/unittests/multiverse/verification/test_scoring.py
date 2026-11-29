@@ -673,9 +673,7 @@ class TestScoringStampValidation(unittest.TestCase):
 
   def test_majority_vote_verdict_representer_must_be_an_exact_integer(self):
     for invalid_voter_id in (True, 1.0):
-      with self.subTest(
-          invalid_voter_id=invalid_voter_id
-      ):
+      with self.subTest(invalid_voter_id=invalid_voter_id):
         payload = _complete_scored_payload()
         payload["verifier_dblevel_majority_vote_verdict_representer"] = (
             invalid_voter_id

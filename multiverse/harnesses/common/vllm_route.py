@@ -83,9 +83,7 @@ def resolve_vllm_harness_route(
   base = resolve_vllm_api_base(info.vllm_profile, info.api_base_env, base)
   validate_vllm_base(base, info.vllm_profile)
   if not key and info.vllm_profile == "hosted":
-    raise ValueError(
-        "the selected hosted vLLM agent model requires an API key"
-    )
+    raise ValueError("the selected hosted vLLM agent model requires an API key")
   return VllmHarnessRoute(
       info,
       base.rstrip("/"),

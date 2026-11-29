@@ -187,7 +187,11 @@ def set_verdict(record, verifier, outcome, votes=None):
   record[f"verifier_{verifier}_verdict"] = outcome
   record[f"verifier_{verifier}_output_text"] = "Justification: trial."
   record[f"verifier_{verifier}_majority_vote_verdict_representer"] = next(
-      (voter_id for voter_id, verdict in enumerate(votes, 1) if verdict is outcome),
+      (
+          voter_id
+          for voter_id, verdict in enumerate(votes, 1)
+          if verdict is outcome
+      ),
       None,
   )
   while len(record["verifier_votes"]) < len(votes):

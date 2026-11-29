@@ -113,7 +113,10 @@ _SUMMARY_ROOT_FIELDS = frozenset({
     'setup_errors',
     'final_assertion_verdict',
     'verifier_votes',
-    *(f'verifier_{dim}_majority_vote_verdict_representer' for dim in VERIFIER_DIMS),
+    *(
+        f'verifier_{dim}_majority_vote_verdict_representer'
+        for dim in VERIFIER_DIMS
+    ),
 })
 
 
@@ -1231,7 +1234,9 @@ def _trajectory_summary(logs):
 def _summary_tool_call_results(model_data):
   if '_tool_call_results' in model_data:
     return model_data['_tool_call_results']
-  return _trajectory_summary(model_data.get('logs')).get('tool_call_results', [])
+  return _trajectory_summary(model_data.get('logs')).get(
+      'tool_call_results', []
+  )
 
 
 @app.route('/api/analytics/tool_calls')
@@ -1692,7 +1697,9 @@ def _annotate_alignment(
   return aligned
 
 
-def _build_three_way_rows(initial_db, gold_final_db_state, final_db, db_diff, gold_db_diff):
+def _build_three_way_rows(
+    initial_db, gold_final_db_state, final_db, db_diff, gold_db_diff
+):
   """Join db_diff and gold_db_diff by path and produce per-line-aligned rows.
 
   Categories (path-level):
@@ -1721,7 +1728,9 @@ def _build_three_way_rows(initial_db, gold_final_db_state, final_db, db_diff, go
     pair = by_path[path]
     initial = _lookup_path(initial_db, path)
     golden = (
-        _lookup_path(gold_final_db_state, path) if gold_final_db_state is not None else _MISSING
+        _lookup_path(gold_final_db_state, path)
+        if gold_final_db_state is not None
+        else _MISSING
     )
     actual = _lookup_path(final_db, path)
 
@@ -1794,7 +1803,9 @@ def db_diff_view(sample_id):
       initial_db, gold_final_db_state, final_db, db_diff, gold_db_diff
   )
   has_gold_final = gold_final_db_state is not None
-  has_gold_diff = bool(gold_db_diff and gold_db_diff != '[]' and gold_db_diff != {})
+  has_gold_diff = bool(
+      gold_db_diff and gold_db_diff != '[]' and gold_db_diff != {}
+  )
 
   return render_template(
       'db_diff_3way.html',
@@ -2259,9 +2270,13 @@ def load_eval_data(base_dir, summary_frame=None):
         slot = csv_summary.setdefault(sample_id, {}).setdefault(model_name, {})
         slot['verifier_votes'] = votes
         for dim in VERIFIER_DIMS:
-          representer = content.get(f'verifier_{dim}_majority_vote_verdict_representer')
+          representer = content.get(
+              f'verifier_{dim}_majority_vote_verdict_representer'
+          )
           if representer is not None:
-            slot[f'verifier_{dim}_majority_vote_verdict_representer'] = representer
+            slot[f'verifier_{dim}_majority_vote_verdict_representer'] = (
+                representer
+            )
 
     except Exception as e:
       print(f'Failed to process {fpath}: {e}')

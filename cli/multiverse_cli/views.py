@@ -838,7 +838,10 @@ def _checks(checked: dict, screen: _Screen) -> Panel:
               f" {checked['release']}."
           ),
       ),
-      (passed, "Every case ran with the same agent model and the same harness."),
+      (
+          passed,
+          "Every case ran with the same agent model and the same harness.",
+      ),
       (
           passed,
           (
