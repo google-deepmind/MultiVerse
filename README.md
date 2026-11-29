@@ -427,6 +427,12 @@ cases are scored and how many passed. The link is the result viewer of the
 evaluation. When the evaluation is started with `--viewer_host 0.0.0.0`, the
 link has the address of the evaluation machine and opens from other machines.
 
+In Slack, the two messages of a short evaluation look like this:
+
+<p align="center">
+  <img src="docs/assets/slack-messages.png" alt="Two Slack messages from a short evaluation. The first says that the evaluation started, names the model and the bare harness, and links the result viewer. The second says that the evaluation finished with every case scored, took 1 minute, and that 1 of 1 scored cases passed." width="100%">
+</p>
+
 ## Inspecting the results in real time while an evaluation is running
 
 `multiverse eval` starts the result viewer of its evaluation and shows the
