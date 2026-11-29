@@ -1761,17 +1761,22 @@ def submit(arguments):
   """
   # The options are defined once, by the module that runs the command.
   command = [sys.executable, "-m", "multiverse.leaderboard.submit", *arguments]
+  # --publish needs a GitHub token; in a terminal, one that is found nowhere is
+  # asked for here, before the evaluations are checked.
+  token = _publish_token_environment(arguments)
   shown = _submission_display(arguments)
   if shown is None:
-    sys.exit(subprocess.run(command, check=False).returncode)
+    options = {"env": {**os.environ, **token}} if token else {}
+    sys.exit(subprocess.run(command, check=False, **options).returncode)
   # In a terminal the module reports to the display, and what it prints goes
   # to a console log.
   with shown:
-    options = {}
+    options = {"env": {**os.environ, **token}} if token else {}
     if shown.progress_fd is not None:
       options = {
           "env": {
               **os.environ,
+              **token,
               _PROGRESS_FD_ENV: str(shown.progress_fd),
               # The log keeps the lines in the order they were printed.
               "PYTHONUNBUFFERED": "1",
@@ -1781,6 +1786,34 @@ def submit(arguments):
     return_code = subprocess.run(command, check=False, **options).returncode
     shown.finished(return_code)
   sys.exit(return_code)
+
+
+def _publish_token_environment(arguments) -> dict[str, str]:
+  """Returns the GitHub token that `submit --publish` is run with, if any.
+
+  A token in GITHUB_TOKEN or GH_TOKEN, or that of a logged-in GitHub CLI, is
+  found by the submission itself. One saved in the .env file is passed on.
+  With none of them, a terminal asks for one and saves it in the .env file;
+  elsewhere nothing is asked, and the submission says how to add its files
+  by hand.
+  """
+  if "--publish" not in arguments or {"--help", "-h"} & set(arguments):
+    return {}
+  if os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN"):
+    return {}
+  env_file = _env_setup.env_file_path()
+  saved = _env_setup.read_setting(env_file, _env_setup.GITHUB_TOKEN)
+  if saved:
+    return {_env_setup.GITHUB_TOKEN: saved}
+  from multiverse.leaderboard import publish
+
+  if publish.github_token() or not _env_setup.interactive():
+    return {}
+  return {
+      _env_setup.GITHUB_TOKEN: _env_setup.ask_for_github_token(
+          _env_setup.Terminal(), env_file
+      )
+  }
 
 
 def _resolve_sample_path(sample_id, input_path):

@@ -40,6 +40,8 @@ from tests.unittests.cli.test_eval_display import _invoke_eval
 
 _URL = "https://hooks.slack.com/services/T000/B000/secret-part"
 _KEYS = (
+    "GITHUB_TOKEN",
+    "GH_TOKEN",
     "GEMINI_API_KEY",
     "GEMINI_API_KEYS",
     "OPENAI_API_KEY",
@@ -239,6 +241,77 @@ def test_a_key_that_is_set_already_is_not_asked_for(env_file, monkeypatch):
       "ANTHROPIC_API_KEY=...\n"
       "GEMINI_API_KEY=gemini-key\n"
   )
+
+
+# The GitHub token of `multiverse submit --publish`.
+
+
+def test_the_github_token_is_asked_for_until_it_is_given(env_file):
+  terminal = _Terminal("", "ghp_example-token")
+
+  token = env_setup.ask_for_github_token(terminal, str(env_file))
+
+  assert token == "ghp_example-token"
+  assert env_file.read_text() == "GITHUB_TOKEN=ghp_example-token\n"
+  assert terminal.asked == ["GITHUB_TOKEN"] * 2
+  assert "scopes=public_repo" in terminal.text
+  # The token is never printed.
+  assert "ghp_example-token" not in terminal.text
+
+
+def _publish_environment(arguments, *, gh_token=None, interactive=True):
+  """Runs the token step of `multiverse submit` with a stand-in terminal."""
+  terminal = _Terminal("typed-token")
+  with (
+      mock.patch(
+          "multiverse.leaderboard.publish.github_token", return_value=gh_token
+      ),
+      mock.patch.object(env_setup, "interactive", return_value=interactive),
+      mock.patch.object(env_setup, "Terminal", return_value=terminal),
+  ):
+    return commands._publish_token_environment(arguments), terminal
+
+
+def test_publish_in_a_terminal_asks_for_a_missing_token(env_file):
+  environment, terminal = _publish_environment(["name", "--publish"])
+
+  assert environment == {"GITHUB_TOKEN": "typed-token"}
+  assert terminal.asked == ["GITHUB_TOKEN"]
+  assert env_file.read_text() == "GITHUB_TOKEN=typed-token\n"
+
+
+def test_a_token_saved_in_the_env_file_is_passed_on(env_file):
+  env_file.write_text("GITHUB_TOKEN=saved-token\n")
+
+  environment, terminal = _publish_environment(["name", "--publish"])
+
+  assert environment == {"GITHUB_TOKEN": "saved-token"}
+  assert terminal.asked == []
+
+
+@pytest.mark.parametrize(
+    "case",
+    ["shell variable", "github cli", "no terminal", "no --publish", "help"],
+)
+def test_the_token_is_not_asked_for(env_file, monkeypatch, case):
+  arguments = ["name", "--publish"]
+  options = {}
+  if case == "shell variable":
+    monkeypatch.setenv("GH_TOKEN", "in-the-shell")
+  elif case == "github cli":
+    options["gh_token"] = "from-gh"
+  elif case == "no terminal":
+    options["interactive"] = False
+  elif case == "no --publish":
+    arguments = ["name"]
+  else:
+    arguments.append("--help")
+
+  environment, terminal = _publish_environment(arguments, **options)
+
+  assert environment == {}
+  assert terminal.asked == []
+  assert not env_file.exists()
 
 
 # The Slack webhook.

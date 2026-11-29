@@ -803,14 +803,13 @@ trajectory archive, to the
 The pull request comes from a fork of the leaderboard repository under your
 GitHub account; the command makes the fork if you have none. It needs a GitHub
 account and a token that can fork a public repository and open a pull
-request, found in one of two ways:
-
-- log in with the [GitHub CLI](https://cli.github.com/) (`gh auth login`), or
-- set `GITHUB_TOKEN` or `GH_TOKEN` to a personal access token (classic) with
-  the `public_repo` scope.
-
-No other account is needed. Without a token the command tells you how to add
-the two files by hand.
+request: a personal access token (classic) with the `public_repo` scope
+([create one](https://github.com/settings/tokens/new?scopes=public_repo&description=MultiVerse%20leaderboard%20submission)).
+When no token is set up, the command asks for it in the terminal and saves it
+in `.env` as `GITHUB_TOKEN`, so it is asked for once. A token in
+`GITHUB_TOKEN` or `GH_TOKEN`, or a [GitHub CLI](https://cli.github.com/)
+logged in with `gh auth login`, is used without a question. No other account
+is needed.
 
 **What happens next.** The leaderboard repository checks the pull request
 automatically and posts the result as a comment. The score file has to cover

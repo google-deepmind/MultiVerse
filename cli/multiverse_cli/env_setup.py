@@ -43,6 +43,13 @@ OPTIONAL_KEYS = (
     ("ANTHROPIC_API_KEY", "Anthropic"),
     ("OPENROUTER_API_KEY", "OpenRouter"),
 )
+# The token that `multiverse submit --publish` opens the pull request with, and
+# the page that makes a classic token with the one scope it needs.
+GITHUB_TOKEN = "GITHUB_TOKEN"
+GITHUB_TOKEN_PAGE = (
+    "https://github.com/settings/tokens/new?scopes=public_repo"
+    "&description=MultiVerse%20leaderboard%20submission"
+)
 SLACK_APPS_PAGE = "https://api.slack.com/apps"
 SLACK_TEST_MESSAGE = (
     "\N{WAVING HAND SIGN} MultiVerse: this channel gets a message when an"
@@ -249,6 +256,30 @@ def ask_for_api_keys(terminal, path: str) -> list[str]:
   write_settings(path, values)
   terminal.say(f"Saved in {_shown(path)}: {', '.join(values)}.", "mv.pass")
   return list(values)
+
+
+def ask_for_github_token(terminal, path: str) -> str:
+  """Asks for the GitHub token of `multiverse submit --publish` and saves it.
+
+  Returns:
+    The token, which is also saved in the .env file as GITHUB_TOKEN.
+  """
+  terminal.panel(
+      "GitHub token",
+      [
+          "--publish opens a pull request on the leaderboard repository from",
+          "a fork under your GitHub account, so it needs a GitHub token.",
+          "Create a classic token with the public_repo scope at",
+          GITHUB_TOKEN_PAGE,
+          "",
+          f"The token is saved in {_shown(path)} as {GITHUB_TOKEN}. What you",
+          "type or paste is not shown.",
+      ],
+  )
+  value = _ask_key(terminal, GITHUB_TOKEN, required=True)
+  write_settings(path, {GITHUB_TOKEN: value})
+  terminal.say(f"Saved in {_shown(path)}: {GITHUB_TOKEN}.", "mv.pass")
+  return value
 
 
 def set_up_slack(terminal, path: str, send=None) -> bool:

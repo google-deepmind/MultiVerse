@@ -128,11 +128,13 @@ and its size. An archive may be 95 MB at most: GitHub refuses a file of more
 than 100 MB.
 
 The command needs a GitHub account and a token that can fork a public
-repository and open a pull request. It takes the token from `GITHUB_TOKEN` or
-`GH_TOKEN`; with neither set, it asks a logged-in GitHub CLI (`gh auth login`).
-A personal access token (classic) with the `public_repo` scope is enough. The
-fork is made under your account if you have none. Without a token the command
-tells you how to add the two files by hand.
+repository and open a pull request; a personal access token (classic) with the
+`public_repo` scope is enough. It takes the token from `GITHUB_TOKEN` or
+`GH_TOKEN`, then from `GITHUB_TOKEN` in `.env`, then from a logged-in GitHub
+CLI (`gh auth login`). With none of them, a terminal asks for the token and
+saves it in `.env` as `GITHUB_TOKEN`; elsewhere the command tells you how to
+add the two files by hand. The fork is made under your account if you have
+none.
 
 The leaderboard repository checks the pull request automatically and posts the
 result as a comment. A maintainer then merges it, and the leaderboard is
