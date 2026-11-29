@@ -45,7 +45,7 @@ class TestEvaluatorInstructionInjection(unittest.TestCase):
     model_data = {
         "query": "test query",
         "case_description": "test case",
-        "model_logs": "test logs",
+        "trajectory": "test logs",
         "rubrics": "test rubrics",
         "developer_instruction_text": instruction,
         "initial_db_state": {"a": 1},

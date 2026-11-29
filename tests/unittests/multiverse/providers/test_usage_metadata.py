@@ -677,7 +677,7 @@ if __name__ == "__main__":
 
 class TestOpenRouterReasoningCapture(unittest.TestCase):
   """Capture reasoning under both reasoning_content and reasoning fields.
-  Reasoning-only responses must retain their text in model_logs even when
+  Reasoning-only responses must retain their text in trajectory even when
   the ordinary content field is empty."""
 
   def _resp(self, **message_fields):
@@ -813,7 +813,7 @@ class TestServedByProvenance(unittest.TestCase):
   def test_served_by_persisted_on_message(self):
     msg = self._openrouter_msg()
     self.assertEqual(getattr(msg, "served_by", None), "DeepInfra")
-    # And it survives serialization into model_logs.
+    # And it survives serialization into trajectory.
     self.assertEqual(msg.to_dict()["data"].get("served_by"), "DeepInfra")
 
   def test_served_by_never_reaches_the_verifier_trace(self):

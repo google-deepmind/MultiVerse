@@ -45,7 +45,7 @@ def _evaluate_instruction_evaluator(evaluator):
       query="Do the task",
       developer_instruction_text="Follow the policy",
       if_instructions=[{"rubrics": [{"rubric": "Do it"}]}],
-      model_logs="tool trace",
+      trajectory="tool trace",
       db_diff={},
   )
 
@@ -101,7 +101,7 @@ def test_if_prompt_excludes_rubrics_from_inapplicable_parent_instruction():
         query="Do the task",
         developer_instruction_text="Follow the policy",
         if_instructions=instructions,
-        model_logs="tool trace",
+        trajectory="tool trace",
         db_diff={},
     )
 
@@ -147,7 +147,7 @@ def test_if_prompt_projects_large_equal_length_list_diff():
         query="Merge PR 44",
         developer_instruction_text="Follow the policy",
         if_instructions=[{"rubrics": [{"rubric": "Merge the requested PR"}]}],
-        model_logs="tool trace",
+        trajectory="tool trace",
         db_diff=raw_diff,
     )
 
@@ -216,7 +216,7 @@ def test_if_prompt_projects_nested_equal_shape_table_diff():
         if_instructions=[
             {"rubrics": [{"rubric": "Record that recruiting is ongoing"}]}
         ],
-        model_logs="tool trace",
+        trajectory="tool trace",
         db_diff=raw_diff,
     )
 
@@ -516,7 +516,7 @@ def test_instruction_rater_prefers_structured_raw_trace_over_display_logs():
   data = {
       "developer_instructions": [{"rubrics": []}],
       "query": "do the thing",
-      "model_logs": [{
+      "trajectory": [{
           "type": "ai",
           "data": {
               "content": "done",
@@ -537,7 +537,7 @@ def test_instruction_rater_prefers_structured_raw_trace_over_display_logs():
 
   assert success
   assert result == "Evaluation: SATISFIES_ALL_EXPECTATIONS"
-  trace = json.loads(captured["model_logs"])
+  trace = json.loads(captured["trajectory"])
   assert trace["trace_format"] == "multiverse.execution_trace.v1"
   assert [
       part["tool_name"]
@@ -549,16 +549,16 @@ def test_instruction_rater_prefers_structured_raw_trace_over_display_logs():
   ]
 
 
-@pytest.mark.parametrize("model_logs", [None, [], "a transcript as text"])
-def test_instruction_rater_needs_the_recorded_trajectory(model_logs):
-  """The trace comes from `model_logs` only; without it nothing is rated."""
+@pytest.mark.parametrize("trajectory", [None, [], "a transcript as text"])
+def test_instruction_rater_needs_the_recorded_trajectory(trajectory):
+  """The trace comes from `trajectory` only; without it nothing is rated."""
   record = {
       "developer_instructions": [{"rubrics": []}],
       "query": "example record",
       "db_diff": {},
   }
-  if model_logs is not None:
-    record["model_logs"] = model_logs
+  if trajectory is not None:
+    record["trajectory"] = trajectory
 
   with patch(
       "multiverse.verification.instruction_following."
@@ -587,7 +587,7 @@ def test_instruction_rater_none_without_detail_gets_empty_failure_record():
         {
             "developer_instructions": [{"rubrics": []}],
             "query": "do the thing",
-            "model_logs": [{"type": "ai", "data": {"content": "trace"}}],
+            "trajectory": [{"type": "ai", "data": {"content": "trace"}}],
             "db_diff": {},
         },
         failure_details=failure,
@@ -614,7 +614,7 @@ def test_instruction_rater_setup_exception_records_no_raw_prose():
         {
             "developer_instructions": [{"rubrics": []}],
             "query": "do the thing",
-            "model_logs": [{"type": "ai", "data": {"content": "trace"}}],
+            "trajectory": [{"type": "ai", "data": {"content": "trace"}}],
             "db_diff": {},
         },
         failure_details=failure,

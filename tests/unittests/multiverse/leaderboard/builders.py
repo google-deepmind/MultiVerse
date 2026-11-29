@@ -106,7 +106,7 @@ def task_with(setting, checks, reference=REFERENCE):
   )
 
 
-def model_logs():
+def trajectory():
   """Return a short trajectory with what a real one carries besides messages."""
   return [
       {"type": "system", "data": {"content": "You are an assistant."}},
@@ -252,7 +252,7 @@ def result_record(task_id, position=1, *, reference=REFERENCE, **fields):
       "final_db_state": {"mail": {"sent": ["note"]}},
       "gold_final": {"mail": {"sent": ["note"]}},
       "db_diff": '[{"path": ["mail", "sent", 0]}]',
-      "model_logs": model_logs(),
+      "trajectory": trajectory(),
       "final_response_text": "The note is sent.",
       "termination_reason": "completed",
       "number_of_model_calls": 2,

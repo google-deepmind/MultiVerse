@@ -74,7 +74,7 @@ def test_recheck_runs_only_current_assertion_and_overwrites_old_verdict(
           "final_assertion_errors": ["old false error"],
           "assertion_failing_line": 99,
           "final_db_state": {"mail": {"recorded": 7}},
-          "model_logs": [{
+          "trajectory": [{
               "execution_successful": False,
               "final_assertion_errors": ["old false error"],
           }],
@@ -105,8 +105,8 @@ def test_recheck_runs_only_current_assertion_and_overwrites_old_verdict(
   assert updated["final_assertion_outcome"] is True
   assert updated["final_assertion_errors"] == []
   assert "assertion_failing_line" not in updated
-  assert updated["model_logs"][-1]["execution_successful"] is True
-  assert updated["model_logs"][-1]["final_assertion_errors"] == []
+  assert updated["trajectory"][-1]["execution_successful"] is True
+  assert updated["trajectory"][-1]["final_assertion_errors"] == []
   assert storage == {"recorded": 7}
 
   prepare_inference_inputs(updated)
@@ -129,7 +129,7 @@ def test_recheck_records_current_assertion_failure_as_a_verdict(tmp_path):
           "final_assertion_outcome": True,
           "final_assertion_errors": [],
           "final_db_state": {"mail": {}},
-          "model_logs": [
+          "trajectory": [
               {"execution_successful": True, "final_assertion_errors": []}
           ],
       }),
@@ -159,8 +159,8 @@ def test_recheck_records_current_assertion_failure_as_a_verdict(tmp_path):
   assert updated["final_assertion_outcome"] is False
   assert updated["final_assertion_errors"] == ["current failure"]
   assert updated["assertion_failing_line"] == 1
-  assert updated["model_logs"][-1]["execution_successful"] is False
-  assert updated["model_logs"][-1]["final_assertion_errors"] == [
+  assert updated["trajectory"][-1]["execution_successful"] is False
+  assert updated["trajectory"][-1]["final_assertion_errors"] == [
       "current failure"
   ]
 

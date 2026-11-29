@@ -199,7 +199,7 @@ def test_canary_of_a_result_record_stays_out_of_verifier_requests(monkeypatch):
       # A published result carries the canary of its task.
       "contamination_canary": CANARY,
       "query": "Send the update",
-      "model_logs": [
+      "trajectory": [
           {"type": "ai", "data": {"content": "The agent sent the update"}}
       ],
       "initial_db_state": {"slick": {"messages": []}},

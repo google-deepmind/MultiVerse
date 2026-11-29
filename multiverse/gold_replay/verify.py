@@ -40,7 +40,7 @@ def load_inputs(path):
     )
   if provenance.get("score_eligible") is not True:
     raise ValueError("Replay did not produce complete, score-eligible evidence")
-  if not isinstance(payload.get("model_logs"), list):
+  if not isinstance(payload.get("trajectory"), list):
     raise ValueError("Replay lacks native message history")
   return payload, hashlib.sha256(raw).hexdigest()
 

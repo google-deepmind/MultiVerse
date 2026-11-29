@@ -157,7 +157,7 @@ TRAJECTORY_FIELDS = (
     "verifier_model",
     "scored_at",
     "contamination_canary",
-    "model_logs",
+    "trajectory",
     "final_response_text",
     "termination_reason",
     "number_of_model_calls",
@@ -553,9 +553,9 @@ def foreign_message_part(record: dict) -> str | None:
   A trajectory record holds messages of the known types with the kept fields
   only. Anything else was not written by `trajectory_record`.
   """
-  logs = record.get("model_logs")
+  logs = record.get("trajectory")
   if not isinstance(logs, list):
-    return "model_logs is not a list"
+    return "trajectory is not a list"
   for at, message in enumerate(logs, start=1):
     if not isinstance(message, dict) or set(message) != {"type", "data"}:
       return f"message {at} is not a trajectory message"
@@ -597,8 +597,8 @@ def trajectory_record(
   kept["task_id"] = task_id
   kept["setting"] = setting
   kept["action_model_behavior"] = model_settings_of(record)
-  logs = record.get("model_logs")
-  kept["model_logs"] = [
+  logs = record.get("trajectory")
+  kept["trajectory"] = [
       message
       for message in (
           _kept_message(item, dropped)

@@ -620,7 +620,7 @@ def test_judge_inspection_does_not_call_judges_or_write(tmp_path, monkeypatch):
 
   payload = {
       "sample_id": "00000_synthetic",
-      "model_logs": [],
+      "trajectory": [],
       "gold_replay_provenance": {
           "source_format": "dataset_assistant_message_id",
           "score_eligible": True,

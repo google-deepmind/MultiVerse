@@ -87,7 +87,7 @@ _data_cache_lock = threading.Lock()
 
 # Cache only small metadata on disk; trajectories and DB snapshots remain in
 # their original result files and are read only for a selected sample.
-_SUMMARY_CACHE_VERSION = 3
+_SUMMARY_CACHE_VERSION = 4
 # What a result file says about its task, shown above the trajectories: the
 # query, the expected approach, and the user goals of a multi-turn task with
 # the information only the simulated user knows, as one text.
@@ -117,8 +117,8 @@ _SUMMARY_ROOT_FIELDS = frozenset({
 
 def _read_result_summary(path):
   """Stream a result, retaining metadata and compact log statistics only."""
-  content = {'model_logs': []}
-  logs = content['model_logs']
+  content = {'trajectory': []}
+  logs = content['trajectory']
   builder = None
   building = None
   log = None
@@ -141,7 +141,7 @@ def _read_result_summary(path):
         continue
       # Consume excluded root objects directly, without constructing their
       # dictionaries or checking every database leaf against the log paths.
-      if prefix and '.' not in prefix and prefix != 'model_logs':
+      if prefix and '.' not in prefix and prefix != 'trajectory':
         if event in ('start_map', 'start_array'):
           for child_prefix, child_event, _ in events:
             if child_prefix == prefix and child_event in (
@@ -150,7 +150,7 @@ def _read_result_summary(path):
             ):
               break
         continue
-      if prefix == 'model_logs.item':
+      if prefix == 'trajectory.item':
         if event == 'start_map':
           log = {
               'data': {'tool_calls': []},
@@ -168,42 +168,42 @@ def _read_result_summary(path):
         continue
       if log is None:
         continue
-      if prefix == 'model_logs.item.data':
+      if prefix == 'trajectory.item.data':
         log['_has_data'] = True
       elif prefix in (
-          'model_logs.item.type',
-          'model_logs.item.time_taken',
-          'model_logs.item.execution_successful',
+          'trajectory.item.type',
+          'trajectory.item.time_taken',
+          'trajectory.item.execution_successful',
       ) and event not in ('map_key', 'start_map', 'start_array'):
         log[prefix.rsplit('.', 1)[-1]] = value
       elif (
           prefix
           in (
-              'model_logs.item.data.tool_calls.item.name',
-              'model_logs.item.tool_calls.item.name',
+              'trajectory.item.data.tool_calls.item.name',
+              'trajectory.item.tool_calls.item.name',
           )
           and event == 'string'
       ):
-        if prefix == 'model_logs.item.tool_calls.item.name':
+        if prefix == 'trajectory.item.tool_calls.item.name':
           log.setdefault('_root_tool_calls', []).append({'name': value})
         else:
           log['data']['tool_calls'].append({'name': value})
       elif (
-          prefix == 'model_logs.item.tool_call_results.item'
+          prefix == 'trajectory.item.tool_call_results.item'
           and event == 'start_map'
       ):
         log['tool_call_results'].append({'name': 'unknown'})
       elif (
-          prefix == 'model_logs.item.tool_call_results.item.name'
+          prefix == 'trajectory.item.tool_call_results.item.name'
           and event == 'string'
       ):
         log['tool_call_results'][-1]['name'] = value
       elif (
           prefix
           in (
-              'model_logs.item.data.content',
-              'model_logs.item.data.content.item',
-              'model_logs.item.data.content.item.text',
+              'trajectory.item.data.content',
+              'trajectory.item.data.content.item',
+              'trajectory.item.data.content.item.text',
           )
           and event == 'string'
       ):
@@ -534,7 +534,7 @@ def _code_step_call(code_step):
 def _gold_to_chat_logs(gold, multiturn=False):
   """Adapt gold trajectory steps into ChatView's `logs` shape.
 
-  Mirrors how model `model_logs` are consumed: human/ai/system entries, plus a
+  Mirrors how the agent trajectory is consumed: human/ai/system entries, plus a
   trailing carrier entry whose `tool_call_results` holds every tool response
   keyed by id (ChatView reads tool responses only off the last entry).
   function_call steps are matched to their later function_call_response by
@@ -1196,7 +1196,7 @@ def get_sample_detail(sample_id):
         with open(path) as source:
           result = json.load(source)
         model_detail.update({
-            'logs': result.get('model_logs', []),
+            'logs': result.get('trajectory', []),
             'initial_db': result.get('initial_db_state'),
             'final_db': result.get('final_db_state'),
         })
@@ -2107,7 +2107,7 @@ def load_eval_data(base_dir, summary_frame=None):
 
       # Collect tool call names from logs
       called_tool_names = set()
-      for log_entry in content.get('model_logs', []):
+      for log_entry in content.get('trajectory', []):
         if isinstance(log_entry, dict):
           data = log_entry.get('data', log_entry)
           for tc in data.get('tool_calls', []):
@@ -2170,7 +2170,7 @@ def load_eval_data(base_dir, summary_frame=None):
 
       # Check execution success from JSON
       # Sometimes logs are inside a list or dict
-      logs = content.get('model_logs', [])
+      logs = content.get('trajectory', [])
       success = False
       time_taken = None
       # The engine records the number of agent turns. Counting `human`
@@ -2192,7 +2192,7 @@ def load_eval_data(base_dir, summary_frame=None):
         )
 
       # Try to find execution result in logs or root
-      # Based on provided sample: last item in model_logs list has "execution_successful"
+      # The final execution record holds "execution_successful".
       if isinstance(logs, list) and len(logs) > 0:
         last_entry = logs[-1]
         if isinstance(last_entry, dict):

@@ -173,7 +173,7 @@ def test_a_member_is_the_result_file_without_the_database_states(
   assert member["sample_id"] == f"00001_{task_id}"
   assert set(member) <= set(fmt.TRAJECTORY_FIELDS)
   assert "initial_db_state" not in member
-  assert [message["type"] for message in member["model_logs"]] == [
+  assert [message["type"] for message in member["trajectory"]] == [
       "system",
       "human",
       "ai",
@@ -929,7 +929,7 @@ def test_a_trajectory_with_a_sensitive_string_cannot_be_submitted(tmp_path):
   folder = builders.write_evaluation(tmp_path, "ST", task_ids=ST_TASKS[:3])
 
   def leak(record):
-    record["model_logs"][3]["data"][
+    record["trajectory"][3]["data"][
         "content"
     ] = "FileNotFoundError: /home/trial/notes/plan.txt"
 
@@ -949,8 +949,8 @@ def test_a_sensitive_string_that_the_archive_leaves_out_is_no_problem(tmp_path):
 
   def outside_the_archive(record):
     record["initial_db_state"] = {"files": {"path": "/home/trial/data.db"}}
-    record["model_logs"][2]["data"]["gemini_replay"] = "/home/trial/replay"
-    record["model_logs"][-1]["cwd"] = "/home/trial"
+    record["trajectory"][2]["data"]["gemini_replay"] = "/home/trial/replay"
+    record["trajectory"][-1]["cwd"] = "/home/trial"
 
   rewrite(folder, "ST", 1, outside_the_archive)
 
@@ -1159,8 +1159,8 @@ def test_a_case_of_another_setting_in_the_folder_is_reported(tmp_path):
 
 def test_message_parts_left_out_of_the_archive_are_counted(tmp_path):
   def with_unknown_parts(record):
-    record["model_logs"].insert(2, {"type": "harness_event", "data": {}})
-    record["model_logs"][3]["data"]["content"].append({"type": "image"})
+    record["trajectory"].insert(2, {"type": "harness_event", "data": {}})
+    record["trajectory"][3]["data"]["content"].append({"type": "image"})
 
   folders = builders.write_evaluations(
       tmp_path, per_setting=2, change=with_unknown_parts
@@ -1373,8 +1373,8 @@ LATER_RUN_TS = "20261129_150000_000000-0badc0de"
 
 def another_run(record):
   """Give a result the trajectory of another run of the same task."""
-  record["model_logs"] = [
-      *record["model_logs"],
+  record["trajectory"] = [
+      *record["trajectory"],
       {"type": "ai", "data": {"content": "Another run."}},
   ]
 
@@ -1382,7 +1382,7 @@ def another_run(record):
 def skip_record(record):
   """Make a result the record of a skipped case, which holds no trajectory."""
   record.update(skipped=True, skip_kind="transient_infra")
-  del record["model_logs"]
+  del record["trajectory"]
 
 
 def write_attempt_report(eval_dir, run_ts, cases, modes=None, model_dir=None):

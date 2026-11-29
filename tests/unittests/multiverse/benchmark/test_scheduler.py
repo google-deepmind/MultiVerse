@@ -91,7 +91,7 @@ def _scored_payload(sample_id: str, model_name: str = "action-name") -> dict:
   return {
       "sample_id": sample_id,
       "model_name": model_name,
-      "model_logs": [{"type": "ai"}],
+      "trajectory": [{"type": "ai"}],
       "final_assertion_outcome": True,
       "scored_at": "2026-07-27T00:00:00Z",
       "verifier_model": "verifier",
@@ -429,7 +429,7 @@ def test_score_without_identity_is_rescored_without_new_inference(
       json.dumps({
           "sample_id": "00012_case",
           "model_name": "action-name",
-          "model_logs": [{"type": "ai"}],
+          "trajectory": [{"type": "ai"}],
           "scored_at": "2026-07-27T00:00:00Z",
           "verifier_dblevel_result": "PASS",
           "verifier_dblevel_outcome": True,
@@ -620,7 +620,7 @@ def test_compatible_provenance_drift_keeps_source_identity_through_worker(
       json.dumps({
           "sample_id": "00012_case",
           "model_name": "action-name",
-          "model_logs": [{"type": "ai"}],
+          "trajectory": [{"type": "ai"}],
           "final_assertion_outcome": True,
           "multiverse_inference_identity": source_identity,
       }),

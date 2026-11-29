@@ -42,7 +42,7 @@ def _stamped_scored_result(*, sample_id="00001_sample", model_name="gemini"):
       "sample_id": sample_id,
       "model_name": model_name,
       "query": "q",
-      "model_logs": [{"type": "ai"}],
+      "trajectory": [{"type": "ai"}],
       "final_assertion_outcome": True,
       "scored_at": "2026-07-27T00:00:00Z",
       "verifier_model": "verifier",
@@ -233,7 +233,7 @@ def test_preworker_pending_report_blocks_csv_after_partial_publication(
       json.dumps({
           "sample_id": "00001_sample",
           "model_name": "gemini",
-          "model_logs": [{"type": "ai"}],
+          "trajectory": [{"type": "ai"}],
           "verifier_dblevel_outcome": True,
       }),
       encoding="utf-8",
@@ -353,7 +353,7 @@ def test_final_gate_rejects_declared_inputs_only_result(tmp_path):
       json.dumps({
           "sample_id": "00001_sample",
           "model_name": "gemini",
-          "model_logs": [{"type": "ai"}],
+          "trajectory": [{"type": "ai"}],
       }),
       encoding="utf-8",
   )

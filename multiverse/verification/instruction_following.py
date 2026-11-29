@@ -171,7 +171,7 @@ class InstructionFollowingEvaluator:
       query: str,
       developer_instruction_text: str,
       if_instructions: List[Dict[str, Any]],
-      model_logs: str,
+      trajectory: str,
       db_diff: Any,
   ) -> Optional[str]:
     """Evaluate the applicable task rubrics.
@@ -180,7 +180,7 @@ class InstructionFollowingEvaluator:
         query: The user query
         developer_instruction_text: The developer instruction text
         if_instructions: Instruction following data
-        model_logs: Model execution logs
+        trajectory: Serialized execution trace
         db_diff: Database difference data
 
     Returns:
@@ -210,12 +210,12 @@ class InstructionFollowingEvaluator:
           per_rubric_score_format="",  # Empty - not used
       )
       evidence = {
-          "execution_trace": model_logs,
+          "execution_trace": trajectory,
           "model_diff": format_database_diff_for_verifier(db_diff),
       }
       prompt = INSTRUCTION_FOLLOWING_VERIFIER_PROMPT.format(
           **prompt_fields,
-          logs=model_logs,
+          logs=trajectory,
           delta_state=evidence["model_diff"],
       )
       fallback_prompt = INSTRUCTION_FOLLOWING_VERIFIER_PROMPT.format(
@@ -382,10 +382,10 @@ def evaluate_instruction_following_rubrics(
 
   # Check if required data is available
   query = evaluation_data.get("query")
-  raw_model_logs = evaluation_data.get("model_logs")
-  model_logs = (
-      serialize_execution_trace(raw_model_logs)
-      if isinstance(raw_model_logs, list) and raw_model_logs
+  raw_trajectory = evaluation_data.get("trajectory")
+  trajectory = (
+      serialize_execution_trace(raw_trajectory)
+      if isinstance(raw_trajectory, list) and raw_trajectory
       else None
   )
   db_diff = evaluation_data.get("db_diff")
@@ -393,8 +393,8 @@ def evaluate_instruction_following_rubrics(
       "developer_instruction_text", ""
   )
 
-  if not query or not model_logs:
-    print("Missing required data for rubric generation: query or model_logs")
+  if not query or not trajectory:
+    print("Missing required data for rubric generation: query or trajectory")
     return None, True  # Not an error, just missing data
 
   try:
@@ -407,7 +407,7 @@ def evaluate_instruction_following_rubrics(
         query=query,
         developer_instruction_text=developer_instruction_text,
         if_instructions=if_instructions,
-        model_logs=model_logs,
+        trajectory=trajectory,
         db_diff=db_diff,
     )
 

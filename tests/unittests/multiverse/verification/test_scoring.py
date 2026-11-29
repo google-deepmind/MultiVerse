@@ -86,7 +86,7 @@ def _complete_scored_payload(**overrides):
           },
       },
       "final_assertion_outcome": True,
-      "model_logs": [{"type": "ai", "data": {}}],
+      "trajectory": [{"type": "ai", "data": {}}],
   }
   payload.update(overrides)
   return payload
@@ -114,11 +114,11 @@ class TestHasVerifierOutputs(unittest.TestCase):
     )
 
   def test_inputs_only_not_scored(self):
-    """A file with model_logs / db_states but no verifier outputs is the
+    """A file with trajectory / db_states but no verifier outputs is the
     inputs-only state the score path targets."""
     self.assertFalse(
         has_verifier_outputs({
-            "model_logs": [{"a": 1}],
+            "trajectory": [{"a": 1}],
             "initial_db_state": {"x": 1},
             "final_db_state": {"x": 2},
         })
@@ -436,7 +436,7 @@ class TestClassifyResultState(unittest.TestCase):
             "sample_id": "S1",
             "query": "q",
             "final_assertion_outcome": False,
-            "model_logs": [{"type": "ai", "data": {}}],
+            "trajectory": [{"type": "ai", "data": {}}],
         }),
         "inputs_only",
     )
@@ -454,7 +454,7 @@ class TestClassifyResultState(unittest.TestCase):
         "verifier_dblevel_result": "PASS",
         "verifier_dblevel_outcome": True,
         "final_assertion_outcome": True,
-        "model_logs": [{"type": "ai", "data": {}}],
+        "trajectory": [{"type": "ai", "data": {}}],
     }
 
     self.assertEqual(classify_result_state(payload), "scored")
@@ -480,7 +480,7 @@ class TestClassifyResultState(unittest.TestCase):
       payload = dict(
           self.SCORED,
           termination_reason=reason,
-          model_logs=[{
+          trajectory=[{
               "type": "execution",
               "execution_successful": False,
           }],
@@ -503,7 +503,7 @@ class TestClassifyResultState(unittest.TestCase):
     payload = dict(
         self.SCORED,
         termination_reason="malformed",
-        model_logs=[{
+        trajectory=[{
             "type": "execution",
             "execution_successful": False,
         }],
@@ -782,7 +782,7 @@ class TestSaveInferenceResult(unittest.TestCase):
       eval_data = {
           "sample_id": "00001_task",
           "query": "test query",
-          "model_logs": [{
+          "trajectory": [{
               "execution_successful": True,
               "db_setup_errors": None,
               "initial_assertion_errors": None,
@@ -819,7 +819,7 @@ class TestSaveInferenceResult(unittest.TestCase):
       # The file states the version of its format, as its first field.
       self.assertEqual(next(iter(payload)), "schema_version")
       self.assertEqual(payload["schema_version"], RESULT_SCHEMA_VERSION)
-      # The trajectory is stored once, as model_logs.
+      # The trajectory is stored once, as trajectory.
       self.assertNotIn("parsed_logs", payload)
       # Critical: no scoring outputs.
       self.assertNotIn("verifier_dblevel_result", payload)
@@ -1037,7 +1037,7 @@ class TestRunVerifiers(unittest.TestCase):
               "sample_id": "S1",
               "model_name": "m",
               "query": "q",
-              "model_logs": [{"execution_successful": True}],
+              "trajectory": [{"execution_successful": True}],
               "initial_db_state": {"x": 1},
               "final_db_state": {"x": 2},
               "gold_diff": [],
@@ -1101,12 +1101,12 @@ class NoActivityInputsOnlyTest(unittest.TestCase):
     payload = {
         "skipped": None,
         "termination_reason": None,
-        "model_logs": [{"type": "tool", "data": {}}],  # no 'ai' entries
+        "trajectory": [{"type": "tool", "data": {}}],  # no 'ai' entries
     }
     self.assertIsNone(classify_result_state(payload))
-    payload["model_logs"] = []
+    payload["trajectory"] = []
     self.assertIsNone(classify_result_state(payload))
-    payload["model_logs"] = None
+    payload["trajectory"] = None
     self.assertIsNone(classify_result_state(payload))
 
   def test_real_trajectory_without_scores_stays_inputs_only(self):
@@ -1116,7 +1116,7 @@ class NoActivityInputsOnlyTest(unittest.TestCase):
         "skipped": None,
         "termination_reason": "completed",
         "final_assertion_outcome": False,
-        "model_logs": [
+        "trajectory": [
             {"type": "ai", "data": {}},
             {"type": "tool", "data": {}},
         ],
@@ -1131,7 +1131,7 @@ class NoActivityInputsOnlyTest(unittest.TestCase):
         "scored_at": "2026-07-13T00:00:00Z",
         "verifier_dblevel_result": "PASS",
         "verifier_dblevel_outcome": True,
-        "model_logs": [],
+        "trajectory": [],
     }
     self.assertIsNone(classify_result_state(payload))
 
@@ -1311,7 +1311,7 @@ class TestMajorityVoting(unittest.TestCase):
 
     evaluator.evaluate_model_data.side_effect = database_call
     data = {
-        "model_logs": [],
+        "trajectory": [],
         "initial_db_state": {},
         "final_db_state": {},
         "gold_diff": {},
@@ -1351,7 +1351,7 @@ class TestMajorityVoting(unittest.TestCase):
       return "Evaluation: COMPLETE", True
 
     data = {
-        "model_logs": [],
+        "trajectory": [],
         "initial_db_state": {},
         "final_db_state": {},
         "gold_diff": {},
@@ -1393,7 +1393,7 @@ class TestMajorityVoting(unittest.TestCase):
     )
     data = {
         "query": "Send it",
-        "model_logs": [],
+        "trajectory": [],
         "initial_db_state": {},
         "final_db_state": {},
         "gold_diff": {},
@@ -1742,7 +1742,7 @@ class TestWipeHelpers(unittest.TestCase):
       payload = {
           "sample_id": "S1",
           "model_name": "m",
-          "model_logs": [{"type": "ai", "data": {}}],
+          "trajectory": [{"type": "ai", "data": {}}],
           "verifier_dblevel_result": "PASS",
           "verifier_dblevel_outcome": True,
           "verifier_dblevel_majority_pass": 1,
@@ -1759,14 +1759,14 @@ class TestWipeHelpers(unittest.TestCase):
     self.assertNotIn("verifier_vote_results", on_disk)
     self.assertNotIn(VERIFIER_MARKER, on_disk)
     # The inference record survives.
-    self.assertEqual(on_disk["model_logs"], [{"type": "ai", "data": {}}])
+    self.assertEqual(on_disk["trajectory"], [{"type": "ai", "data": {}}])
 
   def test_strip_noop_on_inputs_only_file(self):
     from multiverse.verification.score_outputs import strip_verifier_outputs
 
     with tempfile.TemporaryDirectory() as td:
       path = os.path.join(td, "S1.json")
-      payload = {"sample_id": "S1", "model_logs": []}
+      payload = {"sample_id": "S1", "trajectory": []}
       with open(path, "w") as f:
         json.dump(payload, f)
       self.assertFalse(strip_verifier_outputs(path))
@@ -1820,7 +1820,7 @@ class TestScoringContextPersistenceAndRehydration(unittest.TestCase):
         "rubrics": {"TRACE": ["r1 : TRACE"], "DB": [], "FINAL_RESPONSE": []},
         "developer_instruction_text": "Always narrate.",
         "global_context_variables": {"tz": "UTC"},
-        "model_logs": [],
+        "trajectory": [],
     })
     self.assertIn("rubrics", payload)
     self.assertIn("developer_instruction_text", payload)
@@ -1854,7 +1854,7 @@ class TestScoringContextPersistenceAndRehydration(unittest.TestCase):
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
       json.dump(task, f)
       path = f.name
-    eval_data = {"model_logs": []}
+    eval_data = {"trajectory": []}
     rehydrate_scoring_context(eval_data, path)
     self.assertEqual(
         eval_data["developer_instruction_text"], "Summarize before each call."
@@ -1962,7 +1962,7 @@ class TestScoringContextPersistenceAndRehydration(unittest.TestCase):
           "sample_id": "S1",
           "model_name": "m",
           "query": "container-authored query",
-          "model_logs": [{"type": "ai"}],
+          "trajectory": [{"type": "ai"}],
       }
       with open(result_path, "w", encoding="utf-8") as result_file:
         json.dump(original, result_file)
@@ -2001,7 +2001,7 @@ class TestScoringContextPersistenceAndRehydration(unittest.TestCase):
           "sample_id": "S1",
           "model_name": "m",
           "query": "container-authored query",
-          "model_logs": [{"type": "ai"}],
+          "trajectory": [{"type": "ai"}],
       }
       with open(result_path, "w", encoding="utf-8") as result_file:
         json.dump(original_result, result_file)
@@ -2053,7 +2053,7 @@ class TestRubricFailureNotSilentNA(unittest.TestCase):
     data = {
         "developer_instructions": [{"instruction": "do X"}],
         "query": "q",
-        "model_logs": [{"type": "ai", "data": {"content": "logs"}}],
+        "trajectory": [{"type": "ai", "data": {"content": "logs"}}],
         "db_diff": "{}",
     }
     evaluator = MagicMock()
@@ -2175,19 +2175,19 @@ class TestVerifierPromptDesign260724(unittest.TestCase):
       result, ok = instruction_rater.evaluate_instruction_following_rubrics({
           "developer_instructions": [{"rubrics": []}],
           "query": "do the thing",
-          "model_logs": [{"type": "ai", "data": {"content": "Entry"}}],
+          "trajectory": [{"type": "ai", "data": {"content": "Entry"}}],
           "db_diff": {},
           "developer_instruction_text": "",
           "multiturn_info": "Goal line\nhidden key: hidden value",
       })
     self.assertTrue(ok)
     self.assertNotIn("context_text", captured)
-    trace = json.loads(captured["model_logs"])
+    trace = json.loads(captured["trajectory"])
     self.assertEqual(
         trace["messages"],
         [{"role": "assistant", "parts": [{"type": "text", "text": "Entry"}]}],
     )
-    self.assertNotIn("hidden value", captured["model_logs"])
+    self.assertNotIn("hidden value", captured["trajectory"])
 
   def test_evaluate_database_level_does_not_pass_case_description(self):
     """The active DB evaluator has no Case Description prompt input."""
@@ -2225,7 +2225,7 @@ class TestH12NoFabricatedVerdict(unittest.TestCase):
   """H12: an absent terminal record must never become a scored failure.
 
   `execution_item.get("execution_successful", False)` turned a partial
-  payload — one whose last model_logs entry is an AI message rather than the
+  payload — one whose last trajectory entry is an AI message rather than the
   execution result — into a fabricated assertion FAILURE. Absent data must
   leave the outcome None so the sample stays unscored and re-rateable.
   """
@@ -2233,7 +2233,7 @@ class TestH12NoFabricatedVerdict(unittest.TestCase):
   def _prepare(self, logs):
     from multiverse.verification.result_preparation import prepare_inference_inputs
 
-    data = {"model_logs": logs, "sample_id": "s1"}
+    data = {"trajectory": logs, "sample_id": "s1"}
     prepare_inference_inputs(data)
     return data
 

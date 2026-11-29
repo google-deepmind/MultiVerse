@@ -133,13 +133,13 @@ def _stored_projection_context(payload: Mapping[str, Any]) -> dict[str, Any]:
   return context
 
 
-def _trace_digest(model_logs: object, *, trace_format: str) -> tuple[str, str]:
-  if not isinstance(model_logs, list):
-    raise ProjectionEvidenceError("projection_model_logs_invalid")
+def _trace_digest(trajectory: object, *, trace_format: str) -> tuple[str, str]:
+  if not isinstance(trajectory, list):
+    raise ProjectionEvidenceError("projection_trajectory_invalid")
   try:
-    trace = build_execution_trace(model_logs, trace_format=trace_format)
+    trace = build_execution_trace(trajectory, trace_format=trace_format)
   except (TypeError, ValueError) as error:
-    raise ProjectionEvidenceError("projection_model_logs_invalid") from error
+    raise ProjectionEvidenceError("projection_trajectory_invalid") from error
   trace_format = trace.get("trace_format")
   if not isinstance(trace_format, str):
     raise ProjectionEvidenceError("projection_trace_format_invalid")
@@ -147,12 +147,12 @@ def _trace_digest(model_logs: object, *, trace_format: str) -> tuple[str, str]:
 
 
 def _required_trace_ledger_binding(
-    model_logs: object,
+    trajectory: object,
     ledger: ValidatedProjectionLedger,
 ) -> str:
   """Rejoin every scorer-visible call to its sealed gate evidence."""
-  if not isinstance(model_logs, list):
-    raise ProjectionEvidenceError("projection_model_logs_invalid")
+  if not isinstance(trajectory, list):
+    raise ProjectionEvidenceError("projection_trajectory_invalid")
 
   expected_version = 2
   calls_by_id: dict[str, dict[str, Any]] = {}
@@ -165,14 +165,14 @@ def _required_trace_ledger_binding(
   last_started_turn_index = -1
   active_turn_id: str | None = None
 
-  for position, entry in enumerate(model_logs):
+  for position, entry in enumerate(trajectory):
     if not isinstance(entry, Mapping):
-      raise ProjectionEvidenceError("projection_model_logs_invalid")
+      raise ProjectionEvidenceError("projection_trajectory_invalid")
     entry_type = entry.get("type")
     data = entry.get("data")
     if not isinstance(data, Mapping):
       if entry_type in {"ai", "tool"}:
-        raise ProjectionEvidenceError("projection_model_logs_invalid")
+        raise ProjectionEvidenceError("projection_trajectory_invalid")
       continue
 
     if entry_type == "tool":
@@ -220,11 +220,11 @@ def _required_trace_ledger_binding(
             native_call_id
         )
     elif not isinstance(content, str):
-      raise ProjectionEvidenceError("projection_model_logs_invalid")
+      raise ProjectionEvidenceError("projection_trajectory_invalid")
 
     raw_calls = data.get("tool_calls", [])
     if not isinstance(raw_calls, list):
-      raise ProjectionEvidenceError("projection_model_logs_invalid")
+      raise ProjectionEvidenceError("projection_trajectory_invalid")
     if not raw_calls:
       continue
 
@@ -324,7 +324,7 @@ def _required_trace_ledger_binding(
 
   for observed_batches in batches_by_turn.values():
     for batch in observed_batches:
-      following = model_logs[
+      following = trajectory[
           batch["position"] + 1 : batch["position"] + 1 + len(batch["call_ids"])
       ]
       if len(following) != len(batch["call_ids"]):
@@ -452,7 +452,7 @@ def build_host_attestation(
   elif _require_capture:
     raise ProjectionEvidenceError("projection_capture_invalid")
   trace_format, projected_trace_digest = _trace_digest(
-      payload.get("model_logs"), trace_format=contract["trace_format"]
+      payload.get("trajectory"), trace_format=contract["trace_format"]
   )
   if trace_format != contract["trace_format"]:
     raise ProjectionEvidenceError("projection_trace_format_mismatch")
@@ -469,7 +469,7 @@ def build_host_attestation(
       require_sealed=True,
   )
   trace_ledger_binding_digest = _required_trace_ledger_binding(
-      payload.get("model_logs"), ledger
+      payload.get("trajectory"), ledger
   )
   expected_capture_status = (
       "validated_sealed_model_attempt_limit"

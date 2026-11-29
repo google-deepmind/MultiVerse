@@ -134,7 +134,7 @@ def _scored_payload(
           for ordinal in range(1, 4)
       ],
       "multiverse_scoring_identity": identity,
-      "model_logs": [{"type": "ai"}],
+      "trajectory": [{"type": "ai"}],
   }
 
 
@@ -641,7 +641,7 @@ class TestOutcomeAccounting(unittest.TestCase):
           "sample",
           "action-model",
           {
-              "model_logs": [{"type": "ai", "data": {"content": "x"}}],
+              "trajectory": [{"type": "ai", "data": {"content": "x"}}],
               "verifier_dimension_status": {"dblevel": "error"},
           },
       )

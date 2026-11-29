@@ -75,7 +75,7 @@ def _scored_result(task, model_name):
       "sample_id": task.sample_id,
       "model_name": model_name,
       "query": "Complete the test task.",
-      "model_logs": [{"type": "ai", "data": {"content": "done"}}],
+      "trajectory": [{"type": "ai", "data": {"content": "done"}}],
       "termination_reason": "completed",
       "final_assertion_outcome": True,
       "scored_at": "2026-11-28T10:00:00Z",
@@ -347,7 +347,7 @@ def test_the_container_saves_a_result_under_the_name_of_the_run(
   saved = save_inference_result(
       "my-model/ST",
       MODEL_NAME,
-      {"sample_id": SAMPLES[0], "model_logs": []},
+      {"sample_id": SAMPLES[0], "trajectory": []},
       results_dir=str(results),
   )
 

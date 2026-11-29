@@ -199,21 +199,21 @@ def count_attempts(
     elif (
         isinstance(record, dict)
         and not record.get("skipped")
-        and record.get("model_logs")
+        and record.get("trajectory")
     ):
       unscored_records.append(record)
     else:
       skipped += 1
   scored = len(scored_records)
   if scored > 1 or unscored_records:
-    trajectory = lambda record: fmt.sha256_hex(
-        fmt.canonical_json(record.get("model_logs"))
+    trajectory_digest = lambda record: fmt.sha256_hex(
+        fmt.canonical_json(record.get("trajectory"))
     )
-    with_score = {trajectory(record) for record in scored_records}
+    with_score = {trajectory_digest(record) for record in scored_records}
     scored = len(with_score)
     # A run that ended without a score and was not scored later.
     skipped += len(
-        {trajectory(record) for record in unscored_records} - with_score
+        {trajectory_digest(record) for record in unscored_records} - with_score
     )
   for run_ts, was_scored in attempted:
     if run_ts in seen:

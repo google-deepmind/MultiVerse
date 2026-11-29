@@ -79,7 +79,7 @@ def _dispatch(side_effects):
 def test_votes_reuse_computed_diff_with_fresh_evaluators(retry_first_vote):
   data = {
       "query": "Change the value",
-      "model_logs": [],
+      "trajectory": [],
       "initial_db_state": {"value": 1},
       "final_db_state": {"value": 2},
       "gold_diff": [],
@@ -661,7 +661,7 @@ def test_database_verifier_prompt_projects_model_and_golden_list_appends():
 def test_context_limit_is_typed_unresolved_not_a_false_verdict():
   data = {
       "query": "q",
-      "model_logs": [],
+      "trajectory": [],
       "initial_db_state": {},
       "final_db_state": {},
       "gold_diff": [],
@@ -810,7 +810,7 @@ def test_valid_task_without_applicable_rubric_scores_with_explicit_na():
 def test_single_pass_does_not_call_rubric_rater_when_not_applicable():
   data = {
       "query": "q",
-      "model_logs": [],
+      "trajectory": [],
       "initial_db_state": {},
       "final_db_state": {},
       "gold_diff": [],
@@ -834,7 +834,7 @@ def test_single_pass_does_not_call_rubric_rater_when_not_applicable():
 def test_single_pass_rejects_missing_applicable_rubric_verdict():
   data = {
       "query": "q",
-      "model_logs": [],
+      "trajectory": [],
       "initial_db_state": {},
       "final_db_state": {},
       "gold_diff": [],
@@ -861,7 +861,7 @@ def test_failed_scoring_persists_status_only_and_retries_scoring():
         "model_name": "m",
         "query": "q",
         "final_assertion_outcome": False,
-        "model_logs": [{"type": "ai", "data": {"content": "attempt"}}],
+        "trajectory": [{"type": "ai", "data": {"content": "attempt"}}],
         **_applicable_rubric(),
     }
     with open(path, "w") as f:
@@ -890,7 +890,7 @@ def test_scored_file_without_parsed_outcome_is_not_reusable():
       "scored_at": "2026-07-01T00:00:00Z",
       "verifier_dblevel_result": "rationale without parsed outcome",
       "final_assertion_outcome": False,
-      "model_logs": [{"type": "ai", "data": {"content": "attempt"}}],
+      "trajectory": [{"type": "ai", "data": {"content": "attempt"}}],
   }
   assert classify_result_state(incomplete) == "inputs_only"
 
@@ -915,7 +915,7 @@ def test_unexpected_scorer_exception_persists_retryable_status_only():
               "model_name": "m",
               "query": "q",
               "final_assertion_outcome": False,
-              "model_logs": [{"type": "ai", "data": {"content": "attempt"}}],
+              "trajectory": [{"type": "ai", "data": {"content": "attempt"}}],
           },
           f,
       )

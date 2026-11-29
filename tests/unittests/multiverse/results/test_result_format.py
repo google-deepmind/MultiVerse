@@ -40,7 +40,7 @@ REPO_ROOT = Path(__file__).resolve().parents[4]
 UTC_TIMESTAMP = re.compile(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d{1,6})?Z$")
 
 # Fields that results once carried without any reader, and the text copy of
-# the trajectory. A result has `model_logs` and nothing derived from it.
+# the trajectory. A result has `trajectory` and nothing derived from it.
 RETIRED_FIELDS = (
     "gold_initial",
     "final_assertion_with_inspection",
@@ -78,7 +78,7 @@ def test_a_written_result_states_its_version_and_has_no_retired_field(
   record = {
       **dict.fromkeys(evaluation_state.evaluation_data),
       "sample_id": "00001_task",
-      "model_logs": [
+      "trajectory": [
           {"type": "ai", "data": {"content": "done"}},
           {"execution_successful": True, "final_assertion_errors": []},
       ],
@@ -100,15 +100,15 @@ def test_a_written_result_states_its_version_and_has_no_retired_field(
 
 
 def test_preparing_a_result_does_not_add_a_text_copy_of_the_trajectory():
-  record = {"model_logs": [{"type": "ai", "data": {"content": "final answer"}}]}
+  record = {"trajectory": [{"type": "ai", "data": {"content": "final answer"}}]}
 
   prepare_inference_inputs(record)
 
   assert sorted(record) == [
       "final_assertion_errors",
       "final_assertion_outcome",
-      "model_logs",
       "setup_errors",
+      "trajectory",
   ]
 
 
@@ -120,7 +120,7 @@ def test_summary_has_no_trajectory_column(tmp_path):
           "sample_id": "00001_task",
           "model_name": "model",
           "query": "q",
-          "model_logs": [{"type": "ai", "data": {"content": "x" * 5000}}],
+          "trajectory": [{"type": "ai", "data": {"content": "x" * 5000}}],
           "final_assertion_outcome": True,
           "verifier_dblevel_result": "Evaluation: CORRECT_CHANGES",
           "termination_reason": "completed",
@@ -131,6 +131,7 @@ def test_summary_has_no_trajectory_column(tmp_path):
 
   assert isinstance(summary, pd.DataFrame)
   assert summary["sample_id"].tolist() == ["00001_task"]
+  assert "trajectory" not in summary.columns
   assert not [name for name in summary.columns if "logs" in name]
 
 

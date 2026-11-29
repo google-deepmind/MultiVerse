@@ -258,7 +258,7 @@ def parse_chat_response(
   kwargs = {}
   # `reasoning_content` is DeepSeek-via-litellm's field; `reasoning` is
   # OpenRouter's. Capture whichever is present so the text survives into
-  # model_logs, including responses with reasoning but empty `content`.
+  # trajectory, including responses with reasoning but empty `content`.
   # `content` remains unchanged for audit. Structured finish metadata below
   # determines whether this response is admissible; an empty final is the
   # shared conservative unresolved backstop.
@@ -272,7 +272,7 @@ def parse_chat_response(
   # thinking, deepseek-v4 host enforcement, gpt-oss harmony) expect their
   # prior reasoning passed back on subsequent tool-loop requests, and
   # OpenRouter's canonical replay format is the untouched reasoning_details
-  # list. Serialized into model_logs like `summary` (and equally invisible
+  # list. Serialized into trajectory like `summary` (and equally invisible
   # to the raters: their trace is built from content and tool calls only).
   reasoning_details = getattr(message, "reasoning_details", None)
   if reasoning_details:

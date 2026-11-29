@@ -62,7 +62,7 @@ def classify_result_state(
     # known. A record without a termination reason is classified through its
     # model activity.
     return None
-  logs = existing.get("model_logs")
+  logs = existing.get("trajectory")
   has_activity = isinstance(logs, list) and any(
       isinstance(entry, dict) and entry.get("type") == "ai" for entry in logs
   )
@@ -70,7 +70,7 @@ def classify_result_state(
   # ``None`` and replace it with a bool only after the verifier completes).
   # An explicit non-bool therefore proves that the inference is incomplete
   # and must not be resumed/scored. Absence of the field alone does not
-  # invalidate an otherwise fully autorated result.
+  # invalidate an otherwise fully scored result.
   assertion_declared = "final_assertion_outcome" in existing
   has_terminal_assertion = isinstance(
       existing.get("final_assertion_outcome"), bool

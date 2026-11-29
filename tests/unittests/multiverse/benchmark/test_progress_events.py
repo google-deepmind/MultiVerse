@@ -111,7 +111,7 @@ def _result(sample_id: str, **changes) -> dict:
           "schema_version": INFERENCE_IDENTITY_SCHEMA_VERSION,
           "harness_execution": None,
       },
-      "model_logs": [{"type": "ai", "data": {}}],
+      "trajectory": [{"type": "ai", "data": {}}],
   }
   result.update(changes)
   return result

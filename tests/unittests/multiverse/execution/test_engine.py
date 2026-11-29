@@ -184,7 +184,7 @@ def test_execute_steps_for_harness_action_agent_mt_syncs_intermediates(
 ):
   """MT path: EndUserHarnessAgent's intermediate AI(tool_calls) + ToolMessages
   appended to action_agent_history must also be mirrored into
-  conversation_history. Otherwise model_logs (built from
+  conversation_history. Otherwise trajectory (built from
   conversation_history) is missing the tool calls."""
   # Arrange — make orchestrator look like a harness eval
   orchestrator.agent = MagicMock(spec=EndUserHarnessAgent)
@@ -1992,7 +1992,7 @@ def test_execute_program_loop_for_st_assertion_fails(orchestrator):
   assert "Assertion failed" in orchestrator.state.final_assertion_errors
 
 
-def test_finalize_execution_record_populates_canonical_model_logs(orchestrator):
+def test_finalize_execution_record_populates_canonical_trajectory(orchestrator):
   from multiverse.execution.evaluation_state import evaluation_data
 
   orchestrator.state.conversation_history = [HumanMessage(content="hi")]
@@ -2000,7 +2000,7 @@ def test_finalize_execution_record_populates_canonical_model_logs(orchestrator):
 
   history = orchestrator.finalize_execution_record()
 
-  assert evaluation_data["model_logs"] is history
+  assert evaluation_data["trajectory"] is history
   assert history[0]["type"] == "human"
   assert history[-1]["no_of_executions"] == 1
 
@@ -3417,7 +3417,7 @@ def test_finalize_execution_record_writes_no_sidecar_files(
 
   history = orchestrator.finalize_execution_record()
 
-  assert evaluation_data["model_logs"] is history
+  assert evaluation_data["trajectory"] is history
   assert history[-1]["chat_length"] == 1
   assert list(tmp_path.iterdir()) == []
 

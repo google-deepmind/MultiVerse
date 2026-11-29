@@ -133,14 +133,14 @@ def recheck_assertion(sample_path: str, result_path: str) -> bool:
   else:
     result["assertion_failing_line"] = failing_line
 
-  model_logs = result.get("model_logs")
+  trajectory = result.get("trajectory")
   if (
-      isinstance(model_logs, list)
-      and model_logs
-      and isinstance(model_logs[-1], dict)
+      isinstance(trajectory, list)
+      and trajectory
+      and isinstance(trajectory[-1], dict)
   ):
-    model_logs[-1]["execution_successful"] = success
-    model_logs[-1]["final_assertion_errors"] = errors
+    trajectory[-1]["execution_successful"] = success
+    trajectory[-1]["final_assertion_errors"] = errors
 
   atomic_write_json(result_path, result)
   return success

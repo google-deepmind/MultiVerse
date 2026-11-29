@@ -218,7 +218,7 @@ def test_uncommitted_changes_and_a_missing_commit_do_not_stop_a_submission(
 
 def test_message_parts_left_out_of_the_archive_are_mentioned(tmp_path, capsys):
   def with_an_unknown_message(record):
-    record["model_logs"].insert(2, {"type": "harness_event", "data": {}})
+    record["trajectory"].insert(2, {"type": "harness_event", "data": {}})
 
   folders = [
       builders.write_evaluation(

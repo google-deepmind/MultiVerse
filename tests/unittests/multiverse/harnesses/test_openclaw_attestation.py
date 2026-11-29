@@ -343,7 +343,7 @@ def _payload(
 ) -> dict:
   payload = {
       "sample_id": "sample-1",
-      "model_logs": [{
+      "trajectory": [{
           "type": "ai",
           "data": {
               "content": "done",
@@ -422,7 +422,7 @@ def test_attestation_rejoins_the_trace_to_each_ledger_call():
   ledger, gate_call_id = _sealed_call_ledger()
   payload = _payload()
   payload[EVIDENCE_FIELD] = ledger
-  payload["model_logs"] = _projected_call_logs(ledger, gate_call_id)
+  payload["trajectory"] = _projected_call_logs(ledger, gate_call_id)
 
   attestation, retained = build_host_attestation(
       payload, _contract(), **_expected_context(payload)
@@ -465,25 +465,25 @@ def test_required_attestation_rejects_a_changed_trace_ledger_join(
   ledger, gate_call_id = _sealed_call_ledger()
   payload = _payload()
   payload[EVIDENCE_FIELD] = ledger
-  payload["model_logs"] = _projected_call_logs(ledger, gate_call_id)
+  payload["trajectory"] = _projected_call_logs(ledger, gate_call_id)
   if mutation == "wrong_parent":
-    payload["model_logs"][0]["data"]["tool_calls"][0][
+    payload["trajectory"][0]["data"]["tool_calls"][0][
         "projection_native_call_id"
     ] = "native-other"
   elif mutation == "wrong_epoch":
-    payload["model_logs"][0]["data"]["tool_calls"][0][
+    payload["trajectory"][0]["data"]["tool_calls"][0][
         "projection_exposure_epoch"
     ] += 1
   elif mutation == "duplicate_call":
-    payload["model_logs"][0]["data"]["tool_calls"].append(
-        copy.deepcopy(payload["model_logs"][0]["data"]["tool_calls"][0])
+    payload["trajectory"][0]["data"]["tool_calls"].append(
+        copy.deepcopy(payload["trajectory"][0]["data"]["tool_calls"][0])
     )
   elif mutation == "missing_result":
-    payload["model_logs"].pop()
+    payload["trajectory"].pop()
   elif mutation == "result_before_call":
-    payload["model_logs"].reverse()
+    payload["trajectory"].reverse()
   else:
-    payload["model_logs"][1]["data"]["name"] = "gridwell_mail_search"
+    payload["trajectory"][1]["data"]["name"] = "gridwell_mail_search"
 
   with pytest.raises(ProjectionEvidenceError, match=error_code):
     build_host_attestation(
@@ -498,11 +498,11 @@ def test_attestation_rejects_physically_reordered_batches():
   payload = _payload()
   payload[EVIDENCE_FIELD] = ledger
   logs = _projected_two_batch_logs(ledger, call_ids)
-  payload["model_logs"] = [*logs[2:4], *logs[0:2]]
+  payload["trajectory"] = [*logs[2:4], *logs[0:2]]
 
   with pytest.raises(
       ProjectionEvidenceError,
-      match="projection_(model_logs|trace_batch|native_turn)",
+      match="projection_(trajectory|trace_batch|native_turn)",
   ):
     build_host_attestation(
         payload,
@@ -516,17 +516,17 @@ def test_required_attestation_rejects_physically_reordered_native_turns():
   payload = _payload()
   payload[EVIDENCE_FIELD] = ledger
   logs = _projected_two_turn_logs(ledger, call_ids)
-  payload["model_logs"] = logs
+  payload["trajectory"] = logs
   build_host_attestation(
       payload,
       _contract(),
       **_expected_context(payload),
   )
-  payload["model_logs"] = [*logs[2:4], *logs[0:2]]
+  payload["trajectory"] = [*logs[2:4], *logs[0:2]]
 
   with pytest.raises(
       ProjectionEvidenceError,
-      match="projection_(model_logs|native_turn_binding)_invalid",
+      match="projection_(trajectory|native_turn_binding)_invalid",
   ):
     build_host_attestation(
         payload,

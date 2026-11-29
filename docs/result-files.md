@@ -112,7 +112,7 @@ version of the format described here (currently `1`).
 | `available_apis` | The services connected to the task |
 | `rubrics`, `assertion_code`, `reference_response`, `gold_diff` | What the verifiers check against: the rubrics by verifier, the final assertions, the reference final response (empty when the task has none) and the reference database changes |
 | **The run** | |
-| `model_logs` | The trajectory. See below |
+| `trajectory` | The trajectory. See below |
 | `final_response_text` | The agent's final response |
 | `termination_reason`, `termination_error` | How the run ended: `completed`, or the reason it stopped |
 | `number_of_model_calls`, `number_of_tool_calls`, `number_of_turns` | Model calls, tool calls, and agent turns (1 for a single-turn task) |
@@ -144,7 +144,7 @@ less than a tenth of their size.
 
 ## The trajectory
 
-`model_logs` is the list of messages of the run, in order. Each message is
+`trajectory` is the list of messages of the run, in order. Each message is
 `{"type": ..., "data": {...}}`:
 
 | `type` | `data` |

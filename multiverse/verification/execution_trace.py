@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Serialize model execution logs for instruction-following verification."""
+"""Serialize the agent trajectory for instruction-following verification."""
 
 from __future__ import annotations
 
@@ -70,7 +70,7 @@ def projected_native_call_ids(entries: list[dict[str, Any]]) -> set[str]:
 def build_execution_trace(
     entries: list[dict[str, Any]], *, trace_format: str | None = None
 ) -> dict[str, Any]:
-  """Convert saved model logs to ordered messages with typed assistant parts."""
+  """Convert a saved trajectory to ordered messages with typed assistant parts."""
   native_v2 = _uses_native_v2(entries)
   expected_format = TRACE_FORMAT_V2 if native_v2 else TRACE_FORMAT_V1
   if trace_format is not None and trace_format != expected_format:

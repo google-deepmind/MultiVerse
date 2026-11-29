@@ -269,7 +269,7 @@ def test_if_fallback_requirement_ids_do_not_come_from_tags_in_task_text():
 def _inputs():
   return {
       "query": "Query",
-      "model_logs": [],
+      "trajectory": [],
       "initial_db_state": {},
       "final_db_state": {},
       "gold_diff": [],

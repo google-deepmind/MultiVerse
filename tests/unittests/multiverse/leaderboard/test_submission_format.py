@@ -431,7 +431,7 @@ def test_trajectory_record_keeps_the_messages_without_provider_fields():
 
   kept = fmt.trajectory_record(record, ST_TASK, "ST", dropped)
 
-  assert kept["model_logs"] == [
+  assert kept["trajectory"] == [
       {"type": "system", "data": {"content": "You are an assistant."}},
       {"type": "human", "data": {"content": "USER_QUERY: send the note"}},
       {
@@ -501,7 +501,7 @@ def test_trajectory_record_does_not_change_the_result_file():
 
 def test_trajectory_record_drops_and_counts_unknown_message_types():
   record = builders.result_record(ST_TASK)
-  record["model_logs"] = [
+  record["trajectory"] = [
       {"type": "system", "data": {"content": "s"}},
       {"type": "harness_event", "data": {"content": "compaction"}},
       {"type": "human", "data": {"content": "h"}},
@@ -513,7 +513,7 @@ def test_trajectory_record_drops_and_counts_unknown_message_types():
 
   kept = fmt.trajectory_record(record, ST_TASK, "ST", dropped)
 
-  assert kept["model_logs"] == [
+  assert kept["trajectory"] == [
       {"type": "system", "data": {"content": "s"}},
       {"type": "human", "data": {"content": "h"}},
   ]
@@ -525,7 +525,7 @@ def test_trajectory_record_drops_and_counts_unknown_message_types():
 
 def test_trajectory_record_drops_and_counts_unknown_content_block_types():
   record = builders.result_record(ST_TASK)
-  record["model_logs"] = [
+  record["trajectory"] = [
       {
           "type": "ai",
           "data": {
@@ -543,7 +543,7 @@ def test_trajectory_record_drops_and_counts_unknown_content_block_types():
 
   kept = fmt.trajectory_record(record, ST_TASK, "ST", dropped)
 
-  assert kept["model_logs"] == [{
+  assert kept["trajectory"] == [{
       "type": "ai",
       "data": {"content": [{"type": "text", "text": "Look."}, "plain text"]},
   }]
@@ -555,7 +555,7 @@ def test_trajectory_record_drops_and_counts_unknown_content_block_types():
 
 def test_trajectory_record_adds_to_the_counts_it_is_given():
   record = builders.result_record(ST_TASK)
-  record["model_logs"] = [{"type": "harness_event", "data": {}}]
+  record["trajectory"] = [{"type": "harness_event", "data": {}}]
   dropped = {"message of type 'harness_event'": 4}
 
   fmt.trajectory_record(record, ST_TASK, "ST", dropped)
@@ -566,18 +566,18 @@ def test_trajectory_record_adds_to_the_counts_it_is_given():
 
 def test_trajectory_record_counts_a_message_without_data_as_dropped():
   record = builders.result_record(ST_TASK)
-  record["model_logs"] = [{"type": "ai", "data": "not an object"}]
+  record["trajectory"] = [{"type": "ai", "data": "not an object"}]
   dropped = {}
 
   kept = fmt.trajectory_record(record, ST_TASK, "ST", dropped)
 
-  assert kept["model_logs"] == []
+  assert kept["trajectory"] == []
   assert dropped == {"message of type 'ai'": 1}
 
 
 def test_trajectory_record_leaves_out_an_entry_that_is_not_a_message():
   record = builders.result_record(ST_TASK)
-  record["model_logs"] = [
+  record["trajectory"] = [
       "a line of text",
       {"type": "human", "data": {"content": "h"}},
       None,
@@ -585,14 +585,14 @@ def test_trajectory_record_leaves_out_an_entry_that_is_not_a_message():
 
   kept = fmt.trajectory_record(record, ST_TASK, "ST", {})
 
-  assert kept["model_logs"] == [{"type": "human", "data": {"content": "h"}}]
+  assert kept["trajectory"] == [{"type": "human", "data": {"content": "h"}}]
 
 
 @pytest.mark.parametrize("logs", [None, "text", {"type": "ai"}])
 def test_trajectory_record_of_a_result_without_a_trajectory(logs):
-  record = builders.result_record(ST_TASK, model_logs=logs)
+  record = builders.result_record(ST_TASK, trajectory=logs)
 
-  assert fmt.trajectory_record(record, ST_TASK, "ST", {})["model_logs"] == []
+  assert fmt.trajectory_record(record, ST_TASK, "ST", {})["trajectory"] == []
 
 
 def test_a_trajectory_record_survives_its_byte_form():
@@ -605,9 +605,9 @@ def test_a_trajectory_record_survives_its_byte_form():
 
 def kept_message(message):
   """Return what the archive keeps of one message of a trajectory."""
-  record = builders.result_record(ST_TASK, model_logs=[message])
+  record = builders.result_record(ST_TASK, trajectory=[message])
   dropped = {}
-  (kept,) = fmt.trajectory_record(record, ST_TASK, "ST", dropped)["model_logs"]
+  (kept,) = fmt.trajectory_record(record, ST_TASK, "ST", dropped)["trajectory"]
   assert dropped == {}
   return kept
 
@@ -2104,14 +2104,14 @@ def test_a_member_with_votes_that_carry_no_verdict(valid, tmp_path, no_verdict):
 
 def test_a_member_with_reasoning_text_agrees_with_its_score_file(tmp_path):
   record = builders.result_record(ST_TASK)
-  record["model_logs"][2]["data"]["reasoning_details"] = [
+  record["trajectory"][2]["data"]["reasoning_details"] = [
       {"type": "reasoning.text", "text": "The note goes to Ana."}
   ]
   document, members = builders.submission([record])
 
   member = json.loads(members[ST_TASK])
 
-  assert member["model_logs"][2]["data"]["reasoning_text"] == (
+  assert member["trajectory"][2]["data"]["reasoning_text"] == (
       "The note goes to Ana."
   )
   assert b"reasoning_details" not in members[ST_TASK]
@@ -2340,7 +2340,7 @@ def test_an_archive_with_failed_and_passed_cases_agrees_with_its_score_file(
 def test_a_trajectory_record_has_no_foreign_message_part():
   _, kept, _ = builders.archive_member(builders.result_record(IF_TASK))
 
-  assert kept["model_logs"]
+  assert kept["trajectory"]
   assert fmt.foreign_message_part(kept) is None
 
 
@@ -2387,22 +2387,22 @@ def test_a_message_part_that_a_trajectory_record_never_has_is_named(
     message, reason
 ):
   _, kept, _ = builders.archive_member(builders.result_record(IF_TASK))
-  kept["model_logs"].append(message)
+  kept["trajectory"].append(message)
 
-  position = len(kept["model_logs"])
+  position = len(kept["trajectory"])
   assert fmt.foreign_message_part(kept) == f"message {position} {reason}"
 
 
-def test_model_logs_that_are_not_a_list_are_named():
-  assert fmt.foreign_message_part({}) == "model_logs is not a list"
+def test_trajectory_that_is_not_a_list_is_named():
+  assert fmt.foreign_message_part({}) == "trajectory is not a list"
 
 
 def test_reasoning_text_is_a_kept_field_of_a_model_message_only():
   model = {"type": "ai", "data": {"content": "", "reasoning_text": "Hm."}}
   user = {"type": "human", "data": {"content": "", "reasoning_text": "Hm."}}
 
-  assert fmt.foreign_message_part({"model_logs": [model]}) is None
-  assert fmt.foreign_message_part({"model_logs": [user]}) == (
+  assert fmt.foreign_message_part({"trajectory": [model]}) is None
+  assert fmt.foreign_message_part({"trajectory": [user]}) == (
       "message 1 has the field 'reasoning_text'"
   )
 
@@ -2411,7 +2411,7 @@ def test_an_archive_member_with_a_provider_field_is_reported(valid, tmp_path):
   document, members = valid
 
   def add_provider_field(record):
-    record["model_logs"].append(
+    record["trajectory"].append(
         {"type": "ai", "data": {"content": "Done.", "served_by": "x"}}
     )
 
@@ -2420,7 +2420,7 @@ def test_an_archive_member_with_a_provider_field_is_reported(valid, tmp_path):
   )
 
   assert archive_errors(document, members, tmp_path) == [
-      f"{IF_TASK}: message {len(record['model_logs'])} has the field"
+      f"{IF_TASK}: message {len(record['trajectory'])} has the field"
       " 'served_by'"
   ]
 

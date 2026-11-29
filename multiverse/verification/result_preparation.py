@@ -62,7 +62,7 @@ def prepare_inference_inputs(eval_data: Dict[str, Any]) -> None:
   eval_data.clear()
   eval_data.update(converted)
 
-  logs_list = eval_data.get("model_logs")
+  logs_list = eval_data.get("trajectory")
   if logs_list:
     execution_item = logs_list[-1]
     if (

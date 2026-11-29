@@ -470,7 +470,7 @@ def _run_verifiers_inplace(
 
   print("Running LLM evaluation...")
   if (
-      eval_data.get("model_logs") is not None
+      eval_data.get("trajectory") is not None
       and eval_data.get("initial_db_state") is not None
       and eval_data.get("final_db_state") is not None
       and eval_data.get("gold_diff") is not None

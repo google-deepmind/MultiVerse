@@ -200,7 +200,7 @@ def _scored_result_bytes(**extra) -> bytes:
       "model_name": "model",
       "termination_reason": "completed",
       "final_assertion_outcome": True,
-      "model_logs": [{"type": "ai", "data": {"content": "done"}}],
+      "trajectory": [{"type": "ai", "data": {"content": "done"}}],
       "scored_at": "2026-08-04T00:00:00Z",
       "verifier_model": "verifier",
       "verifier_dimension_status": {
@@ -689,7 +689,7 @@ def test_typed_failure_replaces_container_authored_partial_with_host_skeleton(
   result_path.parent.mkdir()
   result_path.write_text(
       '{"sample_id":"sample","model_name":"model",'
-      '"skipped":false,"model_logs":[{"untrusted":"partial"}]}',
+      '"skipped":false,"trajectory":[{"untrusted":"partial"}]}',
       encoding="utf-8",
   )
   detail = (
@@ -719,7 +719,7 @@ def test_typed_failure_replaces_container_authored_partial_with_host_skeleton(
       "phase": "model_call",
   }
   assert payload[INFERENCE_IDENTITY_FIELD] == _INFERENCE_IDENTITY
-  assert payload["model_logs"] == []
+  assert payload["trajectory"] == []
   # A skip record is a result file like any other: it states its format.
   assert next(iter(payload)) == "schema_version"
   assert payload["schema_version"] == RESULT_SCHEMA_VERSION
@@ -829,7 +829,7 @@ def test_failed_worker_skip_must_match_task_and_worker_evidence(
         b'{"sample_id":"sample","model_name":"model"}',
         (
             b'{"sample_id":"sample","model_name":"model",'
-            b'"final_assertion_outcome":true,"model_logs":[],'
+            b'"final_assertion_outcome":true,"trajectory":[],'
             b'"scored_at":"2026-08-04T00:00:00Z",'
             b'"verifier_dblevel_outcome":true}'
         ),
@@ -877,7 +877,7 @@ def test_new_inference_cannot_publish_score_without_assertion_boundary(
 @pytest.mark.parametrize(
     "result_bytes",
     (
-        b'{"sample_id":"sample","model_logs":[]}',
+        b'{"sample_id":"sample","trajectory":[]}',
         b'{"sample_id":"sample","skipped":true}',
         (
             b'{"sample_id":"sample","skipped":true,'
@@ -1035,7 +1035,7 @@ def test_copy_result_into_staging_rejects_symlink_source(tmp_path):
 def test_force_score_preparation_strips_only_the_private_copy(tmp_path):
   result_path = tmp_path / "sample.json"
   result_path.write_text(
-      '{"sample_id":"sample","model_logs":[{"type":"ai"}],'
+      '{"sample_id":"sample","trajectory":[{"type":"ai"}],'
       '"verifier_dblevel_result":"pass",'
       '"verifier_dblevel_outcome":true,"verifier_vote_results":[{}]}',
       encoding="utf-8",
@@ -1048,7 +1048,7 @@ def test_force_score_preparation_strips_only_the_private_copy(tmp_path):
   payload = runner.json.loads(result_path.read_text(encoding="utf-8"))
   assert payload == {
       "sample_id": "sample",
-      "model_logs": [{"type": "ai"}],
+      "trajectory": [{"type": "ai"}],
   }
   assert classify_result_state(payload) == "inputs_only"
   assert scheduler.decide_actions(
@@ -1058,7 +1058,7 @@ def test_force_score_preparation_strips_only_the_private_copy(tmp_path):
 
 def test_force_score_preparation_accepts_inputs_only_copy(tmp_path):
   result_path = tmp_path / "sample.json"
-  payload = {"sample_id": "sample", "model_logs": [{"type": "ai"}]}
+  payload = {"sample_id": "sample", "trajectory": [{"type": "ai"}]}
   result_path.write_text(runner.json.dumps(payload), encoding="utf-8")
 
   task_worker._strip_scores_from_copy(str(result_path))
@@ -1154,7 +1154,7 @@ def test_force_score_worker_patches_and_scores_a_copy(tmp_path):
           "model_name": "model",
           "assertion_code": "assert False",
           "final_assertion_outcome": False,
-          "model_logs": [{
+          "trajectory": [{
               "execution_successful": False,
               "final_assertion_errors": ["old error"],
           }],
@@ -1181,7 +1181,7 @@ def test_force_score_worker_patches_and_scores_a_copy(tmp_path):
     copied = runner.json.loads(Path(result_path).read_text(encoding="utf-8"))
     copied["assertion_code"] = "assert True"
     copied["final_assertion_outcome"] = True
-    copied["model_logs"][-1]["execution_successful"] = True
+    copied["trajectory"][-1]["execution_successful"] = True
     Path(result_path).write_text(runner.json.dumps(copied), encoding="utf-8")
     return str(stage / "logs" / "assertion_recheck.log")
 
@@ -1248,7 +1248,7 @@ def test_force_score_failures_never_mutate_source(tmp_path, failure_phase):
           INFERENCE_IDENTITY_FIELD: _INFERENCE_IDENTITY,
           "assertion_code": "assert False",
           "final_assertion_outcome": False,
-          "model_logs": [{}],
+          "trajectory": [{}],
           "verifier_dblevel_result": "old score",
           "verifier_dblevel_outcome": False,
       }),
@@ -1338,7 +1338,7 @@ def test_force_score_rejects_a_changed_source_identity_after_copy(tmp_path):
           },
           "assertion_code": "assert True",
           "final_assertion_outcome": True,
-          "model_logs": [{}],
+          "trajectory": [{}],
       }),
       encoding="utf-8",
   )
@@ -1824,7 +1824,7 @@ def test_typed_container_exit_replaces_staged_partial_with_host_skip(
   detailed = {
       "sample_id": "sample",
       "model_name": "model",
-      "model_logs": [{"type": "ai", "data": {"content": "partial"}}],
+      "trajectory": [{"type": "ai", "data": {"content": "partial"}}],
       "skipped": True,
       "skip_kind": "transient_infra",
       "failure_disposition": {
@@ -3573,7 +3573,7 @@ def _inference_only_result_bytes() -> bytes:
       "model_name": "model",
       "termination_reason": "completed",
       "final_assertion_outcome": True,
-      "model_logs": [{"type": "ai", "data": {"content": "done"}}],
+      "trajectory": [{"type": "ai", "data": {"content": "done"}}],
   }).encode("utf-8")
 
 
@@ -3662,7 +3662,7 @@ def _unscored_result_from_real_scoring_failure() -> bytes:
       "query": "hello",
       "termination_reason": "completed",
       "final_assertion_outcome": True,
-      "model_logs": [{"type": "ai", "data": {"content": "done"}}],
+      "trajectory": [{"type": "ai", "data": {"content": "done"}}],
       "developer_instructions": [{
           "instruction": "Do X",
           "rubrics": [{"rubric": "X is done", "applicable": True}],

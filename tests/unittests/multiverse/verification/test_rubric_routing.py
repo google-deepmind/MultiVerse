@@ -38,7 +38,7 @@ class TestRubricRouting(unittest.TestCase):
 
     evaluator.evaluate_model_data({
         "query": "test query",
-        "model_logs": "test logs",
+        "trajectory": "test logs",
         "rubrics": {
             "TRACE": ["TRACE_RULE_1", "TRACE_RULE_2"],
             "DB": ["DB_RULE_1"],
@@ -68,7 +68,7 @@ class TestRubricRouting(unittest.TestCase):
 
     evaluator.evaluate_model_data({
         "query": "test query",
-        "model_logs": "test logs",
+        "trajectory": "test logs",
         "initial_db_state": {"a": 1},
         "final_db_state": {"a": 2},
         "gold_diff": {},

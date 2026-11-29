@@ -19,7 +19,7 @@
 # ExecutionRecord boundary.
 evaluation_data = {
     "case_description": None,
-    "model_logs": None,
+    "trajectory": None,
     "initial_db_state": None,
     "final_db_state": None,
     "gold_diff": None,

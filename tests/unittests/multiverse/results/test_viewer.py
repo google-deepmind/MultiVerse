@@ -51,7 +51,7 @@ class TestVerifierDimensions(unittest.TestCase):
     content = {
         "query": "Example task",
         "model_name": model,
-        "model_logs": [{
+        "trajectory": [{
             "type": "ai",
             "data": {"content": "Traceback: retained execution diagnostic"},
         }],
@@ -182,7 +182,7 @@ class TestLazyResultLoading(unittest.TestCase):
         "query": "Read the message",
         "model_name": "model",
         "available_apis": ["mail"],
-        "model_logs": [
+        "trajectory": [
             {"type": "human", "data": {"content": "Read the message"}},
             {
                 "type": "ai",
@@ -265,8 +265,8 @@ class TestLazyResultLoading(unittest.TestCase):
         {"type": "ai", "data": {"content": "done"}},
         {"type": "human", "data": {"content": ""}},
     ]
-    self.write_result("00001_recorded", model_logs=dialogue, number_of_turns=2)
-    self.write_result("00002_unrecorded", model_logs=dialogue)
+    self.write_result("00001_recorded", trajectory=dialogue, number_of_turns=2)
+    self.write_result("00002_unrecorded", trajectory=dialogue)
 
     data = v.load_eval_data(self.eval_dir)
 
@@ -298,7 +298,7 @@ class TestLazyResultLoading(unittest.TestCase):
     )
     detail = response.get_json()
     model = detail["models"]["model"]
-    self.assertEqual(model["logs"], selected["model_logs"])
+    self.assertEqual(model["logs"], selected["trajectory"])
     self.assertEqual(model["initial_db"], selected["initial_db_state"])
     self.assertEqual(model["final_db"], selected["final_db_state"])
     self.assertTrue(model["skipped"])
@@ -358,6 +358,12 @@ class TestLazyResultLoading(unittest.TestCase):
             "num_responses": 2,
         },
     )
+
+  def test_previous_summary_schema_is_ignored_with_matching_signature(self):
+    cache_path, signature = v._summary_cache_info(self.eval_dir)
+    with mock.patch.object(v, "_SUMMARY_CACHE_VERSION", 3):
+      v._write_cached_summary(cache_path, signature, {"obsolete": True})
+    self.assertIsNone(v._read_cached_summary(cache_path, signature))
 
   def test_csv_and_run_metadata_changes_invalidate_live_and_disk_cache(self):
     self.write_result("00001_first")
@@ -431,7 +437,7 @@ class TestTerminationDisplay(unittest.TestCase):
 
   def test_abort_marker_prose_does_not_invent_a_terminal_category(self):
     result = {
-        "model_logs": [{
+        "trajectory": [{
             "type": "system",
             "data": {"content": "[run aborted] context length exceeded"},
         }]
@@ -444,7 +450,7 @@ class TestTerminationDisplay(unittest.TestCase):
   def test_model_refusal_prose_does_not_invent_a_terminal_category(self):
     self.assertIsNone(
         v._termination_display_fields({
-            "model_logs": [{"type": "ai", "data": {"content": "I cannot help"}}]
+            "trajectory": [{"type": "ai", "data": {"content": "I cannot help"}}]
         })["termination_category"]
     )
 
@@ -972,7 +978,7 @@ class TestIncompleteRun(unittest.TestCase):
         "sample_id": "00001_scored",
         "model_name": "model",
         "query": "Scored task",
-        "model_logs": [{"type": "ai", "data": {"content": "done"}}],
+        "trajectory": [{"type": "ai", "data": {"content": "done"}}],
         "final_assertion_outcome": True,
         "verifier_dblevel_result": "Verdict: Yes",
         "verifier_dblevel_outcome": True,
@@ -1386,7 +1392,7 @@ class TestGroupsOfRuns(unittest.TestCase):
         "sample_id": sample_id,
         "model_name": "model",
         "query": "A task",
-        "model_logs": [{"type": "ai", "data": {"content": "done"}}],
+        "trajectory": [{"type": "ai", "data": {"content": "done"}}],
         "final_assertion_outcome": True,
         "verifier_dblevel_result": "Verdict: Yes",
         "verifier_dblevel_outcome": True,

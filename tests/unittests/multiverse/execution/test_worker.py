@@ -143,7 +143,7 @@ def _run_main(
                     "sample_id": sample_task.get(
                         "sample_id", sample_task.get("task_id", "")
                     ),
-                    "model_logs": [],
+                    "trajectory": [],
                 })
             ),
         ),
@@ -203,7 +203,7 @@ class TestMainHappyPath(unittest.TestCase):
     }
     stale_record = ExecutionRecord({
         "sample_id": "shared-notebook.ipynb",
-        "model_logs": [],
+        "trajectory": [],
     })
 
     exit_code, mocks = _run_main(
@@ -284,7 +284,7 @@ class TestMainHappyPath(unittest.TestCase):
   def test_persists_detailed_skip_then_emits_matching_nonzero_marker(self):
     skipped = ExecutionRecord({
         "sample_id": "test-sample-001",
-        "model_logs": [{"type": "ai", "data": {"content": "partial"}}],
+        "trajectory": [{"type": "ai", "data": {"content": "partial"}}],
         "skipped": True,
         "skip_kind": "transient_infra",
         "failure_disposition": {
@@ -311,7 +311,7 @@ class TestMainHappyPath(unittest.TestCase):
     self.assertEqual(exit_code, 71)
     mocks["save_inference_result"].assert_called_once()
     saved = mocks["save_inference_result"].call_args.args[2]
-    self.assertEqual(saved["model_logs"], skipped.to_dict()["model_logs"])
+    self.assertEqual(saved["trajectory"], skipped.to_dict()["trajectory"])
     self.assertEqual(
         _marker_records(output.getvalue(), "OUTPUT_DISPOSITION_JSON:"),
         [skipped.to_dict()["failure_disposition"]],
@@ -324,7 +324,7 @@ class TestMainHappyPath(unittest.TestCase):
     }
     skipped = ExecutionRecord({
         "sample_id": "test-sample-001",
-        "model_logs": [],
+        "trajectory": [],
         "skipped": True,
         "skip_kind": "security_failure",
         "failure_disposition": {

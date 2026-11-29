@@ -911,7 +911,7 @@ def _write_skeleton_result(
       "skip_kind": skip_kind,
       "skipped": True,
       "skip_reason": safe_error_detail,
-      "model_logs": [],
+      "trajectory": [],
       "initial_db_state": None,
       "final_db_state": None,
       "final_assertion_outcome": False,

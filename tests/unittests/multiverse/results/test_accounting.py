@@ -85,7 +85,7 @@ def _scored_result(*, sample_id="sample", model="model"):
           "schema_version": INFERENCE_IDENTITY_SCHEMA_VERSION,
           "harness_execution": None,
       },
-      "model_logs": [{"type": "ai", "data": {}}],
+      "trajectory": [{"type": "ai", "data": {}}],
   }
 
 
@@ -118,7 +118,7 @@ def _write_aggregate_artifacts(tmp_path):
 
 def _openclaw_scored_result():
   payload = _scored_result()
-  payload["model_logs"] = [{
+  payload["trajectory"] = [{
       "type": "ai",
       "data": {
           "content": "done",

@@ -112,7 +112,7 @@ def _write_completed_result(task):
       "sample_id": task["sample_id"],
       "model_name": task["model_dir"],
       "query": "Complete the test task.",
-      "model_logs": [{"type": "ai", "data": {"content": "done"}}],
+      "trajectory": [{"type": "ai", "data": {"content": "done"}}],
       "termination_reason": "completed",
       "final_assertion_outcome": True,
       "scored_at": "2026-09-19T12:00:00Z",

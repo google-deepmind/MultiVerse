@@ -88,7 +88,7 @@ def test_result_and_failure_provenance_uses_selected_release(
   result = save_inference_result(
       "release-test",
       "fixture-model",
-      {"sample_id": "sample", "model_logs": []},
+      {"sample_id": "sample", "trajectory": []},
       results_dir=str(tmp_path),
   )
   assert json.loads(Path(result).read_text())["api_version"] == version

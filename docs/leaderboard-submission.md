@@ -354,7 +354,7 @@ these fields of the task's [result file](result-files.md):
 | Group | Fields |
 | --- | --- |
 | The case | `schema_version`, `sample_id`, `model_name`, `agent`, `api_version`, `user_simulator_model`, `verifier_model`, `scored_at`, `contamination_canary` |
-| The run | `model_logs`, `final_response_text`, `termination_reason`, `number_of_model_calls`, `number_of_tool_calls`, `number_of_turns`, `agent_token_usage`, `user_simulator_token_usage`, `verifier_token_usage`, `time_taken_minutes`, `model_call_timeout_seconds`, `developer_instruction_placement`, `db_diff` |
+| The run | `trajectory`, `final_response_text`, `termination_reason`, `number_of_model_calls`, `number_of_tool_calls`, `number_of_turns`, `agent_token_usage`, `user_simulator_token_usage`, `verifier_token_usage`, `time_taken_minutes`, `model_call_timeout_seconds`, `developer_instruction_placement`, `db_diff` |
 | The scores | `final_assertion_outcome`, `final_assertion_errors`, `assertion_failing_line`, `setup_errors`, `verifier_dimension_status`, `verifier_vote_results`, and `verifier_<verifier>_outcome`, `_result` and `_majority_pass` of each verifier |
 
 It also holds `action_model_behavior`: the settings of the action model from
@@ -363,11 +363,11 @@ the inference identity of the result file, as listed under
 among them the database states (`initial_db_state`, `final_db_state`,
 `gold_final`), the fields copied from the task, and the identity records.
 
-Of each message in `model_logs` the archive keeps `content`, and for a model
+Of each message in `trajectory` the archive keeps `content`, and for a model
 message `tool_calls` (`id`, `name`, `args`), `usage_metadata` and
 `finish_reason`, for a tool message `tool_call_id` and `name`. In a list of
 content blocks it keeps the `text`, `thinking` and `tool_use` blocks.
 Reasoning that a provider returns outside `content` is kept as text in
 `reasoning_text` of the model message. The summary entry at the end of
-`model_logs` is left out. The leaderboard refuses an archive whose messages
+`trajectory` is left out. The leaderboard refuses an archive whose messages
 hold anything else.

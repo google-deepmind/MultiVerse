@@ -561,7 +561,7 @@ def replay_task(
             sample, ensure_ascii=False, sort_keys=True, separators=(",", ":")
         ).encode()
         evaluation_data.update({
-            "model_logs": messages,
+            "trajectory": messages,
             "final_response_text": trace_info["final_response_text"],
             "final_assertion_outcome": record["final_assertion_outcome"],
             "final_assertion_errors": record.get("final_assertion_message"),

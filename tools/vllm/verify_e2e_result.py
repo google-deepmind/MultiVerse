@@ -44,7 +44,7 @@ def verify_result(data: dict) -> dict:
   except (ValueError, AttributeError, TypeError):
     generated_uuid = False
 
-  logs = data.get("model_logs") or []
+  logs = data.get("trajectory") or []
   calls = {
       call.get("id")
       for entry in logs

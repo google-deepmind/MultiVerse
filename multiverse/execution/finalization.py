@@ -68,7 +68,7 @@ class FinalizationSupport:
     )
 
   def finalize_execution_record(self):
-    """Build the canonical model logs for the worker to persist."""
+    """Build the canonical trajectory for the worker to persist."""
     elapsed_time = self.state.get_elapsed_time()
     agent_timer = getattr(self, "_agent_timer", None)
     if agent_timer is not None:
@@ -87,7 +87,7 @@ class FinalizationSupport:
         elapsed_time=elapsed_time,
         model_execution_error=self.state.model_execution_error,
     )
-    evaluation_data["model_logs"] = history
+    evaluation_data["trajectory"] = history
     return history
 
   def _capture_db_state(self, modules, label):

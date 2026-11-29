@@ -358,7 +358,7 @@ class EndUserHarnessAgent(BaseAgent):
   def developer_instruction_injection(self) -> Dict[str, Any]:
     """Per-sample evidence that the DI was delivered, for the result file.
 
-    Nothing else in a result can prove it: `model_logs` is
+    Nothing else in a result can prove it: `trajectory` is
     composed by the evaluator and looks identical either way, the native trace
     readers drop system messages, and the provider proxy logs no content. Only
     hashes and booleans are recorded -- never prompt text.
@@ -1415,7 +1415,7 @@ class EndUserHarnessAgent(BaseAgent):
       between tool calls" against the assistant's user-facing text.
     - ``turn["text"]`` — the model's REASONING (thought summaries /
       thinking blocks). Stays a `thinking` content block: present in
-      model_logs for audits, excluded from the verifier-facing trace, exactly
+      trajectory for audits, excluded from the verifier-facing trace, exactly
       as the LLM-agent path hides its own reasoning. OpenHands/OpenCode
       turn text is reasoning-derived and stays here — promoting it would
       expose CoT to the raters and over-credit those paths.
