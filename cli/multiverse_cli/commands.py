@@ -1577,8 +1577,7 @@ def _visualizer_references(inputs, settings, data_version):
       if not reference.startswith(_HUB_REFERENCE_PREFIX):
         raise click.UsageError(
             f"--input takes Hugging Face dataset references; {reference!r}"
-            " is not one. To see a task file of your own, start the"
-            " visualizer and upload the file on its page."
+            " is not one."
         )
     if len(set(inputs)) != len(inputs):
       raise click.UsageError("a dataset reference is named more than once")
@@ -1659,7 +1658,7 @@ def visualize(
 
   The visualizer runs in Docker and is reachable from this machine only. The
   first call builds its image, and the tasks are imported once and kept in a
-  Docker volume. A task file of your own can be uploaded on the page.
+  Docker volume.
   """
   references = _visualizer_references(inputs, settings, data_version)
 

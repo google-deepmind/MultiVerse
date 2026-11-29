@@ -114,7 +114,6 @@ def test_empty_annotated_diff_keeps_initial_state_instead_of_replay(
 @pytest.mark.parametrize(
     "method,path",
     [
-        ("post", "/api/samples"),
         ("post", "/api/samples/published/env?force=true"),
         ("delete", "/api/playgrounds/viewer"),
         ("post", "/api/playgrounds/viewer/push"),

@@ -42,12 +42,6 @@ export const api = {
     req<VisualizerConfig>('/api/config'),
   samples: () => req<SampleSummary[]>('/api/samples'),
   sample: (id: string) => req<SampleSummary>(`/api/samples/${id}`),
-  uploadSample: (raw: string) =>
-    req<SampleSummary>('/api/samples', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: raw,
-    }),
   trajectory: (id: string) => req<Trajectory>(`/api/samples/${id}/trajectory`),
   startEnv: (id: string, environment?: string) =>
     req<EnvStatus>(

@@ -900,7 +900,7 @@ reports that it is ready. It shows the validation tasks of data release
 `v1.1.0` in all four task settings, each with its reference trajectory, the
 states of the services before and after the task, and a playground with a
 desktop GUI of the services. `--settings ST MT` selects task settings,
-separated by spaces, and a task file of your own can be uploaded on the page.
+separated by spaces.
 The [task visualizer guide](visualizer/README.md) describes the other options.
 The animation shows one task carried out in the desktop GUI, with the
 corresponding tool call under each step.

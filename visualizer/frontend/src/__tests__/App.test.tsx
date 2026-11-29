@@ -101,21 +101,21 @@ it('happy path reaches ready and fetches the diff for the active env', async () 
   expect(mocked.dbDiff).toHaveBeenCalledWith('s1', 'default');
 });
 
-it('the selected environment is used end-to-end (multi-env)', async () => {
+it('the first environment the backend lists is used end-to-end', async () => {
   vi.useFakeTimers();
   happyMocks();
+  mocked.config.mockResolvedValue({
+    environments: { 'v1.1.0': { gui_bundle_ok: true }, 'v1.0.0': { gui_bundle_ok: true } },
+  });
 
   render(<App />);
   await vi.waitFor(() => screen.getByText(/do the thing/));
-  fireEvent.change(screen.getByLabelText('Environment'), {
-    target: { value: 'alternate' },
-  });
   fireEvent.click(screen.getByText(/do the thing/));
   await vi.advanceTimersByTimeAsync(1500 * 2);
 
-  expect(mocked.startEnv).toHaveBeenCalledWith('s1', 'alternate');
-  expect(mocked.envStatus).toHaveBeenCalledWith('s1', 'alternate');
-  expect(mocked.dbDiff).toHaveBeenCalledWith('s1', 'alternate');
+  expect(mocked.startEnv).toHaveBeenCalledWith('s1', 'v1.1.0');
+  expect(mocked.envStatus).toHaveBeenCalledWith('s1', 'v1.1.0');
+  expect(mocked.dbDiff).toHaveBeenCalledWith('s1', 'v1.1.0');
 });
 
 it('a failed trajectory fetch surfaces its error', async () => {
@@ -195,8 +195,6 @@ it('read-only viewing reads cached status and never starts an environment worker
   });
   render(<App />);
   await vi.waitFor(() => screen.getByText(/do the thing/));
-  expect(screen.queryByLabelText('Environment')).toBeNull();
-  expect(screen.queryByText('Drop a task sample here')).toBeNull();
   fireEvent.click(screen.getByText(/do the thing/));
   await vi.advanceTimersByTimeAsync(1500 * 2);
   expect(screen.getByText('Environment ready')).toBeTruthy();

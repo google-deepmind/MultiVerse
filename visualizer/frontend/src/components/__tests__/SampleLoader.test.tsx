@@ -12,32 +12,17 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-/**
- * Loader coverage: multi-environment selector (incl. broken-bundle labeling),
- * environment switching, sample selection, and upload error surfacing.
- */
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+/** Loader coverage: sample selection and the release task browser. */
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import type { EnvironmentInfo, SampleSummary } from '../../types';
-
-vi.mock('../../api', () => ({
-  api: { uploadSample: vi.fn() },
-}));
-
-import { api } from '../../api';
+import type { SampleSummary } from '../../types';
 import SampleLoader from '../SampleLoader';
-
-const mocked = api as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
 });
 
-const ENVS: Record<string, EnvironmentInfo> = {
-  default: { gui_bundle_ok: true },
-  alternate: { gui_bundle_ok: false },
-};
 const SAMPLE: SampleSummary = {
   id: 's1', task_id: 's1', query: 'do the thing',
   services: ['clock'], step_count: 1, step_kinds: {}, tool_call_count: 0,
@@ -46,57 +31,21 @@ const SAMPLE: SampleSummary = {
 };
 
 function mount(over: Partial<Parameters<typeof SampleLoader>[0]> = {}) {
-  const onEnvChange = vi.fn();
   const onLoaded = vi.fn();
   render(
     <SampleLoader
       samples={[SAMPLE]}
-      environments={ENVS}
-      envName="default"
-      onEnvChange={onEnvChange}
       onLoaded={onLoaded}
-      refresh={vi.fn()}
       {...over}
     />,
   );
-  return { onEnvChange, onLoaded };
+  return { onLoaded };
 }
-
-it('lists every environment and flags a broken bundle', () => {
-  mount();
-  const select = screen.getByLabelText('Environment') as HTMLSelectElement;
-  const labels = Array.from(select.options).map((o) => o.textContent);
-  expect(labels).toContain('default');
-  expect(labels).toContain('alternate (no GUI bundle)');
-});
-
-it('switching the environment fires onEnvChange', () => {
-  const { onEnvChange } = mount();
-  fireEvent.change(screen.getByLabelText('Environment'), {
-    target: { value: 'alternate' },
-  });
-  expect(onEnvChange).toHaveBeenCalledWith('alternate');
-});
 
 it('clicking a recent sample loads it', () => {
   const { onLoaded } = mount();
   fireEvent.click(screen.getByText(/do the thing/));
   expect(onLoaded).toHaveBeenCalledWith(SAMPLE);
-});
-
-it('a failed upload shows the server error instead of loading', async () => {
-  mocked.uploadSample.mockRejectedValue(new Error('Missing environment_config'));
-  const { onLoaded } = mount();
-  const file = new File(['{"not":"a sample"}'], 'bad.json', {
-    type: 'application/json',
-  });
-  fireEvent.drop(screen.getByText(/Drop a task sample/).parentElement!, {
-    dataTransfer: { files: [file] },
-  });
-  await waitFor(() =>
-    expect(screen.getByText(/Missing environment_config/)).toBeTruthy(),
-  );
-  expect(onLoaded).not.toHaveBeenCalled();
 });
 
 it('browses release tasks with provenance and combined search and setting filters', () => {
@@ -115,8 +64,6 @@ it('browses release tasks with provenance and combined search and setting filter
   expect(screen.getByText('Showing 3 of 3 tasks')).toBeTruthy();
   expect(screen.getByText('google/MultiVerse').getAttribute('href')).toBe(dataset.source_url);
   expect(screen.getByText('v1.1.0 · validation')).toBeTruthy();
-  expect(screen.queryByLabelText('Environment')).toBeNull();
-  expect(document.querySelector('input[type=file]')).toBeNull();
 
   fireEvent.change(screen.getByLabelText('Search tasks'), { target: { value: 'timer' } });
   fireEvent.change(screen.getByLabelText('Task setting'), { target: { value: 'MT' } });

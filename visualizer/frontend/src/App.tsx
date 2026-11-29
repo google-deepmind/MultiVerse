@@ -23,7 +23,7 @@ import SampleLoader from './components/SampleLoader';
 import ThemeToggle, { useTheme } from './components/ThemeToggle';
 import TrajectoryView from './components/TrajectoryView';
 import type {
-  DatasetInfo, DiffEntry, EnvStatus, EnvironmentInfo, PlaygroundMode, PlaygroundModes, SampleSummary, Trajectory,
+  DatasetInfo, DiffEntry, EnvStatus, PlaygroundMode, PlaygroundModes, SampleSummary, Trajectory,
 } from './types';
 
 type Tab = 'trajectory' | 'database' | 'diff' | 'playground';
@@ -47,8 +47,6 @@ const DEBUG = new URLSearchParams(window.location.search).has('debug');
 
 export default function App() {
   const [theme, toggleTheme] = useTheme();
-  const [environments, setEnvironments] =
-    useState<Record<string, EnvironmentInfo>>({});
   const [envName, setEnvName] = useState('default');
   const [readOnly, setReadOnly] = useState(false);
   const [dataset, setDataset] = useState<DatasetInfo>();
@@ -76,11 +74,11 @@ export default function App() {
 
   useEffect(() => {
     void api.config().then((c) => {
-      setEnvironments(c.environments);
       setReadOnly(Boolean(c.read_only));
       setDataset(c.dataset);
       setPlaygroundModes(c.playground_modes);
       setDefaultPlaygroundMode(c.default_playground_mode);
+      // The backend lists the API release named by --api_version first.
       const names = Object.keys(c.environments);
       if (names.length && !names.includes('default')) setEnvName(names[0]);
       setConfigReady(true);
@@ -169,11 +167,7 @@ export default function App() {
         <SampleLoader
           theme={theme}
           samples={sampleList}
-          environments={environments}
-          envName={envName}
-          onEnvChange={setEnvName}
           onLoaded={(s) => { setSample(s); setTab('trajectory'); }}
-          refresh={refreshSamples}
           readOnly={readOnly}
           dataset={dataset}
         />

@@ -483,11 +483,12 @@ def test_sample_summary_projection_preserves_multi_import_count(sample_env):
   second["task_id"] = "second"
   second["private_scores"] = {"internal_only": SECRET}
   sample["private_scores"] = {"internal_only": SECRET}
-  response = client.post("/api/samples", json={"tasks": [sample, second]})
-  assert response.status_code == 200
-  assert response.json()["imported_count"] == 2
-  assert SECRET not in response.text
-  assert "private_scores" not in response.json()
+  summary = samples.save_sample(
+      json.dumps({"tasks": [sample, second]}).encode()
+  )
+  assert summary["imported_count"] == 2
+  assert SECRET not in json.dumps(summary)
+  assert "private_scores" not in summary
   response = client.get("/api/samples")
   assert len(response.json()) == 2
   assert SECRET not in response.text

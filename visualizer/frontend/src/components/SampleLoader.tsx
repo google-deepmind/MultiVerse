@@ -12,49 +12,24 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import multiverseLockupInverse from '../../../branding/multiverse-service-orbit-lockup-inverse.svg';
 import multiverseLockup from '../../../branding/multiverse-service-orbit-lockup.svg';
-import { api } from '../api';
-import type { DatasetInfo, EnvironmentInfo, SampleSummary } from '../types';
+import type { DatasetInfo, SampleSummary } from '../types';
 import type { Theme } from './ThemeToggle';
 
 export default function SampleLoader({
-  theme = 'dark', samples, environments, envName, onEnvChange, onLoaded, refresh, readOnly = false, dataset,
+  theme = 'dark', samples, onLoaded, readOnly = false, dataset,
 }: {
   theme?: Theme;
   samples: SampleSummary[];
-  environments: Record<string, EnvironmentInfo>;
-  envName: string;
-  onEnvChange: (name: string) => void;
   onLoaded: (s: SampleSummary) => void;
-  refresh: () => void;
   readOnly?: boolean;
   dataset?: DatasetInfo;
 }) {
-  const fileRef = useRef<HTMLInputElement>(null);
-  const [dragging, setDragging] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
   const [search, setSearch] = useState('');
   const [setting, setSetting] = useState('all');
 
-  async function ingest(file: File) {
-    setError(null);
-    setBusy(true);
-    try {
-      const raw = await file.text();
-      const summary = await api.uploadSample(raw);
-      refresh();
-      onLoaded(summary);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  const envKeys = Object.keys(environments);
   const settings = [...new Set(samples.map((s) => s.dataset?.setting).filter(
     (value): value is string => Boolean(value),
   ))].sort((a, b) => {
@@ -87,54 +62,6 @@ export default function SampleLoader({
           <summary>Dataset revision</summary>
           <code>{dataset.resolved_revision}</code>
         </details>
-      </div>}
-      {!readOnly && <div
-        className={`dropzone${dragging ? ' dragging' : ''}`}
-        tabIndex={0}
-        role="button"
-        onClick={() => fileRef.current?.click()}
-        onKeyDown={(e) => e.key === 'Enter' && fileRef.current?.click()}
-        onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setDragging(false);
-          const f = e.dataTransfer.files?.[0];
-          if (f) void ingest(f);
-        }}
-      >
-        <div className="dz-icon">{busy ? <span className="spinner" /> : '⤓'}</div>
-        <div className="dz-title">Drop a task sample here</div>
-        <div className="dz-hint">
-          JSON dump from multiverse CLI&nbsp;&nbsp;·&nbsp;&nbsp;or{' '}
-          <span className="browse">browse files</span>
-        </div>
-        <input
-          ref={fileRef}
-          type="file"
-          accept=".json,application/json"
-          hidden
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f) void ingest(f);
-            e.target.value = '';
-          }}
-        />
-      </div>}
-      {error && <div className="loader-error">{error}</div>}
-      {!readOnly && <div className="env-select-row">
-        <span className="label">Environment</span>
-        <select
-          value={envName}
-          onChange={(e) => onEnvChange(e.target.value)}
-          aria-label="Environment"
-        >
-          {envKeys.map((k) => (
-            <option key={k} value={k}>
-              {k}{environments[k].gui_bundle_ok ? '' : ' (no GUI bundle)'}
-            </option>
-          ))}
-        </select>
       </div>}
       {(samples.length > 0 || dataset) && (
         <div className="recents">

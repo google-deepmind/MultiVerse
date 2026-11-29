@@ -60,8 +60,9 @@ uv run multiverse visualize --input hf://datasets/<repository>@<revision>/data/S
 ```
 
 - `--settings` and `--data_version` select from the released dataset. The data
-  release and the API release are selected independently; both API releases
-  remain available in the app, and `--api_version` names the one shown first.
+  release and the API release are selected independently: the app runs every
+  task on the API release that `--api_version` names (default `v1.1.0`), so
+  pass `--api_version v1.0.0` together with `--data_version v1.0.0`.
 - `--input` takes references of the form
   `hf://datasets/<repository>[@<revision>]/data/<SETTING>` to the validation
   tasks of one repository and revision. A private or gated dataset needs an
@@ -70,8 +71,6 @@ uv run multiverse visualize --input hf://datasets/<repository>@<revision>/data/S
   `multiverse-visualizer-` and names the dataset, and the next call for the
   same tasks reuses them. The command prints the commit they were imported
   from. `--refresh` imports them again.
-- To see a task file of your own, start the visualizer and drop the file onto
-  the loader on its page; see [task files](#task-files).
 
 ### Run from the checkout
 
@@ -94,21 +93,21 @@ bash visualizer/scripts/build_gui_bundle.sh
 bash visualizer/scripts/run.sh
 ```
 
-Open <http://127.0.0.1:7500> and load a debranded task sample. For frontend
+Open <http://127.0.0.1:7500> to browse the tasks imported as described in
+[Import a validation release from Hugging Face](#import-a-validation-release-from-hugging-face). For frontend
 development, keep the backend running and use
 `npm --prefix visualizer/frontend run dev` in a second terminal; the Vite
 server on port 5173 proxies API and playground requests to port 7500.
 
 `scripts/run.sh` configures `v1.0.0` and `v1.1.0` environments with the shared
-`bundles/default` GUI. Select the environment matching the task's data release.
+`bundles/default` GUI, and the app uses the first one, `v1.1.0`.
 The first launch copies each release into its own verified cache under
 `api_runtime/.cache/`; see the [API release guide](../api_runtime/README.md).
 Both versions use debranded service names such as `gridwell_mail`, `hubscape`,
 and `cliptok`. A task's initialization must match its selected API release.
 
-To select `v1.0.0` first, launch with
-`MULTIVERSE_API_VERSION=v1.0.0 bash visualizer/scripts/run.sh`. Both environments
-remain available in the app.
+For tasks of data release `v1.0.0`, launch with
+`MULTIVERSE_API_VERSION=v1.0.0 bash visualizer/scripts/run.sh`.
 
 To use a custom API directory and GUI bundle, run the backend directly with
 the same virtual environment:
@@ -119,15 +118,6 @@ VIZ_APIS_DIR=/absolute/path/to/apis \
   VIZ_GUI_BUNDLE=/absolute/path/to/gui-bundle \
   ../.venv/bin/python -m backend.run
 ```
-
-### Task files
-
-Drop a sample JSON onto the loader: a native single-task dict, a
-`{"tasks": [...]}` set dump (each task imported separately), or
-LangChain-export trajectories (converted to the task format at import).
-Task JSON uses the field names of the
-[task data format guide](../docs/task-data-format.md), which also covers canary
-metadata.
 
 ### Import a validation release from Hugging Face
 
@@ -192,7 +182,7 @@ related runtime path literals against the selected API release rather than an
 unrelated host directory.
 The viewer checks every sample against the pinned import manifest at startup.
 Visitors can browse the corpus, trajectories, databases, and playground
-snapshots, but cannot upload tasks, initialize environments, execute service
+snapshots, but cannot initialize environments, execute service
 tools, replace state, or delete viewers. Initial/final selection uses separate
 cached viewer instances. The release label, search, and setting filter appear
 automatically when the data directory contains an imported dataset manifest.
@@ -320,7 +310,7 @@ inside the container; mount a directory there if you need them to persist.
 ```
 backend/
   multiverse/          vendored tool_serving.py + harness.py (env-init subset)
-  samples.py          upload/validate/summarize
+  samples.py          import/validate/summarize
   trajectory.py       step normalization + call/response pairing
   env_worker.py       subprocess: init → snapshot → replay → snapshot
   env_manager.py      worker lifecycle + cache

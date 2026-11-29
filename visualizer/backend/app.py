@@ -149,20 +149,6 @@ def create_app() -> FastAPI:
 
   # --- samples ---
 
-  @app.post("/api/samples")
-  async def upload_sample(request: Request):
-    raw = await request.body()
-    if not raw:
-      raise HTTPException(400, "Empty body — POST the sample JSON")
-    try:
-      return samples.save_sample(raw)
-    except samples.SampleValidationError as e:
-      raise HTTPException(
-          422, output.diagnostic(str(e), "Invalid sample.")
-      ) from e
-    except ValueError as e:
-      raise HTTPException(400, "Not valid JSON") from e
-
   @app.get("/api/samples")
   def get_samples():
     return (
