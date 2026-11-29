@@ -14,23 +14,23 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { VERIFIERS, AUTORATER_METRIC_MAP, TERMINATION_BADGE, getTerminationDetails, getTerminationReason, getNotRunState } from './constants.js';
+import { VERIFIERS, VERIFIER_METRIC_MAP, TERMINATION_BADGE, getTerminationDetails, getTerminationReason, getNotRunState } from './constants.js';
 import { getSampleModelStatus, getVoteTally, hasSplitVotes, runCoversTask, columnsOfTask, getCellOutcome, countOutcomes } from './utils.js';
 
 const sample = { sample_id: 'task', models: { run: {} } };
-const passed = { final_assertion_outcome: true, autorater_dblevel_outcome: true };
+const passed = { final_assertion_outcome: true, verifier_dblevel_outcome: true };
 const status = metrics => getSampleModelStatus(sample, 'run', { task: { run: metrics } });
 // `extra` is not one of the four verifiers.
 const withExtraDimension = {
   ...passed,
-  autorater_extra_outcome: false,
-  autorater_extra_error: 'Extra dimension error',
-  autorater_votes: [true, false, true].map((outcome, index) => ({ pass: index + 1, extra: { outcome } })),
+  verifier_extra_outcome: false,
+  verifier_extra_error: 'Extra dimension error',
+  verifier_vote_results: [true, false, true].map((outcome, index) => ({ pass: index + 1, extra: { outcome } })),
 };
 
 test('viewer exposes exactly the requested four verifier names in order', () => {
   assert.deepEqual(VERIFIERS.map(v => v.label), ['Assertion', 'DB State', 'Response', 'Instruction']);
-  assert.deepEqual(Object.keys(AUTORATER_METRIC_MAP), ['assertion', 'dblevel', 'inspection', 'rubrics']);
+  assert.deepEqual(Object.keys(VERIFIER_METRIC_MAP), ['assertion', 'dblevel', 'inspection', 'rubrics']);
 });
 
 test('failures and errors of a dimension outside the four verifiers cannot overturn verifier passes', () => {
@@ -45,7 +45,7 @@ test('only LLM verifier disagreements count as split votes', () => {
   assert.equal(getVoteTally(withExtraDimension, 'extra'), null);
   const verifierVotes = {
     ...withExtraDimension,
-    autorater_votes: withExtraDimension.autorater_votes.map(vote => ({ ...vote, dblevel: vote.extra })),
+    verifier_vote_results: withExtraDimension.verifier_vote_results.map(vote => ({ ...vote, dblevel: vote.extra })),
   };
   assert.equal(hasSplitVotes(verifierVotes), true);
   assert.deepEqual(getVoteTally(verifierVotes, 'dblevel'), { agree: 2, total: 3, split: true });
@@ -105,9 +105,9 @@ test('every result of the listed samples is counted under one outcome', () => {
   ];
   const csv = {
     passed: { a: passed },
-    failed: { a: { ...passed, autorater_dblevel_outcome: false } },
+    failed: { a: { ...passed, verifier_dblevel_outcome: false } },
     setup: { a: { ...passed, setup_errors: 'Environment unavailable' } },
-    rater: { a: { autorater_dblevel_error: 'timeout' } },
+    rater: { a: { verifier_dblevel_error: 'timeout' } },
     lost: { a: passed },
   };
   assert.equal(getCellOutcome(samples[0], 'a', csv), 'pass');

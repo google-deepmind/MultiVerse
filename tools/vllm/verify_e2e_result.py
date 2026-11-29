@@ -90,7 +90,7 @@ def verify_result(data: dict) -> dict:
       "checks": checks,
       "note_id": note_id,
       "scoring_reason": scoring_reason,
-      "llm_database_grade": data.get("autorater_dblevel_outcome"),
+      "llm_database_grade": data.get("verifier_dblevel_outcome"),
       "action_model_calls": data.get("number_of_model_calls"),
       "tool_calls": data.get("number_of_api_calls"),
   }

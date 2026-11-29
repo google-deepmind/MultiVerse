@@ -16,8 +16,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CHECKS, summarize, parseMinutes, settingFor } from './summary.js';
 
-const passed = { autorater_dblevel_outcome: true, final_assertion_outcome: true };
-const failed = { ...passed, autorater_rubrics_outcome: false };
+const passed = { verifier_dblevel_outcome: true, final_assertion_outcome: true };
+const failed = { ...passed, verifier_rubrics_outcome: false };
 const visible = new Set(['a', 'b']);
 const sample = (id, models = { a: {}, b: {} }, flags = {}) => ({ sample_id: id, models, ...flags });
 
@@ -75,9 +75,9 @@ test('unknown evidence and rater exceptions do not become successes or failures;
   const samples = [sample('none'), sample('partial'), sample('rater-error'), sample('known-fail'), sample('setup')];
   const csv = {
     none: { a: {} },
-    partial: { a: { autorater_dblevel_outcome: true } },
-    'rater-error': { a: { ...passed, autorater_inspection_error: 'timeout' } },
-    'known-fail': { a: { ...failed, autorater_inspection_error: 'timeout' } },
+    partial: { a: { verifier_dblevel_outcome: true } },
+    'rater-error': { a: { ...passed, verifier_inspection_error: 'timeout' } },
+    'known-fail': { a: { ...failed, verifier_inspection_error: 'timeout' } },
     setup: { a: { ...passed, setup_errors: 'Environment unavailable' } },
   };
   const result = summarize(samples, csv, new Set(['a']));
@@ -108,10 +108,10 @@ test('outcomes, errors, and split votes of a dimension outside the four verifier
     id,
     Object.fromEntries(Object.entries(columns).map(([key, metrics]) => [key, {
       ...metrics,
-      autorater_extra_outcome: false,
-      autorater_extra_error: 'Extra dimension failed',
-      autorater_extra_result: 'A verdict of the extra dimension',
-      autorater_votes: [
+      verifier_extra_outcome: false,
+      verifier_extra_error: 'Extra dimension failed',
+      verifier_extra_result: 'A verdict of the extra dimension',
+      verifier_vote_results: [
         { pass: 1, extra: { outcome: true } },
         { pass: 2, extra: { outcome: false } },
         { pass: 3, extra: { outcome: true } },

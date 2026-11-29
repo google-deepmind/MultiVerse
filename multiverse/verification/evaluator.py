@@ -969,10 +969,10 @@ class Evaluator:
               db_rubrics,
               developer_instruction,
           )
-          model_data["autorater_dblevel_result"] = dblevel_result
+          model_data["verifier_dblevel_result"] = dblevel_result
           dblevel_outcome = dblevel_outcome_from_result(dblevel_result)
           if dblevel_outcome is not None:
-            model_data["autorater_dblevel_outcome"] = dblevel_outcome
+            model_data["verifier_dblevel_outcome"] = dblevel_outcome
           elif isinstance(dblevel_result, str) and dblevel_result.strip():
             # Non-empty rater text but no recognizable verdict: mark the
             # sample unscorable instead of recording a False outcome.
@@ -987,7 +987,7 @@ class Evaluator:
           err = f"{type(e).__name__}: {e}"
           print(f"Verifier error (dblevel): {err}")
           _tb.print_exc()
-          model_data["autorater_dblevel_error"] = err
+          model_data["verifier_dblevel_error"] = err
       else:
         print(
             "Database evaluation skipped: required state data is unavailable."
@@ -1006,8 +1006,8 @@ class Evaluator:
       print(error_msg)
       traceback.print_exc()
 
-      if model_data.get("autorater_dblevel_result") is not None:
-        model_data["autorater_dblevel_result"] = error_msg
+      if model_data.get("verifier_dblevel_result") is not None:
+        model_data["verifier_dblevel_result"] = error_msg
 
       return model_data
 

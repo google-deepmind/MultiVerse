@@ -433,7 +433,7 @@ def evaluate_instruction_following_rubrics(
       )
     fallback_metadata = getattr(evaluator, "fallback_metadata", None)
     if isinstance(fallback_metadata, dict):
-      evaluation_data.setdefault("autorater_context_fallback", {})[
+      evaluation_data.setdefault("verifier_context_fallback", {})[
           "rubrics"
       ] = fallback_metadata
     return result, True

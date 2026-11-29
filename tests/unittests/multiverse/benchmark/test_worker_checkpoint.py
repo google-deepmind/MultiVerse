@@ -110,7 +110,7 @@ def worker_case(tmp_path, monkeypatch):
     events.append("curator")
     return {}
 
-  monkeypatch.setattr(worker, "_run_autoraters_on_host", score)
+  monkeypatch.setattr(worker, "_run_verifiers_on_host", score)
   monkeypatch.setattr(worker, "stop_harness_containers", teardown)
   monkeypatch.setattr(
       hermes_backend, "should_curate_after_sample", lambda *_args: True

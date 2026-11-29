@@ -173,10 +173,10 @@ TRAJECTORY_FIELDS = (
     "final_assertion_errors",
     "assertion_failing_line",
     "setup_errors",
-    "autorater_dimension_status",
-    "autorater_votes",
+    "verifier_dimension_status",
+    "verifier_vote_results",
     *(
-        f"autorater_{verifier}_{suffix}"
+        f"verifier_{verifier}_{suffix}"
         for verifier in VERIFIERS
         for suffix in ("outcome", "result", "majority_pass")
     ),
@@ -279,7 +279,7 @@ def task_id_of(sample_id: Any) -> str | None:
 def _majority(record: dict, verifier: str) -> bool | None:
   """Return the strict majority of a verifier's votes, or None without one."""
   outcomes = []
-  votes = record.get("autorater_votes")
+  votes = record.get("verifier_vote_results")
   for vote in votes if isinstance(votes, list) else []:
     part = vote.get(verifier) if isinstance(vote, dict) else None
     if isinstance(part, dict) and isinstance(part.get("outcome"), bool):
@@ -296,7 +296,7 @@ def verifier_vote_count(record: dict, verifier: str) -> int:
   A vote is a pass with a verdict, as in `_majority`: a pass that reached no
   verdict does not count towards the required number of votes.
   """
-  votes = record.get("autorater_votes")
+  votes = record.get("verifier_vote_results")
   return sum(
       1
       for vote in (votes if isinstance(votes, list) else [])
@@ -318,12 +318,12 @@ def case_verdicts(record: dict) -> dict[str, str]:
   if not isinstance(final, bool):
     raise SubmissionError("the final assertion has no verdict")
   verdicts = {FINAL_ASSERTION: PASS if final else FAIL}
-  status = record.get("autorater_dimension_status")
+  status = record.get("verifier_dimension_status")
   if not isinstance(status, dict):
     raise SubmissionError("the case has no verifier status")
   for verifier in VERIFIERS:
     state = status.get(verifier)
-    outcome = record.get(f"autorater_{verifier}_outcome")
+    outcome = record.get(f"verifier_{verifier}_outcome")
     if state == "not_applicable":
       if outcome is not None:
         raise SubmissionError(f"{verifier} does not apply but has a verdict")

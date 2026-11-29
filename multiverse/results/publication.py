@@ -42,10 +42,10 @@ from multiverse.results.scoring_failure import PUBLISHED_INFERENCE_ONLY_STATUS
 from multiverse.results.state import classify_result_state
 from multiverse.tool_server.filesystem import FILESYSTEM_PRODUCERS
 from multiverse.utils.secure_output import redact_credential_text
-from multiverse.verification.score_outputs import AUTORATER_DIMENSION_STATUS
-from multiverse.verification.score_outputs import AUTORATER_DIMS
 from multiverse.verification.score_outputs import DIMENSION_ERROR
 from multiverse.verification.score_outputs import DIMENSION_NOT_APPLICABLE
+from multiverse.verification.score_outputs import VERIFIER_DIMENSION_STATUS
+from multiverse.verification.score_outputs import VERIFIER_DIMS
 from multiverse.verification.scoring import validate_scoring_stamp
 
 _TEARDOWN_FAILURE_LOCK = threading.Lock()
@@ -425,10 +425,10 @@ def _unresolved_dimension_status_error(status: object) -> str | None:
   """
   if not isinstance(status, dict):
     return "dimension status is not a mapping"
-  if set(status) != set(AUTORATER_DIMS):
+  if set(status) != set(VERIFIER_DIMS):
     return "dimension status does not cover exactly the scoring dimensions"
   allowed = {DIMENSION_ERROR, DIMENSION_NOT_APPLICABLE}
-  for dimension in AUTORATER_DIMS:
+  for dimension in VERIFIER_DIMS:
     state = status[dimension]
     if state not in allowed:
       return f"dimension {dimension} is {state!r}"
@@ -442,10 +442,10 @@ def _validated_staged_inference_only_result(
 
   The worker's trusted first-line scoring-failure marker is required, and the
   artifact must be exactly the un-scored inference shape: never a skip, never
-  carrying autorater verdicts or a scoring identity, and classified
+  carrying verifier verdicts or a scoring identity, and classified
   ``inputs_only`` so a rerun re-scores it without re-rolling. The one
   scoring-owned field a real failure leaves behind is the auditable
-  ``autorater_dimension_status`` plan that ``mark_unresolved`` persists; it is
+  ``verifier_dimension_status`` plan that ``mark_unresolved`` persists; it is
   admitted only when every dimension is ``error`` or ``not_applicable`` (a
   ``scored`` entry means verdicts existed and the artifact is not un-scored). It is published
   as ``published_inference_only`` — it still blocks the aggregate and never
@@ -464,13 +464,13 @@ def _validated_staged_inference_only_result(
   if SCORING_IDENTITY_FIELD in candidate:
     return False, "scoring-failed worker staged scoring outputs"
   scoring_keys = sorted(
-      str(key) for key in candidate if str(key).startswith("autorater_")
+      str(key) for key in candidate if str(key).startswith("verifier_")
   )
-  if scoring_keys and scoring_keys != [AUTORATER_DIMENSION_STATUS]:
+  if scoring_keys and scoring_keys != [VERIFIER_DIMENSION_STATUS]:
     return False, "scoring-failed worker staged scoring outputs"
   if scoring_keys:
     status_error = _unresolved_dimension_status_error(
-        candidate[AUTORATER_DIMENSION_STATUS]
+        candidate[VERIFIER_DIMENSION_STATUS]
     )
     if status_error is not None:
       return (

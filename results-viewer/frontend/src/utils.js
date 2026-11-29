@@ -96,7 +96,7 @@ export function extractTextContent(content) {
 }
 
 // Majority-voting verifier support. Scoring rates each sample VERIFIER_VOTES
-// times; result JSONs carry `autorater_votes` = [{pass, <dim>: {result,
+// times; result JSONs carry `verifier_vote_results` = [{pass, <dim>: {result,
 // outcome}, ...}, ...] and the scalar outcome fields hold the majority
 // verdict. For a result without a votes list, getVoteTally returns null and
 // hasSplitVotes returns false.
@@ -106,7 +106,7 @@ export const VOTE_DIMS = VERIFIERS.map(verifier => verifier.voteDim).filter(Bool
 // votes matching the majority verdict (e.g. 2/3 = a split worth inspecting).
 export function getVoteTally(metrics, dimKey) {
   if (!VOTE_DIMS.includes(dimKey)) return null;
-  const votes = metrics && metrics.autorater_votes;
+  const votes = metrics && metrics.verifier_vote_results;
   if (!Array.isArray(votes) || votes.length === 0) return null;
   const outcomes = votes
     .map(v => v && v[dimKey] && v[dimKey].outcome)
@@ -148,10 +148,10 @@ export function getSampleModelStatus(sample, model, csvData) {
   const metrics = (csvData[sample.sample_id] && csvData[sample.sample_id][model]) || {};
   if (metrics['skipped'] === true || info.skipped) return 'skipped';
 
-  const db = metrics['autorater_dblevel_outcome'];
+  const db = metrics['verifier_dblevel_outcome'];
   const as = metrics['final_assertion_outcome'];
-  const ins = metrics['autorater_inspection_outcome'];
-  const rub = metrics['autorater_rubrics_outcome'];
+  const ins = metrics['verifier_inspection_outcome'];
+  const rub = metrics['verifier_rubrics_outcome'];
 
   const corePass = (db === true) && (as === true);
   const optionalPass = (ins !== false) && (rub !== false);

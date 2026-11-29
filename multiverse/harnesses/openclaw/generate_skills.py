@@ -19,7 +19,7 @@ Creates one skill that teaches the agent the discover → inspect → call workf
 The selected mode uses either a complete audited toolset catalog or a bounded
 exact-tool record before POSTing the actual tool call.
 
-Discovery/inspect calls are NOT logged in the call_log (autorater won't see them).
+Discovery/inspect calls are NOT logged in the call_log (verifier won't see them).
 Only actual tool calls (step 3) are logged for evaluation.
 
 Usage:

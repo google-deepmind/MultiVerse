@@ -39,7 +39,7 @@ from multiverse.results.scoring_failure import parse_scoring_failure_marker
 from multiverse.results.scoring_failure import PUBLISHED_INFERENCE_ONLY_STATUS
 from multiverse.results.scoring_failure import SCORING_FAILED_REASON
 from multiverse.results.state import classify_result_state
-from multiverse.verification.score_outputs import has_autorater_outputs
+from multiverse.verification.score_outputs import has_verifier_outputs
 from multiverse.verification.scoring import validate_scoring_stamp
 
 _TERMINAL_OUTCOME_CATEGORIES = (
@@ -532,7 +532,7 @@ def scheduled_case_outcome(task: dict) -> dict:
     })
     return case
 
-  if has_autorater_outputs(result):
+  if has_verifier_outputs(result):
     stamp_valid, stamp_error = validate_scoring_stamp(
         result,
         expected_verifier_model=(case["verifier_model"] or None),

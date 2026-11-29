@@ -12,12 +12,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Helpers for parsing model, autorater and simulated-user responses."""
+"""Helpers for parsing model, verifier and simulated-user responses."""
 
 import re
 
-# --- Autorater verdict-line extraction ---
-# Two output conventions live in the autorater prompts:
+# --- Verifier verdict-line extraction ---
+# Two output conventions live in the verifier prompts:
 #   1. "Evaluation: <TAG>"          — used by dblevel / rubrics raters
 #   2. "responses_are_same: <BOOL>" — used by the inspection rater
 # Each pattern is case-insensitive and tolerates **bold**/quotes/whitespace
@@ -58,7 +58,7 @@ def extract_evaluation(
     pattern=_EVALUATION_LINE_PATTERN,
     fallback_pattern=_EVALUATION_LINE_PATTERN_FALLBACK,
 ) -> str:
-  """Pull the autorater verdict token (e.g. 'CORRECT_CHANGES') out of LLM text.
+  """Pull the verifier verdict token (e.g. 'CORRECT_CHANGES') out of LLM text.
 
   Returns the cleaned token uppercased, or "" if no match.
   """

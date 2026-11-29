@@ -13,7 +13,7 @@
 // limitations under the License.
 
 import { useState, useMemo, useEffect } from 'react';
-import { AUTORATER_METRIC_MAP, TERMINATION_BADGE, getTerminationReason } from '../constants.js';
+import { VERIFIER_METRIC_MAP, TERMINATION_BADGE, getTerminationReason } from '../constants.js';
 import { getSampleModelStatus, orderModelKeys, hasSplitVotes, columnsOfTask, countOutcomes } from '../utils.js';
 
 const LS_KEY = 'multiverse-filters-v1';
@@ -72,8 +72,8 @@ export function useFilters(allData, csvData, modelsMeta, evalNames) {
   const [activeActionModelFilters, setActiveActionModelFilters] = useState(
     () => new Set(saved?.activeActionModelFilters || [])
   );
-  const [activeAutoraterFilters, setActiveAutoraterFilters] = useState(
-    () => new Set((saved?.activeAutoraterFilters || []).filter(key => Object.hasOwn(AUTORATER_METRIC_MAP, key)))
+  const [activeVerifierFilters, setActiveVerifierFilters] = useState(
+    () => new Set((saved?.activeVerifierFilters || []).filter(key => Object.hasOwn(VERIFIER_METRIC_MAP, key)))
   );
   const [activeToolApiFilters, setActiveToolApiFilters] = useState(
     () => new Set(saved?.activeToolApiFilters || [])
@@ -104,7 +104,7 @@ export function useFilters(allData, csvData, modelsMeta, evalNames) {
     saveToLS({
       activeEvalFilters: Array.from(activeEvalFilters),
       activeActionModelFilters: Array.from(activeActionModelFilters),
-      activeAutoraterFilters: Array.from(activeAutoraterFilters),
+      activeVerifierFilters: Array.from(activeVerifierFilters),
       activeToolApiFilters: Array.from(activeToolApiFilters),
       activeTaskSettingFilters: Array.from(activeTaskSettingFilters),
       activeTerminationFilters: Array.from(activeTerminationFilters),
@@ -114,7 +114,7 @@ export function useFilters(allData, csvData, modelsMeta, evalNames) {
       searchText,
       sortBy,
     });
-  }, [activeEvalFilters, activeActionModelFilters, activeAutoraterFilters, activeToolApiFilters, activeTaskSettingFilters, activeTerminationFilters, showFailedOnly, showDivergencesOnly, showSplitVotesOnly, searchText, sortBy]);
+  }, [activeEvalFilters, activeActionModelFilters, activeVerifierFilters, activeToolApiFilters, activeTaskSettingFilters, activeTerminationFilters, showFailedOnly, showDivergencesOnly, showSplitVotesOnly, searchText, sortBy]);
 
   const allModels = useMemo(() => {
     const models = new Set();
@@ -188,15 +188,15 @@ export function useFilters(allData, csvData, modelsMeta, evalNames) {
       );
     }
 
-    if (activeAutoraterFilters.size > 0) {
+    if (activeVerifierFilters.size > 0) {
       filtered = filtered.filter(s =>
         Array.from(effectiveVisibleModels).some(m => {
           const info = s.models[m];
           if (!info) return false;
           const metrics = (csvData[s.sample_id] && csvData[s.sample_id][m]) || {};
           if (metrics['skipped'] === true || info.skipped) return false;
-          return Array.from(activeAutoraterFilters).some(key => {
-            const field = AUTORATER_METRIC_MAP[key];
+          return Array.from(activeVerifierFilters).some(key => {
+            const field = VERIFIER_METRIC_MAP[key];
             const val = metrics[field];
             return val === false;
           });
@@ -275,7 +275,7 @@ export function useFilters(allData, csvData, modelsMeta, evalNames) {
     }
 
     return filtered;
-  }, [allData, csvData, modelsMeta, effectiveVisibleModels, activeAutoraterFilters, activeToolApiFilters, activeTaskSettingFilters, activeTerminationFilters, showFailedOnly, showDivergencesOnly, showSplitVotesOnly, searchText, sortBy]);
+  }, [allData, csvData, modelsMeta, effectiveVisibleModels, activeVerifierFilters, activeToolApiFilters, activeTaskSettingFilters, activeTerminationFilters, showFailedOnly, showDivergencesOnly, showSplitVotesOnly, searchText, sortBy]);
 
   // The outcomes of the listed samples, named as on the sample cards.
   const filteredStats = useMemo(
@@ -310,8 +310,8 @@ export function useFilters(allData, csvData, modelsMeta, evalNames) {
     });
   }
 
-  function toggleAutoraterFilter(key) {
-    setActiveAutoraterFilters(prev => {
+  function toggleVerifierFilter(key) {
+    setActiveVerifierFilters(prev => {
       const next = new Set(prev);
       if (next.has(key)) next.delete(key);
       else next.add(key);
@@ -352,7 +352,7 @@ export function useFilters(allData, csvData, modelsMeta, evalNames) {
     setShowSplitVotesOnly(false);
     setActiveEvalFilters(new Set());
     setActiveActionModelFilters(new Set());
-    setActiveAutoraterFilters(new Set());
+    setActiveVerifierFilters(new Set());
     setActiveToolApiFilters(new Set());
     setActiveTaskSettingFilters(new Set());
     setActiveTerminationFilters(new Set());
@@ -365,7 +365,7 @@ export function useFilters(allData, csvData, modelsMeta, evalNames) {
     effectiveVisibleModels,
     activeEvalFilters,
     activeActionModelFilters,
-    activeAutoraterFilters,
+    activeVerifierFilters,
     activeToolApiFilters,
     activeTaskSettingFilters,
     activeTerminationFilters,
@@ -383,7 +383,7 @@ export function useFilters(allData, csvData, modelsMeta, evalNames) {
     toggleModel,
     toggleEvalFilter,
     toggleActionModelFilter,
-    toggleAutoraterFilter,
+    toggleVerifierFilter,
     toggleToolApiFilter,
     toggleTaskSettingFilter,
     toggleTerminationFilter,

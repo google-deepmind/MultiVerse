@@ -1743,7 +1743,7 @@ class EndUserHarnessAgent(BaseAgent):
 
       # Failed calls are logged by serve_harness with result=None and the
       # exception text in "error". Surface that text in the trajectory —
-      # otherwise the recorded result is None and the autorater (and any
+      # otherwise the recorded result is None and the verifier (and any
       # offline analysis) can't distinguish a failed call from one that
       # returned nothing. Mirrors the LLM-agent path's
       # "An error occurred while executing the function: ..." convention.

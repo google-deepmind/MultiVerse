@@ -388,7 +388,7 @@ def test_a_skipped_case_cannot_be_submitted(tmp_path):
 
   def skip(record):
     for field in list(record):
-      if field.startswith(("autorater_", "final_assertion")):
+      if field.startswith(("verifier_", "final_assertion")):
         del record[field]
     record.update(
         skipped=True,
@@ -423,13 +423,13 @@ def test_a_scored_case_marked_as_skipped_cannot_be_submitted(tmp_path):
 @pytest.mark.parametrize(
     "change",
     [
-        lambda record: record.pop("autorater_dblevel_outcome"),
-        lambda record: record["autorater_dimension_status"].update(
+        lambda record: record.pop("verifier_dblevel_outcome"),
+        lambda record: record["verifier_dimension_status"].update(
             dblevel="error"
         ),
         lambda record: record.update(final_assertion_outcome=None),
-        lambda record: record.update(autorater_dblevel_outcome=False),
-        lambda record: record.update(autorater_votes=[]),
+        lambda record: record.update(verifier_dblevel_outcome=False),
+        lambda record: record.update(verifier_vote_results=[]),
     ],
 )
 def test_a_case_without_a_verdict_of_every_check_cannot_be_submitted(

@@ -203,15 +203,15 @@ def _scored_result_bytes(**extra) -> bytes:
       "model_logs": [{"type": "ai", "data": {"content": "done"}}],
       "scored_at": "2026-08-04T00:00:00Z",
       "verifier_model": "verifier",
-      "autorater_dimension_status": {
+      "verifier_dimension_status": {
           "dblevel": "scored",
           "inspection": "not_applicable",
           "rubrics": "not_applicable",
       },
-      "autorater_dblevel_result": "Evaluation: CORRECT_CHANGES",
-      "autorater_dblevel_outcome": True,
-      "autorater_dblevel_majority_pass": 1,
-      "autorater_votes": [
+      "verifier_dblevel_result": "Evaluation: CORRECT_CHANGES",
+      "verifier_dblevel_outcome": True,
+      "verifier_dblevel_majority_pass": 1,
+      "verifier_vote_results": [
           {
               "pass": ordinal,
               "dblevel": {
@@ -433,7 +433,7 @@ def test_finalize_rejects_container_authored_scoring_identity(tmp_path):
 
 def test_finalize_rejects_scalar_score_without_vote_evidence(tmp_path):
   payload = runner.json.loads(_scored_result_bytes())
-  payload.pop("autorater_votes")
+  payload.pop("verifier_vote_results")
   task = _task(tmp_path, runner.json.dumps(payload).encode("utf-8"))
 
   counts = runner._finalize_staged_tasks(
@@ -831,7 +831,7 @@ def test_failed_worker_skip_must_match_task_and_worker_evidence(
             b'{"sample_id":"sample","model_name":"model",'
             b'"final_assertion_outcome":true,"model_logs":[],'
             b'"scored_at":"2026-08-04T00:00:00Z",'
-            b'"autorater_dblevel_outcome":true}'
+            b'"verifier_dblevel_outcome":true}'
         ),
         _scored_result_bytes(sample_id="other"),
         _scored_result_bytes(model_name="other"),
@@ -1036,8 +1036,8 @@ def test_force_score_preparation_strips_only_the_private_copy(tmp_path):
   result_path = tmp_path / "sample.json"
   result_path.write_text(
       '{"sample_id":"sample","model_logs":[{"type":"ai"}],'
-      '"autorater_dblevel_result":"pass",'
-      '"autorater_dblevel_outcome":true,"autorater_votes":[{}]}',
+      '"verifier_dblevel_result":"pass",'
+      '"verifier_dblevel_outcome":true,"verifier_vote_results":[{}]}',
       encoding="utf-8",
   )
   before = runner.json.loads(result_path.read_text(encoding="utf-8"))
@@ -1068,18 +1068,18 @@ def test_force_score_preparation_accepts_inputs_only_copy(tmp_path):
 def test_force_score_preparation_fails_if_old_score_survives(tmp_path):
   result_path = tmp_path / "sample.json"
   result_path.write_text(
-      '{"sample_id":"sample","autorater_dblevel_outcome":true}',
+      '{"sample_id":"sample","verifier_dblevel_outcome":true}',
       encoding="utf-8",
   )
 
   with mock.patch(
-      "multiverse.benchmark.worker.strip_autorater_outputs",
+      "multiverse.benchmark.worker.strip_verifier_outputs",
       return_value=False,
   ):
     try:
       task_worker._strip_scores_from_copy(str(result_path))
     except RuntimeError as error:
-      assert "old autorater output remains" in str(error)
+      assert "old verifier output remains" in str(error)
     else:
       raise AssertionError("a failed --force_score rewrite was accepted")
 
@@ -1096,7 +1096,7 @@ def test_force_score_preparation_fails_if_copy_is_unreadable(tmp_path):
 
 
 @mock.patch(
-    "multiverse.benchmark.worker._run_autoraters_on_host",
+    "multiverse.benchmark.worker._run_verifiers_on_host",
     return_value=(True, None, None),
 )
 @mock.patch("multiverse.benchmark.worker.stamp_scoring_identity")
@@ -1106,7 +1106,7 @@ def test_force_score_preparation_fails_if_copy_is_unreadable(tmp_path):
 )
 @mock.patch("multiverse.benchmark.worker._copy_result_into_staging")
 def test_scoring_only_worker_scores_exact_private_copy(
-    copy_result, read_identity, stamp_scoring, autoraters
+    copy_result, read_identity, stamp_scoring, verifiers
 ):
   task_queue = Queue()
   results_queue = Queue()
@@ -1136,7 +1136,7 @@ def test_scoring_only_worker_scores_exact_private_copy(
       "/public/prior.json", "/private/stage/results/current.json"
   )
   read_identity.assert_called_once_with("/private/stage/results/current.json")
-  assert autoraters.call_args.kwargs["result_path"] == (
+  assert verifiers.call_args.kwargs["result_path"] == (
       "/private/stage/results/current.json"
   )
   stamp_scoring.assert_called_once_with(
@@ -1158,8 +1158,8 @@ def test_force_score_worker_patches_and_scores_a_copy(tmp_path):
               "execution_successful": False,
               "final_assertion_errors": ["old error"],
           }],
-          "autorater_dblevel_result": "old score",
-          "autorater_dblevel_outcome": False,
+          "verifier_dblevel_result": "old score",
+          "verifier_dblevel_outcome": False,
           "scored_at": "old timestamp",
       }),
       encoding="utf-8",
@@ -1191,7 +1191,7 @@ def test_force_score_worker_patches_and_scores_a_copy(tmp_path):
     )
     assert copied["assertion_code"] == "assert True"
     assert copied["final_assertion_outcome"] is True
-    assert "autorater_dblevel_result" not in copied
+    assert "verifier_dblevel_result" not in copied
     assert "scored_at" not in copied
     return True, None, None
 
@@ -1224,7 +1224,7 @@ def test_force_score_worker_patches_and_scores_a_copy(tmp_path):
           side_effect=recheck,
       ) as recheck_mock,
       mock.patch.object(
-          task_worker, "_run_autoraters_on_host", side_effect=score
+          task_worker, "_run_verifiers_on_host", side_effect=score
       ),
       mock.patch.object(task_worker, "stamp_scoring_identity"),
   ):
@@ -1249,8 +1249,8 @@ def test_force_score_failures_never_mutate_source(tmp_path, failure_phase):
           "assertion_code": "assert False",
           "final_assertion_outcome": False,
           "model_logs": [{}],
-          "autorater_dblevel_result": "old score",
-          "autorater_dblevel_outcome": False,
+          "verifier_dblevel_result": "old score",
+          "verifier_dblevel_outcome": False,
       }),
       encoding="utf-8",
   )
@@ -1310,7 +1310,7 @@ def test_force_score_failures_never_mutate_source(tmp_path, failure_phase):
       ),
       mock.patch.object(
           task_worker,
-          "_run_autoraters_on_host",
+          "_run_verifiers_on_host",
           return_value=(False, "scorer failed", {"reason": "scorer failed"}),
       ),
   ):
@@ -1383,7 +1383,7 @@ def test_force_score_rejects_a_changed_source_identity_after_copy(tmp_path):
           "_run_assertion_recheck_in_container",
           return_value=str(stage / "logs" / "assertion-recheck.log"),
       ),
-      mock.patch.object(task_worker, "_run_autoraters_on_host") as score,
+      mock.patch.object(task_worker, "_run_verifiers_on_host") as score,
   ):
     task_worker.run_task_worker(
         task_queue, results_queue, 0, {"action": "model"}
@@ -1505,9 +1505,9 @@ def test_host_scorer_requires_authoritative_exact_source(tmp_path):
   source_path.write_text('{"sample_id":"sample"}', encoding="utf-8")
 
   with mock.patch(
-      "multiverse.benchmark.worker.run_autoraters", return_value=False
-  ) as autoraters:
-    task_worker._run_autoraters_on_host(
+      "multiverse.benchmark.worker.run_verifiers", return_value=False
+  ) as verifiers:
+    task_worker._run_verifiers_on_host(
         "eval",
         "sample",
         "verifier",
@@ -1519,15 +1519,15 @@ def test_host_scorer_requires_authoritative_exact_source(tmp_path):
         },
     )
 
-  assert autoraters.call_args.kwargs["source_sample_path"] == str(source_path)
-  assert autoraters.call_args.kwargs["require_authoritative_source"] is True
-  assert autoraters.call_args.kwargs["expected_sample_scoring_sha256"] == (
+  assert verifiers.call_args.kwargs["source_sample_path"] == str(source_path)
+  assert verifiers.call_args.kwargs["require_authoritative_source"] is True
+  assert verifiers.call_args.kwargs["expected_sample_scoring_sha256"] == (
       sample_input_digests(source_path)[1]
   )
 
 
 @mock.patch(
-    "multiverse.benchmark.worker._run_autoraters_on_host",
+    "multiverse.benchmark.worker._run_verifiers_on_host",
     return_value=(True, None, None),
 )
 @mock.patch("multiverse.benchmark.worker.stamp_inference_identity")
@@ -1537,7 +1537,7 @@ def test_host_scorer_requires_authoritative_exact_source(tmp_path):
 )
 @mock.patch("multiverse.benchmark.worker._copy_result_into_staging")
 def test_scoring_only_worker_rejects_source_changed_after_schedule(
-    copy_result, read_identity, stamp_identity, autoraters
+    copy_result, read_identity, stamp_identity, verifiers
 ):
   task_queue = Queue()
   results_queue = Queue()
@@ -1567,7 +1567,7 @@ def test_scoring_only_worker_rejects_source_changed_after_schedule(
   )
   read_identity.assert_called_once_with("/private/stage/results/current.json")
   stamp_identity.assert_not_called()
-  autoraters.assert_not_called()
+  verifiers.assert_not_called()
   result = results_queue.get()
   assert result[:3] == ("error", "sample", "action")
   assert "scoring-only source inference identity changed" in result[4]
@@ -2024,7 +2024,7 @@ def test_per_n_curator_resume_boundary_blocks_itself_and_later_tasks(
       ) as run_sample,
       mock.patch.object(
           task_worker,
-          "_run_autoraters_on_host",
+          "_run_verifiers_on_host",
           return_value=(True, None, None),
       ),
       mock.patch.object(task_worker, "stop_harness_containers") as stop,
@@ -2148,7 +2148,7 @@ def test_per_n_curator_reports_usage_to_runner_channel(tmp_path):
       ),
       mock.patch.object(
           task_worker,
-          "_run_autoraters_on_host",
+          "_run_verifiers_on_host",
           return_value=(True, None, None),
       ),
       mock.patch.object(task_worker, "stop_harness_containers"),
@@ -3631,7 +3631,7 @@ def test_finalize_scoring_failed_rollout_publishes_inference_only(
 def test_finalize_scoring_failed_marker_cannot_publish_scored_outputs(
     tmp_path, monkeypatch
 ):
-  """The marker never launders an artifact that already carries autorater
+  """The marker never launders an artifact that already carries verifier
   outputs: that is not the un-scored inference shape, so it stays
   worker_failed and is deleted like any other partial result."""
   monkeypatch.setattr(runner, "OUTPUT_DIR", tmp_path / "output")
@@ -3651,10 +3651,10 @@ def test_finalize_scoring_failed_marker_cannot_publish_scored_outputs(
 def _unscored_result_from_real_scoring_failure() -> bytes:
   """Run the real all-or-nothing voting loop against a rater that fails and
   return the exact payload it leaves behind: the completed rollout plus the
-  ``autorater_dimension_status`` plan that ``mark_unresolved`` persists."""
+  ``verifier_dimension_status`` plan that ``mark_unresolved`` persists."""
   from unittest.mock import patch
 
-  from multiverse.verification.scoring import _run_autoraters_voting_inplace
+  from multiverse.verification.scoring import _run_verifiers_voting_inplace
 
   eval_data = {
       "sample_id": "sample",
@@ -3674,18 +3674,18 @@ def _unscored_result_from_real_scoring_failure() -> bytes:
     return False
 
   with patch(
-      "multiverse.verification.scoring._run_autoraters_inplace",
+      "multiverse.verification.scoring._run_verifiers_inplace",
       side_effect=failing_pass,
   ):
-    assert _run_autoraters_voting_inplace(eval_data, "model") is False
+    assert _run_verifiers_voting_inplace(eval_data, "model") is False
   # The scorer's own footprint: exactly one scoring-owned field, all error/N/A.
-  assert eval_data["autorater_dimension_status"] == {
+  assert eval_data["verifier_dimension_status"] == {
       "dblevel": "error",
       "inspection": "not_applicable",
       "rubrics": "error",
   }
-  assert [k for k in eval_data if k.startswith("autorater_")] == [
-      "autorater_dimension_status"
+  assert [k for k in eval_data if k.startswith("verifier_")] == [
+      "verifier_dimension_status"
   ]
   return runner.json.dumps(eval_data).encode("utf-8")
 
@@ -3693,7 +3693,7 @@ def _unscored_result_from_real_scoring_failure() -> bytes:
 def test_finalize_publishes_inference_only_after_real_scoring_failure(
     tmp_path, monkeypatch
 ):
-  """Inference-only publication accepts unresolved autorater_dimension_status.
+  """Inference-only publication accepts unresolved verifier_dimension_status.
   The scorer retains this status in payloads when scoring fails."""
   from multiverse.results.state import classify_result_state
 
@@ -3712,7 +3712,7 @@ def test_finalize_publishes_inference_only_after_real_scoring_failure(
   published = runner.json.loads(
       Path(task["publication"].final_result_path).read_bytes()
   )
-  assert published["autorater_dimension_status"] == {
+  assert published["verifier_dimension_status"] == {
       "dblevel": "error",
       "inspection": "not_applicable",
       "rubrics": "error",
@@ -3752,7 +3752,7 @@ def test_finalize_scoring_failed_marker_rejects_non_unresolved_status(
   malformed status is not the un-scored shape and stays worker_failed."""
   monkeypatch.setattr(runner, "OUTPUT_DIR", tmp_path / "output")
   payload = runner.json.loads(_inference_only_result_bytes())
-  payload["autorater_dimension_status"] = status
+  payload["verifier_dimension_status"] = status
   task = _scoring_failed_task(
       tmp_path, runner.json.dumps(payload).encode("utf-8")
   )

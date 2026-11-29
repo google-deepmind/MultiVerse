@@ -51,7 +51,7 @@ function cellOutcome(sample, key, metrics, csvData) {
   // did not return. Missing scores by themselves do not establish failure.
   if (CHECKS.some(check => metrics[check.field] === false)) return 'fail';
   if (CHECKS.some(check => check.errorField && isError(metrics[check.errorField]))) return 'unscored';
-  if (!isVerdict(metrics.autorater_dblevel_outcome) || !isVerdict(metrics.final_assertion_outcome)) return 'unscored';
+  if (!isVerdict(metrics.verifier_dblevel_outcome) || !isVerdict(metrics.final_assertion_outcome)) return 'unscored';
   return getSampleModelStatus(sample, key, csvData);
 }
 

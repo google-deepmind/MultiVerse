@@ -177,22 +177,22 @@ def set_verdict(record, verifier, outcome, votes=None):
   three passes of which two agree with the verdict.
   """
   for suffix in ("outcome", "result", "majority_pass"):
-    record.pop(f"autorater_{verifier}_{suffix}", None)
-  for vote in record["autorater_votes"]:
+    record.pop(f"verifier_{verifier}_{suffix}", None)
+  for vote in record["verifier_vote_results"]:
     vote.pop(verifier, None)
   if outcome is None:
-    record["autorater_dimension_status"][verifier] = "not_applicable"
+    record["verifier_dimension_status"][verifier] = "not_applicable"
     return record
   votes = [outcome, outcome, not outcome] if votes is None else list(votes)
-  record["autorater_dimension_status"][verifier] = "scored"
-  record[f"autorater_{verifier}_outcome"] = outcome
-  record[f"autorater_{verifier}_result"] = "Justification: trial."
-  record[f"autorater_{verifier}_majority_pass"] = 1
-  while len(record["autorater_votes"]) < len(votes):
-    record["autorater_votes"].append(
-        {"pass": len(record["autorater_votes"]) + 1}
+  record["verifier_dimension_status"][verifier] = "scored"
+  record[f"verifier_{verifier}_outcome"] = outcome
+  record[f"verifier_{verifier}_result"] = "Justification: trial."
+  record[f"verifier_{verifier}_majority_pass"] = 1
+  while len(record["verifier_vote_results"]) < len(votes):
+    record["verifier_vote_results"].append(
+        {"pass": len(record["verifier_vote_results"]) + 1}
     )
-  for vote, vote_outcome in zip(record["autorater_votes"], votes):
+  for vote, vote_outcome in zip(record["verifier_vote_results"], votes):
     vote[verifier] = {
         "result": "Justification: trial.",
         "outcome": vote_outcome,
@@ -266,8 +266,8 @@ def result_record(task_id, position=1, *, reference=REFERENCE, **fields):
       "final_assertion_errors": [],
       "assertion_failing_line": None,
       "setup_errors": None,
-      "autorater_dimension_status": {},
-      "autorater_votes": [{"pass": 1}, {"pass": 2}, {"pass": 3}],
+      "verifier_dimension_status": {},
+      "verifier_vote_results": [{"pass": 1}, {"pass": 2}, {"pass": 3}],
   }
   for verifier in fmt.VERIFIERS:
     set_verdict(record, verifier, True if verifier in known["checks"] else None)

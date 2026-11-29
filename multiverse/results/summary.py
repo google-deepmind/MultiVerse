@@ -145,9 +145,9 @@ def model_statistics(df: pd.DataFrame) -> dict[str, dict]:
   # Metrics map for display
   metrics_map = {
       "assertion": "final_assertion_outcome",
-      "dblevel": "autorater_dblevel_outcome",
-      "inspection": "autorater_inspection_outcome",
-      "rubrics": "autorater_rubrics_outcome",
+      "dblevel": "verifier_dblevel_outcome",
+      "inspection": "verifier_inspection_outcome",
+      "rubrics": "verifier_rubrics_outcome",
   }
 
   # Every column suffix this function ever recognizes as belonging to a
@@ -163,7 +163,7 @@ def model_statistics(df: pd.DataFrame) -> dict[str, dict]:
       ("skipped",)
       + tuple(metrics_map.values())
       + tuple(
-          f"autorater_{dim}_status"
+          f"verifier_{dim}_status"
           for dim in ("dblevel", "inspection", "rubrics")
       )
   )
@@ -214,7 +214,7 @@ def model_statistics(df: pd.DataFrame) -> dict[str, dict]:
       unscored_mask |= True
 
     status_cols = {
-        dim: f"{model}_autorater_{dim}_status"
+        dim: f"{model}_verifier_{dim}_status"
         for dim in ("dblevel", "inspection", "rubrics")
     }
     has_explicit_status = pd.Series(False, index=evaluated_df.index)
@@ -223,7 +223,7 @@ def model_statistics(df: pd.DataFrame) -> dict[str, dict]:
         has_explicit_status |= evaluated_df[col].notna()
 
     # DB is mandatory for rows without a status value.
-    dblevel_col = f"{model}_autorater_dblevel_outcome"
+    dblevel_col = f"{model}_verifier_dblevel_outcome"
     statusless_rows = ~has_explicit_status
     if dblevel_col in evaluated_df.columns:
       unscored_mask |= statusless_rows & evaluated_df[dblevel_col].isna()
@@ -233,7 +233,7 @@ def model_statistics(df: pd.DataFrame) -> dict[str, dict]:
     # A status-bearing row must resolve all four dimensions. ``scored``
     # requires a Boolean outcome; ``not_applicable`` requires none.
     for dim, status_col in status_cols.items():
-      outcome_col = f"{model}_autorater_{dim}_outcome"
+      outcome_col = f"{model}_verifier_{dim}_outcome"
       if status_col not in evaluated_df.columns:
         unscored_mask |= has_explicit_status
         continue
@@ -280,13 +280,13 @@ def model_statistics(df: pd.DataFrame) -> dict[str, dict]:
     # strict_metrics: MUST be present and True
     strict_metrics = [
         "final_assertion_outcome",
-        "autorater_dblevel_outcome",
+        "verifier_dblevel_outcome",
     ]
 
     # optional_metrics: If present and NOT NaN, must be True.
     optional_metrics = [
-        "autorater_inspection_outcome",
-        "autorater_rubrics_outcome",
+        "verifier_inspection_outcome",
+        "verifier_rubrics_outcome",
     ]
 
     # Overall runs over SCORED samples only (see unscored_mask above).

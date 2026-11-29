@@ -172,7 +172,7 @@ def test_a_case_without_the_final_assertion_field_is_rejected():
 
 def test_a_case_without_verifier_status_is_rejected():
   record = builders.result_record(ST_TASK)
-  del record["autorater_dimension_status"]
+  del record["verifier_dimension_status"]
 
   with pytest.raises(fmt.SubmissionError, match="no verifier status"):
     fmt.case_verdicts(record)
@@ -180,8 +180,8 @@ def test_a_case_without_verifier_status_is_rejected():
 
 def test_a_verifier_with_status_error_has_no_verdict():
   record = builders.result_record(ST_TASK)
-  record["autorater_dimension_status"]["dblevel"] = "error"
-  del record["autorater_dblevel_outcome"]
+  record["verifier_dimension_status"]["dblevel"] = "error"
+  del record["verifier_dblevel_outcome"]
 
   with pytest.raises(
       fmt.SubmissionError, match=r"dblevel has no verdict \(status 'error'\)"
@@ -191,7 +191,7 @@ def test_a_verifier_with_status_error_has_no_verdict():
 
 def test_a_scored_verifier_without_an_outcome_has_no_verdict():
   record = builders.result_record(IF_TASK)
-  del record["autorater_inspection_outcome"]
+  del record["verifier_inspection_outcome"]
 
   with pytest.raises(fmt.SubmissionError, match="inspection has no verdict"):
     fmt.case_verdicts(record)
@@ -199,7 +199,7 @@ def test_a_scored_verifier_without_an_outcome_has_no_verdict():
 
 def test_a_verifier_missing_from_the_status_has_no_verdict():
   record = builders.result_record(IF_TASK)
-  del record["autorater_dimension_status"]["rubrics"]
+  del record["verifier_dimension_status"]["rubrics"]
 
   with pytest.raises(fmt.SubmissionError, match="rubrics has no verdict"):
     fmt.case_verdicts(record)
@@ -233,7 +233,7 @@ def test_a_tie_of_votes_supports_no_verdict(recorded, votes):
 
 @pytest.mark.parametrize("votes", [None, [], "three", [None, "vote", 3]])
 def test_a_verdict_without_votes_is_rejected(votes):
-  record = builders.result_record(ST_TASK, autorater_votes=votes)
+  record = builders.result_record(ST_TASK, verifier_vote_results=votes)
 
   with pytest.raises(fmt.SubmissionError, match="majority of its votes"):
     fmt.case_verdicts(record)
@@ -250,7 +250,7 @@ def test_a_vote_without_a_verdict_is_not_a_vote():
 @pytest.mark.parametrize("outcome", [True, False])
 def test_a_verifier_that_does_not_apply_must_not_have_a_verdict(outcome):
   record = builders.result_record(ST_TASK)
-  record["autorater_inspection_outcome"] = outcome
+  record["verifier_inspection_outcome"] = outcome
 
   with pytest.raises(
       fmt.SubmissionError, match="inspection does not apply but has a verdict"
@@ -264,7 +264,9 @@ def test_verifier_vote_count_counts_the_votes_of_one_verifier():
 
   assert fmt.verifier_vote_count(record, "dblevel") == 3
   assert fmt.verifier_vote_count(record, "rubrics") == 5
-  assert fmt.verifier_vote_count({"autorater_votes": None}, "dblevel") == 0
+  assert (
+      fmt.verifier_vote_count({"verifier_vote_results": None}, "dblevel") == 0
+  )
   assert (
       fmt.verifier_vote_count(builders.result_record(ST_TASK), "rubrics") == 0
   )
@@ -402,11 +404,11 @@ def test_trajectory_record_drops_the_database_states_and_the_task_copies():
       "user_simulator_token_usage",
       "verifier_token_usage",
       "final_assertion_outcome",
-      "autorater_dimension_status",
-      "autorater_votes",
-      "autorater_dblevel_outcome",
-      "autorater_dblevel_result",
-      "autorater_dblevel_majority_pass",
+      "verifier_dimension_status",
+      "verifier_vote_results",
+      "verifier_dblevel_outcome",
+      "verifier_dblevel_result",
+      "verifier_dblevel_majority_pass",
       "verifier_model",
       "scored_at",
   ):
@@ -2090,7 +2092,7 @@ def test_a_member_with_votes_that_carry_no_verdict(valid, tmp_path, no_verdict):
   # Three passes are recorded, but two of them reached no verdict: the one
   # verdict that is left is not a vote of three.
   def empty_two_votes(record):
-    for vote in record["autorater_votes"][1:]:
+    for vote in record["verifier_vote_results"][1:]:
       vote["dblevel"] = {"result": "No verdict.", **no_verdict}
 
   builders.replace_member(document, members, ST_TASK, empty_two_votes)

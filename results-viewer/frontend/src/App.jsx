@@ -31,7 +31,7 @@ export default function App() {
     effectiveVisibleModels,
     activeEvalFilters,
     activeActionModelFilters,
-    activeAutoraterFilters,
+    activeVerifierFilters,
     activeToolApiFilters,
     activeTaskSettingFilters,
     activeTerminationFilters,
@@ -49,7 +49,7 @@ export default function App() {
     toggleModel,
     toggleEvalFilter,
     toggleActionModelFilter,
-    toggleAutoraterFilter,
+    toggleVerifierFilter,
     toggleToolApiFilter,
     toggleTaskSettingFilter,
     toggleTerminationFilter,
@@ -193,13 +193,13 @@ export default function App() {
         showSplitVotesOnly={showSplitVotesOnly}
         activeEvalFilters={activeEvalFilters}
         activeActionModelFilters={activeActionModelFilters}
-        activeAutoraterFilters={activeAutoraterFilters}
+        activeVerifierFilters={activeVerifierFilters}
         activeToolApiFilters={activeToolApiFilters}
         activeTaskSettingFilters={activeTaskSettingFilters}
         activeTerminationFilters={activeTerminationFilters}
         toggleEvalFilter={toggleEvalFilter}
         toggleActionModelFilter={toggleActionModelFilter}
-        toggleAutoraterFilter={toggleAutoraterFilter}
+        toggleVerifierFilter={toggleVerifierFilter}
         toggleToolApiFilter={toggleToolApiFilter}
         toggleTaskSettingFilter={toggleTaskSettingFilter}
         toggleTerminationFilter={toggleTerminationFilter}

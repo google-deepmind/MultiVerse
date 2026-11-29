@@ -446,14 +446,14 @@ def test_joint_result_requires_all_applicable_scores():
   assert joint_outcome({"final_assertion_outcome": True}, ["dblevel"]) is None
   assert (
       joint_outcome(
-          {"final_assertion_outcome": True, "autorater_dblevel_outcome": False},
+          {"final_assertion_outcome": True, "verifier_dblevel_outcome": False},
           ["dblevel"],
       )
       is False
   )
   assert (
       joint_outcome(
-          {"final_assertion_outcome": True, "autorater_dblevel_outcome": True},
+          {"final_assertion_outcome": True, "verifier_dblevel_outcome": True},
           ["dblevel"],
       )
       is True

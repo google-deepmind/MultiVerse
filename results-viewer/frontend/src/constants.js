@@ -18,12 +18,12 @@ export const API_BASE = '/api';
 // keys are those of the evaluation result schema.
 export const VERIFIERS = [
   { key: 'assertion', label: 'Assertion', metric: 'final_assertion_outcome', errorMetric: null, voteDim: null },
-  { key: 'dblevel', label: 'DB State', metric: 'autorater_dblevel_outcome', errorMetric: 'autorater_dblevel_error', voteDim: 'dblevel' },
-  { key: 'inspection', label: 'Response', metric: 'autorater_inspection_outcome', errorMetric: 'autorater_inspection_error', voteDim: 'inspection' },
-  { key: 'rubrics', label: 'Instruction', metric: 'autorater_rubrics_outcome', errorMetric: 'autorater_rubrics_error', voteDim: 'rubrics' },
+  { key: 'dblevel', label: 'DB State', metric: 'verifier_dblevel_outcome', errorMetric: 'verifier_dblevel_error', voteDim: 'dblevel' },
+  { key: 'inspection', label: 'Response', metric: 'verifier_inspection_outcome', errorMetric: 'verifier_inspection_error', voteDim: 'inspection' },
+  { key: 'rubrics', label: 'Instruction', metric: 'verifier_rubrics_outcome', errorMetric: 'verifier_rubrics_error', voteDim: 'rubrics' },
 ];
 
-export const AUTORATER_METRIC_MAP = Object.fromEntries(
+export const VERIFIER_METRIC_MAP = Object.fromEntries(
   VERIFIERS.map(({ key, metric }) => [key, metric])
 );
 

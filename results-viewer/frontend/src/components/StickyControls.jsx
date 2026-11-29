@@ -36,13 +36,13 @@ export default function StickyControls({
   showSplitVotesOnly,
   activeEvalFilters,
   activeActionModelFilters,
-  activeAutoraterFilters,
+  activeVerifierFilters,
   activeToolApiFilters,
   activeTaskSettingFilters,
   activeTerminationFilters,
   toggleEvalFilter,
   toggleActionModelFilter,
-  toggleAutoraterFilter,
+  toggleVerifierFilter,
   toggleToolApiFilter,
   toggleTaskSettingFilter,
   toggleTerminationFilter,
@@ -67,8 +67,8 @@ export default function StickyControls({
   // Disabled state is based on allData (static), so activating a filter doesn't
   // immediately disable itself because all *filtered* rows share the same value.
 
-  // For each autorater: disable if no rows have failures or all rows do
-  const autoraterItems = VERIFIERS.map(({ key, label, metric }) => {
+  // For each verifier: disable if no rows have failures or all rows do
+  const verifierItems = VERIFIERS.map(({ key, label, metric }) => {
     const item = { key, label };
     const hasFailing = sample => {
       const sampleCsv = (csvData && csvData[sample.sample_id]) || {};
@@ -76,8 +76,8 @@ export default function StickyControls({
     };
     const anyFail = N > 0 && allData.some(hasFailing);
     const allFail = N > 0 && allData.every(hasFailing);
-    if (!anyFail) return { ...item, disabled: !activeAutoraterFilters.has(item.key), tooltip: 'No rows have failures for this verifier' };
-    if (allFail)  return { ...item, disabled: !activeAutoraterFilters.has(item.key), tooltip: 'All rows have this failure' };
+    if (!anyFail) return { ...item, disabled: !activeVerifierFilters.has(item.key), tooltip: 'No rows have failures for this verifier' };
+    if (allFail)  return { ...item, disabled: !activeVerifierFilters.has(item.key), tooltip: 'All rows have this failure' };
     return item;
   });
 
@@ -140,7 +140,7 @@ export default function StickyControls({
     (sortBy !== 'id' ? 1 : 0) +
     activeEvalFilters.size +
     activeActionModelFilters.size +
-    activeAutoraterFilters.size +
+    activeVerifierFilters.size +
     activeTaskSettingFilters.size +
     activeTerminationFilters.size +
     activeToolApiFilters.size;
@@ -189,11 +189,11 @@ export default function StickyControls({
         )}
 
         <DropdownFilter
-          id="autorater-filter-dropdown"
+          id="verifier-filter-dropdown"
           label="Verifiers"
-          items={autoraterItems}
-          activeItems={activeAutoraterFilters}
-          onToggle={toggleAutoraterFilter}
+          items={verifierItems}
+          activeItems={activeVerifierFilters}
+          onToggle={toggleVerifierFilter}
         />
 
         <DropdownFilter

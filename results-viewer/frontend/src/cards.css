@@ -196,7 +196,7 @@
     width: 100%;
 }
 
-.list-panel .sample-row-footer .autorater-pip-stack {
+.list-panel .sample-row-footer .verifier-pip-stack {
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
@@ -217,7 +217,7 @@
     white-space: nowrap;
 }
 
-.list-panel .sample-row-footer .autorater-pip {
+.list-panel .sample-row-footer .verifier-pip {
     width: 9px;
     height: 6px;
     border-radius: 2px;

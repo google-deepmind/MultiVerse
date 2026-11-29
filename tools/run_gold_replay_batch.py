@@ -270,7 +270,7 @@ def main(argv=None):
         judge_outcomes={
             key: value
             for key, value in result.items()
-            if key.startswith("autorater_") and key.endswith("_outcome")
+            if key.startswith("verifier_") and key.endswith("_outcome")
         },
     )
     print(

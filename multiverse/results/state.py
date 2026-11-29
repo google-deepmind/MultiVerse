@@ -19,9 +19,9 @@ from __future__ import annotations
 from typing import Optional
 
 from multiverse.verification.score_outputs import DIMENSION_ERROR
-from multiverse.verification.score_outputs import has_autorater_outputs
-from multiverse.verification.scoring import autorater_dimension_status
+from multiverse.verification.score_outputs import has_verifier_outputs
 from multiverse.verification.scoring import validate_scoring_stamp
+from multiverse.verification.scoring import verifier_dimension_status
 
 _SCOREABLE_TERMINATION_REASONS = frozenset({
     "completed",
@@ -85,7 +85,7 @@ def classify_result_state(
   )
   if not has_execution_evidence:
     return None
-  if has_autorater_outputs(existing):
+  if has_verifier_outputs(existing):
     if require_valid_scoring_stamp:
       stamp_valid, _ = validate_scoring_stamp(existing)
       if stamp_valid:
@@ -95,7 +95,7 @@ def classify_result_state(
       # identity or the persisted vote envelope still reads as scored. The
       # scheduler and every publication boundary request strict stamp
       # validation, so such a score is rerated rather than reused.
-      status = autorater_dimension_status(existing)
+      status = verifier_dimension_status(existing)
       if not any(state == DIMENSION_ERROR for state in status.values()):
         return "scored"
   return "inputs_only"

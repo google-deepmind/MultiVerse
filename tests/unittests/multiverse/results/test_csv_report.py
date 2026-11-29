@@ -46,15 +46,15 @@ def _stamped_scored_result(*, sample_id="00001_sample", model_name="gemini"):
       "final_assertion_outcome": True,
       "scored_at": "2026-07-27T00:00:00Z",
       "verifier_model": "verifier",
-      "autorater_dimension_status": {
+      "verifier_dimension_status": {
           "dblevel": "scored",
           "inspection": "not_applicable",
           "rubrics": "not_applicable",
       },
-      "autorater_dblevel_result": "Evaluation: CORRECT_CHANGES",
-      "autorater_dblevel_outcome": True,
-      "autorater_dblevel_majority_pass": 1,
-      "autorater_votes": [
+      "verifier_dblevel_result": "Evaluation: CORRECT_CHANGES",
+      "verifier_dblevel_outcome": True,
+      "verifier_dblevel_majority_pass": 1,
+      "verifier_vote_results": [
           {
               "pass": ordinal,
               "dblevel": {
@@ -234,7 +234,7 @@ def test_preworker_pending_report_blocks_csv_after_partial_publication(
           "sample_id": "00001_sample",
           "model_name": "gemini",
           "model_logs": [{"type": "ai"}],
-          "autorater_dblevel_outcome": True,
+          "verifier_dblevel_outcome": True,
       }),
       encoding="utf-8",
   )
@@ -329,7 +329,7 @@ def test_final_gate_rejects_missing_declared_result(tmp_path):
 def test_final_gate_rejects_scalar_score_without_stamp(tmp_path):
   eval_dir, result_path, _ = _resumed_final_gate(tmp_path)
   payload = _stamped_scored_result()
-  payload.pop("autorater_votes")
+  payload.pop("verifier_vote_results")
   payload.pop("multiverse_scoring_identity")
   result_path.write_text(json.dumps(payload), encoding="utf-8")
 
@@ -340,7 +340,7 @@ def test_final_gate_rejects_scalar_score_without_stamp(tmp_path):
 def test_final_gate_rejects_malformed_vote_envelope(tmp_path):
   eval_dir, result_path, _ = _resumed_final_gate(tmp_path)
   payload = _stamped_scored_result()
-  payload["autorater_votes"][1]["pass"] = 1
+  payload["verifier_vote_results"][1]["pass"] = 1
   result_path.write_text(json.dumps(payload), encoding="utf-8")
 
   with pytest.raises(RuntimeError, match="not fully scored"):
@@ -903,50 +903,48 @@ class TestNullHandlingLogic:
     """Missing dblevel result should be False, not True."""
     df = pd.DataFrame({"sample_id": [1, 2, 3]})
 
-    if "autorater_dblevel_result" in df.columns:
+    if "verifier_dblevel_result" in df.columns:
       pass
     else:
-      df["autorater_dblevel_outcome"] = False
+      df["verifier_dblevel_outcome"] = False
 
-    assert all(df["autorater_dblevel_outcome"] == False)
+    assert all(df["verifier_dblevel_outcome"] == False)
 
   def test_inspection_missing_is_nan_not_true(self):
     """Missing inspection result should be NaN (optional field), not True."""
     df = pd.DataFrame({"sample_id": [1, 2, 3]})
 
-    if "autorater_inspection_result" in df.columns:
+    if "verifier_inspection_result" in df.columns:
       pass
     else:
-      df["autorater_inspection_outcome"] = np.nan
+      df["verifier_inspection_outcome"] = np.nan
 
     # Should be NaN, not True
-    assert all(pd.isna(df["autorater_inspection_outcome"]))
+    assert all(pd.isna(df["verifier_inspection_outcome"]))
 
   def test_rubrics_missing_is_nan_not_true(self):
     """Missing rubrics result should be NaN (optional field), not True."""
     df = pd.DataFrame({"sample_id": [1, 2, 3]})
 
-    if "autorater_rubrics_result" in df.columns:
+    if "verifier_rubrics_result" in df.columns:
       pass
     else:
-      df["autorater_rubrics_outcome"] = np.nan
+      df["verifier_rubrics_outcome"] = np.nan
 
-    assert all(pd.isna(df["autorater_rubrics_outcome"]))
+    assert all(pd.isna(df["verifier_rubrics_outcome"]))
 
   def test_inspection_na_value_is_nan_not_true(self):
     """NA value in inspection column should be NaN, not True."""
     df = pd.DataFrame({
         "sample_id": [1, 2],
-        "autorater_inspection_result": [
+        "verifier_inspection_result": [
             "responses_are_same: True",
             None,  # NA value
         ],
     })
 
     # Our logic: NA -> NaN
-    df["autorater_inspection_outcome"] = df[
-        "autorater_inspection_result"
-    ].apply(
+    df["verifier_inspection_outcome"] = df["verifier_inspection_result"].apply(
         lambda x: (
             np.nan
             if pd.isna(x)
@@ -954,8 +952,8 @@ class TestNullHandlingLogic:
         )
     )
 
-    assert df["autorater_inspection_outcome"].iloc[0] == True
-    assert pd.isna(df["autorater_inspection_outcome"].iloc[1])  # NaN, not True
+    assert df["verifier_inspection_outcome"].iloc[0] == True
+    assert pd.isna(df["verifier_inspection_outcome"].iloc[1])  # NaN, not True
 
 
 class TestRubricEvaluation:

@@ -38,17 +38,17 @@ evaluation_data = {
     # zero calls in a single-turn task.
     "user_simulator_token_usage": None,
     # verifier_token_usage is a scoring output: scoring adds it (see
-    # score_outputs.AUTORATER_OUTPUT_KEYS), so an unscored result has none.
+    # score_outputs.VERIFIER_OUTPUT_KEYS), so an unscored result has none.
     # Conversation turns: 1 for ST, the number of action-agent turns for MT.
     "number_of_turns": None,
     # Wall-clock minutes spent in user-sim/action-agent work. Measurement only;
     # evaluation/assertion time is excluded and no score is time-capped.
     "time_taken_minutes": None,
     "with_thinking": False,
-    "autorater_dblevel_result": None,
-    "autorater_dblevel_error": None,
-    "autorater_inspection_result": None,
-    "autorater_inspection_error": None,
+    "verifier_dblevel_result": None,
+    "verifier_dblevel_error": None,
+    "verifier_inspection_result": None,
+    "verifier_inspection_error": None,
     "query": None,
     "available_apis": None,
     "sample_id": None,
@@ -68,8 +68,8 @@ evaluation_data = {
     "developer_instruction_injection": None,
     # The limit on one model request, in seconds, that the case ran under.
     "model_call_timeout_seconds": None,
-    "autorater_rubrics_result": None,
-    "autorater_rubrics_error": None,
+    "verifier_rubrics_result": None,
+    "verifier_rubrics_error": None,
     "api_version": None,
     "context_description": None,
     "global_context_variables": None,

@@ -95,15 +95,15 @@ def _scored_payload(sample_id: str, model_name: str = "action-name") -> dict:
       "final_assertion_outcome": True,
       "scored_at": "2026-07-27T00:00:00Z",
       "verifier_model": "verifier",
-      "autorater_dimension_status": {
+      "verifier_dimension_status": {
           "dblevel": "scored",
           "inspection": "not_applicable",
           "rubrics": "not_applicable",
       },
-      "autorater_dblevel_result": "Evaluation: CORRECT_CHANGES",
-      "autorater_dblevel_outcome": True,
-      "autorater_dblevel_majority_pass": 1,
-      "autorater_votes": [
+      "verifier_dblevel_result": "Evaluation: CORRECT_CHANGES",
+      "verifier_dblevel_outcome": True,
+      "verifier_dblevel_majority_pass": 1,
+      "verifier_vote_results": [
           {
               "pass": ordinal,
               "dblevel": {
@@ -431,8 +431,8 @@ def test_score_without_identity_is_rescored_without_new_inference(
           "model_name": "action-name",
           "model_logs": [{"type": "ai"}],
           "scored_at": "2026-07-27T00:00:00Z",
-          "autorater_dblevel_result": "PASS",
-          "autorater_dblevel_outcome": True,
+          "verifier_dblevel_result": "PASS",
+          "verifier_dblevel_outcome": True,
       }),
       encoding="utf-8",
   )
@@ -650,9 +650,9 @@ def test_compatible_provenance_drift_keeps_source_identity_through_worker(
   with (
       mock.patch.object(
           task_worker,
-          "_run_autoraters_on_host",
+          "_run_verifiers_on_host",
           return_value=(True, None, None),
-      ) as autoraters,
+      ) as verifiers,
       mock.patch.object(task_worker, "stamp_inference_identity") as stamp,
   ):
     task_worker.run_task_worker(
@@ -661,7 +661,7 @@ def test_compatible_provenance_drift_keeps_source_identity_through_worker(
 
   assert results_queue.get()[:3] == ("success", "00012_case", "action")
   stamp.assert_not_called()
-  assert autoraters.call_args.kwargs["result_path"] == (
+  assert verifiers.call_args.kwargs["result_path"] == (
       task.publication.stage_result_path
   )
   staged = json.loads(
@@ -987,7 +987,7 @@ def test_published_inference_only_result_resumes_as_score_only(tmp_path):
   inference_only = {
       key: value
       for key, value in _scored_payload("00012_case").items()
-      if not key.startswith("autorater_")
+      if not key.startswith("verifier_")
       and key not in ("scored_at", "verifier_model", SCORING_IDENTITY_FIELD)
   }
   source.write_text(json.dumps(inference_only), encoding="utf-8")

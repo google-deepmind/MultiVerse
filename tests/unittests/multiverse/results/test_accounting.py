@@ -55,15 +55,15 @@ def _scored_result(*, sample_id="sample", model="model"):
       "scored_at": "2026-07-27T00:00:00Z",
       "verifier_model": "verifier",
       "final_assertion_outcome": True,
-      "autorater_dimension_status": {
+      "verifier_dimension_status": {
           "dblevel": "scored",
           "inspection": "not_applicable",
           "rubrics": "not_applicable",
       },
-      "autorater_dblevel_result": "Evaluation: CORRECT_CHANGES",
-      "autorater_dblevel_outcome": True,
-      "autorater_dblevel_majority_pass": 1,
-      "autorater_votes": [
+      "verifier_dblevel_result": "Evaluation: CORRECT_CHANGES",
+      "verifier_dblevel_outcome": True,
+      "verifier_dblevel_majority_pass": 1,
+      "verifier_vote_results": [
           {
               "pass": ordinal,
               "dblevel": {
@@ -219,7 +219,7 @@ def test_scheduled_case_rejects_missing_result_identity(
 def test_scheduled_case_rejects_scalar_score_without_vote_evidence(tmp_path):
   result_path = tmp_path / "result.json"
   payload = _scored_result()
-  payload.pop("autorater_votes")
+  payload.pop("verifier_vote_results")
   result_path.write_text(json.dumps(payload), encoding="utf-8")
 
   case = scheduled_case_outcome(_task(result_path))

@@ -122,7 +122,7 @@ def test_summary_has_no_trajectory_column(tmp_path):
           "query": "q",
           "model_logs": [{"type": "ai", "data": {"content": "x" * 5000}}],
           "final_assertion_outcome": True,
-          "autorater_dblevel_result": "Evaluation: CORRECT_CHANGES",
+          "verifier_dblevel_result": "Evaluation: CORRECT_CHANGES",
           "termination_reason": "completed",
       })
   )

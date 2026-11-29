@@ -36,31 +36,31 @@ from .result_preparation import filter_result_payload
 from .result_preparation import prepare_inference_inputs
 from .result_preparation import rehydrate_scoring_context
 from .result_preparation import ScoringContextError
-from .score_outputs import AUTORATER_DIMENSION_STATUS
-from .score_outputs import AUTORATER_DIMS as _AUTORATER_DIMS
-from .score_outputs import AUTORATER_MARKER
-from .score_outputs import AUTORATER_OUTPUT_KEYS as _AUTORATER_OUTPUT_KEYS
 from .score_outputs import DIMENSION_ERROR
 from .score_outputs import DIMENSION_NOT_APPLICABLE
 from .score_outputs import DIMENSION_SCORED
+from .score_outputs import VERIFIER_DIMENSION_STATUS
+from .score_outputs import VERIFIER_DIMS as _VERIFIER_DIMS
+from .score_outputs import VERIFIER_MARKER
+from .score_outputs import VERIFIER_OUTPUT_KEYS as _VERIFIER_OUTPUT_KEYS
 from .verdicts import dblevel_outcome_from_result
 from .verdicts import inspection_outcome_from_result
 from .verdicts import rubrics_outcome_from_result
 
 _OUTCOME_KEYS = (
     "final_assertion_outcome",
-    "autorater_dblevel_outcome",
-    "autorater_inspection_outcome",
-    "autorater_rubrics_outcome",
+    "verifier_dblevel_outcome",
+    "verifier_inspection_outcome",
+    "verifier_rubrics_outcome",
 )
 
 # === Majority voting over verifier passes ===
 # LLM verdicts flip between runs, so each sample is rated VERIFIER_VOTES times
 # and the per-dimension outcome is the majority vote. The scalar
-# autorater_<dim>_result / _outcome fields are canonical for consumers:
+# verifier_<dim>_result / _outcome fields are canonical for consumers:
 # _outcome holds the majority verdict, _result holds the
 # rationale of the first majority-side pass, _majority_pass records which pass
-# (1-based) that rationale came from, and autorater_votes preserves every
+# (1-based) that rationale came from, and verifier_vote_results preserves every
 # pass's raw result + outcome.
 VERIFIER_VOTES = 3
 
@@ -72,7 +72,7 @@ _OUTCOME_PARSERS = {
 
 # Host-owned revision of the persisted scoring contract. Increment this when
 # a scorer, parser, prompt, or verdict change can alter an existing sample's
-# durable autorater outputs without changing that sample's task bytes. Keeping
+# durable verifier outputs without changing that sample's task bytes. Keeping
 # this explicit avoids making harmless source-code or checkout changes force a
 # re-rate, while still giving intentional scoring repairs a compatibility
 # boundary.
@@ -97,7 +97,7 @@ def scoring_semantics_identity() -> Dict[str, int]:
 
 
 def _has_applicable_if_rubrics(eval_data: Dict[str, Any]) -> bool:
-  """Whether the IF autorater has at least one real, applicable rubric.
+  """Whether the IF verifier has at least one real, applicable rubric.
 
   Applicability is derived from the persisted task inputs, before any rater
   runs. This is deliberately not inferred from whether the rater happened to
@@ -124,7 +124,7 @@ def _has_applicable_if_rubrics(eval_data: Dict[str, Any]) -> bool:
   return False
 
 
-def expected_autorater_dimensions(
+def expected_verifier_dimensions(
     eval_data: Dict[str, Any],
 ) -> Tuple[str, ...]:
   """Return the deterministic dimensions applicable to this valid trial."""
@@ -134,21 +134,21 @@ def expected_autorater_dimensions(
   if _has_applicable_if_rubrics(eval_data):
     expected.append("rubrics")
   # Preserve the canonical order used everywhere else in the result schema.
-  return tuple(dim for dim in _AUTORATER_DIMS if dim in expected)
+  return tuple(dim for dim in _VERIFIER_DIMS if dim in expected)
 
 
-def autorater_dimension_status(eval_data: Dict[str, Any]) -> Dict[str, str]:
+def verifier_dimension_status(eval_data: Dict[str, Any]) -> Dict[str, str]:
   """Compute each dimension's scored/N/A/error state from inputs + outcomes.
 
   A Boolean outcome is the only evidence that an applicable dimension was
   scored. Missing output never implies not-applicable.
   """
-  expected = set(expected_autorater_dimensions(eval_data))
+  expected = set(expected_verifier_dimensions(eval_data))
   status: Dict[str, str] = {}
-  for dim in _AUTORATER_DIMS:
+  for dim in _VERIFIER_DIMS:
     if dim not in expected:
       status[dim] = DIMENSION_NOT_APPLICABLE
-    elif isinstance(eval_data.get(f"autorater_{dim}_outcome"), bool):
+    elif isinstance(eval_data.get(f"verifier_{dim}_outcome"), bool):
       status[dim] = DIMENSION_SCORED
     else:
       status[dim] = DIMENSION_ERROR
@@ -225,13 +225,13 @@ def validate_scoring_stamp(
       and verifier_model != expected_verifier_model
   ):
     return False, "scored result has the wrong verifier model"
-  scored_at = eval_data.get(AUTORATER_MARKER)
+  scored_at = eval_data.get(VERIFIER_MARKER)
   if not isinstance(scored_at, str) or not scored_at.strip():
     return False, "scored result has no scoring timestamp"
 
-  expected_dimensions = set(expected_autorater_dimensions(eval_data))
-  fallback_provenance = eval_data.get("autorater_context_fallback")
-  if "autorater_context_fallback" in eval_data:
+  expected_dimensions = set(expected_verifier_dimensions(eval_data))
+  fallback_provenance = eval_data.get("verifier_context_fallback")
+  if "verifier_context_fallback" in eval_data:
     from .context_fallback import FALLBACK_VERSION
     from .context_fallback import validate_fallback_metadata
 
@@ -324,14 +324,14 @@ def validate_scoring_stamp(
           if dim in expected_dimensions
           else DIMENSION_NOT_APPLICABLE
       )
-      for dim in _AUTORATER_DIMS
+      for dim in _VERIFIER_DIMS
   }
-  if eval_data.get(AUTORATER_DIMENSION_STATUS) != expected_status:
-    return False, "autorater dimension status contradicts task applicability"
+  if eval_data.get(VERIFIER_DIMENSION_STATUS) != expected_status:
+    return False, "verifier dimension status contradicts task applicability"
 
-  votes = eval_data.get("autorater_votes")
+  votes = eval_data.get("verifier_vote_results")
   if not isinstance(votes, list) or len(votes) != declared_verifier_votes:
-    return False, "autorater votes do not match the declared vote count"
+    return False, "verifier votes do not match the declared vote count"
   expected_vote_keys = {"pass", *expected_dimensions}
   for pass_ordinal, vote in enumerate(votes, start=1):
     if not isinstance(vote, dict) or set(vote) != expected_vote_keys:
@@ -377,11 +377,11 @@ def validate_scoring_stamp(
         if checked_outcome is not vote[dim]["outcome"]:
           return False, f"{dim} fallback checks contradict its verifier vote"
 
-  for dim in _AUTORATER_DIMS:
-    result_key = f"autorater_{dim}_result"
-    outcome_key = f"autorater_{dim}_outcome"
-    majority_pass_key = f"autorater_{dim}_majority_pass"
-    error_key = f"autorater_{dim}_error"
+  for dim in _VERIFIER_DIMS:
+    result_key = f"verifier_{dim}_result"
+    outcome_key = f"verifier_{dim}_outcome"
+    majority_pass_key = f"verifier_{dim}_majority_pass"
+    error_key = f"verifier_{dim}_error"
     if dim not in expected_dimensions:
       if any(
           key in eval_data
@@ -414,7 +414,7 @@ def validate_scoring_stamp(
   return True, ""
 
 
-def _run_autoraters_inplace(
+def _run_verifiers_inplace(
     eval_data: Dict[str, Any],
     resolved_model_name: str,
     evaluator_model: Optional[str] = None,
@@ -424,7 +424,7 @@ def _run_autoraters_inplace(
     cancel_event=None,
     model_diff: Optional[str] = None,
 ) -> bool:
-  """Run all LLM autoraters and stamp scoring outputs into eval_data.
+  """Run all LLM verifiers and stamp scoring outputs into eval_data.
 
   ``expected_dimensions`` is computed once by the voting caller from input
   applicability and shared by every vote. Returns False on a hard rater
@@ -432,7 +432,7 @@ def _run_autoraters_inplace(
   persisting a half-scored file.
   """
   if expected_dimensions is None:
-    expected_dimensions = expected_autorater_dimensions(eval_data)
+    expected_dimensions = expected_verifier_dimensions(eval_data)
   expected = set(expected_dimensions)
 
   def fail(error_kind: str, reason: str, **extra: Any) -> bool:
@@ -483,14 +483,14 @@ def _run_autoraters_inplace(
     eval_data.update(result)
     fallback_metadata = getattr(llm_evaluator, "_fallback_metadata", None)
     if isinstance(fallback_metadata, dict) and fallback_metadata:
-      eval_data.setdefault("autorater_context_fallback", {}).update(
+      eval_data.setdefault("verifier_context_fallback", {}).update(
           fallback_metadata
       )
 
   api_error_occurred = getattr(llm_evaluator, "_api_error_occurred", False)
-  autorater_dblevel_result = eval_data.get("autorater_dblevel_result", "") or ""
+  verifier_dblevel_result = eval_data.get("verifier_dblevel_result", "") or ""
   is_dblevel_empty = (
-      not autorater_dblevel_result or autorater_dblevel_result.strip() == ""
+      not verifier_dblevel_result or verifier_dblevel_result.strip() == ""
   )
   if api_error_occurred:
     return fail_api_error()
@@ -499,7 +499,7 @@ def _run_autoraters_inplace(
   has_setup_errors = setup_errors is not None and setup_errors
   if is_dblevel_empty and not has_setup_errors:
     print(
-        "OUTPUT_SKIPPED: autorater_dblevel_result is empty (no setup errors"
+        "OUTPUT_SKIPPED: verifier_dblevel_result is empty (no setup errors"
         " detected)"
     )
     return fail(
@@ -535,15 +535,15 @@ def _run_autoraters_inplace(
     _raise_if_scoring_cancelled(cancel_event)
     if not success:
       print(f"Verifier error (rubrics): {rubric_result}")
-      eval_data["autorater_rubrics_error"] = rubric_result
+      eval_data["verifier_rubrics_error"] = rubric_result
       unscorable_reasons.append(f"rubrics rater failed: {rubric_result}")
       if failure_details is not None and not failure_details and rubric_failure:
         failure_details.update(rubric_failure)
     elif rubric_result:
-      eval_data["autorater_rubrics_result"] = rubric_result
+      eval_data["verifier_rubrics_result"] = rubric_result
       rubrics_outcome = rubrics_outcome_from_result(rubric_result)
       if rubrics_outcome is not None:
-        eval_data["autorater_rubrics_outcome"] = rubrics_outcome
+        eval_data["verifier_rubrics_outcome"] = rubrics_outcome
       else:
         unscorable_reasons.append(
             f"rubrics verdict unparseable: ...{rubric_result.strip()[-160:]!r}"
@@ -581,14 +581,14 @@ def _run_autoraters_inplace(
     _raise_if_scoring_cancelled(cancel_event)
     fallback_metadata = getattr(llm_evaluator, "_fallback_metadata", None)
     if isinstance(fallback_metadata, dict) and fallback_metadata:
-      eval_data.setdefault("autorater_context_fallback", {}).update(
+      eval_data.setdefault("verifier_context_fallback", {}).update(
           fallback_metadata
       )
-    eval_data["autorater_inspection_result"] = inspection_result
+    eval_data["verifier_inspection_result"] = inspection_result
     if inspection_result:
       inspection_outcome = inspection_outcome_from_result(inspection_result)
       if inspection_outcome is not None:
-        eval_data["autorater_inspection_outcome"] = inspection_outcome
+        eval_data["verifier_inspection_outcome"] = inspection_outcome
       else:
         unscorable_reasons.append(
             "inspection verdict unparseable:"
@@ -618,11 +618,11 @@ def _run_autoraters_inplace(
   missing_dimensions = [
       dim
       for dim in expected_dimensions
-      if not isinstance(eval_data.get(f"autorater_{dim}_outcome"), bool)
+      if not isinstance(eval_data.get(f"verifier_{dim}_outcome"), bool)
   ]
   if missing_dimensions:
     print(
-        "OUTPUT_SKIPPED: applicable autorater dimensions unresolved — left"
+        "OUTPUT_SKIPPED: applicable verifier dimensions unresolved — left"
         f" unscored for re-rating: {missing_dimensions}"
     )
     return fail(
@@ -664,16 +664,16 @@ def _extract_vote(pass_data: Dict[str, Any], pass_index: int) -> Dict[str, Any]:
   simply absent.
   """
   vote: Dict[str, Any] = {"pass": pass_index}
-  for dim in _AUTORATER_DIMS:
-    result = pass_data.get(f"autorater_{dim}_result")
-    outcome = pass_data.get(f"autorater_{dim}_outcome")
+  for dim in _VERIFIER_DIMS:
+    result = pass_data.get(f"verifier_{dim}_result")
+    outcome = pass_data.get(f"verifier_{dim}_outcome")
     if result is None and outcome is None:
       continue
     vote[dim] = {"result": result, "outcome": outcome}
   return vote
 
 
-def _run_autoraters_voting_inplace(
+def _run_verifiers_voting_inplace(
     eval_data: Dict[str, Any],
     resolved_model_name: str,
     evaluator_model: Optional[str] = None,
@@ -690,23 +690,21 @@ def _run_autoraters_voting_inplace(
   auditable dimension-status plan is retained; partial verdicts are not.
 
   Passes run sequentially on a stripped shallow copy of eval_data (raters
-  only add top-level autorater_* keys), each with a fresh Evaluator, so
+  only add top-level verifier_* keys), each with a fresh Evaluator, so
   votes are independent and a failed pass leaks nothing into eval_data.
   """
-  expected_dimensions = expected_autorater_dimensions(eval_data)
+  expected_dimensions = expected_verifier_dimensions(eval_data)
 
   # Drop any scoring outputs already in the payload (for example on a
   # --force_score re-vote) so stale verdicts from dimensions that aren't
   # re-rated this time can't survive into the fresh payload.
-  for key in _AUTORATER_OUTPUT_KEYS:
+  for key in _VERIFIER_OUTPUT_KEYS:
     eval_data.pop(key, None)
 
   def mark_unresolved() -> None:
     # No outcomes are copied from pass_data until every pass succeeds, so
     # every applicable dimension is unresolved in the durable payload.
-    eval_data[AUTORATER_DIMENSION_STATUS] = autorater_dimension_status(
-        eval_data
-    )
+    eval_data[VERIFIER_DIMENSION_STATUS] = verifier_dimension_status(eval_data)
 
   collected = []
   fallback_passes = []
@@ -723,7 +721,7 @@ def _run_autoraters_voting_inplace(
       pass_data = dict(eval_data)
       pass_data.pop("db_diff", None)
       pass_failure = {}
-      vote_ok = _run_autoraters_inplace(
+      vote_ok = _run_verifiers_inplace(
           pass_data,
           resolved_model_name,
           evaluator_model=evaluator_model,
@@ -770,10 +768,10 @@ def _run_autoraters_voting_inplace(
       return False
     _raise_if_scoring_cancelled(cancel_event)
     collected.append(_extract_vote(pass_data, pass_index))
-    if pass_data.get("autorater_context_fallback"):
+    if pass_data.get("verifier_context_fallback"):
       fallback_passes.append({
           "pass": pass_index,
-          "dimensions": pass_data["autorater_context_fallback"],
+          "dimensions": pass_data["verifier_context_fallback"],
       })
 
   dims = list(expected_dimensions)
@@ -803,9 +801,9 @@ def _run_autoraters_voting_inplace(
     outcomes = [v[dim]["outcome"] for v in collected]
     majority = sum(1 for o in outcomes if o) * 2 > len(outcomes)
     representative = next(v for v in collected if v[dim]["outcome"] == majority)
-    eval_data[f"autorater_{dim}_result"] = representative[dim]["result"]
-    eval_data[f"autorater_{dim}_outcome"] = majority
-    eval_data[f"autorater_{dim}_majority_pass"] = representative["pass"]
+    eval_data[f"verifier_{dim}_result"] = representative[dim]["result"]
+    eval_data[f"verifier_{dim}_outcome"] = majority
+    eval_data[f"verifier_{dim}_majority_pass"] = representative["pass"]
     agree = sum(1 for o in outcomes if o == majority)
     print(
         f"  {dim}: {majority} ({agree}/{len(outcomes)} votes, rationale from"
@@ -813,15 +811,15 @@ def _run_autoraters_voting_inplace(
     )
   print("=============================\n")
 
-  eval_data["autorater_votes"] = collected
+  eval_data["verifier_vote_results"] = collected
   if fallback_passes:
     from .context_fallback import FALLBACK_VERSION
 
-    eval_data["autorater_context_fallback"] = {
+    eval_data["verifier_context_fallback"] = {
         "schema_version": FALLBACK_VERSION,
         "passes": fallback_passes,
     }
-  eval_data[AUTORATER_DIMENSION_STATUS] = autorater_dimension_status(eval_data)
+  eval_data[VERIFIER_DIMENSION_STATUS] = verifier_dimension_status(eval_data)
   return True
 
 
@@ -834,14 +832,14 @@ def verify_prepared_result(
     votes: int = VERIFIER_VOTES,
     cancel_event=None,
 ) -> VerificationRecord:
-  """Run autoraters on a copy and return the payload persistence should use."""
+  """Run verifiers on a copy and return the payload persistence should use."""
   _raise_if_scoring_cancelled(cancel_event)
   candidate = copy.deepcopy(eval_data)
   verifier_usages: list = []
   try:
     vote_failure: Dict[str, Any] = {}
     with collect_usage(verifier_usages):
-      scoring_complete = _run_autoraters_voting_inplace(
+      scoring_complete = _run_verifiers_voting_inplace(
           candidate,
           resolved_model_name,
           evaluator_model=verifier_model,
@@ -855,14 +853,12 @@ def verify_prepared_result(
     raise
   except Exception as error:
     print(
-        "OUTPUT_SKIPPED: unexpected autorater exception — left unscored for"
+        "OUTPUT_SKIPPED: unexpected verifier exception — left unscored for"
         f" re-rating: {type(error).__name__}: {error}"
     )
-    for key in _AUTORATER_OUTPUT_KEYS:
+    for key in _VERIFIER_OUTPUT_KEYS:
       candidate.pop(key, None)
-    candidate[AUTORATER_DIMENSION_STATUS] = autorater_dimension_status(
-        candidate
-    )
+    candidate[VERIFIER_DIMENSION_STATUS] = verifier_dimension_status(candidate)
     scoring_complete = False
     vote_failure = {
         "error_kind": "scorer_exception",
@@ -885,12 +881,12 @@ def verify_prepared_result(
         ),
     )
 
-  dimension_status = autorater_dimension_status(candidate)
+  dimension_status = verifier_dimension_status(candidate)
   if any(state == DIMENSION_ERROR for state in dimension_status.values()):
-    candidate[AUTORATER_DIMENSION_STATUS] = dimension_status
+    candidate[VERIFIER_DIMENSION_STATUS] = dimension_status
     payload = filter_result_payload(candidate)
-    for key in _AUTORATER_OUTPUT_KEYS:
-      if key != AUTORATER_DIMENSION_STATUS:
+    for key in _VERIFIER_OUTPUT_KEYS:
+      if key != VERIFIER_DIMENSION_STATUS:
         payload.pop(key, None)
     payload["model_name"] = resolved_model_name
     return VerificationRecord(
@@ -903,16 +899,16 @@ def verify_prepared_result(
   payload["model_name"] = resolved_model_name
   payload["verifier_model"] = verifier_model
   payload["verifier_token_usage"] = token_usage_of_calls(verifier_usages)
-  payload[AUTORATER_MARKER] = utc_timestamp()
+  payload[VERIFIER_MARKER] = utc_timestamp()
   stamp_valid, stamp_error = validate_scoring_stamp(
       payload,
       declared_verifier_votes=votes,
       expected_verifier_model=verifier_model,
   )
   if not stamp_valid:
-    for key in _AUTORATER_OUTPUT_KEYS:
+    for key in _VERIFIER_OUTPUT_KEYS:
       payload.pop(key, None)
-    payload[AUTORATER_DIMENSION_STATUS] = autorater_dimension_status(payload)
+    payload[VERIFIER_DIMENSION_STATUS] = verifier_dimension_status(payload)
     return VerificationRecord(
         payload=payload,
         complete=False,
@@ -928,7 +924,7 @@ def verify_prepared_result(
   )
 
 
-def run_autoraters(
+def run_verifiers(
     file_path: str,
     verifier_model: str,
     agent_type: str = "bare_harness_agent",
@@ -942,16 +938,16 @@ def run_autoraters(
   """Host-side: read a .json result file, run LLM scoring, write it back.
 
   Runs the rater suite ``votes`` times (majority voting; see
-  _run_autoraters_voting_inplace) and adds the aggregated autorater_* fields,
-  the per-pass ``autorater_votes`` list, a ``verifier_model`` stamp, and a
+  _run_verifiers_voting_inplace) and adds the aggregated verifier_* fields,
+  the per-pass ``verifier_vote_results`` list, a ``verifier_model`` stamp, and a
   ``scored_at`` timestamp. Verdicts are all-or-nothing: a failed or
-  partially-parseable vote persists only ``autorater_dimension_status``, not
+  partially-parseable vote persists only ``verifier_dimension_status``, not
   partial results/outcomes/votes/scored_at, so the file stays inputs_only and
   a later run re-votes from scratch. Idempotent on the
   rerun-with-same-rater path — fields get overwritten with fresh values.
   Returns False on a hard rater failure or unreadable input.
 
-  ``verifier_model`` is the rater used for autorater LLM calls. The
+  ``verifier_model`` is the rater used for verifier LLM calls. The
   ``user_simulator_model`` stamp on disk is written by
   ``save_inference_result`` during inference; scoring doesn't touch it.
   """

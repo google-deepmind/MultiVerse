@@ -139,13 +139,13 @@ class TestGenerateCsvHappyPath(unittest.TestCase):
           eval_dir,
           "00001_s1",
           "modelA",
-          autorater_dblevel_outcome=True,
+          verifier_dblevel_outcome=True,
       )
       _write_result_json(
           eval_dir,
           "00002_s2",
           "modelA",
-          autorater_dblevel_outcome=False,
+          verifier_dblevel_outcome=False,
       )
       with patch.object(generate_csv, "RESULTS_DIR", td):
         df = generate_csv.generate_csv("my-eval")
@@ -163,7 +163,7 @@ class TestGenerateCsvHappyPath(unittest.TestCase):
       # the outcome column exists (regex format details covered in
       # test_csv_report.py).
       self.assertEqual(
-          list(df["modelA_autorater_dblevel_outcome"]), [True, False]
+          list(df["modelA_verifier_dblevel_outcome"]), [True, False]
       )
 
   def test_skipped_skeleton_preserved(self):
@@ -191,22 +191,22 @@ class TestGenerateCsvHappyPath(unittest.TestCase):
           eval_dir,
           "00001_s1",
           "modelA",
-          autorater_dimension_status={
+          verifier_dimension_status={
               "dblevel": "scored",
               "inspection": "not_applicable",
               "rubrics": "scored",
           },
-          autorater_dblevel_outcome=True,
-          autorater_rubrics_outcome=False,
+          verifier_dblevel_outcome=True,
+          verifier_rubrics_outcome=False,
       )
       with patch.object(generate_csv, "RESULTS_DIR", td):
         df = generate_csv.generate_csv("status-eval")
 
     row = df.iloc[0]
-    self.assertEqual(row["modelA_autorater_dblevel_status"], "scored")
-    self.assertEqual(row["modelA_autorater_rubrics_status"], "scored")
+    self.assertEqual(row["modelA_verifier_dblevel_status"], "scored")
+    self.assertEqual(row["modelA_verifier_rubrics_status"], "scored")
     self.assertEqual(
-        json.loads(row["modelA_autorater_dimension_status"]),
+        json.loads(row["modelA_verifier_dimension_status"]),
         {
             "dblevel": "scored",
             "inspection": "not_applicable",
@@ -222,34 +222,34 @@ class TestGenerateCsvHappyPath(unittest.TestCase):
           "00001_hard-fail",
           "modelA",
           final_assertion_outcome=False,
-          autorater_dblevel_outcome=True,
+          verifier_dblevel_outcome=True,
       )
       _write_result_json(
           eval_dir,
           "00002_db-fail",
           "modelA",
-          autorater_dblevel_outcome=False,
+          verifier_dblevel_outcome=False,
       )
       _write_result_json(
           eval_dir,
           "00003_rubrics-fail",
           "modelA",
-          autorater_dblevel_outcome=True,
-          autorater_rubrics_outcome=False,
+          verifier_dblevel_outcome=True,
+          verifier_rubrics_outcome=False,
       )
       _write_result_json(
           eval_dir,
           "00004_inspection-fail",
           "modelA",
-          autorater_dblevel_outcome=True,
-          autorater_inspection_outcome=False,
+          verifier_dblevel_outcome=True,
+          verifier_inspection_outcome=False,
       )
       _write_result_json(
           eval_dir,
           "00005_agrees",
           "modelA",
-          autorater_dblevel_outcome=True,
-          autorater_inspection_outcome=True,
+          verifier_dblevel_outcome=True,
+          verifier_inspection_outcome=True,
       )
 
       with patch.object(generate_csv, "RESULTS_DIR", td):
@@ -331,21 +331,21 @@ class TestDblevelOutcomeDerivation(unittest.TestCase):
           eval_dir,
           "00001_stored",
           "m",
-          autorater_dblevel_result="reasoning\nEvaluation: CORRECT_CHANGES",
-          autorater_dblevel_outcome=False,
+          verifier_dblevel_result="reasoning\nEvaluation: CORRECT_CHANGES",
+          verifier_dblevel_outcome=False,
       )
       # no stored outcome: recompute from rater text
       _write_result_json(
           eval_dir,
           "00002_text_pass",
           "m",
-          autorater_dblevel_result="reasoning\nEvaluation: CORRECT_CHANGES",
+          verifier_dblevel_result="reasoning\nEvaluation: CORRECT_CHANGES",
       )
       _write_result_json(
           eval_dir,
           "00003_text_fail",
           "m",
-          autorater_dblevel_result="reasoning\nEvaluation: INCORRECT_CHANGES",
+          verifier_dblevel_result="reasoning\nEvaluation: INCORRECT_CHANGES",
       )
       # inputs-only: never scored — must stay NaN, not False
       _write_result_json(eval_dir, "00004_unscored", "m")
@@ -355,11 +355,11 @@ class TestDblevelOutcomeDerivation(unittest.TestCase):
           eval_dir,
           "00005_error_text",
           "m",
-          autorater_dblevel_result="ERROR: Database level evaluation timed out",
+          verifier_dblevel_result="ERROR: Database level evaluation timed out",
       )
 
       df = self._generate(td).set_index("sample_id")
-      col = "m_autorater_dblevel_outcome"
+      col = "m_verifier_dblevel_outcome"
       self.assertEqual(df.loc["00001_stored", col], False)
       self.assertEqual(df.loc["00002_text_pass", col], True)
       self.assertEqual(df.loc["00003_text_fail", col], False)
@@ -375,8 +375,8 @@ class TestDblevelOutcomeDerivation(unittest.TestCase):
           eval_dir,
           "00001_ok",
           "m",
-          autorater_inspection_result='{"responses_are_same": true}',
-          autorater_rubrics_result="Evaluation: SATISFIES_ALL_EXPECTATIONS",
+          verifier_inspection_result='{"responses_are_same": true}',
+          verifier_rubrics_result="Evaluation: SATISFIES_ALL_EXPECTATIONS",
       )
       # rater error text in place of a verdict (e.g. verifier timeout):
       # must be excluded (NaN), not an explicit fail
@@ -384,22 +384,22 @@ class TestDblevelOutcomeDerivation(unittest.TestCase):
           eval_dir,
           "00002_err",
           "m",
-          autorater_inspection_result=(
+          verifier_inspection_result=(
               "Gemini API call timed out after 240s for model x"
           ),
-          autorater_rubrics_result="LLM_API_ERROR",
+          verifier_rubrics_result="LLM_API_ERROR",
       )
 
       df = self._generate(td).set_index("sample_id")
       self.assertEqual(
-          df.loc["00001_ok", "m_autorater_inspection_outcome"], True
+          df.loc["00001_ok", "m_verifier_inspection_outcome"], True
       )
-      self.assertEqual(df.loc["00001_ok", "m_autorater_rubrics_outcome"], True)
+      self.assertEqual(df.loc["00001_ok", "m_verifier_rubrics_outcome"], True)
       self.assertTrue(
-          pd.isna(df.loc["00002_err", "m_autorater_inspection_outcome"])
+          pd.isna(df.loc["00002_err", "m_verifier_inspection_outcome"])
       )
       self.assertTrue(
-          pd.isna(df.loc["00002_err", "m_autorater_rubrics_outcome"])
+          pd.isna(df.loc["00002_err", "m_verifier_rubrics_outcome"])
       )
 
 
@@ -422,11 +422,11 @@ class TestMajorityVotingColumns(unittest.TestCase):
           eval_dir,
           "00000_voted",
           "modelA",
-          autorater_dblevel_result="rationale from pass 1",
-          autorater_dblevel_outcome=True,
-          autorater_rubrics_result="free-form rationale, no verdict tag",
-          autorater_rubrics_outcome=False,
-          autorater_votes=[
+          verifier_dblevel_result="rationale from pass 1",
+          verifier_dblevel_outcome=True,
+          verifier_rubrics_result="free-form rationale, no verdict tag",
+          verifier_rubrics_outcome=False,
+          verifier_vote_results=[
               {
                   "pass": 1,
                   "dblevel": {"result": "a", "outcome": True},
@@ -449,7 +449,7 @@ class TestMajorityVotingColumns(unittest.TestCase):
           eval_dir,
           "00001_no_votes",
           "modelA",
-          autorater_dblevel_result="Evaluation: CORRECT_CHANGES",
+          verifier_dblevel_result="Evaluation: CORRECT_CHANGES",
       )
       # Votes-only result: all vote evidence exists without the scalar
       # result/outcome fields.
@@ -457,7 +457,7 @@ class TestMajorityVotingColumns(unittest.TestCase):
           eval_dir,
           "00002_votes_only",
           "modelA",
-          autorater_votes=[
+          verifier_vote_results=[
               {
                   "pass": 1,
                   "dblevel": {"result": "a", "outcome": True},
@@ -482,18 +482,18 @@ class TestMajorityVotingColumns(unittest.TestCase):
     no_votes = df[df["sample_id"] == "00001_no_votes"].iloc[0]
     votes_only = df[df["sample_id"] == "00002_votes_only"].iloc[0]
 
-    self.assertEqual(voted["modelA_autorater_dblevel_votes"], "2/3")
-    self.assertEqual(voted["modelA_autorater_rubrics_votes"], "3/3")
-    self.assertEqual(voted["modelA_autorater_dblevel_outcome"], True)
+    self.assertEqual(voted["modelA_verifier_dblevel_votes"], "2/3")
+    self.assertEqual(voted["modelA_verifier_rubrics_votes"], "3/3")
+    self.assertEqual(voted["modelA_verifier_dblevel_outcome"], True)
     # Stored rubrics outcome wins although the representative text has no
     # parseable verdict (a re-parse of the text would give NaN).
-    self.assertEqual(voted["modelA_autorater_rubrics_outcome"], False)
+    self.assertEqual(voted["modelA_verifier_rubrics_outcome"], False)
 
     # Row without votes: outcome recomputed from text, tally absent.
-    self.assertEqual(no_votes["modelA_autorater_dblevel_outcome"], True)
-    self.assertTrue(pd.isna(no_votes["modelA_autorater_dblevel_votes"]))
+    self.assertEqual(no_votes["modelA_verifier_dblevel_outcome"], True)
+    self.assertTrue(pd.isna(no_votes["modelA_verifier_dblevel_votes"]))
 
-    self.assertEqual(votes_only["modelA_autorater_dblevel_outcome"], True)
-    self.assertEqual(votes_only["modelA_autorater_rubrics_outcome"], False)
-    self.assertEqual(votes_only["modelA_autorater_dblevel_votes"], "2/3")
-    self.assertEqual(votes_only["modelA_autorater_rubrics_votes"], "3/3")
+    self.assertEqual(votes_only["modelA_verifier_dblevel_outcome"], True)
+    self.assertEqual(votes_only["modelA_verifier_rubrics_outcome"], False)
+    self.assertEqual(votes_only["modelA_verifier_dblevel_votes"], "2/3")
+    self.assertEqual(votes_only["modelA_verifier_rubrics_votes"], "3/3")

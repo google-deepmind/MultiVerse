@@ -115,15 +115,15 @@ def _scored_payload(
       "model_name": model_name,
       "scored_at": "2026-08-09T00:00:00Z",
       "verifier_model": verifier_model,
-      "autorater_dimension_status": {
+      "verifier_dimension_status": {
           "dblevel": "scored",
           "inspection": "not_applicable",
           "rubrics": "not_applicable",
       },
-      "autorater_dblevel_result": "Evaluation: CORRECT_CHANGES",
-      "autorater_dblevel_outcome": True,
-      "autorater_dblevel_majority_pass": 1,
-      "autorater_votes": [
+      "verifier_dblevel_result": "Evaluation: CORRECT_CHANGES",
+      "verifier_dblevel_outcome": True,
+      "verifier_dblevel_majority_pass": 1,
+      "verifier_vote_results": [
           {
               "pass": ordinal,
               "dblevel": {
@@ -642,7 +642,7 @@ class TestOutcomeAccounting(unittest.TestCase):
           "action-model",
           {
               "model_logs": [{"type": "ai", "data": {"content": "x"}}],
-              "autorater_dimension_status": {"dblevel": "error"},
+              "verifier_dimension_status": {"dblevel": "error"},
           },
       )
       task.update({
@@ -3306,7 +3306,7 @@ class TestRunnerErrorReporting(unittest.TestCase):
     run_eval.assert_not_called()
     self.assertTrue(results_queue.empty())
 
-  @patch("multiverse.benchmark.worker._run_autoraters_on_host")
+  @patch("multiverse.benchmark.worker._run_verifiers_on_host")
   @patch("multiverse.benchmark.worker.run_docker_for_sample")
   @patch(
       "multiverse.benchmark.worker.build_harness_eval_runtime",
@@ -3323,7 +3323,7 @@ class TestRunnerErrorReporting(unittest.TestCase):
       stop_harness,
       _build_runtime,
       run_eval,
-      autoraters,
+      verifiers,
   ):
     event = threading.Event()
 
@@ -3360,7 +3360,7 @@ class TestRunnerErrorReporting(unittest.TestCase):
         shutdown_event=event,
     )
 
-    autoraters.assert_not_called()
+    verifiers.assert_not_called()
     stop_harness.assert_called_once_with(
         start_harness.return_value,
         log_dir=_publication_plan().stage_log_dir,
@@ -5538,7 +5538,7 @@ class TestUpdateRunSnapshot(unittest.TestCase):
         "sample_scoring_sha256": "a" * 64,
     }
     payload = _scored_payload(scoring_identity=expected)
-    payload.pop("autorater_votes")
+    payload.pop("verifier_vote_results")
     with tempfile.TemporaryDirectory() as tmpdir:
       result_path = os.path.join(tmpdir, "result.json")
       with open(result_path, "w", encoding="utf-8") as result_file:

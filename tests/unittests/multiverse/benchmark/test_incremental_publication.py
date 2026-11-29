@@ -117,15 +117,15 @@ def _write_completed_result(task):
       "final_assertion_outcome": True,
       "scored_at": "2026-09-19T12:00:00Z",
       "verifier_model": "verifier",
-      "autorater_dimension_status": {
+      "verifier_dimension_status": {
           "dblevel": "scored",
           "inspection": "not_applicable",
           "rubrics": "not_applicable",
       },
-      "autorater_dblevel_result": "Evaluation: CORRECT_CHANGES",
-      "autorater_dblevel_outcome": True,
-      "autorater_dblevel_majority_pass": 1,
-      "autorater_votes": [
+      "verifier_dblevel_result": "Evaluation: CORRECT_CHANGES",
+      "verifier_dblevel_outcome": True,
+      "verifier_dblevel_majority_pass": 1,
+      "verifier_vote_results": [
           {
               "pass": ordinal,
               "dblevel": {
@@ -406,7 +406,7 @@ def test_checkpoint_retains_existing_publication_rejections(
   if invalid == "scoring_identity":
     payload[SCORING_IDENTITY_FIELD] = {"schema_version": 0}
   elif invalid == "incomplete_votes":
-    payload["autorater_votes"].pop()
+    payload["verifier_vote_results"].pop()
   elif invalid == "worker_error":
     task["worker_status"] = "error"
     task["error_message"] = "worker failed before completing inference"

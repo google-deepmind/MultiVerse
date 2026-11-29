@@ -31,7 +31,7 @@ from multiverse.results.paths import latest_results_in_dir
 from multiverse.results.paths import run_timestamp_sort_key
 from multiverse.results.paths import split_result_filename
 from multiverse.results.persistence import atomic_write_json
-from multiverse.verification.score_outputs import AUTORATER_DIMS
+from multiverse.verification.score_outputs import VERIFIER_DIMS
 from multiverse.verification.verdicts import dblevel_outcome_from_result
 from multiverse.verification.verdicts import inspection_outcome_from_result
 from multiverse.verification.verdicts import rubrics_outcome_from_result
@@ -303,7 +303,7 @@ def _atomic_write_csv(result: pd.DataFrame, output_path: str) -> None:
 def _majority_outcome_from_votes(votes, dimension):
   """Return the strict majority outcome of one dimension's votes.
 
-  Used for a result that carries ``autorater_votes`` without the scalar
+  Used for a result that carries ``verifier_vote_results`` without the scalar
   majority field of the dimension. The votes are the primary evidence there;
   a tie or malformed/missing evidence remains unknown.
   """
@@ -349,9 +349,9 @@ def _write_scoring_disagreement_ledger(
     if _python_bool(record.get("skipped")) is True:
       continue
     hard = _python_bool(record.get("final_assertion_outcome"))
-    dblevel = _python_bool(record.get("autorater_dblevel_outcome"))
-    rubrics = _python_bool(record.get("autorater_rubrics_outcome"))
-    inspection = _python_bool(record.get("autorater_inspection_outcome"))
+    dblevel = _python_bool(record.get("verifier_dblevel_outcome"))
+    rubrics = _python_bool(record.get("verifier_rubrics_outcome"))
+    inspection = _python_bool(record.get("verifier_inspection_outcome"))
     disagreements = []
     if hard is False and dblevel is True:
       disagreements.append("hard_fail_db_pass")
@@ -573,14 +573,14 @@ def wide_summary_of_results(
   # Inspection and rubrics fields will not exist when the sample has no golden
   # answer / no developer instructions.
   def _stored_outcome_wins(dim, parser):
-    result_col = f"autorater_{dim}_result"
-    outcome_col = f"autorater_{dim}_outcome"
+    result_col = f"verifier_{dim}_result"
+    outcome_col = f"verifier_{dim}_outcome"
     if result_col in df.columns:
       recomputed = df[result_col].apply(_tri_state(parser))
     else:
       recomputed = pd.Series(np.nan, index=df.index)
-    if "autorater_votes" in df.columns:
-      from_votes = df["autorater_votes"].apply(
+    if "verifier_vote_results" in df.columns:
+      from_votes = df["verifier_vote_results"].apply(
           lambda votes: _majority_outcome_from_votes(votes, dim)
       )
       recomputed = from_votes.fillna(recomputed)
@@ -595,7 +595,7 @@ def wide_summary_of_results(
 
   # Vote tallies: "<votes agreeing with the majority>/<total parseable
   # votes>" per dimension (e.g. "2/3" = a split verdict worth inspecting),
-  # derived from the autorater_votes list majority-voting scoring writes.
+  # derived from the verifier_vote_results list majority-voting scoring writes.
   # NaN for rows without a votes list.
   def _vote_tally_fn(dim):
     def apply_fn(votes):
@@ -615,32 +615,32 @@ def wide_summary_of_results(
 
     return apply_fn
 
-  report_dims = list(AUTORATER_DIMS)
+  report_dims = list(VERIFIER_DIMS)
   for _dim in report_dims:
-    if "autorater_votes" in df.columns:
-      df[f"autorater_{_dim}_votes"] = df["autorater_votes"].apply(
+    if "verifier_vote_results" in df.columns:
+      df[f"verifier_{_dim}_votes"] = df["verifier_vote_results"].apply(
           _vote_tally_fn(_dim)
       )
     else:
-      df[f"autorater_{_dim}_votes"] = np.nan
+      df[f"verifier_{_dim}_votes"] = np.nan
 
   # Scoring persists one completion-status mapping per result:
   #   {"dblevel": "scored", "rubrics": "not_applicable", ...}
   # Flatten it for the wide CSV.  Scalar status columns are directly
   # inspectable and avoid relying on pandas' representation of dict cells.
   dimension_status = (
-      df["autorater_dimension_status"]
-      if "autorater_dimension_status" in df.columns
+      df["verifier_dimension_status"]
+      if "verifier_dimension_status" in df.columns
       else pd.Series(None, index=df.index)
   )
   for _dim in report_dims:
-    df[f"autorater_{_dim}_status"] = dimension_status.apply(
+    df[f"verifier_{_dim}_status"] = dimension_status.apply(
         lambda statuses, dim=_dim: (
             statuses.get(dim) if isinstance(statuses, dict) else np.nan
         )
     )
-  if "autorater_dimension_status" in df.columns:
-    df["autorater_dimension_status"] = dimension_status.apply(
+  if "verifier_dimension_status" in df.columns:
+    df["verifier_dimension_status"] = dimension_status.apply(
         lambda statuses: (
             json.dumps(statuses, sort_keys=True)
             if isinstance(statuses, dict)
@@ -689,25 +689,25 @@ def wide_summary_of_results(
       "verifier_model",
       "user_simulator_model",
       "scored_at",
-      "autorater_dimension_status",
+      "verifier_dimension_status",
       "setup_errors",
       "final_assertion_outcome",
       "final_assertion_errors",
-      "autorater_dblevel_outcome",
-      "autorater_dblevel_result",
-      "autorater_dblevel_error",
-      "autorater_dblevel_votes",
-      "autorater_dblevel_status",
-      "autorater_inspection_outcome",
-      "autorater_inspection_result",
-      "autorater_inspection_error",
-      "autorater_inspection_votes",
-      "autorater_inspection_status",
-      "autorater_rubrics_outcome",
-      "autorater_rubrics_result",
-      "autorater_rubrics_error",
-      "autorater_rubrics_votes",
-      "autorater_rubrics_status",
+      "verifier_dblevel_outcome",
+      "verifier_dblevel_result",
+      "verifier_dblevel_error",
+      "verifier_dblevel_votes",
+      "verifier_dblevel_status",
+      "verifier_inspection_outcome",
+      "verifier_inspection_result",
+      "verifier_inspection_error",
+      "verifier_inspection_votes",
+      "verifier_inspection_status",
+      "verifier_rubrics_outcome",
+      "verifier_rubrics_result",
+      "verifier_rubrics_error",
+      "verifier_rubrics_votes",
+      "verifier_rubrics_status",
       "assertion_code",
       "assertion_failing_line",
       "reference_response",

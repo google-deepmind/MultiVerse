@@ -27,7 +27,7 @@ from multiverse.exceptions import ScoreableModelError
 from multiverse.verification import context_fallback as bounded
 from multiverse.verification import requirement_fallback as focused
 from multiverse.verification.instruction_following import InstructionFollowingEvaluator
-from multiverse.verification.scoring import _run_autoraters_voting_inplace
+from multiverse.verification.scoring import _run_verifiers_voting_inplace
 from multiverse.verification.scoring import validate_scoring_stamp
 from multiverse.verification.verdicts import rubrics_outcome_from_result
 
@@ -371,27 +371,29 @@ def test_and_is_inside_each_vote_not_after_per_requirement_majorities():
   def vote(payload, *args, **kwargs):
     result, _ = run(next(decisions))
     payload.update(
-        autorater_dblevel_result="Evaluation: CORRECT_CHANGES",
-        autorater_dblevel_outcome=True,
-        autorater_rubrics_result=result.result,
-        autorater_rubrics_outcome=result.metadata["outcome"],
-        autorater_context_fallback={
+        verifier_dblevel_result="Evaluation: CORRECT_CHANGES",
+        verifier_dblevel_outcome=True,
+        verifier_rubrics_result=result.result,
+        verifier_rubrics_outcome=result.metadata["outcome"],
+        verifier_context_fallback={
             "rubrics": {**result.metadata, "trigger": "context_limit"}
         },
     )
     return True
 
   with patch(
-      "multiverse.verification.scoring._run_autoraters_inplace",
+      "multiverse.verification.scoring._run_verifiers_inplace",
       side_effect=vote,
   ):
-    assert _run_autoraters_voting_inplace(data, MODEL, evaluator_model=MODEL)
-  assert [vote["rubrics"]["outcome"] for vote in data["autorater_votes"]] == [
+    assert _run_verifiers_voting_inplace(data, MODEL, evaluator_model=MODEL)
+  assert [
+      vote["rubrics"]["outcome"] for vote in data["verifier_vote_results"]
+  ] == [
       False,
       False,
       True,
   ]
-  assert data["autorater_rubrics_outcome"] is False
+  assert data["verifier_rubrics_outcome"] is False
   data.update(verifier_model=MODEL, scored_at="2026-10-24T00:00:00Z")
   assert validate_scoring_stamp(data, declared_verifier_votes=3) == (True, "")
   changed = deepcopy(data)
@@ -403,9 +405,9 @@ def test_and_is_inside_each_vote_not_after_per_requirement_majorities():
   changed["developer_instructions"] = changed["developer_instructions"][0]
   assert not validate_scoring_stamp(changed, declared_verifier_votes=3)[0]
   changed = deepcopy(data)
-  changed["autorater_context_fallback"]["passes"][0]["dimensions"][
-      "rubrics"
-  ] = data["autorater_context_fallback"]["passes"][2]["dimensions"]["rubrics"]
+  changed["verifier_context_fallback"]["passes"][0]["dimensions"]["rubrics"] = (
+      data["verifier_context_fallback"]["passes"][2]["dimensions"]["rubrics"]
+  )
   assert not validate_scoring_stamp(changed, declared_verifier_votes=3)[0]
 
 

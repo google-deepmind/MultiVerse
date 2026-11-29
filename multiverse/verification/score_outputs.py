@@ -20,43 +20,43 @@ from typing import Dict
 
 from multiverse.results.persistence import atomic_write_json
 
-AUTORATER_MARKER = "scored_at"
-AUTORATER_DIMENSION_STATUS = "autorater_dimension_status"
+VERIFIER_MARKER = "scored_at"
+VERIFIER_DIMENSION_STATUS = "verifier_dimension_status"
 DIMENSION_SCORED = "scored"
 DIMENSION_NOT_APPLICABLE = "not_applicable"
 DIMENSION_ERROR = "error"
 
-AUTORATER_DIMS = ("dblevel", "inspection", "rubrics")
+VERIFIER_DIMS = ("dblevel", "inspection", "rubrics")
 
-AUTORATER_OUTPUT_KEYS = tuple(
-    f"autorater_{dim}_{suffix}"
-    for dim in AUTORATER_DIMS
+VERIFIER_OUTPUT_KEYS = tuple(
+    f"verifier_{dim}_{suffix}"
+    for dim in VERIFIER_DIMS
     for suffix in ("result", "outcome", "error", "majority_pass")
 ) + (
-    "autorater_votes",
-    "autorater_context_fallback",
+    "verifier_vote_results",
+    "verifier_context_fallback",
     "verifier_model",
     "verifier_token_usage",
-    AUTORATER_MARKER,
-    AUTORATER_DIMENSION_STATUS,
+    VERIFIER_MARKER,
+    VERIFIER_DIMENSION_STATUS,
 )
 
 
-def has_autorater_outputs(eval_data: Dict[str, Any]) -> bool:
+def has_verifier_outputs(eval_data: Dict[str, Any]) -> bool:
   """Whether a result contains completed score outputs."""
-  if eval_data.get(AUTORATER_MARKER):
+  if eval_data.get(VERIFIER_MARKER):
     return True
-  return bool(eval_data.get("autorater_dblevel_result")) or bool(
-      eval_data.get("autorater_rubrics_result")
+  return bool(eval_data.get("verifier_dblevel_result")) or bool(
+      eval_data.get("verifier_rubrics_result")
   )
 
 
-def has_any_autorater_output_fields(eval_data: Dict[str, Any]) -> bool:
+def has_any_verifier_output_fields(eval_data: Dict[str, Any]) -> bool:
   """Whether any field owned by a scoring pass remains in the payload."""
-  return any(key in eval_data for key in AUTORATER_OUTPUT_KEYS)
+  return any(key in eval_data for key in VERIFIER_OUTPUT_KEYS)
 
 
-def strip_autorater_outputs(file_path: str) -> bool:
+def strip_verifier_outputs(file_path: str) -> bool:
   """Atomically remove prior verifier outputs from one result copy."""
   try:
     with open(file_path, "r") as file:
@@ -64,9 +64,9 @@ def strip_autorater_outputs(file_path: str) -> bool:
   except (OSError, json.JSONDecodeError) as error:
     print(f"Warning: could not read {file_path} for score cleanup: {error}")
     return False
-  if not has_any_autorater_output_fields(eval_data):
+  if not has_any_verifier_output_fields(eval_data):
     return False
-  for key in AUTORATER_OUTPUT_KEYS:
+  for key in VERIFIER_OUTPUT_KEYS:
     eval_data.pop(key, None)
   try:
     atomic_write_json(file_path, eval_data)

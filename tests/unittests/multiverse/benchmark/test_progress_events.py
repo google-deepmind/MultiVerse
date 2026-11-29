@@ -81,15 +81,15 @@ def _result(sample_id: str, **changes) -> dict:
       "scored_at": "2026-07-27T00:00:00Z",
       "verifier_model": "verifier",
       "final_assertion_outcome": True,
-      "autorater_dimension_status": {
+      "verifier_dimension_status": {
           "dblevel": "scored",
           "inspection": "not_applicable",
           "rubrics": "not_applicable",
       },
-      "autorater_dblevel_result": "Evaluation: CORRECT_CHANGES",
-      "autorater_dblevel_outcome": True,
-      "autorater_dblevel_majority_pass": 1,
-      "autorater_votes": [
+      "verifier_dblevel_result": "Evaluation: CORRECT_CHANGES",
+      "verifier_dblevel_outcome": True,
+      "verifier_dblevel_majority_pass": 1,
+      "verifier_vote_results": [
           {
               "pass": ordinal,
               "dblevel": {
@@ -139,33 +139,33 @@ _VERDICT_CASES = {
         {"final_assertion": False, "db_state": True},
     ),
     "db_state_fails": (
-        {"autorater_dblevel_outcome": False},
+        {"verifier_dblevel_outcome": False},
         False,
         {"final_assertion": True, "db_state": False},
     ),
     "inspection_fails": (
         {
-            "autorater_dimension_status": _status(inspection="scored"),
-            "autorater_inspection_outcome": False,
+            "verifier_dimension_status": _status(inspection="scored"),
+            "verifier_inspection_outcome": False,
         },
         False,
         {"final_assertion": True, "db_state": True, "inspection": False},
     ),
     "rubric_passes": (
         {
-            "autorater_dimension_status": _status(rubrics="scored"),
-            "autorater_rubrics_outcome": True,
+            "verifier_dimension_status": _status(rubrics="scored"),
+            "verifier_rubrics_outcome": True,
         },
         True,
         {"final_assertion": True, "db_state": True, "rubric": True},
     ),
     "all_four_pass": (
         {
-            "autorater_dimension_status": _status(
+            "verifier_dimension_status": _status(
                 inspection="scored", rubrics="scored"
             ),
-            "autorater_inspection_outcome": True,
-            "autorater_rubrics_outcome": True,
+            "verifier_inspection_outcome": True,
+            "verifier_rubrics_outcome": True,
         },
         True,
         {
@@ -177,11 +177,11 @@ _VERDICT_CASES = {
     ),
     "rubric_fails_after_three_passes": (
         {
-            "autorater_dimension_status": _status(
+            "verifier_dimension_status": _status(
                 inspection="scored", rubrics="scored"
             ),
-            "autorater_inspection_outcome": True,
-            "autorater_rubrics_outcome": False,
+            "verifier_inspection_outcome": True,
+            "verifier_rubrics_outcome": False,
         },
         False,
         {
@@ -197,7 +197,7 @@ _VERDICT_CASES = {
         {},
     ),
     "a_check_ended_with_an_error": (
-        {"autorater_dimension_status": _status(rubrics="error")},
+        {"verifier_dimension_status": _status(rubrics="error")},
         None,
         {},
     ),

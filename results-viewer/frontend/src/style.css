@@ -441,7 +441,7 @@ main.has-detail .list-panel {
     align-items: center;
     justify-content: center;
 }
-.autorater-pip-stack {
+.verifier-pip-stack {
     display: flex;
     flex-direction: column;
     gap: 2px;
@@ -462,7 +462,7 @@ main.has-detail .list-panel {
     margin-right: 0;
     margin-top: 3px;
 }
-.autorater-pip {
+.verifier-pip {
     width: 10px;
     height: 5px;
     border-radius: 2px;
@@ -474,7 +474,7 @@ main.has-detail .list-panel {
 .pip-null    { background-color: rgba(255, 255, 255, 0.12); }
 .pip-skipped { background-color: rgba(255, 152, 0, 0.3); }
 .pip-harness { background-color: #c62828; }          /* red — harness/infra error */
-.pip-error {                                         /* red with ! — auto-rater threw exception */
+.pip-error {                                         /* red with ! — verifier threw exception */
     background-color: #ef5350;
     position: relative;
     height: 8px;                                     /* slightly taller to fit marker */
@@ -720,7 +720,7 @@ main.has-detail .list-panel {
     margin: 0;
 }
 
-/* Autorater filter badge count */
+/* Verifier filter badge count */
 .filter-badge {
     display: inline-block;
     background: var(--primary);

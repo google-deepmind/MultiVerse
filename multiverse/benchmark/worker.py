@@ -87,9 +87,9 @@ from multiverse.results.scoring_failure import ScoringFailure
 from multiverse.tool_server.filesystem import FILESYSTEM_PRODUCERS
 from multiverse.utils.secure_output import redact_credential_text
 from multiverse.utils.utc_time import utc_now
-from multiverse.verification.score_outputs import has_any_autorater_output_fields
-from multiverse.verification.score_outputs import strip_autorater_outputs
-from multiverse.verification.scoring import run_autoraters
+from multiverse.verification.score_outputs import has_any_verifier_output_fields
+from multiverse.verification.score_outputs import strip_verifier_outputs
+from multiverse.verification.scoring import run_verifiers
 from multiverse.verification.scoring import ScoringCancelledError
 
 logger = logging.getLogger(__name__)
@@ -204,12 +204,12 @@ def _run_assertion_recheck_in_container(
 
 
 def _strip_scores_from_copy(result_path: str) -> None:
-  """Remove prior autorater output from the private copy only."""
-  strip_autorater_outputs(result_path)
+  """Remove prior verifier output from the private copy only."""
+  strip_verifier_outputs(result_path)
   with open(result_path, "r", encoding="utf-8") as result_file:
     result = json.load(result_file)
-  if not isinstance(result, dict) or has_any_autorater_output_fields(result):
-    raise RuntimeError("old autorater output remains in copied result")
+  if not isinstance(result, dict) or has_any_verifier_output_fields(result):
+    raise RuntimeError("old verifier output remains in copied result")
 
 
 def _openclaw_host_projection_context(
@@ -900,7 +900,7 @@ def _write_skeleton_result(
   )
 
   # Inputs-only skeleton — host-side scoring is skipped for skipped:True
-  # samples by run_autoraters's guard, so we omit autorater_* fields.
+  # samples by run_verifiers's guard, so we omit verifier_* fields.
   skeleton = {
       RESULT_SCHEMA_VERSION_FIELD: RESULT_SCHEMA_VERSION,
       "sample_id": sample_id,
@@ -942,7 +942,7 @@ def _write_skeleton_result(
     return False
 
 
-def _run_autoraters_on_host(
+def _run_verifiers_on_host(
     eval_name: str,
     sample_id: str,
     verifier_model: Optional[str],
@@ -957,7 +957,7 @@ def _run_autoraters_on_host(
   The .json is expected to exist (either freshly written by the container's
   save_inference_result, or from a prior run for --score /
   --force_score paths). Skipped samples short-circuit inside
-  run_autoraters.
+  run_verifiers.
   """
   # Latest-run-wins: score the newest result for this sample (the one the
   # container just wrote on the inference path; the most recent prior run on
@@ -976,7 +976,7 @@ def _run_autoraters_on_host(
     )
   failure_details: dict = {}
   try:
-    ok = run_autoraters(
+    ok = run_verifiers(
         result_path,
         verifier_model=verifier_model,
         agent_type=agent_type,
@@ -1241,7 +1241,7 @@ def run_task_worker(
 
         # Score the .json on the host. Skipped for samples whose inference
         # just failed (skeleton written above) — they have skipped=True and
-        # run_autoraters short-circuits. We also skip the host-side
+        # run_verifiers short-circuits. We also skip the host-side
         # scoring print/queue path so we don't double-report the error.
         if inference_ok:
           _raise_if_shutdown_requested(shutdown_event)
@@ -1304,7 +1304,7 @@ def run_task_worker(
           )
           if on_task_scoring is not None:
             on_task_scoring(sample_id, action_model)
-          scored, score_err, scorer_failure = _run_autoraters_on_host(
+          scored, score_err, scorer_failure = _run_verifiers_on_host(
               eval_name,
               sample_id,
               verifier_model,

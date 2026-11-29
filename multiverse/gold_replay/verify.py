@@ -48,7 +48,7 @@ def load_inputs(path):
 def joint_outcome(payload, dimensions):
   """Return None for unresolved evidence; never treat missing scores as pass."""
   values = [payload.get("final_assertion_outcome")]
-  values += [payload.get(f"autorater_{dim}_outcome") for dim in dimensions]
+  values += [payload.get(f"verifier_{dim}_outcome") for dim in dimensions]
   if any(type(value) is not bool for value in values):
     return None
   return all(values)
@@ -68,7 +68,7 @@ def main(argv=None):
   from multiverse.verification import scoring
 
   payload, digest = load_inputs(args.input)
-  dimensions = scoring.expected_autorater_dimensions(payload)
+  dimensions = scoring.expected_verifier_dimensions(payload)
   summary = {
       "sample_id": payload.get("sample_id"),
       "executed": False,

@@ -237,12 +237,12 @@ def test_canary_of_a_result_record_stays_out_of_verifier_requests(monkeypatch):
     monkeypatch.setattr(module, "get_text_from_response", lambda text: text)
   monkeypatch.setattr(evaluator.EnvConfig, "load", lambda _path: None)
 
-  scored = scoring._run_autoraters_inplace(result, "model", "verifier")
+  scored = scoring._run_verifiers_inplace(result, "model", "verifier")
 
   assert scored is True
-  assert result["autorater_dblevel_outcome"] is True
-  assert result["autorater_inspection_outcome"] is True
-  assert result["autorater_rubrics_outcome"] is True
+  assert result["verifier_dblevel_outcome"] is True
+  assert result["verifier_inspection_outcome"] is True
+  assert result["verifier_rubrics_outcome"] is True
   # One request per verifier, each with the task text and without the canary.
   assert len(requests) == 3
   assert all("Send the update" in request for request in requests)

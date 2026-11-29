@@ -126,7 +126,7 @@ export default function SampleRow({ sample, visibleModels, csvData, modelsMeta, 
 
     const pips = pipData.map(({ ar, pipClass, split, resultText }) => (
       <span key={ar.metric} className={`sample-score-chip${split ? ' sample-score-chip--split' : ''}`} title={`${ar.label}: ${resultText}`}>
-        <span className={`autorater-pip ${pipClass}`} />
+        <span className={`verifier-pip ${pipClass}`} />
         <span>{ar.label}</span>
         {split && <span className="sample-score-tally">{split.agree}/{split.total}</span>}
       </span>
@@ -138,7 +138,7 @@ export default function SampleRow({ sample, visibleModels, csvData, modelsMeta, 
         <span className="sample-model-label" aria-hidden="true">{meta?.model_name || m}</span>
         {meta?.eval_name && <span className="sample-model-eval" aria-hidden="true">{meta.eval_name}</span>}
         <span className="sample-model-scores" aria-hidden="true">
-          <span className="autorater-pip-stack">
+          <span className="verifier-pip-stack">
             {pips}
             {/* How the run ended when it did not complete, named in words:
                 the icon alone does not say it. */}

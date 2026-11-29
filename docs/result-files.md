@@ -127,9 +127,9 @@ version of the format described here (currently `1`).
 | `gold_final` | The initial state with the reference changes applied |
 | **Scores** | |
 | `final_assertion_outcome`, `final_assertion_errors`, `assertion_failing_line`, `setup_errors` | The verdict of the final assertions and, when they fail, why |
-| `autorater_dimension_status` | For each verifier: `scored`, `not_applicable` or `error` |
-| `autorater_votes` | Every pass of every verifier, with its verdict and rationale |
-| `autorater_<verifier>_outcome`, `_result`, `_majority_pass` | The majority verdict of one verifier, the rationale of the pass that represents it, and the number of that pass |
+| `verifier_dimension_status` | For each verifier: `scored`, `not_applicable` or `error` |
+| `verifier_vote_results` | Every pass of every verifier, with its verdict and rationale |
+| `verifier_<verifier>_outcome`, `_result`, `_majority_pass` | The majority verdict of one verifier, the rationale of the pass that represents it, and the number of that pass |
 
 The verifier names in these fields are `dblevel` (database changes against the
 reference changes), `inspection` (final response against the reference

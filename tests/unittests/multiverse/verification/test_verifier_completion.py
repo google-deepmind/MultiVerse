@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Regression tests for deterministic autorater completion semantics."""
+"""Regression tests for deterministic verifier completion semantics."""
 
 from datetime import date
 import json
@@ -31,17 +31,17 @@ from multiverse.verification.evaluator import _collapse_shared_database_alias_en
 from multiverse.verification.evaluator import _project_list_changes_for_verifier
 from multiverse.verification.evaluator import Evaluator
 from multiverse.verification.evaluator import format_database_diff_for_verifier
-from multiverse.verification.score_outputs import AUTORATER_DIMENSION_STATUS
-from multiverse.verification.score_outputs import AUTORATER_MARKER
 from multiverse.verification.score_outputs import DIMENSION_ERROR
 from multiverse.verification.score_outputs import DIMENSION_NOT_APPLICABLE
 from multiverse.verification.score_outputs import DIMENSION_SCORED
-from multiverse.verification.score_outputs import has_autorater_outputs
-from multiverse.verification.scoring import _run_autoraters_inplace
-from multiverse.verification.scoring import _run_autoraters_voting_inplace
-from multiverse.verification.scoring import autorater_dimension_status
-from multiverse.verification.scoring import expected_autorater_dimensions
-from multiverse.verification.scoring import run_autoraters
+from multiverse.verification.score_outputs import has_verifier_outputs
+from multiverse.verification.score_outputs import VERIFIER_DIMENSION_STATUS
+from multiverse.verification.score_outputs import VERIFIER_MARKER
+from multiverse.verification.scoring import _run_verifiers_inplace
+from multiverse.verification.scoring import _run_verifiers_voting_inplace
+from multiverse.verification.scoring import expected_verifier_dimensions
+from multiverse.verification.scoring import run_verifiers
+from multiverse.verification.scoring import verifier_dimension_status
 
 
 def _applicable_rubric():
@@ -56,11 +56,11 @@ def _applicable_rubric():
 def _scored_pass(include_rubrics=False):
 
   def populate(eval_data, *args, **kwargs):
-    eval_data["autorater_dblevel_result"] = "db rationale"
-    eval_data["autorater_dblevel_outcome"] = True
+    eval_data["verifier_dblevel_result"] = "db rationale"
+    eval_data["verifier_dblevel_outcome"] = True
     if include_rubrics:
-      eval_data["autorater_rubrics_result"] = "rubric rationale"
-      eval_data["autorater_rubrics_outcome"] = True
+      eval_data["verifier_rubrics_result"] = "rubric rationale"
+      eval_data["verifier_rubrics_outcome"] = True
     return True
 
   return populate
@@ -115,11 +115,11 @@ def test_votes_reuse_computed_diff_with_fresh_evaluators(retry_first_vote):
           wraps=DiffCalculator.calculate_database_diff,
       ) as diff,
   ):
-    assert _run_autoraters_voting_inplace(data, "m")
+    assert _run_verifiers_voting_inplace(data, "m")
 
   diff.assert_called_once_with({"value": 1}, {"value": 2})
   assert len(evaluators) == 3 + retry_first_vote
-  assert len(data["autorater_votes"]) == 3
+  assert len(data["verifier_vote_results"]) == 3
   assert json.loads(data["db_diff"]) == expected_diff
   for evaluator in evaluators:
     call = evaluator._run_database_evaluation_with_timeout
@@ -133,8 +133,8 @@ class _DatabasePassEvaluator:
 
   def evaluate_model_data(self, model_data, *, model_diff=None):
     return {
-        "autorater_dblevel_result": "Evaluation: CORRECT_CHANGES",
-        "autorater_dblevel_outcome": True,
+        "verifier_dblevel_result": "Evaluation: CORRECT_CHANGES",
+        "verifier_dblevel_outcome": True,
     }
 
 
@@ -150,7 +150,7 @@ class _DatabaseContextLimitEvaluator:
 
   def evaluate_model_data(self, model_data, *, model_diff=None):
     return {
-        "autorater_dblevel_result": (
+        "verifier_dblevel_result": (
             "Error: Database exceeds the maximum number of tokens allowed"
             " for evaluation"
         )
@@ -673,10 +673,10 @@ def test_context_limit_is_typed_unresolved_not_a_false_verdict():
           return_value=_DatabaseContextLimitEvaluator(),
       ),
   ):
-    assert not _run_autoraters_inplace(data, "m", failure_details=failure)
+    assert not _run_verifiers_inplace(data, "m", failure_details=failure)
 
   assert failure == _DatabaseContextLimitEvaluator._unresolved_failure
-  assert "autorater_dblevel_outcome" not in data
+  assert "verifier_dblevel_outcome" not in data
 
 
 def test_openrouter_verifier_401_records_typed_unresolved_provider():
@@ -719,14 +719,14 @@ def test_empty_database_verifier_response_is_not_retried_outside_policy():
 
 def test_expected_dimensions_are_input_driven():
   base = {"query": "q"}
-  assert expected_autorater_dimensions(base) == ("dblevel",)
+  assert expected_verifier_dimensions(base) == ("dblevel",)
 
   with_optional = {
       **base,
       **_applicable_rubric(),
       "reference_response": "gold",
   }
-  assert expected_autorater_dimensions(with_optional) == (
+  assert expected_verifier_dimensions(with_optional) == (
       "dblevel",
       "inspection",
       "rubrics",
@@ -747,7 +747,7 @@ def test_expected_dimensions_are_input_driven():
           },
       ],
   }
-  assert expected_autorater_dimensions(non_applicable) == ("dblevel",)
+  assert expected_verifier_dimensions(non_applicable) == ("dblevel",)
 
   implicit_applicable = {
       **base,
@@ -755,7 +755,7 @@ def test_expected_dimensions_are_input_driven():
           {"rubrics": [{"rubric": "applicable by default"}]}
       ],
   }
-  assert expected_autorater_dimensions(implicit_applicable) == (
+  assert expected_verifier_dimensions(implicit_applicable) == (
       "dblevel",
       "rubrics",
   )
@@ -763,7 +763,7 @@ def test_expected_dimensions_are_input_driven():
 
 def test_missing_applicable_output_is_error_not_na():
   data = {"query": "q", **_applicable_rubric()}
-  assert autorater_dimension_status(data) == {
+  assert verifier_dimension_status(data) == {
       "dblevel": DIMENSION_ERROR,
       "inspection": DIMENSION_NOT_APPLICABLE,
       "rubrics": DIMENSION_ERROR,
@@ -773,17 +773,17 @@ def test_missing_applicable_output_is_error_not_na():
 def test_voting_rejects_rubric_absent_from_every_vote():
   data = {"query": "q", **_applicable_rubric()}
   with patch(
-      "multiverse.verification.scoring._run_autoraters_inplace",
+      "multiverse.verification.scoring._run_verifiers_inplace",
       side_effect=_dispatch([_scored_pass(), _scored_pass(), _scored_pass()]),
   ):
-    ok = _run_autoraters_voting_inplace(data, "m")
+    ok = _run_verifiers_voting_inplace(data, "m")
 
   assert not ok
-  assert data[AUTORATER_DIMENSION_STATUS]["dblevel"] == DIMENSION_ERROR
-  assert data[AUTORATER_DIMENSION_STATUS]["rubrics"] == DIMENSION_ERROR
-  assert "autorater_dblevel_outcome" not in data
-  assert "autorater_votes" not in data
-  assert AUTORATER_MARKER not in data
+  assert data[VERIFIER_DIMENSION_STATUS]["dblevel"] == DIMENSION_ERROR
+  assert data[VERIFIER_DIMENSION_STATUS]["rubrics"] == DIMENSION_ERROR
+  assert "verifier_dblevel_outcome" not in data
+  assert "verifier_vote_results" not in data
+  assert VERIFIER_MARKER not in data
 
 
 def test_valid_task_without_applicable_rubric_scores_with_explicit_na():
@@ -794,13 +794,13 @@ def test_valid_task_without_applicable_rubric_scores_with_explicit_na():
       ],
   }
   with patch(
-      "multiverse.verification.scoring._run_autoraters_inplace",
+      "multiverse.verification.scoring._run_verifiers_inplace",
       side_effect=_dispatch([_scored_pass(), _scored_pass(), _scored_pass()]),
   ):
-    ok = _run_autoraters_voting_inplace(data, "m")
+    ok = _run_verifiers_voting_inplace(data, "m")
 
   assert ok
-  assert data[AUTORATER_DIMENSION_STATUS] == {
+  assert data[VERIFIER_DIMENSION_STATUS] == {
       "dblevel": DIMENSION_SCORED,
       "inspection": DIMENSION_NOT_APPLICABLE,
       "rubrics": DIMENSION_NOT_APPLICABLE,
@@ -827,7 +827,7 @@ def test_single_pass_does_not_call_rubric_rater_when_not_applicable():
           "multiverse.verification.scoring.evaluate_instruction_following_rubrics"
       ) as mock_rubric,
   ):
-    assert _run_autoraters_inplace(data, "m")
+    assert _run_verifiers_inplace(data, "m")
   mock_rubric.assert_not_called()
 
 
@@ -850,7 +850,7 @@ def test_single_pass_rejects_missing_applicable_rubric_verdict():
           return_value=(None, True),
       ),
   ):
-    assert not _run_autoraters_inplace(data, "m")
+    assert not _run_verifiers_inplace(data, "m")
 
 
 def test_failed_scoring_persists_status_only_and_retries_scoring():
@@ -868,18 +868,18 @@ def test_failed_scoring_persists_status_only_and_retries_scoring():
       json.dump(payload, f)
 
     with patch(
-        "multiverse.verification.scoring._run_autoraters_inplace",
+        "multiverse.verification.scoring._run_verifiers_inplace",
         side_effect=_dispatch([_scored_pass(), _scored_pass(), _scored_pass()]),
     ):
-      assert not run_autoraters(path, verifier_model="rater")
+      assert not run_verifiers(path, verifier_model="rater")
 
     with open(path) as f:
       saved = json.load(f)
 
-  assert saved[AUTORATER_DIMENSION_STATUS]["rubrics"] == DIMENSION_ERROR
-  assert not has_autorater_outputs(saved)
+  assert saved[VERIFIER_DIMENSION_STATUS]["rubrics"] == DIMENSION_ERROR
+  assert not has_verifier_outputs(saved)
   assert not any(
-      key.startswith("autorater_") and key != AUTORATER_DIMENSION_STATUS
+      key.startswith("verifier_") and key != VERIFIER_DIMENSION_STATUS
       for key in saved
   )
   assert classify_result_state(saved) == "inputs_only"
@@ -888,7 +888,7 @@ def test_failed_scoring_persists_status_only_and_retries_scoring():
 def test_scored_file_without_parsed_outcome_is_not_reusable():
   incomplete = {
       "scored_at": "2026-07-01T00:00:00Z",
-      "autorater_dblevel_result": "rationale without parsed outcome",
+      "verifier_dblevel_result": "rationale without parsed outcome",
       "final_assertion_outcome": False,
       "model_logs": [{"type": "ai", "data": {"content": "attempt"}}],
   }
@@ -896,7 +896,7 @@ def test_scored_file_without_parsed_outcome_is_not_reusable():
 
   complete = {
       **incomplete,
-      "autorater_dblevel_outcome": False,
+      "verifier_dblevel_outcome": False,
   }
   assert classify_result_state(complete) == "scored"
   assert (
@@ -922,18 +922,18 @@ def test_unexpected_scorer_exception_persists_retryable_status_only():
 
     failure = {}
     with patch(
-        "multiverse.verification.scoring._run_autoraters_voting_inplace",
+        "multiverse.verification.scoring._run_verifiers_voting_inplace",
         side_effect=RuntimeError("model factory unavailable"),
     ):
-      assert not run_autoraters(
+      assert not run_verifiers(
           path, verifier_model="rater", failure_details=failure
       )
 
     with open(path) as f:
       saved = json.load(f)
 
-  assert saved[AUTORATER_DIMENSION_STATUS]["dblevel"] == DIMENSION_ERROR
-  assert not has_autorater_outputs(saved)
+  assert saved[VERIFIER_DIMENSION_STATUS]["dblevel"] == DIMENSION_ERROR
+  assert not has_verifier_outputs(saved)
   assert classify_result_state(saved) == "inputs_only"
   assert failure == {
       "error_kind": "scorer_exception",

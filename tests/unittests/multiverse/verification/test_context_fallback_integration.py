@@ -29,8 +29,8 @@ from multiverse.verification.evaluator import Evaluator
 from multiverse.verification.evaluator import SimplePromptTemplate
 from multiverse.verification.instruction_following import InstructionFollowingEvaluator
 from multiverse.verification.prompts import DATABASE_STATE_VERIFIER_PROMPT
-from multiverse.verification.score_outputs import AUTORATER_OUTPUT_KEYS
-from multiverse.verification.scoring import _run_autoraters_voting_inplace
+from multiverse.verification.score_outputs import VERIFIER_OUTPUT_KEYS
+from multiverse.verification.scoring import _run_verifiers_voting_inplace
 from multiverse.verification.scoring import ScoringCancelledError
 from multiverse.verification.scoring import validate_scoring_stamp
 
@@ -307,20 +307,20 @@ def test_three_fallback_votes_keep_normal_inspection_and_strict_vote_shape():
           side_effect=[_fallback(CORRECT + f"\nVote {i}") for i in range(3)],
       ) as fallback,
   ):
-    assert _run_autoraters_voting_inplace(data, MODEL, evaluator_model=MODEL)
+    assert _run_verifiers_voting_inplace(data, MODEL, evaluator_model=MODEL)
   assert fallback.call_count == 3
   assert direct.call_count == 6
-  for vote in data["autorater_votes"]:
+  for vote in data["verifier_vote_results"]:
     assert set(vote) == {"pass", "dblevel", "inspection"}
     assert set(vote["dblevel"]) == {"result", "outcome"}
-  assert [p["pass"] for p in data["autorater_context_fallback"]["passes"]] == [
+  assert [p["pass"] for p in data["verifier_context_fallback"]["passes"]] == [
       1,
       2,
       3,
   ]
   assert all(
       set(p["dimensions"]) == {"dblevel"}
-      for p in data["autorater_context_fallback"]["passes"]
+      for p in data["verifier_context_fallback"]["passes"]
   )
 
 
@@ -344,16 +344,16 @@ def test_incomplete_fallback_does_not_publish_partial_votes(kind):
           ),
       ) as fallback,
   ):
-    assert not _run_autoraters_voting_inplace(
+    assert not _run_verifiers_voting_inplace(
         data, MODEL, evaluator_model=MODEL, failure_details=failure
     )
   assert fallback.call_count == 1
   assert failure["error_kind"] == kind
-  assert data["autorater_dimension_status"]["dblevel"] == "error"
+  assert data["verifier_dimension_status"]["dblevel"] == "error"
   assert all(
       key not in data
-      for key in AUTORATER_OUTPUT_KEYS
-      if key != "autorater_dimension_status"
+      for key in VERIFIER_OUTPUT_KEYS
+      if key != "verifier_dimension_status"
   )
 
 
@@ -377,7 +377,7 @@ def test_cancellation_after_fallback_stops_before_next_dimension():
       ) as fallback,
       pytest.raises(ScoringCancelledError),
   ):
-    _run_autoraters_voting_inplace(
+    _run_verifiers_voting_inplace(
         _inputs(), MODEL, evaluator_model=MODEL, cancel_event=event
     )
   assert fallback.call_count == 1
@@ -387,15 +387,15 @@ def _complete_stamp():
   return {
       "verifier_model": MODEL,
       "scored_at": "2026-10-01T00:00:00Z",
-      "autorater_dimension_status": {
+      "verifier_dimension_status": {
           "dblevel": "scored",
           "inspection": "not_applicable",
           "rubrics": "not_applicable",
       },
-      "autorater_dblevel_result": CORRECT,
-      "autorater_dblevel_outcome": True,
-      "autorater_dblevel_majority_pass": 1,
-      "autorater_votes": [
+      "verifier_dblevel_result": CORRECT,
+      "verifier_dblevel_outcome": True,
+      "verifier_dblevel_majority_pass": 1,
+      "verifier_vote_results": [
           {"pass": i, "dblevel": {"result": CORRECT, "outcome": True}}
           for i in range(1, 4)
       ],
@@ -414,7 +414,7 @@ def test_fallback_checks_must_match_the_corresponding_vote(checked_outcome):
   metadata = _fallback().metadata
   metadata["trigger"] = "context_limit"
   metadata["checks"][0]["satisfied"] = checked_outcome
-  data["autorater_context_fallback"] = {
+  data["verifier_context_fallback"] = {
       "schema_version": 1,
       "passes": [{"pass": 1, "dimensions": {"dblevel": metadata}}],
   }
@@ -450,11 +450,11 @@ def test_invalid_fallback_provenance_invalidates_only_fallback_score(
     provenance,
 ):
   data = _complete_stamp()
-  data["autorater_context_fallback"] = provenance
+  data["verifier_context_fallback"] = provenance
   valid, reason = validate_scoring_stamp(data, declared_verifier_votes=3)
   assert not valid
   assert "fallback" in reason
-  assert "autorater_context_fallback" in AUTORATER_OUTPUT_KEYS
+  assert "verifier_context_fallback" in VERIFIER_OUTPUT_KEYS
 
 
 @pytest.mark.parametrize("force", [False, True])
@@ -587,7 +587,7 @@ def test_preflight_trigger_requires_size_and_hash_audit(preflight):
   data = _complete_stamp()
   metadata = _fallback().metadata
   metadata.update(trigger="input_size_preflight", preflight=preflight)
-  data["autorater_context_fallback"] = {
+  data["verifier_context_fallback"] = {
       "schema_version": 1,
       "passes": [{"pass": 1, "dimensions": {"dblevel": metadata}}],
   }
@@ -607,7 +607,7 @@ def test_valid_preflight_audit_and_mislabeled_trigger():
           "prompt_sha256": "0" * 64,
       },
   )
-  data["autorater_context_fallback"] = {
+  data["verifier_context_fallback"] = {
       "schema_version": 1,
       "passes": [{"pass": 1, "dimensions": {"dblevel": metadata}}],
   }

@@ -17,14 +17,14 @@ import { getSampleModelStatus, escapeHtml, getEvalColor, getVoteTally } from '..
 import { VERIFIERS, getTerminationDetails } from '../constants.js';
 import MetricPopup from './MetricPopup.jsx';
 
-// Metric label -> key inside each autorater_votes entry (Assertion is
+// Metric label -> key inside each verifier_vote_results entry (Assertion is
 // deterministic, no votes).
 const VOTE_DIM_BY_LABEL = Object.fromEntries(
   VERIFIERS.filter(({ voteDim }) => voteDim).map(({ label, voteDim }) => [label, voteDim])
 );
 
 // Mirrors rubric_generator.py:66 — keep only chunks whose applicable rubrics
-// the rubrics autorater would actually see, and return them grouped by parent
+// the rubrics verifier would actually see, and return them grouped by parent
 // instruction. Empty array means no applicable instruction rubrics exist.
 function extractApplicableInstructionRubrics(developerInstructions) {
   if (!Array.isArray(developerInstructions)) return null;
@@ -93,9 +93,9 @@ export default function ColumnHeader({ modelName, modelDisplayName, evalName, ev
 
   const results = {
     'Assertion': csvMetrics['final_assertion_errors'],
-    'DB State': csvMetrics['autorater_dblevel_result'],
-    'Response': csvMetrics['autorater_inspection_result'],
-    'Instruction': csvMetrics['autorater_rubrics_result'],
+    'DB State': csvMetrics['verifier_dblevel_result'],
+    'Response': csvMetrics['verifier_inspection_result'],
+    'Instruction': csvMetrics['verifier_rubrics_result'],
   };
 
   const raterErrors = Object.fromEntries(
@@ -114,7 +114,7 @@ export default function ColumnHeader({ modelName, modelDisplayName, evalName, ev
   // entries for the popup. null when the result predates majority voting.
   function votesForLabel(label) {
     const dim = VOTE_DIM_BY_LABEL[label];
-    const votes = csvMetrics['autorater_votes'];
+    const votes = csvMetrics['verifier_vote_results'];
     if (!dim || !Array.isArray(votes)) return null;
     const entries = votes
       .filter(v => v && v[dim] && (v[dim].outcome != null || v[dim].result != null))
@@ -131,7 +131,7 @@ export default function ColumnHeader({ modelName, modelDisplayName, evalName, ev
     if (!hasResult && !votes && label !== 'DB State' && !(label === 'Assertion' && hasAssertionCode)) return;
 
     const dim = VOTE_DIM_BY_LABEL[label];
-    const majorityPass = dim ? csvMetrics[`autorater_${dim}_majority_pass`] : null;
+    const majorityPass = dim ? csvMetrics[`verifier_${dim}_majority_pass`] : null;
     const rect = e.currentTarget.getBoundingClientRect();
     setPopup({
       title: label,

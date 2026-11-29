@@ -370,7 +370,7 @@ if __name__ == "__main__":
     sys.exit(exit_code)
   else:
     # Container writes inputs-only .json. The host-side runner runs LLM
-    # scoring afterwards via run_autoraters. This makes scoring
+    # scoring afterwards via run_verifiers. This makes scoring
     # cheap (no Docker rerun) and keeps the container free of rater calls.
     result_data = (
         execution_record.to_dict()

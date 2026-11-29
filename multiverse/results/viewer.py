@@ -59,7 +59,7 @@ from multiverse.results.run_layout import TASK_SETTINGS
 from multiverse.results.state import _SCOREABLE_TERMINATION_REASONS
 from multiverse.schema.task_schema import normalize_task
 from multiverse.utils.gold_messages import gold_message_groups
-from multiverse.verification.score_outputs import AUTORATER_DIMS
+from multiverse.verification.score_outputs import VERIFIER_DIMS
 
 # --- Backend App ---
 
@@ -110,8 +110,8 @@ _SUMMARY_ROOT_FIELDS = frozenset({
     'termination_error',
     'termination_reason',
     'setup_errors',
-    'autorater_votes',
-    *(f'autorater_{dim}_majority_pass' for dim in AUTORATER_DIMS),
+    'verifier_vote_results',
+    *(f'verifier_{dim}_majority_pass' for dim in VERIFIER_DIMS),
 })
 
 
@@ -1289,10 +1289,10 @@ def get_tool_success_analytics():
           continue
 
         # Determine pass/fail using the current scoring dimensions.
-        db = metrics.get('autorater_dblevel_outcome')
+        db = metrics.get('verifier_dblevel_outcome')
         assertion = metrics.get('final_assertion_outcome')
-        ins = metrics.get('autorater_inspection_outcome')
-        rub = metrics.get('autorater_rubrics_outcome')
+        ins = metrics.get('verifier_inspection_outcome')
+        rub = metrics.get('verifier_rubrics_outcome')
         core_pass = (db is True) and (assertion is True)
         optional_pass = (ins is not False) and (rub is not False)
         passed = core_pass and optional_pass
@@ -1974,7 +1974,7 @@ def load_eval_data(base_dir, summary_frame=None):
 
           for metric_suffix in [
               'final_assertion_outcome',
-              *(f'autorater_{dim}_outcome' for dim in AUTORATER_DIMS),
+              *(f'verifier_{dim}_outcome' for dim in VERIFIER_DIMS),
           ]:
             col = f'{raw_m}_{metric_suffix}'
             if col in df.columns:
@@ -1992,15 +1992,15 @@ def load_eval_data(base_dir, summary_frame=None):
               'termination_error',
               'failure_disposition',
               'unresolved_failure',
-              'autorater_dblevel_result',
-              'autorater_dblevel_error',
-              'autorater_dblevel_votes',
-              'autorater_inspection_result',
-              'autorater_inspection_error',
-              'autorater_inspection_votes',
-              'autorater_rubrics_result',
-              'autorater_rubrics_error',
-              'autorater_rubrics_votes',
+              'verifier_dblevel_result',
+              'verifier_dblevel_error',
+              'verifier_dblevel_votes',
+              'verifier_inspection_result',
+              'verifier_inspection_error',
+              'verifier_inspection_votes',
+              'verifier_rubrics_result',
+              'verifier_rubrics_error',
+              'verifier_rubrics_votes',
               'final_assertion_errors',
               'setup_errors',
               'assertion_code',
@@ -2249,16 +2249,16 @@ def load_eval_data(base_dir, summary_frame=None):
       # Attach the structured per-pass verifier votes (majority-voting
       # scoring) natively as well — the CSV only carries the flat "2/3"
       # tallies; the popup renders each pass's verdict + rationale from
-      # this list. autorater_<dim>_majority_pass identifies the canonical
+      # this list. verifier_<dim>_majority_pass identifies the canonical
       # rationale.
-      votes = content.get('autorater_votes')
+      votes = content.get('verifier_vote_results')
       if isinstance(votes, list) and votes:
         slot = csv_summary.setdefault(sample_id, {}).setdefault(model_name, {})
-        slot['autorater_votes'] = votes
-        for dim in AUTORATER_DIMS:
-          majority_pass = content.get(f'autorater_{dim}_majority_pass')
+        slot['verifier_vote_results'] = votes
+        for dim in VERIFIER_DIMS:
+          majority_pass = content.get(f'verifier_{dim}_majority_pass')
           if majority_pass is not None:
-            slot[f'autorater_{dim}_majority_pass'] = majority_pass
+            slot[f'verifier_{dim}_majority_pass'] = majority_pass
 
     except Exception as e:
       print(f'Failed to process {fpath}: {e}')

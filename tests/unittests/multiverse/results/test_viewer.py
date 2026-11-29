@@ -56,19 +56,19 @@ class TestVerifierDimensions(unittest.TestCase):
             "data": {"content": "Traceback: retained execution diagnostic"},
         }],
         "termination_error": "Traceback: retained execution error",
-        "autorater_votes": votes,
-        "autorater_dblevel_majority_pass": 1,
-        "autorater_inspection_majority_pass": 1,
-        "autorater_rubrics_majority_pass": 1,
+        "verifier_vote_results": votes,
+        "verifier_dblevel_majority_pass": 1,
+        "verifier_inspection_majority_pass": 1,
+        "verifier_rubrics_majority_pass": 1,
     }
     row = {
         "sample_id": sample_id,
         f"{model}_final_assertion_outcome": True,
-        f"{model}_autorater_dblevel_outcome": True,
-        f"{model}_autorater_inspection_outcome": True,
-        f"{model}_autorater_rubrics_outcome": True,
-        f"{model}_autorater_dblevel_result": "Database state matches",
-        f"{model}_autorater_dblevel_votes": "3/3",
+        f"{model}_verifier_dblevel_outcome": True,
+        f"{model}_verifier_inspection_outcome": True,
+        f"{model}_verifier_rubrics_outcome": True,
+        f"{model}_verifier_dblevel_result": "Database state matches",
+        f"{model}_verifier_dblevel_votes": "3/3",
     }
     with tempfile.TemporaryDirectory() as directory:
       result_path = os.path.join(directory, f"{sample_id}.json")
@@ -91,18 +91,18 @@ class TestVerifierDimensions(unittest.TestCase):
     metrics = data["csv_summary"][sample_id][model]
     for key in (
         "final_assertion_outcome",
-        "autorater_dblevel_outcome",
-        "autorater_inspection_outcome",
-        "autorater_rubrics_outcome",
+        "verifier_dblevel_outcome",
+        "verifier_inspection_outcome",
+        "verifier_rubrics_outcome",
     ):
       self.assertIs(metrics[key], True)
-    self.assertEqual(metrics["autorater_dblevel_votes"], "3/3")
+    self.assertEqual(metrics["verifier_dblevel_votes"], "3/3")
     self.assertEqual(
-        metrics["autorater_dblevel_result"], "Database state matches"
+        metrics["verifier_dblevel_result"], "Database state matches"
     )
-    self.assertEqual(metrics["autorater_votes"], votes)
+    self.assertEqual(metrics["verifier_vote_results"], votes)
     for dim in ("dblevel", "inspection", "rubrics"):
-      self.assertEqual(metrics[f"autorater_{dim}_majority_pass"], 1)
+      self.assertEqual(metrics[f"verifier_{dim}_majority_pass"], 1)
     model_data = data["samples"][0]["models"][model]
     self.assertNotIn("logs", model_data)
     self.assertNotIn("initial_db", model_data)
@@ -114,16 +114,16 @@ class TestVerifierDimensions(unittest.TestCase):
   def test_api_serves_summary_metrics_without_mutating_them(self):
     metrics = {
         "final_assertion_outcome": True,
-        "autorater_dblevel_outcome": True,
-        "autorater_votes": [{
+        "verifier_dblevel_outcome": True,
+        "verifier_vote_results": [{
             "pass": 1,
             "dblevel": {
                 "outcome": True,
                 "result": "Traceback in diagnostic is harmless",
             },
         }],
-        "autorater_dimension_status": {"dblevel": "scored"},
-        "autorater_dblevel_error": "Traceback: verifier diagnostic retained",
+        "verifier_dimension_status": {"dblevel": "scored"},
+        "verifier_dblevel_error": "Traceback: verifier diagnostic retained",
         "termination_error": "Traceback: execution diagnostic retained",
     }
     original = json.loads(json.dumps(metrics))
@@ -214,7 +214,7 @@ class TestLazyResultLoading(unittest.TestCase):
         "number_of_model_calls": 4,
         "number_of_api_calls": 2,
         "termination_reason": "completed",
-        "autorater_votes": [{"pass": 1, "dblevel": {"outcome": True}}],
+        "verifier_vote_results": [{"pass": 1, "dblevel": {"outcome": True}}],
         **changes,
     }
     path = os.path.join(self.eval_dir, sample_id + ".json")
@@ -249,8 +249,8 @@ class TestLazyResultLoading(unittest.TestCase):
     )
     self.assertEqual(model["_function_calls"], [{"name": "mail_read"}] * 2)
     self.assertEqual(
-        data["csv_summary"]["00001_first"]["model"]["autorater_votes"],
-        original["autorater_votes"],
+        data["csv_summary"]["00001_first"]["model"]["verifier_vote_results"],
+        original["verifier_vote_results"],
     )
     with open(path) as source:
       self.assertEqual(json.load(source), original)
@@ -331,7 +331,7 @@ class TestLazyResultLoading(unittest.TestCase):
     data = self.full_data(v.load_eval_data(self.eval_dir))
     data["csv_summary"]["00001_first"]["model"].update({
         "final_assertion_outcome": True,
-        "autorater_dblevel_outcome": True,
+        "verifier_dblevel_outcome": True,
     })
     with mock.patch.object(v, "get_fresh_data", return_value=data):
       client = v.app.test_client()
@@ -974,8 +974,8 @@ class TestIncompleteRun(unittest.TestCase):
         "query": "Scored task",
         "model_logs": [{"type": "ai", "data": {"content": "done"}}],
         "final_assertion_outcome": True,
-        "autorater_dblevel_result": "Verdict: Yes",
-        "autorater_dblevel_outcome": True,
+        "verifier_dblevel_result": "Verdict: Yes",
+        "verifier_dblevel_outcome": True,
         "termination_reason": "completed",
     }
     with open(os.path.join(self.eval_dir, "00001_scored.json"), "w") as output:
@@ -1388,8 +1388,8 @@ class TestGroupsOfRuns(unittest.TestCase):
         "query": "A task",
         "model_logs": [{"type": "ai", "data": {"content": "done"}}],
         "final_assertion_outcome": True,
-        "autorater_dblevel_result": "Verdict: Yes",
-        "autorater_dblevel_outcome": True,
+        "verifier_dblevel_result": "Verdict: Yes",
+        "verifier_dblevel_outcome": True,
         "termination_reason": "completed",
     }
     path = os.path.join(run_dir, f"{sample_id}.json")
