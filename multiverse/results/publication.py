@@ -46,6 +46,7 @@ from multiverse.verification.score_outputs import DIMENSION_ERROR
 from multiverse.verification.score_outputs import DIMENSION_NOT_APPLICABLE
 from multiverse.verification.score_outputs import VERIFIER_DIMENSION_STATUS
 from multiverse.verification.score_outputs import VERIFIER_DIMS
+from multiverse.verification.score_outputs import VERIFIER_MARKER
 from multiverse.verification.scoring import validate_scoring_stamp
 
 _TEARDOWN_FAILURE_LOCK = threading.Lock()
@@ -461,7 +462,7 @@ def _validated_staged_inference_only_result(
     return False, error
   if candidate.get("skipped") is True:
     return False, "scoring-failed worker staged a skip result"
-  if SCORING_IDENTITY_FIELD in candidate:
+  if SCORING_IDENTITY_FIELD in candidate or VERIFIER_MARKER in candidate:
     return False, "scoring-failed worker staged scoring outputs"
   scoring_keys = sorted(
       str(key) for key in candidate if str(key).startswith("verifier_")

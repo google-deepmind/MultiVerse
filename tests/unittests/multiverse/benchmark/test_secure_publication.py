@@ -3628,14 +3628,22 @@ def test_finalize_scoring_failed_rollout_publishes_inference_only(
   }
 
 
+@pytest.mark.parametrize(
+    "marker_only", [False, True], ids=["scored", "scored_at_only"]
+)
 def test_finalize_scoring_failed_marker_cannot_publish_scored_outputs(
-    tmp_path, monkeypatch
+    tmp_path, monkeypatch, marker_only
 ):
   """The marker never launders an artifact that already carries verifier
   outputs: that is not the un-scored inference shape, so it stays
   worker_failed and is deleted like any other partial result."""
   monkeypatch.setattr(runner, "OUTPUT_DIR", tmp_path / "output")
-  task = _scoring_failed_task(tmp_path, _scored_result_bytes())
+  result = _scored_result_bytes()
+  if marker_only:
+    record = runner.json.loads(_inference_only_result_bytes())
+    record["scored_at"] = "2026-07-01T00:00:00Z"
+    result = runner.json.dumps(record).encode()
+  task = _scoring_failed_task(tmp_path, result)
 
   counts = runner._finalize_staged_tasks(
       [task],
