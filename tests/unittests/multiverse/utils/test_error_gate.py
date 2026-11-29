@@ -314,7 +314,7 @@ class TestErrorGateClassification(unittest.TestCase):
 class TestErrorGatePromptInputs(unittest.TestCase):
   """The gate must include all relevant context in the prompt."""
 
-  def test_prompt_includes_harness_name(self):
+  def test_prompt_includes_run_context_and_names_the_verifier(self):
     from multiverse.utils import error_gate
 
     captured = {}
@@ -337,6 +337,7 @@ class TestErrorGatePromptInputs(unittest.TestCase):
         _call_llm=fake_llm,
     )
     prompt = captured.get("prompt", "")
+    self.assertIn("let the verifier decide.", prompt)
     self.assertIn("openclaw", prompt)
     self.assertIn("42", prompt)  # elapsed
     self.assertIn("7", prompt)  # tool count
