@@ -214,7 +214,7 @@ export default function GoldTrajectoryView({
           <div className="query">{sample.query}</div>
           <div className="facts">
             <span className="fact"><b>{sample.step_count}</b> steps</span>
-            <span className="fact"><b>{sample.tool_call_count}</b> tool calls</span>
+            {sample.tool_call_count != null && <span className="fact"><b>{sample.tool_call_count}</b> tool calls</span>}
             {sample.current_time && (
               <span className="fact">
                 Sim time <b>{fmtSimTime(sample.current_time)}</b>

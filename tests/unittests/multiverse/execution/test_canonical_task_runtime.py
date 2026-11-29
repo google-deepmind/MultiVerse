@@ -267,7 +267,22 @@ def test_gold_reporting_and_scheduler_identity_use_task_fields(
     assert _sample_identity(str(path), 7) == ("schema-fixture", 7)
   assert estimates[0] == estimates[1]
   assert estimates[1]["model_calls"] == 1
-  assert estimates[1]["tool_calls"] == 0
+  assert estimates[1]["tool_calls"] == 1
+
+
+@pytest.mark.parametrize("stored, expected", [("8", 8), (None, None)])
+def test_code_trajectory_uses_the_recorded_tool_count(stored, expected):
+  _, task = _tasks(False, False)
+  gold = {"steps": [{"code": {"code": "pass", "code_output": ""}}]}
+  if stored is not None:
+    gold["tool_call_count"] = stored
+  task["gold_trajectories"] = [gold]
+  assert (
+      simulate_trajectory(
+          task, count=len, system_text="system", schema_json="[]"
+      )["tool_calls"]
+      == expected
+  )
 
 
 def test_parallel_gold_tool_calls_share_one_model_call():

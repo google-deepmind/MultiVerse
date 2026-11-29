@@ -68,6 +68,23 @@ TASK_SCHEMA_FINGERPRINT = hashlib.sha256(
 ).hexdigest()
 
 
+def gold_tool_call_count(gold: Mapping[str, Any]) -> int | None:
+  """Read the recorded count, or count structured calls in an unmarked trajectory.
+
+  Code steps can invoke several services. Their tool-call count is unknown
+  without a recorded total.
+  """
+  recorded = gold.get("tool_call_count")
+  if isinstance(recorded, str) and recorded.isdecimal():
+    return int(recorded)
+  if type(recorded) is int and recorded >= 0:
+    return recorded
+  steps = gold.get("steps") or []
+  if any("code" in step for step in steps):
+    return None
+  return sum("function_call" in step for step in steps)
+
+
 def normalize_task(task: Mapping[str, Any]) -> dict[str, Any]:
   """Return an independent copy of a task.
 

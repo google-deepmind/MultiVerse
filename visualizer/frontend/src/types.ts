@@ -19,7 +19,7 @@ export interface SampleSummary {
   services: string[];
   step_count: number;
   step_kinds: Record<string, number>;
-  tool_call_count: number;
+  tool_call_count: number | null;
   gold_trajectory_count: number;
   current_time: string | null;
   has_reference_diff: boolean;

@@ -23,6 +23,7 @@ import time
 from typing import Any
 
 from . import settings
+from .task_schema import gold_tool_call_count
 from .task_schema import normalize_task as normalize_task_schema
 
 _CURRENT_DT_RE = re.compile(
@@ -280,7 +281,7 @@ def summarize(sample_id: str, data: dict | None = None) -> dict:
       "services": services_of(data),
       "step_count": len(steps),
       "step_kinds": kinds,
-      "tool_call_count": kinds.get("function_call", 0),
+      "tool_call_count": gold_tool_call_count(gts[0]),
       "gold_trajectory_count": len(data.get("gold_trajectories") or []),
       "current_time": extract_current_time(data),
       "has_reference_diff": bool(vcfs.get("gold_db_diff")),

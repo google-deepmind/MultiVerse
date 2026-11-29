@@ -57,6 +57,7 @@ from multiverse.results.run_layout import is_run_name
 from multiverse.results.run_layout import run_name
 from multiverse.results.run_layout import TASK_SETTINGS
 from multiverse.results.state import _SCOREABLE_TERMINATION_REASONS
+from multiverse.schema.task_schema import gold_tool_call_count
 from multiverse.schema.task_schema import normalize_task
 from multiverse.utils.gold_messages import gold_message_groups
 from multiverse.verification.score_outputs import VERIFIER_DIMS
@@ -708,7 +709,7 @@ def _load_gold_for_sample(sample_id):
     multiturn = sample_is_multiturn(data.get('user_simulation_metadata'))
     return {
         'logs': _gold_to_chat_logs(gold, multiturn=multiturn),
-        'tool_call_count': gold.get('tool_call_count'),
+        'tool_call_count': gold_tool_call_count(gold),
         'step_count': gold.get('step_count'),
     }
   return None

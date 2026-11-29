@@ -24,6 +24,7 @@ if str(_REPO_ROOT) in sys.path:
   sys.path.remove(str(_REPO_ROOT))
 sys.path.insert(0, str(_REPO_ROOT))
 
+from multiverse.schema.task_schema import gold_tool_call_count  # noqa: E402
 from multiverse.schema.task_schema import normalize_task  # noqa: E402
 
-__all__ = ['normalize_task']
+__all__ = ['gold_tool_call_count', 'normalize_task']

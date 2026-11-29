@@ -36,6 +36,7 @@ from typing import Callable
 from typing import Dict
 from typing import Tuple
 
+from multiverse.schema.task_schema import gold_tool_call_count
 from multiverse.schema.task_schema import normalize_task
 
 
@@ -144,8 +145,8 @@ def simulate_trajectory(
   serves a recording dry-pass and the real counting pass.
 
   Billing model:
-    - model_calls counts simulated agent model requests. tool_calls counts
-      individual calls to MultiVerse tools in the saved steps.
+    - model_calls estimates agent model requests. tool_calls reports the
+      gold trajectory’s tool-call count when known.
     - Each LLM call is billed `prefix + conv` where `prefix` is the fixed
       prefix (system prompt + tool schemas + harness overhead) and `conv` is
       the running token size of everything after it.
@@ -167,7 +168,6 @@ def simulate_trajectory(
   output = 0  # model output tokens (thinking + tool calls + agent text)
   thinking = 0  # subset of `output` that is `thought`-step content
   model_calls = 0
-  tool_calls = 0
   pending_thought = 0  # thinking awaiting attribution to its model turn
 
   def bill_call():
@@ -229,7 +229,6 @@ def simulate_trajectory(
       turn_out = pending_thought  # thinking that led to these calls
       pending_thought = 0
       while i < len(steps) and "function_call" in steps[i]:
-        tool_calls += 1
         turn_out += _fc_tokens(steps[i]["function_call"], count)
         i += 1
       emit(turn_out)
@@ -253,5 +252,5 @@ def simulate_trajectory(
       "output_tokens": output,
       "thinking_tokens": thinking,
       "step_count": gold.get("step_count"),
-      "tool_calls": tool_calls,
+      "tool_calls": gold_tool_call_count(gold),
   }
