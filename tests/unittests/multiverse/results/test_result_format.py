@@ -95,7 +95,8 @@ def test_a_written_result_states_its_version_and_has_no_retired_field(
   assert written["final_assertion_outcome"] is True
   assert written["agent_token_usage"] is None
   assert written["user_simulator_token_usage"] is None
-  assert written["verifier_token_usage"] is None
+  # A scoring output, absent until the case is scored.
+  assert "verifier_token_usage" not in written
 
 
 def test_preparing_a_result_does_not_add_a_text_copy_of_the_trajectory():

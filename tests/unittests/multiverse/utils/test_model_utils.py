@@ -893,6 +893,35 @@ class TestReplacementKeyRetry(unittest.TestCase):
     self.assertEqual(llm.calls, 4)
     self.assertEqual(usages, [usage, usage])
 
+  def test_collect_usage_counts_a_reply_that_is_rejected_and_asked_again(self):
+    usage = {"input_tokens": 7, "output_tokens": 2, "total_tokens": 9}
+
+    class LLM:
+
+      model_name = "fake"
+
+      def invoke(self, _input):
+        return SimpleNamespace(content="ok", usage_metadata=dict(usage))
+
+    usages = []
+    with (
+        patch.object(model_utils, "RETRY_POLICY_INITIAL", 0),
+        patch.object(model_utils, "RETRY_POLICY_CAP", 0),
+        patch.object(
+            model_utils,
+            "enforce_message_terminal_outcome",
+            side_effect=[Exception("blocked by a safety filter"), None],
+        ),
+    ):
+      with model_utils.collect_usage(usages):
+        # The blocked reply ends the first call; the caller asks again.
+        with self.assertRaises(RetryError):
+          invoke_with_retry(LLM(), "input")
+        invoke_with_retry(LLM(), "input")
+
+    # The provider returned twice, so both replies are counted.
+    self.assertEqual(usages, [usage, usage])
+
 
 class TestRetryPolicy(unittest.TestCase):
   """Retryable transients use the shared attempt cap and backoff policy."""

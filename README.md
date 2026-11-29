@@ -706,7 +706,11 @@ not report reasoning tokens on their own, and a chat-completions server
 reports the cache and reasoning counts only if it supports them.
 
 Each of the three sums covers its own calls only, and they are not added
-together. A call that was retried after a failure is counted once. Runs under
+together. For the agent, a call that was retried after a failure is counted
+once. For the user simulator and the verifiers, every call that returned a
+reply is counted, also a reply that was rejected and asked again (blocked, cut
+off, or late), since the provider charged for it; a call that failed without a
+reply is not. Runs under
 an end-user harness record `null` for `agent_token_usage`; the user simulator
 and the verifiers record their tokens under every harness.
 

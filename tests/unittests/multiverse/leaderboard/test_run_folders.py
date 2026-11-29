@@ -334,6 +334,36 @@ def test_each_token_usage_is_left_out_unless_every_case_reports_it(tmp_path):
   }
 
 
+def test_a_case_without_calls_adds_no_counts_to_the_sum(tmp_path):
+  folders = builders.write_evaluations(tmp_path, per_setting=2)
+  # The user simulator of a single-turn task: zero calls, zero tokens, also in
+  # the counts that the other cases' provider does not report.
+  zero_calls = {
+      "model_calls_with_usage": 0,
+      "input_tokens": 0,
+      "uncached_input_tokens": 0,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "output_tokens": 0,
+      "reasoning_tokens": 0,
+      "total_tokens": 0,
+  }
+
+  def no_calls(record):
+    record["user_simulator_token_usage"] = dict(zero_calls)
+
+  rewrite(folders[0], "ST", 1, no_calls)
+  document, _, collected = build(folders)
+
+  assert collected.errors == []
+  # The case still reports the field, so the sum is given; it has only the
+  # counts that cases with calls reported.
+  assert document["run"]["user_simulator_token_usage"] == {
+      name: 7 * count
+      for name, count in builders.USER_SIMULATOR_TOKEN_USAGE.items()
+  }
+
+
 def test_the_completion_time_is_that_of_the_last_scored_case(tmp_path):
   folders = builders.write_evaluations(tmp_path, per_setting=2)
   rewrite(

@@ -1196,10 +1196,12 @@ _collected_usage: contextvars.ContextVar[list | None] = contextvars.ContextVar(
 
 @contextmanager
 def collect_usage(usages: list):
-  """Appends to `usages` the usage of every model call completed in the block.
+  """Appends to `usages` the usage of every model call that returned in the block.
 
-  Each completed call adds its `usage_metadata`, or None when its provider
-  reported none. A call that failed and was retried adds nothing.
+  Each call that returned a reply adds its `usage_metadata`, or None when its
+  provider reported none, also when the reply is then rejected and asked again
+  (blocked, cut off, or past its deadline): the provider charged for it. A call
+  that failed without a reply adds nothing.
   """
   token = _collected_usage.set(usages)
   try:
@@ -1225,6 +1227,9 @@ def _invoke_once(llm, input, *, deadline: float | None):
         timing.time_phase("llm_provider_request"),
     ):
       response = llm.invoke(input)
+      collected = _collected_usage.get()
+      if collected is not None:
+        collected.append(getattr(response, "usage_metadata", None))
       enforce_message_terminal_outcome(
           response,
           required=bool(getattr(llm, "requires_terminal_outcome", False)),
@@ -1235,9 +1240,6 @@ def _invoke_once(llm, input, *, deadline: float | None):
             phase="model_call",
             detail="the model response arrived after its owning deadline",
         )
-      collected = _collected_usage.get()
-      if collected is not None:
-        collected.append(getattr(response, "usage_metadata", None))
       return response
   except Exception as e:
     log_error_msg = {type(e).__name__: str(e)}

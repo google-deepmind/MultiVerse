@@ -37,9 +37,8 @@ evaluation_data = {
     # Token usage of the user simulator's model calls, summed over the task;
     # zero calls in a single-turn task.
     "user_simulator_token_usage": None,
-    # Token usage of the verifiers' model calls in the scoring pass that wrote
-    # the verdicts, all votes together; set when the task is scored.
-    "verifier_token_usage": None,
+    # verifier_token_usage is a scoring output: scoring adds it (see
+    # score_outputs.AUTORATER_OUTPUT_KEYS), so an unscored result has none.
     # Conversation turns: 1 for ST, the number of action-agent turns for MT.
     "number_of_turns": None,
     # Wall-clock minutes spent in user-sim/action-agent work. Measurement only;
