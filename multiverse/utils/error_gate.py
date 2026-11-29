@@ -92,7 +92,7 @@ def _build_prompt(
     mid-token, raw stack trace as the entire body, repeated prompt
     verbatim, JSON parse error.
   - success: plausible agent response. The agent may have failed the
-    task; let the verifier decide.
+    task; let the autorater decide.
 
   IMPORTANT decision rules:
   - If the body is empty BUT the log shows infra phrases (503, timeout,

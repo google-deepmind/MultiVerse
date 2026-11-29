@@ -206,7 +206,7 @@ input, select { font-family: inherit; }
 .dataset-task-link { font-size: 11px; white-space: nowrap; }
 @media (max-width: 1000px) { .toolbar-right .dataset-task-link { display: none; } }
 
-/* ===== Trajectory ===== */
+/* ===== Gold trajectory ===== */
 .traj-scroll { flex: 1; overflow-y: auto; }
 .traj-col { max-width: 780px; margin: 0 auto; padding: 28px 24px 80px; }
 .task-brief {

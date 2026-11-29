@@ -202,7 +202,7 @@ def replay_gold(gold_trajectory, modules):
         raise ValueError(f'Gold code at step {index} is empty or invalid')
       executable.append((index, 'code', None))
   if not executable:
-    raise ValueError('Gold gold_trajectory has no executable steps')
+    raise ValueError('Gold trajectory has no executable steps')
 
   namespace = {'__name__': '__gold_replay__', **modules}
   calls = []

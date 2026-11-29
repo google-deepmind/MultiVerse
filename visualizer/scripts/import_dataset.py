@@ -270,8 +270,8 @@ def import_snapshot(
               raise ValueError(f"Duplicate task_id across dataset: {task_id}")
             samples.validate_sample(task)
             canonical = canonical_dumps(task)
-            # The generic upload path converts trajectories of other formats;
-            # a release import must refuse any conversion of source task data.
+            # The generic upload path converts gold trajectories from other formats.
+            # A release import must refuse any conversion of source task data.
             if (
                 canonical_dumps(samples.normalize_task(json.loads(canonical)))
                 != canonical

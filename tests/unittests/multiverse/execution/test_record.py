@@ -23,7 +23,7 @@ from multiverse.execution.record import ExecutionRecord
 from multiverse.execution.record import tool_call_results_from_history
 
 
-class TestFunctionCallsFromHistory(unittest.TestCase):
+class TestToolCallResultsFromHistory(unittest.TestCase):
 
   def test_execution_record_is_a_defensive_snapshot(self):
     source = {"sample_id": "s1", "nested": {"value": 1}}

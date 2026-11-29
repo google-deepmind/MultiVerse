@@ -167,8 +167,8 @@ def create_app() -> FastAPI:
       ) from e
 
   @app.get("/api/samples/{sample_id}/gold_trajectory")
-  def get_trajectory(sample_id: str, index: int = 0):
-    from . import gold_trajectory as traj
+  def get_gold_trajectory(sample_id: str, index: int = 0):
+    from . import gold_trajectory
 
     try:
       sample = samples.load(sample_id)
@@ -176,7 +176,7 @@ def create_app() -> FastAPI:
       raise HTTPException(
           404, output.diagnostic(str(e), "Resource not found.")
       ) from e
-    payload = traj.gold_trajectory_payload(sample, index)
+    payload = gold_trajectory.gold_trajectory_payload(sample, index)
 
     # Merge replay statuses if the env worker has run (any environment).
     for _, env in settings.ENVIRONMENTS.items():

@@ -58,7 +58,7 @@ export default function App() {
   const [sample, setSample] = useState<SampleSummary | null>(null);
   const [tab, setTab] = useState<Tab>('gold_trajectory');
   const [goldTrajectory, setGoldTrajectory] = useState<GoldTrajectory | null>(null);
-  const [trajError, setTrajError] = useState<string | null>(null);
+  const [goldTrajectoryError, setGoldTrajectoryError] = useState<string | null>(null);
   const [envStatus, setEnvStatus] = useState<EnvStatus>({ status: 'pending' });
   const [diff, setDiff] = useState<{
     computed: DiffEntry[] | null;
@@ -96,14 +96,14 @@ export default function App() {
     let settled = false;
 
     setGoldTrajectory(null);
-    setTrajError(null);
+    setGoldTrajectoryError(null);
     setDiff(null);
     setDiffError(null);
     setEnvStatus({ status: 'pending' });
 
     api.goldTrajectory(sid)
       .then((t) => { if (!cancelled) setGoldTrajectory(t); })
-      .catch((e) => { if (!cancelled) setTrajError(errMsg(e)); });
+      .catch((e) => { if (!cancelled) setGoldTrajectoryError(errMsg(e)); });
     (readOnly ? api.envStatus(sid, envName) : api.startEnv(sid, envName))
       .then((s) => { if (!cancelled && !settled) setEnvStatus(s); })
       .catch(() => {
@@ -129,7 +129,7 @@ export default function App() {
               // Refresh the gold trajectory (replay badges) + diff now env is ready.
               api.goldTrajectory(sid)
                 .then((t) => { if (!cancelled) setGoldTrajectory(t); })
-                .catch((e) => { if (!cancelled) setTrajError(errMsg(e)); });
+                .catch((e) => { if (!cancelled) setGoldTrajectoryError(errMsg(e)); });
               api.dbDiff(sid, envName)
                 .then((d) => { if (!cancelled) setDiff(d); })
                 .catch((e) => { if (!cancelled) setDiffError(errMsg(e)); });
@@ -229,7 +229,7 @@ export default function App() {
         <GoldTrajectoryView
           sample={sample}
           goldTrajectory={goldTrajectory}
-          error={trajError}
+          error={goldTrajectoryError}
           debug={DEBUG}
         />
       </section>

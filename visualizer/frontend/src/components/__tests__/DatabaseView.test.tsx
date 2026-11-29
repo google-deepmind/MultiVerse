@@ -58,7 +58,7 @@ it('shows progress while the environment is computing', () => {
     />,
   );
   expect(screen.getByText('Preparing environment state…')).toBeTruthy();
-  expect(screen.queryByText(/replaying trajectory/)).toBeNull();
+  expect(screen.queryByText(/replaying/i)).toBeNull();
   expect(mocked.db).not.toHaveBeenCalled();
 });
 
