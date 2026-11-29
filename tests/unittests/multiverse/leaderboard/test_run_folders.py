@@ -339,7 +339,7 @@ def test_a_case_without_calls_adds_no_counts_to_the_sum(tmp_path):
   # The user simulator of a single-turn task: zero calls, zero tokens, also in
   # the counts that the other cases' provider does not report.
   zero_calls = {
-      "model_calls_with_usage": 0,
+      "number_of_model_calls_with_token_usage": 0,
       "input_tokens": 0,
       "uncached_input_tokens": 0,
       "cache_read_tokens": 0,

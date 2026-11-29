@@ -3418,7 +3418,7 @@ def test_finalize_execution_record_writes_no_sidecar_files(
   history = orchestrator.finalize_execution_record()
 
   assert evaluation_data["trajectory"] is history
-  assert history[-1]["chat_length"] == 1
+  assert history[-1]["number_of_messages"] == 1
   assert list(tmp_path.iterdir()) == []
 
 

@@ -90,7 +90,7 @@ class TestUsageDict(unittest.TestCase):
     self.assertEqual(
         summed,
         {
-            "model_calls_with_usage": 2,
+            "number_of_model_calls_with_token_usage": 2,
             **_usage(150, 15, 165, cache_read_tokens=40, reasoning_tokens=7),
         },
     )
@@ -123,7 +123,7 @@ class TestAgentTokenUsageFromHistory(unittest.TestCase):
     ]
     self.assertEqual(
         agent_token_usage_from_history(history),
-        {"model_calls_with_usage": 2, **_usage(30, 5, 35, reasoning_tokens=1)},
+        {"number_of_model_calls_with_token_usage": 2, **_usage(30, 5, 35, reasoning_tokens=1)},
     )
 
   def test_history_without_usage_gives_none(self):
@@ -155,7 +155,7 @@ class TestAgentTokenUsageFromHistory(unittest.TestCase):
     self.assertEqual(
         agent_token_usage_from_history(messages_to_dict(history)),
         {
-            "model_calls_with_usage": 2,
+            "number_of_model_calls_with_token_usage": 2,
             "input_tokens": 15,
             "uncached_input_tokens": 11,
             "cache_read_tokens": 4,
@@ -173,7 +173,7 @@ class TestTokenUsageOfCalls(unittest.TestCase):
     from multiverse.execution.record import token_usage_of_calls
 
     zero = token_usage_of_calls([])
-    self.assertEqual(zero["model_calls_with_usage"], 0)
+    self.assertEqual(zero["number_of_model_calls_with_token_usage"], 0)
     self.assertEqual(zero["input_tokens"], 0)
     self.assertEqual(zero["output_tokens"], 0)
     self.assertIsNone(token_usage_of_calls([None, None]))
@@ -185,7 +185,7 @@ class TestTokenUsageOfCalls(unittest.TestCase):
     usage = token_usage_of_calls(
         [usage_dict(10, 3), None, usage_dict(5, 2, cache_read_tokens=4)]
     )
-    self.assertEqual(usage["model_calls_with_usage"], 2)
+    self.assertEqual(usage["number_of_model_calls_with_token_usage"], 2)
     self.assertEqual(usage["input_tokens"], 15)
     self.assertEqual(usage["uncached_input_tokens"], 11)
     self.assertEqual(usage["output_tokens"], 5)

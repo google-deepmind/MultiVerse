@@ -920,7 +920,7 @@ class TestRunVerifiers(unittest.TestCase):
 
     self.assertTrue(record.complete)
     usage = record.payload["verifier_token_usage"]
-    self.assertEqual(usage["model_calls_with_usage"], 2)
+    self.assertEqual(usage["number_of_model_calls_with_token_usage"], 2)
     self.assertEqual(usage["input_tokens"], 200)
     self.assertEqual(usage["output_tokens"], 20)
     self.assertEqual(usage["total_tokens"], 220)

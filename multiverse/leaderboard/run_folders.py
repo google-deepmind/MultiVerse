@@ -338,7 +338,7 @@ def _add_usage(collected: Collected, record: dict) -> None:
     collected.token_usage_cases[name] = (
         collected.token_usage_cases.get(name, 0) + 1
     )
-    if usage.get("model_calls_with_usage") == 0:
+    if usage.get("number_of_model_calls_with_token_usage") == 0:
       # A case without such calls (the user simulator in a single-turn task)
       # adds nothing: its zeros would turn a count that the other cases' provider
       # does not report into 0.

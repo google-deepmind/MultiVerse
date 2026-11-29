@@ -128,7 +128,7 @@ def token_usage_of_calls(usages: List) -> Optional[Dict[str, Any]]:
   """
   if not usages:
     return {
-        "model_calls_with_usage": 0,
+        "number_of_model_calls_with_token_usage": 0,
         **{name: 0 for name in USAGE_TOKEN_FIELDS},
     }
   return sum_usage(usages)
@@ -148,7 +148,7 @@ def create_execution_result_object(
   tool_call_results = tool_call_results or []
   return {
       "no_of_executions": program_execution,
-      "chat_length": len(chat_history),
+      "number_of_messages": len(chat_history),
       "execution_successful": final_assertion_passed,
       "final_assertion_errors": final_assertion_errors,
       "tool_call_results": tool_call_results,

@@ -338,7 +338,7 @@ def sum_usage(usages: Iterable[object]) -> Optional[Dict[str, Any]]:
   """Add up the usage of several model calls; None when none reported any.
 
   A count the provider never reported stays None in the sum, so that an
-  unknown amount is not shown as zero. `model_calls_with_usage` is the number
+  unknown amount is not shown as zero. `number_of_model_calls_with_token_usage` is the number
   of calls that reported at least their input or output tokens.
   """
   totals: Dict[str, Optional[int]] = {name: None for name in USAGE_TOKEN_FIELDS}
@@ -358,4 +358,4 @@ def sum_usage(usages: Iterable[object]) -> Optional[Dict[str, Any]]:
         totals[name] = (totals[name] or 0) + value
   if not calls:
     return None
-  return {"model_calls_with_usage": calls, **totals}
+  return {"number_of_model_calls_with_token_usage": calls, **totals}
