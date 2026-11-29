@@ -258,7 +258,7 @@ main.has-detail .list-panel { flex-basis: clamp(300px, 28%, 400px); padding: 16p
 .msg-run-aborted-reason { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
 /* A hint of the annotator in a gold trajectory: a message in the text of the
    other messages, set apart from the user's by its label and dashed border. */
-.chat-msg.msg-hint { width: 95%; max-width: 95%; margin: 0 auto 1rem; border: 1px dashed var(--border); background: transparent; color: var(--text); }
+.chat-msg.msg-hint { width: 95%; max-width: 95%; margin: 0 auto 1rem; border: 1px dashed var(--border); background: #24262c; color: var(--text); }
 .msg-hint-label { margin-bottom: 4px; color: var(--text-muted); font-size: 14px; }
 .tool-call { font-size: 13px; background: #10191c; border-color: var(--border); border-radius: 7px; }
 .tool-header, .tool-response-header { background: #213035; border-color: var(--border); padding: 9px 10px; font-size: 13px; }
