@@ -77,6 +77,11 @@ version matching your data release. The benchmark tasks are the Hugging Face
 dataset [`google/MultiVerse`](https://huggingface.co/datasets/google/MultiVerse);
 evaluation reads them from there.
 
+- **Get started:** [Prerequisites](#prerequisites) · [Setup](#setup-and-installation-of-dependencies) · [Quickstart](#quickstart)
+- **Evaluate:** [A model of your own](#evaluating-a-model-of-your-own) · [Full evaluation](#running-a-full-evaluation) · [Watching a run](#inspecting-the-results-in-real-time-while-an-evaluation-is-running) · [End-user harnesses](#evaluating-a-model-under-an-end-user-harness) · [Selecting tasks and models](#selecting-tasks-and-models) · [Resuming](#resuming-evaluations)
+- **Results:** [Outputs and metrics](#outputs-and-metrics) · [Submitting to the leaderboard](#submitting-to-the-validation-set-leaderboard)
+- **Reference:** [Browsing tasks and APIs](#browsing-tasks-and-apis) · [Task schema and API runtime](#task-schema-and-api-runtime) · [Repository layout](#repository-layout) · [Further documentation](#further-documentation) · [Citation](#citation) · [License](#license)
+
 ## Prerequisites
 
 The commands below use Bash on Linux and run from the repository root.
