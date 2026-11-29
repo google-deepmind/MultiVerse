@@ -30,6 +30,14 @@ export function getTaskSetting(sample) {
   return sample.has_instructions ? 'IF' : 'ST';
 }
 
+const TASK_SETTING_RANK = Object.fromEntries(TASK_SETTINGS.map(({ key }, rank) => [key, rank]));
+
+// The default order: the samples of each task setting together, in the order
+// of TASK_SETTINGS, and within a setting in the order they were loaded (by ID).
+function inTaskSettingOrder(samples) {
+  return [...samples].sort((a, b) => TASK_SETTING_RANK[getTaskSetting(a)] - TASK_SETTING_RANK[getTaskSetting(b)]);
+}
+
 function restoreTaskSettings(saved) {
   if (!Array.isArray(saved?.activeTaskSettingFilters)) return [];
   return saved.activeTaskSettingFilters.filter(key => TASK_SETTINGS.some(setting => setting.key === key));
@@ -263,8 +271,9 @@ export function useFilters(allData, csvData, modelsMeta, evalNames) {
       filtered = [...filtered].sort((a, b) => {
         return (b.tool_apis || []).length - (a.tool_apis || []).length;
       });
+    } else {
+      filtered = inTaskSettingOrder(filtered);
     }
-    // 'id' = default ordering (position in allData)
 
     return filtered;
   }, [allData, csvData, modelsMeta, effectiveVisibleModels, activeAutoraterFilters, activeToolApiFilters, activeTaskSettingFilters, activeTerminationFilters, showFailedOnly, showDivergencesOnly, showSplitVotesOnly, searchText, sortBy]);
