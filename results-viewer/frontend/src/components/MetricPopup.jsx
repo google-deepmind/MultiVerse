@@ -96,7 +96,7 @@ export default function MetricPopup({ title, text, position, sampleId, model, fa
                 <div className="vote-rationale">
                   {v.result && String(v.result).trim() !== ''
                     ? v.result
-                    : '(no rater commentary)'}
+                    : '(no verifier commentary)'}
                 </div>
               </details>
             ))}

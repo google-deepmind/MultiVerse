@@ -135,7 +135,7 @@ export default function ColumnHeader({ modelName, modelDisplayName, evalName, ev
     const rect = e.currentTarget.getBoundingClientRect();
     setPopup({
       title: label,
-      text: hasResult ? resultText : '(no rater commentary)',
+      text: hasResult ? resultText : '(no verifier commentary)',
       position: { top: rect.bottom + 5, left: rect.left },
       sampleId: (label === 'Assertion' && hasAssertionCode) || label === 'DB State'
         ? sample.sample_id
@@ -163,7 +163,7 @@ export default function ColumnHeader({ modelName, modelDisplayName, evalName, ev
           onClick={e => {
             const rect = e.currentTarget.getBoundingClientRect();
             setPopup({
-              title: `${label} — Rater Error`,
+              title: `${label}: verifier error`,
               text: raterError,
               position: { top: rect.bottom + 5, left: rect.left },
               sampleId: null,
@@ -240,7 +240,7 @@ export default function ColumnHeader({ modelName, modelDisplayName, evalName, ev
           <div className="overall-status" style={{ background: overallColor }}>{overallText}</div>
         </div>
         {hasMixedEvaluators && csvMetrics['verifier_model'] && (
-          <div className="evaluator-model-label">Judge: {csvMetrics['verifier_model']}</div>
+          <div className="evaluator-model-label">Verifier model: {csvMetrics['verifier_model']}</div>
         )}
         {(() => {
           const md = sample.models?.[modelName] || {};

@@ -107,7 +107,7 @@ export default function SampleRow({ sample, visibleModels, csvData, modelsMeta, 
       if (harnessError) return { ar, pipClass: 'pip-harness', resultText: 'Harness error' };
       if (skipped)      return { ar, pipClass: 'pip-skipped', resultText: 'Skipped' };
       const errVal = ar.errorMetric && metrics[ar.errorMetric];
-      if (errVal)        return { ar, pipClass: 'pip-error', resultText: `Rater error: ${errVal}` };
+      if (errVal)        return { ar, pipClass: 'pip-error', resultText: `Verifier error: ${errVal}` };
       const val = metrics[ar.metric];
       // Verifier votes that were not unanimous show their tally, such as
       // 2/3, beside the name: visible, but not marked as a problem.

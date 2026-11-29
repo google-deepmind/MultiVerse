@@ -534,7 +534,7 @@ def _run_autoraters_inplace(
     )
     _raise_if_scoring_cancelled(cancel_event)
     if not success:
-      print(f"Auto-rater error (rubrics): {rubric_result}")
+      print(f"Verifier error (rubrics): {rubric_result}")
       eval_data["autorater_rubrics_error"] = rubric_result
       unscorable_reasons.append(f"rubrics rater failed: {rubric_result}")
       if failure_details is not None and not failure_details and rubric_failure:

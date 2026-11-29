@@ -76,7 +76,7 @@ export default function StickyControls({
     };
     const anyFail = N > 0 && allData.some(hasFailing);
     const allFail = N > 0 && allData.every(hasFailing);
-    if (!anyFail) return { ...item, disabled: !activeAutoraterFilters.has(item.key), tooltip: 'No rows have failures for this auto-rater' };
+    if (!anyFail) return { ...item, disabled: !activeAutoraterFilters.has(item.key), tooltip: 'No rows have failures for this verifier' };
     if (allFail)  return { ...item, disabled: !activeAutoraterFilters.has(item.key), tooltip: 'All rows have this failure' };
     return item;
   });
@@ -190,7 +190,7 @@ export default function StickyControls({
 
         <DropdownFilter
           id="autorater-filter-dropdown"
-          label="Autoraters"
+          label="Verifiers"
           items={autoraterItems}
           activeItems={activeAutoraterFilters}
           onToggle={toggleAutoraterFilter}

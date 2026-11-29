@@ -68,7 +68,7 @@ at the time per case of its latest run so far, and a setting that has not
 started at that of ST for IF and of MT for MTIF, with as many cases. It is
 estimated again at each load of the page.
 
-The page names the verifier model (labelled "Judge") only when a run was scored
+The page shows "Verifier model: <name>" only when a run was scored
 by a model other than the default of `multiverse eval`, or when the runs shown
 were scored by different models. Clicking "Result viewer" at the top returns
 to the sample list.

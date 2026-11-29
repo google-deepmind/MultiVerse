@@ -183,8 +183,8 @@ export default function App() {
       {showEvaluators && (
         <div className={hasMixedEvaluators ? 'mixed-evaluator-warning' : 'evaluator-info'}>
           {hasMixedEvaluators
-            ? `⚠ Mixed judges: ${[...allEvaluatorModels].join(', ')} — auto-rater scores may not be directly comparable.`
-            : `Judge: ${soleEvaluator}`}
+            ? `⚠ Mixed verifier models: ${[...allEvaluatorModels].join(', ')}. Their verdicts may not be directly comparable.`
+            : `Verifier model: ${soleEvaluator}`}
         </div>
       )}
       <StickyControls

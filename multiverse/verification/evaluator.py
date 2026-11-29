@@ -985,7 +985,7 @@ class Evaluator:
           import traceback as _tb
 
           err = f"{type(e).__name__}: {e}"
-          print(f"Auto-rater error (dblevel): {err}")
+          print(f"Verifier error (dblevel): {err}")
           _tb.print_exc()
           model_data["autorater_dblevel_error"] = err
       else:
