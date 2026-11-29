@@ -40,7 +40,7 @@ from multiverse.utils.progress_pipe import reporting as _reporting
 SUMMARY_CHECKS = {
     "final_assertion": "assertion",
     "db_state": "dblevel",
-    "inspection": "inspection",
+    "final_response": "final_response",
     "rubric": "rubrics",
 }
 

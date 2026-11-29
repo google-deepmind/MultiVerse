@@ -30,7 +30,7 @@ const withExtraDimension = {
 
 test('viewer exposes exactly the requested four verifier names in order', () => {
   assert.deepEqual(VERIFIERS.map(v => v.label), ['Assertion', 'DB State', 'Response', 'Instruction']);
-  assert.deepEqual(Object.keys(VERIFIER_METRIC_MAP), ['assertion', 'dblevel', 'inspection', 'rubrics']);
+  assert.deepEqual(Object.keys(VERIFIER_METRIC_MAP), ['assertion', 'dblevel', 'final_response', 'rubrics']);
 });
 
 test('failures and errors of a dimension outside the four verifiers cannot overturn verifier passes', () => {

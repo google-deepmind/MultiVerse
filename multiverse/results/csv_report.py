@@ -33,7 +33,7 @@ from multiverse.results.paths import split_result_filename
 from multiverse.results.persistence import atomic_write_json
 from multiverse.verification.score_outputs import VERIFIER_DIMS
 from multiverse.verification.verdicts import dblevel_outcome_from_result
-from multiverse.verification.verdicts import inspection_outcome_from_result
+from multiverse.verification.verdicts import final_response_verifier_outcome_from_result
 from multiverse.verification.verdicts import rubrics_outcome_from_result
 
 
@@ -343,7 +343,7 @@ def _write_scoring_disagreement_ledger(
       "hard_fail_db_pass": 0,
       "hard_pass_db_fail": 0,
       "hard_db_pass_rubrics_fail": 0,
-      "hard_db_pass_inspection_fail": 0,
+      "hard_db_pass_final_response_fail": 0,
   }
   for _, record in records.iterrows():
     if _python_bool(record.get("skipped")) is True:
@@ -351,7 +351,9 @@ def _write_scoring_disagreement_ledger(
     hard = _python_bool(record.get("final_assertion_outcome"))
     dblevel = _python_bool(record.get("verifier_dblevel_outcome"))
     rubrics = _python_bool(record.get("verifier_rubrics_outcome"))
-    inspection = _python_bool(record.get("verifier_inspection_outcome"))
+    final_response_passed = _python_bool(
+        record.get("verifier_final_response_outcome")
+    )
     disagreements = []
     if hard is False and dblevel is True:
       disagreements.append("hard_fail_db_pass")
@@ -359,8 +361,8 @@ def _write_scoring_disagreement_ledger(
       disagreements.append("hard_pass_db_fail")
     if hard is True and dblevel is True and rubrics is False:
       disagreements.append("hard_db_pass_rubrics_fail")
-    if hard is True and dblevel is True and inspection is False:
-      disagreements.append("hard_db_pass_inspection_fail")
+    if hard is True and dblevel is True and final_response_passed is False:
+      disagreements.append("hard_db_pass_final_response_fail")
     if not disagreements:
       continue
     for category in disagreements:
@@ -373,7 +375,7 @@ def _write_scoring_disagreement_ledger(
             "hard_assertion": hard,
             "dblevel": dblevel,
             "rubrics": rubrics,
-            "inspection": inspection,
+            "final_response": final_response_passed,
         },
     })
   entries.sort(key=lambda item: (item["model_name"], item["sample_id"]))
@@ -570,7 +572,7 @@ def wide_summary_of_results(
   # the stored result text is one representative pass's rationale, so
   # re-parsing the text must never override it. A row without a stored
   # outcome is recomputed from its votes and then from the rater text.
-  # Inspection and rubrics fields will not exist when the sample has no golden
+  # Final response and rubrics fields will not exist when the sample has no golden
   # answer / no developer instructions.
   def _stored_outcome_wins(dim, parser):
     result_col = f"verifier_{dim}_result"
@@ -590,7 +592,9 @@ def wide_summary_of_results(
       df[outcome_col] = recomputed
 
   _stored_outcome_wins("dblevel", dblevel_outcome_from_result)
-  _stored_outcome_wins("inspection", inspection_outcome_from_result)
+  _stored_outcome_wins(
+      "final_response", final_response_verifier_outcome_from_result
+  )
   _stored_outcome_wins("rubrics", rubrics_outcome_from_result)
 
   # Vote tallies: "<votes agreeing with the majority>/<total parseable
@@ -698,11 +702,11 @@ def wide_summary_of_results(
       "verifier_dblevel_error",
       "verifier_dblevel_votes",
       "verifier_dblevel_status",
-      "verifier_inspection_outcome",
-      "verifier_inspection_result",
-      "verifier_inspection_error",
-      "verifier_inspection_votes",
-      "verifier_inspection_status",
+      "verifier_final_response_outcome",
+      "verifier_final_response_result",
+      "verifier_final_response_error",
+      "verifier_final_response_votes",
+      "verifier_final_response_status",
       "verifier_rubrics_outcome",
       "verifier_rubrics_result",
       "verifier_rubrics_error",

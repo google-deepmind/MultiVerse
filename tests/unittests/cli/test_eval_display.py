@@ -322,14 +322,14 @@ def case(index, outcome="scored", passed=True):
   emit("case_finished", **identity, outcome=outcome, seconds=1.5,
        passed=passed if outcome == "scored" else None,
        checks={"final_assertion": True, "db_state": passed,
-               "inspection": None, "rubric": None}
+               "final_response": None, "rubric": None}
        if outcome == "scored" else {})
 
 def counts(scored, passed):
   return [{"action_model": "some_model", "scored": scored, "passed": passed,
            "checks": {"final_assertion": {"passed": scored, "total": scored},
                       "db_state": {"passed": passed, "total": scored},
-                      "inspection": None, "rubric": None}}]
+                      "final_response": None, "rubric": None}}]
 
 print(f"RUNNER OUTPUT OF {setting}", flush=True)
 if mode == "mixed" and setting == "MT":

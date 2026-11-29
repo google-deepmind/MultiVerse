@@ -323,7 +323,9 @@ class EvaluationOrchestrator(
     self.config = config
     self.state = EvaluationState()
     self.agent = None
-    self.bare_harness_agent = None  # used for user simulation and inspection
+    self.bare_harness_agent = (
+        None  # used for user simulation and final response verification
+    )
     self.notebook_executor = NotebookExecutor()
     self.dataset = dataset
     self.user_simulator_model = user_simulator_model
@@ -410,7 +412,7 @@ class EvaluationOrchestrator(
       agent_config["is_multiturn_sample"] = self.is_multiturn_sample
       agent_config["is_cursor_sample"] = is_cursor_sample
       # With the end-user harness agent, ST_configuration["agent"] is None, so the
-      # bare_harness_agent (used for inspection and user sim) needs an explicit LLM.
+      # bare_harness_agent (used for final response verification and user sim) needs an explicit LLM.
       if not self.is_multiturn_sample:
         bare_harness_agent_config["model_obj"] = ModelFactory.get_llm(
             self.user_simulator_model
@@ -1070,7 +1072,7 @@ class EvaluationOrchestrator(
       self.state.end_time = timer()
       print(timing.summary())
 
-      # Capture the agent's final response so the golden-answer (inspection)
+      # Capture the agent's final response so the final response
       # verifier can run in the post-hoc evaluation phase on the verifier model.
       evaluation_data["final_response_text"] = (
           self._extract_final_response_text()
@@ -1079,12 +1081,8 @@ class EvaluationOrchestrator(
       # Finalize the record. The evaluation worker owns the inference write.
       self.finalize_execution_record()
 
-      # number_of_tool_calls is derived from the conversation history — the
-      # single source of truth — for the same reason the execution record's
-      # `tool_call_results` are
-      # derived there: it stays consistent with the logged trajectory by
-      # construction, and remains correct when a harness step() raised on a
-      # timeout, watchdog abort, or infrastructure error.
+      # Count tool calls from the same history as the terminal execution
+      # record, including calls saved before a timeout or a harness error.
       serialized_history = messages_to_dict(self.state.conversation_history)
       steps_count, tool_call_count = step_and_tool_call_counts_from_history(
           serialized_history
@@ -1153,7 +1151,7 @@ class EvaluationOrchestrator(
       )
 
       # Wall-clock minutes spent in user-sim/action-agent work. This is a
-      # measurement only and excludes assertion/inspection/rubric evaluation.
+      # measurement only and excludes assertion, final response and rubric evaluation.
       agent_timer = getattr(self, "_agent_timer", None)
       if agent_timer is not None:
         evaluation_data["time_taken_minutes"] = round(

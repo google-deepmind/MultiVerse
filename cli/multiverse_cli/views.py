@@ -97,7 +97,7 @@ def plain_table(**options) -> Table:
 _CHECK_TITLES = {
     "final_assertion": ("assertion", "assert"),
     "db_state": ("DB state", "DB"),
-    "inspection": ("inspection", "inspect"),
+    "final_response": ("response", "resp"),
     "rubric": ("rubric", "rubric"),
 }
 _MAX_RUNNING_ROWS = 8

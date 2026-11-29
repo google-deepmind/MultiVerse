@@ -57,7 +57,7 @@ def _scored_result(*, sample_id="sample", model="model"):
       "final_assertion_outcome": True,
       "verifier_dimension_status": {
           "dblevel": "scored",
-          "inspection": "not_applicable",
+          "final_response": "not_applicable",
           "rubrics": "not_applicable",
       },
       "verifier_dblevel_result": "Evaluation: CORRECT_CHANGES",

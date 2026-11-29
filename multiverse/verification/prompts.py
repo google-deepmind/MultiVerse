@@ -158,7 +158,7 @@ Evaluation: CORRECT_CHANGES
 # Placeholders: {query_text}, {developer_instruction}, {context_text},
 #   {correct_response}, {candidate_response}, {rubrics}
 
-# Used only when a task defines a final-response inspection check.
+# Used only when a task defines a final response check.
 FINAL_RESPONSE_VERIFIER_PROMPT = """
 You have to check if two responses to a question are the same. We will give you the question, the developer instruction, the correct response and the candidate response.
 ## Input Format

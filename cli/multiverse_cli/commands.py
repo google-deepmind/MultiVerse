@@ -763,7 +763,7 @@ def cli():
     show_default=True,
     help=(
         "The model for the evaluation verifiers (database, rubric, and"
-        " inspection)."
+        " final response)."
     ),
 )
 @click.option(

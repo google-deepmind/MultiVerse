@@ -29,7 +29,7 @@ import dataclasses
 EVENT_VERSION = 1
 
 # The checks of a case, in the order they are shown.
-CHECKS = ("final_assertion", "db_state", "inspection", "rubric")
+CHECKS = ("final_assertion", "db_state", "final_response", "rubric")
 
 # Number of finished cases that are kept for the "Finished" table.
 RECENT_CASES = 5

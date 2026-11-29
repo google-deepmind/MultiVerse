@@ -96,11 +96,11 @@ def print_model_stats(model_name, stats):
         stats["assertion"]["count"],
         stats["assertion"]["total"],
     )
-  if "inspection" in stats:
+  if "final_response" in stats:
     print_metric(
-        "Inspection Check",
-        stats["inspection"]["count"],
-        stats["inspection"]["total"],
+        "Final Response Check",
+        stats["final_response"]["count"],
+        stats["final_response"]["total"],
     )
   if "rubrics" in stats:
     print_metric(
@@ -146,7 +146,7 @@ def model_statistics(df: pd.DataFrame) -> dict[str, dict]:
   metrics_map = {
       "assertion": "final_assertion_outcome",
       "dblevel": "verifier_dblevel_outcome",
-      "inspection": "verifier_inspection_outcome",
+      "final_response": "verifier_final_response_outcome",
       "rubrics": "verifier_rubrics_outcome",
   }
 
@@ -164,7 +164,7 @@ def model_statistics(df: pd.DataFrame) -> dict[str, dict]:
       + tuple(metrics_map.values())
       + tuple(
           f"verifier_{dim}_status"
-          for dim in ("dblevel", "inspection", "rubrics")
+          for dim in ("dblevel", "final_response", "rubrics")
       )
   )
 
@@ -215,7 +215,7 @@ def model_statistics(df: pd.DataFrame) -> dict[str, dict]:
 
     status_cols = {
         dim: f"{model}_verifier_{dim}_status"
-        for dim in ("dblevel", "inspection", "rubrics")
+        for dim in ("dblevel", "final_response", "rubrics")
     }
     has_explicit_status = pd.Series(False, index=evaluated_df.index)
     for col in status_cols.values():
@@ -285,7 +285,7 @@ def model_statistics(df: pd.DataFrame) -> dict[str, dict]:
 
     # optional_metrics: If present and NOT NaN, must be True.
     optional_metrics = [
-        "verifier_inspection_outcome",
+        "verifier_final_response_outcome",
         "verifier_rubrics_outcome",
     ]
 

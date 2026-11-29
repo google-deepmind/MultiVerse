@@ -26,7 +26,7 @@ evaluation_data = {
     "gold_final": None,
     "reference_response": None,
     # Agent's final response text, compared against reference_response by
-    # the inspection rater in the post-hoc evaluation phase.
+    # the final response verifier in the post-hoc evaluation phase.
     "final_response_text": None,
     "db_diff": None,
     "number_of_tool_calls": 0,
@@ -47,8 +47,8 @@ evaluation_data = {
     "with_thinking": False,
     "verifier_dblevel_result": None,
     "verifier_dblevel_error": None,
-    "verifier_inspection_result": None,
-    "verifier_inspection_error": None,
+    "verifier_final_response_result": None,
+    "verifier_final_response_error": None,
     "query": None,
     "available_apis": None,
     "sample_id": None,

@@ -83,7 +83,7 @@ def _result(sample_id: str, **changes) -> dict:
       "final_assertion_outcome": True,
       "verifier_dimension_status": {
           "dblevel": "scored",
-          "inspection": "not_applicable",
+          "final_response": "not_applicable",
           "rubrics": "not_applicable",
       },
       "verifier_dblevel_result": "Evaluation: CORRECT_CHANGES",
@@ -120,7 +120,7 @@ def _result(sample_id: str, **changes) -> dict:
 def _status(**statuses) -> dict:
   return {
       "dblevel": "scored",
-      "inspection": "not_applicable",
+      "final_response": "not_applicable",
       "rubrics": "not_applicable",
       **statuses,
   }
@@ -143,13 +143,13 @@ _VERDICT_CASES = {
         False,
         {"final_assertion": True, "db_state": False},
     ),
-    "inspection_fails": (
+    "final_response_fails": (
         {
-            "verifier_dimension_status": _status(inspection="scored"),
-            "verifier_inspection_outcome": False,
+            "verifier_dimension_status": _status(final_response="scored"),
+            "verifier_final_response_outcome": False,
         },
         False,
-        {"final_assertion": True, "db_state": True, "inspection": False},
+        {"final_assertion": True, "db_state": True, "final_response": False},
     ),
     "rubric_passes": (
         {
@@ -162,32 +162,32 @@ _VERDICT_CASES = {
     "all_four_pass": (
         {
             "verifier_dimension_status": _status(
-                inspection="scored", rubrics="scored"
+                final_response="scored", rubrics="scored"
             ),
-            "verifier_inspection_outcome": True,
+            "verifier_final_response_outcome": True,
             "verifier_rubrics_outcome": True,
         },
         True,
         {
             "final_assertion": True,
             "db_state": True,
-            "inspection": True,
+            "final_response": True,
             "rubric": True,
         },
     ),
     "rubric_fails_after_three_passes": (
         {
             "verifier_dimension_status": _status(
-                inspection="scored", rubrics="scored"
+                final_response="scored", rubrics="scored"
             ),
-            "verifier_inspection_outcome": True,
+            "verifier_final_response_outcome": True,
             "verifier_rubrics_outcome": False,
         },
         False,
         {
             "final_assertion": True,
             "db_state": True,
-            "inspection": True,
+            "final_response": True,
             "rubric": False,
         },
     ),
@@ -667,7 +667,7 @@ def test_a_complete_run_reports_the_counts_of_its_summary(pipe, tmp_path):
       "checks": {
           "final_assertion": {"passed": 6, "total": 7},
           "db_state": {"passed": 6, "total": 7},
-          "inspection": {"passed": 2, "total": 3},
+          "final_response": {"passed": 2, "total": 3},
           "rubric": {"passed": 2, "total": 3},
       },
   }]

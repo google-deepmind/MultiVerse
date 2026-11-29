@@ -145,7 +145,7 @@ class TaskRuntimePreparer:
 
       evaluation_data["rubrics"] = prepared.rubrics
 
-      # The reference response gates and feeds the inspection verifier, which
+      # The reference response gates and feeds the final response verifier, which
       # runs later during scoring.
       evaluation_data["reference_response"] = dataset.get(
           "verification", {}

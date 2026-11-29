@@ -728,7 +728,7 @@ def test_expected_dimensions_are_input_driven():
   }
   assert expected_verifier_dimensions(with_optional) == (
       "dblevel",
-      "inspection",
+      "final_response",
       "rubrics",
   )
 
@@ -765,7 +765,7 @@ def test_missing_applicable_output_is_error_not_na():
   data = {"query": "q", **_applicable_rubric()}
   assert verifier_dimension_status(data) == {
       "dblevel": DIMENSION_ERROR,
-      "inspection": DIMENSION_NOT_APPLICABLE,
+      "final_response": DIMENSION_NOT_APPLICABLE,
       "rubrics": DIMENSION_ERROR,
   }
 
@@ -802,7 +802,7 @@ def test_valid_task_without_applicable_rubric_scores_with_explicit_na():
   assert ok
   assert data[VERIFIER_DIMENSION_STATUS] == {
       "dblevel": DIMENSION_SCORED,
-      "inspection": DIMENSION_NOT_APPLICABLE,
+      "final_response": DIMENSION_NOT_APPLICABLE,
       "rubrics": DIMENSION_NOT_APPLICABLE,
   }
 

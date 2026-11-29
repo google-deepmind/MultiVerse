@@ -79,17 +79,22 @@ def rubrics_outcome_from_result(rubric_result) -> Optional[bool]:
   )
 
 
-def inspection_outcome_from_result(inspection_result) -> Optional[bool]:
-  """responses_are_same from the inspection rater: JSON first (the documented
+def final_response_verifier_outcome_from_result(
+    final_response_verifier_result,
+) -> Optional[bool]:
+  """responses_are_same from the final response verifier: JSON first (the documented
   format), regex fallback (raters often wrap or annotate the JSON)."""
-  if not isinstance(inspection_result, str) or not inspection_result.strip():
+  if (
+      not isinstance(final_response_verifier_result, str)
+      or not final_response_verifier_result.strip()
+  ):
     return None
 
   # Collect every recognizable verdict and require agreement. Picking the
   # first or last silently converts a self-correction into an arbitrary score.
   verdicts = []
 
-  clean = inspection_result.strip()
+  clean = final_response_verifier_result.strip()
   fenced_whole_response = re.fullmatch(
       r"```[a-zA-Z]*\s*(.*?)\s*```", clean, re.DOTALL
   )
@@ -107,25 +112,31 @@ def inspection_outcome_from_result(inspection_result) -> Optional[bool]:
     pass
 
   structured_spans = []
-  for start, end, parsed in _iter_embedded_json_objects(inspection_result):
+  for start, end, parsed in _iter_embedded_json_objects(
+      final_response_verifier_result
+  ):
     structured_spans.append((start, end))
-    if _inspection_candidate_is_echo(inspection_result, start, end):
+    if _final_response_candidate_is_echo(
+        final_response_verifier_result, start, end
+    ):
       continue
     if isinstance(parsed.get("responses_are_same"), bool):
       verdicts.append(parsed["responses_are_same"])
 
-  for match in _RESPONSES_ARE_SAME_PATTERN.finditer(inspection_result):
+  for match in _RESPONSES_ARE_SAME_PATTERN.finditer(
+      final_response_verifier_result
+  ):
     if any(start <= match.start() < end for start, end in structured_spans):
       continue
-    if _inspection_candidate_is_echo(
-        inspection_result, match.start(), match.end()
+    if _final_response_candidate_is_echo(
+        final_response_verifier_result, match.start(), match.end()
     ):
       continue
-    line_end = inspection_result.find("\n", match.end())
+    line_end = final_response_verifier_result.find("\n", match.end())
     if line_end < 0:
-      line_end = len(inspection_result)
-    if _INSPECTION_BOOLEAN_ALTERNATIVE_RE.match(
-        inspection_result[match.end() : line_end]
+      line_end = len(final_response_verifier_result)
+    if _FINAL_RESPONSE_BOOLEAN_ALTERNATIVE_RE.match(
+        final_response_verifier_result[match.end() : line_end]
     ):
       continue
     token = match.group(1).strip().strip("\"'").lower()
@@ -139,14 +150,14 @@ def inspection_outcome_from_result(inspection_result) -> Optional[bool]:
   return verdicts[0]
 
 
-_INSPECTION_ECHO_INTRO_RE = re.compile(
+_FINAL_RESPONSE_ECHO_INTRO_RE = re.compile(
     r"""^\s*(?:[-*#>]+\s*)?(?:example"""
     r"""(?:\s+(?:output\s+)?(?:format|response))?"""
     r"""|schema|template|placeholder|output\s+format|response\s+format)"""
     r"""\s*[:=-]?\s*$""",
     re.IGNORECASE,
 )
-_INSPECTION_ECHO_SUFFIX_RE = re.compile(
+_FINAL_RESPONSE_ECHO_SUFFIX_RE = re.compile(
     r"""^\s*[\(\[\{:;,.\-—]*\s*(?:"""
     r"""(?:(?:this|that|it|the\s+(?:above|value|verdict|result|json|output))"""
     r"""\s+)?(?:is|was)\s+(?:(?:only|just)\s+)?(?:(?:an?|the)\s+)?"""
@@ -158,17 +169,17 @@ _INSPECTION_ECHO_SUFFIX_RE = re.compile(
     r"""output\s+format|response\s+format)\b)""",
     re.IGNORECASE,
 )
-_INSPECTION_BOOLEAN_ALTERNATIVE_RE = re.compile(
+_FINAL_RESPONSE_BOOLEAN_ALTERNATIVE_RE = re.compile(
     r"""^\s*["']?\s*(?:/|\||\bor\b)\s*["']?\s*(?:true|false)\b""",
     re.IGNORECASE,
 )
-_INSPECTION_WRAPPER_PREFIX_RE = re.compile(
+_FINAL_RESPONSE_WRAPPER_PREFIX_RE = re.compile(
     r"""^\s*(?:[-*#>]+\s*)?(?:(?:final\s+)?(?:json|output)|"""
     r"""(?:result|answer|json|output))(?:\s+(?:result|answer|json|output))?"""
     r"""\s*[:=-]?\s*$""",
     re.IGNORECASE,
 )
-_INSPECTION_FINAL_VERDICT_PREFIX_RE = re.compile(
+_FINAL_RESPONSE_VERDICT_PREFIX_RE = re.compile(
     r"""^\s*(?:[-*#>]+\s*)?final\s+(?:result|answer)\s*[:=-]?\s*$""",
     re.IGNORECASE,
 )
@@ -192,26 +203,26 @@ def _iter_embedded_json_objects(text: str):
       yield start, end, parsed
 
 
-def _inspection_candidate_is_echo(
+def _final_response_candidate_is_echo(
     text: str, start: int, end: Optional[int] = None
 ) -> bool:
   """Whether a JSON/label candidate is introduced as an example or schema."""
   line_start = text.rfind("\n", 0, start) + 1
   same_line_prefix = text[line_start:start]
-  if _INSPECTION_ECHO_INTRO_RE.fullmatch(same_line_prefix):
+  if _FINAL_RESPONSE_ECHO_INTRO_RE.fullmatch(same_line_prefix):
     return True
   if end is not None:
     line_end = text.find("\n", end)
     if line_end < 0:
       line_end = len(text)
-    if _INSPECTION_ECHO_SUFFIX_RE.match(text[end:line_end]):
+    if _FINAL_RESPONSE_ECHO_SUFFIX_RE.match(text[end:line_end]):
       return True
-  if _INSPECTION_FINAL_VERDICT_PREFIX_RE.fullmatch(same_line_prefix):
+  if _FINAL_RESPONSE_VERDICT_PREFIX_RE.fullmatch(same_line_prefix):
     return False
   prefix_is_transparent = (
       not same_line_prefix.strip()
       or bool(re.fullmatch(r"""[\s\{\[,]*["']?""", same_line_prefix))
-      or bool(_INSPECTION_WRAPPER_PREFIX_RE.fullmatch(same_line_prefix))
+      or bool(_FINAL_RESPONSE_WRAPPER_PREFIX_RE.fullmatch(same_line_prefix))
   )
   if not prefix_is_transparent:
     return False
@@ -221,5 +232,5 @@ def _inspection_candidate_is_echo(
     stripped = line.strip()
     if not stripped or re.fullmatch(r"```[a-zA-Z]*", stripped):
       continue
-    return bool(_INSPECTION_ECHO_INTRO_RE.fullmatch(stripped))
+    return bool(_FINAL_RESPONSE_ECHO_INTRO_RE.fullmatch(stripped))
   return False

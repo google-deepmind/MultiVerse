@@ -736,12 +736,8 @@ class EndUserHarnessAgent(BaseAgent):
       canonical_turns = self._append_turns_to_history(
           conversation_history, native_turns
       )
-      # Rebuild the execution context from the native trajectory so the final
-      # execution record's `tool_call_results` carry the SAME tool-call ids as
-      # the conversation_history `ai` messages. The results viewer (ChatView)
-      # pairs each call to its response by id via that entry — if the ids
-      # came from the flat multiverse call log (a different id space than the
-      # native trajectory) the responses would not render.
+      # Keep the execution context and conversation history on the same
+      # native call IDs when a harness supplies its own turns.
       self._execution_context.clear()
       for turn in canonical_turns:
         for call in turn.semantic_calls:

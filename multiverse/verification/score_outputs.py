@@ -26,7 +26,7 @@ DIMENSION_SCORED = "scored"
 DIMENSION_NOT_APPLICABLE = "not_applicable"
 DIMENSION_ERROR = "error"
 
-VERIFIER_DIMS = ("dblevel", "inspection", "rubrics")
+VERIFIER_DIMS = ("dblevel", "final_response", "rubrics")
 
 VERIFIER_OUTPUT_KEYS = tuple(
     f"verifier_{dim}_{suffix}"

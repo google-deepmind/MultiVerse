@@ -76,8 +76,8 @@ test('unknown evidence and rater exceptions do not become successes or failures;
   const csv = {
     none: { a: {} },
     partial: { a: { verifier_dblevel_outcome: true } },
-    'rater-error': { a: { ...passed, verifier_inspection_error: 'timeout' } },
-    'known-fail': { a: { ...failed, verifier_inspection_error: 'timeout' } },
+    'rater-error': { a: { ...passed, verifier_final_response_error: 'timeout' } },
+    'known-fail': { a: { ...failed, verifier_final_response_error: 'timeout' } },
     setup: { a: { ...passed, setup_errors: 'Environment unavailable' } },
   };
   const result = summarize(samples, csv, new Set(['a']));
@@ -85,10 +85,10 @@ test('unknown evidence and rater exceptions do not become successes or failures;
   assert.equal(result.overview.fail, 1);
   assert.equal(result.overview.errors, 1);
   assert.equal(result.overview.evaluated, 1);
-  const inspection = result.checks.find(c => c.key === 'inspection');
-  assert.equal(inspection.errors, 2);
-  assert.equal(inspection.applicable, 0);
-  assert.equal(inspection.rate, null);
+  const finalResponseCheck = result.checks.find(c => c.key === 'final_response');
+  assert.equal(finalResponseCheck.errors, 2);
+  assert.equal(finalResponseCheck.applicable, 0);
+  assert.equal(finalResponseCheck.rate, null);
   assert.equal(result.checks.find(c => c.key === 'dblevel').applicable, 3);
   assert.equal(result.consistency.eligible, 0);
 });
@@ -121,7 +121,7 @@ test('outcomes, errors, and split votes of a dimension outside the four verifier
   const before = summarize(samples, baseline, visible);
   const after = summarize(samples, withExtraDimension, visible);
   assert.deepEqual(after, before);
-  assert.deepEqual(CHECKS.map(check => check.key), ['assertion', 'dblevel', 'inspection', 'rubrics']);
+  assert.deepEqual(CHECKS.map(check => check.key), ['assertion', 'dblevel', 'final_response', 'rubrics']);
   assert.deepEqual(CHECKS.map(check => check.label), ['Assertion', 'DB State', 'Response', 'Instruction']);
   assert.equal(after.overview.pass, 3);
   assert.equal(after.overview.fail, 1);

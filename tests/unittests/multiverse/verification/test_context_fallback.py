@@ -183,14 +183,16 @@ def test_unread_citation_or_scope_cannot_certify_pass():
 
 
 @pytest.mark.parametrize("satisfied", [True, False])
-def test_inspection_preserves_json_result_format(satisfied):
+def test_final_response_verifier_preserves_json_result_format(satisfied):
   store = fallback.EvidenceStore({"response": "The answer is 42."})
   read_all(store, "response")
   args = check_result(["response"], satisfied)
   args["result"] = json.dumps({"responses_are_same": satisfied})
   args["checks"][0]["evidence_refs"] = ["response"]
   args["checks"][0]["explanation"] = "Compared the complete response."
-  result, error = fallback._accept_finish(args, store, ["all"], "inspection")
+  result, error = fallback._accept_finish(
+      args, store, ["all"], "final_response"
+  )
   assert error is None
   assert json.loads(result) == {"responses_are_same": satisfied}
   description = fallback._TOOLS[-1]["parameters"]["properties"]["result"][

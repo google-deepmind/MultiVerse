@@ -43,13 +43,13 @@ from multiverse.providers.messages import ToolMessage
 from multiverse.providers.model_factory import ModelFactory
 from multiverse.utils.model_utils import invoke_with_retry
 from multiverse.verification.verdicts import dblevel_outcome_from_result
-from multiverse.verification.verdicts import inspection_outcome_from_result
+from multiverse.verification.verdicts import final_response_verifier_outcome_from_result
 from multiverse.verification.verdicts import rubrics_outcome_from_result
 
 FALLBACK_VERSION = 1
 _PARSERS = {
     "dblevel": dblevel_outcome_from_result,
-    "inspection": inspection_outcome_from_result,
+    "final_response": final_response_verifier_outcome_from_result,
     "rubrics": rubrics_outcome_from_result,
 }
 

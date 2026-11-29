@@ -49,7 +49,7 @@ def _model_counts(scored, passed):
       "scored": scored,
       "passed": passed,
       "checks": dict.fromkeys(
-          ("final_assertion", "db_state", "inspection", "rubric"), check
+          ("final_assertion", "db_state", "final_response", "rubric"), check
       ),
   }
 

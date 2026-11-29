@@ -19,7 +19,7 @@ import re
 # --- Verifier verdict-line extraction ---
 # Two output conventions live in the verifier prompts:
 #   1. "Evaluation: <TAG>"          — used by dblevel / rubrics raters
-#   2. "responses_are_same: <BOOL>" — used by the inspection rater
+#   2. "responses_are_same: <BOOL>" — used by the final response verifier
 # Each pattern is case-insensitive and tolerates **bold**/quotes/whitespace
 # variants. The extractor takes the LAST match in the response so template
 # echoes earlier in the prompt don't shadow the model's final verdict.

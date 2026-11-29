@@ -831,7 +831,7 @@ class Evaluator:
     # additional untracked model calls.
     return result
 
-  def evaluate_inspection(
+  def evaluate_final_response_verifier(
       self,
       query_text: str,
       candidate_response: str,
@@ -869,7 +869,7 @@ class Evaluator:
       )
 
     return self._invoke_dimension(
-        "inspection",
+        "final_response",
         prompt,
         fallback_prompt,
         {

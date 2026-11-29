@@ -44,13 +44,13 @@ from .score_outputs import VERIFIER_DIMS as _VERIFIER_DIMS
 from .score_outputs import VERIFIER_MARKER
 from .score_outputs import VERIFIER_OUTPUT_KEYS as _VERIFIER_OUTPUT_KEYS
 from .verdicts import dblevel_outcome_from_result
-from .verdicts import inspection_outcome_from_result
+from .verdicts import final_response_verifier_outcome_from_result
 from .verdicts import rubrics_outcome_from_result
 
 _OUTCOME_KEYS = (
     "final_assertion_outcome",
     "verifier_dblevel_outcome",
-    "verifier_inspection_outcome",
+    "verifier_final_response_outcome",
     "verifier_rubrics_outcome",
 )
 
@@ -66,7 +66,7 @@ VERIFIER_VOTES = 3
 
 _OUTCOME_PARSERS = {
     "dblevel": dblevel_outcome_from_result,
-    "inspection": inspection_outcome_from_result,
+    "final_response": final_response_verifier_outcome_from_result,
     "rubrics": rubrics_outcome_from_result,
 }
 
@@ -130,7 +130,7 @@ def expected_verifier_dimensions(
   """Return the deterministic dimensions applicable to this valid trial."""
   expected = ["dblevel"]
   if eval_data.get("reference_response"):
-    expected.append("inspection")
+    expected.append("final_response")
   if _has_applicable_if_rubrics(eval_data):
     expected.append("rubrics")
   # Preserve the canonical order used everywhere else in the result schema.
@@ -554,29 +554,31 @@ def _run_verifiers_inplace(
   else:
     print("Rubric evaluation not applicable (no applicable IF rubrics).")
 
-  # Golden-answer (inspection) verification. Gated on a reference final
+  # Final response verification. Gated on a reference final
   # answer being present.
   reference_response = eval_data.get("reference_response")
-  if "inspection" in expected:
+  if "final_response" in expected:
     _raise_if_scoring_cancelled(cancel_event)
-    print("Running inspection (golden-answer) verification...")
-    inspection_rubrics = eval_data.get("rubrics")
-    if isinstance(inspection_rubrics, dict):
-      inspection_rubrics = "\n".join(
+    print("Running final response verification...")
+    final_response_rubrics = eval_data.get("rubrics")
+    if isinstance(final_response_rubrics, dict):
+      final_response_rubrics = "\n".join(
           str(rubric)
-          for rubric in inspection_rubrics.get("FINAL_RESPONSE", [])
+          for rubric in final_response_rubrics.get("FINAL_RESPONSE", [])
           if rubric
       )
-    elif not isinstance(inspection_rubrics, str):
-      inspection_rubrics = ""
-    inspection_result = llm_evaluator.evaluate_inspection(
-        query_text=eval_data.get("query") or "",
-        candidate_response=eval_data.get("final_response_text") or "",
-        correct_response=reference_response,
-        developer_instruction=(
-            eval_data.get("developer_instruction_text") or ""
-        ),
-        rubrics=inspection_rubrics,
+    elif not isinstance(final_response_rubrics, str):
+      final_response_rubrics = ""
+    final_response_verifier_result = (
+        llm_evaluator.evaluate_final_response_verifier(
+            query_text=eval_data.get("query") or "",
+            candidate_response=eval_data.get("final_response_text") or "",
+            correct_response=reference_response,
+            developer_instruction=(
+                eval_data.get("developer_instruction_text") or ""
+            ),
+            rubrics=final_response_rubrics,
+        )
     )
     _raise_if_scoring_cancelled(cancel_event)
     fallback_metadata = getattr(llm_evaluator, "_fallback_metadata", None)
@@ -584,18 +586,24 @@ def _run_verifiers_inplace(
       eval_data.setdefault("verifier_context_fallback", {}).update(
           fallback_metadata
       )
-    eval_data["verifier_inspection_result"] = inspection_result
-    if inspection_result:
-      inspection_outcome = inspection_outcome_from_result(inspection_result)
-      if inspection_outcome is not None:
-        eval_data["verifier_inspection_outcome"] = inspection_outcome
+    eval_data["verifier_final_response_result"] = final_response_verifier_result
+    if final_response_verifier_result:
+      final_response_verifier_outcome = (
+          final_response_verifier_outcome_from_result(
+              final_response_verifier_result
+          )
+      )
+      if final_response_verifier_outcome is not None:
+        eval_data["verifier_final_response_outcome"] = (
+            final_response_verifier_outcome
+        )
       else:
         unscorable_reasons.append(
-            "inspection verdict unparseable:"
-            f" ...{inspection_result.strip()[-160:]!r}"
+            "final response verdict unparseable:"
+            f" ...{final_response_verifier_result.strip()[-160:]!r}"
         )
 
-  # Late-stage rater infra failure (rubrics/inspection run after the first
+  # Late-stage rater infra failure (rubrics and final response run after the first
   # api-error gate above): same contract — don't persist a half-scored file;
   # leave it inputs_only so a later run re-rates every dimension.
   if getattr(llm_evaluator, "_api_error_occurred", False):
@@ -614,7 +622,7 @@ def _run_verifiers_inplace(
 
   # Final per-pass invariant: every dimension declared applicable before
   # voting must have a parseable Boolean outcome. This catches silent empty
-  # paths (including inspection) even when no exception was raised.
+  # paths (including final response verification) even when no exception was raised.
   missing_dimensions = [
       dim
       for dim in expected_dimensions
@@ -660,7 +668,7 @@ def _extract_vote(pass_data: Dict[str, Any], pass_index: int) -> Dict[str, Any]:
 
   Verdict and rationale live in the same per-dimension dict, so votes can
   never get cross-wired between passes. Dimensions the pass didn't rate
-  (rubrics without if_instructions, inspection without a golden answer) are
+  (rubrics without if_instructions, final response without a golden answer) are
   simply absent.
   """
   vote: Dict[str, Any] = {"pass": pass_index}

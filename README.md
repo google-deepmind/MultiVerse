@@ -663,7 +663,7 @@ The current checks are:
 | --- | --- |
 | Final assertion | Whether the task's executable final assertions pass |
 | DB level | Whether the agent's database changes agree with the reference changes |
-| Inspection | Whether the final response agrees with the reference answer, when one is available |
+| Final response | Whether the final response agrees with the reference answer, when one is available |
 | Rubrics | Whether applicable instruction-following rubrics are satisfied |
 
 An overall pass requires the final assertion, the DB-level check, and all

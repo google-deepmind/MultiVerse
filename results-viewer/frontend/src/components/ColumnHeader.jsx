@@ -94,7 +94,7 @@ export default function ColumnHeader({ modelName, modelDisplayName, evalName, ev
   const results = {
     'Assertion': csvMetrics['final_assertion_errors'],
     'DB State': csvMetrics['verifier_dblevel_result'],
-    'Response': csvMetrics['verifier_inspection_result'],
+    'Response': csvMetrics['verifier_final_response_result'],
     'Instruction': csvMetrics['verifier_rubrics_result'],
   };
 

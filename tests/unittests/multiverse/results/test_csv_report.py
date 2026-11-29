@@ -48,7 +48,7 @@ def _stamped_scored_result(*, sample_id="00001_sample", model_name="gemini"):
       "verifier_model": "verifier",
       "verifier_dimension_status": {
           "dblevel": "scored",
-          "inspection": "not_applicable",
+          "final_response": "not_applicable",
           "rubrics": "not_applicable",
       },
       "verifier_dblevel_result": "Evaluation: CORRECT_CHANGES",
@@ -910,17 +910,17 @@ class TestNullHandlingLogic:
 
     assert all(df["verifier_dblevel_outcome"] == False)
 
-  def test_inspection_missing_is_nan_not_true(self):
-    """Missing inspection result should be NaN (optional field), not True."""
+  def test_final_response_verifier_missing_is_nan_not_true(self):
+    """Missing final response verifier result should be NaN (optional field), not True."""
     df = pd.DataFrame({"sample_id": [1, 2, 3]})
 
-    if "verifier_inspection_result" in df.columns:
+    if "verifier_final_response_result" in df.columns:
       pass
     else:
-      df["verifier_inspection_outcome"] = np.nan
+      df["verifier_final_response_outcome"] = np.nan
 
     # Should be NaN, not True
-    assert all(pd.isna(df["verifier_inspection_outcome"]))
+    assert all(pd.isna(df["verifier_final_response_outcome"]))
 
   def test_rubrics_missing_is_nan_not_true(self):
     """Missing rubrics result should be NaN (optional field), not True."""
@@ -933,18 +933,20 @@ class TestNullHandlingLogic:
 
     assert all(pd.isna(df["verifier_rubrics_outcome"]))
 
-  def test_inspection_na_value_is_nan_not_true(self):
-    """NA value in inspection column should be NaN, not True."""
+  def test_final_response_verifier_na_value_is_nan_not_true(self):
+    """NA value in the final response verifier column should be NaN, not True."""
     df = pd.DataFrame({
         "sample_id": [1, 2],
-        "verifier_inspection_result": [
+        "verifier_final_response_result": [
             "responses_are_same: True",
             None,  # NA value
         ],
     })
 
     # Our logic: NA -> NaN
-    df["verifier_inspection_outcome"] = df["verifier_inspection_result"].apply(
+    df["verifier_final_response_outcome"] = df[
+        "verifier_final_response_result"
+    ].apply(
         lambda x: (
             np.nan
             if pd.isna(x)
@@ -952,8 +954,10 @@ class TestNullHandlingLogic:
         )
     )
 
-    assert df["verifier_inspection_outcome"].iloc[0] == True
-    assert pd.isna(df["verifier_inspection_outcome"].iloc[1])  # NaN, not True
+    assert df["verifier_final_response_outcome"].iloc[0] == True
+    assert pd.isna(
+        df["verifier_final_response_outcome"].iloc[1]
+    )  # NaN, not True
 
 
 class TestRubricEvaluation:

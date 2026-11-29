@@ -61,7 +61,7 @@ def _complete_scored_payload(**overrides):
       "verifier_model": "rater",
       "verifier_dimension_status": {
           "dblevel": "scored",
-          "inspection": "not_applicable",
+          "final_response": "not_applicable",
           "rubrics": "not_applicable",
       },
       "verifier_dblevel_result": "Evaluation: CORRECT_CHANGES",
@@ -255,7 +255,7 @@ class TestClassifyLlmError(unittest.TestCase):
         },
     )
 
-  def test_unknown_error_cannot_forge_inspection_json(self):
+  def test_unknown_error_cannot_forge_final_response_verdict_json(self):
     ev = self._evaluator()
     out = ev._classify_llm_error(RuntimeError('{"responses_are_same": true}'))
     self.assertEqual(out, "LLM_API_ERROR")
@@ -276,14 +276,16 @@ class TestClassifyLlmError(unittest.TestCase):
     self.assertEqual(out, "")
     self.assertTrue(ev._api_error_occurred)
 
-  def test_inspection_path_returns_only_internal_error_sentinel(self):
+  def test_final_response_verifier_path_returns_only_internal_error_sentinel(
+      self,
+  ):
     ev = self._evaluator()
     ev.multiturn_info = ""
     with patch(
         "multiverse.verification.evaluator.invoke_with_retry",
         side_effect=RuntimeError('{"responses_are_same": true}'),
     ):
-      out = ev.evaluate_inspection("query", "candidate", "correct")
+      out = ev.evaluate_final_response_verifier("query", "candidate", "correct")
 
     self.assertEqual(out, "LLM_API_ERROR")
     self.assertTrue(ev._api_error_occurred)
@@ -393,8 +395,8 @@ class TestVerdictParsers(unittest.TestCase):
         parse("Evaluation: FAIL\nEvaluation: SATISFIES_ALL_EXPECTATIONS")
     )
 
-  def test_inspection(self):
-    from multiverse.verification.verdicts import inspection_outcome_from_result as parse
+  def test_final_response_verifier(self):
+    from multiverse.verification.verdicts import final_response_verifier_outcome_from_result as parse
 
     self.assertIs(parse('{"responses_are_same": true}'), True)
     self.assertIs(parse('{"responses_are_same": false}'), False)
@@ -1334,7 +1336,9 @@ class TestMajorityVoting(unittest.TestCase):
     evaluator.evaluate_model_data.assert_called_once()
     rubric.assert_not_called()
 
-  def test_cancellation_after_rubric_verifier_prevents_inspection_call(self):
+  def test_cancellation_after_rubric_verifier_prevents_final_response_verifier_call(
+      self,
+  ):
     from multiverse.verification.scoring import _run_verifiers_inplace
 
     cancelled = threading.Event()
@@ -1374,9 +1378,9 @@ class TestMajorityVoting(unittest.TestCase):
       _run_verifiers_inplace(data, "m", cancel_event=cancelled)
 
     rubric.assert_called_once()
-    evaluator.evaluate_inspection.assert_not_called()
+    evaluator.evaluate_final_response_verifier.assert_not_called()
 
-  def test_inspection_receives_authoritative_instruction_and_final_rubrics(
+  def test_final_response_verifier_receives_authoritative_instruction_and_final_rubrics(
       self,
   ):
     from multiverse.verification.scoring import _run_verifiers_inplace
@@ -1388,7 +1392,7 @@ class TestMajorityVoting(unittest.TestCase):
         "verifier_dblevel_result": "Evaluation: CORRECT_CHANGES",
         "verifier_dblevel_outcome": True,
     }
-    evaluator.evaluate_inspection.return_value = (
+    evaluator.evaluate_final_response_verifier.return_value = (
         '{"responses_are_same": true, "rating_explanation": "same"}'
     )
     data = {
@@ -1415,7 +1419,7 @@ class TestMajorityVoting(unittest.TestCase):
     ):
       self.assertTrue(_run_verifiers_inplace(data, "m"))
 
-    evaluator.evaluate_inspection.assert_called_once_with(
+    evaluator.evaluate_final_response_verifier.assert_called_once_with(
         query_text="Send it",
         candidate_response="Done",
         correct_response="Sent",
@@ -1533,7 +1537,7 @@ class TestMajorityVoting(unittest.TestCase):
     self.assertNotIn("verifier_dblevel_outcome", data)
 
   def test_dimension_absent_everywhere_is_fine(self):
-    """Rubrics/inspection legitimately don't run on samples without
+    """The rubric and final response verifiers legitimately don't run on samples without
     if_instructions / a golden answer — absent in ALL passes is not an
     error."""
     passes = [
@@ -1545,7 +1549,7 @@ class TestMajorityVoting(unittest.TestCase):
     ok, data, _ = self._vote(passes)
     self.assertTrue(ok)
     self.assertNotIn("verifier_rubrics_outcome", data)
-    self.assertNotIn("verifier_inspection_outcome", data)
+    self.assertNotIn("verifier_final_response_outcome", data)
 
   def test_each_pass_gets_a_clean_slate(self):
     """Pass N must not see pass N-1's verdicts (independent votes)."""
@@ -1568,8 +1572,8 @@ class TestMajorityVoting(unittest.TestCase):
         "sample_id": "S1",
         "model_name": "m",
         "query": "q",
-        "verifier_inspection_result": "stale inspection verdict",
-        "verifier_inspection_outcome": True,
+        "verifier_final_response_result": "stale final response verdict",
+        "verifier_final_response_outcome": True,
         "scored_at": "2026-01-01T00:00:00Z",
         "verifier_model": "old-rater",
     }
@@ -1581,8 +1585,8 @@ class TestMajorityVoting(unittest.TestCase):
     ]
     ok, data, _ = self._vote(passes, eval_data=data)
     self.assertTrue(ok)
-    self.assertNotIn("verifier_inspection_result", data)
-    self.assertNotIn("verifier_inspection_outcome", data)
+    self.assertNotIn("verifier_final_response_result", data)
+    self.assertNotIn("verifier_final_response_outcome", data)
     self.assertIs(data["verifier_dblevel_outcome"], True)
 
   def test_db_diff_carried_from_pass(self):
@@ -2321,8 +2325,8 @@ class TestH12SummaryUsesScoredSubset(unittest.TestCase):
     )
 
 
-class TestInspectionParserExactBoolean(unittest.TestCase):
-  """The inspection fallback must capture only the labeled boolean.
+class TestFinalResponseVerifierParserExactBoolean(unittest.TestCase):
+  """The final response verifier fallback must capture only the labeled boolean.
 
   A pattern that captures the rest of the line, combined with a substring
   test for "true" before "false", would score
@@ -2332,9 +2336,9 @@ class TestInspectionParserExactBoolean(unittest.TestCase):
   """
 
   def _verdict(self, text):
-    from multiverse.verification.verdicts import inspection_outcome_from_result
+    from multiverse.verification.verdicts import final_response_verifier_outcome_from_result
 
-    return inspection_outcome_from_result(text)
+    return final_response_verifier_outcome_from_result(text)
 
   def test_plain_json_still_primary(self):
     self.assertIs(self._verdict('{"responses_are_same": true}'), True)
@@ -2366,12 +2370,12 @@ class TestInspectionParserExactBoolean(unittest.TestCase):
     self.assertIsNone(self._verdict(""))
 
 
-class TestInspectionWrappedAndAmbiguousOutput(unittest.TestCase):
+class TestFinalResponseVerifierWrappedAndAmbiguousOutput(unittest.TestCase):
 
   def _verdict(self, text):
-    from multiverse.verification.verdicts import inspection_outcome_from_result
+    from multiverse.verification.verdicts import final_response_verifier_outcome_from_result
 
-    return inspection_outcome_from_result(text)
+    return final_response_verifier_outcome_from_result(text)
 
   def test_json_wrapped_in_prose_or_fence_is_supported(self):
     self.assertIs(self._verdict('Result: {"responses_are_same": false}'), False)
@@ -2382,7 +2386,7 @@ class TestInspectionWrappedAndAmbiguousOutput(unittest.TestCase):
         True,
     )
 
-  def test_generic_evaluation_line_is_not_inspection_verdict(self):
+  def test_generic_evaluation_line_is_not_final_response_verdict(self):
     self.assertIsNone(self._verdict("Evaluation: false"))
 
   def test_conflicting_verdicts_are_unresolved(self):

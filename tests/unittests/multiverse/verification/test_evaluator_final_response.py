@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Tests for inspection evaluation in multiverse.verification.evaluator."""
+"""Tests for final response verification in multiverse.verification.evaluator."""
 
 import unittest
 from unittest.mock import MagicMock
@@ -21,24 +21,24 @@ from unittest.mock import patch
 from multiverse.verification.evaluator import Evaluator
 
 
-class TestEvaluatorInspection(unittest.TestCase):
+class TestFinalResponseVerifier(unittest.TestCase):
 
   @patch("multiverse.verification.evaluator.ModelFactory.get_llm")
-  def test_evaluate_inspection_formats_prompt_and_invokes_model(
+  def test_evaluate_final_response_verifier_formats_prompt_and_invokes_model(
       self, mock_get_llm
   ):
-    # The inspection (golden-answer) verifier lives on the Evaluator and
+    # The final response verifier lives on the Evaluator and
     # runs on the verifier model in the post-hoc evaluation phase.
     mock_get_llm.return_value = MagicMock()
     evaluator = Evaluator(model_name="test_verifier_model")
-    evaluator._invoke_llm = MagicMock(return_value="Inspection Response")
+    evaluator._invoke_llm = MagicMock(return_value="Verifier response")
 
     with patch(
         "multiverse.verification.evaluator.FINAL_RESPONSE_VERIFIER_PROMPT"
     ) as mock_prompt_template:
       mock_prompt_template.format.return_value = "Formatted Prompt"
 
-      result = evaluator.evaluate_inspection(
+      result = evaluator.evaluate_final_response_verifier(
           query_text="test question",
           candidate_response="Candidate Answer",
           correct_response="correct answer",
@@ -46,7 +46,7 @@ class TestEvaluatorInspection(unittest.TestCase):
           rubrics="Include the invoice total.",
       )
 
-      # The prompt is formatted with the live inspection inputs...
+      # The prompt is formatted with the final response verifier inputs...
       call_kwargs = mock_prompt_template.format.call_args[1]
       self.assertEqual(call_kwargs.get("query_text"), "test question")
       self.assertEqual(
@@ -60,7 +60,7 @@ class TestEvaluatorInspection(unittest.TestCase):
 
       # ...and dispatched to the evaluator model via _invoke_llm.
       evaluator._invoke_llm.assert_called_once_with("Formatted Prompt")
-      self.assertEqual(result, "Inspection Response")
+      self.assertEqual(result, "Verifier response")
 
 
 if __name__ == "__main__":

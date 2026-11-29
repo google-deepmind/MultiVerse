@@ -43,7 +43,7 @@ class ExecutionRecord:
 
 
 def tool_call_results_from_history(history: List) -> List[Dict[str, Any]]:
-  """Rebuild the execution record's tool_call_results from a history.
+  """Pair the terminal execution record's tool calls with their responses.
 
   Pairs each `ai` message tool_call with its `tool` message response by id.
   The viewer pairs tool calls to responses via this list, so the serialized
@@ -168,7 +168,7 @@ def build_execution_history(
     elapsed_time: str,
     model_execution_error: str = None,
 ) -> List[Dict[str, Any]]:
-  """Build the canonical model-log trajectory without writing any files."""
+  """Build the agent trajectory without writing any files."""
   history = list(chat_history or [])
   if model_execution_error:
     history.append({

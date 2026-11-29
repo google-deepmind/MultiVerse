@@ -34,8 +34,8 @@ REFERENCE = builders.REFERENCE
 PASS, FAIL, NOT_APPLICABLE = "pass", "fail", "not_applicable"
 # Tasks by the verifiers that apply to them.
 ST_TASK = builders.task_with("ST", ["dblevel"])
-ST_INSPECTION_TASK = builders.task_with("ST", ["dblevel", "inspection"])
-IF_TASK = builders.task_with("IF", ["dblevel", "inspection", "rubrics"])
+ST_FINAL_RESPONSE_TASK = builders.task_with("ST", ["dblevel", "final_response"])
+IF_TASK = builders.task_with("IF", ["dblevel", "final_response", "rubrics"])
 MT_TASK = builders.task_with("MT", ["dblevel"])
 
 
@@ -122,7 +122,7 @@ def test_case_verdicts_of_a_scored_case():
   assert fmt.case_verdicts(record) == {
       "final_assertion": PASS,
       "dblevel": PASS,
-      "inspection": PASS,
+      "final_response": PASS,
       "rubrics": FAIL,
   }
 
@@ -133,7 +133,7 @@ def test_case_verdicts_names_the_verifiers_that_do_not_apply():
   assert fmt.case_verdicts(record) == {
       "final_assertion": FAIL,
       "dblevel": PASS,
-      "inspection": NOT_APPLICABLE,
+      "final_response": NOT_APPLICABLE,
       "rubrics": NOT_APPLICABLE,
   }
 
@@ -191,9 +191,11 @@ def test_a_verifier_with_status_error_has_no_verdict():
 
 def test_a_scored_verifier_without_an_outcome_has_no_verdict():
   record = builders.result_record(IF_TASK)
-  del record["verifier_inspection_outcome"]
+  del record["verifier_final_response_outcome"]
 
-  with pytest.raises(fmt.SubmissionError, match="inspection has no verdict"):
+  with pytest.raises(
+      fmt.SubmissionError, match="final_response has no verdict"
+  ):
     fmt.case_verdicts(record)
 
 
@@ -211,10 +213,11 @@ def test_a_verdict_that_differs_from_the_majority_of_its_votes_is_rejected(
 ):
   record = builders.result_record(IF_TASK)
   minority = [not recorded, not recorded, recorded]
-  builders.set_verdict(record, "inspection", recorded, votes=minority)
+  builders.set_verdict(record, "final_response", recorded, votes=minority)
 
   with pytest.raises(
-      fmt.SubmissionError, match="inspection is not the majority of its votes"
+      fmt.SubmissionError,
+      match="final_response is not the majority of its votes",
   ):
     fmt.case_verdicts(record)
 
@@ -250,10 +253,11 @@ def test_a_vote_without_a_verdict_is_not_a_vote():
 @pytest.mark.parametrize("outcome", [True, False])
 def test_a_verifier_that_does_not_apply_must_not_have_a_verdict(outcome):
   record = builders.result_record(ST_TASK)
-  record["verifier_inspection_outcome"] = outcome
+  record["verifier_final_response_outcome"] = outcome
 
   with pytest.raises(
-      fmt.SubmissionError, match="inspection does not apply but has a verdict"
+      fmt.SubmissionError,
+      match="final_response does not apply but has a verdict",
   ):
     fmt.case_verdicts(record)
 
@@ -278,7 +282,7 @@ def test_verifier_vote_count_counts_the_votes_of_one_verifier():
 
 
 @pytest.mark.parametrize(
-    "final, dblevel, inspection, rubrics, expected",
+    "final, dblevel, final_response, rubrics, expected",
     [
         (PASS, PASS, NOT_APPLICABLE, NOT_APPLICABLE, True),
         (PASS, PASS, PASS, NOT_APPLICABLE, True),
@@ -298,11 +302,11 @@ def test_verifier_vote_count_counts_the_votes_of_one_verifier():
         (PASS, NOT_APPLICABLE, PASS, PASS, False),
     ],
 )
-def test_case_passed(final, dblevel, inspection, rubrics, expected):
+def test_case_passed(final, dblevel, final_response, rubrics, expected):
   verdicts = {
       "final_assertion": final,
       "dblevel": dblevel,
-      "inspection": inspection,
+      "final_response": final_response,
       "rubrics": rubrics,
   }
 
@@ -316,7 +320,12 @@ def test_exactly_four_combinations_of_verdicts_pass():
       if fmt.case_passed(dict(zip(fmt.CHECKS, combination)))
   }
 
-  assert fmt.CHECKS == ("final_assertion", "dblevel", "inspection", "rubrics")
+  assert fmt.CHECKS == (
+      "final_assertion",
+      "dblevel",
+      "final_response",
+      "rubrics",
+  )
   assert passing == {
       (PASS, PASS, PASS, PASS),
       (PASS, PASS, PASS, NOT_APPLICABLE),
@@ -327,7 +336,7 @@ def test_exactly_four_combinations_of_verdicts_pass():
 
 def test_task_entry_is_the_score_file_entry_of_a_case():
   record = builders.result_record(IF_TASK)
-  builders.set_verdict(record, "inspection", False)
+  builders.set_verdict(record, "final_response", False)
 
   entry = fmt.task_entry(record, "IF", b"member bytes")
 
@@ -337,7 +346,7 @@ def test_task_entry_is_the_score_file_entry_of_a_case():
       "checks": {
           "final_assertion": PASS,
           "dblevel": PASS,
-          "inspection": FAIL,
+          "final_response": FAIL,
           "rubrics": PASS,
       },
       "termination": "completed",
@@ -1647,13 +1656,15 @@ def test_a_setting_that_is_not_text_is_reported_not_raised(valid, setting):
 
 def test_a_check_marked_not_applicable_that_applies_to_the_task(valid):
   document, _ = valid
-  # Without the verdict of `inspection` the task would still count as passed.
-  document["tasks"][ST_INSPECTION_TASK]["checks"]["inspection"] = NOT_APPLICABLE
+  # Without the verdict of `final_response` the task would still count as passed.
+  document["tasks"][ST_FINAL_RESPONSE_TASK]["checks"][
+      "final_response"
+  ] = NOT_APPLICABLE
 
   assert only(submission_errors(document)) == (
-      f"tasks.{ST_INSPECTION_TASK}: the checks with a verdict are"
+      f"tasks.{ST_FINAL_RESPONSE_TASK}: the checks with a verdict are"
       " final_assertion, dblevel; this task has final_assertion, dblevel,"
-      " inspection"
+      " final_response"
   )
 
 
@@ -1688,19 +1699,19 @@ def test_a_required_check_without_a_verdict(valid, check):
         {
             "final_assertion": PASS,
             "dblevel": "passed",
-            "inspection": NOT_APPLICABLE,
+            "final_response": NOT_APPLICABLE,
             "rubrics": NOT_APPLICABLE,
         },
         {
             "final_assertion": True,
             "dblevel": True,
-            "inspection": None,
+            "final_response": None,
             "rubrics": None,
         },
         {
             "final_assertion": PASS,
             "dblevel": PASS,
-            "inspection": NOT_APPLICABLE,
+            "final_response": NOT_APPLICABLE,
             "rubrics": NOT_APPLICABLE,
             "style": PASS,
         },
@@ -1713,8 +1724,8 @@ def test_checks_that_are_not_the_four_verdicts(valid, checks):
   document["tasks"][ST_TASK]["checks"] = checks
 
   assert only(submission_errors(document)) == (
-      f"tasks.{ST_TASK}.checks must give final_assertion, dblevel, inspection,"
-      " rubrics as pass, fail or not_applicable"
+      f"tasks.{ST_TASK}.checks must give final_assertion, dblevel,"
+      " final_response, rubrics as pass, fail or not_applicable"
   )
 
 
@@ -2124,7 +2135,7 @@ def test_the_vote_count_is_not_checked_for_a_check_that_does_not_apply(
   document, members = valid
   record = json.loads(members[ST_TASK])
 
-  assert fmt.verifier_vote_count(record, "inspection") == 0
+  assert fmt.verifier_vote_count(record, "final_response") == 0
   assert archive_errors(document, members, tmp_path) == []
 
 
@@ -2310,11 +2321,11 @@ def test_an_archive_with_failed_and_passed_cases_agrees_with_its_score_file(
 ):
   failing = {
       ST_TASK: ("dblevel", False),
-      ST_INSPECTION_TASK: ("inspection", False),
+      ST_FINAL_RESPONSE_TASK: ("final_response", False),
       IF_TASK: ("rubrics", False),
   }
   records = []
-  for task_id in (ST_TASK, ST_INSPECTION_TASK, IF_TASK, MT_TASK):
+  for task_id in (ST_TASK, ST_FINAL_RESPONSE_TASK, IF_TASK, MT_TASK):
     record = builders.result_record(task_id)
     if task_id in failing:
       builders.set_verdict(record, *failing[task_id])
@@ -2326,7 +2337,7 @@ def test_an_archive_with_failed_and_passed_cases_agrees_with_its_score_file(
       task_id: task["passed"] for task_id, task in document["tasks"].items()
   } == {
       ST_TASK: False,
-      ST_INSPECTION_TASK: False,
+      ST_FINAL_RESPONSE_TASK: False,
       IF_TASK: False,
       MT_TASK: True,
   }

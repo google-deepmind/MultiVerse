@@ -132,9 +132,9 @@ version of the format described here (currently `1`).
 | `verifier_<verifier>_outcome`, `_result`, `_majority_pass` | The majority verdict of one verifier, the rationale of the pass that represents it, and the number of that pass |
 
 The verifier names in these fields are `dblevel` (database changes against the
-reference changes), `inspection` (final response against the reference
+reference changes), `final_response` (final response against the reference
 response) and `rubrics` (developer instructions). They are the DB level,
-Inspection and Rubrics checks of the
+Final response and Rubrics checks of the
 [README](../README.md#outputs-and-metrics). A case passes when the final
 assertion and the DB-level check pass and no applicable optional check fails.
 
@@ -160,9 +160,9 @@ Three points matter when parsing:
   received: the Python literal form of the value the tool returned, not JSON
   (`{'id': 1, 'done': True}`). `ast.literal_eval` reads it.
 - **The last entry is a summary, not a message.** It has no `type`. Its
-  `execution_successful` is the verdict of the final assertions, and its
-  `tool_call_results` repeats every tool call with its response, and
-  `number_of_tool_calls` counts them.
+  `execution_successful` records the final assertion verdict.
+  `tool_call_results` lists each tool call with its response, and
+  `number_of_tool_calls` counts those calls.
 - **`ai` messages carry provider fields.** Besides the fields above, an `ai`
   message keeps what its provider returned for replay and diagnosis, for
   example `finish_reason`, `terminal_outcome`, `gemini_replay`,

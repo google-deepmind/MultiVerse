@@ -60,7 +60,7 @@ ACCESS = ("open", "closed")
 
 # The checks of a case, under the names the result files use.
 FINAL_ASSERTION = "final_assertion"
-VERIFIERS = ("dblevel", "inspection", "rubrics")
+VERIFIERS = ("dblevel", "final_response", "rubrics")
 CHECKS = (FINAL_ASSERTION, *VERIFIERS)
 # A case passes when these pass and no other applicable check fails.
 REQUIRED_CHECKS = (FINAL_ASSERTION, "dblevel")

@@ -45,7 +45,7 @@ class TestVerifierDimensions(unittest.TestCase):
     votes = [{
         "pass": 1,
         "dblevel": {"outcome": True, "result": "Database state matches"},
-        "inspection": {"outcome": True, "result": "Answer matches"},
+        "final_response": {"outcome": True, "result": "Answer matches"},
         "rubrics": {"outcome": True, "result": "Instructions followed"},
     }]
     content = {
@@ -58,14 +58,14 @@ class TestVerifierDimensions(unittest.TestCase):
         "termination_error": "Traceback: retained execution error",
         "verifier_vote_results": votes,
         "verifier_dblevel_majority_pass": 1,
-        "verifier_inspection_majority_pass": 1,
+        "verifier_final_response_majority_pass": 1,
         "verifier_rubrics_majority_pass": 1,
     }
     row = {
         "sample_id": sample_id,
         f"{model}_final_assertion_outcome": True,
         f"{model}_verifier_dblevel_outcome": True,
-        f"{model}_verifier_inspection_outcome": True,
+        f"{model}_verifier_final_response_outcome": True,
         f"{model}_verifier_rubrics_outcome": True,
         f"{model}_verifier_dblevel_result": "Database state matches",
         f"{model}_verifier_dblevel_votes": "3/3",
@@ -92,7 +92,7 @@ class TestVerifierDimensions(unittest.TestCase):
     for key in (
         "final_assertion_outcome",
         "verifier_dblevel_outcome",
-        "verifier_inspection_outcome",
+        "verifier_final_response_outcome",
         "verifier_rubrics_outcome",
     ):
       self.assertIs(metrics[key], True)
@@ -101,7 +101,7 @@ class TestVerifierDimensions(unittest.TestCase):
         metrics["verifier_dblevel_result"], "Database state matches"
     )
     self.assertEqual(metrics["verifier_vote_results"], votes)
-    for dim in ("dblevel", "inspection", "rubrics"):
+    for dim in ("dblevel", "final_response", "rubrics"):
       self.assertEqual(metrics[f"verifier_{dim}_majority_pass"], 1)
     model_data = data["samples"][0]["models"][model]
     self.assertNotIn("logs", model_data)

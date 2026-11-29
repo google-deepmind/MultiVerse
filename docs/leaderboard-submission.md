@@ -339,7 +339,7 @@ A score file is one JSON object with `"format":
 | `run.datasets` | The sha256 of the task file of each setting |
 | `tasks.<task_id>` | `setting`, `passed`, `checks`, `termination`, `model_calls`, `tool_calls`, `turns`, and `trajectory_sha256` of the task's file in the archive |
 | `tasks.<task_id>.attempts` | `scored` and `skipped`: how often the task reached a score and how often it was skipped in its evaluation |
-| `tasks.<task_id>.checks` | `final_assertion`, `dblevel`, `inspection`, `rubrics`, each `pass`, `fail` or `not_applicable` |
+| `tasks.<task_id>.checks` | `final_assertion`, `dblevel`, `final_response`, `rubrics`, each `pass`, `fail` or `not_applicable` |
 | `summary` | Passed and scored tasks for `Average` and each setting |
 | `trajectories` | `sha256` and `bytes` of the trajectory archive, the file `<entry>.trajectories.tar.gz` beside the score file |
 

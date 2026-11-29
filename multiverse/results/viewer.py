@@ -1296,10 +1296,12 @@ def get_tool_success_analytics():
         # Determine pass/fail using the current scoring dimensions.
         db = metrics.get('verifier_dblevel_outcome')
         assertion = metrics.get('final_assertion_outcome')
-        ins = metrics.get('verifier_inspection_outcome')
+        final_response_passed = metrics.get('verifier_final_response_outcome')
         rub = metrics.get('verifier_rubrics_outcome')
         core_pass = (db is True) and (assertion is True)
-        optional_pass = (ins is not False) and (rub is not False)
+        optional_pass = (final_response_passed is not False) and (
+            rub is not False
+        )
         passed = core_pass and optional_pass
 
         # Find which tools were called
@@ -2000,9 +2002,9 @@ def load_eval_data(base_dir, summary_frame=None):
               'verifier_dblevel_result',
               'verifier_dblevel_error',
               'verifier_dblevel_votes',
-              'verifier_inspection_result',
-              'verifier_inspection_error',
-              'verifier_inspection_votes',
+              'verifier_final_response_result',
+              'verifier_final_response_error',
+              'verifier_final_response_votes',
               'verifier_rubrics_result',
               'verifier_rubrics_error',
               'verifier_rubrics_votes',

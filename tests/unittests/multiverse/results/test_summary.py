@@ -72,7 +72,7 @@ class TestPrintModelStats(unittest.TestCase):
         "overall_pass": 7,
         "assertion": {"count": 9, "total": 10},
         "dblevel": {"count": 8, "total": 10},
-        "inspection": {"count": 5, "total": 10},
+        "final_response": {"count": 5, "total": 10},
         "rubrics": {"count": 0, "total": 0},
     }
     with redirect_stdout(buf):
@@ -127,7 +127,7 @@ class TestSummarizeResultsFromCsv(unittest.TestCase):
           "model_a_skipped",
           "model_a_final_assertion_outcome",
           "model_a_verifier_dblevel_outcome",
-          "model_a_verifier_inspection_outcome",
+          "model_a_verifier_final_response_outcome",
           "model_a_verifier_rubrics_outcome",
       ]
       rows = [
@@ -255,7 +255,7 @@ class TestSummarizeResultsFromCsv(unittest.TestCase):
           "m_final_assertion_outcome",
           "m_verifier_dblevel_outcome",
           "m_verifier_dblevel_status",
-          "m_verifier_inspection_status",
+          "m_verifier_final_response_status",
           "m_verifier_rubrics_status",
           "m_verifier_rubrics_outcome",
       ]

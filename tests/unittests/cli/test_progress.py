@@ -126,7 +126,7 @@ def test_the_events_of_a_run_give_its_cases_and_counts():
   assert live.checks == {
       "final_assertion": (2, 2),
       "db_state": (1, 2),
-      "inspection": (0, 0),
+      "final_response": (0, 0),
       "rubric": (1, 1),
   }
   # The runner's time is shown when it reports one; otherwise the time
@@ -201,7 +201,7 @@ def test_a_complete_run_has_the_counts_of_its_summary():
           "checks": {
               "final_assertion": {"passed": 4, "total": 4},
               "db_state": {"passed": 3, "total": 4},
-              "inspection": None,
+              "final_response": None,
               "rubric": {"passed": 1, "total": 2},
           },
       }],
@@ -214,7 +214,7 @@ def test_a_complete_run_has_the_counts_of_its_summary():
   counts = run.counts()
   assert (counts.scored, counts.passed) == (4, 3)
   assert counts.checks["db_state"] == (3, 4)
-  assert counts.checks["inspection"] == (0, 0)
+  assert counts.checks["final_response"] == (0, 0)
   assert run.unscored() == {}
   # The second setting has not run, so the same command has work left.
   assert progress.needs_resume

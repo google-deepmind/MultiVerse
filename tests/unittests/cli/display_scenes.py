@@ -83,7 +83,7 @@ def _checks(index: int) -> dict:
   return {
       "final_assertion": index % 4 != 1,
       "db_state": index % 5 != 2,
-      "inspection": None if index % 3 else index % 9 != 3,
+      "final_response": None if index % 3 else index % 9 != 3,
       "rubric": None if index % 2 else index % 14 != 6,
   }
 

@@ -171,7 +171,7 @@ def test_default_config_engages_fallback_on_context_limit():
   assert fallback.call_args.kwargs["config"].preflight_input_bytes is None
 
 
-def test_inspection_fallback_has_no_trace_or_database_access():
+def test_final_response_verifier_fallback_has_no_trace_or_database_access():
   evaluator = _evaluator()
   with (
       fallback_options(FallbackConfig(force=True)),
@@ -181,7 +181,7 @@ def test_inspection_fallback_has_no_trace_or_database_access():
           return_value=_fallback('{"responses_are_same": true}'),
       ) as fallback,
   ):
-    evaluator.evaluate_inspection(
+    evaluator.evaluate_final_response_verifier(
         "Query", "Candidate", "Reference", "Instruction", "Rubric"
     )
   direct.assert_not_called()
@@ -277,7 +277,7 @@ def _inputs():
   }
 
 
-def test_three_fallback_votes_keep_normal_inspection_and_strict_vote_shape():
+def test_three_fallback_votes_keep_normal_final_response_verifier_and_strict_vote_shape():
   data = _inputs()
   with (
       fallback_options(FallbackConfig()),
@@ -311,7 +311,7 @@ def test_three_fallback_votes_keep_normal_inspection_and_strict_vote_shape():
   assert fallback.call_count == 3
   assert direct.call_count == 6
   for vote in data["verifier_vote_results"]:
-    assert set(vote) == {"pass", "dblevel", "inspection"}
+    assert set(vote) == {"pass", "dblevel", "final_response"}
     assert set(vote["dblevel"]) == {"result", "outcome"}
   assert [p["pass"] for p in data["verifier_context_fallback"]["passes"]] == [
       1,
@@ -389,7 +389,7 @@ def _complete_stamp():
       "scored_at": "2026-10-01T00:00:00Z",
       "verifier_dimension_status": {
           "dblevel": "scored",
-          "inspection": "not_applicable",
+          "final_response": "not_applicable",
           "rubrics": "not_applicable",
       },
       "verifier_dblevel_result": CORRECT,

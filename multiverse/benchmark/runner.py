@@ -4308,7 +4308,7 @@ if __name__ == "__main__":
       default=DEFAULT_VERIFIER_MODEL,
       help=(
           "The model for the evaluation verifiers (database, rubric, and"
-          " inspection)."
+          " final response)."
       ),
   )
   parser.add_argument(

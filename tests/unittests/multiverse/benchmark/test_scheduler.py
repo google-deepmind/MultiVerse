@@ -97,7 +97,7 @@ def _scored_payload(sample_id: str, model_name: str = "action-name") -> dict:
       "verifier_model": "verifier",
       "verifier_dimension_status": {
           "dblevel": "scored",
-          "inspection": "not_applicable",
+          "final_response": "not_applicable",
           "rubrics": "not_applicable",
       },
       "verifier_dblevel_result": "Evaluation: CORRECT_CHANGES",

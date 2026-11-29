@@ -193,7 +193,7 @@ class TestGenerateCsvHappyPath(unittest.TestCase):
           "modelA",
           verifier_dimension_status={
               "dblevel": "scored",
-              "inspection": "not_applicable",
+              "final_response": "not_applicable",
               "rubrics": "scored",
           },
           verifier_dblevel_outcome=True,
@@ -209,7 +209,7 @@ class TestGenerateCsvHappyPath(unittest.TestCase):
         json.loads(row["modelA_verifier_dimension_status"]),
         {
             "dblevel": "scored",
-            "inspection": "not_applicable",
+            "final_response": "not_applicable",
             "rubrics": "scored",
         },
     )
@@ -239,17 +239,17 @@ class TestGenerateCsvHappyPath(unittest.TestCase):
       )
       _write_result_json(
           eval_dir,
-          "00004_inspection-fail",
+          "00004_final-response-fail",
           "modelA",
           verifier_dblevel_outcome=True,
-          verifier_inspection_outcome=False,
+          verifier_final_response_outcome=False,
       )
       _write_result_json(
           eval_dir,
           "00005_agrees",
           "modelA",
           verifier_dblevel_outcome=True,
-          verifier_inspection_outcome=True,
+          verifier_final_response_outcome=True,
       )
 
       with patch.object(generate_csv, "RESULTS_DIR", td):
@@ -276,7 +276,7 @@ class TestGenerateCsvHappyPath(unittest.TestCase):
             "hard_fail_db_pass": 1,
             "hard_pass_db_fail": 1,
             "hard_db_pass_rubrics_fail": 1,
-            "hard_db_pass_inspection_fail": 1,
+            "hard_db_pass_final_response_fail": 1,
         },
     )
     self.assertEqual(
@@ -285,7 +285,7 @@ class TestGenerateCsvHappyPath(unittest.TestCase):
             ("modelA", "00001_hard-fail"),
             ("modelA", "00002_db-fail"),
             ("modelA", "00003_rubrics-fail"),
-            ("modelA", "00004_inspection-fail"),
+            ("modelA", "00004_final-response-fail"),
         ],
     )
 
@@ -366,7 +366,9 @@ class TestDblevelOutcomeDerivation(unittest.TestCase):
       self.assertTrue(pd.isna(df.loc["00004_unscored", col]))
       self.assertTrue(pd.isna(df.loc["00005_error_text", col]))
 
-  def test_inspection_and_rubrics_error_text_is_nan_not_false(self):
+  def test_final_response_verifier_and_rubrics_error_text_is_nan_not_false(
+      self,
+  ):
     import pandas as pd
 
     with tempfile.TemporaryDirectory() as td:
@@ -375,7 +377,7 @@ class TestDblevelOutcomeDerivation(unittest.TestCase):
           eval_dir,
           "00001_ok",
           "m",
-          verifier_inspection_result='{"responses_are_same": true}',
+          verifier_final_response_result='{"responses_are_same": true}',
           verifier_rubrics_result="Evaluation: SATISFIES_ALL_EXPECTATIONS",
       )
       # rater error text in place of a verdict (e.g. verifier timeout):
@@ -384,7 +386,7 @@ class TestDblevelOutcomeDerivation(unittest.TestCase):
           eval_dir,
           "00002_err",
           "m",
-          verifier_inspection_result=(
+          verifier_final_response_result=(
               "Gemini API call timed out after 240s for model x"
           ),
           verifier_rubrics_result="LLM_API_ERROR",
@@ -392,11 +394,11 @@ class TestDblevelOutcomeDerivation(unittest.TestCase):
 
       df = self._generate(td).set_index("sample_id")
       self.assertEqual(
-          df.loc["00001_ok", "m_verifier_inspection_outcome"], True
+          df.loc["00001_ok", "m_verifier_final_response_outcome"], True
       )
       self.assertEqual(df.loc["00001_ok", "m_verifier_rubrics_outcome"], True)
       self.assertTrue(
-          pd.isna(df.loc["00002_err", "m_verifier_inspection_outcome"])
+          pd.isna(df.loc["00002_err", "m_verifier_final_response_outcome"])
       )
       self.assertTrue(
           pd.isna(df.loc["00002_err", "m_verifier_rubrics_outcome"])
