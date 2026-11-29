@@ -523,8 +523,8 @@ The integration of an end-user harness with a model breaks easily. Every
 end-user harness has its own client code for each provider, and a newly
 released model often comes with request fields or response formats that a
 harness does not handle yet. The integrations here are made to accept as many
-models as possible, but expect some debugging when you run a new model under
-an end-user harness. They have been run with the models below, each under all
+models as possible, but you might need some debugging when you run a new model
+under an end-user harness. They have been run with the models below, each under all
 four end-user harnesses, and each of these models has a shipped configuration:
 
 - OpenAI: GPT 5.4, GPT 5.6 Sol, GPT 6 Astra, GPT 6.1 Sol
