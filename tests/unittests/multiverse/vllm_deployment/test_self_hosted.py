@@ -120,7 +120,7 @@ def test_full_profile_commands_on_one_machine():
       "# On the evaluation machine (this machine, another terminal): check"
       " that the server answers, then evaluate.\n"
       "curl -s http://127.0.0.1:8777/v1/models\n"
-      "uv run multiverse eval --eval_name qwen3.6-35b-a3b-fp8 --action_model"
+      "uv run multiverse eval --eval_name qwen3.6-35b-a3b-fp8 --agent_model"
       " vllm_qwen3_6_35b_a3b_fp8_a40 --max_retries 5"
   )
 
@@ -144,7 +144,7 @@ def test_full_profile_commands_with_another_host():
       "# On the evaluation machine: check that the server answers, then"
       " evaluate.\n"
       "curl -s http://203.0.113.5:8777/v1/models\n"
-      "uv run multiverse eval --eval_name qwen3.6-35b-a3b-fp8 --action_model"
+      "uv run multiverse eval --eval_name qwen3.6-35b-a3b-fp8 --agent_model"
       " vllm_qwen3_6_35b_a3b_fp8_a40 --max_retries 5 --vllm_host 203.0.113.5"
   )
 
@@ -160,7 +160,7 @@ def test_full_profile_commands_with_another_host_and_a_mapped_port():
       "# On the evaluation machine: check that the server answers, then"
       " evaluate.\n"
       "curl -s http://203.0.113.5:31255/v1/models\n"
-      "uv run multiverse eval --eval_name qwen3.6-35b-a3b-fp8 --action_model"
+      "uv run multiverse eval --eval_name qwen3.6-35b-a3b-fp8 --agent_model"
       " vllm_qwen3_6_35b_a3b_fp8_a40 --max_retries 5 --vllm_host 203.0.113.5"
       " --vllm_port 31255"
   )
@@ -177,7 +177,7 @@ def test_full_profile_commands_with_a_custom_server_port_on_one_machine():
       "# On the evaluation machine (this machine, another terminal): check"
       " that the server answers, then evaluate.\n"
       "curl -s http://127.0.0.1:18777/v1/models\n"
-      "uv run multiverse eval --eval_name qwen3.6-35b-a3b-fp8 --action_model"
+      "uv run multiverse eval --eval_name qwen3.6-35b-a3b-fp8 --agent_model"
       " vllm_qwen3_6_35b_a3b_fp8_a40 --max_retries 5 --vllm_port 18777"
   )
 
@@ -190,7 +190,7 @@ def test_short_profile_commands_on_one_machine(with_short_example):
       + "\n\n# On the evaluation machine (this machine, another terminal):"
       " check that the server answers, then evaluate.\ncurl -s"
       " http://127.0.0.1:8777/v1/models\nuv run multiverse eval --eval_name"
-      " example-self-hosted-model --action_model example_self_hosted_model"
+      " example-self-hosted-model --agent_model example_self_hosted_model"
       " --max_retries 5"
   )
 
@@ -201,7 +201,7 @@ def test_short_profile_commands_with_another_host(with_short_example):
       + SHORT_SERVE_ON_EVERY_INTERFACE
       + "\n\n# On the evaluation machine: check that the server answers, then"
       " evaluate.\ncurl -s http://203.0.113.5:8777/v1/models\nuv run"
-      " multiverse eval --eval_name example-self-hosted-model --action_model"
+      " multiverse eval --eval_name example-self-hosted-model --agent_model"
       " example_self_hosted_model --max_retries 5 --vllm_host 203.0.113.5"
   )
 
@@ -216,14 +216,14 @@ def test_short_profile_commands_with_another_host_and_a_mapped_port(
       + SHORT_SERVE_ON_EVERY_INTERFACE
       + "\n\n# On the evaluation machine: check that the server answers, then"
       " evaluate.\ncurl -s http://gpu.example:31255/v1/models\nuv run"
-      " multiverse eval --eval_name example-self-hosted-model --action_model"
+      " multiverse eval --eval_name example-self-hosted-model --agent_model"
       " example_self_hosted_model --max_retries 5 --vllm_host gpu.example"
       " --vllm_port 31255"
   )
 
 
 EVALUATE = (
-    "uv run multiverse eval --eval_name qwen3.6-35b-a3b-fp8 --action_model"
+    "uv run multiverse eval --eval_name qwen3.6-35b-a3b-fp8 --agent_model"
     " vllm_qwen3_6_35b_a3b_fp8_a40 --max_retries 5"
 )
 
@@ -347,7 +347,7 @@ def test_printed_commands_are_valid_shell_words():
       "eval",
       "--eval_name",
       "qwen3.6-35b-a3b-fp8",
-      "--action_model",
+      "--agent_model",
       "vllm_qwen3_6_35b_a3b_fp8_a40",
       "--max_retries",
       "5",
@@ -422,13 +422,13 @@ def test_evaluation_line_is_accepted_by_multiverse_eval(arguments, host, port):
   )
   assert isinstance(context, click.Context)
   assert context.params["eval_name"] == "qwen3.6-35b-a3b-fp8"
-  assert context.params["action_model"] == FULL_ALIAS
+  assert context.params["agent_model"] == FULL_ALIAS
   # No profile and no dataset are named: local, and the four task settings.
   assert context.params["vllm_profile"] is None
   assert context.params["input_path"] is None
   assert (
       cli_commands._validate_vllm_cli_selection(
-          [context.params["action_model"]], context.params["vllm_profile"]
+          [context.params["agent_model"]], context.params["vllm_profile"]
       )
       == "local"
   )
@@ -654,10 +654,10 @@ def test_variant_alias_and_served_name_select_the_same_server(
   assert by_name == uppercase_prefix == primary
   assert variant.split("\n\n")[0] == primary.split("\n\n")[0]
   assert variant.endswith(
-      "--action_model example_self_hosted_low --max_retries 5"
+      "--agent_model example_self_hosted_low --max_retries 5"
   )
   assert primary.endswith(
-      "--action_model example_self_hosted_model --max_retries 5"
+      "--agent_model example_self_hosted_model --max_retries 5"
   )
   assert resolve_self_hosted_model("example_self_hosted_low")[1] == (
       resolve_self_hosted_model(SHORT_ALIAS)[1]

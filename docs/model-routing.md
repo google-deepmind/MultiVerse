@@ -4,7 +4,7 @@ Complete the [setup guide](../README.md#setup-and-installation-of-dependencies)
 first. Run these commands from the repository root. The examples pass one task
 setting of the released dataset through `--input`; without `--input`,
 `multiverse eval` runs the four settings of the released dataset. The default
-user simulator and verifiers use Gemini, even when the action model uses
+user simulator and verifiers use Gemini, even when the agent model uses
 another provider.
 
 The model reference determines which transport MultiVerse uses:
@@ -35,11 +35,11 @@ export MULTIVERSE_DATASET=hf://datasets/google/MultiVerse@v1.1.0/data/ST
 
 # Native OpenAI SDK and Responses API.
 uv run multiverse eval --input "$MULTIVERSE_DATASET" \
-  --action_model openai/gpt-5.6-sol --eval_name openai-native
+  --agent_model openai/gpt-5.6-sol --eval_name openai-native
 
 # Explicit LiteLLM transport.
 uv run multiverse eval --input "$MULTIVERSE_DATASET" \
-  --action_model litellm/openai/gpt-5.6-sol --eval_name openai-litellm
+  --agent_model litellm/openai/gpt-5.6-sol --eval_name openai-litellm
 ```
 
 A vLLM model has one of two access profiles, selected with `--vllm_profile`:
@@ -65,7 +65,7 @@ vllm serve thinkingmachines/Inkling-2-Mini --host 127.0.0.1 --port 8777 \
   --reasoning-parser inkling
 
 # On the evaluation machine: no profile and no address are needed.
-uv run multiverse eval --action_model vllm/inkling-2-mini --eval_name inkling-2-mini
+uv run multiverse eval --agent_model vllm/inkling-2-mini --eval_name inkling-2-mini
 ```
 
 `vllm/<served-name>` names the model by the name the server serves it under,

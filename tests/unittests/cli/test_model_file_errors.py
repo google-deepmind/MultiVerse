@@ -68,7 +68,7 @@ def test_eval_reads_the_model_files_before_it_builds_the_image():
   ):
     result = CliRunner().invoke(
         commands.cli,
-        ["eval", "--action_model", "a_model", "--settings", "ST"],
+        ["eval", "--agent_model", "a_model", "--settings", "ST"],
     )
 
   assert result.exit_code == 1

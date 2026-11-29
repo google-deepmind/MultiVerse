@@ -449,8 +449,8 @@ def test_a_submission_that_passed_shows_everything_the_command_prints(
   ]
   assert "Success rate (passed of scored tasks):" in printed
   assert "  Average  100.0%  (400 of 400)" in printed
-  # The settings of the action model, every one the plain output prints.
-  assert "Settings of the action model, as the cases recorded them" in lines
+  # The settings of the agent model, every one the plain output prints.
+  assert "Settings of the agent model, as the cases recorded them" in lines
   assert "  400 tasks" in lines
   settings = [line for line in printed if line.startswith("    ")]
   assert len(settings) == len(builders.MODEL_SETTINGS)
@@ -602,13 +602,13 @@ def test_a_group_of_other_settings_shows_only_what_differs(checked):
 
   text = _drawn(checked, width=150)
 
-  shown = text[text.index("Settings of the action model") :]
+  shown = text[text.index("Settings of the agent model") :]
   shown = [line.rstrip() for line in shown[: shown.index("\n\n")].splitlines()]
   # The largest group in full, in the order it was reported. Of every other
   # group its number of tasks and the settings in which it differs. The
   # values of all groups start in one column.
   assert shown == [
-      "Settings of the action model, as the cases recorded them",
+      "Settings of the agent model, as the cases recorded them",
       "  397 tasks",
       "    name               trial-model-001",
       "    provider           vllm",
@@ -732,7 +732,7 @@ def test_a_terminal_without_unicode_gets_ascii_marks(checked):
 
   text.encode("ascii")
   assert (
-      "| + Every case ran with the same action model and the same agent."
+      "| + Every case ran with the same agent model and the same harness."
       in text
   )
   assert "| . Developer instructions were placed in the system message." in text

@@ -73,7 +73,7 @@ This guide uses the model of the
 }
 ```
 
-- `alias` is the name you pass to `--action_model`; `name` is the name the
+- `alias` is the name you pass to `--agent_model`; `name` is the name the
   server is told to serve.
 - `deployment.repository` is the model's repository on Hugging Face, and
   `tool_call_parser` and `reasoning_parser` are the parsers that vLLM
@@ -89,7 +89,7 @@ This guide uses the model of the
   effort high, when the file names a `reasoning_parser`. Leave the parser out
   for a model that does not reason.
 
-For a first try, a file is not needed: `--action_model vllm/<served-name>`
+For a first try, a file is not needed: `--agent_model vllm/<served-name>`
 evaluates whatever model the server serves under that name, with generic
 settings and no reasoning.
 
@@ -190,9 +190,9 @@ done
 Run one task first, then everything:
 
 ```bash
-uv run multiverse eval --eval_name inkling-2-mini-debug --action_model inkling_2_mini \
+uv run multiverse eval --eval_name inkling-2-mini-debug --agent_model inkling_2_mini \
   --settings ST --limit 1
-uv run multiverse eval --eval_name inkling-2-mini --action_model inkling_2_mini \
+uv run multiverse eval --eval_name inkling-2-mini --agent_model inkling_2_mini \
   --max_retries 5
 ```
 
@@ -243,7 +243,7 @@ Then either state a `capabilities.max_output_tokens` in the model file that
 the server can generate within the limit, or raise the limit:
 
 ```bash
-uv run multiverse eval --eval_name inkling-2-mini --action_model inkling_2_mini \
+uv run multiverse eval --eval_name inkling-2-mini --agent_model inkling_2_mini \
   --model_call_timeout_seconds 900
 ```
 
@@ -271,7 +271,7 @@ reports differs from the context window of the model file
 
 ## Harnesses, user simulator and verifiers
 
-A vLLM model can be the action model of the bare harness and of Hermes,
+A vLLM model can be the agent model of the bare harness and of Hermes,
 OpenClaw, OpenCode and OpenHands, and it can be the user simulator or the
 verifier alongside any of them. Under OpenCode the model file also has to
 state `capabilities.max_output_tokens`, which has no default. Each harness
@@ -290,7 +290,7 @@ model-based grade:
 PYTHONPATH="$PWD:$PWD/cli" uv run python tools/vllm/create_e2e_sample.py \
   --output_dir /tmp/vllm-e2e-samples
 uv run multiverse eval --eval_name inkling-2-mini-e2e \
-  --action_model inkling_2_mini \
+  --agent_model inkling_2_mini \
   --input /tmp/vllm-e2e-samples/vllm-e2e.parquet
 uv run python tools/vllm/verify_e2e_result.py \
   output/results/inkling-2-mini-e2e

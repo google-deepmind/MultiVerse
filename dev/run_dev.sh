@@ -319,7 +319,7 @@ if [ "$AUTO_MODE" = true ]; then
     echo ""
     
     docker exec "$CONTAINER_NAME" python -m multiverse.execution.worker \
-        --action_model "$MODEL_NAME" \
+        --agent_model "$MODEL_NAME" \
         --eval_name "$EVAL_NAME"
     
     EVAL_EXIT_CODE=$?
@@ -372,7 +372,7 @@ echo -e "     ${YELLOW}docker exec -it $CONTAINER_NAME /bin/bash${NC}"
 echo ""
 echo "  2. Inside the container, run your evaluation:"
 echo -e "     ${YELLOW}python -m multiverse.execution.worker \\\\${NC}"
-echo -e "       ${YELLOW}--action_model $MODEL_NAME \\\\${NC}"
+echo -e "       ${YELLOW}--agent_model $MODEL_NAME \\\\${NC}"
 echo -e "       ${YELLOW}--eval_name $EVAL_NAME${NC}"
 echo ""
 echo "  3. View results on your host:"

@@ -300,7 +300,7 @@ def render_commands(
       "eval",
       "--eval_name",
       eval_name_for(profile),
-      "--action_model",
+      "--agent_model",
       alias,
       # The command of a full evaluation, as the README has it: a task
       # setting that ends with cases that are not scored is run again.

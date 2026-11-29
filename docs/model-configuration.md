@@ -13,7 +13,7 @@ adapter work.
 
 Often not. A model of `openai`, `anthropic`, `google`, or `openrouter` can be
 named as `provider/model` without a file, for example
-`--action_model openai/gpt-6-luna`. It then runs with the default settings:
+`--agent_model openai/gpt-6-luna`. It then runs with the default settings:
 
 | Setting | Default |
 | --- | --- |
@@ -49,7 +49,7 @@ one check request with these settings and one tool:
 - A model name that the provider does not serve, and a key that it does not
   accept, stop the command as well.
 
-The request is sent for the action model under a harness as well, because the
+The request is sent for the agent model under a harness as well, because the
 harness sends the same settings. `--no_model_check` skips the request. The
 defaults are then sent as they are, and an Anthropic model gets an output cap
 of 64,000 tokens.
@@ -181,7 +181,7 @@ configuration that states only its name and provider.
 ## vLLM models in the same directory
 
 A vLLM model is a JSON file with `provider: "vllm"`. `alias` selects it as an
-action, user simulator, or verifier model, and `name` is the exact name that
+agent, user simulator, or verifier model, and `name` is the exact name that
 the inference server advertises. `capabilities` declares the client limits.
 Unsupported vLLM generation settings fail validation; they are not silently
 discarded. Changing a filename does not change identity.
@@ -200,7 +200,7 @@ controller. All three are evaluated the same way:
 
 ```sh
 uv run python tools/validate_model_config.py --file path/to/model.json
-uv run multiverse eval --eval_name example-self-hosted-model --action_model example_self_hosted_model --max_retries 5
+uv run multiverse eval --eval_name example-self-hosted-model --agent_model example_self_hosted_model --max_retries 5
 ```
 
 A vLLM model runs with the `local` access profile unless `--vllm_profile
@@ -281,7 +281,7 @@ vllm serve Qwen/Qwen3.6-35B-A3B-FP8 \
 
 # On the evaluation machine (this machine, another terminal): check that the server answers, then evaluate.
 curl -s http://127.0.0.1:8777/v1/models
-uv run multiverse eval --eval_name example-self-hosted-model --action_model example_self_hosted_model --max_retries 5
+uv run multiverse eval --eval_name example-self-hosted-model --agent_model example_self_hosted_model --max_retries 5
 ```
 
 When the GPU machine is another machine, `--vllm_host HOST` names it. The
@@ -367,7 +367,7 @@ Claude without
 selecting one is refused. A model with `supports_thinking: false` gets no
 thinking configuration from any harness.
 `MULTIVERSE_REASONING_EFFORT` is a Hermes-only run override: the runner checks
-it against the action model's ladder before the run starts and refuses it
+it against the agent model's ladder before the run starts and refuses it
 for any other harness (use a variant's `thinking_level` instead).
 
 ## Provider examples
@@ -590,7 +590,7 @@ field.
   subdirectory are not loaded as built-in model configurations.
 - Keep one file per `(provider, name)` pair. Register different settings for
   that same model under `variants`, rather than duplicating files.
-- Select the root `alias` or a variant key with `--action_model`. A filename
+- Select the root `alias` or a variant key with `--agent_model`. A filename
   or a file's position does not select a reasoning variant. Use the alias to
   preserve variant-specific behavior instead of relying on shared wire-ID lookup.
 - Variants merge nested objects. Arrays replace inherited arrays; `null`
@@ -607,23 +607,23 @@ field.
 After saving the JSON, use the normal evaluation command. Restart running
 processes to load edits.
 
-Set the action-model credential and credentials for your chosen user simulator
-and verifier models. Then replace the example alias and dataset reference:
+Set credentials for the agent model and your chosen user simulator and verifier
+models. Then replace the example alias and dataset reference:
 
 ```bash
 export MULTIVERSE_DATASET=hf://datasets/google/MultiVerse@v1.1.0/data/ST
 
 uv run multiverse eval --eval_name model_smoke \
-  --action_model example_openai_responses --input "$MULTIVERSE_DATASET" --limit 1
+  --agent_model example_openai_responses --input "$MULTIVERSE_DATASET" --limit 1
 
 uv run multiverse eval --eval_name model_smoke_opencode --harness opencode \
-  --action_model example_openai_responses --input "$MULTIVERSE_DATASET" --limit 1
+  --agent_model example_openai_responses --input "$MULTIVERSE_DATASET" --limit 1
 ```
 
 Use `--harness hermes`, `--harness openhands`, or `--harness openclaw` for the
 other harnesses. Test every mode you intend to support; a pass under the bare
 harness does not validate a harness's request translation. To select a
-variant, use its alias, for example `--action_model gemini_3_1_pro_low`.
+variant, use its alias, for example `--agent_model gemini_3_1_pro_low`.
 To compare variants, evaluate each under an `--eval_name` of its own. A
 variant is the same model with other settings: under the `--eval_name` of
 another variant its cases are run again, and the newest result of a case is
@@ -679,7 +679,7 @@ gets the rest from it. The record above keeps reasoning on and temperature
 `1.0`, and changes the effort and the output cap. A record of another provider
 gets no defaults from that file and states its thinking settings itself.
 
-Select this record with `--action_model openai/gpt-5.6-sol`, or use the
+Select this record with `--agent_model openai/gpt-5.6-sol`, or use the
 explicit `litellm/openai/gpt-5.6-sol` transport where supported; the record
 resolves to the same settings either way. Output-cap forwarding still depends
 on the adapter as described above. A `provider/model` reference of the four

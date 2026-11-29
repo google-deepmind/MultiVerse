@@ -15,22 +15,22 @@ export MULTIVERSE_DATASET=hf://datasets/google/MultiVerse@v1.1.0/data/ST
 
 # OpenCode harness (native MCP)
 uv run multiverse eval --input "$MULTIVERSE_DATASET" --harness opencode \
-  --action_model google/gemini-3.1-pro-preview \
+  --agent_model google/gemini-3.1-pro-preview \
   --eval_name opencode-eval
 
 # OpenClaw harness (skill-based)
 uv run multiverse eval --input "$MULTIVERSE_DATASET" --harness openclaw \
-  --action_model google/gemini-3.1-pro-preview \
+  --agent_model google/gemini-3.1-pro-preview \
   --eval_name openclaw-eval
 
 # OpenHands harness
 uv run multiverse eval --input "$MULTIVERSE_DATASET" --harness openhands \
-  --action_model google/gemini-3.1-pro-preview \
+  --agent_model google/gemini-3.1-pro-preview \
   --eval_name openhands-eval
 
 # Hermes harness
 uv run multiverse eval --input "$MULTIVERSE_DATASET" --harness hermes \
-  --action_model google/gemini-3.1-pro-preview \
+  --agent_model google/gemini-3.1-pro-preview \
   --eval_name hermes-eval
 ```
 
@@ -40,7 +40,7 @@ evaluation worker. OpenClaw splits its agent role across an untrusted sandbox
 and a trusted boundary. Containers and model sessions are fresh per sample and
 are stopped after evaluation.
 
-`--action_model` names the model that the harness runs, as it does for the
+`--agent_model` names the model that the harness runs, as it does for the
 bare harness. All standard options apply: `--samples`, `--limit`, `--force`,
 etc.
 

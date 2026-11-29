@@ -268,7 +268,7 @@ You're now inside the container at `/content`.
 
 ```bash
 uv run python -m multiverse.execution.worker \
-  --action_model gemini_3_1_pro_high \
+  --agent_model gemini_3_1_pro_high \
   --eval_name quick-test
 ```
 

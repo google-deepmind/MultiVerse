@@ -1,7 +1,7 @@
 # Model configurations
 
 Most models need no file here. Name the model as `provider/model`, for example
-`--action_model openai/gpt-6-luna`, and it runs with the default settings.
+`--agent_model openai/gpt-6-luna`, and it runs with the default settings.
 
 | In this folder | What it is |
 | --- | --- |
@@ -40,7 +40,7 @@ none.
 }
 ```
 
-`alias` is the name for `--action_model`, and `name` is the name that the
+`alias` is the name for `--agent_model`, and `name` is the name that the
 server serves the model under. The context window is `max_model_len`, and the
 model reasons when the file names a `reasoning_parser`. Save the file in this
 folder, check it with

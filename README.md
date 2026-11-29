@@ -168,12 +168,12 @@ task with a model of an API provider. It needs no GPU and no configuration.
 ```bash
 uv run multiverse eval \
   --eval_name debug-run \
-  --action_model openai/gpt-6-luna \
+  --agent_model openai/gpt-6-luna \
   --settings ST \
   --limit 1
 ```
 
-`--action_model` names the model to evaluate as `provider/model`, here
+`--agent_model` names the model to evaluate as `provider/model`, here
 OpenAI's `gpt-6-luna`. Any model of a supported provider can be named this
 way. Nothing has to be configured: the model runs with the default settings,
 which are reasoning at high effort, temperature 1.0, and the longest output
@@ -225,7 +225,7 @@ JSON
 
 | Field | What to write for your model |
 |---|---|
-| `alias` | The name you pass to `--action_model`. |
+| `alias` | The name you pass to `--agent_model`. |
 | `name` | The name the server serves the model under. |
 | `deployment.repository` | The repository name on Hugging Face. |
 | `deployment.max_model_len` | The context length in tokens. |
@@ -263,7 +263,7 @@ vllm serve thinkingmachines/Inkling-2-Mini \
 ```bash
 uv run multiverse eval \
   --eval_name inkling-2-mini-debug \
-  --action_model inkling_2_mini \
+  --agent_model inkling_2_mini \
   --settings ST \
   --limit 1
 ```
@@ -296,7 +296,7 @@ vllm serve thinkingmachines/Inkling-2-Mini \
 export GPU_HOST=127.0.0.1  # replace with the public IP address if necessary
 uv run multiverse eval \
   --eval_name inkling-2-mini-debug \
-  --action_model inkling_2_mini \
+  --agent_model inkling_2_mini \
   --vllm_host ${GPU_HOST} \
   --vllm_port 8777 \
   --settings ST \
@@ -367,11 +367,11 @@ tasks in each setting.
 ```bash
 uv run multiverse eval \
   --eval_name inkling-2-mini \
-  --action_model inkling_2_mini \
+  --agent_model inkling_2_mini \
   --max_retries 5
 ```
 
-`--action_model` names the model as in the two debug runs: `inkling_2_mini` is
+`--agent_model` names the model as in the two debug runs: `inkling_2_mini` is
 the model file written under
 [evaluating a model of your own](#evaluating-a-model-of-your-own), and a model
 of an API provider is named as `provider/model`, for example
@@ -448,7 +448,7 @@ from another machine, or to ask for another port:
 ```bash
 uv run multiverse eval \
   --eval_name inkling-2-mini \
-  --action_model inkling_2_mini \
+  --agent_model inkling_2_mini \
   --viewer_host 0.0.0.0 \
   --viewer_port 8600
 ```
@@ -496,7 +496,7 @@ the end-user harnesses: `opencode`, `openclaw`, `openhands`, and `hermes`.
 ```bash
 uv run multiverse eval \
   --eval_name debug-run-openhands \
-  --action_model openai/gpt-6-luna \
+  --agent_model openai/gpt-6-luna \
   --harness openhands \
   --settings ST \
   --limit 1
@@ -572,10 +572,10 @@ selected tasks of each setting.
 ```bash
 uv run multiverse eval --settings MT \
   --eval_name multi-turn --limit 5 \
-  --action_model openai/gpt-6-luna
+  --agent_model openai/gpt-6-luna
 ```
 
-`--action_model` takes the one model that the evaluation is of. A model is
+`--agent_model` takes the one model that the evaluation is of. A model is
 named in one of two ways:
 
 - **A `provider/model` reference**, such as `openai/gpt-6-luna`: any model
@@ -592,7 +592,7 @@ named in one of two ways:
   a file in
   [`multiverse/model_registry/configs/`](multiverse/model_registry/configs/)
   in three cases only: you serve it yourself (without a file,
-  `--action_model vllm/<served-name>` runs it with generic settings and no
+  `--agent_model vllm/<served-name>` runs it with generic settings and no
   reasoning), its provider does not accept the default settings, or it runs
   under OpenCode. The file states what the defaults cannot know and nothing
   else. The repository ships the files of the models that the end-user harness
@@ -609,7 +609,7 @@ name that the provider does not serve and a key that it does not accept stop
 the command in the same way. A provider that rejects only the temperature
 does not stop it: the run then sends no temperature, and the provider's own
 applies. `--no_model_check` skips the request. The request is sent for every
-model without a configuration: the action model, under the bare harness or an
+model without a configuration: the agent model, under the bare harness or an
 end-user harness, the user simulator, and the verifier.
 
 `--harness` names the harness that runs the model: `bare`, the default, or an
@@ -733,7 +733,7 @@ With `--max_retries`, the command runs again by itself for the cases that are
 not scored; see [running a full evaluation](#running-a-full-evaluation).
 
 Reuse depends on the task's executable inputs, schema identity, agent and
-harness, the non-secret settings of the action model, the simulator model and
+harness, the non-secret settings of the agent model, the simulator model and
 its settings, call budget, and harness execution settings. Changing these
 reruns the affected inference.
 Changes only to verifier configuration or scoring inputs can reuse inference
@@ -741,7 +741,7 @@ and rerun scoring. Changes to code, API release files, Docker images, or
 provider endpoints do not by themselves force a rerun. Use `--force` when those
 changes require new inference.
 
-An evaluation holds the results of one model. With another `--action_model`
+An evaluation holds the results of one model. With another `--agent_model`
 under the same `--eval_name`, the command stops before it evaluates anything;
 use another `--eval_name` for another model.
 
@@ -797,7 +797,7 @@ the [full evaluation](#running-a-full-evaluation), here for the model of
 ```bash
 uv run multiverse eval \
   --eval_name inkling-2-mini \
-  --action_model inkling_2_mini \
+  --agent_model inkling_2_mini \
   --max_retries 5
 ```
 

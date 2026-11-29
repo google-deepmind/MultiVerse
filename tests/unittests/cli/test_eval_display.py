@@ -93,7 +93,7 @@ def _invoke_eval(arguments, run_results=None, shown=None):
   """Runs `multiverse eval` with every step outside the command mocked.
 
   Args:
-    arguments: Options after `eval --action_model some_model`.
+    arguments: Options after `eval --agent_model some_model`.
     run_results: What each runner process returns, (0, None) by default.
     shown: A stand-in for the display; without one the command chooses its
       own, which is the plain output under the test runner.
@@ -135,7 +135,7 @@ def _invoke_eval(arguments, run_results=None, shown=None):
       factory as created,
   ):
     result = CliRunner().invoke(
-        commands.cli, ["eval", "--action_model", "some_model", *arguments]
+        commands.cli, ["eval", "--agent_model", "some_model", *arguments]
     )
   return result, run, created
 
@@ -374,7 +374,7 @@ from unittest.mock import patch
 from multiverse_cli import commands, display
 
 stub, log_directory, mode = sys.argv[1:4]
-sys.argv[1:] = ["eval", "--eval_name", "demo", "--action_model", "some_model",
+sys.argv[1:] = ["eval", "--eval_name", "demo", "--agent_model", "some_model",
                 *sys.argv[4:]]
 run_evaluation_process = commands._run_evaluation_process
 
@@ -544,7 +544,7 @@ def test_eval_in_a_terminal_shows_the_display_and_logs_the_output(tmp_path):
   }
   assert "IF: 1 of 3 cases are not scored (1 skipped)." in summary
   assert (
-      "  uv run multiverse eval --eval_name demo --action_model some_model"
+      "  uv run multiverse eval --eval_name demo --agent_model some_model"
       in (summary.splitlines())
   )
   assert "  uv run multiverse view demo" in summary.splitlines()
@@ -585,7 +585,7 @@ def test_ctrl_c_in_a_terminal_ends_the_display_and_keeps_the_exit_status(
   assert "ST: interrupted after 0 of 3 cases." in summary
   assert "IF, MT, MTIF: not started." in summary
   assert (
-      "  uv run multiverse eval --eval_name demo --action_model some_model"
+      "  uv run multiverse eval --eval_name demo --agent_model some_model"
       in (summary.splitlines())
   )
   # The terminal is left as it was found: the cursor is shown, and nothing

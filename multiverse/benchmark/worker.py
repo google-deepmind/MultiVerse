@@ -554,7 +554,7 @@ def run_docker_for_sample(
       docker_image,
       "--agent",
       agent,
-      "--action_model",
+      "--agent_model",
       action_model,
       "--user_simulator_model",
       user_simulator_model,

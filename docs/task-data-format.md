@@ -36,7 +36,7 @@ directory:
 uv run hf download google/MultiVerse --repo-type dataset --revision v1.1.0 \
   --local-dir MultiVerse-v1.1.0
 uv run multiverse eval --input MultiVerse-v1.1.0/data/ST \
-  --eval_name local-copy-ST --action_model openai/gpt-6-luna
+  --eval_name local-copy-ST --agent_model openai/gpt-6-luna
 ```
 
 ## Rows and task JSON

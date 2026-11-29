@@ -303,7 +303,7 @@ def test_in_a_terminal_a_submission_is_drawn_and_its_output_is_logged(
       line.startswith("╭─ Entry as the board will show it ─") for line in lines
   )
   assert "│ Trial Model   Trial Lab · open · bare harness" in summary
-  assert "Settings of the action model, as the cases recorded them" in lines
+  assert "Settings of the agent model, as the cases recorded them" in lines
   assert f"All checks passed for {builders.ENTRY_ID}." in lines
   score_file = next(
       line for line in printed.splitlines() if "Score file" in line

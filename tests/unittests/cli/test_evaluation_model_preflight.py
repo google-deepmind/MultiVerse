@@ -87,7 +87,7 @@ def test_the_model_of_the_name_is_checked_before_a_request_or_a_build():
   result, steps = _invoke_eval([
       "--eval_name",
       "name",
-      "--action_model",
+      "--agent_model",
       "gemini_3_5_flash",
       "--settings",
       "ST",
@@ -111,7 +111,7 @@ def test_the_run_of_an_input_dataset_is_checked_under_its_own_name(tmp_path):
   result, steps = _invoke_eval([
       "--eval_name",
       "name",
-      "--action_model",
+      "--agent_model",
       "gemini_3_5_flash",
       "--input",
       str(dataset),
@@ -126,7 +126,7 @@ def test_a_name_of_another_model_stops_the_command_before_everything_else():
     raise SystemExit(1)
 
   result, steps = _invoke_eval(
-      ["--eval_name", "name", "--action_model", "gemini_3_1_pro_high"],
+      ["--eval_name", "name", "--agent_model", "gemini_3_1_pro_high"],
       model_of_the_name=refuse,
   )
 
@@ -139,11 +139,11 @@ def test_a_name_of_another_model_stops_the_command_before_everything_else():
     (
         # The resolved name of a run with a self-hosted model has the
         # fingerprint of its vLLM route, which the runner computes.
-        ["--eval_name", "name", "--action_model", "vllm/served-model"],
+        ["--eval_name", "name", "--agent_model", "vllm/served-model"],
         [
             "--eval_name",
             "name",
-            "--action_model",
+            "--agent_model",
             "gemini_3_5_flash",
             "--verifier_model",
             "vllm/served-model",

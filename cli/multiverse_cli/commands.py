@@ -199,8 +199,8 @@ def _check_default_settings_or_exit(model_names, opencode_models=()):
   same way. The check decides which references have no configuration, so
   nothing is started for a run that names aliases only.
 
-  `opencode_models` holds the action model of a run under OpenCode. OpenCode
-  needs the limits of a model, which have no default, so an action model
+  `opencode_models` holds the agent model of a run under OpenCode. OpenCode
+  needs the limits of a model, which have no default, so an agent model
   without a configuration stops the command here as well.
 
   Returns what the check found that the run has to use (for example that a
@@ -716,10 +716,10 @@ def cli():
     ),
 )
 @click.option(
-    "--action_model",
+    "--agent_model",
     required=True,
     help=(
-        "The action model to evaluate: a model alias such as 'gpt_5_6_sol',"
+        "The agent model to evaluate: a model alias such as 'gpt_5_6_sol',"
         " or a provider/model reference such as 'openai/gpt-5.6-sol'."
     ),
 )
@@ -728,7 +728,7 @@ def cli():
     type=click.Choice(["local", "hosted"], case_sensitive=False),
     default=None,
     help=(
-        "Routing/trust profile for every vLLM model in this run (action, user"
+        "Routing/trust profile for every vLLM model in this run (agent, user"
         " simulator, or verifier). Default: local, your own vLLM server at"
         " --vllm_host and --vllm_port. hosted is the attested deployment and"
         " is used only when given."
@@ -810,7 +810,7 @@ def cli():
     default=BARE_HARNESS,
     show_default=True,
     help=(
-        "The harness that runs the action model: the bare harness, a plain"
+        "The harness that runs the agent model: the bare harness, a plain"
         " loop of model calls and tool calls, or an end-user harness, whose"
         " lifecycle is managed automatically."
     ),
@@ -968,7 +968,7 @@ def cli():
 @_api_version_option
 def eval(
     eval_name,
-    action_model,
+    agent_model,
     vllm_profile,
     vllm_host,
     vllm_port,
@@ -1017,13 +1017,13 @@ def eval(
     harness = None
   slack_webhook_url = _slack_webhook_url()
   vllm_profile = _validate_vllm_cli_selection(
-      [action_model, user_simulator_model, verifier_model], vllm_profile
+      [agent_model, user_simulator_model, verifier_model], vllm_profile
   )
   if not eval_name:
     # An evaluation without a name gets one here, once for the call, so
     # that it is saved, shown and resumed like a named one.
     eval_name = _generated_eval_name(
-        action_model,
+        agent_model,
         harness,
         dataset=_input_dataset_name(input_path),
         vllm_profile=vllm_profile,
@@ -1041,7 +1041,7 @@ def eval(
   # nothing is asked, and the run says which key it misses.
   env_file = _env_setup.env_file_path()
   if (
-      _uses_gemini([action_model, user_simulator_model, verifier_model])
+      _uses_gemini([agent_model, user_simulator_model, verifier_model])
       and not _env_setup.is_set(env_file, _env_setup.GEMINI_KEY)
       and _env_setup.interactive()
   ):
@@ -1069,15 +1069,15 @@ def eval(
   # self-hosted model contains the fingerprint of its vLLM route, which the
   # runner computes, so the runner makes the check for such a run.
   if vllm_profile is None:
-    _preflight_evaluation_model_or_exit(runs[0][2], action_model)
+    _preflight_evaluation_model_or_exit(runs[0][2], agent_model)
 
   # The check asks the provider itself, so it also holds for a model that a
   # harness calls: the harness reads the same default settings.
   resolved_default_settings = None
   if not no_model_check:
     resolved_default_settings = _check_default_settings_or_exit(
-        [action_model, user_simulator_model, verifier_model],
-        opencode_models=[action_model] if harness == "opencode" else (),
+        [agent_model, user_simulator_model, verifier_model],
+        opencode_models=[agent_model] if harness == "opencode" else (),
     )
 
   # The result viewer of the evaluation runs beside it and stops when this
@@ -1105,7 +1105,7 @@ def eval(
         _notify.EvaluationNotification(
             slack_webhook_url,
             eval_name=eval_name,
-            action_model=action_model,
+            action_model=agent_model,
             harness=harness,
             settings=[setting for setting, _, _ in runs if setting],
             viewer_address=viewer.address,
@@ -1119,7 +1119,7 @@ def eval(
       _evaluation_display(
           runs,
           eval_name=eval_name,
-          action_model=action_model,
+          action_model=agent_model,
           harness=harness,
           full_output=full_output,
           viewer_address=viewer.address,
@@ -1263,8 +1263,8 @@ def eval(
         run_eval_name,
         "--user_simulator_model",
         user_simulator_model,
-        "--action_model",
-        action_model,
+        "--agent_model",
+        agent_model,
     ]
 
     if vllm_profile:

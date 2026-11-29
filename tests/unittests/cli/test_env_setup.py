@@ -570,7 +570,7 @@ from unittest.mock import patch
 
 from multiverse_cli import commands
 
-sys.argv[1:] = ["eval", "--eval_name", "demo", "--action_model", "some_model",
+sys.argv[1:] = ["eval", "--eval_name", "demo", "--agent_model", "some_model",
                 "--settings", "ST"]
 
 def run(command, **options):

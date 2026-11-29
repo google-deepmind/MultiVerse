@@ -65,7 +65,7 @@ def call_info() -> CallInfo:
       harness=None,
       log_path="output/logs/eval_console_20261128_101502_114201.log",
       command=(
-          f"uv run multiverse eval --eval_name {_NAME} --action_model {_MODEL}"
+          f"uv run multiverse eval --eval_name {_NAME} --agent_model {_MODEL}"
       ),
   )
 

@@ -20,11 +20,11 @@ Inkling 2 Mini with the model configuration `inkling_2_mini`:
 ```bash
 uv run multiverse eval \
   --eval_name inkling-2-mini \
-  --action_model inkling_2_mini \
+  --agent_model inkling_2_mini \
   --max_retries 5
 ```
 
-`--action_model` takes a model configuration or a `provider/model` reference
+`--agent_model` takes a model configuration or a `provider/model` reference
 such as `openai/gpt-6-luna`, and `--eval_name` is a name that you choose for
 the results. Each setting is an evaluation of its own, saved as
 `<eval_name>/<SETTING>`: here `inkling-2-mini/ST`, `inkling-2-mini/IF`,
@@ -272,7 +272,7 @@ numbers follow from the published trajectories:
 A submission states the settings of the run that can affect its result, and
 the leaderboard shows them with the entry:
 
-- the settings of the action model, as every result file records them: the
+- the settings of the agent model, as every result file records them: the
   model and its provider, the context window and the limits on input and
   output tokens, whether sampling parameters are sent and the temperature, the
   reasoning effort or budget, and the route of the requests (`name`,
@@ -289,7 +289,7 @@ the leaderboard shows them with the entry:
 - which message carried the developer instructions;
 - the limit on model calls, and the limits on one model request.
 
-The cases of an entry need not share the settings of the action model. Where
+The cases of an entry need not share the settings of the agent model. Where
 some cases ran under other settings, for example with a larger context window,
 the score file lists each settings record with its number of tasks. The model,
 the agent and harness, the API version, the user simulator, the verifier, the
@@ -306,7 +306,7 @@ evaluation:
 
 Retrying a skipped case is part of a normal run. A task with more than one
 scored attempt was run again after it already had a result: `--force` does
-this, and so does resuming an evaluation under changed settings of the action
+this, and so does resuming an evaluation under changed settings of the agent
 model. The newest result of a task is the one submitted, and the entry shows
 on the leaderboard how many tasks were run again after a scored result.
 
@@ -334,7 +334,7 @@ A score file is one JSON object with `"format":
 | `entry.submitted_on` | The date of the submission |
 | `run` | `api_version`, `agent`, `action_model`, `resolved_model_name`, `user_simulator_model`, `verifier_model`, `verifier_votes`, `max_model_calls_allowed`, `completed_at`, and `agent_token_usage`, `user_simulator_token_usage` and `verifier_token_usage`: the sum of each over the cases, given when every case reports it |
 | `run.model_call_timeout_seconds` | The limits on one model request that the cases ran under, in ascending order; `[240]` for a run under the default |
-| `run.action_model_behavior` | The settings of the action model that the cases ran under: a list of `{tasks, settings}`, the most frequent first; one entry when every case ran under the same settings |
+| `run.action_model_behavior` | The settings of the agent model that the cases ran under: a list of `{tasks, settings}`, the most frequent first; one entry when every case ran under the same settings |
 | `run.developer_instruction_placement` | `system` or `user`: the message that carried the developer instructions |
 | `run.datasets` | The sha256 of the task file of each setting |
 | `tasks.<task_id>` | `setting`, `passed`, `checks`, `termination`, `model_calls`, `tool_calls`, `turns`, and `trajectory_sha256` of the task's file in the archive |
@@ -357,7 +357,7 @@ these fields of the task's [result file](result-files.md):
 | The run | `trajectory`, `final_response_text`, `termination_reason`, `number_of_model_calls`, `number_of_tool_calls`, `number_of_turns`, `agent_token_usage`, `user_simulator_token_usage`, `verifier_token_usage`, `time_taken_minutes`, `model_call_timeout_seconds`, `developer_instruction_placement`, `db_diff` |
 | The scores | `final_assertion_outcome`, `final_assertion_errors`, `assertion_failing_line`, `setup_errors`, `verifier_dimension_status`, `verifier_vote_results`, and `verifier_<verifier>_outcome`, `_result` and `_majority_pass` of each verifier |
 
-It also holds `action_model_behavior`: the settings of the action model from
+It also holds `action_model_behavior`: the settings of the agent model from
 the inference identity of the result file, as listed under
 [run settings](#run-settings). Every other field of a result file is left out,
 among them the database states (`initial_db_state`, `final_db_state`,

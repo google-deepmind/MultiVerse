@@ -51,7 +51,7 @@ def test_prints_the_commands_of_a_model_with_a_deployment_section():
   assert evaluation.startswith("# On the evaluation machine")
   assert evaluation.endswith(
       "curl -s http://127.0.0.1:8777/v1/models\n"
-      "uv run multiverse eval --eval_name qwen3.6-35b-a3b-fp8 --action_model"
+      "uv run multiverse eval --eval_name qwen3.6-35b-a3b-fp8 --agent_model"
       f" {FULL_ALIAS} --max_retries 5"
   )
   # One machine: no host is named, nothing is exported, nothing is forwarded.
@@ -63,7 +63,7 @@ def test_prints_the_commands_of_a_model_with_a_deployment_section():
 
 
 EVALUATE = (
-    "uv run multiverse eval --eval_name qwen3.6-35b-a3b-fp8 --action_model"
+    "uv run multiverse eval --eval_name qwen3.6-35b-a3b-fp8 --agent_model"
     f" {FULL_ALIAS} --max_retries 5"
 )
 ANOTHER_MACHINE_SERVE_COMMENT = [

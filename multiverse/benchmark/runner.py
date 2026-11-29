@@ -4257,10 +4257,12 @@ if __name__ == "__main__":
       help="Docker image tag to use",
   )
   parser.add_argument(
-      "--action_model",
+      "--agent_model",
+      dest="action_model",
+      metavar="AGENT_MODEL",
       required=True,
       help=(
-          "The action model to evaluate: a model alias such as 'gpt_5_6_sol',"
+          "The agent model to evaluate: a model alias such as 'gpt_5_6_sol',"
           " or a provider/model reference such as 'openai/gpt-5.6-sol'."
       ),
   )
@@ -4271,7 +4273,7 @@ if __name__ == "__main__":
       default=None,
       help=(
           "Routing/trust profile for every vLLM model in this run. Default:"
-          " local when an action, user simulator, or verifier model is a vLLM"
+          " local when an agent, user simulator, or verifier model is a vLLM"
           " model. hosted is used only when given."
       ),
   )
@@ -4364,7 +4366,7 @@ if __name__ == "__main__":
       default=None,
       choices=END_USER_HARNESS_NAMES,
       help=(
-          "End-user harness that runs the action model; its lifecycle is"
+          "End-user harness that runs the agent model; its lifecycle is"
           " managed per sample. Default: the bare harness."
       ),
   )

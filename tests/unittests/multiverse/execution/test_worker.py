@@ -187,7 +187,7 @@ class TestMainHappyPath(unittest.TestCase):
 
   def test_runs_to_completion(self):
     exit_code, mocks = _run_main([
-        "--action_model",
+        "--agent_model",
         "gemini_3_1_pro_high",
         "--eval_name",
         "test-run",
@@ -208,7 +208,7 @@ class TestMainHappyPath(unittest.TestCase):
 
     exit_code, mocks = _run_main(
         [
-            "--action_model",
+            "--agent_model",
             "gemini_3_1_pro_high",
             "--eval_name",
             "test-run",
@@ -223,7 +223,7 @@ class TestMainHappyPath(unittest.TestCase):
 
   def test_passes_agent_type_to_start_evaluation(self):
     _, mocks = _run_main([
-        "--action_model",
+        "--agent_model",
         "x",
         "--eval_name",
         "test",
@@ -237,7 +237,7 @@ class TestMainHappyPath(unittest.TestCase):
 
   def test_exits_setup_infra_when_persist_returns_none(self):
     exit_code, _ = _run_main(
-        ["--action_model", "x", "--eval_name", "y"],
+        ["--agent_model", "x", "--eval_name", "y"],
         persist_return=None,
     )
     self.assertEqual(exit_code, 70)
@@ -246,7 +246,7 @@ class TestMainHappyPath(unittest.TestCase):
     fingerprint = "a" * 64
     result_model_name = "vllm_local_CaseSensitive-Model__aaaaaaaaaaaa"
     exit_code, mocks = _run_main([
-        "--action_model",
+        "--agent_model",
         "vllm/CaseSensitive-Model",
         "--eval_name",
         "test",
@@ -265,7 +265,7 @@ class TestMainHappyPath(unittest.TestCase):
 
   def test_vllm_result_identity_mismatch_is_rejected_before_inference(self):
     exit_code, mocks = _run_main([
-        "--action_model",
+        "--agent_model",
         "vllm/model",
         "--eval_name",
         "test",
@@ -300,7 +300,7 @@ class TestMainHappyPath(unittest.TestCase):
     with redirect_stdout(output):
       exit_code, mocks = _run_main(
           [
-              "--action_model",
+              "--agent_model",
               "gemini_3_1_pro_high",
               "--eval_name",
               "test-run",
@@ -339,7 +339,7 @@ class TestMainHappyPath(unittest.TestCase):
     with redirect_stdout(output):
       exit_code, _ = _run_main(
           [
-              "--action_model",
+              "--agent_model",
               "gemini_3_1_pro_high",
               "--eval_name",
               "test-run",
@@ -359,7 +359,7 @@ class TestMainErrorRouting(unittest.TestCase):
 
   def test_max_tool_limit_exits_setup_infra(self):
     exit_code, mocks = _run_main(
-        ["--action_model", "x", "--eval_name", "y"],
+        ["--agent_model", "x", "--eval_name", "y"],
         start_eval_side_effect=MaxToolLimitExceeded("hit cap"),
     )
     self.assertEqual(exit_code, 70)
@@ -369,7 +369,7 @@ class TestMainErrorRouting(unittest.TestCase):
     output = io.StringIO()
     with redirect_stdout(output):
       exit_code, mocks = _run_main(
-          ["--action_model", "x", "--eval_name", "y"],
+          ["--agent_model", "x", "--eval_name", "y"],
           start_eval_side_effect=DBInitializationError("bad db"),
       )
     self.assertEqual(exit_code, 70)
@@ -385,7 +385,7 @@ class TestMainErrorRouting(unittest.TestCase):
 
   def test_other_error_exits_setup_infra(self):
     exit_code, mocks = _run_main(
-        ["--action_model", "x", "--eval_name", "y"],
+        ["--agent_model", "x", "--eval_name", "y"],
         start_eval_side_effect=OtherError("other"),
     )
     self.assertEqual(exit_code, 70)
@@ -395,7 +395,7 @@ class TestMainErrorRouting(unittest.TestCase):
     output = io.StringIO()
     with redirect_stdout(output):
       exit_code, mocks = _run_main(
-          ["--action_model", "x", "--eval_name", "y"],
+          ["--agent_model", "x", "--eval_name", "y"],
           start_eval_side_effect=RuntimeError(
               "model-controlled text says service unavailable"
           ),
@@ -423,7 +423,7 @@ class TestMainErrorRouting(unittest.TestCase):
     with redirect_stdout(output):
       exit_code, mocks = _run_main(
           [
-              "--action_model",
+              "--agent_model",
               "gemini_3_1_pro_high",
               "--eval_name",
               "test",
@@ -453,7 +453,7 @@ class TestMainErrorRouting(unittest.TestCase):
     output = io.StringIO()
     with redirect_stdout(output):
       exit_code, mocks = _run_main(
-          ["--action_model", "gpt_oss_120b", "--eval_name", "test"],
+          ["--agent_model", "gpt_oss_120b", "--eval_name", "test"],
           start_eval_side_effect=error,
       )
 
@@ -479,7 +479,7 @@ class TestMainErrorRouting(unittest.TestCase):
     output = io.StringIO()
     with redirect_stdout(output):
       exit_code, mocks = _run_main(
-          ["--action_model", "future-model", "--eval_name", "test"],
+          ["--agent_model", "future-model", "--eval_name", "test"],
           start_eval_side_effect=error,
       )
 
@@ -505,7 +505,7 @@ class TestMainErrorRouting(unittest.TestCase):
     with redirect_stdout(output):
       exit_code, mocks = _run_main(
           [
-              "--action_model",
+              "--agent_model",
               "gemini_3_1_pro_high",
               "--eval_name",
               "test",
@@ -537,7 +537,7 @@ class TestMainErrorRouting(unittest.TestCase):
 
     with redirect_stdout(output):
       exit_code, mocks = _run_main(
-          ["--action_model", "x", "--eval_name", "y"],
+          ["--agent_model", "x", "--eval_name", "y"],
           start_eval_side_effect=error,
       )
 
@@ -571,7 +571,7 @@ class TestMainErrorRouting(unittest.TestCase):
     validating. Unknown models therefore do not short-circuit at the entry:
     inference still runs (and writes a result of the raw name)."""
     exit_code, mocks = _run_main(
-        ["--action_model", "not_a_model", "--eval_name", "y"],
+        ["--agent_model", "not_a_model", "--eval_name", "y"],
     )
     self.assertEqual(exit_code, 0)
     mocks["start_evaluation"].assert_called_once()
@@ -585,14 +585,14 @@ class TestMainArgparse(unittest.TestCase):
     self.assertEqual(exit_code, 2)  # argparse error
 
   def test_missing_eval_name_fails(self):
-    exit_code, _ = _run_main(["--action_model", "x"])
+    exit_code, _ = _run_main(["--agent_model", "x"])
     self.assertEqual(exit_code, 2)
 
   def test_vllm_requires_explicit_profile_and_fingerprint(self):
     cases = (
-        ["--action_model", "vllm/model", "--eval_name", "y"],
+        ["--agent_model", "vllm/model", "--eval_name", "y"],
         [
-            "--action_model",
+            "--agent_model",
             "vllm/model",
             "--eval_name",
             "y",
@@ -608,7 +608,7 @@ class TestMainArgparse(unittest.TestCase):
 
   def test_local_vllm_model_prefix_is_rejected(self):
     exit_code, mocks = _run_main([
-        "--action_model",
+        "--agent_model",
         "local_vllm/model",
         "--eval_name",
         "y",
@@ -620,7 +620,7 @@ class TestMainArgparse(unittest.TestCase):
     fingerprint = "c" * 64
     result_model_name = "openai_custom__vllm_local__cccccccccccc"
     exit_code, mocks = _run_main([
-        "--action_model",
+        "--agent_model",
         "openai/custom",
         "--user_simulator_model",
         "vllm/user-simulator-model",

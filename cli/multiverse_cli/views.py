@@ -838,7 +838,7 @@ def _checks(checked: dict, screen: _Screen) -> Panel:
               f" {checked['release']}."
           ),
       ),
-      (passed, "Every case ran with the same action model and the same agent."),
+      (passed, "Every case ran with the same agent model and the same harness."),
       (
           passed,
           (
@@ -990,7 +990,7 @@ def _model_settings(checked: dict) -> list:
   )
   parts = [
       Text(
-          "Settings of the action model, as the cases recorded them",
+          "Settings of the agent model, as the cases recorded them",
           style="bold",
       ),
       Text(f"  {_task_count(largest['tasks'])}"),

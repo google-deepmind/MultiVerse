@@ -381,7 +381,7 @@ def test_the_summary_has_a_row_for_each_setting_and_says_what_is_left():
       (
           "Evaluate the cases that are not scored; finished cases are reused",
           (
-              "uv run multiverse eval --eval_name sol-validation --action_model"
+              "uv run multiverse eval --eval_name sol-validation --agent_model"
               " gpt_5_6_sol"
           ),
       ),

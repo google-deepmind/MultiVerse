@@ -205,7 +205,7 @@ def _invoke_eval(arguments, viewer):
         commands.cli,
         [
             "eval",
-            "--action_model",
+            "--agent_model",
             "some_model",
             "--settings",
             "ST",

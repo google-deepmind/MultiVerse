@@ -423,7 +423,7 @@ class TestDockerImageIdentity(unittest.TestCase):
               "eval",
               "--eval_name",
               "interrupt-test",
-              "--action_model",
+              "--agent_model",
               "gemini_3_1_pro_high",
           ],
       )
@@ -452,7 +452,7 @@ class TestDockerImageIdentity(unittest.TestCase):
           multiverse_cli.cli,
           [
               "eval",
-              "--action_model",
+              "--agent_model",
               "gemini_3_1_pro_high",
               "--settings",
               "ST",
@@ -472,7 +472,7 @@ class TestDockerImageIdentity(unittest.TestCase):
         multiverse_cli.cli,
         [
             "eval",
-            "--action_model",
+            "--agent_model",
             "gemini_3_1_pro_high",
             "--force",
             "--force_score",
@@ -581,7 +581,7 @@ class TestDockerImageIdentity(unittest.TestCase):
               "eval",
               "--eval_name",
               "identity-test",
-              "--action_model",
+              "--agent_model",
               "gemini_3_1_pro_high",
               "--harness",
               "opencode",
@@ -661,7 +661,7 @@ class TestDockerImageIdentity(unittest.TestCase):
               "eval",
               "--eval_name",
               "prebuilt-identity-test",
-              "--action_model",
+              "--agent_model",
               "gemini_3_1_pro_high",
               "--harness",
               "opencode",
@@ -705,7 +705,7 @@ class TestDockerImageIdentity(unittest.TestCase):
               "eval",
               "--eval_name",
               "vllm-identity-test",
-              "--action_model",
+              "--agent_model",
               "vllm/CaseSensitive-Model",
               "--vllm_profile",
               "local",
@@ -715,7 +715,7 @@ class TestDockerImageIdentity(unittest.TestCase):
     self.assertEqual(result.exit_code, 0, result.output)
     command = run.call_args.args[0]
     self.assertEqual(command[command.index("--vllm_profile") + 1], "local")
-    model_index = command.index("--action_model") + 1
+    model_index = command.index("--agent_model") + 1
     self.assertEqual(command[model_index], "vllm/CaseSensitive-Model")
     # The address of the local profile goes with it, here the default one.
     self.assertEqual(command[command.index("--vllm_host") + 1], "127.0.0.1")
@@ -788,16 +788,16 @@ class TestDockerImageIdentity(unittest.TestCase):
   def test_eval_without_a_vllm_profile_runs_every_setting_as_local(self):
     """A vLLM model with no --vllm_profile is the user's own endpoint."""
     for selection in (
-        ["--action_model", "vllm/served-model"],
-        ["--action_model", "vllm_qwen3_6_35b_a3b_fp8_a40"],
+        ["--agent_model", "vllm/served-model"],
+        ["--agent_model", "vllm_qwen3_6_35b_a3b_fp8_a40"],
         [
-            "--action_model",
+            "--agent_model",
             "gemini_3_1_pro_high",
             "--verifier_model",
             "vllm/served-model",
         ],
         [
-            "--action_model",
+            "--agent_model",
             "gemini_3_1_pro_high",
             "--user_simulator_model",
             "vllm_qwen3_1_7b_e2e",
@@ -846,16 +846,16 @@ class TestDockerImageIdentity(unittest.TestCase):
         ),
     )
     selections = (
-        ["--action_model", "vllm/served-model"],
-        ["--action_model", "vllm_qwen3_6_35b_a3b_fp8_a40"],
+        ["--agent_model", "vllm/served-model"],
+        ["--agent_model", "vllm_qwen3_6_35b_a3b_fp8_a40"],
         [
-            "--action_model",
+            "--agent_model",
             "gemini_3_1_pro_high",
             "--verifier_model",
             "vllm/served-model",
         ],
         [
-            "--action_model",
+            "--agent_model",
             "gemini_3_1_pro_high",
             "--user_simulator_model",
             "vllm_qwen3_1_7b_e2e",
@@ -899,7 +899,7 @@ class TestDockerImageIdentity(unittest.TestCase):
             "vllm-address-test",
             "--settings",
             "ST",
-            "--action_model",
+            "--agent_model",
             "vllm/served-model",
             *address,
         ])
@@ -915,7 +915,7 @@ class TestDockerImageIdentity(unittest.TestCase):
     commands = self._runner_commands([
         "--eval_name",
         "hosted-profile-test",
-        "--action_model",
+        "--agent_model",
         "vllm/served-model",
         "--vllm_profile",
         "hosted",
@@ -933,7 +933,7 @@ class TestDockerImageIdentity(unittest.TestCase):
     commands = self._runner_commands([
         "--eval_name",
         "hosted-profile-test",
-        "--action_model",
+        "--agent_model",
         "vllm/served-model",
         "--vllm_profile",
         "hosted",
@@ -952,7 +952,7 @@ class TestDockerImageIdentity(unittest.TestCase):
 
   def test_eval_without_a_vllm_model_forwards_no_profile(self):
     commands = self._runner_commands(
-        ["--eval_name", "api-test", "--action_model", "gemini_3_1_pro_high"]
+        ["--eval_name", "api-test", "--agent_model", "gemini_3_1_pro_high"]
     )
     self.assertEqual(len(commands), len(multiverse_cli._TASK_SETTINGS))
     for command in commands:
@@ -965,7 +965,7 @@ class TestDockerImageIdentity(unittest.TestCase):
     commands = self._runner_commands([
         "--eval_name",
         "api-test",
-        "--action_model",
+        "--agent_model",
         "gemini_3_1_pro_high",
         "--vllm_host",
         "203.0.113.5",
@@ -1005,10 +1005,10 @@ class TestDockerImageIdentity(unittest.TestCase):
         ("--vllm_port=8777/v1", "Invalid value for '--vllm_port'"),
     )
     selections = (
-        ["--action_model", "vllm/served-model"],
+        ["--agent_model", "vllm/served-model"],
         # The options are checked as given, also where no run would use them.
-        ["--action_model", "gemini_3_1_pro_high"],
-        ["--action_model", "vllm/served-model", "--vllm_profile", "hosted"],
+        ["--agent_model", "gemini_3_1_pro_high"],
+        ["--agent_model", "vllm/served-model", "--vllm_profile", "hosted"],
     )
     for option, message in cases:
       for selection in selections:
@@ -1085,7 +1085,7 @@ class TestDockerImageIdentity(unittest.TestCase):
               "eval",
               "--eval_name",
               "placement-test",
-              "--action_model",
+              "--agent_model",
               "gemini_3_1_pro_high",
               *extra_arguments,
           ],
@@ -1148,7 +1148,7 @@ class TestDockerImageIdentity(unittest.TestCase):
             multiverse_cli.cli,
             [
                 "eval",
-                "--action_model",
+                "--agent_model",
                 "gemini_3_1_pro_high",
                 "--model_call_timeout_seconds",
                 value,
@@ -1163,7 +1163,7 @@ class TestDockerImageIdentity(unittest.TestCase):
         multiverse_cli.cli,
         [
             "eval",
-            "--action_model",
+            "--agent_model",
             "gemini_3_1_pro_high",
             "--developer_instruction_placement",
             "sytsem",
@@ -1210,7 +1210,7 @@ class TestDockerImageIdentity(unittest.TestCase):
               "eval",
               "--eval_name",
               "opencode-override-test",
-              "--action_model",
+              "--agent_model",
               "gemini_3_1_pro_high",
               "--harness",
               "opencode",
@@ -2182,7 +2182,7 @@ class TestReleasedApiRuntimes(unittest.TestCase):
     ):
       result = CliRunner().invoke(
           multiverse_cli.cli,
-          ["eval", "--action_model", "gemini_3_flash", *arguments],
+          ["eval", "--agent_model", "gemini_3_flash", *arguments],
       )
     runs = []
     for call in run.call_args_list:
@@ -2258,7 +2258,7 @@ class TestReleasedApiRuntimes(unittest.TestCase):
     text = " ".join(result.output.split())
     self.assertIn("[bare|opencode|openclaw|openhands|hermes]", text)
     self.assertIn("[default: bare]", text)
-    self.assertNotIn("--agent", text)
+    self.assertNotIn("--agent", text.split())
 
   def test_eval_refuses_fewer_than_one_task_at_once(self):
     result, mocks, _ = self._invoke_released_eval(
@@ -2270,10 +2270,10 @@ class TestReleasedApiRuntimes(unittest.TestCase):
     mocks["build"].assert_not_called()
 
   def test_eval_checks_the_models_of_its_own_clients_before_the_build(self):
-    """The action model, the user simulator and the verifier are called by
+    """The agent model, the user simulator and the verifier are called by
     MultiVerse's clients; the check decides which of them have no file."""
     result, mocks, _ = self._invoke_released_eval(
-        ["--action_model", "openai/a-model-without-a-file", "--settings", "ST"]
+        ["--agent_model", "openai/a-model-without-a-file", "--settings", "ST"]
     )
 
     self.assertEqual(result.exit_code, 0, result.output)
@@ -2290,7 +2290,7 @@ class TestReleasedApiRuntimes(unittest.TestCase):
     """A harness reads the same default settings, and whether a provider
     accepts them does not depend on who sends the request."""
     result, mocks, _ = self._invoke_released_eval([
-        "--action_model",
+        "--agent_model",
         "openai/a-model-without-a-file",
         "--settings",
         "ST",
@@ -2312,7 +2312,7 @@ class TestReleasedApiRuntimes(unittest.TestCase):
     """OpenCode needs the limits of a model, which have no default, so the
     check is told which model it would run."""
     result, mocks, _ = self._invoke_released_eval([
-        "--action_model",
+        "--agent_model",
         "openai/a-model-without-a-file",
         "--settings",
         "ST",
@@ -2344,7 +2344,7 @@ class TestReleasedApiRuntimes(unittest.TestCase):
   def test_eval_hands_what_the_check_found_to_every_run(self):
     found = '{"openai/a-model-without-a-file":{"send_temperature":false}}'
     result, mocks, runs = self._invoke_released_eval(
-        ["--action_model", "openai/a-model-without-a-file"],
+        ["--agent_model", "openai/a-model-without-a-file"],
         checked_settings=found,
     )
 
@@ -2373,7 +2373,7 @@ class TestReleasedApiRuntimes(unittest.TestCase):
 
   def test_eval_no_model_check_sends_no_check_request(self):
     result, mocks, _ = self._invoke_released_eval([
-        "--action_model",
+        "--agent_model",
         "openai/a-model-without-a-file",
         "--settings",
         "ST",
@@ -2726,7 +2726,7 @@ class TestReleasedApiRuntimes(unittest.TestCase):
           multiverse_cli.cli,
           [
               "eval",
-              "--action_model",
+              "--agent_model",
               "gemini_3_flash",
               "--data_version",
               "v9.9.9",
@@ -2793,7 +2793,7 @@ class TestReleasedApiRuntimes(unittest.TestCase):
     ):
       result = CliRunner().invoke(
           multiverse_cli.cli,
-          ["eval", "--action_model", "gemini_3_flash", "--input", reference],
+          ["eval", "--agent_model", "gemini_3_flash", "--input", reference],
       )
     self.assertEqual(result.exit_code, 0, result.output)
     preflight.assert_called_once_with(None, reference)
@@ -2837,7 +2837,7 @@ class TestReleasedApiRuntimes(unittest.TestCase):
                     "eval",
                     "--api_version",
                     version.removeprefix("v"),
-                    "--action_model",
+                    "--agent_model",
                     "gemini_3_flash",
                     "--harness",
                     "openhands",
@@ -2980,7 +2980,7 @@ class TestCliHelp(unittest.TestCase):
     res = self.runner.invoke(multiverse_cli.cli, ["eval", "--help"])
     self.assertEqual(res.exit_code, 0)
     self.assertIn("--eval_name", res.output)
-    self.assertIn("--action_model", res.output)
+    self.assertIn("--agent_model", res.output)
     self.assertIn("--vllm_profile", res.output)
     self.assertIn("--harness", res.output)
 
@@ -3001,7 +3001,7 @@ class TestCliHelp(unittest.TestCase):
     ):
       res = self.runner.invoke(
           multiverse_cli.cli,
-          ["eval", "--action_model", "vllm/model"],
+          ["eval", "--agent_model", "vllm/model"],
       )
 
     self.assertNotIn("--vllm_profile", res.output)
@@ -3017,7 +3017,7 @@ class TestCliHelp(unittest.TestCase):
           multiverse_cli.cli,
           [
               "eval",
-              "--action_model",
+              "--agent_model",
               "gemini_3_flash",
               "--vllm_profile",
               "hosted",
@@ -3037,7 +3037,7 @@ class TestCliHelp(unittest.TestCase):
         ("vllm///", "local", "must be 'vllm/<model>'"),
     )
     for model, profile, message in cases:
-      command = ["eval", "--action_model", model]
+      command = ["eval", "--agent_model", model]
       if profile:
         command.extend(["--vllm_profile", profile])
       with (
@@ -3070,7 +3070,7 @@ class TestCliHelp(unittest.TestCase):
           patch.object(multiverse_cli, "_build_docker_image") as build,
       ):
         res = self.runner.invoke(
-            multiverse_cli.cli, ["eval", "--action_model", model]
+            multiverse_cli.cli, ["eval", "--agent_model", model]
         )
         self.assertEqual(res.exit_code, 2, res.output)
         self.assertIn("Vertex AI routing is unsupported", res.output)
@@ -3099,7 +3099,7 @@ class TestCliHelp(unittest.TestCase):
           ),
       ):
         res = self.runner.invoke(
-            multiverse_cli.cli, ["eval", "--action_model", model]
+            multiverse_cli.cli, ["eval", "--agent_model", model]
         )
         self.assertNotIn("Vertex AI routing is unsupported", res.output)
         check_uv.assert_called_once()
@@ -3121,7 +3121,7 @@ class TestCliHelp(unittest.TestCase):
           patch.object(multiverse_cli, "_build_docker_image") as build,
       ):
         res = self.runner.invoke(
-            multiverse_cli.cli, ["eval", "--action_model", "vertex-alias"]
+            multiverse_cli.cli, ["eval", "--agent_model", "vertex-alias"]
         )
 
     self.assertEqual(res.exit_code, 2, res.output)
@@ -3140,7 +3140,7 @@ class TestCliHelp(unittest.TestCase):
           patch.object(multiverse_cli, "_build_docker_image") as build,
       ):
         res = self.runner.invoke(
-            multiverse_cli.cli, ["eval", "--action_model", "gemini_3_flash"]
+            multiverse_cli.cli, ["eval", "--agent_model", "gemini_3_flash"]
         )
 
     self.assertEqual(res.exit_code, 2, res.output)
@@ -3165,7 +3165,7 @@ class TestCliHelp(unittest.TestCase):
           ):
             res = self.runner.invoke(
                 multiverse_cli.cli,
-                ["eval", "--action_model", "gemini_3_flash"],
+                ["eval", "--agent_model", "gemini_3_flash"],
             )
 
         self.assertEqual(res.exit_code, 2, res.output)
@@ -3191,7 +3191,7 @@ class TestCliHelp(unittest.TestCase):
           patch.object(multiverse_cli, "_build_docker_image") as build,
       ):
         res = self.runner.invoke(
-            multiverse_cli.cli, ["eval", "--action_model", "hidden-route"]
+            multiverse_cli.cli, ["eval", "--agent_model", "hidden-route"]
         )
 
     self.assertEqual(res.exit_code, 2, res.output)
@@ -3220,7 +3220,7 @@ class TestCliHelp(unittest.TestCase):
           ):
             res = self.runner.invoke(
                 multiverse_cli.cli,
-                ["eval", "--action_model", "gemini_3_flash"],
+                ["eval", "--agent_model", "gemini_3_flash"],
             )
             self.assertNotIn("GEMINI_USE_VERTEX", os.environ)
 
@@ -3234,7 +3234,7 @@ class TestCliHelp(unittest.TestCase):
             "eval",
             "--eval_name",
             "x",
-            "--action_model",
+            "--agent_model",
             "y",
             "--harness",
             "not_a_harness",

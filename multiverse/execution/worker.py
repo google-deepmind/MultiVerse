@@ -140,7 +140,9 @@ if __name__ == "__main__":
 
   parser = argparse.ArgumentParser(description="Eval entrypoint")
   parser.add_argument(
-      "--action_model",
+      "--agent_model",
+      dest="action_model",
+      metavar="AGENT_MODEL",
       required=True,
       help=(
           'The primary model to evaluate (e.g., "gemini_3_1_pro_high"'

@@ -20,7 +20,7 @@ output/results/<eval_name>/<SETTING>/
 
 Each task setting of the released dataset (`ST`, `IF`, `MT`, `MTIF`) is a run
 of its own, in the folder `<SETTING>` of its evaluation:
-`uv run multiverse eval --eval_name inkling-2-mini --action_model inkling_2_mini`
+`uv run multiverse eval --eval_name inkling-2-mini --agent_model inkling_2_mini`
 writes `output/results/inkling-2-mini/ST/`,
 `output/results/inkling-2-mini/IF/`, and so on. The name of such a run is
 `inkling-2-mini/ST`, and `run_metadata.json` and the reports record it as
@@ -31,7 +31,7 @@ does not save a run inside the folder of another run, or under the name of a
 group.
 
 An evaluation holds the results of one model. Each result file names it in
-`model_name`: the resolved name of the action model, such as
+`model_name`: the resolved name of the agent model, such as
 `gemini-3.5-flash`. For a model on your own vLLM server the name ends with a
 fingerprint of the vLLM route, as in `vllm_local_inkling-2-mini__a3a1a8f711ae`;
 the address of the server is not part of it.
@@ -57,7 +57,7 @@ of the run.
   of the task.
 
 `run_metadata` records what is needed to tell runs apart: the command, the
-action, user simulator and verifier models with their routes, the harness, the
+agent, user simulator and verifier models with their routes, the harness, the
 API version, the hash of the input dataset (`dataset_sha256`), the code commit
 (`git_commit`, `git_dirty`, and `git_new_model_files`, the user's own new model files, which do not make `git_dirty` true), the image ids, the limit on model calls, and the
 limit on one model request (`model_call_timeout_seconds`). Its

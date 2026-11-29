@@ -681,9 +681,11 @@ def main(argv=None) -> int:
       help="Execute APIs and assertions; never calls LLM judges",
   )
   parser.add_argument(
-      "--action_model",
+      "--agent_model",
+      dest="action_model",
+      metavar="AGENT_MODEL",
       default="gemini_3_flash",
-      help="Native schema/trace formatting identity; no action LLM is created",
+      help="Native schema/trace formatting identity; no agent model is invoked",
   )
   parser.add_argument("--user_simulator_model", default="gemini_3_1_pro_high")
   args = parser.parse_args(argv)
