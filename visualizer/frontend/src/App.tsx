@@ -21,14 +21,14 @@ import DiffView from './components/DiffView';
 import PlaygroundView from './components/PlaygroundView';
 import SampleLoader from './components/SampleLoader';
 import ThemeToggle, { useTheme } from './components/ThemeToggle';
-import TrajectoryView from './components/TrajectoryView';
+import GoldTrajectoryView from './components/GoldTrajectoryView';
 import type {
-  DatasetInfo, DiffEntry, EnvStatus, PlaygroundMode, PlaygroundModes, SampleSummary, Trajectory,
+  DatasetInfo, DiffEntry, EnvStatus, PlaygroundMode, PlaygroundModes, SampleSummary, GoldTrajectory,
 } from './types';
 
-type Tab = 'trajectory' | 'database' | 'diff' | 'playground';
+type Tab = 'gold_trajectory' | 'database' | 'diff' | 'playground';
 const TABS: { id: Tab; label: string }[] = [
-  { id: 'trajectory', label: 'Trajectory' },
+  { id: 'gold_trajectory', label: 'Gold trajectory' },
   { id: 'database', label: 'Database' },
   { id: 'diff', label: 'Diff' },
   { id: 'playground', label: 'Playground' },
@@ -56,8 +56,8 @@ export default function App() {
   const [configError, setConfigError] = useState<string | null>(null);
   const [sampleList, setSampleList] = useState<SampleSummary[]>([]);
   const [sample, setSample] = useState<SampleSummary | null>(null);
-  const [tab, setTab] = useState<Tab>('trajectory');
-  const [trajectory, setTrajectory] = useState<Trajectory | null>(null);
+  const [tab, setTab] = useState<Tab>('gold_trajectory');
+  const [goldTrajectory, setGoldTrajectory] = useState<GoldTrajectory | null>(null);
   const [trajError, setTrajError] = useState<string | null>(null);
   const [envStatus, setEnvStatus] = useState<EnvStatus>({ status: 'pending' });
   const [diff, setDiff] = useState<{
@@ -86,7 +86,7 @@ export default function App() {
     refreshSamples();
   }, [refreshSamples]);
 
-  // On sample load: fetch trajectory, kick the env worker, poll status.
+  // On sample load: fetch the gold trajectory, kick the env worker, poll status.
   // `cancelled` gates every write (no cross-sample bleed); `settled` stops a
   // late startEnv snapshot from regressing a done/error status.
   useEffect(() => {
@@ -95,14 +95,14 @@ export default function App() {
     let cancelled = false;
     let settled = false;
 
-    setTrajectory(null);
+    setGoldTrajectory(null);
     setTrajError(null);
     setDiff(null);
     setDiffError(null);
     setEnvStatus({ status: 'pending' });
 
-    api.trajectory(sid)
-      .then((t) => { if (!cancelled) setTrajectory(t); })
+    api.goldTrajectory(sid)
+      .then((t) => { if (!cancelled) setGoldTrajectory(t); })
       .catch((e) => { if (!cancelled) setTrajError(errMsg(e)); });
     (readOnly ? api.envStatus(sid, envName) : api.startEnv(sid, envName))
       .then((s) => { if (!cancelled && !settled) setEnvStatus(s); })
@@ -126,9 +126,9 @@ export default function App() {
             settled = true;
             clearInterval(poll);
             if (s.status === 'done') {
-              // Refresh trajectory (replay badges) + diff now env is ready.
-              api.trajectory(sid)
-                .then((t) => { if (!cancelled) setTrajectory(t); })
+              // Refresh the gold trajectory (replay badges) + diff now env is ready.
+              api.goldTrajectory(sid)
+                .then((t) => { if (!cancelled) setGoldTrajectory(t); })
                 .catch((e) => { if (!cancelled) setTrajError(errMsg(e)); });
               api.dbDiff(sid, envName)
                 .then((d) => { if (!cancelled) setDiff(d); })
@@ -167,7 +167,7 @@ export default function App() {
           theme={theme}
           onToggleTheme={toggleTheme}
           samples={sampleList}
-          onLoaded={(s) => { setSample(s); setTab('trajectory'); }}
+          onLoaded={(s) => { setSample(s); setTab('gold_trajectory'); }}
           readOnly={readOnly}
           dataset={dataset}
         />
@@ -225,10 +225,10 @@ export default function App() {
       {/* All panes stay mounted (hidden via CSS) so per-tab state — most
           importantly the playground iframe and its running GUI — survives
           tab switches instead of being torn down and respawned. */}
-      <section className="screen" hidden={tab !== 'trajectory'}>
-        <TrajectoryView
+      <section className="screen" hidden={tab !== 'gold_trajectory'}>
+        <GoldTrajectoryView
           sample={sample}
-          trajectory={trajectory}
+          goldTrajectory={goldTrajectory}
           error={trajError}
           debug={DEBUG}
         />

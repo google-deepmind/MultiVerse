@@ -1,7 +1,7 @@
 [project]
 name = "multiverse-task-visualizer"
 version = "0.1.0"
-description = "Web visualizer for multiverse task samples: golden trajectory, DB states, playground"
+description = "Web visualizer for multiverse task samples: gold trajectory, DB states, playground"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.110",

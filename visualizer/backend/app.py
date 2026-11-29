@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""FastAPI app: sample store, trajectory, env state, diffs, playgrounds."""
+"""FastAPI app: sample store, gold trajectory, env state, diffs, playgrounds."""
 
 import logging
 
@@ -166,9 +166,9 @@ def create_app() -> FastAPI:
           404, output.diagnostic(str(e), "Resource not found.")
       ) from e
 
-  @app.get("/api/samples/{sample_id}/trajectory")
+  @app.get("/api/samples/{sample_id}/gold_trajectory")
   def get_trajectory(sample_id: str, index: int = 0):
-    from . import trajectory as traj
+    from . import gold_trajectory as traj
 
     try:
       sample = samples.load(sample_id)
@@ -176,7 +176,7 @@ def create_app() -> FastAPI:
       raise HTTPException(
           404, output.diagnostic(str(e), "Resource not found.")
       ) from e
-    payload = traj.trajectory_payload(sample, index)
+    payload = traj.gold_trajectory_payload(sample, index)
 
     # Merge replay statuses if the env worker has run (any environment).
     for _, env in settings.ENVIRONMENTS.items():

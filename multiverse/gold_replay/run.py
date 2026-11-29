@@ -336,8 +336,8 @@ def replay_task(
   ledger = None
   snapshots_ready = False
   try:
-    trajectories = sample.get("gold_trajectories") or []
-    steps = trajectories[0].get("steps", []) if trajectories else []
+    gold_trajectories = sample.get("gold_trajectories") or []
+    steps = gold_trajectories[0].get("steps", []) if gold_trajectories else []
     evidence["gold_steps"] = steps
     from multiverse.utils.gold_messages import gold_message_groups
 

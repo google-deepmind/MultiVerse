@@ -118,11 +118,11 @@ _HANDLE_VALUE_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:#@=+/-]{3,127}$")
 # Only tokens at least this long are substituted inside a longer string; an
 # exact whole-value match is accepted at any recognized length.
 _EMBEDDED_TOKEN_MIN_LENGTH = 16
-# A trajectory cannot legitimately mint more identifiers than this; the cap
+# A gold trajectory cannot legitimately mint more identifiers than this; the cap
 # stops a pathological response from turning rebinding into a memory sink.
 _MAX_IDENTIFIER_BINDINGS = 2048
 # Refusals are published in every task record, so they are bounded too. A
-# trajectory that refuses this many distinct pairs has a systematic problem
+# gold trajectory that refuses this many distinct pairs has a systematic problem
 # that the first few hundred entries already document.
 _MAX_REFUSAL_RECORDS = 256
 # No identifier is longer than this, so the protected set built from the task's
@@ -162,7 +162,7 @@ class GoldCall:
 
   @property
   def tool_call_id(self) -> str:
-    """Deterministic id, so a replayed trajectory is byte-reproducible."""
+    """Deterministic id, so a replayed gold trajectory is byte-reproducible."""
     return f"gold_{self.batch_index}_{self.call_index}"
 
 
@@ -202,9 +202,10 @@ class IdentifierSubstitution:
 class RefusedBinding:
   """A recorded -> live pair the aligner declined to learn, and why.
 
-  A refusal is never silent: it is the difference between "this trajectory
-  minted nothing" and "this trajectory tried to rewrite a value that was never
-  stale", which are opposite conclusions for an operator reading the record.
+  A refusal is never silent: it is the difference between "this gold
+  trajectory minted nothing" and "this gold trajectory tried to rewrite a value
+  that was never stale", which are opposite conclusions for an operator reading
+  the record.
   That is only true while the record stays *legible*, which is why a pair the
   reordering heuristic rejects is not one of these: it is not a candidate mint
   at all, and publishing one per reordered list element would bury the genuine
@@ -228,11 +229,11 @@ class RefusedBinding:
 
 @dataclasses.dataclass
 class IdentifierLedger:
-  """Trajectory-wide identifier substitutions, and the ones refused.
+  """Gold-trajectory-wide identifier substitutions, and the ones refused.
 
-  One ledger is shared by every batch of a trajectory: an id minted by batch 3
-  is available to batch 11, and a pair refused in batch 3 is refused once
-  rather than at every later call that would have reused it.
+  One ledger is shared by every batch of a gold trajectory: an id minted by
+  batch 3 is available to batch 11, and a pair refused in batch 3 is refused
+  once rather than at every later call that would have reused it.
 
   Attributes:
     protected_values: Every scalar the task's INITIAL database state already
@@ -269,8 +270,9 @@ class IdentifierLedger:
     """Record one declined binding, at most once per ``(recorded, live)``.
 
     Past ``_MAX_REFUSAL_RECORDS`` distinct pairs the list stops growing and one
-    final ``refusal_cap_reached`` entry says so, so a pathological trajectory
-    cannot inflate every consumer of the published record without trace.
+    final ``refusal_cap_reached`` entry says so, so a pathological gold
+    trajectory cannot inflate every consumer of the published record without
+    trace.
     """
     if (recorded, live) in self._refused_pairs:
       return
@@ -282,8 +284,9 @@ class IdentifierLedger:
       reason = "refusal_cap_reached"
       detail = (
           f"refused {recorded!r} -> {live!r} at {path or '<result>'}: the"
-          f" trajectory already recorded {_MAX_REFUSAL_RECORDS} refusals, so"
-          " the ones after it are declined but not listed"
+          " gold trajectory already recorded"
+          f" {_MAX_REFUSAL_RECORDS} refusals, so the ones after it are declined"
+          " but not listed"
       )
     self.refusals.append(
         RefusedBinding(
@@ -356,18 +359,18 @@ def _gold_trajectory(sample: Any) -> Dict[str, Any]:
   """Return the sample's single gold trajectory, or raise a typed error."""
   if not isinstance(sample, dict):
     raise _fail("gold_sample_invalid", "sample is not a task mapping")
-  trajectories = sample.get("gold_trajectories")
-  if not isinstance(trajectories, (list, tuple)) or not trajectories:
+  gold_trajectories = sample.get("gold_trajectories")
+  if not isinstance(gold_trajectories, (list, tuple)) or not gold_trajectories:
     raise _fail(
         "gold_trajectory_missing",
         "sample carries no gold trajectory to replay",
     )
-  trajectory = trajectories[0]
-  if not isinstance(trajectory, dict):
+  gold_trajectory = gold_trajectories[0]
+  if not isinstance(gold_trajectory, dict):
     raise _fail(
         "gold_trajectory_invalid", "gold trajectory is not a step record"
     )
-  return trajectory
+  return gold_trajectory
 
 
 def _call_arguments(call: Dict[str, Any], where: str) -> Dict[str, Any]:
@@ -471,7 +474,7 @@ def gold_call_batches(sample: Dict[str, Any]) -> List[List[GoldCall]]:
     sample: One parsed benchmark task.
 
   Returns:
-    The batches in trajectory order; each batch holds at least one
+    The batches in gold trajectory order; each batch holds at least one
     :class:`GoldCall`.
 
   Raises:
@@ -480,8 +483,8 @@ def gold_call_batches(sample: Dict[str, Any]) -> List[List[GoldCall]]:
       its call run, or a recorded call is unusable. Every one of these is an
       unscored data/infrastructure fault, never a benchmark verdict.
   """
-  trajectory = _gold_trajectory(sample)
-  steps = trajectory.get("steps") or []
+  gold_trajectory = _gold_trajectory(sample)
+  steps = gold_trajectory.get("steps") or []
   if not isinstance(steps, (list, tuple)):
     raise _fail(
         "gold_trajectory_invalid", "gold trajectory steps are not a list"
@@ -828,7 +831,7 @@ def _learn_pair(
         live,
         "binding_cap_reached",
         f"refused {recorded!r} -> {live!r} at {path or '<result>'}: the"
-        f" trajectory already learned {_MAX_IDENTIFIER_BINDINGS} bindings",
+        f" gold trajectory already learned {_MAX_IDENTIFIER_BINDINGS} bindings",
     )
     return
   ledger.bindings[recorded] = live
@@ -844,8 +847,8 @@ def learn_identifier_bindings(
   Identifier generation is seeded (``enable_deterministic_ids(seed=42)``), but
   a replay can neither realign the shared draw counter nor reproduce the raw
   UUID rendering that some recordings contain, so a create call returns an id
-  the recorded trajectory has never seen. Aligning the two payloads field by
-  field recovers exactly the substitutions a live agent would have made by
+  the recorded gold trajectory has never seen. Aligning the two payloads field
+  by field recovers exactly the substitutions a live agent would have made by
   reading the id out of the response — minus any whose recorded side the
   task's initial database state already contained, which are refused onto
   ``ledger.refusals``.
@@ -954,15 +957,16 @@ def rebind_arguments(
 
   Args:
     arguments: One call's recorded arguments (any nesting).
-    bindings: Substitutions learned from earlier calls of the same trajectory.
+    bindings: Substitutions learned from earlier calls of the same gold
+      trajectory.
     applied: When given, every substitution actually written is appended to it
       with the argument path it landed at, so the caller can publish what was
       rewritten instead of only how many calls were.
 
   Returns:
     The arguments to execute. The input is returned unchanged when nothing was
-    learned, so a trajectory without minted identifiers replays byte-identical
-    recorded arguments.
+    learned, so a gold trajectory without minted identifiers replays
+    byte-identical recorded arguments.
   """
   if not bindings:
     return arguments
@@ -1131,7 +1135,7 @@ def assert_replay_faithful(
 # Replay
 # ---------------------------------------------------------------------------
 def ledger_for_initial_state(initial_db_state: Any) -> IdentifierLedger:
-  """Build a trajectory ledger, recording whether its guard is armed.
+  """Build a gold trajectory ledger, recording whether its guard is armed.
 
   Args:
     initial_db_state: The pre-replay snapshot, or None when the caller has
@@ -1167,7 +1171,7 @@ def armed_ledger(initial_db_state: Any) -> IdentifierLedger:
   if initial_db_state is None:
     raise _fail(
         "gold_replay_guard_disarmed",
-        "gold replay was asked to score a trajectory without the task's"
+        "gold replay was asked to score a gold trajectory without the task's"
         " initial database state, so a recorded value that was never stale"
         " could be rebound onto an unrelated object undetected",
     )
@@ -1196,9 +1200,9 @@ def replay_gold_batch(
     batch: One model turn's calls.
     modules: The task's connector modules.
     ledger: Identifier substitutions and refusals shared across the whole
-      trajectory; created fresh (batch-local, and with an EMPTY protected set)
-      when omitted, so callers that score a replay must pass one built from the
-      task's initial database state.
+      gold trajectory; created fresh (batch-local, and with an EMPTY protected
+      set) when omitted, so callers that score a replay must pass one built
+      from the task's initial database state.
 
   Returns:
     One :class:`GoldCallResult` per call, in order, each carrying the
@@ -1277,15 +1281,15 @@ def replay_gold_batches(
     modules: Sequence[str],
     initial_db_state: Any = None,
 ) -> List[List[GoldCallResult]]:
-  """Execute every batch in trajectory order via :func:`replay_gold_batch`.
+  """Execute every batch in gold trajectory order via :func:`replay_gold_batch`.
 
-  The environment is verified for the whole trajectory first, so an
+  The environment is verified for the whole gold trajectory first, so an
   unexecutable gold call is reported before anything has mutated the task's
   databases. One ledger is shared across batches: an id minted by batch 3 is
   available to batch 11.
 
   Args:
-    batches: The trajectory's per-turn call batches.
+    batches: The gold trajectory's per-turn call batches.
     modules: The task's connector modules.
     initial_db_state: The snapshot taken before the replay began, used to
       protect values that were never stale. Omitting it disables that

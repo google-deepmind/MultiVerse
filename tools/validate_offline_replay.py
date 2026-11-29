@@ -166,15 +166,15 @@ def execute_code(source, namespace, filename):
   return None
 
 
-def replay_gold(trajectory, modules):
-  """Replay both gold step formats without modifying the source trajectory.
+def replay_gold(gold_trajectory, modules):
+  """Replay both gold step formats without modifying the source gold trajectory.
 
   Structural errors are rejected before any call runs. Execution errors are
   recorded separately from assertion outcomes, including invalid Python in a
   source gold. Code cells share bindings as they do in the authoring notebook.
   """
-  trajectory = copy.deepcopy(trajectory)
-  steps = trajectory.get('steps', [])
+  gold_trajectory = copy.deepcopy(gold_trajectory)
+  steps = gold_trajectory.get('steps', [])
   executable = []
   for index, step in enumerate(steps):
     if 'function_call' in step and 'code' in step:
@@ -202,7 +202,7 @@ def replay_gold(trajectory, modules):
         raise ValueError(f'Gold code at step {index} is empty or invalid')
       executable.append((index, 'code', None))
   if not executable:
-    raise ValueError('Gold trajectory has no executable steps')
+    raise ValueError('Gold gold_trajectory has no executable steps')
 
   namespace = {'__name__': '__gold_replay__', **modules}
   calls = []
@@ -249,7 +249,7 @@ def replay_gold(trajectory, modules):
   errors = [rec['step_index'] for rec in calls if rec['status'] == 'exception']
   return {
       'calls': calls,
-      'gold_trajectory': trajectory,
+      'gold_trajectory': gold_trajectory,
       'gold_replay': {
           'status': 'completed_with_errors' if errors else 'completed',
           'executable_steps': len(executable),

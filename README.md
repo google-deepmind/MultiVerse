@@ -884,7 +884,7 @@ The [task explorer](https://multiverse-benchmark.com/deep-dive.html#explorer)
 on the project page lists the validation tasks of both data releases and needs
 no installation. It filters the tasks by setting and service and searches
 their text and task IDs. An opened task shows its query, user goals, and
-developer instructions, the reference trajectory step by step, the rubrics and
+developer instructions, the gold trajectory step by step, the rubrics and
 assertion code, and the states of the services.
 
 To explore the simulated APIs without a dataset:
@@ -909,7 +909,7 @@ uv run multiverse visualize
 
 The visualizer runs in Docker. Open `http://localhost:7500` when the command
 reports that it is ready. It shows the validation tasks of data release
-`v1.1.0` in all four task settings, each with its reference trajectory, the
+`v1.1.0` in all four task settings, each with its gold trajectory, the
 states of the services before and after the task, and a playground with a
 desktop GUI of the services. `--settings ST MT` selects task settings,
 separated by spaces.
@@ -965,7 +965,7 @@ for the two behaviors of API release `v1.0.0` that `v1.1.0` corrects.
 | `api_runtime/` | Versioned API releases, their file lists and manifests, and the local cache |
 | `docker/patches/<harness>/` | Patches and startup modules for end-user harnesses |
 | [`results-viewer/`](results-viewer/README.md) | React source and served assets for `multiverse view` |
-| [`visualizer/`](visualizer/README.md) | Task visualizer of `multiverse visualize`: reference trajectory, database states, and playground GUIs |
+| [`visualizer/`](visualizer/README.md) | Task visualizer of `multiverse visualize`: gold trajectory, database states, and playground GUIs |
 | `docs/` | Model routing and configuration, end-user harnesses, task data format and schema, result files, leaderboard submission, replay, and API limitations by release |
 
 ## Further documentation

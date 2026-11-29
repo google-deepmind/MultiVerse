@@ -1652,7 +1652,7 @@ def visualize(
   """Open the task visualizer on the tasks of a dataset.
 
   Without options it shows the validation tasks of the released dataset in
-  all four task settings: the reference trajectory of a task, the state of
+  all four task settings: the gold trajectory of a task, the state of
   each service before and after it, and a playground with a desktop GUI of
   the services.
 

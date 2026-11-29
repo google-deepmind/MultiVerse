@@ -78,7 +78,9 @@ def test_publishes_only_verified_manifest_members(corpus):
   with TestClient(app_module.create_app()) as client:
     assert [s["id"] for s in client.get("/api/samples").json()] == ["published"]
     assert client.get("/api/samples/unpublished").status_code == 403
-    assert client.get("/api/samples/published/trajectory").status_code == 200
+    assert (
+        client.get("/api/samples/published/gold_trajectory").status_code == 200
+    )
     config = client.get("/api/config").json()
     assert config["read_only"] is True
     assert config["dataset"]["task_count"] == 1

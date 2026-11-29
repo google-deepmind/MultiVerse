@@ -60,8 +60,8 @@ def install_read_only(app):
       } or path.startswith("/assets/"):
         return True
       match = re.fullmatch(
-          r"/api/samples/([^/]+)(?:/(?:trajectory|env/status|env/replay_log|"
-          r"db/(?:initial|final)|db_diff))?",
+          r"/api/samples/([^/]+)(?:/(?:gold_trajectory|env/status|"
+          r"env/replay_log|db/(?:initial|final)|db_diff))?",
           path,
       )
       if match:

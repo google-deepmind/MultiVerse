@@ -13,7 +13,7 @@
 // limitations under the License.
 
 import type {
-  DiffEntry, EnvStatus, Playground, PlaygroundMode, SampleSummary, Trajectory, VisualizerConfig,
+  DiffEntry, EnvStatus, Playground, PlaygroundMode, SampleSummary, GoldTrajectory, VisualizerConfig,
 } from './types';
 
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
@@ -42,7 +42,7 @@ export const api = {
     req<VisualizerConfig>('/api/config'),
   samples: () => req<SampleSummary[]>('/api/samples'),
   sample: (id: string) => req<SampleSummary>(`/api/samples/${id}`),
-  trajectory: (id: string) => req<Trajectory>(`/api/samples/${id}/trajectory`),
+  goldTrajectory: (id: string) => req<GoldTrajectory>(`/api/samples/${id}/gold_trajectory`),
   startEnv: (id: string, environment?: string) =>
     req<EnvStatus>(
       `/api/samples/${id}/env${environment ? `?environment=${environment}` : ''}`,

@@ -43,7 +43,7 @@ afterEach(() => {
 const SAMPLE: SampleSummary = {
   id: 's1', task_id: 's1', query: 'q',
   services: ['clock'], step_count: 1, step_kinds: {}, tool_call_count: 0,
-  trajectory_count: 1, current_time: null, has_reference_diff: true,
+  gold_trajectory_count: 1, current_time: null, has_reference_diff: true,
   task_name: null, uploaded_at: 1,
 };
 const DB = { clock: { alarms: { 'ALARM-1': { label: 'Wake up' } } } };

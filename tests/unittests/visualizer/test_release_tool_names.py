@@ -49,6 +49,6 @@ def test_replay_resolves_dotted_and_underscore_names_to_the_same_tool():
             }
         },
     ])
-  result = env_worker.replay_trajectory({"steps": steps}, registry)
+  result = env_worker.replay_gold_trajectory({"steps": steps}, registry)
   assert [record["status"] for record in result] == ["match", "match"]
   assert calls == ["test_service.echo", "test_service_echo"]

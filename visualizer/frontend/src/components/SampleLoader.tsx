@@ -51,7 +51,7 @@ export default function SampleLoader({
         <img className="loader-logo" src={theme === 'dark' ? multiverseLockupInverse : multiverseLockup}
           alt="MultiVerse" width="208" height="56" />
         <h1>Task Visualizer</h1>
-        <p>Inspect golden trajectories and explore environment state.</p>
+        <p>Inspect gold trajectories and explore environment state.</p>
         {readOnly && <span className="read-only-label">Read-only</span>}
       </div>
       {dataset && <div className="dataset-provenance">

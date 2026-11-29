@@ -25,7 +25,7 @@ function fail(body: unknown, statusText = 'Unprocessable Entity') {
 
 it('displays validation messages without stringifying extra diagnostic fields', async () => {
   fail({ detail: [{ loc: ['query', 'index'], type: 'int_parsing', msg: 'Invalid request value' }], internal: 'private-sentinel' });
-  await expect(api.trajectory('sample')).rejects.toThrow('Invalid request value');
+  await expect(api.goldTrajectory('sample')).rejects.toThrow('Invalid request value');
 });
 
 it('keeps the existing string error message', async () => {

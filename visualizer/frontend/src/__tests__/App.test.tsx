@@ -24,7 +24,7 @@ vi.mock('../api', () => ({
   api: {
     config: vi.fn(),
     samples: vi.fn(),
-    trajectory: vi.fn(),
+    goldTrajectory: vi.fn(),
     startEnv: vi.fn(),
     envStatus: vi.fn(),
     dbDiff: vi.fn(),
@@ -51,7 +51,7 @@ afterEach(() => {
 const SAMPLE: SampleSummary = {
   id: 's1', task_id: 's1', query: 'do the thing',
   services: ['clock'], step_count: 1, step_kinds: {}, tool_call_count: 0,
-  trajectory_count: 1, current_time: null, has_reference_diff: true,
+  gold_trajectory_count: 1, current_time: null, has_reference_diff: true,
   task_name: null, uploaded_at: 1,
 };
 
@@ -63,8 +63,8 @@ function happyMocks() {
     },
   });
   mocked.samples.mockResolvedValue([SAMPLE]);
-  mocked.trajectory.mockResolvedValue({
-    trajectory_index: 0, trajectory_count: 1, steps: [],
+  mocked.goldTrajectory.mockResolvedValue({
+    gold_trajectory_index: 0, gold_trajectory_count: 1, steps: [],
   });
   mocked.startEnv.mockResolvedValue({ status: 'running' });
   mocked.envStatus.mockResolvedValue({ status: 'done' });
@@ -118,17 +118,17 @@ it('the first environment the backend lists is used end-to-end', async () => {
   expect(mocked.dbDiff).toHaveBeenCalledWith('s1', 'v1.1.0');
 });
 
-it('a failed trajectory fetch surfaces its error', async () => {
+it('a failed gold trajectory fetch surfaces its error', async () => {
   vi.useFakeTimers();
   happyMocks();
-  mocked.trajectory.mockRejectedValue(new Error('trajectory exploded'));
+  mocked.goldTrajectory.mockRejectedValue(new Error('gold trajectory exploded'));
 
   render(<App />);
   await vi.waitFor(() => screen.getByText(/do the thing/));
   fireEvent.click(screen.getByText(/do the thing/));
   await vi.advanceTimersByTimeAsync(1500 * 2);
 
-  expect(screen.getByText(/Failed to load trajectory: trajectory exploded/))
+  expect(screen.getByText(/Failed to load the gold trajectory: gold trajectory exploded/))
     .toBeTruthy();
 });
 
@@ -138,11 +138,11 @@ it('a slow response from the previous sample never overwrites the next one', asy
   const other: SampleSummary = { ...SAMPLE, id: 's2', query: 'second task' };
   mocked.samples.mockResolvedValue([SAMPLE, other]);
   let resolveA!: (v: unknown) => void;
-  mocked.trajectory.mockImplementation((id: string) =>
+  mocked.goldTrajectory.mockImplementation((id: string) =>
     id === 's1'
       ? new Promise((r) => { resolveA = r; })  // sample A hangs
       : Promise.resolve({
-          trajectory_index: 0, trajectory_count: 1,
+          gold_trajectory_index: 0, gold_trajectory_count: 1,
           final_response: 'TRAJ-B', steps: [],
         }),
   );
@@ -156,7 +156,7 @@ it('a slow response from the previous sample never overwrites the next one', asy
   await vi.advanceTimersByTimeAsync(1500 * 2);
   // A's stale response arrives AFTER B is showing:
   resolveA({
-    trajectory_index: 0, trajectory_count: 1,
+    gold_trajectory_index: 0, gold_trajectory_count: 1,
     final_response: 'TRAJ-A-STALE', steps: [],
   });
   await vi.advanceTimersByTimeAsync(100);

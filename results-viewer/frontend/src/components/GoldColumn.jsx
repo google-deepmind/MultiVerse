@@ -15,7 +15,7 @@
 import React from 'react';
 import ChatView from './ChatView.jsx';
 
-// Sample-level reference trajectory, rendered once as the leading column in the
+// Sample-level gold trajectory, rendered once as the leading column in the
 // comparison grid (gold is identical across model columns, so it is not
 // duplicated per model). Reuses ChatView: the backend pre-shapes the gold steps
 // into the same `logs` format model transcripts use.

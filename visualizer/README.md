@@ -1,6 +1,6 @@
 # MultiVerse Task Visualizer
 
-Web app for inspecting MultiVerse task samples: reference trajectory with rich
+Web app for inspecting MultiVerse task samples: gold trajectory with rich
 tool-call rendering, initial/final DB state browsing and diffing, and an
 interactive playground GUI fed with the sample's DB state.
 
@@ -181,7 +181,7 @@ dependency-install policy and resolves `/content/APIs`, `/content/DBs`, and
 related runtime path literals against the selected API release rather than an
 unrelated host directory.
 The viewer checks every sample against the pinned import manifest at startup.
-Visitors can browse the corpus, trajectories, databases, and playground
+Visitors can browse the corpus, gold trajectories, databases, and playground
 snapshots, but cannot initialize environments, execute service
 tools, replace state, or delete viewers. Initial/final selection uses separate
 cached viewer instances. The release label, search, and setting filter appear
@@ -200,7 +200,7 @@ the worker environment, but this is not a sandbox for hostile code.
 
 The app then:
 
-1. Renders the reference trajectory (thoughts, texts, paired tool
+1. Renders the gold trajectory (thoughts, texts, paired tool
    call/response capsules).
 2. Spawns an **env worker** subprocess: seeds each service's in-memory DB from
    `environment_config.initialization.setup_code` and snapshots the initial
@@ -311,7 +311,7 @@ inside the container; mount a directory there if you need them to persist.
 backend/
   multiverse/          vendored tool_serving.py + harness.py (env-init subset)
   samples.py          import/validate/summarize
-  trajectory.py       step normalization + call/response pairing
+  gold_trajectory.py  step normalization + call/response pairing
   env_worker.py       subprocess: init → snapshot → replay → snapshot
   env_manager.py      worker lifecycle + cache
   diffs.py            record-level diff + reference-diff parser

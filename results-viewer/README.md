@@ -1,7 +1,7 @@
 # Result viewer
 
 The result viewer displays saved evaluation runs: model trajectories, scores,
-reference trajectories, analytics, database differences, and assertion code.
+gold trajectories, analytics, database differences, and assertion code.
 Its Flask backend is `multiverse/results/viewer.py`. It can refresh derived
 CSV summaries while loading results; it does not execute benchmark tasks.
 

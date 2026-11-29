@@ -17,7 +17,8 @@ snapshot initial/final DB states.
 
 Runs OUT OF PROCESS (run_db_init exec's sample code and floods sys.modules
 with API packages): spawned as
-  python env_worker.py <sample.json> <api_root> <out.json> [trajectory_index]
+  python env_worker.py <sample.json> <api_root> <out.json> \
+    [gold_trajectory_index]
 and writes {modules, initial, final, replay_log, error?} to <out.json>.
 Exit code 0 even on partial replay failure — wholesale failures exit 1 with
 the error recorded in the output file.
@@ -82,9 +83,10 @@ def results_equal(live, recorded_raw) -> bool | None:
   return json_safe(live) == json_safe(recorded)
 
 
-def replay_trajectory(trajectory: dict, registry: dict) -> list[dict]:
-  steps = trajectory.get("steps", [])
-  # Pair responses to calls by name, FIFO (same rule as backend/trajectory.py).
+def replay_gold_trajectory(gold_trajectory: dict, registry: dict) -> list[dict]:
+  steps = gold_trajectory.get("steps", [])
+  # Pair responses to calls by name, FIFO (same rule as
+  # backend/gold_trajectory.py).
   pending: dict[str, list[dict]] = {}
   calls: list[dict] = []
   for i, step in enumerate(steps):
@@ -138,7 +140,7 @@ def replay_trajectory(trajectory: dict, registry: dict) -> list[dict]:
 
 def main() -> int:
   sample_path, api_root, out_path = sys.argv[1:4]
-  trajectory_index = int(sys.argv[4]) if len(sys.argv) > 4 else 0
+  gold_trajectory_index = int(sys.argv[4]) if len(sys.argv) > 4 else 0
   out: dict = {"modules": [], "initial": {}, "final": {}, "replay_log": []}
   try:
     snapshots_only = os.environ.get("VIZ_SNAPSHOTS_ONLY") == "1"
@@ -163,8 +165,10 @@ def main() -> int:
       gts = sample.get("gold_trajectories") or []
       if gts:
         registry = build_registry(all_tools)
-        trajectory_index = max(0, min(trajectory_index, len(gts) - 1))
-        out["replay_log"] = replay_trajectory(gts[trajectory_index], registry)
+        gold_trajectory_index = max(0, min(gold_trajectory_index, len(gts) - 1))
+        out["replay_log"] = replay_gold_trajectory(
+            gts[gold_trajectory_index], registry
+        )
       out["final"] = harness.snapshot_all(modules)
     code = 0
   except Exception as e:  # noqa: BLE001

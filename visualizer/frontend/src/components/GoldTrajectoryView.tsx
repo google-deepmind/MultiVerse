@@ -14,7 +14,7 @@
 
 import { useState } from 'react';
 import { svcColor, svcInitials } from '../api';
-import type { SampleSummary, Step, Trajectory } from '../types';
+import type { GoldTrajectory, SampleSummary, Step } from '../types';
 import JsonTree from './JsonTree';
 
 function fmtSimTime(iso: string | null): string | null {
@@ -128,7 +128,7 @@ function ToolCallCard({
 }: { step: Step; services: string[]; debug: boolean }) {
   const { toolset, fn } = splitToolName(step.name ?? '', services);
   // Replay is a background verification mechanism; its per-step verdicts are
-  // debug-only so the default UI doesn't suggest the trajectory itself is
+  // debug-only so the default UI doesn't suggest the gold trajectory itself is
   // being judged.
   const status = debug ? step.replay_status : undefined;
   return (
@@ -184,24 +184,24 @@ function nodeFor(step: Step, isFinal: boolean) {
   }
 }
 
-export default function TrajectoryView({
-  sample, trajectory, error = null, debug = false,
+export default function GoldTrajectoryView({
+  sample, goldTrajectory, error = null, debug = false,
 }: {
   sample: SampleSummary;
-  trajectory: Trajectory | null;
+  goldTrajectory: GoldTrajectory | null;
   error?: string | null;
   debug?: boolean;
 }) {
-  if (!trajectory) {
+  if (!goldTrajectory) {
     return error ? (
-      <div className="empty-note">Failed to load trajectory: {error}</div>
+      <div className="empty-note">Failed to load the gold trajectory: {error}</div>
     ) : (
       <div className="empty-note">
-        <span className="spinner" /> Loading trajectory…
+        <span className="spinner" /> Loading the gold trajectory…
       </div>
     );
   }
-  const steps = trajectory.steps;
+  const steps = goldTrajectory.steps;
   const lastAssistantText = [...steps]
     .reverse()
     .find((s) => s.kind === 'text' && s.role !== 'USER' && s.role !== 'SYSTEM');
@@ -275,12 +275,12 @@ export default function TrajectoryView({
           })}
         </div>
 
-        {trajectory.final_response && (
+        {goldTrajectory.final_response && (
           <div className="text-card final">
             <div className="role-line">
               <span className="role-badge">Final response</span>
             </div>
-            <div className="body">{trajectory.final_response}</div>
+            <div className="body">{goldTrajectory.final_response}</div>
           </div>
         )}
       </div>

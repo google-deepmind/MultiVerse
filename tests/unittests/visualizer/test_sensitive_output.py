@@ -234,7 +234,7 @@ def test_replay_projection_preserves_payload_and_verdict(sample_env):
       "final_source": "replay",
   }
   for query in ("", "?debug"):
-    response = client.get("/api/samples/sample/trajectory" + query)
+    response = client.get("/api/samples/sample/gold_trajectory" + query)
     step = response.json()["steps"][0]
     assert step["replay_status"] == "error"
     assert step["replay_error"] == "ValueError: operation failed."
@@ -300,7 +300,9 @@ def test_state_reference_and_diff_are_not_redacted_in_place(sample_env):
 def test_framework_validation_does_not_echo_input_or_context(sample_env):
   client, _, _ = sample_env
   for response in (
-      client.get("/api/samples/sample/trajectory", params={"index": SECRET}),
+      client.get(
+          "/api/samples/sample/gold_trajectory", params={"index": SECRET}
+      ),
       client.post("/api/playgrounds", json=[SECRET]),
   ):
     assert response.status_code == 422
@@ -357,7 +359,7 @@ def test_execution_and_fifo_comparison_precede_output_projection():
   def fail():
     raise ValueError(SECRET)
 
-  trajectory = {
+  gold_trajectory = {
       "steps": [
           {"function_call": {"name": "echo", "arguments": {"value": "first"}}},
           {"function_call": {"name": "echo", "arguments": {"value": "second"}}},
@@ -385,9 +387,9 @@ def test_execution_and_fifo_comparison_precede_output_projection():
           },
       ]
   }
-  original = copy.deepcopy(trajectory)
-  records = env_worker.replay_trajectory(
-      trajectory, {"echo": (echo, dict), "fail": (fail, dict)}
+  original = copy.deepcopy(gold_trajectory)
+  records = env_worker.replay_gold_trajectory(
+      gold_trajectory, {"echo": (echo, dict), "fail": (fail, dict)}
   )
   public = [output.replay_record(record) for record in records]
   assert [r["status"] for r in public] == [
@@ -404,7 +406,7 @@ def test_execution_and_fifo_comparison_precede_output_projection():
   )  # Arbitrary benchmark values are not guessed to be secrets.
   assert SECRET not in public[2]["error"]
   assert "recorded_result" not in public[3]
-  assert trajectory == original
+  assert gold_trajectory == original
   assert output.redact_known_value(
       "first", "first"
   ) == output.redact_known_value("different", "different")

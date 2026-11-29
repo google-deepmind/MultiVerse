@@ -17,64 +17,64 @@
  */
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import type { SampleSummary, Trajectory } from '../../types';
+import type { GoldTrajectory, SampleSummary } from '../../types';
 
 vi.mock('../../api', () => ({
   svcColor: () => '#888',
   svcInitials: (s: string) => s.slice(0, 2),
 }));
 
-import TrajectoryView from '../TrajectoryView';
+import GoldTrajectoryView from '../GoldTrajectoryView';
 
 afterEach(cleanup);
 
 const SAMPLE: SampleSummary = {
   id: 's1', task_id: 's1', query: 'do the thing',
   services: ['clock'], step_count: 1, step_kinds: {}, tool_call_count: 0,
-  trajectory_count: 1, current_time: null, has_reference_diff: true,
+  gold_trajectory_count: 1, current_time: null, has_reference_diff: true,
   task_name: null, uploaded_at: 1,
 };
 
 it('renders final_response', () => {
-  const traj: Trajectory = {
-    trajectory_index: 0, trajectory_count: 1,
+  const traj: GoldTrajectory = {
+    gold_trajectory_index: 0, gold_trajectory_count: 1,
     final_response: 'THE-FINAL-RESPONSE',
     steps: [{ kind: 'text', index: 0, role: 'USER', content: 'hi' }],
   };
-  render(<TrajectoryView sample={SAMPLE} trajectory={traj} />);
+  render(<GoldTrajectoryView sample={SAMPLE} goldTrajectory={traj} />);
   expect(screen.getByText('THE-FINAL-RESPONSE')).toBeTruthy();
 });
 
 it('omits the block when the field is empty (the common case)', () => {
-  const traj: Trajectory = {
-    trajectory_index: 0, trajectory_count: 1,
+  const traj: GoldTrajectory = {
+    gold_trajectory_index: 0, gold_trajectory_count: 1,
     final_response: '',
     steps: [{ kind: 'text', index: 0, role: 'USER', content: 'hi' }],
   };
-  render(<TrajectoryView sample={SAMPLE} trajectory={traj} />);
+  render(<GoldTrajectoryView sample={SAMPLE} goldTrajectory={traj} />);
   expect(screen.queryByText(/Final response/i)).toBeNull();
 });
 
 it('shows a spinner while loading and the error when loading failed', () => {
-  render(<TrajectoryView sample={SAMPLE} trajectory={null} />);
-  expect(screen.getByText(/Loading trajectory/)).toBeTruthy();
+  render(<GoldTrajectoryView sample={SAMPLE} goldTrajectory={null} />);
+  expect(screen.getByText(/Loading the gold trajectory/)).toBeTruthy();
   cleanup();
-  render(<TrajectoryView sample={SAMPLE} trajectory={null} error="nope" />);
-  expect(screen.getByText(/Failed to load trajectory: nope/)).toBeTruthy();
-  expect(screen.queryByText(/Loading trajectory/)).toBeNull();
+  render(<GoldTrajectoryView sample={SAMPLE} goldTrajectory={null} error="nope" />);
+  expect(screen.getByText(/Failed to load the gold trajectory: nope/)).toBeTruthy();
+  expect(screen.queryByText(/Loading the gold trajectory/)).toBeNull();
 });
 
 it('replay verdicts are debug-only', () => {
-  const traj: Trajectory = {
-    trajectory_index: 0, trajectory_count: 1,
+  const traj: GoldTrajectory = {
+    gold_trajectory_index: 0, gold_trajectory_count: 1,
     steps: [{
       kind: 'tool_call', index: 1, name: 'clock_create_alarm',
       arguments: {}, replay_status: 'match',
     }],
   };
-  render(<TrajectoryView sample={SAMPLE} trajectory={traj} />);
+  render(<GoldTrajectoryView sample={SAMPLE} goldTrajectory={traj} />);
   expect(screen.queryByText(/replay match/)).toBeNull();
   cleanup();
-  render(<TrajectoryView sample={SAMPLE} trajectory={traj} debug />);
+  render(<GoldTrajectoryView sample={SAMPLE} goldTrajectory={traj} debug />);
   expect(screen.getByText(/replay match/)).toBeTruthy();
 });

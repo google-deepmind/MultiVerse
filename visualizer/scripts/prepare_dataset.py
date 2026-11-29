@@ -14,7 +14,7 @@
 
 """Prepare a pinned viewer corpus locally, with bounded simulator workers.
 
-This runs the trusted release tasks' setup and reference trajectories through
+This runs the trusted release tasks' setup and gold trajectories through
 the visualizer's existing worker. It does not call a viewer server or write task
 files. Preparation success and reference-replay outcomes are reported separately;
 neither is a benchmark score. Each worker retains the existing 600-second limit.

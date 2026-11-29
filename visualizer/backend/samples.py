@@ -75,7 +75,7 @@ def sample_id_for(data: dict, raw: bytes) -> str:
 # Two upload shapes are accepted besides the native single-task dict:
 #  - a task set {"tasks": [task, ...]} (unwrapped, each task imported as its
 #    own sample)
-#  - LangChain-export trajectories: steps of {type: system|human|ai|tool,
+#  - LangChain-export gold trajectories: steps of {type: system|human|ai|tool,
 #    data: {content, tool_calls, name, tool_call_id}}. They are converted to
 #    the step format of the task JSON at import so everything downstream
 #    (pairing, replay) sees one canonical format.
@@ -281,7 +281,7 @@ def summarize(sample_id: str, data: dict | None = None) -> dict:
       "step_count": len(steps),
       "step_kinds": kinds,
       "tool_call_count": kinds.get("function_call", 0),
-      "trajectory_count": len(data.get("gold_trajectories") or []),
+      "gold_trajectory_count": len(data.get("gold_trajectories") or []),
       "current_time": extract_current_time(data),
       "has_reference_diff": bool(vcfs.get("gold_db_diff")),
       "task_name": (data.get("task_properties") or {}).get("task_name"),

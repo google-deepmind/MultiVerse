@@ -92,7 +92,7 @@ export default function DiffView({
       ? 'final vs. initial'
       : fromReference
         ? 'final vs. initial, from the verification reference'
-        : 'derived by replaying the trajectory — sample has no reference diff';
+        : 'derived by replaying the gold trajectory — sample has no reference diff';
     return (
       <div className="diff-left" style={{ borderRight: 'none' }}>
         <div className="diff-pane-head">

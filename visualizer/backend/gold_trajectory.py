@@ -37,9 +37,9 @@ def parse_result(raw: Any) -> Any:
     return raw
 
 
-def normalize_steps(trajectory: dict) -> list[dict]:
+def normalize_steps(gold_trajectory: dict) -> list[dict]:
   """Steps -> [{kind, index, ...}] with responses folded into their calls."""
-  steps = trajectory.get("steps", [])
+  steps = gold_trajectory.get("steps", [])
   out: list[dict] = []
   # name -> queue of normalized call entries still awaiting a response
   pending: dict[str, list[dict]] = {}
@@ -106,15 +106,17 @@ def normalize_steps(trajectory: dict) -> list[dict]:
   return out
 
 
-def trajectory_payload(sample: dict, trajectory_index: int = 0) -> dict:
+def gold_trajectory_payload(
+    sample: dict, gold_trajectory_index: int = 0
+) -> dict:
   gts = sample.get("gold_trajectories") or []
   if not gts:
-    return {"trajectory_index": 0, "trajectory_count": 0, "steps": []}
-  trajectory_index = max(0, min(trajectory_index, len(gts) - 1))
-  gt = gts[trajectory_index]
+    return {"gold_trajectory_index": 0, "gold_trajectory_count": 0, "steps": []}
+  gold_trajectory_index = max(0, min(gold_trajectory_index, len(gts) - 1))
+  gt = gts[gold_trajectory_index]
   return {
-      "trajectory_index": trajectory_index,
-      "trajectory_count": len(gts),
+      "gold_trajectory_index": gold_trajectory_index,
+      "gold_trajectory_count": len(gts),
       "final_response": gt.get("final_response") or "",
       "steps": normalize_steps(gt),
   }

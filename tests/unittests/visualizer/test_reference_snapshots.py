@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Prepare annotated reference states without executing a trajectory."""
+"""Prepare annotated reference states without executing a gold trajectory."""
 
 import copy
 import json
@@ -64,7 +64,7 @@ def test_reference_snapshots_apply_diff_without_replay_or_tool_discovery(
   monkeypatch.setattr(env_worker.harness, "init_sample", init)
   monkeypatch.setattr(env_worker.harness, "snapshot_all", snapshot)
   monkeypatch.setattr(env_worker.harness, "load_sample", lambda _path: sample)
-  monkeypatch.setattr(env_worker, "replay_trajectory", replay)
+  monkeypatch.setattr(env_worker, "replay_gold_trajectory", replay)
   monkeypatch.setattr(env_worker, "build_registry", registry)
   output = tmp_path / "snapshot.json"
   monkeypatch.setattr(

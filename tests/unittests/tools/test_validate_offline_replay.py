@@ -71,11 +71,11 @@ def test_structured_aliases_execute_the_same_declared_tool(name):
     return {"id": "reminder_1", **kwargs}
 
   modules = {"generic_reminders": module(create_reminder=create_reminder)}
-  trajectory = {
+  gold_trajectory = {
       "steps": call_steps(name, {"repeat_every_n": 1.0, "title": "Check"})
   }
-  original = copy.deepcopy(trajectory)
-  result = replay.replay_gold(trajectory, modules)
+  original = copy.deepcopy(gold_trajectory)
+  result = replay.replay_gold(gold_trajectory, modules)
 
   assert observed == [{"repeat_every_n": 1, "title": "Check"}]
   assert type(observed[0]["repeat_every_n"]) is int
@@ -88,7 +88,7 @@ def test_structured_aliases_execute_the_same_declared_tool(name):
   )
   assert result["gold_replay"]["executed_steps"] == 1
   assert result["gold_replay"]["status"] == "completed"
-  assert trajectory == original
+  assert gold_trajectory == original
 
 
 def test_underscore_resolution_preserves_connector_and_method_underscores():
@@ -124,9 +124,9 @@ def test_code_expression_preserves_return_value_and_stdout():
     print("fresh log")
     return {"value": 42}
 
-  trajectory = {"steps": code_steps("foo.read()")}
-  original = copy.deepcopy(trajectory)
-  result = replay.replay_gold(trajectory, {"foo": module(read=read)})
+  gold_trajectory = {"steps": code_steps("foo.read()")}
+  original = copy.deepcopy(gold_trajectory)
+  result = replay.replay_gold(gold_trajectory, {"foo": module(read=read)})
 
   assert result["calls"][0]["result"] == {"value": 42}
   assert "fresh log" in result["calls"][0]["stdout_stderr"]
@@ -135,7 +135,7 @@ def test_code_expression_preserves_return_value_and_stdout():
   )
   assert result["gold_replay"]["executed_steps"] == 1
   assert result["gold_replay"]["status"] == "completed"
-  assert trajectory == original
+  assert gold_trajectory == original
 
 
 def test_code_assignments_share_a_namespace_with_later_steps():
@@ -151,14 +151,14 @@ def test_code_assignments_share_a_namespace_with_later_steps():
           update_document=update_document,
       )
   }
-  trajectory = {
+  gold_trajectory = {
       "steps": (
           code_steps("_doc = gridwell_docs.create_document()")
           + [{"text": {"content": "Use the new document."}}]
           + code_steps("gridwell_docs.update_document(_doc['id'])")
       )
   }
-  result = replay.replay_gold(trajectory, modules)
+  result = replay.replay_gold(gold_trajectory, modules)
 
   assert updated == ["new_document"]
   assert result["calls"][1]["result"] == {"updated": "new_document"}
@@ -173,14 +173,14 @@ def test_mixed_structured_and_code_steps_execute_in_original_order():
     observed.append(value)
     return len(observed)
 
-  trajectory = {
+  gold_trajectory = {
       "steps": (
           call_steps("foo.append", {"value": "first"})
           + code_steps("foo.append('second')")
           + call_steps("foo_append", {"value": "third"})
       )
   }
-  result = replay.replay_gold(trajectory, {"foo": module(append=append)})
+  result = replay.replay_gold(gold_trajectory, {"foo": module(append=append)})
 
   assert observed == ["first", "second", "third"]
   assert [item["result"] for item in result["calls"]] == [1, 2, 3]
@@ -227,7 +227,7 @@ def test_structured_tool_error_is_not_hidden_by_later_success():
 
 
 @pytest.mark.parametrize(
-    "trajectory",
+    "gold_trajectory",
     [
         {"steps": []},
         {"steps": [{"text": {"content": "Already done."}}]},
@@ -235,22 +235,22 @@ def test_structured_tool_error_is_not_hidden_by_later_success():
         {"steps": [{"code": {}}]},
     ],
 )
-def test_missing_executable_gold_is_rejected(trajectory):
+def test_missing_executable_gold_is_rejected(gold_trajectory):
   with pytest.raises(ValueError):
-    replay.replay_gold(trajectory, {"foo": module(read=lambda: 1)})
+    replay.replay_gold(gold_trajectory, {"foo": module(read=lambda: 1)})
 
 
 def test_missing_response_is_detected_before_any_mutation():
   observed = []
   modules = {"foo": module(append=lambda value: observed.append(value))}
-  trajectory = {
+  gold_trajectory = {
       "steps": (
           call_steps("foo.append", {"value": "first"})
           + [{"function_call": {"name": "foo.append", "arguments": {}}}]
       )
   }
   with pytest.raises(ValueError):
-    replay.replay_gold(trajectory, modules)
+    replay.replay_gold(gold_trajectory, modules)
   assert observed == []
 
 
