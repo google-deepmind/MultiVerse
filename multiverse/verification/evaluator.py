@@ -917,7 +917,7 @@ class Evaluator:
       if _structured_rubrics_cover_applicable_instructions(
           model_data.get("developer_instructions")
       ):
-        # The trace-aware rubric verifier owns structured instruction
+        # The trace-aware instruction verifier owns structured instruction
         # compliance.  The DB verifier still receives concrete DB rubrics,
         # but not broad prose it cannot ground from changed paths alone.
         developer_instruction = ""

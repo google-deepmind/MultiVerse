@@ -46,7 +46,7 @@ class TestVerifierDimensions(unittest.TestCase):
         "pass": 1,
         "dblevel": {"outcome": True, "result": "Database state matches"},
         "final_response": {"outcome": True, "result": "Answer matches"},
-        "rubrics": {"outcome": True, "result": "Instructions followed"},
+        "instruction": {"outcome": True, "result": "Instructions followed"},
     }]
     content = {
         "query": "Example task",
@@ -59,14 +59,14 @@ class TestVerifierDimensions(unittest.TestCase):
         "verifier_vote_results": votes,
         "verifier_dblevel_majority_pass": 1,
         "verifier_final_response_majority_pass": 1,
-        "verifier_rubrics_majority_pass": 1,
+        "verifier_instruction_majority_pass": 1,
     }
     row = {
         "sample_id": sample_id,
         f"{model}_final_assertion_outcome": True,
         f"{model}_verifier_dblevel_outcome": True,
         f"{model}_verifier_final_response_outcome": True,
-        f"{model}_verifier_rubrics_outcome": True,
+        f"{model}_verifier_instruction_outcome": True,
         f"{model}_verifier_dblevel_result": "Database state matches",
         f"{model}_verifier_dblevel_votes": "3/3",
     }
@@ -93,7 +93,7 @@ class TestVerifierDimensions(unittest.TestCase):
         "final_assertion_outcome",
         "verifier_dblevel_outcome",
         "verifier_final_response_outcome",
-        "verifier_rubrics_outcome",
+        "verifier_instruction_outcome",
     ):
       self.assertIs(metrics[key], True)
     self.assertEqual(metrics["verifier_dblevel_votes"], "3/3")
@@ -101,7 +101,7 @@ class TestVerifierDimensions(unittest.TestCase):
         metrics["verifier_dblevel_result"], "Database state matches"
     )
     self.assertEqual(metrics["verifier_vote_results"], votes)
-    for dim in ("dblevel", "final_response", "rubrics"):
+    for dim in ("dblevel", "final_response", "instruction"):
       self.assertEqual(metrics[f"verifier_{dim}_majority_pass"], 1)
     model_data = data["samples"][0]["models"][model]
     self.assertNotIn("logs", model_data)

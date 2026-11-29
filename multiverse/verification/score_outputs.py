@@ -26,7 +26,7 @@ DIMENSION_SCORED = "scored"
 DIMENSION_NOT_APPLICABLE = "not_applicable"
 DIMENSION_ERROR = "error"
 
-VERIFIER_DIMS = ("dblevel", "final_response", "rubrics")
+VERIFIER_DIMS = ("dblevel", "final_response", "instruction")
 
 VERIFIER_OUTPUT_KEYS = tuple(
     f"verifier_{dim}_{suffix}"
@@ -47,7 +47,7 @@ def has_verifier_outputs(eval_data: Dict[str, Any]) -> bool:
   if eval_data.get(VERIFIER_MARKER):
     return True
   return bool(eval_data.get("verifier_dblevel_result")) or bool(
-      eval_data.get("verifier_rubrics_result")
+      eval_data.get("verifier_instruction_result")
   )
 
 

@@ -41,7 +41,7 @@ SUMMARY_CHECKS = {
     "final_assertion": "assertion",
     "db_state": "dblevel",
     "final_response": "final_response",
-    "rubric": "rubrics",
+    "instruction": "instruction",
 }
 
 # Categories of the outcome accounting that are a skipped case.

@@ -68,8 +68,8 @@ evaluation_data = {
     "developer_instruction_injection": None,
     # The limit on one model request, in seconds, that the case ran under.
     "model_call_timeout_seconds": None,
-    "verifier_rubrics_result": None,
-    "verifier_rubrics_error": None,
+    "verifier_instruction_result": None,
+    "verifier_instruction_error": None,
     "api_version": None,
     "context_description": None,
     "global_context_variables": None,

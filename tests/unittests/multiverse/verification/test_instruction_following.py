@@ -26,7 +26,7 @@ from multiverse.exceptions import UnscoredExecutionError
 from multiverse.verification.context_fallback import FallbackResult
 from multiverse.verification.execution_trace import build_execution_trace
 from multiverse.verification.execution_trace import serialize_execution_trace
-from multiverse.verification.instruction_following import evaluate_instruction_following_rubrics
+from multiverse.verification.instruction_following import evaluate_instruction_verifier
 from multiverse.verification.instruction_following import InstructionFollowingEvaluator
 
 
@@ -240,7 +240,7 @@ def test_non_provider_exception_records_bounded_unresolved_failure():
 
   assert evaluator.unresolved_failure == {
       "error_kind": "verifier_internal_error",
-      "reason": "rubric verifier raised an unclassified exception",
+      "reason": "instruction verifier raised an unclassified exception",
       "exception_type": "ValueError",
   }
   assert secret not in json.dumps(evaluator.unresolved_failure)
@@ -263,7 +263,7 @@ def test_typed_unscored_failure_preserves_its_structured_reason():
       "error_kind": "policy_block",
       "provider": "google",
       "phase": "model_call",
-      "reason": "rubric verifier model call ended unresolved",
+      "reason": "instruction verifier model call ended unresolved",
       "exception_type": "UnscoredExecutionError",
   }
 
@@ -340,7 +340,7 @@ def test_other_scoreable_model_error_remains_unclassified():
 
   assert evaluator.unresolved_failure == {
       "error_kind": "verifier_internal_error",
-      "reason": "rubric verifier raised an unclassified exception",
+      "reason": "instruction verifier raised an unclassified exception",
       "exception_type": "ScoreableModelError",
   }
 
@@ -358,7 +358,9 @@ def test_unclassified_retry_exhaustion_records_bounded_failure():
 
   assert evaluator.unresolved_failure == {
       "error_kind": "verifier_retry_exhausted",
-      "reason": "rubric verifier retries ended with an unclassified failure",
+      "reason": (
+          "instruction verifier retries ended with an unclassified failure"
+      ),
       "exception_type": "RuntimeError",
   }
   assert secret not in json.dumps(evaluator.unresolved_failure)
@@ -380,7 +382,7 @@ def test_empty_response_records_bounded_failure():
 
   assert evaluator.unresolved_failure == {
       "error_kind": "verifier_empty_response",
-      "reason": "rubric verifier returned an empty response",
+      "reason": "instruction verifier returned an empty response",
       "exception_type": "str",
   }
 
@@ -409,7 +411,7 @@ def test_provider_disposition_keeps_typed_fields():
       "error_kind": "rate_limit",
       "provider": "google",
       "http_status": 429,
-      "reason": "rubric verifier provider call failed",
+      "reason": "instruction verifier provider call failed",
       "exception_type": "ClientError",
   }
   assert "secret" not in json.dumps(evaluator.unresolved_failure)
@@ -533,7 +535,7 @@ def test_instruction_rater_prefers_structured_raw_trace_over_display_logs():
       "setup_instruction_following_evaluator",
       return_value=FakeEvaluator(),
   ):
-    result, success = evaluate_instruction_following_rubrics(data)
+    result, success = evaluate_instruction_verifier(data)
 
   assert success
   assert result == "Evaluation: SATISFIES_ALL_EXPECTATIONS"
@@ -564,7 +566,7 @@ def test_instruction_rater_needs_the_recorded_trajectory(trajectory):
       "multiverse.verification.instruction_following."
       "setup_instruction_following_evaluator",
   ) as setup:
-    result, success = evaluate_instruction_following_rubrics(record)
+    result, success = evaluate_instruction_verifier(record)
 
   assert success
   assert result is None
@@ -583,7 +585,7 @@ def test_instruction_rater_none_without_detail_gets_empty_failure_record():
       "setup_instruction_following_evaluator",
       return_value=FakeEvaluator(),
   ):
-    result, success = evaluate_instruction_following_rubrics(
+    result, success = evaluate_instruction_verifier(
         {
             "developer_instructions": [{"rubrics": []}],
             "query": "do the thing",
@@ -597,7 +599,7 @@ def test_instruction_rater_none_without_detail_gets_empty_failure_record():
   assert "returned no result" in result
   assert failure == {
       "error_kind": "verifier_empty_response",
-      "reason": "rubric verifier returned no result",
+      "reason": "instruction verifier returned no result",
       "exception_type": "NoneType",
   }
 
@@ -610,7 +612,7 @@ def test_instruction_rater_setup_exception_records_no_raw_prose():
       "setup_instruction_following_evaluator",
       side_effect=ValueError(secret),
   ):
-    result, success = evaluate_instruction_following_rubrics(
+    result, success = evaluate_instruction_verifier(
         {
             "developer_instructions": [{"rubrics": []}],
             "query": "do the thing",
@@ -625,6 +627,6 @@ def test_instruction_rater_setup_exception_records_no_raw_prose():
   assert secret not in json.dumps(failure)
   assert failure == {
       "error_kind": "verifier_internal_error",
-      "reason": "rubric verifier setup or orchestration failed",
+      "reason": "instruction verifier setup or orchestration failed",
       "exception_type": "ValueError",
   }

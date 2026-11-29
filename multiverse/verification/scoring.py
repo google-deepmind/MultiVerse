@@ -30,7 +30,7 @@ from multiverse.utils.model_utils import collect_usage
 from multiverse.utils.utc_time import utc_timestamp
 
 from .evaluator import setup_llm_evaluator
-from .instruction_following import evaluate_instruction_following_rubrics
+from .instruction_following import evaluate_instruction_verifier
 from .record import VerificationRecord
 from .result_preparation import filter_result_payload
 from .result_preparation import prepare_inference_inputs
@@ -45,13 +45,13 @@ from .score_outputs import VERIFIER_MARKER
 from .score_outputs import VERIFIER_OUTPUT_KEYS as _VERIFIER_OUTPUT_KEYS
 from .verdicts import dblevel_outcome_from_result
 from .verdicts import final_response_verifier_outcome_from_result
-from .verdicts import rubrics_outcome_from_result
+from .verdicts import instruction_verifier_outcome_from_result
 
 _OUTCOME_KEYS = (
     "final_assertion_outcome",
     "verifier_dblevel_outcome",
     "verifier_final_response_outcome",
-    "verifier_rubrics_outcome",
+    "verifier_instruction_outcome",
 )
 
 # === Majority voting over verifier passes ===
@@ -67,7 +67,7 @@ VERIFIER_VOTES = 3
 _OUTCOME_PARSERS = {
     "dblevel": dblevel_outcome_from_result,
     "final_response": final_response_verifier_outcome_from_result,
-    "rubrics": rubrics_outcome_from_result,
+    "instruction": instruction_verifier_outcome_from_result,
 }
 
 # Host-owned revision of the persisted scoring contract. Increment this when
@@ -132,7 +132,7 @@ def expected_verifier_dimensions(
   if eval_data.get("reference_response"):
     expected.append("final_response")
   if _has_applicable_if_rubrics(eval_data):
-    expected.append("rubrics")
+    expected.append("instruction")
   # Preserve the canonical order used everywhere else in the result schema.
   return tuple(dim for dim in _VERIFIER_DIMS if dim in expected)
 
@@ -522,37 +522,48 @@ def _run_verifiers_inplace(
   # Rubric scoring. Applicability was fixed before the first vote: no
   # applicable rubrics is an explicit N/A, while an applicable rubric that
   # produces no verdict is an error.
-  if "rubrics" in expected:
+  if "instruction" in expected:
     _raise_if_scoring_cancelled(cancel_event)
-    print("Generating rubric evaluation...")
-    rubric_failure: Dict[str, Any] = {}
-    rubric_result, success = evaluate_instruction_following_rubrics(
+    print("Running instruction verifier...")
+    instruction_failure: Dict[str, Any] = {}
+    instruction_result, success = evaluate_instruction_verifier(
         eval_data,
         evaluator_model=evaluator_model,
-        failure_details=rubric_failure,
+        failure_details=instruction_failure,
         **({"cancel_event": cancel_event} if cancel_event is not None else {}),
     )
     _raise_if_scoring_cancelled(cancel_event)
     if not success:
-      print(f"Verifier error (rubrics): {rubric_result}")
-      eval_data["verifier_rubrics_error"] = rubric_result
-      unscorable_reasons.append(f"rubrics rater failed: {rubric_result}")
-      if failure_details is not None and not failure_details and rubric_failure:
-        failure_details.update(rubric_failure)
-    elif rubric_result:
-      eval_data["verifier_rubrics_result"] = rubric_result
-      rubrics_outcome = rubrics_outcome_from_result(rubric_result)
-      if rubrics_outcome is not None:
-        eval_data["verifier_rubrics_outcome"] = rubrics_outcome
+      print(f"Verifier error (instruction): {instruction_result}")
+      eval_data["verifier_instruction_error"] = instruction_result
+      unscorable_reasons.append(
+          f"instruction verifier failed: {instruction_result}"
+      )
+      if (
+          failure_details is not None
+          and not failure_details
+          and instruction_failure
+      ):
+        failure_details.update(instruction_failure)
+    elif instruction_result:
+      eval_data["verifier_instruction_result"] = instruction_result
+      instruction_outcome = instruction_verifier_outcome_from_result(
+          instruction_result
+      )
+      if instruction_outcome is not None:
+        eval_data["verifier_instruction_outcome"] = instruction_outcome
       else:
         unscorable_reasons.append(
-            f"rubrics verdict unparseable: ...{rubric_result.strip()[-160:]!r}"
+            "instruction verdict unparseable:"
+            f" ...{instruction_result.strip()[-160:]!r}"
         )
-      print("Rubric evaluation completed successfully.")
+      print("Instruction verification completed.")
     else:
-      unscorable_reasons.append("applicable rubrics rater returned no result")
+      unscorable_reasons.append(
+          "applicable instruction verifier returned no result"
+      )
   else:
-    print("Rubric evaluation not applicable (no applicable IF rubrics).")
+    print("Instruction verification not applicable (no applicable IF rubrics).")
 
   # Final response verification. Gated on a reference final
   # answer being present.
@@ -603,7 +614,7 @@ def _run_verifiers_inplace(
             f" ...{final_response_verifier_result.strip()[-160:]!r}"
         )
 
-  # Late-stage rater infra failure (rubrics and final response run after the first
+  # Late-stage rater infra failure (instruction and final response run after the first
   # api-error gate above): same contract — don't persist a half-scored file;
   # leave it inputs_only so a later run re-rates every dimension.
   if getattr(llm_evaluator, "_api_error_occurred", False):
@@ -668,7 +679,7 @@ def _extract_vote(pass_data: Dict[str, Any], pass_index: int) -> Dict[str, Any]:
 
   Verdict and rationale live in the same per-dimension dict, so votes can
   never get cross-wired between passes. Dimensions the pass didn't rate
-  (rubrics without if_instructions, final response without a golden answer) are
+  (instruction without if_instructions, final response without a golden answer) are
   simply absent.
   """
   vote: Dict[str, Any] = {"pass": pass_index}

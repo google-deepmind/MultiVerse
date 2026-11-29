@@ -98,7 +98,7 @@ _CHECK_TITLES = {
     "final_assertion": ("assertion", "assert"),
     "db_state": ("DB state", "DB"),
     "final_response": ("response", "resp"),
-    "rubric": ("rubric", "rubric"),
+    "instruction": ("instruction", "instr"),
 }
 _MAX_RUNNING_ROWS = 8
 _CASE_ID_CHARACTERS = 24
@@ -359,7 +359,7 @@ def _result_cell(case, screen: _Screen) -> Text:
 
 
 def _finished_table(run, rows: int, screen: _Screen) -> Table:
-  table = plain_table(title="Finished", collapse_padding=screen.compact)
+  table = plain_table(title="Finished", collapse_padding=True)
   table.add_column("case", no_wrap=True, overflow="ellipsis")
   for name in CHECKS:
     table.add_column(screen.check_title(name), justify="center", no_wrap=True)

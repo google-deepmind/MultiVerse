@@ -44,13 +44,13 @@ from multiverse.providers.model_factory import ModelFactory
 from multiverse.utils.model_utils import invoke_with_retry
 from multiverse.verification.verdicts import dblevel_outcome_from_result
 from multiverse.verification.verdicts import final_response_verifier_outcome_from_result
-from multiverse.verification.verdicts import rubrics_outcome_from_result
+from multiverse.verification.verdicts import instruction_verifier_outcome_from_result
 
 FALLBACK_VERSION = 1
 _PARSERS = {
     "dblevel": dblevel_outcome_from_result,
     "final_response": final_response_verifier_outcome_from_result,
-    "rubrics": rubrics_outcome_from_result,
+    "instruction": instruction_verifier_outcome_from_result,
 }
 
 
@@ -1005,6 +1005,7 @@ FALLBACK_POLICY_SHA256 = hashlib.sha256(
             },
             "read_packing": "actual_json_bytes_adaptive_binary_search_v1",
             "trace_statistics_filter": "exact_tool_name_v1",
+            # This spelling is part of the recorded policy digest.
             "initial_sufficiency_review": "rubrics",
             "malformed_recovery": {
                 "typed_error_kind": "malformed",
@@ -1461,7 +1462,7 @@ def run_context_fallback(
   }
   # Never recover authoritative requirements by parsing a prompt containing
   # untrusted task text: that text can contain fake <expectations> tags.
-  if dimension == "rubrics" and not requirements:
+  if dimension == "instruction" and not requirements:
     raise ValueError(
         "rubric fallback requires the explicit applicable rubric list"
     )
@@ -1476,7 +1477,7 @@ def run_context_fallback(
       "max_history_bytes": config.max_history_bytes,
       "max_read_bytes": config.max_read_bytes,
   }
-  initial_review = dimension == "rubrics"
+  initial_review = dimension == "instruction"
   available_tools = _INITIAL_TOOLS if initial_review else _TOOLS
   messages, included = _initial_messages(
       prompt, requirements, store, config, initial_review=initial_review

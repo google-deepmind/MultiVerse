@@ -106,7 +106,7 @@ def test_the_events_of_a_run_give_its_cases_and_counts():
       30,
       passed=True,
       seconds=18.5,
-      checks={"final_assertion": True, "db_state": True, "rubric": True},
+      checks={"final_assertion": True, "db_state": True, "instruction": True},
   )
   _finish_case(
       progress,
@@ -127,7 +127,7 @@ def test_the_events_of_a_run_give_its_cases_and_counts():
       "final_assertion": (2, 2),
       "db_state": (1, 2),
       "final_response": (0, 0),
-      "rubric": (1, 1),
+      "instruction": (1, 1),
   }
   # The runner's time is shown when it reports one; otherwise the time
   # between the two events is.
@@ -202,7 +202,7 @@ def test_a_complete_run_has_the_counts_of_its_summary():
               "final_assertion": {"passed": 4, "total": 4},
               "db_state": {"passed": 3, "total": 4},
               "final_response": None,
-              "rubric": {"passed": 1, "total": 2},
+              "instruction": {"passed": 1, "total": 2},
           },
       }],
   )

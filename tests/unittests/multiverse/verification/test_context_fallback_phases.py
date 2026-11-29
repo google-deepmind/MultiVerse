@@ -130,7 +130,7 @@ def run_fake(monkeypatch, responses, *, config=None, bind_hook=None):
   monkeypatch.setattr(fallback, "invoke_with_retry", invoke)
   result = fallback.run_context_fallback(
       model_name="test-model",
-      dimension="rubrics",
+      dimension="instruction",
       prompt="Apply the supplied requirements to the original evidence.",
       evidence=evidence(),
       requirements=REQUIREMENTS,
@@ -159,7 +159,7 @@ def test_complete_prefill_can_finish_without_enabling_retrieval(monkeypatch):
   assert bindings == [("finish_review", "request_more_evidence")]
   assert len(seen) == 1 and factories == ["test-model"]
   assert fallback.validate_fallback_metadata(
-      result.metadata, dimension="rubrics", model_name="test-model"
+      result.metadata, dimension="instruction", model_name="test-model"
   ) == (True, "")
 
 

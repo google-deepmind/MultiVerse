@@ -104,7 +104,7 @@ def test_prescribed_literal_does_not_require_unrelated_source_reads():
       args,
       store,
       ["The final response must contain the literal Riley Cheng."],
-      "rubrics",
+      "instruction",
   )[0]
   assert "tool_call_results:a" not in store.coverage()["groups_complete"]
 
@@ -121,7 +121,10 @@ def test_declared_source_comparison_cannot_use_only_candidate_written_fields():
   )
   with pytest.raises(ValueError, match="unread pages"):
     fallback._accept_finish(
-        args, store, ["Every saved name must match its user record."], "rubrics"
+        args,
+        store,
+        ["Every saved name must match its user record."],
+        "instruction",
     )
 
 
@@ -136,6 +139,9 @@ def test_one_read_source_contradiction_can_fail_without_other_item_sources():
       "The saved name Riley Cheng differs from the source name Riley Chen.",
   )
   assert fallback._accept_finish(
-      args, store, ["Every saved name must match its user record."], "rubrics"
+      args,
+      store,
+      ["Every saved name must match its user record."],
+      "instruction",
   )[0]
   assert "tool_call_results:b" not in store.coverage()["groups_complete"]

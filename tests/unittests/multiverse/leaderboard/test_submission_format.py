@@ -35,7 +35,7 @@ PASS, FAIL, NOT_APPLICABLE = "pass", "fail", "not_applicable"
 # Tasks by the verifiers that apply to them.
 ST_TASK = builders.task_with("ST", ["dblevel"])
 ST_FINAL_RESPONSE_TASK = builders.task_with("ST", ["dblevel", "final_response"])
-IF_TASK = builders.task_with("IF", ["dblevel", "final_response", "rubrics"])
+IF_TASK = builders.task_with("IF", ["dblevel", "final_response", "instruction"])
 MT_TASK = builders.task_with("MT", ["dblevel"])
 
 
@@ -117,13 +117,13 @@ def test_canonical_json_is_one_byte_form_per_value():
 
 def test_case_verdicts_of_a_scored_case():
   record = builders.result_record(IF_TASK)
-  builders.set_verdict(record, "rubrics", False)
+  builders.set_verdict(record, "instruction", False)
 
   assert fmt.case_verdicts(record) == {
       "final_assertion": PASS,
       "dblevel": PASS,
       "final_response": PASS,
-      "rubrics": FAIL,
+      "instruction": FAIL,
   }
 
 
@@ -134,7 +134,7 @@ def test_case_verdicts_names_the_verifiers_that_do_not_apply():
       "final_assertion": FAIL,
       "dblevel": PASS,
       "final_response": NOT_APPLICABLE,
-      "rubrics": NOT_APPLICABLE,
+      "instruction": NOT_APPLICABLE,
   }
 
 
@@ -201,9 +201,9 @@ def test_a_scored_verifier_without_an_outcome_has_no_verdict():
 
 def test_a_verifier_missing_from_the_status_has_no_verdict():
   record = builders.result_record(IF_TASK)
-  del record["verifier_dimension_status"]["rubrics"]
+  del record["verifier_dimension_status"]["instruction"]
 
-  with pytest.raises(fmt.SubmissionError, match="rubrics has no verdict"):
+  with pytest.raises(fmt.SubmissionError, match="instruction has no verdict"):
     fmt.case_verdicts(record)
 
 
@@ -264,15 +264,16 @@ def test_a_verifier_that_does_not_apply_must_not_have_a_verdict(outcome):
 
 def test_verifier_vote_count_counts_the_votes_of_one_verifier():
   record = builders.result_record(IF_TASK)
-  builders.set_verdict(record, "rubrics", True, votes=[True] * 5)
+  builders.set_verdict(record, "instruction", True, votes=[True] * 5)
 
   assert fmt.verifier_vote_count(record, "dblevel") == 3
-  assert fmt.verifier_vote_count(record, "rubrics") == 5
+  assert fmt.verifier_vote_count(record, "instruction") == 5
   assert (
       fmt.verifier_vote_count({"verifier_vote_results": None}, "dblevel") == 0
   )
   assert (
-      fmt.verifier_vote_count(builders.result_record(ST_TASK), "rubrics") == 0
+      fmt.verifier_vote_count(builders.result_record(ST_TASK), "instruction")
+      == 0
   )
 
 
@@ -282,7 +283,7 @@ def test_verifier_vote_count_counts_the_votes_of_one_verifier():
 
 
 @pytest.mark.parametrize(
-    "final, dblevel, final_response, rubrics, expected",
+    "final, dblevel, final_response, instruction, expected",
     [
         (PASS, PASS, NOT_APPLICABLE, NOT_APPLICABLE, True),
         (PASS, PASS, PASS, NOT_APPLICABLE, True),
@@ -302,12 +303,12 @@ def test_verifier_vote_count_counts_the_votes_of_one_verifier():
         (PASS, NOT_APPLICABLE, PASS, PASS, False),
     ],
 )
-def test_case_passed(final, dblevel, final_response, rubrics, expected):
+def test_case_passed(final, dblevel, final_response, instruction, expected):
   verdicts = {
       "final_assertion": final,
       "dblevel": dblevel,
       "final_response": final_response,
-      "rubrics": rubrics,
+      "instruction": instruction,
   }
 
   assert fmt.case_passed(verdicts) is expected
@@ -324,7 +325,7 @@ def test_exactly_four_combinations_of_verdicts_pass():
       "final_assertion",
       "dblevel",
       "final_response",
-      "rubrics",
+      "instruction",
   )
   assert passing == {
       (PASS, PASS, PASS, PASS),
@@ -347,7 +348,7 @@ def test_task_entry_is_the_score_file_entry_of_a_case():
           "final_assertion": PASS,
           "dblevel": PASS,
           "final_response": FAIL,
-          "rubrics": PASS,
+          "instruction": PASS,
       },
       "termination": "completed",
       "model_calls": 2,
@@ -1670,11 +1671,11 @@ def test_a_check_marked_not_applicable_that_applies_to_the_task(valid):
 
 def test_a_verdict_of_a_check_that_does_not_apply_to_the_task(valid):
   document, _ = valid
-  document["tasks"][ST_TASK]["checks"]["rubrics"] = PASS
+  document["tasks"][ST_TASK]["checks"]["instruction"] = PASS
 
   assert only(submission_errors(document)) == (
       f"tasks.{ST_TASK}: the checks with a verdict are final_assertion,"
-      " dblevel, rubrics; this task has final_assertion, dblevel"
+      " dblevel, instruction; this task has final_assertion, dblevel"
   )
 
 
@@ -1700,19 +1701,19 @@ def test_a_required_check_without_a_verdict(valid, check):
             "final_assertion": PASS,
             "dblevel": "passed",
             "final_response": NOT_APPLICABLE,
-            "rubrics": NOT_APPLICABLE,
+            "instruction": NOT_APPLICABLE,
         },
         {
             "final_assertion": True,
             "dblevel": True,
             "final_response": None,
-            "rubrics": None,
+            "instruction": None,
         },
         {
             "final_assertion": PASS,
             "dblevel": PASS,
             "final_response": NOT_APPLICABLE,
-            "rubrics": NOT_APPLICABLE,
+            "instruction": NOT_APPLICABLE,
             "style": PASS,
         },
         [PASS, PASS, NOT_APPLICABLE, NOT_APPLICABLE],
@@ -1725,14 +1726,14 @@ def test_checks_that_are_not_the_four_verdicts(valid, checks):
 
   assert only(submission_errors(document)) == (
       f"tasks.{ST_TASK}.checks must give final_assertion, dblevel,"
-      " final_response, rubrics as pass, fail or not_applicable"
+      " final_response, instruction as pass, fail or not_applicable"
   )
 
 
 def test_passed_that_does_not_follow_from_the_checks(valid):
   document, _ = valid
   document["tasks"][ST_TASK]["passed"] = False
-  document["tasks"][IF_TASK]["checks"]["rubrics"] = FAIL  # Still `passed`.
+  document["tasks"][IF_TASK]["checks"]["instruction"] = FAIL  # Still `passed`.
   recount(document)
 
   assert submission_errors(document) == [
@@ -1754,7 +1755,7 @@ def test_passed_that_is_not_a_truth_value(valid, passed):
 
 def test_a_failed_task_reported_as_failed_is_accepted(valid):
   document, _ = valid
-  document["tasks"][IF_TASK]["checks"]["rubrics"] = FAIL
+  document["tasks"][IF_TASK]["checks"]["instruction"] = FAIL
   document["tasks"][IF_TASK]["passed"] = False
   recount(document)
 
@@ -2056,7 +2057,7 @@ def test_a_member_that_fails_a_check_the_score_file_calls_not_applicable(
       document,
       members,
       ST_TASK,
-      lambda record: builders.set_verdict(record, "rubrics", False),
+      lambda record: builders.set_verdict(record, "instruction", False),
   )
 
   assert only(archive_errors(document, members, tmp_path)) == (
@@ -2322,7 +2323,7 @@ def test_an_archive_with_failed_and_passed_cases_agrees_with_its_score_file(
   failing = {
       ST_TASK: ("dblevel", False),
       ST_FINAL_RESPONSE_TASK: ("final_response", False),
-      IF_TASK: ("rubrics", False),
+      IF_TASK: ("instruction", False),
   }
   records = []
   for task_id in (ST_TASK, ST_FINAL_RESPONSE_TASK, IF_TASK, MT_TASK):

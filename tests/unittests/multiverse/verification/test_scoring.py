@@ -62,7 +62,7 @@ def _complete_scored_payload(**overrides):
       "verifier_dimension_status": {
           "dblevel": "scored",
           "final_response": "not_applicable",
-          "rubrics": "not_applicable",
+          "instruction": "not_applicable",
       },
       "verifier_dblevel_result": "Evaluation: CORRECT_CHANGES",
       "verifier_dblevel_outcome": True,
@@ -110,7 +110,9 @@ class TestHasVerifierOutputs(unittest.TestCase):
 
   def test_scored_via_rubric_result_without_marker(self):
     self.assertTrue(
-        has_verifier_outputs({"verifier_rubrics_result": "Evaluation: pass"})
+        has_verifier_outputs(
+            {"verifier_instruction_result": "Evaluation: pass"}
+        )
     )
 
   def test_inputs_only_not_scored(self):
@@ -344,8 +346,8 @@ class TestVerdictParsers(unittest.TestCase):
     self.assertIsNone(parse(""))
     self.assertIsNone(parse(None))
 
-  def test_rubrics(self):
-    from multiverse.verification.verdicts import rubrics_outcome_from_result as parse
+  def test_instruction_verdict(self):
+    from multiverse.verification.verdicts import instruction_verifier_outcome_from_result as parse
 
     self.assertIs(parse("Evaluation: SATISFIES_ALL_EXPECTATIONS"), True)
     self.assertIs(
@@ -364,9 +366,11 @@ class TestVerdictParsers(unittest.TestCase):
         )
     )
 
-  def test_rubrics_compatibility_aliases_are_exact_whole_lines(self):
+  def test_instruction_verdict_compatibility_aliases_are_exact_whole_lines(
+      self,
+  ):
     from multiverse.verification.verdicts import dblevel_outcome_from_result as parse_db
-    from multiverse.verification.verdicts import rubrics_outcome_from_result as parse
+    from multiverse.verification.verdicts import instruction_verifier_outcome_from_result as parse
 
     self.assertIs(parse("reasoning\nEvaluation: PASS"), True)
     for alias in (
@@ -825,7 +829,7 @@ class TestSaveInferenceResult(unittest.TestCase):
       self.assertNotIn("parsed_logs", payload)
       # Critical: no scoring outputs.
       self.assertNotIn("verifier_dblevel_result", payload)
-      self.assertNotIn("verifier_rubrics_result", payload)
+      self.assertNotIn("verifier_instruction_result", payload)
       self.assertNotIn(VERIFIER_MARKER, payload)
       # No verifier_model yet — that's stamped by run_verifiers host-side.
       self.assertNotIn("verifier_model", payload)
@@ -1327,7 +1331,7 @@ class TestMajorityVoting(unittest.TestCase):
             return_value=evaluator,
         ),
         patch(
-            "multiverse.verification.scoring.evaluate_instruction_following_rubrics"
+            "multiverse.verification.scoring.evaluate_instruction_verifier"
         ) as rubric,
         self.assertRaises(ScoringCancelledError),
     ):
@@ -1370,7 +1374,7 @@ class TestMajorityVoting(unittest.TestCase):
             return_value=evaluator,
         ),
         patch(
-            "multiverse.verification.scoring.evaluate_instruction_following_rubrics",
+            "multiverse.verification.scoring.evaluate_instruction_verifier",
             side_effect=rubric_call,
         ) as rubric,
         self.assertRaises(ScoringCancelledError),
@@ -1458,28 +1462,28 @@ class TestMajorityVoting(unittest.TestCase):
             self._pass_fn(
                 verifier_dblevel_result="d1",
                 verifier_dblevel_outcome=True,
-                verifier_rubrics_result="r1",
-                verifier_rubrics_outcome=False,
+                verifier_instruction_result="r1",
+                verifier_instruction_outcome=False,
             ),
             self._pass_fn(
                 verifier_dblevel_result="d2",
                 verifier_dblevel_outcome=True,
-                verifier_rubrics_result="r2",
-                verifier_rubrics_outcome=False,
+                verifier_instruction_result="r2",
+                verifier_instruction_outcome=False,
             ),
             self._pass_fn(
                 verifier_dblevel_result="d3",
                 verifier_dblevel_outcome=False,
-                verifier_rubrics_result="r3",
-                verifier_rubrics_outcome=True,
+                verifier_instruction_result="r3",
+                verifier_instruction_outcome=True,
             ),
         ],
         eval_data=rubric_data,
     )
     self.assertTrue(ok)
     self.assertIs(data["verifier_dblevel_outcome"], True)
-    self.assertIs(data["verifier_rubrics_outcome"], False)
-    self.assertEqual(data["verifier_rubrics_result"], "r1")
+    self.assertIs(data["verifier_instruction_outcome"], False)
+    self.assertEqual(data["verifier_instruction_result"], "r1")
 
   def test_failed_pass_aborts_and_leaks_nothing(self):
     def fail(eval_data, *a, **kw):
@@ -1516,8 +1520,8 @@ class TestMajorityVoting(unittest.TestCase):
             self._pass_fn(
                 verifier_dblevel_result="d1",
                 verifier_dblevel_outcome=True,
-                verifier_rubrics_result="r1",
-                verifier_rubrics_outcome=True,
+                verifier_instruction_result="r1",
+                verifier_instruction_outcome=True,
             ),
             self._pass_fn(
                 verifier_dblevel_result="d2",
@@ -1526,8 +1530,8 @@ class TestMajorityVoting(unittest.TestCase):
             self._pass_fn(
                 verifier_dblevel_result="d3",
                 verifier_dblevel_outcome=True,
-                verifier_rubrics_result="r3",
-                verifier_rubrics_outcome=True,
+                verifier_instruction_result="r3",
+                verifier_instruction_outcome=True,
             ),
         ],
         eval_data=rubric_data,
@@ -1548,7 +1552,7 @@ class TestMajorityVoting(unittest.TestCase):
     ]
     ok, data, _ = self._vote(passes)
     self.assertTrue(ok)
-    self.assertNotIn("verifier_rubrics_outcome", data)
+    self.assertNotIn("verifier_instruction_outcome", data)
     self.assertNotIn("verifier_final_response_outcome", data)
 
   def test_each_pass_gets_a_clean_slate(self):
@@ -2067,16 +2071,14 @@ class TestRubricFailureNotSilentNA(unittest.TestCase):
         "setup_instruction_following_evaluator",
         return_value=evaluator,
     ):
-      result, success = (
-          instruction_rater.evaluate_instruction_following_rubrics(data)
-      )
+      result, success = instruction_rater.evaluate_instruction_verifier(data)
     self.assertFalse(success)
-    self.assertIn("rubric rater returned no result", result)
+    self.assertIn("instruction verifier returned no result", result)
 
   def test_no_instructions_still_neutral(self):
-    from multiverse.verification.instruction_following import evaluate_instruction_following_rubrics
+    from multiverse.verification.instruction_following import evaluate_instruction_verifier
 
-    result, success = evaluate_instruction_following_rubrics(
+    result, success = evaluate_instruction_verifier(
         {"developer_instructions": None}
     )
     self.assertIsNone(result)
@@ -2176,7 +2178,7 @@ class TestVerifierPromptDesign260724(unittest.TestCase):
         "setup_instruction_following_evaluator",
         return_value=_FakeGen(),
     ):
-      result, ok = instruction_rater.evaluate_instruction_following_rubrics({
+      result, ok = instruction_rater.evaluate_instruction_verifier({
           "developer_instructions": [{"rubrics": []}],
           "query": "do the thing",
           "trajectory": [{"type": "ai", "data": {"content": "Entry"}}],

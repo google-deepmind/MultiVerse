@@ -1297,10 +1297,10 @@ def get_tool_success_analytics():
         db = metrics.get('verifier_dblevel_outcome')
         assertion = metrics.get('final_assertion_outcome')
         final_response_passed = metrics.get('verifier_final_response_outcome')
-        rub = metrics.get('verifier_rubrics_outcome')
+        instruction_passed = metrics.get('verifier_instruction_outcome')
         core_pass = (db is True) and (assertion is True)
         optional_pass = (final_response_passed is not False) and (
-            rub is not False
+            instruction_passed is not False
         )
         passed = core_pass and optional_pass
 
@@ -2005,9 +2005,9 @@ def load_eval_data(base_dir, summary_frame=None):
               'verifier_final_response_result',
               'verifier_final_response_error',
               'verifier_final_response_votes',
-              'verifier_rubrics_result',
-              'verifier_rubrics_error',
-              'verifier_rubrics_votes',
+              'verifier_instruction_result',
+              'verifier_instruction_error',
+              'verifier_instruction_votes',
               'final_assertion_errors',
               'setup_errors',
               'assertion_code',

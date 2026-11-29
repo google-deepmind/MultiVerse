@@ -73,7 +73,7 @@ class TestPrintModelStats(unittest.TestCase):
         "assertion": {"count": 9, "total": 10},
         "dblevel": {"count": 8, "total": 10},
         "final_response": {"count": 5, "total": 10},
-        "rubrics": {"count": 0, "total": 0},
+        "instruction": {"count": 0, "total": 0},
     }
     with redirect_stdout(buf):
       sr.print_model_stats("gpt-4.1", stats)
@@ -128,7 +128,7 @@ class TestSummarizeResultsFromCsv(unittest.TestCase):
           "model_a_final_assertion_outcome",
           "model_a_verifier_dblevel_outcome",
           "model_a_verifier_final_response_outcome",
-          "model_a_verifier_rubrics_outcome",
+          "model_a_verifier_instruction_outcome",
       ]
       rows = [
           # both strict true + optionals true → pass
@@ -256,8 +256,8 @@ class TestSummarizeResultsFromCsv(unittest.TestCase):
           "m_verifier_dblevel_outcome",
           "m_verifier_dblevel_status",
           "m_verifier_final_response_status",
-          "m_verifier_rubrics_status",
-          "m_verifier_rubrics_outcome",
+          "m_verifier_instruction_status",
+          "m_verifier_instruction_outcome",
       ]
       rows = [
           [
@@ -270,7 +270,7 @@ class TestSummarizeResultsFromCsv(unittest.TestCase):
               "not_applicable",
               "",
           ],
-          # Rubrics applicable, but no verdict.
+          # Instruction verifier applicable, but no verdict.
           [
               "s2",
               "False",

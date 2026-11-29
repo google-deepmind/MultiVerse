@@ -49,7 +49,7 @@ def _stamped_scored_result(*, sample_id="00001_sample", model_name="gemini"):
       "verifier_dimension_status": {
           "dblevel": "scored",
           "final_response": "not_applicable",
-          "rubrics": "not_applicable",
+          "instruction": "not_applicable",
       },
       "verifier_dblevel_result": "Evaluation: CORRECT_CHANGES",
       "verifier_dblevel_outcome": True,
@@ -922,16 +922,16 @@ class TestNullHandlingLogic:
     # Should be NaN, not True
     assert all(pd.isna(df["verifier_final_response_outcome"]))
 
-  def test_rubrics_missing_is_nan_not_true(self):
-    """Missing rubrics result should be NaN (optional field), not True."""
+  def test_instruction_verdict_missing_is_nan_not_true(self):
+    """Missing instruction verifier result should be NaN (optional field), not True."""
     df = pd.DataFrame({"sample_id": [1, 2, 3]})
 
-    if "verifier_rubrics_result" in df.columns:
+    if "verifier_instruction_result" in df.columns:
       pass
     else:
-      df["verifier_rubrics_outcome"] = np.nan
+      df["verifier_instruction_outcome"] = np.nan
 
-    assert all(pd.isna(df["verifier_rubrics_outcome"]))
+    assert all(pd.isna(df["verifier_instruction_outcome"]))
 
   def test_final_response_verifier_na_value_is_nan_not_true(self):
     """NA value in the final response verifier column should be NaN, not True."""

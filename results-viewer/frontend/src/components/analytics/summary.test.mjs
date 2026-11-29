@@ -17,7 +17,7 @@ import assert from 'node:assert/strict';
 import { CHECKS, summarize, parseMinutes, settingFor } from './summary.js';
 
 const passed = { verifier_dblevel_outcome: true, final_assertion_outcome: true };
-const failed = { ...passed, verifier_rubrics_outcome: false };
+const failed = { ...passed, verifier_instruction_outcome: false };
 const visible = new Set(['a', 'b']);
 const sample = (id, models = { a: {}, b: {} }, flags = {}) => ({ sample_id: id, models, ...flags });
 
@@ -121,7 +121,7 @@ test('outcomes, errors, and split votes of a dimension outside the four verifier
   const before = summarize(samples, baseline, visible);
   const after = summarize(samples, withExtraDimension, visible);
   assert.deepEqual(after, before);
-  assert.deepEqual(CHECKS.map(check => check.key), ['assertion', 'dblevel', 'final_response', 'rubrics']);
+  assert.deepEqual(CHECKS.map(check => check.key), ['assertion', 'dblevel', 'final_response', 'instruction']);
   assert.deepEqual(CHECKS.map(check => check.label), ['Assertion', 'DB State', 'Response', 'Instruction']);
   assert.equal(after.overview.pass, 3);
   assert.equal(after.overview.fail, 1);

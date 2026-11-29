@@ -34,7 +34,7 @@ from multiverse.results.persistence import atomic_write_json
 from multiverse.verification.score_outputs import VERIFIER_DIMS
 from multiverse.verification.verdicts import dblevel_outcome_from_result
 from multiverse.verification.verdicts import final_response_verifier_outcome_from_result
-from multiverse.verification.verdicts import rubrics_outcome_from_result
+from multiverse.verification.verdicts import instruction_verifier_outcome_from_result
 
 
 class AggregateBlockedError(RuntimeError):
@@ -342,7 +342,7 @@ def _write_scoring_disagreement_ledger(
   category_counts = {
       "hard_fail_db_pass": 0,
       "hard_pass_db_fail": 0,
-      "hard_db_pass_rubrics_fail": 0,
+      "hard_db_pass_instruction_fail": 0,
       "hard_db_pass_final_response_fail": 0,
   }
   for _, record in records.iterrows():
@@ -350,7 +350,9 @@ def _write_scoring_disagreement_ledger(
       continue
     hard = _python_bool(record.get("final_assertion_outcome"))
     dblevel = _python_bool(record.get("verifier_dblevel_outcome"))
-    rubrics = _python_bool(record.get("verifier_rubrics_outcome"))
+    instruction_passed = _python_bool(
+        record.get("verifier_instruction_outcome")
+    )
     final_response_passed = _python_bool(
         record.get("verifier_final_response_outcome")
     )
@@ -359,8 +361,8 @@ def _write_scoring_disagreement_ledger(
       disagreements.append("hard_fail_db_pass")
     elif hard is True and dblevel is False:
       disagreements.append("hard_pass_db_fail")
-    if hard is True and dblevel is True and rubrics is False:
-      disagreements.append("hard_db_pass_rubrics_fail")
+    if hard is True and dblevel is True and instruction_passed is False:
+      disagreements.append("hard_db_pass_instruction_fail")
     if hard is True and dblevel is True and final_response_passed is False:
       disagreements.append("hard_db_pass_final_response_fail")
     if not disagreements:
@@ -374,7 +376,7 @@ def _write_scoring_disagreement_ledger(
         "outcomes": {
             "hard_assertion": hard,
             "dblevel": dblevel,
-            "rubrics": rubrics,
+            "instruction": instruction_passed,
             "final_response": final_response_passed,
         },
     })
@@ -572,7 +574,7 @@ def wide_summary_of_results(
   # the stored result text is one representative pass's rationale, so
   # re-parsing the text must never override it. A row without a stored
   # outcome is recomputed from its votes and then from the rater text.
-  # Final response and rubrics fields will not exist when the sample has no golden
+  # Final response and instruction verifier fields will not exist when the sample has no golden
   # answer / no developer instructions.
   def _stored_outcome_wins(dim, parser):
     result_col = f"verifier_{dim}_result"
@@ -595,7 +597,7 @@ def wide_summary_of_results(
   _stored_outcome_wins(
       "final_response", final_response_verifier_outcome_from_result
   )
-  _stored_outcome_wins("rubrics", rubrics_outcome_from_result)
+  _stored_outcome_wins("instruction", instruction_verifier_outcome_from_result)
 
   # Vote tallies: "<votes agreeing with the majority>/<total parseable
   # votes>" per dimension (e.g. "2/3" = a split verdict worth inspecting),
@@ -629,7 +631,7 @@ def wide_summary_of_results(
       df[f"verifier_{_dim}_votes"] = np.nan
 
   # Scoring persists one completion-status mapping per result:
-  #   {"dblevel": "scored", "rubrics": "not_applicable", ...}
+  #   {"dblevel": "scored", "instruction": "not_applicable", ...}
   # Flatten it for the wide CSV.  Scalar status columns are directly
   # inspectable and avoid relying on pandas' representation of dict cells.
   dimension_status = (
@@ -707,11 +709,11 @@ def wide_summary_of_results(
       "verifier_final_response_error",
       "verifier_final_response_votes",
       "verifier_final_response_status",
-      "verifier_rubrics_outcome",
-      "verifier_rubrics_result",
-      "verifier_rubrics_error",
-      "verifier_rubrics_votes",
-      "verifier_rubrics_status",
+      "verifier_instruction_outcome",
+      "verifier_instruction_result",
+      "verifier_instruction_error",
+      "verifier_instruction_votes",
+      "verifier_instruction_status",
       "assertion_code",
       "assertion_failing_line",
       "reference_response",

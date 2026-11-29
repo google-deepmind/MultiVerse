@@ -74,7 +74,7 @@ def _unresolved_failure_record(
   if isinstance(exc, UnscoredExecutionError):
     return {
         **exc.unresolved_failure_record(),
-        "reason": "rubric verifier model call ended unresolved",
+        "reason": "instruction verifier model call ended unresolved",
         "exception_type": _bounded_exception_type(exc),
     }
   disposition = (
@@ -106,7 +106,7 @@ class InstructionFollowingEvaluator:
     """Initialize the instruction-following evaluator.
 
     Args:
-        model_name: Model name to use for rubric evaluation.
+        model_name: Model name to use for instruction verification.
     """
     self.client = ModelFactory.get_llm(model_name)
     self.model_name = model_name
@@ -143,7 +143,7 @@ class InstructionFollowingEvaluator:
     else:
       fallback = run_context_fallback(
           model_name=self.model_name,
-          dimension="rubrics",
+          dimension="instruction",
           prompt=prompt,
           evidence=evidence,
           deadline=deadline,
@@ -184,7 +184,7 @@ class InstructionFollowingEvaluator:
         db_diff: Database difference data
 
     Returns:
-        Generated rubric evaluation result or ``None`` if evaluation failed.
+        Instruction verifier result or ``None`` if evaluation failed.
     """
     from .context_fallback import get_fallback_config
     from .context_fallback import should_preflight
@@ -240,7 +240,7 @@ class InstructionFollowingEvaluator:
         )
         if preflight is not None:
           print(
-              "Fallback rubrics: input_size_preflight; "
+              "Fallback instruction: input_size_preflight; "
               f"{preflight['prompt_bytes']} prompt bytes >= "
               f"{preflight['threshold_bytes']} byte routing threshold.",
               flush=True,
@@ -267,17 +267,17 @@ class InstructionFollowingEvaluator:
           HumanMessage(content=prompt),
       ]
 
-      with timing.time_phase("rubric_gen_llm"):
+      with timing.time_phase("instruction_verifier_llm"):
         response = invoke_with_retry(self.client, messages, deadline=deadline)
 
       res = get_text_from_response(response)
       if not isinstance(res, str) or not res.strip():
         self.unresolved_failure = {
             "error_kind": "verifier_empty_response",
-            "reason": "rubric verifier returned an empty response",
+            "reason": "instruction verifier returned an empty response",
             "exception_type": type(res).__name__[:_EXCEPTION_TYPE_MAX_CHARS],
         }
-        print("Error generating rubric evaluation: empty verifier response")
+        print("Instruction verification failed: empty verifier response")
         return None
       return res
     except RetryError as e:
@@ -287,10 +287,10 @@ class InstructionFollowingEvaluator:
             "error_kind": "verifier_deadline",
             "provider": get_provider_for_model_ref(self.model_name),
             "phase": "model_call",
-            "reason": "rubric verifier exceeded its total deadline",
+            "reason": "instruction verifier exceeded its total deadline",
             "exception_type": "TimeoutError",
         }
-        print("Error generating rubric evaluation: verifier deadline")
+        print("Instruction verification failed: verifier deadline")
         return None
       if (
           isinstance(last_exc, ScoreableModelError)
@@ -307,14 +307,16 @@ class InstructionFollowingEvaluator:
       self.unresolved_failure = _unresolved_failure_record(
           last_exc,
           provider=get_provider_for_model_ref(self.model_name),
-          provider_reason="rubric verifier provider retries were exhausted",
+          provider_reason=(
+              "instruction verifier provider retries were exhausted"
+          ),
           fallback_kind="verifier_retry_exhausted",
           fallback_reason=(
-              "rubric verifier retries ended with an unclassified failure"
+              "instruction verifier retries ended with an unclassified failure"
           ),
       )
       print(
-          "Error generating rubric evaluation after retries:"
+          "Instruction verification failed after retries:"
           f" {_bounded_exception_type(last_exc)}"
       )
       return None
@@ -335,11 +337,13 @@ class InstructionFollowingEvaluator:
       self.unresolved_failure = _unresolved_failure_record(
           e,
           provider=get_provider_for_model_ref(self.model_name),
-          provider_reason="rubric verifier provider call failed",
+          provider_reason="instruction verifier provider call failed",
           fallback_kind="verifier_internal_error",
-          fallback_reason="rubric verifier raised an unclassified exception",
+          fallback_reason=(
+              "instruction verifier raised an unclassified exception"
+          ),
       )
-      print(f"Error generating rubric evaluation: {_bounded_exception_type(e)}")
+      print(f"Instruction verification failed: {_bounded_exception_type(e)}")
       return None
 
 
@@ -349,7 +353,7 @@ def setup_instruction_following_evaluator(
   """Build an instruction-following evaluator.
 
   Args:
-      evaluator_model: Optional model name override for rubric evaluation.
+      evaluator_model: Optional model name override for instruction verification.
 
   Returns:
       Configured instruction-following evaluator.
@@ -361,7 +365,7 @@ def setup_instruction_following_evaluator(
   return InstructionFollowingEvaluator(**kwargs)
 
 
-def evaluate_instruction_following_rubrics(
+def evaluate_instruction_verifier(
     evaluation_data: Dict[str, Any],
     evaluator_model: Optional[str] = None,
     failure_details: Optional[Dict[str, Any]] = None,
@@ -394,7 +398,10 @@ def evaluate_instruction_following_rubrics(
   )
 
   if not query or not trajectory:
-    print("Missing required data for rubric generation: query or trajectory")
+    print(
+        "Missing required data for instruction verification: query or"
+        " trajectory"
+    )
     return None, True  # Not an error, just missing data
 
   try:
@@ -414,7 +421,7 @@ def evaluate_instruction_following_rubrics(
     if result is None:
       unresolved_failure = getattr(evaluator, "unresolved_failure", None) or {
           "error_kind": "verifier_empty_response",
-          "reason": "rubric verifier returned no result",
+          "reason": "instruction verifier returned no result",
           "exception_type": "NoneType",
       }
       if failure_details is not None:
@@ -423,18 +430,18 @@ def evaluate_instruction_following_rubrics(
       # an empty response. The task has if_instructions (checked above), so
       # this is a rater failure, not "no applicable instructions" — report
       # failure so the caller leaves the sample unscored for re-rating
-      # instead of silently dropping the rubric dimension.
+      # instead of silently dropping the instruction dimension.
       return (
           (
-              "rubric rater returned no result despite if_instructions being"
-              " present (LLM failure after retries or empty response)"
+              "instruction verifier returned no result despite if_instructions"
+              " being present (LLM failure after retries or empty response)"
           ),
           False,
       )
     fallback_metadata = getattr(evaluator, "fallback_metadata", None)
     if isinstance(fallback_metadata, dict):
       evaluation_data.setdefault("verifier_context_fallback", {})[
-          "rubrics"
+          "instruction"
       ] = fallback_metadata
     return result, True
 
@@ -445,14 +452,14 @@ def evaluate_instruction_following_rubrics(
     unresolved_failure = _unresolved_failure_record(
         e,
         provider=provider,
-        provider_reason="rubric verifier setup or orchestration failed",
+        provider_reason="instruction verifier setup or orchestration failed",
         fallback_kind="verifier_internal_error",
-        fallback_reason="rubric verifier setup or orchestration failed",
+        fallback_reason="instruction verifier setup or orchestration failed",
     )
     if failure_details is not None:
       failure_details.update(unresolved_failure)
     error_msg = (
-        "Error in rubric generation: unclassified verifier failure"
+        "Instruction verification failed: unclassified verifier failure"
         f" ({_bounded_exception_type(e)})"
     )
     print(error_msg)

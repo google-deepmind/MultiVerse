@@ -24,7 +24,7 @@ const VOTE_DIM_BY_LABEL = Object.fromEntries(
 );
 
 // Mirrors rubric_generator.py:66 — keep only chunks whose applicable rubrics
-// the rubrics verifier would actually see, and return them grouped by parent
+// the instruction verifier would actually see, and return them grouped by parent
 // instruction. Empty array means no applicable instruction rubrics exist.
 function extractApplicableInstructionRubrics(developerInstructions) {
   if (!Array.isArray(developerInstructions)) return null;
@@ -95,7 +95,7 @@ export default function ColumnHeader({ modelName, modelDisplayName, evalName, ev
     'Assertion': csvMetrics['final_assertion_errors'],
     'DB State': csvMetrics['verifier_dblevel_result'],
     'Response': csvMetrics['verifier_final_response_result'],
-    'Instruction': csvMetrics['verifier_rubrics_result'],
+    'Instruction': csvMetrics['verifier_instruction_result'],
   };
 
   const raterErrors = Object.fromEntries(

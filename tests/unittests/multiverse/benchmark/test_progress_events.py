@@ -84,7 +84,7 @@ def _result(sample_id: str, **changes) -> dict:
       "verifier_dimension_status": {
           "dblevel": "scored",
           "final_response": "not_applicable",
-          "rubrics": "not_applicable",
+          "instruction": "not_applicable",
       },
       "verifier_dblevel_result": "Evaluation: CORRECT_CHANGES",
       "verifier_dblevel_outcome": True,
@@ -121,7 +121,7 @@ def _status(**statuses) -> dict:
   return {
       "dblevel": "scored",
       "final_response": "not_applicable",
-      "rubrics": "not_applicable",
+      "instruction": "not_applicable",
       **statuses,
   }
 
@@ -151,44 +151,44 @@ _VERDICT_CASES = {
         False,
         {"final_assertion": True, "db_state": True, "final_response": False},
     ),
-    "rubric_passes": (
+    "instruction_passes": (
         {
-            "verifier_dimension_status": _status(rubrics="scored"),
-            "verifier_rubrics_outcome": True,
+            "verifier_dimension_status": _status(instruction="scored"),
+            "verifier_instruction_outcome": True,
         },
         True,
-        {"final_assertion": True, "db_state": True, "rubric": True},
+        {"final_assertion": True, "db_state": True, "instruction": True},
     ),
     "all_four_pass": (
         {
             "verifier_dimension_status": _status(
-                final_response="scored", rubrics="scored"
+                final_response="scored", instruction="scored"
             ),
             "verifier_final_response_outcome": True,
-            "verifier_rubrics_outcome": True,
+            "verifier_instruction_outcome": True,
         },
         True,
         {
             "final_assertion": True,
             "db_state": True,
             "final_response": True,
-            "rubric": True,
+            "instruction": True,
         },
     ),
-    "rubric_fails_after_three_passes": (
+    "instruction_fails_after_three_passes": (
         {
             "verifier_dimension_status": _status(
-                final_response="scored", rubrics="scored"
+                final_response="scored", instruction="scored"
             ),
             "verifier_final_response_outcome": True,
-            "verifier_rubrics_outcome": False,
+            "verifier_instruction_outcome": False,
         },
         False,
         {
             "final_assertion": True,
             "db_state": True,
             "final_response": True,
-            "rubric": False,
+            "instruction": False,
         },
     ),
     "skipped": (
@@ -197,7 +197,7 @@ _VERDICT_CASES = {
         {},
     ),
     "a_check_ended_with_an_error": (
-        {"verifier_dimension_status": _status(rubrics="error")},
+        {"verifier_dimension_status": _status(instruction="error")},
         None,
         {},
     ),
@@ -668,7 +668,7 @@ def test_a_complete_run_reports_the_counts_of_its_summary(pipe, tmp_path):
           "final_assertion": {"passed": 6, "total": 7},
           "db_state": {"passed": 6, "total": 7},
           "final_response": {"passed": 2, "total": 3},
-          "rubric": {"passed": 2, "total": 3},
+          "instruction": {"passed": 2, "total": 3},
       },
   }]
   assert (finished["models"][0]["scored"], finished["models"][0]["passed"]) == (

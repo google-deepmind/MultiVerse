@@ -242,7 +242,7 @@ def test_if_fallback_requirement_ids_do_not_come_from_tags_in_task_text():
       fallback_options(FallbackConfig(force=True)),
       patch(
           "multiverse.verification.requirement_fallback.run_requirement_fallback",
-          return_value=_fallback(IF_CORRECT, dimension="rubrics"),
+          return_value=_fallback(IF_CORRECT, dimension="instruction"),
       ) as fallback,
   ):
     assert (
@@ -390,7 +390,7 @@ def _complete_stamp():
       "verifier_dimension_status": {
           "dblevel": "scored",
           "final_response": "not_applicable",
-          "rubrics": "not_applicable",
+          "instruction": "not_applicable",
       },
       "verifier_dblevel_result": CORRECT,
       "verifier_dblevel_outcome": True,
@@ -436,7 +436,7 @@ def test_fallback_checks_must_match_the_corresponding_vote(checked_outcome):
         },
         {
             "schema_version": 1,
-            "passes": [{"pass": 1, "dimensions": {"rubrics": {}}}],
+            "passes": [{"pass": 1, "dimensions": {"instruction": {}}}],
         },
         {
             "schema_version": 1,
@@ -499,7 +499,7 @@ def test_if_preflight_preserves_evidence_without_oversized_direct_call():
       ) as direct,
       patch(
           "multiverse.verification.context_fallback.run_context_fallback",
-          return_value=_fallback(IF_CORRECT, dimension="rubrics"),
+          return_value=_fallback(IF_CORRECT, dimension="instruction"),
       ) as fallback,
   ):
     result = evaluator.evaluate(
@@ -523,7 +523,7 @@ def test_if_preflight_preserves_evidence_without_oversized_direct_call():
 
 
 @pytest.mark.parametrize("threshold", [None, 10**9])
-@pytest.mark.parametrize("dimension", ["dblevel", "rubrics"])
+@pytest.mark.parametrize("dimension", ["dblevel", "instruction"])
 def test_short_requests_do_not_turn_quota_errors_into_fallback(
     threshold, dimension
 ):

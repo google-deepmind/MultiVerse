@@ -151,10 +151,10 @@ export function getSampleModelStatus(sample, model, csvData) {
   const db = metrics['verifier_dblevel_outcome'];
   const as = metrics['final_assertion_outcome'];
   const finalResponsePassed = metrics['verifier_final_response_outcome'];
-  const rub = metrics['verifier_rubrics_outcome'];
+  const instructionPassed = metrics['verifier_instruction_outcome'];
 
   const corePass = (db === true) && (as === true);
-  const optionalPass = (finalResponsePassed !== false) && (rub !== false);
+  const optionalPass = (finalResponsePassed !== false) && (instructionPassed !== false);
   return (corePass && optionalPass) ? 'pass' : 'fail';
 }
 

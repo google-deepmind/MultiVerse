@@ -762,7 +762,7 @@ def cli():
     default=DEFAULT_VERIFIER_MODEL,
     show_default=True,
     help=(
-        "The model for the evaluation verifiers (database, rubric, and"
+        "The model for the evaluation verifiers (database, instruction, and"
         " final response)."
     ),
 )

@@ -133,8 +133,8 @@ version of the format described here (currently `1`).
 
 The verifier names in these fields are `dblevel` (database changes against the
 reference changes), `final_response` (final response against the reference
-response) and `rubrics` (developer instructions). They are the DB level,
-Final response and Rubrics checks of the
+response) and `instruction` (developer instructions). They are the DB level,
+Final response and Instruction checks of the
 [README](../README.md#outputs-and-metrics). A case passes when the final
 assertion and the DB-level check pass and no applicable optional check fails.
 

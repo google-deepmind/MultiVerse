@@ -1340,7 +1340,7 @@ class EndUserHarnessAgent(BaseAgent):
     Unlike the flat call log (which has no turn boundaries and so always
     looks sequential), the native trajectory preserves how the model
     actually grouped its tool calls — which is what the IF parallelism
-    rubrics score.
+    instruction verifier score.
     """
     read_turns = {
         "opencode": self._get_turns_opencode,

@@ -29,7 +29,7 @@ from multiverse.verification import requirement_fallback as focused
 from multiverse.verification.instruction_following import InstructionFollowingEvaluator
 from multiverse.verification.scoring import _run_verifiers_voting_inplace
 from multiverse.verification.scoring import validate_scoring_stamp
-from multiverse.verification.verdicts import rubrics_outcome_from_result
+from multiverse.verification.verdicts import instruction_verifier_outcome_from_result
 
 MODEL = "gemini_3_1_pro_high"
 REQUIREMENTS = ["Ask before writing.:TRACE", "Save the requested value.:DB"]
@@ -56,7 +56,7 @@ def child_review(outcome, kwargs):
       metadata={
           "schema_version": 1,
           "method": "bounded_evidence_v1",
-          "dimension": "rubrics",
+          "dimension": "instruction",
           "model_name": MODEL,
           "policy_sha256": bounded.FALLBACK_POLICY_SHA256,
           "completed": True,
@@ -120,7 +120,7 @@ def test_all_original_requirements_receive_authentic_prompt_and_full_evidence():
   config = bounded.FallbackConfig(max_calls=17, max_history_bytes=900000)
   result, child = run(cancel_event=event, deadline=deadline, config=config)
   assert result.failure is None
-  assert rubrics_outcome_from_result(result.result) is False
+  assert instruction_verifier_outcome_from_result(result.result) is False
   assert "coverage" not in result.metadata and "checks" not in result.metadata
   for index, call in enumerate(child.call_args_list):
     kwargs = call.kwargs
@@ -134,7 +134,7 @@ def test_all_original_requirements_receive_authentic_prompt_and_full_evidence():
     assert CONTEXT["query"] in kwargs["prompt"]
     assert CONTEXT["developer_instruction"] in kwargs["prompt"]
   assert focused.validate_requirement_metadata(
-      result.metadata, dimension="rubrics", model_name=MODEL
+      result.metadata, dimension="instruction", model_name=MODEL
   ) == (True, "")
 
 
@@ -151,7 +151,7 @@ def test_prior_bounded_policy_is_not_silently_relabelled_as_retry_policy():
       "4ed326754beaf15421b889a16b203f0151f50056bcd9a7fae3b01c52795ee043"
   )
   assert not bounded.validate_fallback_metadata(
-      child.metadata, dimension="rubrics", model_name=MODEL
+      child.metadata, dimension="instruction", model_name=MODEL
   )[0]
 
 
@@ -200,7 +200,7 @@ def test_parent_tracks_and_validates_child_attempts_separately_from_calls():
   assert result.metadata["model_attempts"] == 6
   result.metadata["model_attempts"] = 4
   assert focused.validate_requirement_metadata(
-      result.metadata, dimension="rubrics", model_name=MODEL
+      result.metadata, dimension="instruction", model_name=MODEL
   ) == (False, "requirement model-attempt total mismatch")
 
 
@@ -287,14 +287,14 @@ def test_aggregate_excludes_raw_verdict_tokens_from_explanations_and_task_text()
         evidence=EVIDENCE,
         deadline=time.monotonic() + 100,
     )
-  assert rubrics_outcome_from_result(result.result) is True
+  assert instruction_verifier_outcome_from_result(result.result) is True
   assert "FAILS_TO_SATISFY" not in result.result
   assert (
       "FAILS_TO_SATISFY"
       in result.metadata["reviews"][0]["metadata"]["checks"][0]["explanation"]
   )
   mixed, _ = run((True, False))
-  assert rubrics_outcome_from_result(mixed.result) is False
+  assert instruction_verifier_outcome_from_result(mixed.result) is False
   assert "SATISFIES_ALL_EXPECTATIONS" not in mixed.result
 
 
@@ -356,7 +356,7 @@ def test_provenance_rejects_incomplete_or_crosswired_children(mutation):
   elif mutation == "calls":
     meta["model_calls"] += 1
   assert not bounded.validate_fallback_metadata(
-      meta, dimension="rubrics", model_name=MODEL
+      meta, dimension="instruction", model_name=MODEL
   )[0]
 
 
@@ -373,10 +373,10 @@ def test_and_is_inside_each_vote_not_after_per_requirement_majorities():
     payload.update(
         verifier_dblevel_result="Evaluation: CORRECT_CHANGES",
         verifier_dblevel_outcome=True,
-        verifier_rubrics_result=result.result,
-        verifier_rubrics_outcome=result.metadata["outcome"],
+        verifier_instruction_result=result.result,
+        verifier_instruction_outcome=result.metadata["outcome"],
         verifier_context_fallback={
-            "rubrics": {**result.metadata, "trigger": "context_limit"}
+            "instruction": {**result.metadata, "trigger": "context_limit"}
         },
     )
     return True
@@ -387,13 +387,13 @@ def test_and_is_inside_each_vote_not_after_per_requirement_majorities():
   ):
     assert _run_verifiers_voting_inplace(data, MODEL, evaluator_model=MODEL)
   assert [
-      vote["rubrics"]["outcome"] for vote in data["verifier_vote_results"]
+      vote["instruction"]["outcome"] for vote in data["verifier_vote_results"]
   ] == [
       False,
       False,
       True,
   ]
-  assert data["verifier_rubrics_outcome"] is False
+  assert data["verifier_instruction_outcome"] is False
   data.update(verifier_model=MODEL, scored_at="2026-10-24T00:00:00Z")
   assert validate_scoring_stamp(data, declared_verifier_votes=3) == (True, "")
   changed = deepcopy(data)
@@ -405,9 +405,11 @@ def test_and_is_inside_each_vote_not_after_per_requirement_majorities():
   changed["developer_instructions"] = changed["developer_instructions"][0]
   assert not validate_scoring_stamp(changed, declared_verifier_votes=3)[0]
   changed = deepcopy(data)
-  changed["verifier_context_fallback"]["passes"][0]["dimensions"]["rubrics"] = (
-      data["verifier_context_fallback"]["passes"][2]["dimensions"]["rubrics"]
-  )
+  changed["verifier_context_fallback"]["passes"][0]["dimensions"][
+      "instruction"
+  ] = data["verifier_context_fallback"]["passes"][2]["dimensions"][
+      "instruction"
+  ]
   assert not validate_scoring_stamp(changed, declared_verifier_votes=3)[0]
 
 

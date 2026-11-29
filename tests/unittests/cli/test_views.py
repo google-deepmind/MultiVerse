@@ -191,7 +191,7 @@ def test_a_run_shows_its_progress_its_running_and_its_finished_cases():
       "DB",
       "state",
       "response",
-      "rubric",
+      "instruction",
       "result",
       "time",
   ]
@@ -220,7 +220,7 @@ def test_a_narrow_terminal_gets_short_titles_and_whole_columns():
       "assert",
       "DB",
       "resp",
-      "rubric",
+      "instr",
       "result",
       "time",
   ]
@@ -342,7 +342,7 @@ def test_the_summary_has_a_row_for_each_setting_and_says_what_is_left():
       "DB",
       "state",
       "response",
-      "rubric",
+      "instruction",
       "skipped",
   ]
   rows = _setting_rows(text[text.index("setting") :])
@@ -512,7 +512,7 @@ def test_a_narrow_summary_keeps_every_number():
       "assert",
       "DB",
       "resp",
-      "rubric",
+      "instr",
       "skipped",
   ]
   table = text[text.index("setting") : text.index("The model endpoint")]

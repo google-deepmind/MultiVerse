@@ -33,7 +33,7 @@ from .context_fallback import FallbackResult
 from .context_fallback import run_context_fallback
 from .context_fallback import validate_fallback_metadata
 from .prompts import INSTRUCTION_FOLLOWING_VERIFIER_PROMPT
-from .verdicts import rubrics_outcome_from_result
+from .verdicts import instruction_verifier_outcome_from_result
 
 REQUIREMENT_METHOD = "bounded_requirements_v1"
 
@@ -108,7 +108,7 @@ def validate_requirement_metadata(metadata, *, dimension, model_name):
   for key, expected in {
       "schema_version": FALLBACK_VERSION,
       "method": REQUIREMENT_METHOD,
-      "dimension": "rubrics",
+      "dimension": "instruction",
       "model_name": model_name,
       "policy_sha256": REQUIREMENT_POLICY_SHA256,
       "completed": True,
@@ -118,8 +118,11 @@ def validate_requirement_metadata(metadata, *, dimension, model_name):
         or metadata[key] != expected
     ):
       return False, f"invalid requirement fallback {key}"
-  if dimension != "rubrics":
-    return False, "requirement fallback is only valid for rubrics"
+  if dimension != "instruction":
+    return (
+        False,
+        "requirement fallback is only valid for the instruction verifier",
+    )
   context, requirements = metadata.get("prompt_context"), metadata.get(
       "requirements"
   )
@@ -167,7 +170,7 @@ def validate_requirement_metadata(metadata, *, dimension, model_name):
     ):
       return False, "invalid requirement child method"
     valid, reason = validate_fallback_metadata(
-        child, dimension="rubrics", model_name=model_name
+        child, dimension="instruction", model_name=model_name
     )
     if not valid:
       return False, "invalid requirement child: " + reason
@@ -179,7 +182,7 @@ def validate_requirement_metadata(metadata, *, dimension, model_name):
         or len(child["checks"]) != 1
         or review["failure"] is not None
         or type(review["outcome"]) is not bool
-        or rubrics_outcome_from_result(review["result"])
+        or instruction_verifier_outcome_from_result(review["result"])
         is not review["outcome"]
         or child["checks"][0]["satisfied"] is not review["outcome"]
     ):
@@ -226,7 +229,7 @@ def run_requirement_fallback(
   metadata = {
       "schema_version": FALLBACK_VERSION,
       "method": REQUIREMENT_METHOD,
-      "dimension": "rubrics",
+      "dimension": "instruction",
       "model_name": model_name,
       "policy_sha256": REQUIREMENT_POLICY_SHA256,
       "evidence_sha256": _digest(_json(evidence)),
@@ -268,7 +271,7 @@ def run_requirement_fallback(
       break
     child = run_context_fallback(
         model_name=model_name,
-        dimension="rubrics",
+        dimension="instruction",
         prompt=requirement_prompt(context, [requirement]),
         evidence=evidence,
         deadline=deadline,
@@ -276,7 +279,7 @@ def run_requirement_fallback(
         config=config,
         requirements=[requirement],
     )
-    outcome = rubrics_outcome_from_result(child.result)
+    outcome = instruction_verifier_outcome_from_result(child.result)
     metadata["reviews"].append({
         "ordinal": ordinal,
         "result": child.result,
@@ -291,7 +294,7 @@ def run_requirement_fallback(
     if type(attempts) is int and attempts >= 0:
       metadata["model_attempts"] += attempts
     valid, reason = validate_fallback_metadata(
-        child.metadata, dimension="rubrics", model_name=model_name
+        child.metadata, dimension="instruction", model_name=model_name
     )
     if child.failure is not None or outcome is None or not valid:
       failure = child.failure or {
@@ -307,7 +310,7 @@ def run_requirement_fallback(
     result = aggregate_result(outcomes)
     metadata.update(completed=True, outcome=all(outcomes), result=result)
     valid, reason = validate_requirement_metadata(
-        metadata, dimension="rubrics", model_name=model_name
+        metadata, dimension="instruction", model_name=model_name
     )
     if not valid:
       result = None

@@ -20,7 +20,7 @@ export const VERIFIERS = [
   { key: 'assertion', label: 'Assertion', metric: 'final_assertion_outcome', errorMetric: null, voteDim: null },
   { key: 'dblevel', label: 'DB State', metric: 'verifier_dblevel_outcome', errorMetric: 'verifier_dblevel_error', voteDim: 'dblevel' },
   { key: 'final_response', label: 'Response', metric: 'verifier_final_response_outcome', errorMetric: 'verifier_final_response_error', voteDim: 'final_response' },
-  { key: 'rubrics', label: 'Instruction', metric: 'verifier_rubrics_outcome', errorMetric: 'verifier_rubrics_error', voteDim: 'rubrics' },
+  { key: 'instruction', label: 'Instruction', metric: 'verifier_instruction_outcome', errorMetric: 'verifier_instruction_error', voteDim: 'instruction' },
 ];
 
 export const VERIFIER_METRIC_MAP = Object.fromEntries(

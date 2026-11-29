@@ -53,14 +53,14 @@ def _applicable_rubric():
   }
 
 
-def _scored_pass(include_rubrics=False):
+def _scored_pass(include_instruction_verdict=False):
 
   def populate(eval_data, *args, **kwargs):
     eval_data["verifier_dblevel_result"] = "db rationale"
     eval_data["verifier_dblevel_outcome"] = True
-    if include_rubrics:
-      eval_data["verifier_rubrics_result"] = "rubric rationale"
-      eval_data["verifier_rubrics_outcome"] = True
+    if include_instruction_verdict:
+      eval_data["verifier_instruction_result"] = "rubric rationale"
+      eval_data["verifier_instruction_outcome"] = True
     return True
 
   return populate
@@ -729,7 +729,7 @@ def test_expected_dimensions_are_input_driven():
   assert expected_verifier_dimensions(with_optional) == (
       "dblevel",
       "final_response",
-      "rubrics",
+      "instruction",
   )
 
   non_applicable = {
@@ -757,7 +757,7 @@ def test_expected_dimensions_are_input_driven():
   }
   assert expected_verifier_dimensions(implicit_applicable) == (
       "dblevel",
-      "rubrics",
+      "instruction",
   )
 
 
@@ -766,7 +766,7 @@ def test_missing_applicable_output_is_error_not_na():
   assert verifier_dimension_status(data) == {
       "dblevel": DIMENSION_ERROR,
       "final_response": DIMENSION_NOT_APPLICABLE,
-      "rubrics": DIMENSION_ERROR,
+      "instruction": DIMENSION_ERROR,
   }
 
 
@@ -780,7 +780,7 @@ def test_voting_rejects_rubric_absent_from_every_vote():
 
   assert not ok
   assert data[VERIFIER_DIMENSION_STATUS]["dblevel"] == DIMENSION_ERROR
-  assert data[VERIFIER_DIMENSION_STATUS]["rubrics"] == DIMENSION_ERROR
+  assert data[VERIFIER_DIMENSION_STATUS]["instruction"] == DIMENSION_ERROR
   assert "verifier_dblevel_outcome" not in data
   assert "verifier_vote_results" not in data
   assert VERIFIER_MARKER not in data
@@ -803,7 +803,7 @@ def test_valid_task_without_applicable_rubric_scores_with_explicit_na():
   assert data[VERIFIER_DIMENSION_STATUS] == {
       "dblevel": DIMENSION_SCORED,
       "final_response": DIMENSION_NOT_APPLICABLE,
-      "rubrics": DIMENSION_NOT_APPLICABLE,
+      "instruction": DIMENSION_NOT_APPLICABLE,
   }
 
 
@@ -824,7 +824,7 @@ def test_single_pass_does_not_call_rubric_rater_when_not_applicable():
           return_value=_DatabasePassEvaluator(),
       ),
       patch(
-          "multiverse.verification.scoring.evaluate_instruction_following_rubrics"
+          "multiverse.verification.scoring.evaluate_instruction_verifier"
       ) as mock_rubric,
   ):
     assert _run_verifiers_inplace(data, "m")
@@ -846,7 +846,7 @@ def test_single_pass_rejects_missing_applicable_rubric_verdict():
           return_value=_DatabasePassEvaluator(),
       ),
       patch(
-          "multiverse.verification.scoring.evaluate_instruction_following_rubrics",
+          "multiverse.verification.scoring.evaluate_instruction_verifier",
           return_value=(None, True),
       ),
   ):
@@ -876,7 +876,7 @@ def test_failed_scoring_persists_status_only_and_retries_scoring():
     with open(path) as f:
       saved = json.load(f)
 
-  assert saved[VERIFIER_DIMENSION_STATUS]["rubrics"] == DIMENSION_ERROR
+  assert saved[VERIFIER_DIMENSION_STATUS]["instruction"] == DIMENSION_ERROR
   assert not has_verifier_outputs(saved)
   assert not any(
       key.startswith("verifier_") and key != VERIFIER_DIMENSION_STATUS

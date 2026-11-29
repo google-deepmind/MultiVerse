@@ -4307,7 +4307,7 @@ if __name__ == "__main__":
       "--verifier_model",
       default=DEFAULT_VERIFIER_MODEL,
       help=(
-          "The model for the evaluation verifiers (database, rubric, and"
+          "The model for the evaluation verifiers (database, instruction, and"
           " final response)."
       ),
   )

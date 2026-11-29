@@ -64,10 +64,12 @@ def dblevel_outcome_from_result(dblevel_result) -> Optional[bool]:
   )
 
 
-def rubrics_outcome_from_result(rubric_result) -> Optional[bool]:
-  """SATISFIES/FAILS_TO_SATISFY verdict from the IF-rubrics rater."""
+def instruction_verifier_outcome_from_result(
+    instruction_result,
+) -> Optional[bool]:
+  """SATISFIES/FAILS_TO_SATISFY verdict from the instruction verifier."""
   return _agreed_named_verdict(
-      rubric_result,
+      instruction_result,
       "SATISFIES_ALL_EXPECTATIONS",
       "FAILS_TO_SATISFY_AT_LEAST_ONE_EXPECTATION",
       whole_line_aliases={

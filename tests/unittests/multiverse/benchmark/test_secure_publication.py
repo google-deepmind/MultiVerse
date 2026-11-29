@@ -206,7 +206,7 @@ def _scored_result_bytes(**extra) -> bytes:
       "verifier_dimension_status": {
           "dblevel": "scored",
           "final_response": "not_applicable",
-          "rubrics": "not_applicable",
+          "instruction": "not_applicable",
       },
       "verifier_dblevel_result": "Evaluation: CORRECT_CHANGES",
       "verifier_dblevel_outcome": True,
@@ -3682,7 +3682,7 @@ def _unscored_result_from_real_scoring_failure() -> bytes:
   assert eval_data["verifier_dimension_status"] == {
       "dblevel": "error",
       "final_response": "not_applicable",
-      "rubrics": "error",
+      "instruction": "error",
   }
   assert [k for k in eval_data if k.startswith("verifier_")] == [
       "verifier_dimension_status"
@@ -3715,7 +3715,7 @@ def test_finalize_publishes_inference_only_after_real_scoring_failure(
   assert published["verifier_dimension_status"] == {
       "dblevel": "error",
       "final_response": "not_applicable",
-      "rubrics": "error",
+      "instruction": "error",
   }
   assert classify_result_state(published) == "inputs_only"
   assert SCORING_IDENTITY_FIELD not in published
@@ -3728,13 +3728,13 @@ def test_finalize_publishes_inference_only_after_real_scoring_failure(
         {
             "dblevel": "scored",
             "final_response": "not_applicable",
-            "rubrics": "error",
+            "instruction": "error",
         },
-        {"dblevel": "error", "rubrics": "error"},
+        {"dblevel": "error", "instruction": "error"},
         {
             "dblevel": "error",
             "final_response": "not_applicable",
-            "rubrics": "bogus",
+            "instruction": "bogus",
         },
         "error",
     ],
