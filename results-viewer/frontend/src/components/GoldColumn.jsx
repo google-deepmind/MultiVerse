@@ -24,7 +24,7 @@ export default function GoldColumn({ gold }) {
 
   const stats = [];
   if (gold.tool_call_count != null && gold.tool_call_count !== '') {
-    stats.push(`${gold.tool_call_count} API calls`);
+    stats.push(`${gold.tool_call_count} tool calls`);
   }
   if (gold.step_count != null) {
     stats.push(`${gold.step_count} steps`);

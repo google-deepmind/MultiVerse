@@ -232,7 +232,7 @@ A recorded conversation that solves the task correctly.
 
 | Field | Type | Repeats | Description |
 | --- | --- | --- | --- |
-| `tool_call_count` | `string` | no | The number of API calls in the gold trajectory, as a decimal string such as `"23"`. |
+| `tool_call_count` | `string` | no | The number of MultiVerse tool calls in the gold trajectory, as a decimal string such as `"23"`. |
 | `step_count` | `string` | no | The number of steps in the gold trajectory, as a decimal string such as `"61"`. |
 | `steps` | [`Step`](#step) | yes | The steps of the gold conversation, in order. |
 | `final_response` | `string` | no | The gold final response. |

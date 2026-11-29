@@ -55,7 +55,7 @@ def test_no_cache_write_surcharge_still_bills_initial_input():
   # The configuration of gpt-5.4 declares a cache write price of zero.
   price = resolve_pricing("gpt_5_4")
   usage = dict(
-      n_calls=2,
+      model_calls=2,
       prefix_billed=2_000_000,
       conv_billed=0,
       output_tokens=0,

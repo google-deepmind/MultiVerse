@@ -190,10 +190,10 @@ def cost_of(
 ) -> float:
   """USD cost for one task's simulated token usage."""
   out_cost = sim["output_tokens"] / 1e6 * price["output"]
-  if use_cache and sim["n_calls"] > 0:
+  if use_cache and sim["model_calls"] > 0:
     # Fixed prefix: written once, read on every subsequent call.
-    write = sim["prefix_billed"] / sim["n_calls"]  # one prefix
-    reads = sim["prefix_billed"] - write  # (n_calls-1) prefixes
+    write = sim["prefix_billed"] / sim["model_calls"]  # one prefix
+    reads = sim["prefix_billed"] - write  # (model_calls-1) prefixes
     prefix_cost = (
         write / 1e6 * price["cache_write"] + reads / 1e6 * price["cache_read"]
     )
@@ -475,23 +475,23 @@ def main() -> None:
     shown = sorted(rows, key=lambda r: r["index"])
     print(f"  All {len(shown)} tasks:")
   print(
-      f"    {'index':>5}  {'task_id':<40} {'calls':>5} {'in_tok':>10} "
+      f"    {'index':>5}  {'task_id':<40} {'model calls':>11} {'in_tok':>10} "
       f"{'out_tok':>9} {'cost':>9}"
   )
   for r in shown:
     print(
-        f"    {r['index']:>5}  {str(r['task_id'])[:40]:<40} {r['n_calls']:>5} "
-        f"{r['input_tokens']:>10,d} {r['output_tokens']:>9,d} "
-        f"${r['cost']:>8,.3f}"
+        f"    {r['index']:>5}  {str(r['task_id'])[:40]:<40}"
+        f" {r['model_calls']:>11} {r['input_tokens']:>10,d}"
+        f" {r['output_tokens']:>9,d} ${r['cost']:>8,.3f}"
     )
-  t_calls = sum(r["n_calls"] for r in shown)
+  total_model_calls = sum(r["model_calls"] for r in shown)
   t_in = sum(r["input_tokens"] for r in shown)
   t_out = sum(r["output_tokens"] for r in shown)
   t_cost = sum(r["cost"] for r in shown)
   print(f"    {'-' * 80}")
   print(
-      f"    {'':>5}  {f'TOTAL ({len(shown)} tasks)':<40} {t_calls:>5,d} "
-      f"{t_in:>10,d} {t_out:>9,d} ${t_cost:>8,.2f}"
+      f"    {'':>5}  {f'TOTAL ({len(shown)} tasks)':<40}"
+      f" {total_model_calls:>11,d} {t_in:>10,d} {t_out:>9,d} ${t_cost:>8,.2f}"
   )
   print("=" * 72)
 

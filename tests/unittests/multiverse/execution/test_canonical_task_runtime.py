@@ -266,7 +266,25 @@ def test_gold_reporting_and_scheduler_identity_use_task_fields(
     path.write_text(json.dumps(task))
     assert _sample_identity(str(path), 7) == ("schema-fixture", 7)
   assert estimates[0] == estimates[1]
-  assert estimates[1]["api_calls"] == "1"
+  assert estimates[1]["model_calls"] == 1
+  assert estimates[1]["tool_calls"] == 0
+
+
+def test_parallel_gold_tool_calls_share_one_model_call():
+  _, task = _tasks(False, False)
+  task["gold_trajectories"] = [{
+      "steps": [
+          {"function_call": {"name": name, "arguments": {}}}
+          for name in ("slick_read", "clock_read", "gridwell_mail_search")
+      ],
+  }]
+
+  estimate = simulate_trajectory(
+      task, count=len, system_text="system", schema_json="[]"
+  )
+
+  assert estimate["model_calls"] == 1
+  assert estimate["tool_calls"] == 3
 
 
 def test_canary_remains_part_of_generic_task_identity():

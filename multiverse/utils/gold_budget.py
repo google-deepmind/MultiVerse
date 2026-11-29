@@ -144,6 +144,8 @@ def simulate_trajectory(
   serves a recording dry-pass and the real counting pass.
 
   Billing model:
+    - model_calls counts simulated agent model requests. tool_calls counts
+      individual calls to MultiVerse tools in the saved steps.
     - Each LLM call is billed `prefix + conv` where `prefix` is the fixed
       prefix (system prompt + tool schemas + harness overhead) and `conv` is
       the running token size of everything after it.
@@ -164,14 +166,15 @@ def simulate_trajectory(
   conv_billed = 0  # sum of post-prefix context across all calls
   output = 0  # model output tokens (thinking + tool calls + agent text)
   thinking = 0  # subset of `output` that is `thought`-step content
-  n_calls = 0
+  model_calls = 0
+  tool_calls = 0
   pending_thought = 0  # thinking awaiting attribution to its model turn
 
   def bill_call():
-    nonlocal prefix_billed, conv_billed, n_calls
+    nonlocal prefix_billed, conv_billed, model_calls
     prefix_billed += prefix
     conv_billed += conv
-    n_calls += 1
+    model_calls += 1
 
   def emit(out_tokens: int):
     """Record model output: bill it and keep it in the growing context."""
@@ -226,6 +229,7 @@ def simulate_trajectory(
       turn_out = pending_thought  # thinking that led to these calls
       pending_thought = 0
       while i < len(steps) and "function_call" in steps[i]:
+        tool_calls += 1
         turn_out += _fc_tokens(steps[i]["function_call"], count)
         i += 1
       emit(turn_out)
@@ -242,12 +246,12 @@ def simulate_trajectory(
   flush_thought()  # trailing thinking, if any
 
   return {
-      "n_calls": n_calls,
+      "model_calls": model_calls,
       "prefix_billed": prefix_billed,
       "conv_billed": conv_billed,
       "input_tokens": prefix_billed + conv_billed,
       "output_tokens": output,
       "thinking_tokens": thinking,
       "step_count": gold.get("step_count"),
-      "api_calls": gold.get("tool_call_count"),
+      "tool_calls": tool_calls,
   }
