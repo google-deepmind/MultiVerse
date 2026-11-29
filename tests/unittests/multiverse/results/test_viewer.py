@@ -201,6 +201,8 @@ class TestLazyResultLoading(unittest.TestCase):
             {
                 "type": "ai",
                 "data": {"content": ""},
+            },
+            {
                 "tool_call_results": [
                     {
                         "name": "mail_read",
@@ -235,6 +237,23 @@ class TestLazyResultLoading(unittest.TestCase):
         "eval_name": "eval",
         "sample_index": {s["sample_id"]: s for s in data["samples"]},
     }
+
+  def test_assertion_verdict_when_trajectory_ends_with_a_message(self):
+    last_message = {
+        "type": "ai",
+        "data": {"content": "Done"},
+        "final_assertion_passed": False,
+        "time_taken": "00:45 minutes",
+    }
+    for verdict in (True, False, None):
+      with self.subTest(verdict=verdict):
+        self.write_result(
+            "00001_first", trajectory=[last_message], final_assertion_verdict=verdict
+        )
+        data = v.load_eval_data(self.eval_dir)
+        model = data["samples"][0]["models"]["model"]
+        self.assertIs(model["success"], verdict)
+        self.assertIsNone(model["time_taken"])
 
   def test_summary_does_not_materialize_large_json_fields(self):
     path, original = self.write_result("00001_first")
@@ -392,7 +411,7 @@ class TestLazyResultLoading(unittest.TestCase):
 
   def test_previous_summary_schema_is_ignored_with_matching_signature(self):
     cache_path, signature = v._summary_cache_info(self.eval_dir)
-    with mock.patch.object(v, "_SUMMARY_CACHE_VERSION", 4):
+    with mock.patch.object(v, "_SUMMARY_CACHE_VERSION", 5):
       v._write_cached_summary(cache_path, signature, {"obsolete": True})
     self.assertIsNone(v._read_cached_summary(cache_path, signature))
 

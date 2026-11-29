@@ -178,7 +178,11 @@ TRAJECTORY_FIELDS = (
     *(
         f"verifier_{verifier}_{suffix}"
         for verifier in VERIFIERS
-        for suffix in ("verdict", "output_text", "majority_vote_verdict_representer")
+        for suffix in (
+            "verdict",
+            "output_text",
+            "majority_vote_verdict_representer",
+        )
     ),
 )
 # The fields of a trajectory message that are kept, by message type. A model
@@ -311,6 +315,12 @@ def _archive_vote_error(
 ) -> str | None:
   """Check the recorded voters and the evidence behind each scored verdict."""
   dimensions = [dim for dim in VERIFIERS if checks[dim] != NOT_APPLICABLE]
+  for dim in VERIFIERS:
+    if dim not in dimensions and any(
+        record.get(f"verifier_{dim}_{suffix}") is not None
+        for suffix in ("output_text", "majority_vote_verdict_representer")
+    ):
+      return f"{dim} does not apply but has verifier evidence"
   for dim in dimensions:
     count = verifier_vote_count(record, dim)
     if count != required:
@@ -330,7 +340,8 @@ def _archive_vote_error(
     for dim in dimensions:
       ballot = vote[dim]
       if not isinstance(ballot, dict) or set(ballot) != {
-          "verdict", "output_text"
+          "verdict",
+          "output_text",
       }:
         return f"vote {ordinal} of {dim} must contain verdict and output_text"
       text = ballot["output_text"]

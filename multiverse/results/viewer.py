@@ -88,7 +88,7 @@ _data_cache_lock = threading.Lock()
 
 # Cache only small metadata on disk; trajectories and DB snapshots remain in
 # their original result files and are read only for a selected sample.
-_SUMMARY_CACHE_VERSION = 5
+_SUMMARY_CACHE_VERSION = 6
 # What a result file says about its task, shown above the trajectories: the
 # query, the expected approach, and the user goals of a multi-turn task with
 # the information only the simulated user knows, as one text.
@@ -111,6 +111,7 @@ _SUMMARY_ROOT_FIELDS = frozenset({
     'termination_error',
     'termination_reason',
     'setup_errors',
+    'final_assertion_verdict',
     'verifier_votes',
     *(f'verifier_{dim}_majority_vote_verdict_representer' for dim in VERIFIER_DIMS),
 })
@@ -2173,7 +2174,8 @@ def load_eval_data(base_dir, summary_frame=None):
       # Check execution success from JSON
       # Sometimes logs are inside a list or dict
       logs = content.get('trajectory', [])
-      success = False
+      root_verdict = content.get('final_assertion_verdict')
+      success = root_verdict if isinstance(root_verdict, bool) else None
       time_taken = None
       # The engine records the number of agent turns. Counting `human`
       # entries instead gives one too many for a multi-turn case, whose
@@ -2193,13 +2195,12 @@ def load_eval_data(base_dir, summary_frame=None):
             else 0
         )
 
-      # Try to find execution result in logs or root
-      # The final execution record holds "final_assertion_passed".
-      if isinstance(logs, list) and len(logs) > 0:
+      if isinstance(logs, list) and logs:
         last_entry = logs[-1]
-        if isinstance(last_entry, dict):
-          if 'final_assertion_passed' in last_entry:
-            success = last_entry['final_assertion_passed']
+        if isinstance(last_entry, dict) and 'type' not in last_entry:
+          assertion_passed = last_entry.get('final_assertion_passed')
+          if isinstance(assertion_passed, bool):
+            success = assertion_passed
           time_taken = last_entry.get('time_taken')
 
       model_entry = {
