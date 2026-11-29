@@ -25,9 +25,9 @@ function formatDuration(seconds) {
   return hours > 0 ? `${hours} h ${minutes % 60} min` : `${minutes} min`;
 }
 
-// A time of day with its date, in the reader's time zone: "Nov 29, 10:01".
+// A time of day with its date, in 24 hours and the reader's time zone: "Nov 29, 18:26".
 function formatTime(date) {
-  return date.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return date.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 }
 
 export default function StickyControls({
@@ -258,7 +258,7 @@ export default function StickyControls({
             >
               {estimates.length > 1 && `${run.split('/')[0]}: `}
               {startedAt && `Started ${formatTime(new Date(startedAt))} · `}
-              About {formatDuration(seconds)} left in total · Ends about {formatTime(new Date(Date.now() + seconds * 1000))}
+              About {formatDuration(seconds)} left in total · Ends around {formatTime(new Date(Date.now() + seconds * 1000))}
             </span>
           ))}
         </span>
