@@ -176,8 +176,15 @@ on the pull request, and a maintainer can reopen it.
 the maintainers can confirm that the submitted model belongs to the
 submitter: for example, when the Hugging Face account or organization that
 publishes the model matches the GitHub account that opened the pull request.
-When this is not clear, a maintainer asks for evidence on the pull request and
-merges it only once the evidence is given.
+When this is not clear, a maintainer asks on the pull request for information
+that connects your GitHub account to the organization that publishes the
+model: for example, your public membership of that organization on Hugging
+Face or GitHub, or a LinkedIn profile or institutional homepage that shows
+your affiliation and links to your GitHub account, or that your GitHub profile
+links to. Information you would rather not post on the pull request can be
+sent to multiverse.benchmark@gmail.com with the number of the pull request. It
+is used only to confirm the submission. The pull request is merged only once
+the maintainers can confirm the match.
 
 An account that abuses the submission process, for example by repeatedly
 opening pull requests that the limit closes or by submitting a model that is
