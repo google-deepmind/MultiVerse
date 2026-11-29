@@ -470,7 +470,12 @@ def _resolve_sample_dir(base_dir):
   return resolved
 
 
-def _gold_to_chat_logs(gold):
+def _is_agent_message(step):
+  """Whether a gold step is a text message of the agent."""
+  return 'text' in step and step['text'].get('role') == 'AGENT'
+
+
+def _gold_to_chat_logs(gold, multiturn=False):
   """Adapt gold trajectory steps into ChatView's `logs` shape.
 
   Mirrors how model `model_logs` are consumed: human/ai/system entries, plus a
@@ -479,6 +484,18 @@ def _gold_to_chat_logs(gold):
   steps are matched to their later function_call_response by name (FIFO).
   Explicit assistant_message_id groups keep text and its calls in one bubble;
   steps without that id are rendered one at a time.
+
+  A gold trajectory is an agent run under an annotator's guidance, and the
+  annotator's hints are `hint` entries. A hint is a text step without the
+  role AGENT after the query or the agent's first step, except a USER step of
+  a multi-turn task right after a message of the agent: that is the user's
+  reply. The user speaks only when the agent ends its turn with a message, so
+  a USER step after a tool response is a hint, as is every later USER step of
+  a single-turn task.
+
+  Args:
+    gold: The gold trajectory, with its `steps`.
+    multiturn: Whether the task has a simulated user who replies.
   """
   logs = []
   responses = []
@@ -500,18 +517,10 @@ def _gold_to_chat_logs(gold):
     pending.append({'id': cid, 'name': name})
     return {'id': cid, 'name': name, 'args': fc.get('arguments', {})}
 
-  # A step role is only USER/AGENT/UNSPECIFIED_ROLE, and the message taxonomy
-  # of the execution logs is system/human/ai/tool: there is no first-class
-  # "mid-run instruction" type. Unset role is overloaded: it's the system
-  # prompt when it leads, but an externally authored instruction injected to
-  # the agent once the conversation has started. Map the former to `system`
-  # and the latter to `human` (input delivered to the agent) so it isn't
-  # mislabeled as a second System Prompt.
-  # The mid-trajectory instruction is an annotator hint steering the agent, not
-  # a user-simulator utterance — they're both `human` bubbles and otherwise
-  # indistinguishable, so we prefix the hint with `[HINT] ` to disambiguate.
-  hint_prefix = '[HINT] '
-  conversation_started = False
+  # A step role is only USER/AGENT/UNSPECIFIED_ROLE. Before the query and the
+  # agent's first step, an unset role is the system prompt and USER is the
+  # system prompt or the query, both shown as they were given.
+  started = False
   for index, step in enumerate(steps):
     if index in grouped_calls:
       continue
@@ -526,34 +535,38 @@ def _gold_to_chat_logs(gold):
               ],
           },
       })
-      conversation_started = True
+      started = True
       continue
     if 'text' in step:
       t = step['text']
       content = t.get('content', '')
       role = t.get('role')
-      if role == 'USER':
-        logs.append({'type': 'human', 'data': {'content': content}})
-        conversation_started = True
-      elif role == 'AGENT':
+      if role == 'AGENT':
         logs.append(
             {'type': 'ai', 'data': {'content': content, 'tool_calls': []}}
         )
-        conversation_started = True
+        started = True
+      elif not started:
+        if role == 'USER':
+          logs.append({'type': 'human', 'data': {'content': content}})
+          started = content.lstrip().startswith('USER_QUERY')
+        else:
+          logs.append({'type': 'system', 'data': {'content': content}})
       elif (
-          not conversation_started
-      ):  # leading UNSPECIFIED_ROLE -> system prompt
-        logs.append({'type': 'system', 'data': {'content': content}})
-      else:  # mid-trajectory annotator hint, not a system prompt or user turn
-        logs.append(
-            {'type': 'human', 'data': {'content': hint_prefix + content}}
-        )
+          role == 'USER'
+          and multiturn
+          and index > 0
+          and _is_agent_message(steps[index - 1])
+      ):
+        logs.append({'type': 'human', 'data': {'content': content}})
+      else:
+        logs.append({'type': 'hint', 'data': {'content': content}})
     elif 'thought' in step:
       content = step['thought'].get('content', '')
       logs.append(
           {'type': 'ai', 'data': {'content': content, 'tool_calls': []}}
       )
-      conversation_started = True
+      started = True
     elif 'code' in step:
       c = step['code']
       body = '```python\n' + (c.get('code') or '') + '\n```'
@@ -561,7 +574,7 @@ def _gold_to_chat_logs(gold):
       if out:
         body += '\n\n**Output:**\n```\n' + out + '\n```'
       logs.append({'type': 'ai', 'data': {'content': body, 'tool_calls': []}})
-      conversation_started = True
+      started = True
     elif 'function_call' in step:
       fc = step['function_call']
       logs.append({
@@ -571,7 +584,7 @@ def _gold_to_chat_logs(gold):
               'tool_calls': [make_call(fc)],
           },
       })
-      conversation_started = True
+      started = True
     elif 'function_call_response' in step:
       fr = step['function_call_response']
       name = fr.get('name', '')
@@ -617,8 +630,9 @@ def _load_gold_for_sample(sample_id):
     if not golds:
       return None
     gold = golds[0]
+    multiturn = sample_is_multiturn(data.get('user_simulation_metadata'))
     return {
-        'logs': _gold_to_chat_logs(gold),
+        'logs': _gold_to_chat_logs(gold, multiturn=multiturn),
         'tool_call_count': gold.get('tool_call_count'),
         'step_count': gold.get('step_count'),
     }

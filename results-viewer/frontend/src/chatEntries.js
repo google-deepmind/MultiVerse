@@ -22,6 +22,7 @@ const RUN_ABORTED_MARK = '[run aborted]';
 // the run recorded them. Each is { kind, entry }, where kind is one of:
 //   system_prompt  a system entry before the first model message
 //   human, ai      a user message or a model message
+//   hint           a hint of the annotator who guided a gold trajectory
 //   run_aborted    the reason the run stopped, with the mark removed in `text`
 //   system_note    any other system entry after the conversation began
 // The reason a run stopped stays where the run recorded it, after the last
@@ -50,8 +51,8 @@ export function chatEntries(logs) {
       } else {
         shown.push({ kind: modelHasAnswered ? 'system_note' : 'system_prompt', entry });
       }
-    } else if (entry.type === 'human') {
-      shown.push({ kind: 'human', entry });
+    } else if (entry.type === 'human' || entry.type === 'hint') {
+      shown.push({ kind: entry.type, entry });
     } else if (entry.type === 'ai') {
       modelHasAnswered = true;
       shown.push({ kind: 'ai', entry });

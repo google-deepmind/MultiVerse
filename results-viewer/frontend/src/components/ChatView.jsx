@@ -91,6 +91,15 @@ export default function ChatView({ logs }) {
               <div className="md-content" dangerouslySetInnerHTML={{ __html: msg.renderedContent }} />
             </div>
           );
+        } else if (msg.type === 'hint') {
+          // Given to the agent by the annotator who guided the gold
+          // trajectory; not a message of the user.
+          return (
+            <div key={idx} className="chat-msg msg-hint" role="note">
+              <div className="msg-hint-label">Annotator hint</div>
+              <div className="md-content" dangerouslySetInnerHTML={{ __html: msg.renderedContent }} />
+            </div>
+          );
         } else if (msg.type === 'ai') {
           return (
             <div key={idx} className="chat-msg msg-model">

@@ -776,15 +776,54 @@ class TestGoldToChatLogs(unittest.TestCase):
     types = [e["type"] for e in logs]
     self.assertEqual(types.count("system"), 1)
     self.assertEqual(logs[0]["type"], "system")
-    # The mid-trajectory unset-role instruction renders as a human bubble,
-    # prefixed with `[HINT] ` to set it apart from user-simulator messages.
-    injected = [
-        e
-        for e in logs
-        if e["data"].get("content") == "[HINT] double-check values"
+    # The mid-trajectory unset-role instruction is a hint of the annotator.
+    self.assertEqual(
+        logs[-1], {"type": "hint", "data": {"content": "double-check values"}}
+    )
+
+  def _text_types(self, steps, multiturn):
+    logs = v._gold_to_chat_logs({"steps": steps}, multiturn=multiturn)
+    return [
+        (e["type"], e["data"]["content"]) for e in logs if e["data"]["content"]
     ]
-    self.assertEqual(len(injected), 1)
-    self.assertEqual(injected[0]["type"], "human")
+
+  def test_user_step_after_a_tool_response_is_a_hint(self):
+    steps = [
+        {"text": {"content": "USER_QUERY:\nreply", "role": "USER"}},
+        {"function_call": {"name": "f", "arguments": {}}},
+        {"function_call_response": {"name": "f", "arguments": {"result": 1}}},
+        {"text": {"content": "tag the requester", "role": "USER"}},
+    ]
+    for multiturn in (False, True):
+      with self.subTest(multiturn=multiturn):
+        self.assertEqual(
+            self._text_types(steps, multiturn),
+            [("human", "USER_QUERY:\nreply"), ("hint", "tag the requester")],
+        )
+
+  def test_user_step_after_the_query_is_a_hint(self):
+    steps = [
+        {"text": {"content": "USER_QUERY:\nreply", "role": "USER"}},
+        {"text": {"content": "re-read the instructions", "role": "USER"}},
+        {"function_call": {"name": "f", "arguments": {}}},
+    ]
+    self.assertEqual(
+        self._text_types(steps, multiturn=True)[1],
+        ("hint", "re-read the instructions"),
+    )
+
+  def test_user_step_after_an_agent_message_is_a_reply_only_in_multi_turn(self):
+    steps = [
+        {"text": {"content": "USER_QUERY:\nbook it", "role": "USER"}},
+        {"text": {"content": "Which time?", "role": "AGENT"}},
+        {"text": {"content": "6:30pm", "role": "USER"}},
+    ]
+    self.assertEqual(
+        self._text_types(steps, multiturn=True)[-1], ("human", "6:30pm")
+    )
+    self.assertEqual(
+        self._text_types(steps, multiturn=False)[-1], ("hint", "6:30pm")
+    )
 
   def test_no_responses_means_no_carrier(self):
     gold = {"steps": [{"text": {"content": "hi", "role": "USER"}}]}

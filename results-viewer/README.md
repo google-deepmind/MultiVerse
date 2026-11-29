@@ -69,6 +69,10 @@ by a model other than the default of `multiverse eval`, or when the runs shown
 were scored by different models. Clicking "Result explorer" at the top returns
 to the sample list.
 
+A gold trajectory was produced by running an agent under an annotator's
+guidance. The annotator's hints in it are marked "Annotator hint", apart from
+the user's messages.
+
 The committed frontend assets are ready to serve; Node.js is only needed when
 editing the frontend. `--regenerate` forces each run's CSV summary to rebuild.
 

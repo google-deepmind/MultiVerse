@@ -58,3 +58,9 @@ test('entries the chat view does not show, and a missing trajectory, give no ent
   assert.deepEqual(kinds([tool('{}'), summary, null]), []);
   assert.deepEqual(kinds(undefined), []);
 });
+
+test('a hint of the annotator is its own kind, in the order it was given', () => {
+  const hint = content => ({ type: 'hint', data: { content } });
+  assert.deepEqual(kinds([human('USER_QUERY: reply'), ai('Looking.'), hint('Tag the requester.'), ai('Done.')]),
+    ['human', 'ai', 'hint', 'ai']);
+});
