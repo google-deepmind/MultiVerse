@@ -264,8 +264,9 @@ main.has-detail .list-panel { flex-basis: clamp(300px, 28%, 400px); padding: 16p
 .tool-call { font-size: 13px; background: #10191c; border-color: var(--border); border-radius: 7px; }
 .tool-header, .tool-response-header { background: #213035; border-color: var(--border); padding: 9px 10px; font-size: 13px; }
 /* Arguments and responses wrap, so a long line reads without scrolling, and a
-   long one scrolls within a fixed height. */
+   long one scrolls within a fixed height: half as high for the arguments. */
 .tool-args, .tool-response { font-size: 13px; line-height: 1.55; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: hidden; max-height: 420px; overflow-y: auto; }
+.tool-args { max-height: 210px; }
 /* Code in a message is set as the tool calls are. */
 .md-content pre { font-size: 13px; line-height: 1.55; }
 .md-content pre, .md-content pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
