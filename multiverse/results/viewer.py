@@ -95,7 +95,7 @@ _TASK_TEXT_FIELDS = ('query', 'case_description', 'multiturn_info')
 _SUMMARY_ROOT_FIELDS = frozenset({
     *_TASK_TEXT_FIELDS,
     'model_name',
-    'available_apis',
+    'available_services',
     'environment_config',
     'developer_instructions',
     'number_of_steps',
@@ -1238,17 +1238,17 @@ def get_tool_call_analytics():
     by_api = {}
     by_model = {}  # model_name -> count
     # Collect all known API names across all samples
-    all_apis = set()
+    all_service_names = set()
 
     for sample in full_data['samples']:
       for model_name, model_data in sample['models'].items():
-        all_apis.update(model_data.get('available_apis') or [])
+        all_service_names.update(model_data.get('available_services') or [])
 
     for sample in full_data['samples']:
       for model_name, model_data in sample['models'].items():
         for fc in _summary_tool_call_results(model_data):
           name = fc.get('name', 'unknown')
-          api = _resolve_api(name, all_apis)
+          api = _resolve_api(name, all_service_names)
           if api not in by_api:
             by_api[api] = {}
           if name not in by_api[api]:
@@ -1275,11 +1275,11 @@ def get_tool_success_analytics():
   try:
     full_data = get_fresh_data()
     csv_summary = full_data.get('csv_summary', {})
-    all_apis = set()
+    all_service_names = set()
 
     for sample in full_data['samples']:
       for model_data in sample['models'].values():
-        all_apis.update(model_data.get('available_apis') or [])
+        all_service_names.update(model_data.get('available_services') or [])
 
     per_tool = {}  # api -> { tool -> { model -> { pass, total } } }
     per_api = {}  # api -> { model -> { pass, total } }
@@ -1310,11 +1310,11 @@ def get_tool_success_analytics():
         for fc in _summary_tool_call_results(model_data):
           name = fc.get('name', 'unknown')
           tools_used.add(name)
-          apis_used.add(_resolve_api(name, all_apis))
+          apis_used.add(_resolve_api(name, all_service_names))
 
         # Per-tool counts
         for tool_name in tools_used:
-          api = _resolve_api(tool_name, all_apis)
+          api = _resolve_api(tool_name, all_service_names)
           if api not in per_tool:
             per_tool[api] = {}
           if tool_name not in per_tool[api]:
@@ -2093,19 +2093,18 @@ def load_eval_data(base_dir, summary_frame=None):
       # already stripped by latest_results_in_dir.
       sample_id = view_sample_id
 
-      # Extract actually-used tool APIs from tool call names in logs
-      available_apis = [
-          api.lower() for api in content.get('available_apis') or [] if api
-      ]
+      # Resolve used services from the tool names in the trajectory.
+      service_names = content.get('available_services') or []
       environment = normalize_task(
           {'environment_config': content.get('environment_config', {})}
       )['environment_config']
-      connectors = [
-          t.get('connector', '').lower()
-          for t in environment.get('available_services', [])
-          if t.get('connector')
+      service_records = environment.get('available_services', [])
+      service_names = [name.lower() for name in service_names if name] or [
+          record['connector'].lower()
+          for record in service_records
+          if record.get('connector')
       ]
-      known_apis = set(available_apis or connectors)
+      known_services = set(service_names)
 
       # Collect tool call names from logs
       called_tool_names = set()
@@ -2117,11 +2116,11 @@ def load_eval_data(base_dir, summary_frame=None):
             if name:
               called_tool_names.add(name.lower())
 
-      # Match tool call names against known API prefixes
-      if called_tool_names and known_apis:
+      # Match tool names against service prefixes.
+      if called_tool_names and known_services:
         tool_apis = sorted(
             api
-            for api in known_apis
+            for api in known_services
             if any(name.startswith(api + '_') for name in called_tool_names)
         )
       elif called_tool_names:
@@ -2237,7 +2236,7 @@ def load_eval_data(base_dir, summary_frame=None):
           # engine.
           'termination_reason': content.get('termination_reason'),
           'tool_apis': tool_apis,
-          'available_apis': content.get('available_apis') or [],
+          'available_services': service_names,
       }
 
       model_entry.update(_termination_display_fields(content))

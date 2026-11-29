@@ -164,7 +164,7 @@ class TaskRuntimePreparer:
           json.loads(reference_db_diff) if reference_db_diff else {}
       )
 
-      evaluation_data["available_apis"] = modules
+      evaluation_data["available_services"] = modules
 
       # Check if thinking was used based on model configuration
       model_info = get_model_configuration(self.model_name)

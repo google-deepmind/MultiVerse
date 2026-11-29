@@ -90,13 +90,13 @@ export default function StickyControls({
     disabled: taskSettingCounts[key] === 0 && !activeTaskSettingFilters.has(key),
   }));
 
-  // Tool APIs: disable if no rows use it or all rows use it
+  // Disable a service if selecting it would show all rows or none.
   const toolApiItems = allToolApis.map(api => {
     const usesApi = s => Object.values(s.models).some(m => (m.tool_apis || []).includes(api));
     const anyUse = N > 0 && allData.some(usesApi);
     const allUse = N > 0 && allData.every(usesApi);
-    if (!anyUse) return { key: api, label: api, disabled: !activeToolApiFilters.has(api), tooltip: 'No rows use this tool' };
-    if (allUse)  return { key: api, label: api, disabled: !activeToolApiFilters.has(api), tooltip: 'All rows use this tool' };
+    if (!anyUse) return { key: api, label: api, disabled: !activeToolApiFilters.has(api), tooltip: 'No rows use this service' };
+    if (allUse)  return { key: api, label: api, disabled: !activeToolApiFilters.has(api), tooltip: 'All rows use this service' };
     return { key: api, label: api };
   });
 
@@ -214,7 +214,7 @@ export default function StickyControls({
 
         <DropdownFilter
           id="toolapi-filter-dropdown"
-          label="Tools"
+          label="Services used"
           items={toolApiItems}
           activeItems={activeToolApiFilters}
           onToggle={toggleToolApiFilter}

@@ -129,6 +129,7 @@ def test_canary_does_not_change_model_inputs(
   assert results[0] == results[1]
   assert results[1]["sample_id"] == "schema-fixture"
   assert results[1]["reference_response"] == "Done"
+  assert results[1]["available_services"] == ["slick"]
   assert results[1]["assertion_code"] == "assert final"
   assert results[1]["gold_diff"] == {"message": "sent"}
   assert CANARY not in json.dumps([runtimes, results])

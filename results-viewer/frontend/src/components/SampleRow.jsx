@@ -154,7 +154,7 @@ export default function SampleRow({ sample, visibleModels, csvData, modelsMeta, 
     );
   });
 
-  // Tool API tags
+  // Services used by each visible model
   const visibleModelNames = models.filter(m => sample.models[m]);
   const totalVisible = visibleModelNames.length;
   const toolApiCounts = {};

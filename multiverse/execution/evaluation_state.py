@@ -50,7 +50,7 @@ evaluation_data = {
     "verifier_final_response_result": None,
     "verifier_final_response_error": None,
     "query": None,
-    "available_apis": None,
+    "available_services": None,
     "sample_id": None,
     # Machine-readable skip authority captured from a trusted exception or
     # provider/control envelope while its type is still available.

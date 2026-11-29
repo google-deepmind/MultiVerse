@@ -72,9 +72,11 @@ The [task schema](task-schema.md) uses one name for every field: `task_id`,
 `setup_code`, `assertion_code`, `gold_db_diff`, `reference_response` and
 `tool_call_count` are the names to use in task JSON and in code. A result file
 copies some of them under names of its own (`case_description` for
-`expected_outcome`, `available_apis` for `available_services`, `gold_diff` for
-`gold_db_diff`); the [result files guide](result-files.md#a-result-file) lists
-them. `tool_call_count` is a string field.
+`expected_outcome` and `gold_diff` for `gold_db_diff`). The result field
+`available_services` contains lowercase connector names. The task field
+`environment_config.available_services` contains records with a `connector` key.
+The [result files guide](result-files.md#a-result-file) lists the result fields.
+`tool_call_count` is a string field.
 
 The [`Connector`](task-schema.md#connector) and
 [`TaskCategory`](task-schema.md#taskcategory) enums list the values that the

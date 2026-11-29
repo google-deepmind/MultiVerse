@@ -181,7 +181,7 @@ class TestLazyResultLoading(unittest.TestCase):
     content = {
         "query": "Read the message",
         "model_name": "model",
-        "available_apis": ["mail"],
+        "available_services": ["mail"],
         "trajectory": [
             {"type": "human", "data": {"content": "Read the message"}},
             {
@@ -254,6 +254,30 @@ class TestLazyResultLoading(unittest.TestCase):
     )
     with open(path) as source:
       self.assertEqual(json.load(source), original)
+
+  def test_service_filters_use_called_connectors_from_either_shape(self):
+    for index, names in enumerate((["mail", "drive"], [])):
+      self.write_result(
+          f"0000{index}_example",
+          available_services=names,
+          environment_config={
+              "available_services": [
+                  {"connector": "MAIL"},
+                  {"connector": "CLOCK"},
+              ]
+          },
+      )
+    models = [
+        sample["models"]["model"]
+        for sample in v.load_eval_data(self.eval_dir)["samples"]
+    ]
+    self.assertEqual(len(models), 2)
+    self.assertEqual(
+        [m["available_services"] for m in models],
+        [["mail", "drive"], ["mail", "clock"]],
+    )
+    for model in models:
+      self.assertEqual(model["tool_apis"], ["mail"])
 
   def test_turns_are_the_recorded_number_not_a_count_of_user_entries(self):
     # A multi-turn trajectory ends with the empty user entry of the finished

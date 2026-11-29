@@ -109,7 +109,7 @@ version of the format described here (currently `1`).
 | `multiturn_info` | The user goals of a multi-turn task as text; empty for a single-turn task |
 | `developer_instructions`, `developer_instruction_text` | The developer instructions with their rubrics, and their text; `null` for a task without them |
 | `case_description` | The expected outcome of the task |
-| `available_apis` | The services connected to the task |
+| `available_services` | Lowercase connector names, such as `["gridwell_mail", "slick"]` |
 | `rubrics`, `assertion_code`, `reference_response`, `gold_diff` | What the verifiers check against: the rubrics by verifier, the final assertions, the reference final response (empty when the task has none) and the reference database changes |
 | **The run** | |
 | `trajectory` | The trajectory. See below |
