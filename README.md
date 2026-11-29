@@ -757,14 +757,15 @@ rebuilt once a maintainer merges it.
 **Before you submit.** A maintainer reviews every submission by hand, so the
 leaderboard takes at most one submission pull request per GitHub account, and
 one per model, in any seven days; a pull request that comes sooner is closed
-automatically. A submission is merged only when the maintainers can confirm
-that the submitted model is the submitter's own, so the token that
-`multiverse submit --publish` uses should belong to a GitHub account that is
-clearly connected to you or your organization, not a throwaway one. An account
-that abuses the
-submission process can be permanently blocked from submitting. The
-[submission guide](docs/leaderboard-submission.md#submission-limits-and-ownership)
-gives the details.
+automatically. Anyone can submit a publicly available model, also one they did
+not develop; a model that is not publicly available must be the submitter's
+own. A submission is merged only when the maintainers can confirm who the
+submitter is, so the token that `multiverse submit --publish` uses should
+belong to a GitHub account that is clearly connected to you or your
+organization, not a throwaway one. An account that abuses the submission
+process can be permanently blocked from submitting. The
+[submission guide](docs/leaderboard-submission.md#submission-rules) gives the
+details.
 
 **1. Evaluate the four task settings.** Run them with the default user
 simulator, verifier, and limit on model calls, and with no uncommitted change

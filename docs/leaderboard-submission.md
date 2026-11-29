@@ -142,9 +142,9 @@ result as a comment. A maintainer then merges it, and the leaderboard is
 rebuilt with the new entry and its trajectories. To correct an entry, run the
 command with `--publish` again: the new pull request replaces both files.
 
-## Submission limits and ownership
+## Submission rules
 
-A maintainer reviews every submission by hand before it is merged. Two rules
+A maintainer reviews every submission by hand before it is merged. These rules
 keep this review possible.
 
 **At most one submission pull request per GitHub account, and one per model,
@@ -172,29 +172,37 @@ request replaces them, and they are closed. A correction of an entry that is
 already merged is a new submission: if the rule closes it, say so in a comment
 on the pull request, and a maintainer can reopen it.
 
-**The model must be the submitter's own.** A submission is merged only when
-the maintainers can confirm that the submitted model belongs to the
-submitter: for example, when the Hugging Face account or organization that
-publishes the model matches the GitHub account that opened the pull request.
-That account is the owner of the token that `multiverse submit --publish` uses
+**Anyone can submit a publicly available model.** A model is publicly
+available when anyone can download its weights or call it through a public
+API. You can submit results for such a model also when you did not develop
+it: the score file names the developer (`--model_developer`) and the submitter
+(`--submitter`) separately. A model that is not publicly available, such as an
+unreleased checkpoint, must be the submitter's own: for example, the Hugging
+Face account or organization that publishes the model matches the GitHub
+account that opened the pull request.
+
+**The submitter must be identifiable.** The GitHub account that opens the pull
+request is the owner of the token that `multiverse submit --publish` uses
 (from `GITHUB_TOKEN`, `GH_TOKEN`, `.env`, or the logged-in GitHub CLI), not the
 `--submitter` name. Use a token of an account that is clearly connected to you
 or your organization, such as one whose profile shows your name and
-affiliation, not a throwaway account: the maintainers cannot connect a
-throwaway account to the model, so the submission waits for the identification
-below. When the connection is not clear, a maintainer asks on the pull request
-for information that connects your GitHub account to the organization that publishes the
-model: for example, your public membership of that organization on Hugging
-Face or GitHub, or a LinkedIn profile or institutional homepage that shows
-your affiliation and links to your GitHub account, or that your GitHub profile
-links to. Information you would rather not post on the pull request can be
-sent to multiverse.benchmark@gmail.com with the number of the pull request. It
-is used only to confirm the submission. The pull request is merged only once
-the maintainers can confirm the match.
+affiliation, not a throwaway account. A submission is merged only when the
+maintainers can confirm who the submitter is, that the `--submitter` name is
+theirs, and, for a model that is not publicly available, that the model is
+theirs. When this is not clear from the account, a maintainer asks on the pull
+request for information that connects your GitHub account to you and your
+organization: for example, your public membership of an organization on
+Hugging Face or GitHub, or a LinkedIn profile or institutional homepage that
+shows your affiliation and links to your GitHub account, or that your GitHub
+profile links to. Information you would rather not post on the pull request
+can be sent to multiverse.benchmark@gmail.com with the number of the pull
+request. It is used only to confirm the submission. The pull request is merged
+only once the maintainers can confirm these points.
 
 An account that abuses the submission process, for example by repeatedly
-opening pull requests that the limit closes or by submitting a model that is
-not its own, can be permanently blocked from submitting to the leaderboard.
+opening pull requests that the limit closes, or by claiming a name or a model
+that is not its own, can be permanently blocked from submitting to the
+leaderboard.
 
 ## What becomes public
 
