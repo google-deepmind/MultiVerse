@@ -177,9 +177,8 @@ available when anyone can download its weights or call it through a public
 API. You can submit results for such a model also when you did not develop
 it: the score file names the developer (`--model_developer`) and the submitter
 (`--submitter`) separately. A model that is not publicly available, such as an
-unreleased checkpoint, must be the submitter's own: for example, the Hugging
-Face account or organization that publishes the model matches the GitHub
-account that opened the pull request.
+unreleased checkpoint, can only be submitted by its developer: the affiliation
+that identifies the submitter must match `--model_developer`.
 
 **The submitter must be identifiable.** The GitHub account that opens the pull
 request is the owner of the token that `multiverse submit --publish` uses
@@ -188,8 +187,8 @@ request is the owner of the token that `multiverse submit --publish` uses
 or your organization, such as one whose profile shows your name and
 affiliation, not a throwaway account. A submission is merged only when the
 maintainers can confirm who the submitter is, that the `--submitter` name is
-theirs, and, for a model that is not publicly available, that the model is
-theirs. When this is not clear from the account, a maintainer asks on the pull
+theirs, and, for a model that is not publicly available, that their
+affiliation matches the model's developer. When this is not clear from the account, a maintainer asks on the pull
 request for information that connects your GitHub account to you and your
 organization: for example, your public membership of an organization on
 Hugging Face or GitHub, or a LinkedIn profile or institutional homepage that
