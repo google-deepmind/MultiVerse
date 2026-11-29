@@ -205,10 +205,13 @@ def build_submission(
   }
   if not isinstance(run["resolved_model_name"], str):
     del run["resolved_model_name"]
-  if collected.token_usage and collected.token_usage_cases == len(
-      collected.tasks
-  ):
-    run["token_usage"] = collected.token_usage
+  # Each kind of model call has its own sum, given only when every case
+  # reports it, so that a partial sum is never shown as the run's.
+  for name in fmt.TOKEN_USAGE_FIELDS:
+    if collected.token_usage.get(name) and collected.token_usage_cases.get(
+        name
+    ) == len(collected.tasks):
+      run[name] = collected.token_usage[name]
   tasks = {
       task_id: collected.tasks[task_id] for task_id in sorted(collected.tasks)
   }

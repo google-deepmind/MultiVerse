@@ -36,6 +36,7 @@ AUTORATER_OUTPUT_KEYS = tuple(
     "autorater_votes",
     "autorater_context_fallback",
     "verifier_model",
+    "verifier_token_usage",
     AUTORATER_MARKER,
     AUTORATER_DIMENSION_STATUS,
 )

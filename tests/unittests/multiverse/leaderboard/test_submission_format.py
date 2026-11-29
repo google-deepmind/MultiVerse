@@ -399,6 +399,8 @@ def test_trajectory_record_drops_the_database_states_and_the_task_copies():
       "db_diff",
       "final_response_text",
       "agent_token_usage",
+      "user_simulator_token_usage",
+      "verifier_token_usage",
       "final_assertion_outcome",
       "autorater_dimension_status",
       "autorater_votes",
@@ -1518,9 +1520,10 @@ def test_bad_action_model(valid, name):
   )
 
 
-def test_token_usage_is_optional_and_maps_names_to_counts(valid):
+@pytest.mark.parametrize("field", fmt.TOKEN_USAGE_FIELDS)
+def test_token_usage_is_optional_and_maps_names_to_counts(valid, field):
   document, _ = valid
-  document["run"]["token_usage"] = {
+  document["run"][field] = {
       "input_tokens": 1200,
       "output_tokens": 300,
       "reasoning_tokens": None,
@@ -1543,12 +1546,13 @@ def test_token_usage_is_optional_and_maps_names_to_counts(valid):
         "1500",
     ],
 )
-def test_bad_token_usage(valid, usage):
+@pytest.mark.parametrize("field", fmt.TOKEN_USAGE_FIELDS)
+def test_bad_token_usage(valid, usage, field):
   document, _ = valid
-  document["run"]["token_usage"] = usage
+  document["run"][field] = usage
 
   assert only(submission_errors(document)) == (
-      "run.token_usage must map names to token counts"
+      f"run.{field} must map names to token counts"
   )
 
 

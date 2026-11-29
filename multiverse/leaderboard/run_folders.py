@@ -94,8 +94,12 @@ class Collected:
   # of cases that ran under each.
   model_settings: dict[str, int] = dataclasses.field(default_factory=dict)
   completed_at: str = ""
-  token_usage: dict[str, int] | None = None
-  token_usage_cases: int = 0
+  # For each of fmt.TOKEN_USAGE_FIELDS: the sum of its counts over the cases,
+  # and the number of cases that have it.
+  token_usage: dict[str, dict[str, int]] = dataclasses.field(
+      default_factory=dict
+  )
+  token_usage_cases: dict[str, int] = dataclasses.field(default_factory=dict)
   dropped: dict[str, int] = dataclasses.field(default_factory=dict)
   errors: list[str] = dataclasses.field(default_factory=list)
   warnings: list[str] = dataclasses.field(default_factory=list)
@@ -327,15 +331,17 @@ def sensitive_strings() -> dict[str, bytes]:
 
 
 def _add_usage(collected: Collected, record: dict) -> None:
-  usage = record.get("agent_token_usage")
-  if not isinstance(usage, dict):
-    return
-  collected.token_usage_cases += 1
-  totals = collected.token_usage or {}
-  for field in _TOKEN_FIELDS:
-    if type(usage.get(field)) is int:
-      totals[field] = totals.get(field, 0) + usage[field]
-  collected.token_usage = totals
+  for name in fmt.TOKEN_USAGE_FIELDS:
+    usage = record.get(name)
+    if not isinstance(usage, dict):
+      continue
+    collected.token_usage_cases[name] = (
+        collected.token_usage_cases.get(name, 0) + 1
+    )
+    totals = collected.token_usage.setdefault(name, {})
+    for field in _TOKEN_FIELDS:
+      if type(usage.get(field)) is int:
+        totals[field] = totals.get(field, 0) + usage[field]
 
 
 def collect_evaluation(

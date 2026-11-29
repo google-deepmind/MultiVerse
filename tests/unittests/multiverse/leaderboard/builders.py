@@ -75,6 +75,16 @@ MODEL_NAME = "Trial Model"
 ENTRY_ID = "trial_model-bare"
 # What one case of `result_record` reports as its token usage.
 TOKEN_USAGE = {"input_tokens": 30, "output_tokens": 12, "total_tokens": 42}
+USER_SIMULATOR_TOKEN_USAGE = {
+    "input_tokens": 20,
+    "output_tokens": 5,
+    "total_tokens": 25,
+}
+VERIFIER_TOKEN_USAGE = {
+    "input_tokens": 50,
+    "output_tokens": 9,
+    "total_tokens": 59,
+}
 
 
 def task_ids_of(setting, reference=REFERENCE):
@@ -249,6 +259,8 @@ def result_record(task_id, position=1, *, reference=REFERENCE, **fields):
       "number_of_api_calls": 1,
       "number_of_turns": 1,
       "agent_token_usage": dict(TOKEN_USAGE),
+      "user_simulator_token_usage": dict(USER_SIMULATOR_TOKEN_USAGE),
+      "verifier_token_usage": dict(VERIFIER_TOKEN_USAGE),
       "time_taken_minutes": 0.25,
       "final_assertion_outcome": True,
       "final_assertion_errors": [],

@@ -27,6 +27,7 @@ import json
 import os
 import tempfile
 import threading
+from types import SimpleNamespace
 import unittest
 from unittest import mock
 from unittest.mock import patch
@@ -42,6 +43,7 @@ from multiverse.results.inference_identity import sample_input_digests
 from multiverse.results.inference_identity import SCORING_IDENTITY_SCHEMA_VERSION
 from multiverse.results.persistence import RESULT_SCHEMA_VERSION
 from multiverse.results.state import classify_result_state
+from multiverse.utils.model_utils import invoke_with_retry
 from multiverse.verification.record import VerificationRecord
 from multiverse.verification.result_preparation import save_inference_result
 from multiverse.verification.score_outputs import AUTORATER_MARKER
@@ -879,6 +881,43 @@ class TestRunAutoraters(unittest.TestCase):
     self.assertEqual(record.payload["model_name"], "some-model")
     self.assertEqual(record.payload["verifier_model"], "some-rater")
     self.assertNotIn("global_context_variables", record.payload)
+
+  def test_complete_verification_records_the_verifiers_tokens(self):
+
+    class RaterLLM:
+      model_name = "rater"
+
+      def invoke(self, _input):
+        return SimpleNamespace(
+            content="CORRECT_CHANGES",
+            usage_metadata={
+                "input_tokens": 100,
+                "output_tokens": 10,
+                "total_tokens": 110,
+            },
+        )
+
+    def populate(candidate, *args, **kwargs):
+      invoke_with_retry(RaterLLM(), "judge")
+      invoke_with_retry(RaterLLM(), "judge")
+      candidate["autorater_dblevel_result"] = "Evaluation: CORRECT_CHANGES"
+      candidate["autorater_dblevel_outcome"] = True
+      return True
+
+    with patch(
+        "multiverse.verification.scoring._run_autoraters_inplace",
+        side_effect=populate,
+    ):
+      record = verify_prepared_result(
+          {"sample_id": "S1", "query": "q"}, "some-model", "some-rater", votes=1
+      )
+
+    self.assertTrue(record.complete)
+    usage = record.payload["verifier_token_usage"]
+    self.assertEqual(usage["model_calls_with_usage"], 2)
+    self.assertEqual(usage["input_tokens"], 200)
+    self.assertEqual(usage["output_tokens"], 20)
+    self.assertEqual(usage["total_tokens"], 220)
 
   def test_incomplete_verification_record_discards_partial_outputs(self):
     source = {"sample_id": "S1", "query": "q"}

@@ -859,6 +859,40 @@ class TestReplacementKeyRetry(unittest.TestCase):
       self.assertEqual(invoke_with_retry(llm, "input"), "success")
     self.assertEqual(llm.calls, 2)
 
+  def test_collect_usage_records_each_completed_call_in_its_block(self):
+    usage = {"input_tokens": 7, "output_tokens": 2, "total_tokens": 9}
+
+    class FlakyLLM:
+
+      model_name = "fake"
+
+      def __init__(self):
+        self.calls = 0
+
+      def invoke(self, _input):
+        self.calls += 1
+        if self.calls == 1:
+          error = Exception("opaque provider overload")
+          error.status_code = 529
+          raise error
+        return SimpleNamespace(content="ok", usage_metadata=dict(usage))
+
+    llm = FlakyLLM()
+    usages = []
+    with (
+        patch.object(model_utils, "RETRY_POLICY_INITIAL", 0),
+        patch.object(model_utils, "RETRY_POLICY_CAP", 0),
+    ):
+      with model_utils.collect_usage(usages):
+        invoke_with_retry(llm, "input")
+        invoke_with_retry(llm, "input")
+      invoke_with_retry(llm, "input")
+
+    # The failed first attempt adds nothing; the call after the block is not
+    # collected.
+    self.assertEqual(llm.calls, 4)
+    self.assertEqual(usages, [usage, usage])
+
 
 class TestRetryPolicy(unittest.TestCase):
   """Retryable transients use the shared attempt cap and backoff policy."""

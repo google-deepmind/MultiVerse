@@ -683,7 +683,11 @@ the reason that the outcome report gives.
 For the bare harness, each model call in a case's trajectory (the `ai`
 entries of `model_logs`) records the tokens its provider reported, in
 `usage_metadata`. The case records their sum in `agent_token_usage`, together
-with `model_calls_with_usage`, the number of calls behind the sum.
+with `model_calls_with_usage`, the number of calls behind the sum. The calls
+of the user simulator and of the verifiers have sums of their own, with the
+same fields: `user_simulator_token_usage` (zero calls in a single-turn task)
+and `verifier_token_usage` (every vote of the scoring that wrote the
+verdicts, recorded when the case is scored).
 
 | Field | Meaning |
 | --- | --- |
@@ -701,10 +705,10 @@ the provider did not report it and `0` when it reported zero: Anthropic does
 not report reasoning tokens on their own, and a chat-completions server
 reports the cache and reasoning counts only if it supports them.
 
-The counts cover the agent under evaluation. Calls of the user simulator and of
-the verifiers are not included, and a call that was retried after a failure is
-counted once. Runs under an end-user harness record `null` for
-`agent_token_usage`.
+Each of the three sums covers its own calls only, and they are not added
+together. A call that was retried after a failure is counted once. Runs under
+an end-user harness record `null` for `agent_token_usage`; the user simulator
+and the verifiers record their tokens under every harness.
 
 ## Resuming evaluations
 

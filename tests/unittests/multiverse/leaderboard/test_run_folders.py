@@ -132,8 +132,16 @@ def test_the_score_file_of_four_finished_evaluations(evaluation_folders):
           for setting in fmt.SETTINGS
       },
       "completed_at": builders.SCORED_AT,
-      "token_usage": {
+      "agent_token_usage": {
           name: 400 * count for name, count in builders.TOKEN_USAGE.items()
+      },
+      "user_simulator_token_usage": {
+          name: 400 * count
+          for name, count in builders.USER_SIMULATOR_TOKEN_USAGE.items()
+      },
+      "verifier_token_usage": {
+          name: 400 * count
+          for name, count in builders.VERIFIER_TOKEN_USAGE.items()
       },
   }
   assert list(document["tasks"]) == sorted(REFERENCE["tasks"])
@@ -300,18 +308,30 @@ def test_a_run_without_a_resolved_model_name_does_not_state_one(tmp_path):
   assert "resolved_model_name" not in document["run"]
 
 
-def test_token_usage_is_left_out_unless_every_case_reports_it(tmp_path):
+def test_each_token_usage_is_left_out_unless_every_case_reports_it(tmp_path):
   folders = builders.write_evaluations(tmp_path, per_setting=2)
   document, _, _ = build(folders)
-  assert document["run"]["token_usage"] == {
+  assert document["run"]["agent_token_usage"] == {
       name: 8 * count for name, count in builders.TOKEN_USAGE.items()
   }
 
-  rewrite(folders[0], "ST", 1, lambda record: record.pop("agent_token_usage"))
+  rewrite(
+      folders[0],
+      "ST",
+      1,
+      lambda record: record.pop("user_simulator_token_usage"),
+  )
   document, _, collected = build(folders)
 
   assert collected.errors == []
-  assert "token_usage" not in document["run"]
+  assert "user_simulator_token_usage" not in document["run"]
+  # The other two sums do not depend on it.
+  assert document["run"]["agent_token_usage"] == {
+      name: 8 * count for name, count in builders.TOKEN_USAGE.items()
+  }
+  assert document["run"]["verifier_token_usage"] == {
+      name: 8 * count for name, count in builders.VERIFIER_TOKEN_USAGE.items()
+  }
 
 
 def test_the_completion_time_is_that_of_the_last_scored_case(tmp_path):

@@ -24,6 +24,7 @@ from typing import Mapping
 from typing import Optional
 
 from multiverse.providers.messages import sum_usage
+from multiverse.providers.messages import USAGE_TOKEN_FIELDS
 
 
 @dataclass(frozen=True)
@@ -116,6 +117,21 @@ def agent_token_usage_from_history(history: List) -> Optional[Dict[str, Any]]:
       and msg.get("type") == "ai"
       and isinstance(msg.get("data"), dict)
   )
+
+
+def token_usage_of_calls(usages: List) -> Optional[Dict[str, Any]]:
+  """Return the token usage of model calls that `collect_usage` gathered.
+
+  The same fields as `agent_token_usage`. No call at all gives zero calls and
+  zero tokens; calls of which none reported usage give None: unknown, not
+  zero.
+  """
+  if not usages:
+    return {
+        "model_calls_with_usage": 0,
+        **{name: 0 for name in USAGE_TOKEN_FIELDS},
+    }
+  return sum_usage(usages)
 
 
 def create_execution_result_object(

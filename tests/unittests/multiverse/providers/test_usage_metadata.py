@@ -167,6 +167,31 @@ class TestAgentTokenUsageFromHistory(unittest.TestCase):
     )
 
 
+class TestTokenUsageOfCalls(unittest.TestCase):
+
+  def test_no_call_is_zero_and_calls_without_usage_are_unknown(self):
+    from multiverse.execution.record import token_usage_of_calls
+
+    zero = token_usage_of_calls([])
+    self.assertEqual(zero["model_calls_with_usage"], 0)
+    self.assertEqual(zero["input_tokens"], 0)
+    self.assertEqual(zero["output_tokens"], 0)
+    self.assertIsNone(token_usage_of_calls([None, None]))
+
+  def test_calls_are_summed(self):
+    from multiverse.execution.record import token_usage_of_calls
+    from multiverse.providers.messages import usage_dict
+
+    usage = token_usage_of_calls(
+        [usage_dict(10, 3), None, usage_dict(5, 2, cache_read_tokens=4)]
+    )
+    self.assertEqual(usage["model_calls_with_usage"], 2)
+    self.assertEqual(usage["input_tokens"], 15)
+    self.assertEqual(usage["uncached_input_tokens"], 11)
+    self.assertEqual(usage["output_tokens"], 5)
+    self.assertEqual(usage["total_tokens"], 20)
+
+
 class TestGeminiUsage(unittest.TestCase):
 
   def _parse(self, usage_metadata):

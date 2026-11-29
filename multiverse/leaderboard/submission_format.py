@@ -117,6 +117,14 @@ MODEL_SETTING_FIELDS = (
 )
 # Which message carries the developer instructions of a task.
 INSTRUCTION_PLACEMENTS = ("system", "user")
+# The token usage of the three kinds of model calls, kept apart: the agent's,
+# the user simulator's and the verifiers'. A result file has each for its
+# case; the score file's run has the sum of each over the cases.
+TOKEN_USAGE_FIELDS = (
+    "agent_token_usage",
+    "user_simulator_token_usage",
+    "verifier_token_usage",
+)
 # The attempts of a task that a score file counts: those that reached a
 # score, and those that were skipped for an infrastructure failure.
 ATTEMPT_KINDS = ("scored", "skipped")
@@ -155,7 +163,7 @@ TRAJECTORY_FIELDS = (
     "number_of_model_calls",
     "number_of_api_calls",
     "number_of_turns",
-    "agent_token_usage",
+    *TOKEN_USAGE_FIELDS,
     "time_taken_minutes",
     "model_call_timeout_seconds",
     "developer_instruction_placement",
@@ -841,7 +849,7 @@ def _check_run(run: Any, reference: dict, errors: list[str]) -> None:
           "datasets",
           "completed_at",
       ),
-      ("resolved_model_name", "token_usage"),
+      ("resolved_model_name", *TOKEN_USAGE_FIELDS),
       errors,
   ):
     return
@@ -918,18 +926,19 @@ def _check_run(run: Any, reference: dict, errors: list[str]) -> None:
             f"run.datasets.{setting} is not the released {setting} file of"
             f" {reference['release']} (expected sha256 {expected[:12]}...)"
         )
-  usage = run.get("token_usage")
-  if usage is not None and not (
-      isinstance(usage, dict)
-      and all(
-          isinstance(key, str)
-          and len(key) <= 40
-          and (value is None or _count(value) is not None)
-          for key, value in usage.items()
-      )
-      and len(usage) <= 12
-  ):
-    errors.append("run.token_usage must map names to token counts")
+  for field in TOKEN_USAGE_FIELDS:
+    usage = run.get(field)
+    if usage is not None and not (
+        isinstance(usage, dict)
+        and all(
+            isinstance(key, str)
+            and len(key) <= 40
+            and (value is None or _count(value) is not None)
+            for key, value in usage.items()
+        )
+        and len(usage) <= 12
+    ):
+      errors.append(f"run.{field} must map names to token counts")
 
 
 def _check_tasks(tasks: Any, reference: dict, errors: list[str]) -> None:

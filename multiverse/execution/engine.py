@@ -49,6 +49,7 @@ from multiverse.execution.prompt_composition import developer_instruction_placem
 from multiverse.execution.record import agent_token_usage_from_history
 from multiverse.execution.record import ExecutionRecord
 from multiverse.execution.record import step_and_api_call_counts_from_history
+from multiverse.execution.record import token_usage_of_calls
 from multiverse.execution.replay import ReplaySupport
 from multiverse.execution.response_normalization import is_empty_response_text
 from multiverse.execution.single_turn import SingleTurnPolicy
@@ -264,6 +265,8 @@ class EvaluationState:
     self.final_assertion_errors = []
     self.conversation_history = []
     self.user_agent_history = []
+    # The usage of each user-simulator model call (see `collect_usage`).
+    self.user_simulator_usages = []
     self.action_agent_history = []
     self.final_assertion_passed = False
     self.model_execution_error = None
@@ -1115,9 +1118,13 @@ class EvaluationOrchestrator(
       )
       evaluation_data["number_of_api_calls"] = api_call_count
       # Tokens of the agent under evaluation only: the user simulator and the
-      # verifiers are not part of the history.
+      # verifiers are not part of the history. The user simulator's have a
+      # field of their own; the verifiers' are added when the task is scored.
       evaluation_data["agent_token_usage"] = agent_token_usage_from_history(
           serialized_history
+      )
+      evaluation_data["user_simulator_token_usage"] = token_usage_of_calls(
+          self.state.user_simulator_usages
       )
 
       # Recorded for every agent type so a finished result can be audited

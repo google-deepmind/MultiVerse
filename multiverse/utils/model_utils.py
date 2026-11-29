@@ -15,6 +15,7 @@
 """Helpers for tool execution, retries and model request settings."""
 
 from contextlib import contextmanager
+import contextvars
 import copy
 import json
 import os
@@ -1187,6 +1188,26 @@ def _admitted_provider_attempt(llm, *, deadline: float | None):
     admission.__exit__(None, None, None)
 
 
+# The list that `collect_usage` has opened in this thread, if any.
+_collected_usage: contextvars.ContextVar[list | None] = contextvars.ContextVar(
+    "collected_usage", default=None
+)
+
+
+@contextmanager
+def collect_usage(usages: list):
+  """Appends to `usages` the usage of every model call completed in the block.
+
+  Each completed call adds its `usage_metadata`, or None when its provider
+  reported none. A call that failed and was retried adds nothing.
+  """
+  token = _collected_usage.set(usages)
+  try:
+    yield usages
+  finally:
+    _collected_usage.reset(token)
+
+
 def _invoke_once(llm, input, *, deadline: float | None):
   if deadline is not None and monotonic_now() >= deadline:
     raise UnscoredExecutionError(
@@ -1214,6 +1235,9 @@ def _invoke_once(llm, input, *, deadline: float | None):
             phase="model_call",
             detail="the model response arrived after its owning deadline",
         )
+      collected = _collected_usage.get()
+      if collected is not None:
+        collected.append(getattr(response, "usage_metadata", None))
       return response
   except Exception as e:
     log_error_msg = {type(e).__name__: str(e)}

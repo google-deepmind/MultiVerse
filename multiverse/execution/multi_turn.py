@@ -38,6 +38,7 @@ from multiverse.providers.messages import HumanMessage
 from multiverse.providers.messages import SystemMessage
 from multiverse.providers.messages import ToolMessage
 from multiverse.utils.misc_utils import get_text_from_response
+from multiverse.utils.model_utils import collect_usage
 from multiverse.utils.timing import AccumulatedTimer
 from multiverse.utils.timing import ModelCallBudget
 
@@ -152,9 +153,10 @@ class MultiTurnPolicy:
           f" block) =====\n{flattened_block}\n[CONCAT_USER_SIM] ====="
           " END FLATTENED USER-SIM INPUT ====="
       )
-      response, _ = self.bare_harness_agent.step(
-          messages, call_type="user_simulation"
-      )
+      with collect_usage(self.state.user_simulator_usages):
+        response, _ = self.bare_harness_agent.step(
+            messages, call_type="user_simulation"
+        )
       content = response if response else ""
       BaseMessage(
           content=content, type="User Simulation Model Response"

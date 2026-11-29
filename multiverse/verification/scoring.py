@@ -22,9 +22,11 @@ from typing import Dict
 from typing import Optional
 from typing import Tuple
 
+from multiverse.execution.record import token_usage_of_calls
 from multiverse.results.inference_identity import get_scoring_identity
 from multiverse.results.inference_identity import SCORING_IDENTITY_SCHEMA_VERSION
 from multiverse.results.persistence import atomic_write_json
+from multiverse.utils.model_utils import collect_usage
 from multiverse.utils.utc_time import utc_timestamp
 
 from .evaluator import setup_llm_evaluator
@@ -835,17 +837,19 @@ def verify_prepared_result(
   """Run autoraters on a copy and return the payload persistence should use."""
   _raise_if_scoring_cancelled(cancel_event)
   candidate = copy.deepcopy(eval_data)
+  verifier_usages: list = []
   try:
     vote_failure: Dict[str, Any] = {}
-    scoring_complete = _run_autoraters_voting_inplace(
-        candidate,
-        resolved_model_name,
-        evaluator_model=verifier_model,
-        agent_type=agent_type,
-        votes=votes,
-        failure_details=vote_failure,
-        cancel_event=cancel_event,
-    )
+    with collect_usage(verifier_usages):
+      scoring_complete = _run_autoraters_voting_inplace(
+          candidate,
+          resolved_model_name,
+          evaluator_model=verifier_model,
+          agent_type=agent_type,
+          votes=votes,
+          failure_details=vote_failure,
+          cancel_event=cancel_event,
+      )
     _raise_if_scoring_cancelled(cancel_event)
   except ScoringCancelledError:
     raise
@@ -898,6 +902,7 @@ def verify_prepared_result(
   payload = filter_result_payload(candidate)
   payload["model_name"] = resolved_model_name
   payload["verifier_model"] = verifier_model
+  payload["verifier_token_usage"] = token_usage_of_calls(verifier_usages)
   payload[AUTORATER_MARKER] = utc_timestamp()
   stamp_valid, stamp_error = validate_scoring_stamp(
       payload,
