@@ -125,10 +125,10 @@ class TestSummarizeResultsFromCsv(unittest.TestCase):
       headers = [
           "sample_id",
           "model_a_skipped",
-          "model_a_final_assertion_outcome",
-          "model_a_verifier_dblevel_outcome",
-          "model_a_verifier_final_response_outcome",
-          "model_a_verifier_instruction_outcome",
+          "model_a_final_assertion_verdict",
+          "model_a_verifier_dblevel_verdict",
+          "model_a_verifier_final_response_verdict",
+          "model_a_verifier_instruction_verdict",
       ]
       rows = [
           # both strict true + optionals true → pass
@@ -183,11 +183,11 @@ class TestSummarizeResultsFromCsv(unittest.TestCase):
           [
               "sample_id",
               "a_skipped",
-              "a_final_assertion_outcome",
-              "a_verifier_dblevel_outcome",
+              "a_final_assertion_verdict",
+              "a_verifier_dblevel_verdict",
               "b_skipped",
-              "b_final_assertion_outcome",
-              "b_verifier_dblevel_outcome",
+              "b_final_assertion_verdict",
+              "b_verifier_dblevel_verdict",
           ],
           [
               ["s1", "False", "True", "True", "", "", ""],
@@ -212,11 +212,11 @@ class TestSummarizeResultsFromCsv(unittest.TestCase):
           [
               "sample_id",
               "claude_sonnet_5_skipped",
-              "claude_sonnet_5_final_assertion_outcome",
-              "claude_sonnet_5_verifier_dblevel_outcome",
+              "claude_sonnet_5_final_assertion_verdict",
+              "claude_sonnet_5_verifier_dblevel_verdict",
               "claude_sonnet_5_5_skipped",
-              "claude_sonnet_5_5_final_assertion_outcome",
-              "claude_sonnet_5_5_verifier_dblevel_outcome",
+              "claude_sonnet_5_5_final_assertion_verdict",
+              "claude_sonnet_5_5_verifier_dblevel_verdict",
           ],
           [
               # claude_sonnet_5 attempted and passed; the longer name's
@@ -252,12 +252,12 @@ class TestSummarizeResultsFromCsv(unittest.TestCase):
       headers = [
           "sample_id",
           "m_skipped",
-          "m_final_assertion_outcome",
-          "m_verifier_dblevel_outcome",
+          "m_final_assertion_verdict",
+          "m_verifier_dblevel_verdict",
           "m_verifier_dblevel_status",
           "m_verifier_final_response_status",
           "m_verifier_instruction_status",
-          "m_verifier_instruction_outcome",
+          "m_verifier_instruction_verdict",
       ]
       rows = [
           [
@@ -352,26 +352,26 @@ class TestUnscoredExcludedFromOverall(unittest.TestCase):
               {  # scored pass
                   "sample_id": "s1",
                   "m_skipped": False,
-                  "m_final_assertion_outcome": True,
-                  "m_verifier_dblevel_outcome": True,
+                  "m_final_assertion_verdict": True,
+                  "m_verifier_dblevel_verdict": True,
               },
               {  # scored fail
                   "sample_id": "s2",
                   "m_skipped": False,
-                  "m_final_assertion_outcome": False,
-                  "m_verifier_dblevel_outcome": True,
+                  "m_final_assertion_verdict": False,
+                  "m_verifier_dblevel_verdict": True,
               },
               {  # UNSCORED: no verdicts at all
                   "sample_id": "s3",
                   "m_skipped": False,
-                  "m_final_assertion_outcome": None,
-                  "m_verifier_dblevel_outcome": None,
+                  "m_final_assertion_verdict": None,
+                  "m_verifier_dblevel_verdict": None,
               },
               {  # skipped
                   "sample_id": "s4",
                   "m_skipped": True,
-                  "m_final_assertion_outcome": None,
-                  "m_verifier_dblevel_outcome": None,
+                  "m_final_assertion_verdict": None,
+                  "m_verifier_dblevel_verdict": None,
               },
           ],
       )

@@ -56,11 +56,11 @@ def _applicable_rubric():
 def _scored_pass(include_instruction_verdict=False):
 
   def populate(eval_data, *args, **kwargs):
-    eval_data["verifier_dblevel_result"] = "db rationale"
-    eval_data["verifier_dblevel_outcome"] = True
+    eval_data["verifier_dblevel_output_text"] = "db rationale"
+    eval_data["verifier_dblevel_verdict"] = True
     if include_instruction_verdict:
-      eval_data["verifier_instruction_result"] = "rubric rationale"
-      eval_data["verifier_instruction_outcome"] = True
+      eval_data["verifier_instruction_output_text"] = "rubric rationale"
+      eval_data["verifier_instruction_verdict"] = True
     return True
 
   return populate
@@ -119,7 +119,7 @@ def test_votes_reuse_computed_diff_with_fresh_evaluators(retry_first_vote):
 
   diff.assert_called_once_with({"value": 1}, {"value": 2})
   assert len(evaluators) == 3 + retry_first_vote
-  assert len(data["verifier_vote_results"]) == 3
+  assert len(data["verifier_votes"]) == 3
   assert json.loads(data["db_diff"]) == expected_diff
   for evaluator in evaluators:
     call = evaluator._run_database_evaluation_with_timeout
@@ -133,8 +133,8 @@ class _DatabasePassEvaluator:
 
   def evaluate_model_data(self, model_data, *, model_diff=None):
     return {
-        "verifier_dblevel_result": "Evaluation: CORRECT_CHANGES",
-        "verifier_dblevel_outcome": True,
+        "verifier_dblevel_output_text": "Evaluation: CORRECT_CHANGES",
+        "verifier_dblevel_verdict": True,
     }
 
 
@@ -150,7 +150,7 @@ class _DatabaseContextLimitEvaluator:
 
   def evaluate_model_data(self, model_data, *, model_diff=None):
     return {
-        "verifier_dblevel_result": (
+        "verifier_dblevel_output_text": (
             "Error: Database exceeds the maximum number of tokens allowed"
             " for evaluation"
         )
@@ -676,7 +676,7 @@ def test_context_limit_is_typed_unresolved_not_a_false_verdict():
     assert not _run_verifiers_inplace(data, "m", failure_details=failure)
 
   assert failure == _DatabaseContextLimitEvaluator._unresolved_failure
-  assert "verifier_dblevel_outcome" not in data
+  assert "verifier_dblevel_verdict" not in data
 
 
 def test_openrouter_verifier_401_records_typed_unresolved_provider():
@@ -781,8 +781,8 @@ def test_voting_rejects_rubric_absent_from_every_vote():
   assert not ok
   assert data[VERIFIER_DIMENSION_STATUS]["dblevel"] == DIMENSION_ERROR
   assert data[VERIFIER_DIMENSION_STATUS]["instruction"] == DIMENSION_ERROR
-  assert "verifier_dblevel_outcome" not in data
-  assert "verifier_vote_results" not in data
+  assert "verifier_dblevel_verdict" not in data
+  assert "verifier_votes" not in data
   assert VERIFIER_MARKER not in data
 
 
@@ -860,7 +860,7 @@ def test_failed_scoring_persists_status_only_and_retries_scoring():
         "sample_id": "S1",
         "model_name": "m",
         "query": "q",
-        "final_assertion_outcome": False,
+        "final_assertion_verdict": False,
         "trajectory": [{"type": "ai", "data": {"content": "attempt"}}],
         **_applicable_rubric(),
     }
@@ -888,15 +888,15 @@ def test_failed_scoring_persists_status_only_and_retries_scoring():
 def test_scored_file_without_parsed_outcome_is_not_reusable():
   incomplete = {
       "scored_at": "2026-07-01T00:00:00Z",
-      "verifier_dblevel_result": "rationale without parsed outcome",
-      "final_assertion_outcome": False,
+      "verifier_dblevel_output_text": "rationale without parsed outcome",
+      "final_assertion_verdict": False,
       "trajectory": [{"type": "ai", "data": {"content": "attempt"}}],
   }
   assert classify_result_state(incomplete) == "inputs_only"
 
   complete = {
       **incomplete,
-      "verifier_dblevel_outcome": False,
+      "verifier_dblevel_verdict": False,
   }
   assert classify_result_state(complete) == "scored"
   assert (
@@ -914,7 +914,7 @@ def test_unexpected_scorer_exception_persists_retryable_status_only():
               "sample_id": "S1",
               "model_name": "m",
               "query": "q",
-              "final_assertion_outcome": False,
+              "final_assertion_verdict": False,
               "trajectory": [{"type": "ai", "data": {"content": "attempt"}}],
           },
           f,

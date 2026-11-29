@@ -16,8 +16,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CHECKS, summarize, parseMinutes, settingFor } from './summary.js';
 
-const passed = { verifier_dblevel_outcome: true, final_assertion_outcome: true };
-const failed = { ...passed, verifier_instruction_outcome: false };
+const passed = { verifier_dblevel_verdict: true, final_assertion_verdict: true };
+const failed = { ...passed, verifier_instruction_verdict: false };
 const visible = new Set(['a', 'b']);
 const sample = (id, models = { a: {}, b: {} }, flags = {}) => ({ sample_id: id, models, ...flags });
 
@@ -75,7 +75,7 @@ test('unknown evidence and rater exceptions do not become successes or failures;
   const samples = [sample('none'), sample('partial'), sample('rater-error'), sample('known-fail'), sample('setup')];
   const csv = {
     none: { a: {} },
-    partial: { a: { verifier_dblevel_outcome: true } },
+    partial: { a: { verifier_dblevel_verdict: true } },
     'rater-error': { a: { ...passed, verifier_final_response_error: 'timeout' } },
     'known-fail': { a: { ...failed, verifier_final_response_error: 'timeout' } },
     setup: { a: { ...passed, setup_errors: 'Environment unavailable' } },
@@ -108,13 +108,13 @@ test('outcomes, errors, and split votes of a dimension outside the four verifier
     id,
     Object.fromEntries(Object.entries(columns).map(([key, metrics]) => [key, {
       ...metrics,
-      verifier_extra_outcome: false,
+      verifier_extra_verdict: false,
       verifier_extra_error: 'Extra dimension failed',
-      verifier_extra_result: 'A verdict of the extra dimension',
-      verifier_vote_results: [
-        { pass: 1, extra: { outcome: true } },
-        { pass: 2, extra: { outcome: false } },
-        { pass: 3, extra: { outcome: true } },
+      verifier_extra_output_text: 'A verdict of the extra dimension',
+      verifier_votes: [
+        { voter_id: 1, extra: { verdict: true } },
+        { voter_id: 2, extra: { verdict: false } },
+        { voter_id: 3, extra: { verdict: true } },
       ],
     }])),
   ]));

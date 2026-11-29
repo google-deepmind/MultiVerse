@@ -45,10 +45,10 @@ def load_inputs(path):
   return payload, hashlib.sha256(raw).hexdigest()
 
 
-def joint_outcome(payload, dimensions):
+def joint_verdict(payload, dimensions):
   """Return None for unresolved evidence; never treat missing scores as pass."""
-  values = [payload.get("final_assertion_outcome")]
-  values += [payload.get(f"verifier_{dim}_outcome") for dim in dimensions]
+  values = [payload.get("final_assertion_verdict")]
+  values += [payload.get(f"verifier_{dim}_verdict") for dim in dimensions]
   if any(type(value) is not bool for value in values):
     return None
   return all(values)
@@ -73,10 +73,10 @@ def main(argv=None):
       "sample_id": payload.get("sample_id"),
       "executed": False,
       "dimensions": dimensions,
-      "votes": scoring.VERIFIER_VOTES,
+      "votes": scoring.NUMBER_OF_VERIFIER_VOTES,
       "verifier_model": args.verifier_model,
       "planned_judge_calls_without_retries": (
-          len(dimensions) * scoring.VERIFIER_VOTES
+          len(dimensions) * scoring.NUMBER_OF_VERIFIER_VOTES
       ),
   }
   if not args.execute:
@@ -100,7 +100,7 @@ def main(argv=None):
       payload["model_name"],
       args.verifier_model,
       agent_type="bare_harness_agent",
-      votes=scoring.VERIFIER_VOTES,
+      votes=scoring.NUMBER_OF_VERIFIER_VOTES,
   )
   if payload != before:
     raise RuntimeError("Native scorer mutated its input record")
@@ -109,18 +109,18 @@ def main(argv=None):
   if result.complete:
     valid, reason = scoring.validate_scoring_stamp(
         result.payload,
-        declared_verifier_votes=scoring.VERIFIER_VOTES,
+        declared_number_of_verifier_votes=scoring.NUMBER_OF_VERIFIER_VOTES,
         expected_verifier_model=args.verifier_model,
     )
     if not valid:
       raise RuntimeError(f"Native scoring record is invalid: {reason}")
   outcome = (
-      joint_outcome(result.payload, dimensions) if result.complete else None
+      joint_verdict(result.payload, dimensions) if result.complete else None
   )
   summary.update(
       executed=True,
       complete=result.complete,
-      joint_outcome=outcome,
+      joint_verdict=outcome,
       source_sha256=digest,
   )
   result.payload["gold_verification"] = summary

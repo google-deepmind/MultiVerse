@@ -169,16 +169,16 @@ TRAJECTORY_FIELDS = (
     "developer_instruction_placement",
     "action_model_behavior",
     "db_diff",
-    "final_assertion_outcome",
+    "final_assertion_verdict",
     "final_assertion_errors",
     "assertion_failing_line",
     "setup_errors",
     "verifier_dimension_status",
-    "verifier_vote_results",
+    "verifier_votes",
     *(
         f"verifier_{verifier}_{suffix}"
         for verifier in VERIFIERS
-        for suffix in ("outcome", "result", "majority_pass")
+        for suffix in ("verdict", "output_text", "majority_vote_verdict_representer")
     ),
 )
 # The fields of a trajectory message that are kept, by message type. A model
@@ -278,16 +278,16 @@ def task_id_of(sample_id: Any) -> str | None:
 
 def _majority(record: dict, verifier: str) -> bool | None:
   """Return the strict majority of a verifier's votes, or None without one."""
-  outcomes = []
-  votes = record.get("verifier_vote_results")
+  verdicts = []
+  votes = record.get("verifier_votes")
   for vote in votes if isinstance(votes, list) else []:
     part = vote.get(verifier) if isinstance(vote, dict) else None
-    if isinstance(part, dict) and isinstance(part.get("outcome"), bool):
-      outcomes.append(part["outcome"])
-  passed = sum(outcomes)
-  if not outcomes or passed * 2 == len(outcomes):
+    if isinstance(part, dict) and isinstance(part.get("verdict"), bool):
+      verdicts.append(part["verdict"])
+  passed = sum(verdicts)
+  if not verdicts or passed * 2 == len(verdicts):
     return None
-  return passed * 2 > len(outcomes)
+  return passed * 2 > len(verdicts)
 
 
 def verifier_vote_count(record: dict, verifier: str) -> int:
@@ -296,14 +296,59 @@ def verifier_vote_count(record: dict, verifier: str) -> int:
   A vote is a pass with a verdict, as in `_majority`: a pass that reached no
   verdict does not count towards the required number of votes.
   """
-  votes = record.get("verifier_vote_results")
+  votes = record.get("verifier_votes")
   return sum(
       1
       for vote in (votes if isinstance(votes, list) else [])
       if isinstance(vote, dict)
       and isinstance(vote.get(verifier), dict)
-      and isinstance(vote[verifier].get("outcome"), bool)
+      and isinstance(vote[verifier].get("verdict"), bool)
   )
+
+
+def _archive_vote_error(
+    record: dict, checks: dict, required: int
+) -> str | None:
+  """Check the recorded voters and the evidence behind each scored verdict."""
+  dimensions = [dim for dim in VERIFIERS if checks[dim] != NOT_APPLICABLE]
+  for dim in dimensions:
+    count = verifier_vote_count(record, dim)
+    if count != required:
+      return f"{dim} has {count} votes; the leaderboard requires {required}"
+
+  votes = record.get("verifier_votes")
+  if not isinstance(votes, list) or len(votes) != required:
+    return f"verifier_votes must have exactly {required} voting rounds"
+  vote_keys = {"voter_id", *dimensions}
+  for ordinal, vote in enumerate(votes, start=1):
+    if not isinstance(vote, dict) or set(vote) != vote_keys:
+      return (
+          f"vote {ordinal} must contain voter_id and the applicable verifiers"
+      )
+    if type(vote["voter_id"]) is not int or vote["voter_id"] != ordinal:
+      return f"vote {ordinal} must have voter_id {ordinal}"
+    for dim in dimensions:
+      ballot = vote[dim]
+      if not isinstance(ballot, dict) or set(ballot) != {
+          "verdict", "output_text"
+      }:
+        return f"vote {ordinal} of {dim} must contain verdict and output_text"
+      text = ballot["output_text"]
+      if not isinstance(text, str) or not text.strip():
+        return f"vote {ordinal} of {dim} has no output_text"
+
+  for dim in dimensions:
+    # case_verdicts has already checked the scalar against the Boolean majority.
+    verdict = record[f"verifier_{dim}_verdict"]
+    first = next(vote for vote in votes if vote[dim]["verdict"] is verdict)
+    representer = record.get(
+        f"verifier_{dim}_majority_vote_verdict_representer"
+    )
+    if type(representer) is not int or representer != first["voter_id"]:
+      return f"{dim} must name the first voter who reached its majority verdict"
+    if record.get(f"verifier_{dim}_output_text") != first[dim]["output_text"]:
+      return f"{dim} output_text differs from its representative voter's text"
+  return None
 
 
 def case_verdicts(record: dict) -> dict[str, str]:
@@ -314,7 +359,7 @@ def case_verdicts(record: dict) -> dict[str, str]:
   """
   if record.get("skipped"):
     raise SubmissionError("the case is skipped, not scored")
-  final = record.get("final_assertion_outcome")
+  final = record.get("final_assertion_verdict")
   if not isinstance(final, bool):
     raise SubmissionError("the final assertion has no verdict")
   verdicts = {FINAL_ASSERTION: PASS if final else FAIL}
@@ -323,17 +368,17 @@ def case_verdicts(record: dict) -> dict[str, str]:
     raise SubmissionError("the case has no verifier status")
   for verifier in VERIFIERS:
     state = status.get(verifier)
-    outcome = record.get(f"verifier_{verifier}_outcome")
+    verdict = record.get(f"verifier_{verifier}_verdict")
     if state == "not_applicable":
-      if outcome is not None:
+      if verdict is not None:
         raise SubmissionError(f"{verifier} does not apply but has a verdict")
       verdicts[verifier] = NOT_APPLICABLE
-    elif state == "scored" and isinstance(outcome, bool):
-      if _majority(record, verifier) is not outcome:
+    elif state == "scored" and isinstance(verdict, bool):
+      if _majority(record, verifier) is not verdict:
         raise SubmissionError(
             f"the verdict of {verifier} is not the majority of its votes"
         )
-      verdicts[verifier] = PASS if outcome else FAIL
+      verdicts[verifier] = PASS if verdict else FAIL
     else:
       raise SubmissionError(f"{verifier} has no verdict (status {state!r})")
   return verdicts
@@ -841,7 +886,7 @@ def _check_run(run: Any, reference: dict, errors: list[str]) -> None:
           "action_model",
           "user_simulator_model",
           "verifier_model",
-          "verifier_votes",
+          "number_of_verifier_votes",
           "max_model_calls_allowed",
           "model_call_timeout_seconds",
           "action_model_behavior",
@@ -890,7 +935,7 @@ def _check_run(run: Any, reference: dict, errors: list[str]) -> None:
       "api_version",
       "user_simulator_model",
       "verifier_model",
-      "verifier_votes",
+      "number_of_verifier_votes",
       "max_model_calls_allowed",
   ):
     if run[field] != reference[field] or type(run[field]) is not type(
@@ -1233,15 +1278,12 @@ def check_archive(
       except SubmissionError as error:
         problem(f"{task_id}: {error}")
         continue
-      for verifier in VERIFIERS:
-        if derived["checks"][verifier] != NOT_APPLICABLE and (
-            verifier_vote_count(record, verifier) != reference["verifier_votes"]
-        ):
-          problem(
-              f"{task_id}: {verifier} has"
-              f" {verifier_vote_count(record, verifier)} votes; the"
-              f" leaderboard requires {reference['verifier_votes']}"
-          )
+      vote_error = _archive_vote_error(
+          record, derived["checks"], reference["number_of_verifier_votes"]
+      )
+      if vote_error:
+        problem(f"{task_id}: {vote_error}")
+        continue
       # The attempts of a task are no part of its trajectory.
       differing = sorted(
           field for field in derived if derived[field] != expected.get(field)

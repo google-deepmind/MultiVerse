@@ -43,31 +43,26 @@ from .score_outputs import VERIFIER_DIMENSION_STATUS
 from .score_outputs import VERIFIER_DIMS as _VERIFIER_DIMS
 from .score_outputs import VERIFIER_MARKER
 from .score_outputs import VERIFIER_OUTPUT_KEYS as _VERIFIER_OUTPUT_KEYS
-from .verdicts import dblevel_outcome_from_result
-from .verdicts import final_response_verifier_outcome_from_result
-from .verdicts import instruction_verifier_outcome_from_result
+from .verdicts import dblevel_verdict_from_output_text
+from .verdicts import final_response_verifier_verdict_from_output_text
+from .verdicts import instruction_verifier_verdict_from_output_text
 
-_OUTCOME_KEYS = (
-    "final_assertion_outcome",
-    "verifier_dblevel_outcome",
-    "verifier_final_response_outcome",
-    "verifier_instruction_outcome",
+_VERDICT_KEYS = (
+    "final_assertion_verdict",
+    "verifier_dblevel_verdict",
+    "verifier_final_response_verdict",
+    "verifier_instruction_verdict",
 )
 
-# === Majority voting over verifier passes ===
-# LLM verdicts flip between runs, so each sample is rated VERIFIER_VOTES times
-# and the per-dimension outcome is the majority vote. The scalar
-# verifier_<dim>_result / _outcome fields are canonical for consumers:
-# _outcome holds the majority verdict, _result holds the
-# rationale of the first majority-side pass, _majority_pass records which pass
-# (1-based) that rationale came from, and verifier_vote_results preserves every
-# pass's raw result + outcome.
-VERIFIER_VOTES = 3
+# Each verifier votes independently in every round. The scalar verdict is
+# the majority decision. Its output text comes from the first voter who
+# reached that decision, identified by majority_vote_verdict_representer.
+NUMBER_OF_VERIFIER_VOTES = 3
 
-_OUTCOME_PARSERS = {
-    "dblevel": dblevel_outcome_from_result,
-    "final_response": final_response_verifier_outcome_from_result,
-    "instruction": instruction_verifier_outcome_from_result,
+_VERDICT_PARSERS = {
+    "dblevel": dblevel_verdict_from_output_text,
+    "final_response": final_response_verifier_verdict_from_output_text,
+    "instruction": instruction_verifier_verdict_from_output_text,
 }
 
 # Host-owned revision of the persisted scoring contract. Increment this when
@@ -92,7 +87,7 @@ def scoring_semantics_identity() -> Dict[str, int]:
   """Return the policy identity that every reusable score must match."""
   return {
       "schema_version": SCORING_SEMANTICS_VERSION,
-      "verifier_votes": VERIFIER_VOTES,
+      "number_of_verifier_votes": NUMBER_OF_VERIFIER_VOTES,
   }
 
 
@@ -138,9 +133,9 @@ def expected_verifier_dimensions(
 
 
 def verifier_dimension_status(eval_data: Dict[str, Any]) -> Dict[str, str]:
-  """Compute each dimension's scored/N/A/error state from inputs + outcomes.
+  """Compute each dimension's scored/N/A/error state from inputs + verdicts.
 
-  A Boolean outcome is the only evidence that an applicable dimension was
+  A Boolean verdict is the only evidence that an applicable dimension was
   scored. Missing output never implies not-applicable.
   """
   expected = set(expected_verifier_dimensions(eval_data))
@@ -148,7 +143,7 @@ def verifier_dimension_status(eval_data: Dict[str, Any]) -> Dict[str, str]:
   for dim in _VERIFIER_DIMS:
     if dim not in expected:
       status[dim] = DIMENSION_NOT_APPLICABLE
-    elif isinstance(eval_data.get(f"verifier_{dim}_outcome"), bool):
+    elif isinstance(eval_data.get(f"verifier_{dim}_verdict"), bool):
       status[dim] = DIMENSION_SCORED
     else:
       status[dim] = DIMENSION_ERROR
@@ -158,13 +153,13 @@ def verifier_dimension_status(eval_data: Dict[str, Any]) -> Dict[str, str]:
 def validate_scoring_stamp(
     eval_data: Dict[str, Any],
     *,
-    declared_verifier_votes: Optional[int] = None,
+    declared_number_of_verifier_votes: Optional[int] = None,
     expected_verifier_model: Optional[str] = None,
 ) -> Tuple[bool, str]:
   """Validate one complete, internally consistent majority-vote score.
 
   Persisted results declare their vote policy only through the host-owned
-  scoring identity.  The explicit ``declared_verifier_votes`` argument exists
+  scoring identity.  The explicit ``declared_number_of_verifier_votes`` argument exists
   solely for the scorer's pre-persistence check, before the worker stamps that
   host identity.  This keeps one durable source of truth for the policy.
   """
@@ -175,7 +170,7 @@ def validate_scoring_stamp(
   if not isinstance(verifier_model, str) or not verifier_model.strip():
     return False, "scored result has no verifier model"
 
-  if declared_verifier_votes is None:
+  if declared_number_of_verifier_votes is None:
     # A persisted identity is being validated (as opposed to the scorer's
     # own pre-persistence check with an explicit int), so its outer schema
     # and scoring-semantics versions must both be current. A structurally
@@ -211,12 +206,14 @@ def validate_scoring_stamp(
           False,
           "scoring identity verifier model does not match the scored result",
       )
-    declared_verifier_votes = scoring_semantics.get("verifier_votes")
+    declared_number_of_verifier_votes = scoring_semantics.get(
+        "number_of_verifier_votes"
+    )
   if (
-      isinstance(declared_verifier_votes, bool)
-      or not isinstance(declared_verifier_votes, int)
-      or declared_verifier_votes <= 0
-      or declared_verifier_votes % 2 == 0
+      isinstance(declared_number_of_verifier_votes, bool)
+      or not isinstance(declared_number_of_verifier_votes, int)
+      or declared_number_of_verifier_votes <= 0
+      or declared_number_of_verifier_votes % 2 == 0
   ):
     return False, "declared verifier vote count must be a positive odd integer"
 
@@ -247,15 +244,15 @@ def validate_scoring_stamp(
     previous_pass = 0
     for fallback_pass in fallback_provenance["passes"]:
       if not isinstance(fallback_pass, dict) or set(fallback_pass) != {
-          "pass",
+          "voter_id",
           "dimensions",
       }:
         return False, "invalid context fallback pass"
-      ordinal = fallback_pass["pass"]
+      ordinal = fallback_pass["voter_id"]
       dimensions = fallback_pass["dimensions"]
       if (
           type(ordinal) is not int
-          or not previous_pass < ordinal <= declared_verifier_votes
+          or not previous_pass < ordinal <= declared_number_of_verifier_votes
           or not isinstance(dimensions, dict)
           or not dimensions
           or not set(dimensions).issubset(expected_dimensions)
@@ -329,84 +326,84 @@ def validate_scoring_stamp(
   if eval_data.get(VERIFIER_DIMENSION_STATUS) != expected_status:
     return False, "verifier dimension status contradicts task applicability"
 
-  votes = eval_data.get("verifier_vote_results")
-  if not isinstance(votes, list) or len(votes) != declared_verifier_votes:
+  votes = eval_data.get("verifier_votes")
+  if (
+      not isinstance(votes, list)
+      or len(votes) != declared_number_of_verifier_votes
+  ):
     return False, "verifier votes do not match the declared vote count"
-  expected_vote_keys = {"pass", *expected_dimensions}
+  expected_vote_keys = {"voter_id", *expected_dimensions}
   for pass_ordinal, vote in enumerate(votes, start=1):
     if not isinstance(vote, dict) or set(vote) != expected_vote_keys:
       return False, f"verifier pass {pass_ordinal} has invalid dimensions"
-    declared_pass = vote.get("pass")
-    if type(declared_pass) is not int or declared_pass != pass_ordinal:
+    declared_voter_id = vote.get("voter_id")
+    if type(declared_voter_id) is not int or declared_voter_id != pass_ordinal:
       return False, "verifier pass ordinals must be exactly 1 through N"
     for dim in expected_dimensions:
       dimension_vote = vote.get(dim)
       if not isinstance(dimension_vote, dict) or set(dimension_vote) != {
-          "result",
-          "outcome",
+          "output_text",
+          "verdict",
       }:
         return False, f"verifier pass {pass_ordinal} has an invalid {dim} vote"
-      if not isinstance(dimension_vote.get("outcome"), bool):
+      if not isinstance(dimension_vote.get("verdict"), bool):
         return False, (
-            f"verifier pass {pass_ordinal} has no Boolean {dim} outcome"
+            f"verifier pass {pass_ordinal} has no Boolean {dim} verdict"
         )
-      result = dimension_vote.get("result")
+      result = dimension_vote.get("output_text")
       if not isinstance(result, str) or not result.strip():
         return False, f"verifier pass {pass_ordinal} has no {dim} rationale"
-      if _OUTCOME_PARSERS[dim](result) is not dimension_vote["outcome"]:
+      if _VERDICT_PARSERS[dim](result) is not dimension_vote["verdict"]:
         return False, (
-            f"verifier pass {pass_ordinal} has a {dim} rationale/outcome"
+            f"verifier pass {pass_ordinal} has a {dim} rationale/verdict"
             " contradiction"
         )
 
   if fallback_provenance is not None:
     for fallback_pass in fallback_provenance["passes"]:
-      vote = votes[fallback_pass["pass"] - 1]
+      vote = votes[fallback_pass["voter_id"] - 1]
       for dim, metadata in fallback_pass["dimensions"].items():
         if metadata.get("method") == "bounded_requirements_v1":
-          checked_outcome = metadata["outcome"]
-          if metadata["result"] != vote[dim]["result"]:
+          checked_verdict = metadata["verdict"]
+          if metadata["result"] != vote[dim]["output_text"]:
             return (
                 False,
                 f"{dim} requirement result contradicts its verifier vote",
             )
         else:
-          checked_outcome = all(
+          checked_verdict = all(
               check["satisfied"] for check in metadata["checks"]
           )
-        if checked_outcome is not vote[dim]["outcome"]:
+        if checked_verdict is not vote[dim]["verdict"]:
           return False, f"{dim} fallback checks contradict its verifier vote"
 
   for dim in _VERIFIER_DIMS:
-    result_key = f"verifier_{dim}_result"
-    outcome_key = f"verifier_{dim}_outcome"
-    majority_pass_key = f"verifier_{dim}_majority_pass"
+    output_text_key = f"verifier_{dim}_output_text"
+    verdict_key = f"verifier_{dim}_verdict"
+    representer_key = f"verifier_{dim}_majority_vote_verdict_representer"
     error_key = f"verifier_{dim}_error"
     if dim not in expected_dimensions:
       if any(
           key in eval_data
-          for key in (result_key, outcome_key, majority_pass_key, error_key)
+          for key in (output_text_key, verdict_key, representer_key, error_key)
       ):
         return False, f"not-applicable {dim} dimension has scoring outputs"
       continue
 
-    outcomes = [vote[dim]["outcome"] for vote in votes]
-    majority = sum(outcomes) * 2 > declared_verifier_votes
-    majority_pass = next(
+    verdicts = [vote[dim]["verdict"] for vote in votes]
+    majority = sum(verdicts) * 2 > declared_number_of_verifier_votes
+    representer = next(
         ordinal
-        for ordinal, outcome in enumerate(outcomes, start=1)
-        if outcome == majority
+        for ordinal, verdict in enumerate(verdicts, start=1)
+        if verdict == majority
     )
-    representative = votes[majority_pass - 1][dim]
-    if eval_data.get(outcome_key) is not majority:
-      return False, f"{dim} scalar outcome contradicts verifier majority"
-    stored_majority_pass = eval_data.get(majority_pass_key)
-    if (
-        type(stored_majority_pass) is not int
-        or stored_majority_pass != majority_pass
-    ):
+    representative = votes[representer - 1][dim]
+    if eval_data.get(verdict_key) is not majority:
+      return False, f"{dim} scalar verdict contradicts verifier majority"
+    stored_representer = eval_data.get(representer_key)
+    if type(stored_representer) is not int or stored_representer != representer:
       return False, f"{dim} majority-pass provenance is inconsistent"
-    if eval_data.get(result_key) != representative["result"]:
+    if eval_data.get(output_text_key) != representative["output_text"]:
       return False, f"{dim} scalar rationale contradicts its majority pass"
     if error_key in eval_data:
       return False, f"scored {dim} dimension retains an error field"
@@ -488,9 +485,12 @@ def _run_verifiers_inplace(
       )
 
   api_error_occurred = getattr(llm_evaluator, "_api_error_occurred", False)
-  verifier_dblevel_result = eval_data.get("verifier_dblevel_result", "") or ""
+  verifier_dblevel_output_text = (
+      eval_data.get("verifier_dblevel_output_text", "") or ""
+  )
   is_dblevel_empty = (
-      not verifier_dblevel_result or verifier_dblevel_result.strip() == ""
+      not verifier_dblevel_output_text
+      or verifier_dblevel_output_text.strip() == ""
   )
   if api_error_occurred:
     return fail_api_error()
@@ -499,7 +499,7 @@ def _run_verifiers_inplace(
   has_setup_errors = setup_errors is not None and setup_errors
   if is_dblevel_empty and not has_setup_errors:
     print(
-        "OUTPUT_SKIPPED: verifier_dblevel_result is empty (no setup errors"
+        "OUTPUT_SKIPPED: verifier_dblevel_output_text is empty (no setup errors"
         " detected)"
     )
     return fail(
@@ -546,12 +546,12 @@ def _run_verifiers_inplace(
       ):
         failure_details.update(instruction_failure)
     elif instruction_result:
-      eval_data["verifier_instruction_result"] = instruction_result
-      instruction_outcome = instruction_verifier_outcome_from_result(
+      eval_data["verifier_instruction_output_text"] = instruction_result
+      instruction_verdict = instruction_verifier_verdict_from_output_text(
           instruction_result
       )
-      if instruction_outcome is not None:
-        eval_data["verifier_instruction_outcome"] = instruction_outcome
+      if instruction_verdict is not None:
+        eval_data["verifier_instruction_verdict"] = instruction_verdict
       else:
         unscorable_reasons.append(
             "instruction verdict unparseable:"
@@ -597,16 +597,18 @@ def _run_verifiers_inplace(
       eval_data.setdefault("verifier_context_fallback", {}).update(
           fallback_metadata
       )
-    eval_data["verifier_final_response_result"] = final_response_verifier_result
+    eval_data["verifier_final_response_output_text"] = (
+        final_response_verifier_result
+    )
     if final_response_verifier_result:
-      final_response_verifier_outcome = (
-          final_response_verifier_outcome_from_result(
+      final_response_verifier_verdict = (
+          final_response_verifier_verdict_from_output_text(
               final_response_verifier_result
           )
       )
-      if final_response_verifier_outcome is not None:
-        eval_data["verifier_final_response_outcome"] = (
-            final_response_verifier_outcome
+      if final_response_verifier_verdict is not None:
+        eval_data["verifier_final_response_verdict"] = (
+            final_response_verifier_verdict
         )
       else:
         unscorable_reasons.append(
@@ -632,12 +634,12 @@ def _run_verifiers_inplace(
     )
 
   # Final per-pass invariant: every dimension declared applicable before
-  # voting must have a parseable Boolean outcome. This catches silent empty
+  # voting must have a parseable Boolean verdict. This catches silent empty
   # paths (including final response verification) even when no exception was raised.
   missing_dimensions = [
       dim
       for dim in expected_dimensions
-      if not isinstance(eval_data.get(f"verifier_{dim}_outcome"), bool)
+      if not isinstance(eval_data.get(f"verifier_{dim}_verdict"), bool)
   ]
   if missing_dimensions:
     print(
@@ -656,7 +658,7 @@ def _run_verifiers_inplace(
     print(
         f"  SKIPPED: {eval_data.get('skip_reason') or '(no reason recorded)'}"
     )
-  for k in _OUTCOME_KEYS:
+  for k in _VERDICT_KEYS:
     val = eval_data.get(k, _missing)
     print(f"  {k}: {'N/A' if val is _missing else val}")
   print("=======================\n")
@@ -682,13 +684,13 @@ def _extract_vote(pass_data: Dict[str, Any], pass_index: int) -> Dict[str, Any]:
   (instruction without if_instructions, final response without a golden answer) are
   simply absent.
   """
-  vote: Dict[str, Any] = {"pass": pass_index}
+  vote: Dict[str, Any] = {"voter_id": pass_index}
   for dim in _VERIFIER_DIMS:
-    result = pass_data.get(f"verifier_{dim}_result")
-    outcome = pass_data.get(f"verifier_{dim}_outcome")
-    if result is None and outcome is None:
+    result = pass_data.get(f"verifier_{dim}_output_text")
+    verdict = pass_data.get(f"verifier_{dim}_verdict")
+    if result is None and verdict is None:
       continue
-    vote[dim] = {"result": result, "outcome": outcome}
+    vote[dim] = {"output_text": result, "verdict": verdict}
   return vote
 
 
@@ -697,7 +699,7 @@ def _run_verifiers_voting_inplace(
     resolved_model_name: str,
     evaluator_model: Optional[str] = None,
     agent_type: str = "bare_harness_agent",
-    votes: int = VERIFIER_VOTES,
+    votes: int = NUMBER_OF_VERIFIER_VOTES,
     failure_details: Optional[Dict[str, Any]] = None,
     cancel_event=None,
 ) -> bool:
@@ -721,7 +723,7 @@ def _run_verifiers_voting_inplace(
     eval_data.pop(key, None)
 
   def mark_unresolved() -> None:
-    # No outcomes are copied from pass_data until every pass succeeds, so
+    # No verdicts are copied from pass_data until every pass succeeds, so
     # every applicable dimension is unresolved in the durable payload.
     eval_data[VERIFIER_DIMENSION_STATUS] = verifier_dimension_status(eval_data)
 
@@ -789,14 +791,14 @@ def _run_verifiers_voting_inplace(
     collected.append(_extract_vote(pass_data, pass_index))
     if pass_data.get("verifier_context_fallback"):
       fallback_passes.append({
-          "pass": pass_index,
+          "voter_id": pass_index,
           "dimensions": pass_data["verifier_context_fallback"],
       })
 
   dims = list(expected_dimensions)
   for dim in dims:
-    outcomes = [v.get(dim, {}).get("outcome") for v in collected]
-    if any(not isinstance(o, bool) for o in outcomes):
+    verdicts = [v.get(dim, {}).get("verdict") for v in collected]
+    if any(not isinstance(o, bool) for o in verdicts):
       print(
           f"OUTPUT_SKIPPED: {dim} verdict missing or unparseable in at least"
           f" one of {votes} votes — left unscored for a full re-vote"
@@ -817,20 +819,24 @@ def _run_verifiers_voting_inplace(
 
   print("\n=== Majority-vote summary ===")
   for dim in dims:
-    outcomes = [v[dim]["outcome"] for v in collected]
-    majority = sum(1 for o in outcomes if o) * 2 > len(outcomes)
-    representative = next(v for v in collected if v[dim]["outcome"] == majority)
-    eval_data[f"verifier_{dim}_result"] = representative[dim]["result"]
-    eval_data[f"verifier_{dim}_outcome"] = majority
-    eval_data[f"verifier_{dim}_majority_pass"] = representative["pass"]
-    agree = sum(1 for o in outcomes if o == majority)
+    verdicts = [v[dim]["verdict"] for v in collected]
+    majority = sum(1 for o in verdicts if o) * 2 > len(verdicts)
+    representative = next(v for v in collected if v[dim]["verdict"] == majority)
+    eval_data[f"verifier_{dim}_output_text"] = representative[dim][
+        "output_text"
+    ]
+    eval_data[f"verifier_{dim}_verdict"] = majority
+    eval_data[f"verifier_{dim}_majority_vote_verdict_representer"] = (
+        representative["voter_id"]
+    )
+    agree = sum(1 for o in verdicts if o == majority)
     print(
-        f"  {dim}: {majority} ({agree}/{len(outcomes)} votes, rationale from"
-        f" pass {representative['pass']})"
+        f"  {dim}: {majority} ({agree}/{len(verdicts)} votes, rationale from"
+        f" pass {representative['voter_id']})"
     )
   print("=============================\n")
 
-  eval_data["verifier_vote_results"] = collected
+  eval_data["verifier_votes"] = collected
   if fallback_passes:
     from .context_fallback import FALLBACK_VERSION
 
@@ -848,7 +854,7 @@ def verify_prepared_result(
     verifier_model: str,
     *,
     agent_type: str = "bare_harness_agent",
-    votes: int = VERIFIER_VOTES,
+    votes: int = NUMBER_OF_VERIFIER_VOTES,
     cancel_event=None,
 ) -> VerificationRecord:
   """Run verifiers on a copy and return the payload persistence should use."""
@@ -921,7 +927,7 @@ def verify_prepared_result(
   payload[VERIFIER_MARKER] = utc_timestamp()
   stamp_valid, stamp_error = validate_scoring_stamp(
       payload,
-      declared_verifier_votes=votes,
+      declared_number_of_verifier_votes=votes,
       expected_verifier_model=verifier_model,
   )
   if not stamp_valid:
@@ -947,7 +953,7 @@ def run_verifiers(
     file_path: str,
     verifier_model: str,
     agent_type: str = "bare_harness_agent",
-    votes: int = VERIFIER_VOTES,
+    votes: int = NUMBER_OF_VERIFIER_VOTES,
     source_sample_path: Optional[str] = None,
     require_authoritative_source: bool = False,
     expected_sample_scoring_sha256: Optional[str] = None,
@@ -958,10 +964,10 @@ def run_verifiers(
 
   Runs the rater suite ``votes`` times (majority voting; see
   _run_verifiers_voting_inplace) and adds the aggregated verifier_* fields,
-  the per-pass ``verifier_vote_results`` list, a ``verifier_model`` stamp, and a
+  the per-pass ``verifier_votes`` list, a ``verifier_model`` stamp, and a
   ``scored_at`` timestamp. Verdicts are all-or-nothing: a failed or
   partially-parseable vote persists only ``verifier_dimension_status``, not
-  partial results/outcomes/votes/scored_at, so the file stays inputs_only and
+  partial results/verdicts/votes/scored_at, so the file stays inputs_only and
   a later run re-votes from scratch. Idempotent on the
   rerun-with-same-rater path — fields get overwritten with fresh values.
   Returns False on a hard rater failure or unreadable input.

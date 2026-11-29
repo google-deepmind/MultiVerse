@@ -230,7 +230,7 @@ def main(argv=None):
   def judge(row):
     name = row["task"]
     if not row["score_eligible"]:
-      return dict(row, judge_status="NOT_SCORE_ELIGIBLE", joint_outcome=None)
+      return dict(row, judge_status="NOT_SCORE_ELIGIBLE", joint_verdict=None)
     dest = output / "judges" / f"{name}.json.gz"
     command = [
         sys.executable,
@@ -265,16 +265,16 @@ def main(argv=None):
         row,
         judge_exit=code,
         judge_complete=summary.get("complete", False),
-        joint_outcome=summary.get("joint_outcome"),
+        joint_verdict=summary.get("joint_verdict"),
         dimensions=summary.get("dimensions"),
-        judge_outcomes={
+        judge_verdicts={
             key: value
             for key, value in result.items()
-            if key.startswith("verifier_") and key.endswith("_outcome")
+            if key.startswith("verifier_") and key.endswith("_verdict")
         },
     )
     print(
-        f"JUDGES done {name}: joint_outcome={row['joint_outcome']}", flush=True
+        f"JUDGES done {name}: joint_verdict={row['joint_verdict']}", flush=True
     )
     return row
 
@@ -283,8 +283,8 @@ def main(argv=None):
   save(output / "summary.json", rows)
   if dataset_hashes() != hashes:
     raise RuntimeError("Dataset changed during verification")
-  passed = sum(row["joint_outcome"] is True for row in rows)
-  failed = sum(row["joint_outcome"] is False for row in rows)
+  passed = sum(row["joint_verdict"] is True for row in rows)
+  failed = sum(row["joint_verdict"] is False for row in rows)
   print(
       json.dumps({
           "pass": passed,

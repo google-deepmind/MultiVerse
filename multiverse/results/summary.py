@@ -146,10 +146,10 @@ def model_statistics(df: pd.DataFrame) -> dict[str, dict]:
   """
   # Metrics map for display
   metrics_map = {
-      "assertion": "final_assertion_outcome",
-      "dblevel": "verifier_dblevel_outcome",
-      "final_response": "verifier_final_response_outcome",
-      "instruction": "verifier_instruction_outcome",
+      "assertion": "final_assertion_verdict",
+      "dblevel": "verifier_dblevel_verdict",
+      "final_response": "verifier_final_response_verdict",
+      "instruction": "verifier_instruction_verdict",
   }
 
   # Every column suffix this function ever recognizes as belonging to a
@@ -209,7 +209,7 @@ def model_statistics(df: pd.DataFrame) -> dict[str, dict]:
     # absent optional outcomes are treated as not applicable.
     unscored_mask = pd.Series(False, index=evaluated_df.index)
 
-    final_assertion_col = f"{model}_final_assertion_outcome"
+    final_assertion_col = f"{model}_final_assertion_verdict"
     if final_assertion_col in evaluated_df.columns:
       unscored_mask |= evaluated_df[final_assertion_col].isna()
     else:
@@ -225,7 +225,7 @@ def model_statistics(df: pd.DataFrame) -> dict[str, dict]:
         has_explicit_status |= evaluated_df[col].notna()
 
     # DB is mandatory for rows without a status value.
-    dblevel_col = f"{model}_verifier_dblevel_outcome"
+    dblevel_col = f"{model}_verifier_dblevel_verdict"
     statusless_rows = ~has_explicit_status
     if dblevel_col in evaluated_df.columns:
       unscored_mask |= statusless_rows & evaluated_df[dblevel_col].isna()
@@ -235,7 +235,7 @@ def model_statistics(df: pd.DataFrame) -> dict[str, dict]:
     # A status-bearing row must resolve all four dimensions. ``scored``
     # requires a Boolean outcome; ``not_applicable`` requires none.
     for dim, status_col in status_cols.items():
-      outcome_col = f"{model}_verifier_{dim}_outcome"
+      outcome_col = f"{model}_verifier_{dim}_verdict"
       if status_col not in evaluated_df.columns:
         unscored_mask |= has_explicit_status
         continue
@@ -281,14 +281,14 @@ def model_statistics(df: pd.DataFrame) -> dict[str, dict]:
     # Calculate Overall Pass Rate
     # strict_metrics: MUST be present and True
     strict_metrics = [
-        "final_assertion_outcome",
-        "verifier_dblevel_outcome",
+        "final_assertion_verdict",
+        "verifier_dblevel_verdict",
     ]
 
     # optional_metrics: If present and NOT NaN, must be True.
     optional_metrics = [
-        "verifier_final_response_outcome",
-        "verifier_instruction_outcome",
+        "verifier_final_response_verdict",
+        "verifier_instruction_verdict",
     ]
 
     # Overall runs over SCORED samples only (see unscored_mask above).

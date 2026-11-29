@@ -166,9 +166,11 @@ class TaskRuntimePreparer:
 
       evaluation_data["available_services"] = modules
 
-      # Check if thinking was used based on model configuration
+      # Record the capability declared by this model configuration.
       model_info = get_model_configuration(self.model_name)
-      evaluation_data["agent_model_supports_thinking"] = model_info.supports_thinking
+      evaluation_data["agent_model_supports_thinking"] = (
+          model_info.supports_thinking
+      )
 
       print("Modules: ", modules)
 

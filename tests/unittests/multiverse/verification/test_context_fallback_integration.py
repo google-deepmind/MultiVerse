@@ -310,10 +310,12 @@ def test_three_fallback_votes_keep_normal_final_response_verifier_and_strict_vot
     assert _run_verifiers_voting_inplace(data, MODEL, evaluator_model=MODEL)
   assert fallback.call_count == 3
   assert direct.call_count == 6
-  for vote in data["verifier_vote_results"]:
-    assert set(vote) == {"pass", "dblevel", "final_response"}
-    assert set(vote["dblevel"]) == {"result", "outcome"}
-  assert [p["pass"] for p in data["verifier_context_fallback"]["passes"]] == [
+  for vote in data["verifier_votes"]:
+    assert set(vote) == {"voter_id", "dblevel", "final_response"}
+    assert set(vote["dblevel"]) == {"output_text", "verdict"}
+  assert [
+      p["voter_id"] for p in data["verifier_context_fallback"]["passes"]
+  ] == [
       1,
       2,
       3,
@@ -392,11 +394,11 @@ def _complete_stamp():
           "final_response": "not_applicable",
           "instruction": "not_applicable",
       },
-      "verifier_dblevel_result": CORRECT,
-      "verifier_dblevel_outcome": True,
-      "verifier_dblevel_majority_pass": 1,
-      "verifier_vote_results": [
-          {"pass": i, "dblevel": {"result": CORRECT, "outcome": True}}
+      "verifier_dblevel_output_text": CORRECT,
+      "verifier_dblevel_verdict": True,
+      "verifier_dblevel_majority_vote_verdict_representer": 1,
+      "verifier_votes": [
+          {"voter_id": i, "dblevel": {"output_text": CORRECT, "verdict": True}}
           for i in range(1, 4)
       ],
   }
@@ -404,7 +406,7 @@ def _complete_stamp():
 
 def test_ordinary_score_needs_no_fallback_provenance():
   assert validate_scoring_stamp(
-      _complete_stamp(), declared_verifier_votes=3
+      _complete_stamp(), declared_number_of_verifier_votes=3
   ) == (True, "")
 
 
@@ -416,9 +418,11 @@ def test_fallback_checks_must_match_the_corresponding_vote(checked_outcome):
   metadata["checks"][0]["satisfied"] = checked_outcome
   data["verifier_context_fallback"] = {
       "schema_version": 1,
-      "passes": [{"pass": 1, "dimensions": {"dblevel": metadata}}],
+      "passes": [{"voter_id": 1, "dimensions": {"dblevel": metadata}}],
   }
-  valid, reason = validate_scoring_stamp(data, declared_verifier_votes=3)
+  valid, reason = validate_scoring_stamp(
+      data, declared_number_of_verifier_votes=3
+  )
   assert valid is checked_outcome
   if not valid:
     assert reason == "dblevel fallback checks contradict its verifier vote"
@@ -432,17 +436,18 @@ def test_fallback_checks_must_match_the_corresponding_vote(checked_outcome):
         {"schema_version": 1, "passes": []},
         {
             "schema_version": 1,
-            "passes": [{"pass": 4, "dimensions": {"dblevel": {}}}],
+            "passes": [{"voter_id": 4, "dimensions": {"dblevel": {}}}],
         },
         {
             "schema_version": 1,
-            "passes": [{"pass": 1, "dimensions": {"instruction": {}}}],
+            "passes": [{"voter_id": 1, "dimensions": {"instruction": {}}}],
         },
         {
             "schema_version": 1,
-            "passes": [
-                {"pass": 1, "dimensions": {"dblevel": {"trigger": "unknown"}}}
-            ],
+            "passes": [{
+                "voter_id": 1,
+                "dimensions": {"dblevel": {"trigger": "unknown"}},
+            }],
         },
     ],
 )
@@ -451,7 +456,9 @@ def test_invalid_fallback_provenance_invalidates_only_fallback_score(
 ):
   data = _complete_stamp()
   data["verifier_context_fallback"] = provenance
-  valid, reason = validate_scoring_stamp(data, declared_verifier_votes=3)
+  valid, reason = validate_scoring_stamp(
+      data, declared_number_of_verifier_votes=3
+  )
   assert not valid
   assert "fallback" in reason
   assert "verifier_context_fallback" in VERIFIER_OUTPUT_KEYS
@@ -589,9 +596,11 @@ def test_preflight_trigger_requires_size_and_hash_audit(preflight):
   metadata.update(trigger="input_size_preflight", preflight=preflight)
   data["verifier_context_fallback"] = {
       "schema_version": 1,
-      "passes": [{"pass": 1, "dimensions": {"dblevel": metadata}}],
+      "passes": [{"voter_id": 1, "dimensions": {"dblevel": metadata}}],
   }
-  valid, reason = validate_scoring_stamp(data, declared_verifier_votes=3)
+  valid, reason = validate_scoring_stamp(
+      data, declared_number_of_verifier_votes=3
+  )
   assert not valid
   assert "preflight audit" in reason
 
@@ -609,10 +618,15 @@ def test_valid_preflight_audit_and_mislabeled_trigger():
   )
   data["verifier_context_fallback"] = {
       "schema_version": 1,
-      "passes": [{"pass": 1, "dimensions": {"dblevel": metadata}}],
+      "passes": [{"voter_id": 1, "dimensions": {"dblevel": metadata}}],
   }
-  assert validate_scoring_stamp(data, declared_verifier_votes=3) == (True, "")
+  assert validate_scoring_stamp(data, declared_number_of_verifier_votes=3) == (
+      True,
+      "",
+  )
   metadata["trigger"] = "context_limit"
-  valid, reason = validate_scoring_stamp(data, declared_verifier_votes=3)
+  valid, reason = validate_scoring_stamp(
+      data, declared_number_of_verifier_votes=3
+  )
   assert not valid
   assert "contradicts trigger" in reason

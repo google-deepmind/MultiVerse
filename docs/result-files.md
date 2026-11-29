@@ -126,10 +126,10 @@ version of the format described here (currently `1`).
 | `db_diff` | The changes the agent made, as a JSON list in a string |
 | `gold_final_db_state` | The initial state with the reference changes applied |
 | **Scores** | |
-| `final_assertion_outcome`, `final_assertion_errors`, `assertion_failing_line`, `setup_errors` | The verdict of the final assertions and, when they fail, why |
+| `final_assertion_verdict`, `final_assertion_errors`, `assertion_failing_line`, `setup_errors` | The verdict of the final assertions and, when they fail, why |
 | `verifier_dimension_status` | For each verifier: `scored`, `not_applicable` or `error` |
-| `verifier_vote_results` | Every pass of every verifier, with its verdict and rationale |
-| `verifier_<verifier>_outcome`, `_result`, `_majority_pass` | The majority verdict of one verifier, the rationale of the pass that represents it, and the number of that pass |
+| `verifier_votes` | Every voter (`voter_id`), with its `verdict` and `output_text` for each verifier |
+| `verifier_<verifier>_verdict`, `_output_text`, `_majority_vote_verdict_representer` | The majority verdict of one verifier, the rationale of the pass that represents it, and the number of that pass |
 
 The verifier names in these fields are `dblevel` (database changes against the
 reference changes), `final_response` (final response against the reference
@@ -160,6 +160,7 @@ Three points matter when parsing:
   received: the Python literal form of the value the tool returned, not JSON
   (`{'id': 1, 'done': True}`). `ast.literal_eval` reads it.
 - **The last entry is a summary, not a message.** It has no `type`. Its
+  `number_of_messages` counts the preceding messages and
   `final_assertion_passed` records the final assertion verdict.
   `tool_call_results` lists each tool call with its response, and
   `number_of_tool_calls` counts those calls.

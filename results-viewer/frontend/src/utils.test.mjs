@@ -18,14 +18,14 @@ import { VERIFIERS, VERIFIER_METRIC_MAP, TERMINATION_BADGE, getTerminationDetail
 import { getSampleModelStatus, getVoteTally, hasSplitVotes, runCoversTask, columnsOfTask, getCellOutcome, countOutcomes } from './utils.js';
 
 const sample = { sample_id: 'task', models: { run: {} } };
-const passed = { final_assertion_outcome: true, verifier_dblevel_outcome: true };
+const passed = { final_assertion_verdict: true, verifier_dblevel_verdict: true };
 const status = metrics => getSampleModelStatus(sample, 'run', { task: { run: metrics } });
 // `extra` is not one of the four verifiers.
 const withExtraDimension = {
   ...passed,
-  verifier_extra_outcome: false,
+  verifier_extra_verdict: false,
   verifier_extra_error: 'Extra dimension error',
-  verifier_vote_results: [true, false, true].map((outcome, index) => ({ pass: index + 1, extra: { outcome } })),
+  verifier_votes: [true, false, true].map((verdict, index) => ({ voter_id: index + 1, extra: { verdict } })),
 };
 
 test('viewer exposes exactly the requested four verifier names in order', () => {
@@ -45,7 +45,7 @@ test('only LLM verifier disagreements count as split votes', () => {
   assert.equal(getVoteTally(withExtraDimension, 'extra'), null);
   const verifierVotes = {
     ...withExtraDimension,
-    verifier_vote_results: withExtraDimension.verifier_vote_results.map(vote => ({ ...vote, dblevel: vote.extra })),
+    verifier_votes: withExtraDimension.verifier_votes.map(vote => ({ ...vote, dblevel: vote.extra })),
   };
   assert.equal(hasSplitVotes(verifierVotes), true);
   assert.deepEqual(getVoteTally(verifierVotes, 'dblevel'), { agree: 2, total: 3, split: true });
@@ -105,7 +105,7 @@ test('every result of the listed samples is counted under one outcome', () => {
   ];
   const csv = {
     passed: { a: passed },
-    failed: { a: { ...passed, verifier_dblevel_outcome: false } },
+    failed: { a: { ...passed, verifier_dblevel_verdict: false } },
     setup: { a: { ...passed, setup_errors: 'Environment unavailable' } },
     rater: { a: { verifier_dblevel_error: 'timeout' } },
     lost: { a: passed },

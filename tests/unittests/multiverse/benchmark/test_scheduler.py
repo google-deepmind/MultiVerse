@@ -45,7 +45,7 @@ _SCORING_IDENTITY = {
     "verifier_model": "verifier",
     "scoring_semantics": {
         "schema_version": SCORING_SEMANTICS_VERSION,
-        "verifier_votes": 3,
+        "number_of_verifier_votes": 3,
     },
 }
 
@@ -92,7 +92,7 @@ def _scored_payload(sample_id: str, model_name: str = "action-name") -> dict:
       "sample_id": sample_id,
       "model_name": model_name,
       "trajectory": [{"type": "ai"}],
-      "final_assertion_outcome": True,
+      "final_assertion_verdict": True,
       "scored_at": "2026-07-27T00:00:00Z",
       "verifier_model": "verifier",
       "verifier_dimension_status": {
@@ -100,15 +100,15 @@ def _scored_payload(sample_id: str, model_name: str = "action-name") -> dict:
           "final_response": "not_applicable",
           "instruction": "not_applicable",
       },
-      "verifier_dblevel_result": "Evaluation: CORRECT_CHANGES",
-      "verifier_dblevel_outcome": True,
-      "verifier_dblevel_majority_pass": 1,
-      "verifier_vote_results": [
+      "verifier_dblevel_output_text": "Evaluation: CORRECT_CHANGES",
+      "verifier_dblevel_verdict": True,
+      "verifier_dblevel_majority_vote_verdict_representer": 1,
+      "verifier_votes": [
           {
-              "pass": ordinal,
+              "voter_id": ordinal,
               "dblevel": {
-                  "result": "Evaluation: CORRECT_CHANGES",
-                  "outcome": True,
+                  "output_text": "Evaluation: CORRECT_CHANGES",
+                  "verdict": True,
               },
           }
           for ordinal in range(1, 4)
@@ -431,8 +431,8 @@ def test_score_without_identity_is_rescored_without_new_inference(
           "model_name": "action-name",
           "trajectory": [{"type": "ai"}],
           "scored_at": "2026-07-27T00:00:00Z",
-          "verifier_dblevel_result": "PASS",
-          "verifier_dblevel_outcome": True,
+          "verifier_dblevel_output_text": "PASS",
+          "verifier_dblevel_verdict": True,
       }),
       encoding="utf-8",
   )
@@ -621,7 +621,7 @@ def test_compatible_provenance_drift_keeps_source_identity_through_worker(
           "sample_id": "00012_case",
           "model_name": "action-name",
           "trajectory": [{"type": "ai"}],
-          "final_assertion_outcome": True,
+          "final_assertion_verdict": True,
           "multiverse_inference_identity": source_identity,
       }),
       encoding="utf-8",

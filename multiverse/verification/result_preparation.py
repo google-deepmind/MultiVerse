@@ -67,21 +67,24 @@ def prepare_inference_inputs(eval_data: Dict[str, Any]) -> None:
     execution_item = logs_list[-1]
     if (
         isinstance(execution_item, dict)
+        and "type" not in execution_item
         and "final_assertion_passed" in execution_item
     ):
-      eval_data["final_assertion_outcome"] = execution_item.get(
+      eval_data["final_assertion_verdict"] = execution_item.get(
           "final_assertion_passed"
+      )
+      eval_data["setup_errors"] = execution_item.get("db_setup_errors") or None
+      eval_data["final_assertion_errors"] = execution_item.get(
+          "final_assertion_errors"
       )
     else:
       # Do not invent False when the terminal execution record is missing.
-      existing_outcome = eval_data.get("final_assertion_outcome")
-      eval_data["final_assertion_outcome"] = (
-          existing_outcome if isinstance(existing_outcome, bool) else None
+      eval_data.setdefault("setup_errors", None)
+      eval_data.setdefault("final_assertion_errors", None)
+      existing_verdict = eval_data.get("final_assertion_verdict")
+      eval_data["final_assertion_verdict"] = (
+          existing_verdict if isinstance(existing_verdict, bool) else None
       )
-    eval_data["setup_errors"] = execution_item.get("db_setup_errors") or None
-    eval_data["final_assertion_errors"] = execution_item.get(
-        "final_assertion_errors"
-    )
 
   if (
       eval_data.get("initial_db_state") is not None

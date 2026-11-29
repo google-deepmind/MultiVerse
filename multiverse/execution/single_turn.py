@@ -47,13 +47,12 @@ class SingleTurnPolicy:
       if should_run_final_assertions:
         self._finish_with_final_assertions(final_assertion_cells)
         break
-      else:
-        for fc in response["function_responses"]:
-          self.state.conversation_history.append(
-              ToolMessage(
-                  content=str(fc["response"]),
-                  tool_call_id=fc["id"],
-                  name=fc.get("function_name", ""),
-              )
-          )
-        self.state.steps += 1
+      for fc in response["function_responses"]:
+        self.state.conversation_history.append(
+            ToolMessage(
+                content=str(fc["response"]),
+                tool_call_id=fc["id"],
+                name=fc.get("function_name", ""),
+            )
+        )
+      self.state.steps += 1

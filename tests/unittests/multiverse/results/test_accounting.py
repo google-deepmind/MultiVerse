@@ -54,21 +54,21 @@ def _scored_result(*, sample_id="sample", model="model"):
       "model_name": model,
       "scored_at": "2026-07-27T00:00:00Z",
       "verifier_model": "verifier",
-      "final_assertion_outcome": True,
+      "final_assertion_verdict": True,
       "verifier_dimension_status": {
           "dblevel": "scored",
           "final_response": "not_applicable",
           "instruction": "not_applicable",
       },
-      "verifier_dblevel_result": "Evaluation: CORRECT_CHANGES",
-      "verifier_dblevel_outcome": True,
-      "verifier_dblevel_majority_pass": 1,
-      "verifier_vote_results": [
+      "verifier_dblevel_output_text": "Evaluation: CORRECT_CHANGES",
+      "verifier_dblevel_verdict": True,
+      "verifier_dblevel_majority_vote_verdict_representer": 1,
+      "verifier_votes": [
           {
-              "pass": ordinal,
+              "voter_id": ordinal,
               "dblevel": {
-                  "result": "Evaluation: CORRECT_CHANGES",
-                  "outcome": True,
+                  "output_text": "Evaluation: CORRECT_CHANGES",
+                  "verdict": True,
               },
           }
           for ordinal in range(1, 4)
@@ -78,7 +78,7 @@ def _scored_result(*, sample_id="sample", model="model"):
           "verifier_model": "verifier",
           "scoring_semantics": {
               "schema_version": SCORING_SEMANTICS_VERSION,
-              "verifier_votes": 3,
+              "number_of_verifier_votes": 3,
           },
       },
       "multiverse_inference_identity": {
@@ -219,7 +219,7 @@ def test_scheduled_case_rejects_missing_result_identity(
 def test_scheduled_case_rejects_scalar_score_without_vote_evidence(tmp_path):
   result_path = tmp_path / "result.json"
   payload = _scored_result()
-  payload.pop("verifier_vote_results")
+  payload.pop("verifier_votes")
   result_path.write_text(json.dumps(payload), encoding="utf-8")
 
   case = scheduled_case_outcome(_task(result_path))

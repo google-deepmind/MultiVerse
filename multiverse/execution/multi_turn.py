@@ -349,8 +349,7 @@ class MultiTurnPolicy:
       if should_run_final_assertions:
         self._finish_with_final_assertions(final_assertion_cells)
         break
-      else:
-        self.state.steps += 1
+      self.state.steps += 1
 
   def _append_tool_messages(self, response):
     for function_response in (response or {}).get(

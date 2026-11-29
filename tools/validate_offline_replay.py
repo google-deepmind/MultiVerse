@@ -119,10 +119,10 @@ def assertion(code, modules):
   try:
     with contextlib.redirect_stdout(logs), contextlib.redirect_stderr(logs):
       exec(compile(code, '<assertions>', 'exec'), {})
-    result = {'outcome': True}
+    result = {'verdict': True}
   except Exception as error:
     result = {
-        'outcome': False,
+        'verdict': False,
         'exception': type(error).__name__,
         'error': str(error),
         'traceback': traceback.format_exc(),
@@ -313,7 +313,7 @@ def main():
         initial_state=before,
         final_state=after,
         assertion=check,
-        assertion_outcome=check['outcome'],
+        assertion_verdict=check['verdict'],
     )
   else:
     compared = []
@@ -338,8 +338,8 @@ def main():
               'task': task['task_id'],
               'model': record['model'],
               'setup': record['setup'],
-              'old': old['outcome'],
-              'new': new['outcome'],
+              'old': old['verdict'],
+              'new': new['verdict'],
           }),
           flush=True,
       )
@@ -352,7 +352,7 @@ def main():
           'task_id': output['task_id'],
           'mode': args.mode,
           'gold_replay': output.get('gold_replay'),
-          'assertion_outcome': output.get('assertion_outcome'),
+          'assertion_verdict': output.get('assertion_verdict'),
           'comparisons': len(output.get('comparisons', [])),
       }),
       flush=True,

@@ -175,26 +175,29 @@ def set_verdict(record, verifier, outcome, votes=None):
   `outcome` None marks the verifier as not applicable. `votes` defaults to
   three passes of which two agree with the verdict.
   """
-  for suffix in ("outcome", "result", "majority_pass"):
+  for suffix in ("verdict", "output_text", "majority_vote_verdict_representer"):
     record.pop(f"verifier_{verifier}_{suffix}", None)
-  for vote in record["verifier_vote_results"]:
+  for vote in record["verifier_votes"]:
     vote.pop(verifier, None)
   if outcome is None:
     record["verifier_dimension_status"][verifier] = "not_applicable"
     return record
   votes = [outcome, outcome, not outcome] if votes is None else list(votes)
   record["verifier_dimension_status"][verifier] = "scored"
-  record[f"verifier_{verifier}_outcome"] = outcome
-  record[f"verifier_{verifier}_result"] = "Justification: trial."
-  record[f"verifier_{verifier}_majority_pass"] = 1
-  while len(record["verifier_vote_results"]) < len(votes):
-    record["verifier_vote_results"].append(
-        {"pass": len(record["verifier_vote_results"]) + 1}
+  record[f"verifier_{verifier}_verdict"] = outcome
+  record[f"verifier_{verifier}_output_text"] = "Justification: trial."
+  record[f"verifier_{verifier}_majority_vote_verdict_representer"] = next(
+      (voter_id for voter_id, verdict in enumerate(votes, 1) if verdict is outcome),
+      None,
+  )
+  while len(record["verifier_votes"]) < len(votes):
+    record["verifier_votes"].append(
+        {"voter_id": len(record["verifier_votes"]) + 1}
     )
-  for vote, vote_outcome in zip(record["verifier_vote_results"], votes):
+  for vote, vote_outcome in zip(record["verifier_votes"], votes):
     vote[verifier] = {
-        "result": "Justification: trial.",
-        "outcome": vote_outcome,
+        "output_text": "Justification: trial.",
+        "verdict": vote_outcome,
     }
   return record
 
@@ -237,7 +240,7 @@ def result_record(task_id, position=1, *, reference=REFERENCE, **fields):
           "verifier_model": reference["verifier_model"],
           "scoring_semantics": {
               "schema_version": 4,
-              "verifier_votes": reference["verifier_votes"],
+              "number_of_verifier_votes": reference["number_of_verifier_votes"],
           },
       },
       "contamination_canary": "canary of the task",
@@ -261,12 +264,12 @@ def result_record(task_id, position=1, *, reference=REFERENCE, **fields):
       "user_simulator_token_usage": dict(USER_SIMULATOR_TOKEN_USAGE),
       "verifier_token_usage": dict(VERIFIER_TOKEN_USAGE),
       "time_taken_minutes": 0.25,
-      "final_assertion_outcome": True,
+      "final_assertion_verdict": True,
       "final_assertion_errors": [],
       "assertion_failing_line": None,
       "setup_errors": None,
       "verifier_dimension_status": {},
-      "verifier_vote_results": [{"pass": 1}, {"pass": 2}, {"pass": 3}],
+      "verifier_votes": [{"voter_id": 1}, {"voter_id": 2}, {"voter_id": 3}],
   }
   for verifier in fmt.VERIFIERS:
     set_verdict(record, verifier, True if verifier in known["checks"] else None)
@@ -323,7 +326,7 @@ def submission(records=None, reference=REFERENCE):
           "resolved_model_name": "trial-model-001",
           "user_simulator_model": reference["user_simulator_model"],
           "verifier_model": reference["verifier_model"],
-          "verifier_votes": reference["verifier_votes"],
+          "number_of_verifier_votes": reference["number_of_verifier_votes"],
           "max_model_calls_allowed": reference["max_model_calls_allowed"],
           "model_call_timeout_seconds": [
               fmt.DEFAULT_MODEL_CALL_TIMEOUT_SECONDS

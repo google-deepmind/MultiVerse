@@ -178,7 +178,7 @@ def test_two_runs_write_the_same_bytes(evaluation_folders, tmp_path):
 def test_failed_cases_lower_the_printed_rates(tmp_path, capsys):
   def fail_the_first_ten(record):
     if int(record["sample_id"].split("_")[0]) <= 10:
-      record["final_assertion_outcome"] = False
+      record["final_assertion_verdict"] = False
 
   folders = [
       builders.write_evaluation(
@@ -379,7 +379,7 @@ def test_the_settings_of_two_groups_are_told_apart(
   shutil.copytree(group_of_evaluations / "my-model", elsewhere)
   for group in (group_of_evaluations / "my-model", elsewhere):
     skipped = builders.result_record(builders.task_ids_of("IF")[0], 1)
-    del skipped["final_assertion_outcome"]
+    del skipped["final_assertion_verdict"]
     skipped.update(skipped=True, skip_kind="transient_infra", skip_reason="429")
     builders.write_result(group / "IF", skipped)
 
@@ -448,7 +448,7 @@ def test_with_unusable_folders_main_returns_1_and_writes_nothing(
 ):
   folders = builders.write_evaluations(tmp_path / "results", per_setting=3)
   skipped = builders.result_record(builders.task_ids_of("IF")[0], 1)
-  del skipped["final_assertion_outcome"]
+  del skipped["final_assertion_verdict"]
   skipped.update(skipped=True, skip_kind="transient_infra", skip_reason="429")
   builders.write_result(folders[1], skipped)
   output = tmp_path / "submission"
@@ -800,7 +800,7 @@ def test_load_reference_describes_the_validation_set_of_the_release():
       "api_version",
       "user_simulator_model",
       "verifier_model",
-      "verifier_votes",
+      "number_of_verifier_votes",
       "max_model_calls_allowed",
   ):
     assert field in reference
@@ -814,7 +814,9 @@ def test_the_reference_requires_what_an_evaluation_runs_by_default():
       release.DEFAULT_USER_SIMULATOR_MODEL
   )
   assert REFERENCE["verifier_model"] == release.DEFAULT_VERIFIER_MODEL
-  assert REFERENCE["verifier_votes"] == scoring.VERIFIER_VOTES
+  assert (
+      REFERENCE["number_of_verifier_votes"] == scoring.NUMBER_OF_VERIFIER_VOTES
+  )
   assert REFERENCE["max_model_calls_allowed"] == (
       submit.config.MAX_MODEL_CALLS_ALLOWED
   )

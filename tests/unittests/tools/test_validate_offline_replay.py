@@ -354,7 +354,7 @@ def test_cli_gold_replay_materializes_the_new_state(
   result = run("gold", {})
   assert result["api_version"] == APPROVED_TOOL_VERSION
   assert result["final_state"] == {"fixture_api": {"value": 1}}
-  assert result["assertion_outcome"] is True
+  assert result["assertion_verdict"] is True
   assert result["gold_replay"]["executed_steps"] == 1
   assert result["gold_replay"]["status"] == "completed"
 
@@ -375,8 +375,8 @@ def test_cli_saved_state_assertions_compare_old_and_new_code(cli_fixture):
       },
   )
   comparison = result["comparisons"][0]
-  assert comparison["old_assertion"]["outcome"] is False
-  assert comparison["new_assertion"]["outcome"] is True
+  assert comparison["old_assertion"]["verdict"] is False
+  assert comparison["new_assertion"]["verdict"] is True
   assert comparison["old_assertion"]["state_unchanged"] is True
   assert comparison["new_assertion"]["state_unchanged"] is True
 
@@ -394,7 +394,7 @@ def test_cli_gold_replay_accepts_public_task_schema(cli_fixture):
   task.update(canonical)
   result = run("gold", {})
   assert result["task_id"] == "synthetic-replay-regression"
-  assert result["assertion_outcome"] is True
+  assert result["assertion_verdict"] is True
   assert result["final_state"] == {"fixture_api": {"value": 1}}
 
 
@@ -407,7 +407,7 @@ def test_cli_assertion_pass_does_not_hide_a_gold_execution_error(cli_fixture):
       )
   }]
   result = run("gold", {})
-  assert result["assertion_outcome"] is True
+  assert result["assertion_verdict"] is True
   assert result["gold_replay"]["status"] == "completed_with_errors"
   assert result["gold_replay"]["error_steps"] == [2]
   assert result["gold_replay"]["executed_steps"] == 2

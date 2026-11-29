@@ -126,7 +126,7 @@ def recheck_assertion(sample_path: str, result_path: str) -> bool:
   )
   errors = [] if success else [message]
   result["assertion_code"] = prepared.final_assertion_cells[0]
-  result["final_assertion_outcome"] = success
+  result["final_assertion_verdict"] = success
   result["final_assertion_errors"] = errors
   if failing_line is None:
     result.pop("assertion_failing_line", None)
@@ -138,6 +138,8 @@ def recheck_assertion(sample_path: str, result_path: str) -> bool:
       isinstance(trajectory, list)
       and trajectory
       and isinstance(trajectory[-1], dict)
+      and "type" not in trajectory[-1]
+      and "final_assertion_passed" in trajectory[-1]
   ):
     trajectory[-1]["final_assertion_passed"] = success
     trajectory[-1]["final_assertion_errors"] = errors

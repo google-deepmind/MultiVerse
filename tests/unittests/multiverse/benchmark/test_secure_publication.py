@@ -62,7 +62,7 @@ _SCORING_IDENTITY = {
     "verifier_model": "verifier",
     "scoring_semantics": {
         "schema_version": SCORING_SEMANTICS_VERSION,
-        "verifier_votes": 3,
+        "number_of_verifier_votes": 3,
     },
 }
 
@@ -199,7 +199,7 @@ def _scored_result_bytes(**extra) -> bytes:
       "sample_id": "sample",
       "model_name": "model",
       "termination_reason": "completed",
-      "final_assertion_outcome": True,
+      "final_assertion_verdict": True,
       "trajectory": [{"type": "ai", "data": {"content": "done"}}],
       "scored_at": "2026-08-04T00:00:00Z",
       "verifier_model": "verifier",
@@ -208,15 +208,15 @@ def _scored_result_bytes(**extra) -> bytes:
           "final_response": "not_applicable",
           "instruction": "not_applicable",
       },
-      "verifier_dblevel_result": "Evaluation: CORRECT_CHANGES",
-      "verifier_dblevel_outcome": True,
-      "verifier_dblevel_majority_pass": 1,
-      "verifier_vote_results": [
+      "verifier_dblevel_output_text": "Evaluation: CORRECT_CHANGES",
+      "verifier_dblevel_verdict": True,
+      "verifier_dblevel_majority_vote_verdict_representer": 1,
+      "verifier_votes": [
           {
-              "pass": ordinal,
+              "voter_id": ordinal,
               "dblevel": {
-                  "result": "Evaluation: CORRECT_CHANGES",
-                  "outcome": True,
+                  "output_text": "Evaluation: CORRECT_CHANGES",
+                  "verdict": True,
               },
           }
           for ordinal in range(1, 4)
@@ -433,7 +433,7 @@ def test_finalize_rejects_container_authored_scoring_identity(tmp_path):
 
 def test_finalize_rejects_scalar_score_without_vote_evidence(tmp_path):
   payload = runner.json.loads(_scored_result_bytes())
-  payload.pop("verifier_vote_results")
+  payload.pop("verifier_votes")
   task = _task(tmp_path, runner.json.dumps(payload).encode("utf-8"))
 
   counts = runner._finalize_staged_tasks(
@@ -829,9 +829,9 @@ def test_failed_worker_skip_must_match_task_and_worker_evidence(
         b'{"sample_id":"sample","model_name":"model"}',
         (
             b'{"sample_id":"sample","model_name":"model",'
-            b'"final_assertion_outcome":true,"trajectory":[],'
+            b'"final_assertion_verdict":true,"trajectory":[],'
             b'"scored_at":"2026-08-04T00:00:00Z",'
-            b'"verifier_dblevel_outcome":true}'
+            b'"verifier_dblevel_verdict":true}'
         ),
         _scored_result_bytes(sample_id="other"),
         _scored_result_bytes(model_name="other"),
@@ -860,7 +860,7 @@ def test_new_inference_cannot_publish_score_without_assertion_boundary(
 ):
   task = _task(
       tmp_path,
-      _scored_result_bytes(final_assertion_outcome=None),
+      _scored_result_bytes(final_assertion_verdict=None),
   )
 
   counts = runner._finalize_staged_tasks(
@@ -1036,8 +1036,8 @@ def test_force_score_preparation_strips_only_the_private_copy(tmp_path):
   result_path = tmp_path / "sample.json"
   result_path.write_text(
       '{"sample_id":"sample","trajectory":[{"type":"ai"}],'
-      '"verifier_dblevel_result":"pass",'
-      '"verifier_dblevel_outcome":true,"verifier_vote_results":[{}]}',
+      '"verifier_dblevel_output_text":"pass",'
+      '"verifier_dblevel_verdict":true,"verifier_votes":[{}]}',
       encoding="utf-8",
   )
   before = runner.json.loads(result_path.read_text(encoding="utf-8"))
@@ -1068,7 +1068,7 @@ def test_force_score_preparation_accepts_inputs_only_copy(tmp_path):
 def test_force_score_preparation_fails_if_old_score_survives(tmp_path):
   result_path = tmp_path / "sample.json"
   result_path.write_text(
-      '{"sample_id":"sample","verifier_dblevel_outcome":true}',
+      '{"sample_id":"sample","verifier_dblevel_verdict":true}',
       encoding="utf-8",
   )
 
@@ -1153,13 +1153,13 @@ def test_force_score_worker_patches_and_scores_a_copy(tmp_path):
           "sample_id": "sample",
           "model_name": "model",
           "assertion_code": "assert False",
-          "final_assertion_outcome": False,
+          "final_assertion_verdict": False,
           "trajectory": [{
               "final_assertion_passed": False,
               "final_assertion_errors": ["old error"],
           }],
-          "verifier_dblevel_result": "old score",
-          "verifier_dblevel_outcome": False,
+          "verifier_dblevel_output_text": "old score",
+          "verifier_dblevel_verdict": False,
           "scored_at": "old timestamp",
       }),
       encoding="utf-8",
@@ -1180,7 +1180,7 @@ def test_force_score_worker_patches_and_scores_a_copy(tmp_path):
   def recheck(_sample, result_path, _image, _index, _log_dir):
     copied = runner.json.loads(Path(result_path).read_text(encoding="utf-8"))
     copied["assertion_code"] = "assert True"
-    copied["final_assertion_outcome"] = True
+    copied["final_assertion_verdict"] = True
     copied["trajectory"][-1]["final_assertion_passed"] = True
     Path(result_path).write_text(runner.json.dumps(copied), encoding="utf-8")
     return str(stage / "logs" / "assertion_recheck.log")
@@ -1190,8 +1190,8 @@ def test_force_score_worker_patches_and_scores_a_copy(tmp_path):
         Path(kwargs["result_path"]).read_text(encoding="utf-8")
     )
     assert copied["assertion_code"] == "assert True"
-    assert copied["final_assertion_outcome"] is True
-    assert "verifier_dblevel_result" not in copied
+    assert copied["final_assertion_verdict"] is True
+    assert "verifier_dblevel_output_text" not in copied
     assert "scored_at" not in copied
     return True, None, None
 
@@ -1247,10 +1247,10 @@ def test_force_score_failures_never_mutate_source(tmp_path, failure_phase):
           "model_name": "model",
           INFERENCE_IDENTITY_FIELD: _INFERENCE_IDENTITY,
           "assertion_code": "assert False",
-          "final_assertion_outcome": False,
+          "final_assertion_verdict": False,
           "trajectory": [{}],
-          "verifier_dblevel_result": "old score",
-          "verifier_dblevel_outcome": False,
+          "verifier_dblevel_output_text": "old score",
+          "verifier_dblevel_verdict": False,
       }),
       encoding="utf-8",
   )
@@ -1273,7 +1273,7 @@ def test_force_score_failures_never_mutate_source(tmp_path, failure_phase):
       raise RuntimeError("assertion recheck failed")
     copied = runner.json.loads(Path(result_path).read_text(encoding="utf-8"))
     copied["assertion_code"] = "assert True"
-    copied["final_assertion_outcome"] = True
+    copied["final_assertion_verdict"] = True
     Path(result_path).write_text(runner.json.dumps(copied), encoding="utf-8")
     if failure_phase == "shutdown":
       shutdown_event.set()
@@ -1337,7 +1337,7 @@ def test_force_score_rejects_a_changed_source_identity_after_copy(tmp_path):
               "test_identity": "replacement",
           },
           "assertion_code": "assert True",
-          "final_assertion_outcome": True,
+          "final_assertion_verdict": True,
           "trajectory": [{}],
       }),
       encoding="utf-8",
@@ -3572,7 +3572,7 @@ def _inference_only_result_bytes() -> bytes:
       "sample_id": "sample",
       "model_name": "model",
       "termination_reason": "completed",
-      "final_assertion_outcome": True,
+      "final_assertion_verdict": True,
       "trajectory": [{"type": "ai", "data": {"content": "done"}}],
   }).encode("utf-8")
 
@@ -3669,7 +3669,7 @@ def _unscored_result_from_real_scoring_failure() -> bytes:
       "model_name": "model",
       "query": "hello",
       "termination_reason": "completed",
-      "final_assertion_outcome": True,
+      "final_assertion_verdict": True,
       "trajectory": [{"type": "ai", "data": {"content": "done"}}],
       "developer_instructions": [{
           "instruction": "Do X",

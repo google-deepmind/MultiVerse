@@ -503,7 +503,7 @@ def _validated_staged_inference_only_result(
   if task.get("do_inference") is True:
     if not isinstance(candidate.get("termination_reason"), str):
       return False, "inference-only result has no certified termination reason"
-    if not isinstance(candidate.get("final_assertion_outcome"), bool):
+    if not isinstance(candidate.get("final_assertion_verdict"), bool):
       return False, "inference-only result has no completed assertion boundary"
   if classify_result_state(candidate) != "inputs_only":
     return False, "inference-only result is not in the re-scoreable state"
@@ -562,7 +562,7 @@ def _validated_staged_scored_result(
     # then verifies that the declared reason is in the scoreable set.
     if not isinstance(candidate.get("termination_reason"), str):
       return False, "new inference result has no certified termination reason"
-    if not isinstance(candidate.get("final_assertion_outcome"), bool):
+    if not isinstance(candidate.get("final_assertion_verdict"), bool):
       return False, "new inference result has no completed assertion boundary"
   if (
       classify_result_state(

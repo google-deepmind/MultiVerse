@@ -88,7 +88,7 @@ _data_cache_lock = threading.Lock()
 
 # Cache only small metadata on disk; trajectories and DB snapshots remain in
 # their original result files and are read only for a selected sample.
-_SUMMARY_CACHE_VERSION = 4
+_SUMMARY_CACHE_VERSION = 5
 # What a result file says about its task, shown above the trajectories: the
 # query, the expected approach, and the user goals of a multi-turn task with
 # the information only the simulated user knows, as one text.
@@ -111,8 +111,8 @@ _SUMMARY_ROOT_FIELDS = frozenset({
     'termination_error',
     'termination_reason',
     'setup_errors',
-    'verifier_vote_results',
-    *(f'verifier_{dim}_majority_pass' for dim in VERIFIER_DIMS),
+    'verifier_votes',
+    *(f'verifier_{dim}_majority_vote_verdict_representer' for dim in VERIFIER_DIMS),
 })
 
 
@@ -1295,10 +1295,10 @@ def get_tool_success_analytics():
           continue
 
         # Determine pass/fail using the current scoring dimensions.
-        db = metrics.get('verifier_dblevel_outcome')
-        assertion = metrics.get('final_assertion_outcome')
-        final_response_passed = metrics.get('verifier_final_response_outcome')
-        instruction_passed = metrics.get('verifier_instruction_outcome')
+        db = metrics.get('verifier_dblevel_verdict')
+        assertion = metrics.get('final_assertion_verdict')
+        final_response_passed = metrics.get('verifier_final_response_verdict')
+        instruction_passed = metrics.get('verifier_instruction_verdict')
         core_pass = (db is True) and (assertion is True)
         optional_pass = (final_response_passed is not False) and (
             instruction_passed is not False
@@ -1937,8 +1937,8 @@ def load_eval_data(base_dir, summary_frame=None):
       # Identify models from columns
       model_names_map = {}  # csv_model_name -> sanitized_model_name
       for col in df.columns:
-        if '_final_assertion_outcome' in col:
-          raw_name = col.replace('_final_assertion_outcome', '')
+        if '_final_assertion_verdict' in col:
+          raw_name = col.replace('_final_assertion_verdict', '')
           sanitized_name = raw_name.replace('/', '_')
           model_names_map[raw_name] = sanitized_name
 
@@ -1981,8 +1981,8 @@ def load_eval_data(base_dir, summary_frame=None):
             metrics['termination_reason'] = None
 
           for metric_suffix in [
-              'final_assertion_outcome',
-              *(f'verifier_{dim}_outcome' for dim in VERIFIER_DIMS),
+              'final_assertion_verdict',
+              *(f'verifier_{dim}_verdict' for dim in VERIFIER_DIMS),
           ]:
             col = f'{raw_m}_{metric_suffix}'
             if col in df.columns:
@@ -2000,13 +2000,13 @@ def load_eval_data(base_dir, summary_frame=None):
               'termination_error',
               'failure_disposition',
               'unresolved_failure',
-              'verifier_dblevel_result',
+              'verifier_dblevel_output_text',
               'verifier_dblevel_error',
               'verifier_dblevel_votes',
-              'verifier_final_response_result',
+              'verifier_final_response_output_text',
               'verifier_final_response_error',
               'verifier_final_response_votes',
-              'verifier_instruction_result',
+              'verifier_instruction_output_text',
               'verifier_instruction_error',
               'verifier_instruction_votes',
               'final_assertion_errors',
@@ -2256,16 +2256,16 @@ def load_eval_data(base_dir, summary_frame=None):
       # Attach the structured per-pass verifier votes (majority-voting
       # scoring) natively as well — the CSV only carries the flat "2/3"
       # tallies; the popup renders each pass's verdict + rationale from
-      # this list. verifier_<dim>_majority_pass identifies the canonical
+      # this list. verifier_<dim>_majority_vote_verdict_representer identifies the canonical
       # rationale.
-      votes = content.get('verifier_vote_results')
+      votes = content.get('verifier_votes')
       if isinstance(votes, list) and votes:
         slot = csv_summary.setdefault(sample_id, {}).setdefault(model_name, {})
-        slot['verifier_vote_results'] = votes
+        slot['verifier_votes'] = votes
         for dim in VERIFIER_DIMS:
-          majority_pass = content.get(f'verifier_{dim}_majority_pass')
-          if majority_pass is not None:
-            slot[f'verifier_{dim}_majority_pass'] = majority_pass
+          representer = content.get(f'verifier_{dim}_majority_vote_verdict_representer')
+          if representer is not None:
+            slot[f'verifier_{dim}_majority_vote_verdict_representer'] = representer
 
     except Exception as e:
       print(f'Failed to process {fpath}: {e}')

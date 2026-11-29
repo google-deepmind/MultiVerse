@@ -33,7 +33,7 @@ from .context_fallback import FallbackResult
 from .context_fallback import run_context_fallback
 from .context_fallback import validate_fallback_metadata
 from .prompts import INSTRUCTION_FOLLOWING_VERIFIER_PROMPT
-from .verdicts import instruction_verifier_outcome_from_result
+from .verdicts import instruction_verifier_verdict_from_output_text
 
 REQUIREMENT_METHOD = "bounded_requirements_v1"
 
@@ -87,16 +87,16 @@ def requirement_prompt(context, requirements):
   )
 
 
-def aggregate_result(outcomes):
+def aggregate_result(verdicts):
   # Neither task text nor model prose belongs here: either can contain a
   # reserved verdict label, and the ordinary parser checks every such label.
   lines = [
-      f"Requirement {index}: {'satisfied' if outcome else 'not satisfied'}."
-      for index, outcome in enumerate(outcomes, 1)
+      f"Requirement {index}: {'satisfied' if verdict else 'not satisfied'}."
+      for index, verdict in enumerate(verdicts, 1)
   ]
   label = (
       "SATISFIES_ALL_EXPECTATIONS"
-      if all(outcomes)
+      if all(verdicts)
       else "FAILS_TO_SATISFY_AT_LEAST_ONE_EXPECTATION"
   )
   return "\n".join(lines + ["", "Evaluation: " + label])
@@ -149,14 +149,14 @@ def validate_requirement_metadata(metadata, *, dimension, model_name):
   reviews = metadata.get("reviews")
   if not isinstance(reviews, list) or len(reviews) != len(requirements):
     return False, "not every original requirement has a review"
-  calls, attempts, outcomes = 0, 0, []
+  calls, attempts, verdicts = 0, 0, []
   for ordinal, (requirement, review) in enumerate(
       zip(requirements, reviews), 1
   ):
     if not isinstance(review, dict) or set(review) != {
         "ordinal",
         "result",
-        "outcome",
+        "verdict",
         "metadata",
         "failure",
     }:
@@ -181,10 +181,10 @@ def validate_requirement_metadata(metadata, *, dimension, model_name):
         != _digest(requirement_prompt(context, [requirement]))
         or len(child["checks"]) != 1
         or review["failure"] is not None
-        or type(review["outcome"]) is not bool
-        or instruction_verifier_outcome_from_result(review["result"])
-        is not review["outcome"]
-        or child["checks"][0]["satisfied"] is not review["outcome"]
+        or type(review["verdict"]) is not bool
+        or instruction_verifier_verdict_from_output_text(review["result"])
+        is not review["verdict"]
+        or child["checks"][0]["satisfied"] is not review["verdict"]
     ):
       return (
           False,
@@ -192,7 +192,7 @@ def validate_requirement_metadata(metadata, *, dimension, model_name):
       )
     calls += child["model_calls"]
     attempts += child["model_attempts"]
-    outcomes.append(review["outcome"])
+    verdicts.append(review["verdict"])
   if (
       type(metadata.get("model_calls")) is not int
       or metadata["model_calls"] != calls
@@ -203,11 +203,11 @@ def validate_requirement_metadata(metadata, *, dimension, model_name):
       or metadata["model_attempts"] != attempts
   ):
     return False, "requirement model-attempt total mismatch"
-  if type(metadata.get("outcome")) is not bool or metadata[
-      "outcome"
-  ] is not all(outcomes):
+  if type(metadata.get("verdict")) is not bool or metadata[
+      "verdict"
+  ] is not all(verdicts):
     return False, "requirement conjunction mismatch"
-  if metadata.get("result") != aggregate_result(outcomes):
+  if metadata.get("result") != aggregate_result(verdicts):
     return False, "requirement aggregate text mismatch"
   return True, ""
 
@@ -279,11 +279,11 @@ def run_requirement_fallback(
         config=config,
         requirements=[requirement],
     )
-    outcome = instruction_verifier_outcome_from_result(child.result)
+    verdict = instruction_verifier_verdict_from_output_text(child.result)
     metadata["reviews"].append({
         "ordinal": ordinal,
         "result": child.result,
-        "outcome": outcome,
+        "verdict": verdict,
         "metadata": child.metadata,
         "failure": child.failure,
     })
@@ -296,7 +296,7 @@ def run_requirement_fallback(
     valid, reason = validate_fallback_metadata(
         child.metadata, dimension="instruction", model_name=model_name
     )
-    if child.failure is not None or outcome is None or not valid:
+    if child.failure is not None or verdict is None or not valid:
       failure = child.failure or {
           "error_kind": "verifier_fallback_incomplete",
           "reason": reason or "requirement review has no complete verdict",
@@ -306,9 +306,9 @@ def run_requirement_fallback(
   if failure is None:
     failure = stop_failure()
   if failure is None and len(metadata["reviews"]) == len(requirements):
-    outcomes = [review["outcome"] for review in metadata["reviews"]]
-    result = aggregate_result(outcomes)
-    metadata.update(completed=True, outcome=all(outcomes), result=result)
+    verdicts = [review["verdict"] for review in metadata["reviews"]]
+    result = aggregate_result(verdicts)
+    metadata.update(completed=True, verdict=all(verdicts), result=result)
     valid, reason = validate_requirement_metadata(
         metadata, dimension="instruction", model_name=model_name
     )

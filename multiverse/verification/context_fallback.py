@@ -42,15 +42,15 @@ from multiverse.providers.messages import SystemMessage
 from multiverse.providers.messages import ToolMessage
 from multiverse.providers.model_factory import ModelFactory
 from multiverse.utils.model_utils import invoke_with_retry
-from multiverse.verification.verdicts import dblevel_outcome_from_result
-from multiverse.verification.verdicts import final_response_verifier_outcome_from_result
-from multiverse.verification.verdicts import instruction_verifier_outcome_from_result
+from multiverse.verification.verdicts import dblevel_verdict_from_output_text
+from multiverse.verification.verdicts import final_response_verifier_verdict_from_output_text
+from multiverse.verification.verdicts import instruction_verifier_verdict_from_output_text
 
 FALLBACK_VERSION = 1
 _PARSERS = {
-    "dblevel": dblevel_outcome_from_result,
-    "final_response": final_response_verifier_outcome_from_result,
-    "instruction": instruction_verifier_outcome_from_result,
+    "dblevel": dblevel_verdict_from_output_text,
+    "final_response": final_response_verifier_verdict_from_output_text,
+    "instruction": instruction_verifier_verdict_from_output_text,
 }
 
 

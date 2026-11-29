@@ -32,9 +32,9 @@ from multiverse.results.paths import run_timestamp_sort_key
 from multiverse.results.paths import split_result_filename
 from multiverse.results.persistence import atomic_write_json
 from multiverse.verification.score_outputs import VERIFIER_DIMS
-from multiverse.verification.verdicts import dblevel_outcome_from_result
-from multiverse.verification.verdicts import final_response_verifier_outcome_from_result
-from multiverse.verification.verdicts import instruction_verifier_outcome_from_result
+from multiverse.verification.verdicts import dblevel_verdict_from_output_text
+from multiverse.verification.verdicts import final_response_verifier_verdict_from_output_text
+from multiverse.verification.verdicts import instruction_verifier_verdict_from_output_text
 
 
 class AggregateBlockedError(RuntimeError):
@@ -60,8 +60,8 @@ def _tri_state(parse):
   def apply_fn(x):
     if pd.isna(x):
       return np.nan
-    outcome = parse(x)
-    return np.nan if outcome is None else outcome
+    verdict = parse(x)
+    return np.nan if verdict is None else verdict
 
   return apply_fn
 
@@ -300,31 +300,31 @@ def _atomic_write_csv(result: pd.DataFrame, output_path: str) -> None:
       pass
 
 
-def _majority_outcome_from_votes(votes, dimension):
-  """Return the strict majority outcome of one dimension's votes.
+def _majority_verdict_from_votes(votes, dimension):
+  """Return the strict majority verdict of one dimension's votes.
 
-  Used for a result that carries ``verifier_vote_results`` without the scalar
+  Used for a result that carries ``verifier_votes`` without the scalar
   majority field of the dimension. The votes are the primary evidence there;
   a tie or malformed/missing evidence remains unknown.
   """
   if not isinstance(votes, list):
     return np.nan
-  outcomes = []
+  verdicts = []
   for vote in votes:
     if not isinstance(vote, dict):
       continue
     dimension_vote = vote.get(dimension)
     if not isinstance(dimension_vote, dict):
       continue
-    outcome = dimension_vote.get("outcome")
-    if isinstance(outcome, bool):
-      outcomes.append(outcome)
-  if not outcomes:
+    verdict = dimension_vote.get("verdict")
+    if isinstance(verdict, bool):
+      verdicts.append(verdict)
+  if not verdicts:
     return np.nan
-  true_count = sum(outcomes)
-  if true_count * 2 == len(outcomes):
+  true_count = sum(verdicts)
+  if true_count * 2 == len(verdicts):
     return np.nan
-  return true_count * 2 > len(outcomes)
+  return true_count * 2 > len(verdicts)
 
 
 def _python_bool(value):
@@ -348,13 +348,13 @@ def _write_scoring_disagreement_ledger(
   for _, record in records.iterrows():
     if _python_bool(record.get("skipped")) is True:
       continue
-    hard = _python_bool(record.get("final_assertion_outcome"))
-    dblevel = _python_bool(record.get("verifier_dblevel_outcome"))
+    hard = _python_bool(record.get("final_assertion_verdict"))
+    dblevel = _python_bool(record.get("verifier_dblevel_verdict"))
     instruction_passed = _python_bool(
-        record.get("verifier_instruction_outcome")
+        record.get("verifier_instruction_verdict")
     )
     final_response_passed = _python_bool(
-        record.get("verifier_final_response_outcome")
+        record.get("verifier_final_response_verdict")
     )
     disagreements = []
     if hard is False and dblevel is True:
@@ -563,68 +563,70 @@ def wide_summary_of_results(
   row for each sample with the columns of each model.
   """
 
-  # Active outcome columns are derived with the SAME verdict parsers the
+  # Active verdict columns are derived with the SAME verdict parsers the
   # scorer uses (multiverse.verification.verdicts) — tri-state semantics throughout: a
   # recognized verdict maps to True/False; missing OR unparseable rater text
   # stays NaN so summarize_results excludes the row from that dimension's
   # denominator instead of counting it as a failure.
   #
-  # The stored outcome (written at scoring time) wins for every dimension:
+  # The stored verdict (written at scoring time) wins for every dimension:
   # under majority voting the stored value is the aggregated verdict while
   # the stored result text is one representative pass's rationale, so
   # re-parsing the text must never override it. A row without a stored
-  # outcome is recomputed from its votes and then from the rater text.
+  # verdict is recomputed from its votes and then from the rater text.
   # Final response and instruction verifier fields will not exist when the sample has no golden
   # answer / no developer instructions.
-  def _stored_outcome_wins(dim, parser):
-    result_col = f"verifier_{dim}_result"
-    outcome_col = f"verifier_{dim}_outcome"
+  def _stored_verdict_wins(dim, parser):
+    result_col = f"verifier_{dim}_output_text"
+    verdict_col = f"verifier_{dim}_verdict"
     if result_col in df.columns:
       recomputed = df[result_col].apply(_tri_state(parser))
     else:
       recomputed = pd.Series(np.nan, index=df.index)
-    if "verifier_vote_results" in df.columns:
-      from_votes = df["verifier_vote_results"].apply(
-          lambda votes: _majority_outcome_from_votes(votes, dim)
+    if "verifier_votes" in df.columns:
+      from_votes = df["verifier_votes"].apply(
+          lambda votes: _majority_verdict_from_votes(votes, dim)
       )
       recomputed = from_votes.fillna(recomputed)
-    if outcome_col in df.columns:
-      df[outcome_col] = df[outcome_col].fillna(recomputed)
+    if verdict_col in df.columns:
+      df[verdict_col] = df[verdict_col].fillna(recomputed)
     else:
-      df[outcome_col] = recomputed
+      df[verdict_col] = recomputed
 
-  _stored_outcome_wins("dblevel", dblevel_outcome_from_result)
-  _stored_outcome_wins(
-      "final_response", final_response_verifier_outcome_from_result
+  _stored_verdict_wins("dblevel", dblevel_verdict_from_output_text)
+  _stored_verdict_wins(
+      "final_response", final_response_verifier_verdict_from_output_text
   )
-  _stored_outcome_wins("instruction", instruction_verifier_outcome_from_result)
+  _stored_verdict_wins(
+      "instruction", instruction_verifier_verdict_from_output_text
+  )
 
   # Vote tallies: "<votes agreeing with the majority>/<total parseable
   # votes>" per dimension (e.g. "2/3" = a split verdict worth inspecting),
-  # derived from the verifier_vote_results list majority-voting scoring writes.
+  # derived from the verifier_votes list majority-voting scoring writes.
   # NaN for rows without a votes list.
   def _vote_tally_fn(dim):
     def apply_fn(votes):
       if not isinstance(votes, list) or not votes:
         return np.nan
-      outcomes = [
-          v[dim].get("outcome")
+      verdicts = [
+          v[dim].get("verdict")
           for v in votes
           if isinstance(v, dict) and isinstance(v.get(dim), dict)
       ]
-      outcomes = [o for o in outcomes if o is not None]
-      if not outcomes:
+      verdicts = [o for o in verdicts if o is not None]
+      if not verdicts:
         return np.nan
-      majority = sum(1 for o in outcomes if o) * 2 > len(outcomes)
-      agree = sum(1 for o in outcomes if o == majority)
-      return f"{agree}/{len(outcomes)}"
+      majority = sum(1 for o in verdicts if o) * 2 > len(verdicts)
+      agree = sum(1 for o in verdicts if o == majority)
+      return f"{agree}/{len(verdicts)}"
 
     return apply_fn
 
   report_dims = list(VERIFIER_DIMS)
   for _dim in report_dims:
-    if "verifier_vote_results" in df.columns:
-      df[f"verifier_{_dim}_votes"] = df["verifier_vote_results"].apply(
+    if "verifier_votes" in df.columns:
+      df[f"verifier_{_dim}_votes"] = df["verifier_votes"].apply(
           _vote_tally_fn(_dim)
       )
     else:
@@ -697,20 +699,20 @@ def wide_summary_of_results(
       "scored_at",
       "verifier_dimension_status",
       "setup_errors",
-      "final_assertion_outcome",
+      "final_assertion_verdict",
       "final_assertion_errors",
-      "verifier_dblevel_outcome",
-      "verifier_dblevel_result",
+      "verifier_dblevel_verdict",
+      "verifier_dblevel_output_text",
       "verifier_dblevel_error",
       "verifier_dblevel_votes",
       "verifier_dblevel_status",
-      "verifier_final_response_outcome",
-      "verifier_final_response_result",
+      "verifier_final_response_verdict",
+      "verifier_final_response_output_text",
       "verifier_final_response_error",
       "verifier_final_response_votes",
       "verifier_final_response_status",
-      "verifier_instruction_outcome",
-      "verifier_instruction_result",
+      "verifier_instruction_verdict",
+      "verifier_instruction_output_text",
       "verifier_instruction_error",
       "verifier_instruction_votes",
       "verifier_instruction_status",

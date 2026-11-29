@@ -37,7 +37,7 @@ from multiverse.gold_replay.run import parse_api_version
 from multiverse.gold_replay.run import read_api_identity
 from multiverse.gold_replay.run import replay_task
 from multiverse.gold_replay.run import validate_output_path
-from multiverse.gold_replay.verify import joint_outcome
+from multiverse.gold_replay.verify import joint_verdict
 
 
 def call(name, arguments=None):
@@ -443,17 +443,17 @@ def test_invalid_image_identity_rejects_before_calls_or_output(
 
 
 def test_joint_result_requires_all_applicable_scores():
-  assert joint_outcome({"final_assertion_outcome": True}, ["dblevel"]) is None
+  assert joint_verdict({"final_assertion_verdict": True}, ["dblevel"]) is None
   assert (
-      joint_outcome(
-          {"final_assertion_outcome": True, "verifier_dblevel_outcome": False},
+      joint_verdict(
+          {"final_assertion_verdict": True, "verifier_dblevel_verdict": False},
           ["dblevel"],
       )
       is False
   )
   assert (
-      joint_outcome(
-          {"final_assertion_outcome": True, "verifier_dblevel_outcome": True},
+      joint_verdict(
+          {"final_assertion_verdict": True, "verifier_dblevel_verdict": True},
           ["dblevel"],
       )
       is True
@@ -610,7 +610,7 @@ def test_worker_persists_synthetic_success_and_failure_without_models(
     if mode in ("recorded_error_became_success", "recorded_error_changed"):
       assert result["replay_complete"] is True
       assert result["replay_faithful"] is False
-      assert result["final_assertion_outcome"] is True
+      assert result["final_assertion_verdict"] is True
       assert len(result["diverged_calls"]) == 1
 
 

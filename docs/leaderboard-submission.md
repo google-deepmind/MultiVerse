@@ -332,7 +332,7 @@ A score file is one JSON object with `"format":
 | `entry.harness` | `bare`, `hermes`, `opencode`, `openhands` or `openclaw` |
 | `entry.submitter` | `name`, optional `url` |
 | `entry.submitted_on` | The date of the submission |
-| `run` | `api_version`, `agent`, `action_model`, `resolved_model_name`, `user_simulator_model`, `verifier_model`, `verifier_votes`, `max_model_calls_allowed`, `completed_at`, and `agent_token_usage`, `user_simulator_token_usage` and `verifier_token_usage`: the sum of each over the cases, given when every case reports it |
+| `run` | `api_version`, `agent`, `action_model`, `resolved_model_name`, `user_simulator_model`, `verifier_model`, `number_of_verifier_votes`, `max_model_calls_allowed`, `completed_at`, and `agent_token_usage`, `user_simulator_token_usage` and `verifier_token_usage`: the sum of each over the cases, given when every case reports it |
 | `run.model_call_timeout_seconds` | The limits on one model request that the cases ran under, in ascending order; `[240]` for a run under the default |
 | `run.action_model_behavior` | The settings of the agent model that the cases ran under: a list of `{tasks, settings}`, the most frequent first; one entry when every case ran under the same settings |
 | `run.developer_instruction_placement` | `system` or `user`: the message that carried the developer instructions |
@@ -355,7 +355,7 @@ these fields of the task's [result file](result-files.md):
 | --- | --- |
 | The case | `schema_version`, `sample_id`, `model_name`, `agent`, `api_version`, `user_simulator_model`, `verifier_model`, `scored_at`, `contamination_canary` |
 | The run | `trajectory`, `final_response_text`, `termination_reason`, `number_of_model_calls`, `number_of_tool_calls`, `number_of_turns`, `agent_token_usage`, `user_simulator_token_usage`, `verifier_token_usage`, `time_taken_minutes`, `model_call_timeout_seconds`, `developer_instruction_placement`, `db_diff` |
-| The scores | `final_assertion_outcome`, `final_assertion_errors`, `assertion_failing_line`, `setup_errors`, `verifier_dimension_status`, `verifier_vote_results`, and `verifier_<verifier>_outcome`, `_result` and `_majority_pass` of each verifier |
+| The scores | `final_assertion_verdict`, `final_assertion_errors`, `assertion_failing_line`, `setup_errors`, `verifier_dimension_status`, `verifier_votes`, and `verifier_<verifier>_verdict`, `_output_text` and `_majority_vote_verdict_representer` of each verifier |
 
 It also holds `action_model_behavior`: the settings of the agent model from
 the inference identity of the result file, as listed under

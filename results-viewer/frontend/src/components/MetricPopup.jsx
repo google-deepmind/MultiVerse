@@ -15,7 +15,7 @@
 import React, { useEffect, useRef } from 'react';
 import { marked } from 'marked';
 
-export default function MetricPopup({ title, text, position, sampleId, model, failingLine, referenceFinalAnswer, applicableInstructionRubrics, votes, majorityPass, onClose }) {
+export default function MetricPopup({ title, text, position, sampleId, model, failingLine, referenceFinalAnswer, applicableInstructionRubrics, votes, representerVoterId, onClose }) {
   const popupRef = useRef(null);
 
   useEffect(() => {
@@ -70,9 +70,9 @@ export default function MetricPopup({ title, text, position, sampleId, model, fa
         <span style={{ cursor: 'pointer' }} onClick={e => { e.stopPropagation(); onClose(); }}>✕</span>
       </div>
       <div className="metric-popup-content">
-        {votes && votes.length > 0 && majorityPass != null && (
+        {votes && votes.length > 0 && representerVoterId != null && (
           <div className="vote-rationale-source">
-            Rationale from vote {majorityPass} (majority verdict):
+            Rationale from vote {representerVoterId} (majority verdict):
           </div>
         )}
         {text}
@@ -83,19 +83,19 @@ export default function MetricPopup({ title, text, position, sampleId, model, fa
               Verifier votes ({votes.length} passes)
             </div>
             {votes.map(v => (
-              <details key={v.pass} className="vote-details">
+              <details key={v.voter_id} className="vote-details">
                 <summary>
-                  <span style={{ color: v.outcome ? 'var(--success)' : 'var(--failure)', fontWeight: 'bold' }}>
-                    {v.outcome ? '✓' : '✗'}
+                  <span style={{ color: v.verdict ? 'var(--success)' : 'var(--failure)', fontWeight: 'bold' }}>
+                    {v.verdict ? '✓' : '✗'}
                   </span>
-                  {' '}Vote {v.pass}
-                  {v.pass === majorityPass && (
+                  {' '}Vote {v.voter_id}
+                  {v.voter_id === representerVoterId && (
                     <span className="vote-canonical-tag"> · rationale shown above</span>
                   )}
                 </summary>
                 <div className="vote-rationale">
-                  {v.result && String(v.result).trim() !== ''
-                    ? v.result
+                  {v.output_text && String(v.output_text).trim() !== ''
+                    ? v.output_text
                     : '(no verifier commentary)'}
                 </div>
               </details>

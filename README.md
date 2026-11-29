@@ -687,8 +687,8 @@ the reason that the outcome report gives.
 For the bare harness, each model call in a case's trajectory (the `ai`
 entries of `trajectory`) records the tokens its provider reported, in
 `usage_metadata`. The case records their sum in `agent_token_usage`, together
-with `number_of_model_calls_with_token_usage`, the number of calls behind the sum. The calls
-of the user simulator and of the verifiers have sums of their own, with the
+with `number_of_model_calls_with_token_usage`, the number of calls behind the
+sum. The calls of the user simulator and of the verifiers have sums of their own, with the
 same fields: `user_simulator_token_usage` (zero calls in a single-turn task)
 and `verifier_token_usage` (every vote of the scoring that wrote the
 verdicts, recorded when the case is scored).

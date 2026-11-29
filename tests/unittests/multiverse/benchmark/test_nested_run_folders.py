@@ -77,7 +77,7 @@ def _scored_result(task, model_name):
       "query": "Complete the test task.",
       "trajectory": [{"type": "ai", "data": {"content": "done"}}],
       "termination_reason": "completed",
-      "final_assertion_outcome": True,
+      "final_assertion_verdict": True,
       "scored_at": "2026-11-28T10:00:00Z",
       "verifier_model": task.verifier_model,
       "verifier_dimension_status": {
@@ -85,15 +85,15 @@ def _scored_result(task, model_name):
           "final_response": "not_applicable",
           "instruction": "not_applicable",
       },
-      "verifier_dblevel_result": "Evaluation: CORRECT_CHANGES",
-      "verifier_dblevel_outcome": True,
-      "verifier_dblevel_majority_pass": 1,
-      "verifier_vote_results": [
+      "verifier_dblevel_output_text": "Evaluation: CORRECT_CHANGES",
+      "verifier_dblevel_verdict": True,
+      "verifier_dblevel_majority_vote_verdict_representer": 1,
+      "verifier_votes": [
           {
-              "pass": ordinal,
+              "voter_id": ordinal,
               "dblevel": {
-                  "result": "Evaluation: CORRECT_CHANGES",
-                  "outcome": True,
+                  "output_text": "Evaluation: CORRECT_CHANGES",
+                  "verdict": True,
               },
           }
           for ordinal in range(1, 4)

@@ -17,10 +17,10 @@ export const API_BASE = '/api';
 // One display order and vocabulary for every verifier surface. The metric
 // keys are those of the evaluation result schema.
 export const VERIFIERS = [
-  { key: 'assertion', label: 'Assertion', metric: 'final_assertion_outcome', errorMetric: null, voteDim: null },
-  { key: 'dblevel', label: 'DB State', metric: 'verifier_dblevel_outcome', errorMetric: 'verifier_dblevel_error', voteDim: 'dblevel' },
-  { key: 'final_response', label: 'Response', metric: 'verifier_final_response_outcome', errorMetric: 'verifier_final_response_error', voteDim: 'final_response' },
-  { key: 'instruction', label: 'Instruction', metric: 'verifier_instruction_outcome', errorMetric: 'verifier_instruction_error', voteDim: 'instruction' },
+  { key: 'assertion', label: 'Assertion', metric: 'final_assertion_verdict', errorMetric: null, voteDim: null },
+  { key: 'dblevel', label: 'DB State', metric: 'verifier_dblevel_verdict', errorMetric: 'verifier_dblevel_error', voteDim: 'dblevel' },
+  { key: 'final_response', label: 'Response', metric: 'verifier_final_response_verdict', errorMetric: 'verifier_final_response_error', voteDim: 'final_response' },
+  { key: 'instruction', label: 'Instruction', metric: 'verifier_instruction_verdict', errorMetric: 'verifier_instruction_error', voteDim: 'instruction' },
 ];
 
 export const VERIFIER_METRIC_MAP = Object.fromEntries(

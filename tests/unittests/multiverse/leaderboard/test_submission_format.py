@@ -128,7 +128,7 @@ def test_case_verdicts_of_a_scored_case():
 
 
 def test_case_verdicts_names_the_verifiers_that_do_not_apply():
-  record = builders.result_record(ST_TASK, final_assertion_outcome=False)
+  record = builders.result_record(ST_TASK, final_assertion_verdict=False)
 
   assert fmt.case_verdicts(record) == {
       "final_assertion": FAIL,
@@ -156,7 +156,7 @@ def test_a_skipped_case_has_no_verdicts():
 
 @pytest.mark.parametrize("value", [None, "true", 1, "pass"])
 def test_a_case_without_a_final_assertion_verdict_is_rejected(value):
-  record = builders.result_record(ST_TASK, final_assertion_outcome=value)
+  record = builders.result_record(ST_TASK, final_assertion_verdict=value)
 
   with pytest.raises(fmt.SubmissionError, match="final assertion"):
     fmt.case_verdicts(record)
@@ -164,7 +164,7 @@ def test_a_case_without_a_final_assertion_verdict_is_rejected(value):
 
 def test_a_case_without_the_final_assertion_field_is_rejected():
   record = builders.result_record(ST_TASK)
-  del record["final_assertion_outcome"]
+  del record["final_assertion_verdict"]
 
   with pytest.raises(fmt.SubmissionError, match="final assertion"):
     fmt.case_verdicts(record)
@@ -181,7 +181,7 @@ def test_a_case_without_verifier_status_is_rejected():
 def test_a_verifier_with_status_error_has_no_verdict():
   record = builders.result_record(ST_TASK)
   record["verifier_dimension_status"]["dblevel"] = "error"
-  del record["verifier_dblevel_outcome"]
+  del record["verifier_dblevel_verdict"]
 
   with pytest.raises(
       fmt.SubmissionError, match=r"dblevel has no verdict \(status 'error'\)"
@@ -191,7 +191,7 @@ def test_a_verifier_with_status_error_has_no_verdict():
 
 def test_a_scored_verifier_without_an_outcome_has_no_verdict():
   record = builders.result_record(IF_TASK)
-  del record["verifier_final_response_outcome"]
+  del record["verifier_final_response_verdict"]
 
   with pytest.raises(
       fmt.SubmissionError, match="final_response has no verdict"
@@ -236,7 +236,7 @@ def test_a_tie_of_votes_supports_no_verdict(recorded, votes):
 
 @pytest.mark.parametrize("votes", [None, [], "three", [None, "vote", 3]])
 def test_a_verdict_without_votes_is_rejected(votes):
-  record = builders.result_record(ST_TASK, verifier_vote_results=votes)
+  record = builders.result_record(ST_TASK, verifier_votes=votes)
 
   with pytest.raises(fmt.SubmissionError, match="majority of its votes"):
     fmt.case_verdicts(record)
@@ -253,7 +253,7 @@ def test_a_vote_without_a_verdict_is_not_a_vote():
 @pytest.mark.parametrize("outcome", [True, False])
 def test_a_verifier_that_does_not_apply_must_not_have_a_verdict(outcome):
   record = builders.result_record(ST_TASK)
-  record["verifier_final_response_outcome"] = outcome
+  record["verifier_final_response_verdict"] = outcome
 
   with pytest.raises(
       fmt.SubmissionError,
@@ -268,9 +268,7 @@ def test_verifier_vote_count_counts_the_votes_of_one_verifier():
 
   assert fmt.verifier_vote_count(record, "dblevel") == 3
   assert fmt.verifier_vote_count(record, "instruction") == 5
-  assert (
-      fmt.verifier_vote_count({"verifier_vote_results": None}, "dblevel") == 0
-  )
+  assert fmt.verifier_vote_count({"verifier_votes": None}, "dblevel") == 0
   assert (
       fmt.verifier_vote_count(builders.result_record(ST_TASK), "instruction")
       == 0
@@ -413,12 +411,12 @@ def test_trajectory_record_drops_the_database_states_and_the_task_copies():
       "agent_token_usage",
       "user_simulator_token_usage",
       "verifier_token_usage",
-      "final_assertion_outcome",
+      "final_assertion_verdict",
       "verifier_dimension_status",
-      "verifier_vote_results",
-      "verifier_dblevel_outcome",
-      "verifier_dblevel_result",
-      "verifier_dblevel_majority_pass",
+      "verifier_votes",
+      "verifier_dblevel_verdict",
+      "verifier_dblevel_output_text",
+      "verifier_dblevel_majority_vote_verdict_representer",
       "verifier_model",
       "scored_at",
   ):
@@ -1006,7 +1004,7 @@ def test_a_score_file_with_failed_tasks_is_valid():
     if number % 4 == 0:
       builders.set_verdict(record, "dblevel", False)
     if number % 4 == 1:
-      record["final_assertion_outcome"] = False
+      record["final_assertion_verdict"] = False
     records.append(record)
 
   document, _ = builders.submission(records)
@@ -1352,8 +1350,8 @@ def test_bad_submission_date(valid, date):
     "field, value",
     [
         ("verifier_model", "gemini_3_flash"),
-        ("verifier_votes", 1),
-        ("verifier_votes", 5),
+        ("number_of_verifier_votes", 1),
+        ("number_of_verifier_votes", 5),
         ("max_model_calls_allowed", 1000),
         ("max_model_calls_allowed", None),
         ("user_simulator_model", "gemini_3_flash"),
@@ -1372,9 +1370,9 @@ def test_a_run_setting_the_leaderboard_does_not_accept(valid, field, value):
 @pytest.mark.parametrize(
     "field, value",
     [
-        ("verifier_votes", "3"),
-        ("verifier_votes", 3.0),
-        ("verifier_votes", True),
+        ("number_of_verifier_votes", "3"),
+        ("number_of_verifier_votes", 3.0),
+        ("number_of_verifier_votes", True),
         ("max_model_calls_allowed", "320"),
         ("max_model_calls_allowed", 320.0),
     ],
@@ -1391,7 +1389,7 @@ def test_a_run_setting_of_another_type_is_not_the_required_one(
 def test_the_reference_requires_the_settings_of_the_paper():
   assert REFERENCE["release"] == "v1.1.0"
   assert REFERENCE["split"] == "validation"
-  assert REFERENCE["verifier_votes"] == 3
+  assert REFERENCE["number_of_verifier_votes"] == 3
   assert REFERENCE["max_model_calls_allowed"] == 320
   assert REFERENCE["verifier_model"] == "gemini_3_1_pro_high"
 
@@ -1916,7 +1914,7 @@ def test_archive_size_at_the_limit_is_accepted(valid):
 def test_every_problem_is_reported_together(valid):
   document, _ = valid
   document["entry"]["model"]["name"] = "<Trial>"
-  document["run"]["verifier_votes"] = 1
+  document["run"]["number_of_verifier_votes"] = 1
   document["run"]["completed_at"] = "yesterday"
   document["tasks"][ST_TASK]["passed"] = False
   document["trajectories"]["sha256"] = ""
@@ -1925,7 +1923,7 @@ def test_every_problem_is_reported_together(valid):
 
   assert len(errors) == 6
   assert errors[0].startswith("entry.model.name must be")
-  assert errors[1].startswith("run.verifier_votes is 1")
+  assert errors[1].startswith("run.number_of_verifier_votes is 1")
   assert errors[2].startswith("run.completed_at must be a UTC time")
   assert errors[3].endswith("passed does not follow from its checks")
   assert errors[4].startswith("summary does not equal")
@@ -2049,6 +2047,24 @@ def test_a_member_whose_verdict_is_not_the_majority_of_its_votes(
   )
 
 
+@pytest.mark.parametrize(
+    ("key", "older_key"), [("voter_id", "pass"), ("output_text", "result")]
+)
+def test_archive_requires_the_current_voter_and_evidence_fields(
+    valid, tmp_path, key, older_key
+):
+  document, members = valid
+
+  def rename_ballot_field(record):
+    vote = record["verifier_votes"][0]
+    owner = vote if key == "voter_id" else vote["dblevel"]
+    owner[older_key] = owner.pop(key)
+
+  builders.replace_member(document, members, ST_TASK, rename_ballot_field)
+  errors = archive_errors(document, members, tmp_path)
+  assert any(ST_TASK in error for error in errors)
+
+
 def test_a_member_that_fails_a_check_the_score_file_calls_not_applicable(
     valid, tmp_path
 ):
@@ -2096,7 +2112,7 @@ def test_a_member_with_the_wrong_number_of_votes(valid, tmp_path, votes):
 
 
 @pytest.mark.parametrize(
-    "no_verdict", [{}, {"outcome": None}, {"outcome": "pass"}]
+    "no_verdict", [{}, {"verdict": None}, {"verdict": "pass"}]
 )
 def test_a_member_with_votes_that_carry_no_verdict(valid, tmp_path, no_verdict):
   document, members = valid
@@ -2104,8 +2120,8 @@ def test_a_member_with_votes_that_carry_no_verdict(valid, tmp_path, no_verdict):
   # Three passes are recorded, but two of them reached no verdict: the one
   # verdict that is left is not a vote of three.
   def empty_two_votes(record):
-    for vote in record["verifier_vote_results"][1:]:
-      vote["dblevel"] = {"result": "No verdict.", **no_verdict}
+    for vote in record["verifier_votes"][1:]:
+      vote["dblevel"] = {"output_text": "No verdict.", **no_verdict}
 
   builders.replace_member(document, members, ST_TASK, empty_two_votes)
 
@@ -2219,7 +2235,7 @@ def test_the_trajectory_of_one_task_under_the_name_of_another(valid, tmp_path):
         ("number_of_turns", 3, "turns"),
         ("termination_reason", "max_model_calls", "termination"),
         ("setting", "MT", "setting"),
-        ("final_assertion_outcome", False, "checks, passed"),
+        ("final_assertion_verdict", False, "checks, passed"),
     ],
 )
 def test_a_member_that_differs_from_its_entry_in_the_score_file(

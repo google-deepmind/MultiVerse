@@ -82,7 +82,7 @@ def verify_result(data: dict) -> dict:
           bool(note_id) and note_id in str(data.get("final_response_text", ""))
       ),
       "normal_completion": data.get("termination_reason") == "completed",
-      "database_assertion_passed": data.get("final_assertion_outcome") is True,
+      "database_assertion_passed": data.get("final_assertion_verdict") is True,
       "scoring_completed": scoring_valid,
   }
   return {
@@ -90,7 +90,7 @@ def verify_result(data: dict) -> dict:
       "checks": checks,
       "note_id": note_id,
       "scoring_reason": scoring_reason,
-      "llm_database_grade": data.get("verifier_dblevel_outcome"),
+      "llm_database_grade": data.get("verifier_dblevel_verdict"),
       "action_model_calls": data.get("number_of_model_calls"),
       "tool_calls": data.get("number_of_tool_calls"),
   }

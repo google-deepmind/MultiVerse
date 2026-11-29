@@ -39,14 +39,19 @@ from multiverse.results import viewer as v
 
 class TestVerifierDimensions(unittest.TestCase):
 
-  def test_result_files_expose_scores_votes_and_majority_passes(self):
+  def test_result_files_expose_scores_votes_and_majority_vote_verdict_representeres(
+      self,
+  ):
     sample_id = "00001_example"
     model = "model-x"
     votes = [{
-        "pass": 1,
-        "dblevel": {"outcome": True, "result": "Database state matches"},
-        "final_response": {"outcome": True, "result": "Answer matches"},
-        "instruction": {"outcome": True, "result": "Instructions followed"},
+        "voter_id": 1,
+        "dblevel": {"verdict": True, "output_text": "Database state matches"},
+        "final_response": {"verdict": True, "output_text": "Answer matches"},
+        "instruction": {
+            "verdict": True,
+            "output_text": "Instructions followed",
+        },
     }]
     content = {
         "query": "Example task",
@@ -56,18 +61,18 @@ class TestVerifierDimensions(unittest.TestCase):
             "data": {"content": "Traceback: retained execution diagnostic"},
         }],
         "termination_error": "Traceback: retained execution error",
-        "verifier_vote_results": votes,
-        "verifier_dblevel_majority_pass": 1,
-        "verifier_final_response_majority_pass": 1,
-        "verifier_instruction_majority_pass": 1,
+        "verifier_votes": votes,
+        "verifier_dblevel_majority_vote_verdict_representer": 1,
+        "verifier_final_response_majority_vote_verdict_representer": 1,
+        "verifier_instruction_majority_vote_verdict_representer": 1,
     }
     row = {
         "sample_id": sample_id,
-        f"{model}_final_assertion_outcome": True,
-        f"{model}_verifier_dblevel_outcome": True,
-        f"{model}_verifier_final_response_outcome": True,
-        f"{model}_verifier_instruction_outcome": True,
-        f"{model}_verifier_dblevel_result": "Database state matches",
+        f"{model}_final_assertion_verdict": True,
+        f"{model}_verifier_dblevel_verdict": True,
+        f"{model}_verifier_final_response_verdict": True,
+        f"{model}_verifier_instruction_verdict": True,
+        f"{model}_verifier_dblevel_output_text": "Database state matches",
         f"{model}_verifier_dblevel_votes": "3/3",
     }
     with tempfile.TemporaryDirectory() as directory:
@@ -90,19 +95,21 @@ class TestVerifierDimensions(unittest.TestCase):
 
     metrics = data["csv_summary"][sample_id][model]
     for key in (
-        "final_assertion_outcome",
-        "verifier_dblevel_outcome",
-        "verifier_final_response_outcome",
-        "verifier_instruction_outcome",
+        "final_assertion_verdict",
+        "verifier_dblevel_verdict",
+        "verifier_final_response_verdict",
+        "verifier_instruction_verdict",
     ):
       self.assertIs(metrics[key], True)
     self.assertEqual(metrics["verifier_dblevel_votes"], "3/3")
     self.assertEqual(
-        metrics["verifier_dblevel_result"], "Database state matches"
+        metrics["verifier_dblevel_output_text"], "Database state matches"
     )
-    self.assertEqual(metrics["verifier_vote_results"], votes)
+    self.assertEqual(metrics["verifier_votes"], votes)
     for dim in ("dblevel", "final_response", "instruction"):
-      self.assertEqual(metrics[f"verifier_{dim}_majority_pass"], 1)
+      self.assertEqual(
+          metrics[f"verifier_{dim}_majority_vote_verdict_representer"], 1
+      )
     model_data = data["samples"][0]["models"][model]
     self.assertNotIn("logs", model_data)
     self.assertNotIn("initial_db", model_data)
@@ -113,13 +120,13 @@ class TestVerifierDimensions(unittest.TestCase):
 
   def test_api_serves_summary_metrics_without_mutating_them(self):
     metrics = {
-        "final_assertion_outcome": True,
-        "verifier_dblevel_outcome": True,
-        "verifier_vote_results": [{
-            "pass": 1,
+        "final_assertion_verdict": True,
+        "verifier_dblevel_verdict": True,
+        "verifier_votes": [{
+            "voter_id": 1,
             "dblevel": {
-                "outcome": True,
-                "result": "Traceback in diagnostic is harmless",
+                "verdict": True,
+                "output_text": "Traceback in diagnostic is harmless",
             },
         }],
         "verifier_dimension_status": {"dblevel": "scored"},
@@ -214,7 +221,7 @@ class TestLazyResultLoading(unittest.TestCase):
         "number_of_model_calls": 4,
         "number_of_tool_calls": 2,
         "termination_reason": "completed",
-        "verifier_vote_results": [{"pass": 1, "dblevel": {"outcome": True}}],
+        "verifier_votes": [{"voter_id": 1, "dblevel": {"verdict": True}}],
         **changes,
     }
     path = os.path.join(self.eval_dir, sample_id + ".json")
@@ -249,8 +256,8 @@ class TestLazyResultLoading(unittest.TestCase):
     )
     self.assertEqual(model["_tool_call_results"], [{"name": "mail_read"}] * 2)
     self.assertEqual(
-        data["csv_summary"]["00001_first"]["model"]["verifier_vote_results"],
-        original["verifier_vote_results"],
+        data["csv_summary"]["00001_first"]["model"]["verifier_votes"],
+        original["verifier_votes"],
     )
     with open(path) as source:
       self.assertEqual(json.load(source), original)
@@ -354,8 +361,8 @@ class TestLazyResultLoading(unittest.TestCase):
     self.write_result("00001_first")
     data = self.full_data(v.load_eval_data(self.eval_dir))
     data["csv_summary"]["00001_first"]["model"].update({
-        "final_assertion_outcome": True,
-        "verifier_dblevel_outcome": True,
+        "final_assertion_verdict": True,
+        "verifier_dblevel_verdict": True,
     })
     with mock.patch.object(v, "get_fresh_data", return_value=data):
       client = v.app.test_client()
@@ -385,7 +392,7 @@ class TestLazyResultLoading(unittest.TestCase):
 
   def test_previous_summary_schema_is_ignored_with_matching_signature(self):
     cache_path, signature = v._summary_cache_info(self.eval_dir)
-    with mock.patch.object(v, "_SUMMARY_CACHE_VERSION", 3):
+    with mock.patch.object(v, "_SUMMARY_CACHE_VERSION", 4):
       v._write_cached_summary(cache_path, signature, {"obsolete": True})
     self.assertIsNone(v._read_cached_summary(cache_path, signature))
 
@@ -397,14 +404,14 @@ class TestLazyResultLoading(unittest.TestCase):
       csv_path = os.path.join(self.eval_dir, "result_summary.csv")
       with open(csv_path, "w") as output:
         output.write(
-            "sample_id,model_final_assertion_outcome\n00001_first,False\n"
+            "sample_id,model_final_assertion_verdict\n00001_first,False\n"
         )
       after_csv = v._combined_signature()
       self.assertNotEqual(before, after_csv)
       updated = v.load_eval_data(self.eval_dir)
       self.assertIs(
           updated["csv_summary"]["00001_first"]["model"][
-              "final_assertion_outcome"
+              "final_assertion_verdict"
           ],
           False,
       )
@@ -420,7 +427,7 @@ class TestLazyResultLoading(unittest.TestCase):
           os.path.join(self.eval_dir, "result_summary.csv"), "w"
       ) as output:
         output.write(
-            "sample_id,model_final_assertion_outcome\n00001_first,True\n"
+            "sample_id,model_final_assertion_verdict\n00001_first,True\n"
         )
       return {"samples": [], "csv_summary": {}}
 
@@ -507,7 +514,7 @@ class TestTerminationDisplay(unittest.TestCase):
                 "sample_id": "00002_readable",
                 "model_name": "model",
                 "query": "Task",
-                "final_assertion_outcome": True,
+                "final_assertion_verdict": True,
                 "termination_reason": "completed",
             },
             output,
@@ -1003,9 +1010,9 @@ class TestIncompleteRun(unittest.TestCase):
         "model_name": "model",
         "query": "Scored task",
         "trajectory": [{"type": "ai", "data": {"content": "done"}}],
-        "final_assertion_outcome": True,
-        "verifier_dblevel_result": "Verdict: Yes",
-        "verifier_dblevel_outcome": True,
+        "final_assertion_verdict": True,
+        "verifier_dblevel_output_text": "Verdict: Yes",
+        "verifier_dblevel_verdict": True,
         "termination_reason": "completed",
     }
     with open(os.path.join(self.eval_dir, "00001_scored.json"), "w") as output:
@@ -1047,7 +1054,7 @@ class TestIncompleteRun(unittest.TestCase):
     self.assertEqual(list(samples), ["00001_scored", "00002_lost"])
     self.assertFalse(samples["00001_scored"]["models"]["model"]["skipped"])
     self.assertIs(
-        data["csv_summary"]["00001_scored"]["model"]["final_assertion_outcome"],
+        data["csv_summary"]["00001_scored"]["model"]["final_assertion_verdict"],
         True,
     )
 
@@ -1417,9 +1424,9 @@ class TestGroupsOfRuns(unittest.TestCase):
         "model_name": "model",
         "query": "A task",
         "trajectory": [{"type": "ai", "data": {"content": "done"}}],
-        "final_assertion_outcome": True,
-        "verifier_dblevel_result": "Verdict: Yes",
-        "verifier_dblevel_outcome": True,
+        "final_assertion_verdict": True,
+        "verifier_dblevel_output_text": "Verdict: Yes",
+        "verifier_dblevel_verdict": True,
         "termination_reason": "completed",
     }
     path = os.path.join(run_dir, f"{sample_id}.json")

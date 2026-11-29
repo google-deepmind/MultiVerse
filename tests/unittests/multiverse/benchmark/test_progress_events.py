@@ -80,21 +80,21 @@ def _result(sample_id: str, **changes) -> dict:
       "model_name": _MODEL,
       "scored_at": "2026-07-27T00:00:00Z",
       "verifier_model": "verifier",
-      "final_assertion_outcome": True,
+      "final_assertion_verdict": True,
       "verifier_dimension_status": {
           "dblevel": "scored",
           "final_response": "not_applicable",
           "instruction": "not_applicable",
       },
-      "verifier_dblevel_result": "Evaluation: CORRECT_CHANGES",
-      "verifier_dblevel_outcome": True,
-      "verifier_dblevel_majority_pass": 1,
-      "verifier_vote_results": [
+      "verifier_dblevel_output_text": "Evaluation: CORRECT_CHANGES",
+      "verifier_dblevel_verdict": True,
+      "verifier_dblevel_majority_vote_verdict_representer": 1,
+      "verifier_votes": [
           {
-              "pass": ordinal,
+              "voter_id": ordinal,
               "dblevel": {
-                  "result": "Evaluation: CORRECT_CHANGES",
-                  "outcome": True,
+                  "output_text": "Evaluation: CORRECT_CHANGES",
+                  "verdict": True,
               },
           }
           for ordinal in range(1, 4)
@@ -104,7 +104,7 @@ def _result(sample_id: str, **changes) -> dict:
           "verifier_model": "verifier",
           "scoring_semantics": {
               "schema_version": SCORING_SEMANTICS_VERSION,
-              "verifier_votes": 3,
+              "number_of_verifier_votes": 3,
           },
       },
       "multiverse_inference_identity": {
@@ -134,19 +134,19 @@ _VERDICT_CASES = {
         {"final_assertion": True, "db_state": True},
     ),
     "assertion_fails": (
-        {"final_assertion_outcome": False},
+        {"final_assertion_verdict": False},
         False,
         {"final_assertion": False, "db_state": True},
     ),
     "db_state_fails": (
-        {"verifier_dblevel_outcome": False},
+        {"verifier_dblevel_verdict": False},
         False,
         {"final_assertion": True, "db_state": False},
     ),
     "final_response_fails": (
         {
             "verifier_dimension_status": _status(final_response="scored"),
-            "verifier_final_response_outcome": False,
+            "verifier_final_response_verdict": False,
         },
         False,
         {"final_assertion": True, "db_state": True, "final_response": False},
@@ -154,7 +154,7 @@ _VERDICT_CASES = {
     "instruction_passes": (
         {
             "verifier_dimension_status": _status(instruction="scored"),
-            "verifier_instruction_outcome": True,
+            "verifier_instruction_verdict": True,
         },
         True,
         {"final_assertion": True, "db_state": True, "instruction": True},
@@ -164,8 +164,8 @@ _VERDICT_CASES = {
             "verifier_dimension_status": _status(
                 final_response="scored", instruction="scored"
             ),
-            "verifier_final_response_outcome": True,
-            "verifier_instruction_outcome": True,
+            "verifier_final_response_verdict": True,
+            "verifier_instruction_verdict": True,
         },
         True,
         {
@@ -180,8 +180,8 @@ _VERDICT_CASES = {
             "verifier_dimension_status": _status(
                 final_response="scored", instruction="scored"
             ),
-            "verifier_final_response_outcome": True,
-            "verifier_instruction_outcome": False,
+            "verifier_final_response_verdict": True,
+            "verifier_instruction_verdict": False,
         },
         False,
         {
@@ -202,7 +202,7 @@ _VERDICT_CASES = {
         {},
     ),
     "assertion_did_not_run": (
-        {"final_assertion_outcome": None},
+        {"final_assertion_verdict": None},
         None,
         {},
     ),
@@ -443,7 +443,7 @@ def _write(path, result: dict):
 def test_the_outcome_of_a_case_is_its_category_in_the_accounting(tmp_path):
   scored = _write(
       tmp_path / "scored.json",
-      _result("scored", final_assertion_outcome=False),
+      _result("scored", final_assertion_verdict=False),
   )
   skipped = _write(
       tmp_path / "skipped.json",
@@ -513,7 +513,7 @@ def _selection(tmp_path):
   reused = _write(eval_dir / "reused.json", _result("reused"))
   scored = _write(
       eval_dir / "scored.json",
-      _result("scored", final_assertion_outcome=False),
+      _result("scored", final_assertion_verdict=False),
   )
   skipped = _write(
       eval_dir / "skipped.json",

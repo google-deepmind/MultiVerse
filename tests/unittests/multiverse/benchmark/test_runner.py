@@ -107,7 +107,7 @@ def _scored_payload(
       "verifier_model": verifier_model,
       "scoring_semantics": {
           "schema_version": SCORING_SEMANTICS_VERSION,
-          "verifier_votes": 3,
+          "number_of_verifier_votes": 3,
       },
   }
   return {
@@ -120,15 +120,15 @@ def _scored_payload(
           "final_response": "not_applicable",
           "instruction": "not_applicable",
       },
-      "verifier_dblevel_result": "Evaluation: CORRECT_CHANGES",
-      "verifier_dblevel_outcome": True,
-      "verifier_dblevel_majority_pass": 1,
-      "verifier_vote_results": [
+      "verifier_dblevel_output_text": "Evaluation: CORRECT_CHANGES",
+      "verifier_dblevel_verdict": True,
+      "verifier_dblevel_majority_vote_verdict_representer": 1,
+      "verifier_votes": [
           {
-              "pass": ordinal,
+              "voter_id": ordinal,
               "dblevel": {
-                  "result": "Evaluation: CORRECT_CHANGES",
-                  "outcome": True,
+                  "output_text": "Evaluation: CORRECT_CHANGES",
+                  "verdict": True,
               },
           }
           for ordinal in range(1, 4)
@@ -5533,12 +5533,12 @@ class TestUpdateRunSnapshot(unittest.TestCase):
         "verifier_model": "verifier",
         "scoring_semantics": {
             "schema_version": SCORING_SEMANTICS_VERSION,
-            "verifier_votes": 3,
+            "number_of_verifier_votes": 3,
         },
         "sample_scoring_sha256": "a" * 64,
     }
     payload = _scored_payload(scoring_identity=expected)
-    payload.pop("verifier_vote_results")
+    payload.pop("verifier_votes")
     with tempfile.TemporaryDirectory() as tmpdir:
       result_path = os.path.join(tmpdir, "result.json")
       with open(result_path, "w", encoding="utf-8") as result_file:
@@ -5563,7 +5563,7 @@ class TestUpdateRunSnapshot(unittest.TestCase):
         "verifier_model": "verifier",
         "scoring_semantics": {
             "schema_version": SCORING_SEMANTICS_VERSION - 1,
-            "verifier_votes": 3,
+            "number_of_verifier_votes": 3,
         },
         "sample_scoring_sha256": "a" * 64,
     }
@@ -5571,7 +5571,7 @@ class TestUpdateRunSnapshot(unittest.TestCase):
         **previous,
         "scoring_semantics": {
             "schema_version": SCORING_SEMANTICS_VERSION,
-            "verifier_votes": 3,
+            "number_of_verifier_votes": 3,
         },
     }
     payload = _scored_payload(scoring_identity=previous)
@@ -5604,15 +5604,15 @@ class TestUpdateRunSnapshot(unittest.TestCase):
         metadata, plan, "model", "model-dir"
     )
 
-    self.assertEqual(scoring_mod.VERIFIER_VOTES, 3)
+    self.assertEqual(scoring_mod.NUMBER_OF_VERIFIER_VOTES, 3)
     self.assertEqual(
         current["scoring_semantics"],
         {
             "schema_version": SCORING_SEMANTICS_VERSION,
-            "verifier_votes": 3,
+            "number_of_verifier_votes": 3,
         },
     )
-    with patch.object(scoring_mod, "VERIFIER_VOTES", 5):
+    with patch.object(scoring_mod, "NUMBER_OF_VERIFIER_VOTES", 5):
       changed = runner_mod._scoring_identity_projection(
           metadata, plan, "model", "model-dir"
       )

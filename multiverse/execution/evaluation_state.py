@@ -45,9 +45,9 @@ evaluation_data = {
     # evaluation/assertion time is excluded and no score is time-capped.
     "time_taken_minutes": None,
     "agent_model_supports_thinking": False,
-    "verifier_dblevel_result": None,
+    "verifier_dblevel_output_text": None,
     "verifier_dblevel_error": None,
-    "verifier_final_response_result": None,
+    "verifier_final_response_output_text": None,
     "verifier_final_response_error": None,
     "query": None,
     "available_services": None,
@@ -55,7 +55,7 @@ evaluation_data = {
     # Machine-readable skip authority captured from a trusted exception or
     # provider/control envelope while its type is still available.
     "failure_disposition": None,
-    "final_assertion_outcome": None,
+    "final_assertion_verdict": None,
     "setup_errors": None,
     "final_assertion_errors": None,
     "developer_instructions": None,
@@ -68,7 +68,7 @@ evaluation_data = {
     "developer_instruction_injection": None,
     # The limit on one model request, in seconds, that the case ran under.
     "model_call_timeout_seconds": None,
-    "verifier_instruction_result": None,
+    "verifier_instruction_output_text": None,
     "verifier_instruction_error": None,
     "api_version": None,
     "context_description": None,

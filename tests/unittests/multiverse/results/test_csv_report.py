@@ -43,7 +43,7 @@ def _stamped_scored_result(*, sample_id="00001_sample", model_name="gemini"):
       "model_name": model_name,
       "query": "q",
       "trajectory": [{"type": "ai"}],
-      "final_assertion_outcome": True,
+      "final_assertion_verdict": True,
       "scored_at": "2026-07-27T00:00:00Z",
       "verifier_model": "verifier",
       "verifier_dimension_status": {
@@ -51,15 +51,15 @@ def _stamped_scored_result(*, sample_id="00001_sample", model_name="gemini"):
           "final_response": "not_applicable",
           "instruction": "not_applicable",
       },
-      "verifier_dblevel_result": "Evaluation: CORRECT_CHANGES",
-      "verifier_dblevel_outcome": True,
-      "verifier_dblevel_majority_pass": 1,
-      "verifier_vote_results": [
+      "verifier_dblevel_output_text": "Evaluation: CORRECT_CHANGES",
+      "verifier_dblevel_verdict": True,
+      "verifier_dblevel_majority_vote_verdict_representer": 1,
+      "verifier_votes": [
           {
-              "pass": ordinal,
+              "voter_id": ordinal,
               "dblevel": {
-                  "result": "Evaluation: CORRECT_CHANGES",
-                  "outcome": True,
+                  "output_text": "Evaluation: CORRECT_CHANGES",
+                  "verdict": True,
               },
           }
           for ordinal in range(1, 4)
@@ -69,7 +69,7 @@ def _stamped_scored_result(*, sample_id="00001_sample", model_name="gemini"):
           "verifier_model": "verifier",
           "scoring_semantics": {
               "schema_version": SCORING_SEMANTICS_VERSION,
-              "verifier_votes": 3,
+              "number_of_verifier_votes": 3,
           },
       },
       "multiverse_inference_identity": {
@@ -234,7 +234,7 @@ def test_preworker_pending_report_blocks_csv_after_partial_publication(
           "sample_id": "00001_sample",
           "model_name": "gemini",
           "trajectory": [{"type": "ai"}],
-          "verifier_dblevel_outcome": True,
+          "verifier_dblevel_verdict": True,
       }),
       encoding="utf-8",
   )
@@ -329,7 +329,7 @@ def test_final_gate_rejects_missing_declared_result(tmp_path):
 def test_final_gate_rejects_scalar_score_without_stamp(tmp_path):
   eval_dir, result_path, _ = _resumed_final_gate(tmp_path)
   payload = _stamped_scored_result()
-  payload.pop("verifier_vote_results")
+  payload.pop("verifier_votes")
   payload.pop("multiverse_scoring_identity")
   result_path.write_text(json.dumps(payload), encoding="utf-8")
 
@@ -340,7 +340,7 @@ def test_final_gate_rejects_scalar_score_without_stamp(tmp_path):
 def test_final_gate_rejects_malformed_vote_envelope(tmp_path):
   eval_dir, result_path, _ = _resumed_final_gate(tmp_path)
   payload = _stamped_scored_result()
-  payload["verifier_vote_results"][1]["pass"] = 1
+  payload["verifier_votes"][1]["voter_id"] = 1
   result_path.write_text(json.dumps(payload), encoding="utf-8")
 
   with pytest.raises(RuntimeError, match="not fully scored"):
@@ -903,49 +903,49 @@ class TestNullHandlingLogic:
     """Missing dblevel result should be False, not True."""
     df = pd.DataFrame({"sample_id": [1, 2, 3]})
 
-    if "verifier_dblevel_result" in df.columns:
+    if "verifier_dblevel_output_text" in df.columns:
       pass
     else:
-      df["verifier_dblevel_outcome"] = False
+      df["verifier_dblevel_verdict"] = False
 
-    assert all(df["verifier_dblevel_outcome"] == False)
+    assert all(df["verifier_dblevel_verdict"] == False)
 
   def test_final_response_verifier_missing_is_nan_not_true(self):
     """Missing final response verifier result should be NaN (optional field), not True."""
     df = pd.DataFrame({"sample_id": [1, 2, 3]})
 
-    if "verifier_final_response_result" in df.columns:
+    if "verifier_final_response_output_text" in df.columns:
       pass
     else:
-      df["verifier_final_response_outcome"] = np.nan
+      df["verifier_final_response_verdict"] = np.nan
 
     # Should be NaN, not True
-    assert all(pd.isna(df["verifier_final_response_outcome"]))
+    assert all(pd.isna(df["verifier_final_response_verdict"]))
 
   def test_instruction_verdict_missing_is_nan_not_true(self):
     """Missing instruction verifier result should be NaN (optional field), not True."""
     df = pd.DataFrame({"sample_id": [1, 2, 3]})
 
-    if "verifier_instruction_result" in df.columns:
+    if "verifier_instruction_output_text" in df.columns:
       pass
     else:
-      df["verifier_instruction_outcome"] = np.nan
+      df["verifier_instruction_verdict"] = np.nan
 
-    assert all(pd.isna(df["verifier_instruction_outcome"]))
+    assert all(pd.isna(df["verifier_instruction_verdict"]))
 
   def test_final_response_verifier_na_value_is_nan_not_true(self):
     """NA value in the final response verifier column should be NaN, not True."""
     df = pd.DataFrame({
         "sample_id": [1, 2],
-        "verifier_final_response_result": [
+        "verifier_final_response_output_text": [
             "responses_are_same: True",
             None,  # NA value
         ],
     })
 
     # Our logic: NA -> NaN
-    df["verifier_final_response_outcome"] = df[
-        "verifier_final_response_result"
+    df["verifier_final_response_verdict"] = df[
+        "verifier_final_response_output_text"
     ].apply(
         lambda x: (
             np.nan
@@ -954,9 +954,9 @@ class TestNullHandlingLogic:
         )
     )
 
-    assert df["verifier_final_response_outcome"].iloc[0] == True
+    assert df["verifier_final_response_verdict"].iloc[0] == True
     assert pd.isna(
-        df["verifier_final_response_outcome"].iloc[1]
+        df["verifier_final_response_verdict"].iloc[1]
     )  # NaN, not True
 
 

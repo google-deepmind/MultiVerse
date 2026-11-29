@@ -53,9 +53,9 @@ _SHARED_SETTINGS = (
     ),
     ("verifier_model", "multiverse_scoring_identity", ("verifier_model",)),
     (
-        "verifier_votes",
+        "number_of_verifier_votes",
         "multiverse_scoring_identity",
-        ("scoring_semantics", "verifier_votes"),
+        ("scoring_semantics", "number_of_verifier_votes"),
     ),
 )
 # A setting every case must share that a result file records outside its
@@ -167,7 +167,7 @@ def _is_scored(record: Any) -> bool:
   return (
       isinstance(record, dict)
       and not record.get("skipped")
-      and isinstance(record.get("final_assertion_outcome"), bool)
+      and isinstance(record.get("final_assertion_verdict"), bool)
   )
 
 

@@ -57,14 +57,14 @@ def _agreed_named_verdict(
   return verdicts[0]
 
 
-def dblevel_outcome_from_result(dblevel_result) -> Optional[bool]:
+def dblevel_verdict_from_output_text(dblevel_result) -> Optional[bool]:
   """CORRECT_CHANGES/INCORRECT_CHANGES from the dblevel rater text."""
   return _agreed_named_verdict(
       dblevel_result, "CORRECT_CHANGES", "INCORRECT_CHANGES"
   )
 
 
-def instruction_verifier_outcome_from_result(
+def instruction_verifier_verdict_from_output_text(
     instruction_result,
 ) -> Optional[bool]:
   """SATISFIES/FAILS_TO_SATISFY verdict from the instruction verifier."""
@@ -81,7 +81,7 @@ def instruction_verifier_outcome_from_result(
   )
 
 
-def final_response_verifier_outcome_from_result(
+def final_response_verifier_verdict_from_output_text(
     final_response_verifier_result,
 ) -> Optional[bool]:
   """responses_are_same from the final response verifier: JSON first (the documented

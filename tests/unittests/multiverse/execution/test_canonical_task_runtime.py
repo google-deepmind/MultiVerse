@@ -240,9 +240,9 @@ def test_canary_of_a_result_record_stays_out_of_verifier_requests(monkeypatch):
   scored = scoring._run_verifiers_inplace(result, "model", "verifier")
 
   assert scored is True
-  assert result["verifier_dblevel_outcome"] is True
-  assert result["verifier_final_response_outcome"] is True
-  assert result["verifier_instruction_outcome"] is True
+  assert result["verifier_dblevel_verdict"] is True
+  assert result["verifier_final_response_verdict"] is True
+  assert result["verifier_instruction_verdict"] is True
   # One request per verifier, each with the task text and without the canary.
   assert len(requests) == 3
   assert all("Send the update" in request for request in requests)

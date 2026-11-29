@@ -64,15 +64,15 @@ def _complete_scored_payload(**overrides):
           "final_response": "not_applicable",
           "instruction": "not_applicable",
       },
-      "verifier_dblevel_result": "Evaluation: CORRECT_CHANGES",
-      "verifier_dblevel_outcome": True,
-      "verifier_dblevel_majority_pass": 1,
-      "verifier_vote_results": [
+      "verifier_dblevel_output_text": "Evaluation: CORRECT_CHANGES",
+      "verifier_dblevel_verdict": True,
+      "verifier_dblevel_majority_vote_verdict_representer": 1,
+      "verifier_votes": [
           {
-              "pass": ordinal,
+              "voter_id": ordinal,
               "dblevel": {
-                  "result": "Evaluation: CORRECT_CHANGES",
-                  "outcome": True,
+                  "output_text": "Evaluation: CORRECT_CHANGES",
+                  "verdict": True,
               },
           }
           for ordinal in range(1, 4)
@@ -82,10 +82,10 @@ def _complete_scored_payload(**overrides):
           "verifier_model": "rater",
           "scoring_semantics": {
               "schema_version": SCORING_SEMANTICS_VERSION,
-              "verifier_votes": 3,
+              "number_of_verifier_votes": 3,
           },
       },
-      "final_assertion_outcome": True,
+      "final_assertion_verdict": True,
       "trajectory": [{"type": "ai", "data": {}}],
   }
   payload.update(overrides)
@@ -105,13 +105,15 @@ class TestHasVerifierOutputs(unittest.TestCase):
     scored.
     """
     self.assertTrue(
-        has_verifier_outputs({"verifier_dblevel_result": "PASS reasoning..."})
+        has_verifier_outputs(
+            {"verifier_dblevel_output_text": "PASS reasoning..."}
+        )
     )
 
   def test_scored_via_rubric_result_without_marker(self):
     self.assertTrue(
         has_verifier_outputs(
-            {"verifier_instruction_result": "Evaluation: pass"}
+            {"verifier_instruction_output_text": "Evaluation: pass"}
         )
     )
 
@@ -135,7 +137,7 @@ class TestHasVerifierOutputs(unittest.TestCase):
 
   def test_empty_string_verifier_not_scored(self):
     """Empty-string verifier values shouldn't count as scored."""
-    self.assertFalse(has_verifier_outputs({"verifier_dblevel_result": ""}))
+    self.assertFalse(has_verifier_outputs({"verifier_dblevel_output_text": ""}))
 
 
 class TestClassifyLlmError(unittest.TestCase):
@@ -323,7 +325,7 @@ class TestVerdictParsers(unittest.TestCase):
   the file unscored', never into a False outcome."""
 
   def test_dblevel(self):
-    from multiverse.verification.verdicts import dblevel_outcome_from_result as parse
+    from multiverse.verification.verdicts import dblevel_verdict_from_output_text as parse
 
     self.assertIs(parse("reasoning\nEvaluation: CORRECT_CHANGES"), True)
     self.assertIs(parse("reasoning\nEvaluation: INCORRECT_CHANGES"), False)
@@ -347,7 +349,7 @@ class TestVerdictParsers(unittest.TestCase):
     self.assertIsNone(parse(None))
 
   def test_instruction_verdict(self):
-    from multiverse.verification.verdicts import instruction_verifier_outcome_from_result as parse
+    from multiverse.verification.verdicts import instruction_verifier_verdict_from_output_text as parse
 
     self.assertIs(parse("Evaluation: SATISFIES_ALL_EXPECTATIONS"), True)
     self.assertIs(
@@ -369,8 +371,8 @@ class TestVerdictParsers(unittest.TestCase):
   def test_instruction_verdict_compatibility_aliases_are_exact_whole_lines(
       self,
   ):
-    from multiverse.verification.verdicts import dblevel_outcome_from_result as parse_db
-    from multiverse.verification.verdicts import instruction_verifier_outcome_from_result as parse
+    from multiverse.verification.verdicts import dblevel_verdict_from_output_text as parse_db
+    from multiverse.verification.verdicts import instruction_verifier_verdict_from_output_text as parse
 
     self.assertIs(parse("reasoning\nEvaluation: PASS"), True)
     for alias in (
@@ -400,7 +402,7 @@ class TestVerdictParsers(unittest.TestCase):
     )
 
   def test_final_response_verifier(self):
-    from multiverse.verification.verdicts import final_response_verifier_outcome_from_result as parse
+    from multiverse.verification.verdicts import final_response_verifier_verdict_from_output_text as parse
 
     self.assertIs(parse('{"responses_are_same": true}'), True)
     self.assertIs(parse('{"responses_are_same": false}'), False)
@@ -441,7 +443,7 @@ class TestClassifyResultState(unittest.TestCase):
         classify_result_state({
             "sample_id": "S1",
             "query": "q",
-            "final_assertion_outcome": False,
+            "final_assertion_verdict": False,
             "trajectory": [{"type": "ai", "data": {}}],
         }),
         "inputs_only",
@@ -450,16 +452,16 @@ class TestClassifyResultState(unittest.TestCase):
 
   def test_complete_score_without_assertion_field_remains_readable(self):
     payload = dict(self.SCORED)
-    payload.pop("final_assertion_outcome")
+    payload.pop("final_assertion_verdict")
 
     self.assertEqual(classify_result_state(payload), "scored")
 
   def test_scalar_score_without_stamp_is_readable_but_not_reusable(self):
     payload = {
         VERIFIER_MARKER: "2026-06-11T00:00:00Z",
-        "verifier_dblevel_result": "PASS",
-        "verifier_dblevel_outcome": True,
-        "final_assertion_outcome": True,
+        "verifier_dblevel_output_text": "PASS",
+        "verifier_dblevel_verdict": True,
+        "final_assertion_verdict": True,
         "trajectory": [{"type": "ai", "data": {}}],
     }
 
@@ -470,7 +472,7 @@ class TestClassifyResultState(unittest.TestCase):
     )
 
   def test_declared_but_incomplete_assertion_cannot_reuse_stale_scores(self):
-    incomplete = dict(self.SCORED, final_assertion_outcome=None)
+    incomplete = dict(self.SCORED, final_assertion_verdict=None)
 
     self.assertIsNone(classify_result_state(incomplete))
 
@@ -515,7 +517,7 @@ class TestClassifyResultState(unittest.TestCase):
         }],
     )
     payload["termination_reason"] = "malformed"
-    payload["final_assertion_outcome"] = None
+    payload["final_assertion_verdict"] = None
     self.assertIsNone(classify_result_state(payload))
 
   def test_a_run_that_ended_on_the_model_call_budget_stays_scored(self):
@@ -642,7 +644,7 @@ class TestScoringStampValidation(unittest.TestCase):
 
   def test_scalar_score_without_votes_is_rejected(self):
     payload = _complete_scored_payload()
-    payload.pop("verifier_vote_results")
+    payload.pop("verifier_votes")
 
     valid, reason = validate_scoring_stamp(payload)
 
@@ -651,7 +653,7 @@ class TestScoringStampValidation(unittest.TestCase):
 
   def test_vote_ordinals_must_cover_exact_declared_range(self):
     payload = _complete_scored_payload()
-    payload["verifier_vote_results"][1]["pass"] = 3
+    payload["verifier_votes"][1]["voter_id"] = 3
 
     valid, reason = validate_scoring_stamp(payload)
 
@@ -662,41 +664,47 @@ class TestScoringStampValidation(unittest.TestCase):
     for tampered_ordinal in (True, 1.0):
       with self.subTest(tampered_ordinal=tampered_ordinal):
         payload = _complete_scored_payload()
-        payload["verifier_vote_results"][0]["pass"] = tampered_ordinal
+        payload["verifier_votes"][0]["voter_id"] = tampered_ordinal
 
         valid, reason = validate_scoring_stamp(payload)
 
         self.assertFalse(valid)
         self.assertIn("ordinals", reason)
 
-  def test_majority_pass_must_be_an_exact_integer(self):
-    for tampered_majority_pass in (True, 1.0):
-      with self.subTest(tampered_majority_pass=tampered_majority_pass):
+  def test_majority_vote_verdict_representer_must_be_an_exact_integer(self):
+    for invalid_voter_id in (True, 1.0):
+      with self.subTest(
+          invalid_voter_id=invalid_voter_id
+      ):
         payload = _complete_scored_payload()
-        payload["verifier_dblevel_majority_pass"] = tampered_majority_pass
+        payload["verifier_dblevel_majority_vote_verdict_representer"] = (
+            invalid_voter_id
+        )
 
         valid, reason = validate_scoring_stamp(payload)
 
         self.assertFalse(valid)
         self.assertIn("provenance", reason)
 
-  def test_vote_rationale_must_parse_to_its_stored_outcome(self):
+  def test_vote_rationale_must_parse_to_its_stored_verdict(self):
     payload = _complete_scored_payload()
-    payload["verifier_vote_results"][1]["dblevel"][
-        "result"
+    payload["verifier_votes"][1]["dblevel"][
+        "output_text"
     ] = "Evaluation: INCORRECT_CHANGES"
 
     valid, reason = validate_scoring_stamp(payload)
 
     self.assertFalse(valid)
-    self.assertIn("rationale/outcome", reason)
+    self.assertIn("rationale/verdict", reason)
 
-  def test_scalar_outcome_and_rationale_must_match_majority_pass(self):
+  def test_scalar_verdict_and_output_text_match_the_representative_vote(
+      self,
+  ):
     payload = _complete_scored_payload()
-    payload["verifier_dblevel_outcome"] = False
+    payload["verifier_dblevel_verdict"] = False
     valid, outcome_reason = validate_scoring_stamp(payload)
     payload = _complete_scored_payload()
-    payload["verifier_dblevel_result"] = "different rationale"
+    payload["verifier_dblevel_output_text"] = "different rationale"
     valid_result, result_reason = validate_scoring_stamp(payload)
 
     self.assertFalse(valid)
@@ -828,8 +836,8 @@ class TestSaveInferenceResult(unittest.TestCase):
       # The trajectory is stored once, as trajectory.
       self.assertNotIn("parsed_logs", payload)
       # Critical: no scoring outputs.
-      self.assertNotIn("verifier_dblevel_result", payload)
-      self.assertNotIn("verifier_instruction_result", payload)
+      self.assertNotIn("verifier_dblevel_output_text", payload)
+      self.assertNotIn("verifier_instruction_output_text", payload)
       self.assertNotIn(VERIFIER_MARKER, payload)
       # No verifier_model yet — that's stamped by run_verifiers host-side.
       self.assertNotIn("verifier_model", payload)
@@ -862,8 +870,8 @@ class TestRunVerifiers(unittest.TestCase):
     }
 
     def populate(candidate, *args, **kwargs):
-      candidate["verifier_dblevel_result"] = "Evaluation: CORRECT_CHANGES"
-      candidate["verifier_dblevel_outcome"] = True
+      candidate["verifier_dblevel_output_text"] = "Evaluation: CORRECT_CHANGES"
+      candidate["verifier_dblevel_verdict"] = True
       return True
 
     with patch(
@@ -906,8 +914,8 @@ class TestRunVerifiers(unittest.TestCase):
     def populate(candidate, *args, **kwargs):
       invoke_with_retry(RaterLLM(), "judge")
       invoke_with_retry(RaterLLM(), "judge")
-      candidate["verifier_dblevel_result"] = "Evaluation: CORRECT_CHANGES"
-      candidate["verifier_dblevel_outcome"] = True
+      candidate["verifier_dblevel_output_text"] = "Evaluation: CORRECT_CHANGES"
+      candidate["verifier_dblevel_verdict"] = True
       return True
 
     with patch(
@@ -929,7 +937,7 @@ class TestRunVerifiers(unittest.TestCase):
     source = {"sample_id": "S1", "query": "q"}
 
     def fail_after_partial_output(candidate, *args, **kwargs):
-      candidate["verifier_dblevel_result"] = "partial garbage"
+      candidate["verifier_dblevel_output_text"] = "partial garbage"
       return False
 
     with patch(
@@ -942,7 +950,7 @@ class TestRunVerifiers(unittest.TestCase):
 
     self.assertFalse(record.complete)
     self.assertEqual(source, {"sample_id": "S1", "query": "q"})
-    self.assertNotIn("verifier_dblevel_result", record.payload)
+    self.assertNotIn("verifier_dblevel_output_text", record.payload)
     self.assertEqual(
         record.payload["verifier_dimension_status"]["dblevel"], "error"
     )
@@ -966,8 +974,10 @@ class TestRunVerifiers(unittest.TestCase):
       ) as mock_score:
 
         def populate(eval_data, *a, **kw):
-          eval_data["verifier_dblevel_result"] = "Evaluation: CORRECT_CHANGES"
-          eval_data["verifier_dblevel_outcome"] = True
+          eval_data["verifier_dblevel_output_text"] = (
+              "Evaluation: CORRECT_CHANGES"
+          )
+          eval_data["verifier_dblevel_verdict"] = True
           return True
 
         mock_score.side_effect = populate
@@ -976,7 +986,7 @@ class TestRunVerifiers(unittest.TestCase):
       with open(path) as f:
         scored = json.load(f)
       self.assertEqual(
-          scored["verifier_dblevel_result"],
+          scored["verifier_dblevel_output_text"],
           "Evaluation: CORRECT_CHANGES",
       )
       # run_verifiers stamps verifier_model (the rater), NOT user_simulator_model
@@ -1021,7 +1031,7 @@ class TestRunVerifiers(unittest.TestCase):
         def infra_fail(eval_data, *a, **kw):
           # _run_verifiers_inplace mutates eval_data before discovering
           # the infra error; none of it may reach disk.
-          eval_data["verifier_dblevel_result"] = "partial garbage"
+          eval_data["verifier_dblevel_output_text"] = "partial garbage"
           return False
 
         mock_score.side_effect = infra_fail
@@ -1030,7 +1040,7 @@ class TestRunVerifiers(unittest.TestCase):
       with open(path) as f:
         on_disk = json.load(f)
       self.assertEqual(on_disk["verifier_dimension_status"]["dblevel"], "error")
-      self.assertNotIn("verifier_dblevel_result", on_disk)
+      self.assertNotIn("verifier_dblevel_output_text", on_disk)
       self.assertFalse(has_verifier_outputs(on_disk))
 
   def test_rescores_file_with_outputs_but_no_scored_at(self):
@@ -1052,8 +1062,8 @@ class TestRunVerifiers(unittest.TestCase):
               # current runtime identity onto the stored run.
               "api_version": None,
               # Scoring outputs already in the file:
-              "verifier_dblevel_result": "OLD verdict text",
-              "verifier_dblevel_outcome": False,
+              "verifier_dblevel_output_text": "OLD verdict text",
+              "verifier_dblevel_verdict": False,
           },
       )
       # Pre-condition: classified as scored without our marker.
@@ -1067,8 +1077,10 @@ class TestRunVerifiers(unittest.TestCase):
       ) as mock_score:
 
         def fresh(eval_data, *a, **kw):
-          eval_data["verifier_dblevel_result"] = "Evaluation: CORRECT_CHANGES"
-          eval_data["verifier_dblevel_outcome"] = True
+          eval_data["verifier_dblevel_output_text"] = (
+              "Evaluation: CORRECT_CHANGES"
+          )
+          eval_data["verifier_dblevel_verdict"] = True
           return True
 
         mock_score.side_effect = fresh
@@ -1077,7 +1089,7 @@ class TestRunVerifiers(unittest.TestCase):
       with open(path) as f:
         post = json.load(f)
       self.assertEqual(
-          post["verifier_dblevel_result"],
+          post["verifier_dblevel_output_text"],
           "Evaluation: CORRECT_CHANGES",
       )
       self.assertEqual(post["verifier_model"], "new-rater")
@@ -1121,7 +1133,7 @@ class NoActivityInputsOnlyTest(unittest.TestCase):
     payload = {
         "skipped": None,
         "termination_reason": "completed",
-        "final_assertion_outcome": False,
+        "final_assertion_verdict": False,
         "trajectory": [
             {"type": "ai", "data": {}},
             {"type": "tool", "data": {}},
@@ -1135,8 +1147,8 @@ class NoActivityInputsOnlyTest(unittest.TestCase):
     payload = {
         "skipped": None,
         "scored_at": "2026-07-13T00:00:00Z",
-        "verifier_dblevel_result": "PASS",
-        "verifier_dblevel_outcome": True,
+        "verifier_dblevel_output_text": "PASS",
+        "verifier_dblevel_verdict": True,
         "trajectory": [],
     }
     self.assertIsNone(classify_result_state(payload))
@@ -1182,29 +1194,29 @@ class TestMajorityVoting(unittest.TestCase):
   def test_split_vote_majority_true(self):
     ok, data, mock_score = self._vote([
         self._pass_fn(
-            verifier_dblevel_result="yes1", verifier_dblevel_outcome=True
+            verifier_dblevel_output_text="yes1", verifier_dblevel_verdict=True
         ),
         self._pass_fn(
-            verifier_dblevel_result="no2", verifier_dblevel_outcome=False
+            verifier_dblevel_output_text="no2", verifier_dblevel_verdict=False
         ),
         self._pass_fn(
-            verifier_dblevel_result="yes3", verifier_dblevel_outcome=True
+            verifier_dblevel_output_text="yes3", verifier_dblevel_verdict=True
         ),
     ])
     self.assertTrue(ok)
     self.assertEqual(mock_score.call_count, 3)
-    self.assertIs(data["verifier_dblevel_outcome"], True)
+    self.assertIs(data["verifier_dblevel_verdict"], True)
     # Rationale comes from the FIRST majority-side pass, and its provenance
     # is recorded so the viewer can label it.
-    self.assertEqual(data["verifier_dblevel_result"], "yes1")
-    self.assertEqual(data["verifier_dblevel_majority_pass"], 1)
+    self.assertEqual(data["verifier_dblevel_output_text"], "yes1")
     self.assertEqual(
-        [v["dblevel"]["outcome"] for v in data["verifier_vote_results"]],
+        data["verifier_dblevel_majority_vote_verdict_representer"], 1
+    )
+    self.assertEqual(
+        [v["dblevel"]["verdict"] for v in data["verifier_votes"]],
         [True, False, True],
     )
-    self.assertEqual(
-        [v["pass"] for v in data["verifier_vote_results"]], [1, 2, 3]
-    )
+    self.assertEqual([v["voter_id"] for v in data["verifier_votes"]], [1, 2, 3])
 
   def _vote_payload(self, data):
     from multiverse.verification.scoring import expected_verifier_dimensions
@@ -1213,8 +1225,8 @@ class TestMajorityVoting(unittest.TestCase):
         key: value
         for dim in expected_verifier_dimensions(data)
         for key, value in (
-            (f"verifier_{dim}_result", "Evaluation: CORRECT_CHANGES"),
-            (f"verifier_{dim}_outcome", True),
+            (f"verifier_{dim}_output_text", "Evaluation: CORRECT_CHANGES"),
+            (f"verifier_{dim}_verdict", True),
         )
     }
 
@@ -1282,8 +1294,8 @@ class TestMajorityVoting(unittest.TestCase):
 
     def first_vote(pass_data, *_args, **_kwargs):
       pass_data.update({
-          "verifier_dblevel_result": "Evaluation: CORRECT_CHANGES",
-          "verifier_dblevel_outcome": True,
+          "verifier_dblevel_output_text": "Evaluation: CORRECT_CHANGES",
+          "verifier_dblevel_verdict": True,
       })
       cancelled.set()
       return True
@@ -1298,7 +1310,7 @@ class TestMajorityVoting(unittest.TestCase):
         )
 
     score.assert_called_once()
-    self.assertNotIn("verifier_vote_results", data)
+    self.assertNotIn("verifier_votes", data)
 
   def test_cancellation_after_database_verifier_prevents_rubric_call(self):
     from multiverse.verification.scoring import _run_verifiers_inplace
@@ -1311,8 +1323,8 @@ class TestMajorityVoting(unittest.TestCase):
     def database_call(_data, **_kwargs):
       cancelled.set()
       return {
-          "verifier_dblevel_result": "Evaluation: CORRECT_CHANGES",
-          "verifier_dblevel_outcome": True,
+          "verifier_dblevel_output_text": "Evaluation: CORRECT_CHANGES",
+          "verifier_dblevel_verdict": True,
       }
 
     evaluator.evaluate_model_data.side_effect = database_call
@@ -1350,8 +1362,8 @@ class TestMajorityVoting(unittest.TestCase):
     evaluator._api_error_occurred = False
     evaluator._unscorable_reason = None
     evaluator.evaluate_model_data.return_value = {
-        "verifier_dblevel_result": "Evaluation: CORRECT_CHANGES",
-        "verifier_dblevel_outcome": True,
+        "verifier_dblevel_output_text": "Evaluation: CORRECT_CHANGES",
+        "verifier_dblevel_verdict": True,
     }
 
     def rubric_call(*_args, **_kwargs):
@@ -1393,8 +1405,8 @@ class TestMajorityVoting(unittest.TestCase):
     evaluator._api_error_occurred = False
     evaluator._unscorable_reason = None
     evaluator.evaluate_model_data.return_value = {
-        "verifier_dblevel_result": "Evaluation: CORRECT_CHANGES",
-        "verifier_dblevel_outcome": True,
+        "verifier_dblevel_output_text": "Evaluation: CORRECT_CHANGES",
+        "verifier_dblevel_verdict": True,
     }
     evaluator.evaluate_final_response_verifier.return_value = (
         '{"responses_are_same": true, "rating_explanation": "same"}'
@@ -1434,19 +1446,21 @@ class TestMajorityVoting(unittest.TestCase):
   def test_split_vote_majority_false_representative_from_false_side(self):
     ok, data, _ = self._vote([
         self._pass_fn(
-            verifier_dblevel_result="yes1", verifier_dblevel_outcome=True
+            verifier_dblevel_output_text="yes1", verifier_dblevel_verdict=True
         ),
         self._pass_fn(
-            verifier_dblevel_result="no2", verifier_dblevel_outcome=False
+            verifier_dblevel_output_text="no2", verifier_dblevel_verdict=False
         ),
         self._pass_fn(
-            verifier_dblevel_result="no3", verifier_dblevel_outcome=False
+            verifier_dblevel_output_text="no3", verifier_dblevel_verdict=False
         ),
     ])
     self.assertTrue(ok)
-    self.assertIs(data["verifier_dblevel_outcome"], False)
-    self.assertEqual(data["verifier_dblevel_result"], "no2")
-    self.assertEqual(data["verifier_dblevel_majority_pass"], 2)
+    self.assertIs(data["verifier_dblevel_verdict"], False)
+    self.assertEqual(data["verifier_dblevel_output_text"], "no2")
+    self.assertEqual(
+        data["verifier_dblevel_majority_vote_verdict_representer"], 2
+    )
 
   def test_multiple_dimensions_aggregate_independently(self):
     rubric_data = {
@@ -1460,39 +1474,39 @@ class TestMajorityVoting(unittest.TestCase):
     ok, data, _ = self._vote(
         [
             self._pass_fn(
-                verifier_dblevel_result="d1",
-                verifier_dblevel_outcome=True,
-                verifier_instruction_result="r1",
-                verifier_instruction_outcome=False,
+                verifier_dblevel_output_text="d1",
+                verifier_dblevel_verdict=True,
+                verifier_instruction_output_text="r1",
+                verifier_instruction_verdict=False,
             ),
             self._pass_fn(
-                verifier_dblevel_result="d2",
-                verifier_dblevel_outcome=True,
-                verifier_instruction_result="r2",
-                verifier_instruction_outcome=False,
+                verifier_dblevel_output_text="d2",
+                verifier_dblevel_verdict=True,
+                verifier_instruction_output_text="r2",
+                verifier_instruction_verdict=False,
             ),
             self._pass_fn(
-                verifier_dblevel_result="d3",
-                verifier_dblevel_outcome=False,
-                verifier_instruction_result="r3",
-                verifier_instruction_outcome=True,
+                verifier_dblevel_output_text="d3",
+                verifier_dblevel_verdict=False,
+                verifier_instruction_output_text="r3",
+                verifier_instruction_verdict=True,
             ),
         ],
         eval_data=rubric_data,
     )
     self.assertTrue(ok)
-    self.assertIs(data["verifier_dblevel_outcome"], True)
-    self.assertIs(data["verifier_instruction_outcome"], False)
-    self.assertEqual(data["verifier_instruction_result"], "r1")
+    self.assertIs(data["verifier_dblevel_verdict"], True)
+    self.assertIs(data["verifier_instruction_verdict"], False)
+    self.assertEqual(data["verifier_instruction_output_text"], "r1")
 
   def test_failed_pass_aborts_and_leaks_nothing(self):
     def fail(eval_data, *a, **kw):
-      eval_data["verifier_dblevel_result"] = "partial garbage"
+      eval_data["verifier_dblevel_output_text"] = "partial garbage"
       return False
 
     ok, data, mock_score = self._vote([
         self._pass_fn(
-            verifier_dblevel_result="yes1", verifier_dblevel_outcome=True
+            verifier_dblevel_output_text="yes1", verifier_dblevel_verdict=True
         ),
         fail,
     ])
@@ -1500,9 +1514,9 @@ class TestMajorityVoting(unittest.TestCase):
     # Second pass failed -> third never runs, and NOTHING from the first
     # (successful) pass or the failed one reaches eval_data.
     self.assertEqual(mock_score.call_count, 2)
-    self.assertNotIn("verifier_dblevel_result", data)
-    self.assertNotIn("verifier_dblevel_outcome", data)
-    self.assertNotIn("verifier_vote_results", data)
+    self.assertNotIn("verifier_dblevel_output_text", data)
+    self.assertNotIn("verifier_dblevel_verdict", data)
+    self.assertNotIn("verifier_votes", data)
 
   def test_dimension_missing_in_one_pass_aborts(self):
     """A dimension rated in some passes but verdict-less in another means
@@ -1518,27 +1532,27 @@ class TestMajorityVoting(unittest.TestCase):
     ok, data, _ = self._vote(
         [
             self._pass_fn(
-                verifier_dblevel_result="d1",
-                verifier_dblevel_outcome=True,
-                verifier_instruction_result="r1",
-                verifier_instruction_outcome=True,
+                verifier_dblevel_output_text="d1",
+                verifier_dblevel_verdict=True,
+                verifier_instruction_output_text="r1",
+                verifier_instruction_verdict=True,
             ),
             self._pass_fn(
-                verifier_dblevel_result="d2",
-                verifier_dblevel_outcome=True,
+                verifier_dblevel_output_text="d2",
+                verifier_dblevel_verdict=True,
             ),
             self._pass_fn(
-                verifier_dblevel_result="d3",
-                verifier_dblevel_outcome=True,
-                verifier_instruction_result="r3",
-                verifier_instruction_outcome=True,
+                verifier_dblevel_output_text="d3",
+                verifier_dblevel_verdict=True,
+                verifier_instruction_output_text="r3",
+                verifier_instruction_verdict=True,
             ),
         ],
         eval_data=rubric_data,
     )
     self.assertFalse(ok)
-    self.assertNotIn("verifier_vote_results", data)
-    self.assertNotIn("verifier_dblevel_outcome", data)
+    self.assertNotIn("verifier_votes", data)
+    self.assertNotIn("verifier_dblevel_verdict", data)
 
   def test_dimension_absent_everywhere_is_fine(self):
     """The rubric and final response verifiers legitimately don't run on samples without
@@ -1546,23 +1560,23 @@ class TestMajorityVoting(unittest.TestCase):
     error."""
     passes = [
         self._pass_fn(
-            verifier_dblevel_result=f"d{i}", verifier_dblevel_outcome=True
+            verifier_dblevel_output_text=f"d{i}", verifier_dblevel_verdict=True
         )
         for i in range(3)
     ]
     ok, data, _ = self._vote(passes)
     self.assertTrue(ok)
-    self.assertNotIn("verifier_instruction_outcome", data)
-    self.assertNotIn("verifier_final_response_outcome", data)
+    self.assertNotIn("verifier_instruction_verdict", data)
+    self.assertNotIn("verifier_final_response_verdict", data)
 
   def test_each_pass_gets_a_clean_slate(self):
     """Pass N must not see pass N-1's verdicts (independent votes)."""
     seen = []
 
     def populate(eval_data, *a, **kw):
-      seen.append("verifier_dblevel_result" in eval_data)
-      eval_data["verifier_dblevel_result"] = "d"
-      eval_data["verifier_dblevel_outcome"] = True
+      seen.append("verifier_dblevel_output_text" in eval_data)
+      eval_data["verifier_dblevel_output_text"] = "d"
+      eval_data["verifier_dblevel_verdict"] = True
       return True
 
     ok, _, _ = self._vote([populate, populate, populate])
@@ -1576,28 +1590,28 @@ class TestMajorityVoting(unittest.TestCase):
         "sample_id": "S1",
         "model_name": "m",
         "query": "q",
-        "verifier_final_response_result": "stale final response verdict",
-        "verifier_final_response_outcome": True,
+        "verifier_final_response_output_text": "stale final response verdict",
+        "verifier_final_response_verdict": True,
         "scored_at": "2026-01-01T00:00:00Z",
         "verifier_model": "old-rater",
     }
     passes = [
         self._pass_fn(
-            verifier_dblevel_result=f"d{i}", verifier_dblevel_outcome=True
+            verifier_dblevel_output_text=f"d{i}", verifier_dblevel_verdict=True
         )
         for i in range(3)
     ]
     ok, data, _ = self._vote(passes, eval_data=data)
     self.assertTrue(ok)
-    self.assertNotIn("verifier_final_response_result", data)
-    self.assertNotIn("verifier_final_response_outcome", data)
-    self.assertIs(data["verifier_dblevel_outcome"], True)
+    self.assertNotIn("verifier_final_response_output_text", data)
+    self.assertNotIn("verifier_final_response_verdict", data)
+    self.assertIs(data["verifier_dblevel_verdict"], True)
 
   def test_db_diff_carried_from_pass(self):
     def populate(eval_data, *a, **kw):
       eval_data["db_diff"] = '{"x": 1}'
-      eval_data["verifier_dblevel_result"] = "d"
-      eval_data["verifier_dblevel_outcome"] = True
+      eval_data["verifier_dblevel_output_text"] = "d"
+      eval_data["verifier_dblevel_verdict"] = True
       return True
 
     ok, data, _ = self._vote([populate, populate, populate])
@@ -1615,8 +1629,8 @@ class TestMajorityVoting(unittest.TestCase):
     ])
 
     def populate(eval_data, *a, **kw):
-      eval_data["verifier_dblevel_result"] = next(texts)
-      eval_data["verifier_dblevel_outcome"] = next(outcomes)
+      eval_data["verifier_dblevel_output_text"] = next(texts)
+      eval_data["verifier_dblevel_verdict"] = next(outcomes)
       return True
 
     with tempfile.TemporaryDirectory() as td:
@@ -1638,13 +1652,15 @@ class TestMajorityVoting(unittest.TestCase):
       self.assertTrue(ok)
       with open(path) as f:
         scored = json.load(f)
-    self.assertIs(scored["verifier_dblevel_outcome"], True)
+    self.assertIs(scored["verifier_dblevel_verdict"], True)
     self.assertEqual(
-        scored["verifier_dblevel_result"],
+        scored["verifier_dblevel_output_text"],
         "Evaluation: CORRECT_CHANGES",
     )
-    self.assertEqual(scored["verifier_dblevel_majority_pass"], 1)
-    self.assertEqual(len(scored["verifier_vote_results"]), 3)
+    self.assertEqual(
+        scored["verifier_dblevel_majority_vote_verdict_representer"], 1
+    )
+    self.assertEqual(len(scored["verifier_votes"]), 3)
     self.assertEqual(scored["verifier_model"], "rater")
     self.assertIn(VERIFIER_MARKER, scored)
 
@@ -1751,10 +1767,10 @@ class TestWipeHelpers(unittest.TestCase):
           "sample_id": "S1",
           "model_name": "m",
           "trajectory": [{"type": "ai", "data": {}}],
-          "verifier_dblevel_result": "PASS",
-          "verifier_dblevel_outcome": True,
-          "verifier_dblevel_majority_pass": 1,
-          "verifier_vote_results": [{"pass": 1}],
+          "verifier_dblevel_output_text": "PASS",
+          "verifier_dblevel_verdict": True,
+          "verifier_dblevel_majority_vote_verdict_representer": 1,
+          "verifier_votes": [{"voter_id": 1}],
           "verifier_model": "rater",
           VERIFIER_MARKER: "2026-01-01T00:00:00Z",
       }
@@ -1764,7 +1780,7 @@ class TestWipeHelpers(unittest.TestCase):
       with open(path) as f:
         on_disk = json.load(f)
     self.assertFalse(has_verifier_outputs(on_disk))
-    self.assertNotIn("verifier_vote_results", on_disk)
+    self.assertNotIn("verifier_votes", on_disk)
     self.assertNotIn(VERIFIER_MARKER, on_disk)
     # The inference record survives.
     self.assertEqual(on_disk["trajectory"], [{"type": "ai", "data": {}}])
@@ -2250,7 +2266,7 @@ class TestH12NoFabricatedVerdict(unittest.TestCase):
     ]
     data = self._prepare(logs)
     self.assertIsNone(
-        data["final_assertion_outcome"],
+        data["final_assertion_verdict"],
         "a partial payload must not fabricate an assertion verdict",
     )
 
@@ -2264,7 +2280,7 @@ class TestH12NoFabricatedVerdict(unittest.TestCase):
         },
     ]
     data = self._prepare(logs)
-    self.assertIs(data["final_assertion_outcome"], False)
+    self.assertIs(data["final_assertion_verdict"], False)
 
   def test_genuine_terminal_success_still_scores_true(self):
     logs = [
@@ -2272,7 +2288,7 @@ class TestH12NoFabricatedVerdict(unittest.TestCase):
         {"final_assertion_passed": True},
     ]
     data = self._prepare(logs)
-    self.assertIs(data["final_assertion_outcome"], True)
+    self.assertIs(data["final_assertion_verdict"], True)
 
 
 class TestH12SummaryUsesScoredSubset(unittest.TestCase):
@@ -2290,14 +2306,14 @@ class TestH12SummaryUsesScoredSubset(unittest.TestCase):
     rows = [
         {  # fully scored pass
             "sample_id": "a",
-            f"{model}_final_assertion_outcome": "True",
-            f"{model}_verifier_dblevel_outcome": "True",
+            f"{model}_final_assertion_verdict": "True",
+            f"{model}_verifier_dblevel_verdict": "True",
             f"{model}_skipped": "",
         },
         {  # unscored (dblevel missing) — must not inflate the assertion metric
             "sample_id": "b",
-            f"{model}_final_assertion_outcome": "True",
-            f"{model}_verifier_dblevel_outcome": "",
+            f"{model}_final_assertion_verdict": "True",
+            f"{model}_verifier_dblevel_verdict": "",
             f"{model}_skipped": "",
         },
     ]
@@ -2338,9 +2354,9 @@ class TestFinalResponseVerifierParserExactBoolean(unittest.TestCase):
   """
 
   def _verdict(self, text):
-    from multiverse.verification.verdicts import final_response_verifier_outcome_from_result
+    from multiverse.verification.verdicts import final_response_verifier_verdict_from_output_text
 
-    return final_response_verifier_outcome_from_result(text)
+    return final_response_verifier_verdict_from_output_text(text)
 
   def test_plain_json_still_primary(self):
     self.assertIs(self._verdict('{"responses_are_same": true}'), True)
@@ -2375,9 +2391,9 @@ class TestFinalResponseVerifierParserExactBoolean(unittest.TestCase):
 class TestFinalResponseVerifierWrappedAndAmbiguousOutput(unittest.TestCase):
 
   def _verdict(self, text):
-    from multiverse.verification.verdicts import final_response_verifier_outcome_from_result
+    from multiverse.verification.verdicts import final_response_verifier_verdict_from_output_text
 
-    return final_response_verifier_outcome_from_result(text)
+    return final_response_verifier_verdict_from_output_text(text)
 
   def test_json_wrapped_in_prose_or_fence_is_supported(self):
     self.assertIs(self._verdict('Result: {"responses_are_same": false}'), False)

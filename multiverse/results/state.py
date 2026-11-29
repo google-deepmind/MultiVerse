@@ -66,14 +66,14 @@ def classify_result_state(
   has_activity = isinstance(logs, list) and any(
       isinstance(entry, dict) and entry.get("type") == "ai" for entry in logs
   )
-  # Inference records declare ``final_assertion_outcome`` (they start it at
+  # Inference records declare ``final_assertion_verdict`` (they start it at
   # ``None`` and replace it with a bool only after the verifier completes).
   # An explicit non-bool therefore proves that the inference is incomplete
   # and must not be resumed/scored. Absence of the field alone does not
   # invalidate an otherwise fully scored result.
-  assertion_declared = "final_assertion_outcome" in existing
+  assertion_declared = "final_assertion_verdict" in existing
   has_terminal_assertion = isinstance(
-      existing.get("final_assertion_outcome"), bool
+      existing.get("final_assertion_verdict"), bool
   )
   if assertion_declared and not has_terminal_assertion:
     return None

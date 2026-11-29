@@ -191,7 +191,7 @@ def build_submission(
       "resolved_model_name": shared["resolved_model_name"],
       "user_simulator_model": shared["user_simulator_model"],
       "verifier_model": shared["verifier_model"],
-      "verifier_votes": shared["verifier_votes"],
+      "number_of_verifier_votes": shared["number_of_verifier_votes"],
       "max_model_calls_allowed": shared["max_model_calls_allowed"],
       "model_call_timeout_seconds": sorted(collected.model_call_timeouts),
       "action_model_behavior": fmt.settings_groups(collected.model_settings),

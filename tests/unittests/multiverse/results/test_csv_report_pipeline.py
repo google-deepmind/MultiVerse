@@ -34,7 +34,7 @@ def _write_result_json(
       "sample_id": sample_id,
       "query": f"query for {sample_id}",
       "model_name": model_name,
-      "final_assertion_outcome": True,
+      "final_assertion_verdict": True,
       **extra,
   }
   with open(os.path.join(directory, f"{sample_id}.json"), "w") as f:
@@ -139,13 +139,13 @@ class TestGenerateCsvHappyPath(unittest.TestCase):
           eval_dir,
           "00001_s1",
           "modelA",
-          verifier_dblevel_outcome=True,
+          verifier_dblevel_verdict=True,
       )
       _write_result_json(
           eval_dir,
           "00002_s2",
           "modelA",
-          verifier_dblevel_outcome=False,
+          verifier_dblevel_verdict=False,
       )
       with patch.object(generate_csv, "RESULTS_DIR", td):
         df = generate_csv.generate_csv("my-eval")
@@ -163,7 +163,7 @@ class TestGenerateCsvHappyPath(unittest.TestCase):
       # the outcome column exists (regex format details covered in
       # test_csv_report.py).
       self.assertEqual(
-          list(df["modelA_verifier_dblevel_outcome"]), [True, False]
+          list(df["modelA_verifier_dblevel_verdict"]), [True, False]
       )
 
   def test_skipped_skeleton_preserved(self):
@@ -196,8 +196,8 @@ class TestGenerateCsvHappyPath(unittest.TestCase):
               "final_response": "not_applicable",
               "instruction": "scored",
           },
-          verifier_dblevel_outcome=True,
-          verifier_instruction_outcome=False,
+          verifier_dblevel_verdict=True,
+          verifier_instruction_verdict=False,
       )
       with patch.object(generate_csv, "RESULTS_DIR", td):
         df = generate_csv.generate_csv("status-eval")
@@ -221,35 +221,35 @@ class TestGenerateCsvHappyPath(unittest.TestCase):
           eval_dir,
           "00001_hard-fail",
           "modelA",
-          final_assertion_outcome=False,
-          verifier_dblevel_outcome=True,
+          final_assertion_verdict=False,
+          verifier_dblevel_verdict=True,
       )
       _write_result_json(
           eval_dir,
           "00002_db-fail",
           "modelA",
-          verifier_dblevel_outcome=False,
+          verifier_dblevel_verdict=False,
       )
       _write_result_json(
           eval_dir,
           "00003_instruction-fail",
           "modelA",
-          verifier_dblevel_outcome=True,
-          verifier_instruction_outcome=False,
+          verifier_dblevel_verdict=True,
+          verifier_instruction_verdict=False,
       )
       _write_result_json(
           eval_dir,
           "00004_final-response-fail",
           "modelA",
-          verifier_dblevel_outcome=True,
-          verifier_final_response_outcome=False,
+          verifier_dblevel_verdict=True,
+          verifier_final_response_verdict=False,
       )
       _write_result_json(
           eval_dir,
           "00005_agrees",
           "modelA",
-          verifier_dblevel_outcome=True,
-          verifier_final_response_outcome=True,
+          verifier_dblevel_verdict=True,
+          verifier_final_response_verdict=True,
       )
 
       with patch.object(generate_csv, "RESULTS_DIR", td):
@@ -331,21 +331,23 @@ class TestDblevelOutcomeDerivation(unittest.TestCase):
           eval_dir,
           "00001_stored",
           "m",
-          verifier_dblevel_result="reasoning\nEvaluation: CORRECT_CHANGES",
-          verifier_dblevel_outcome=False,
+          verifier_dblevel_output_text="reasoning\nEvaluation: CORRECT_CHANGES",
+          verifier_dblevel_verdict=False,
       )
       # no stored outcome: recompute from rater text
       _write_result_json(
           eval_dir,
           "00002_text_pass",
           "m",
-          verifier_dblevel_result="reasoning\nEvaluation: CORRECT_CHANGES",
+          verifier_dblevel_output_text="reasoning\nEvaluation: CORRECT_CHANGES",
       )
       _write_result_json(
           eval_dir,
           "00003_text_fail",
           "m",
-          verifier_dblevel_result="reasoning\nEvaluation: INCORRECT_CHANGES",
+          verifier_dblevel_output_text=(
+              "reasoning\nEvaluation: INCORRECT_CHANGES"
+          ),
       )
       # inputs-only: never scored — must stay NaN, not False
       _write_result_json(eval_dir, "00004_unscored", "m")
@@ -355,11 +357,13 @@ class TestDblevelOutcomeDerivation(unittest.TestCase):
           eval_dir,
           "00005_error_text",
           "m",
-          verifier_dblevel_result="ERROR: Database level evaluation timed out",
+          verifier_dblevel_output_text=(
+              "ERROR: Database level evaluation timed out"
+          ),
       )
 
       df = self._generate(td).set_index("sample_id")
-      col = "m_verifier_dblevel_outcome"
+      col = "m_verifier_dblevel_verdict"
       self.assertEqual(df.loc["00001_stored", col], False)
       self.assertEqual(df.loc["00002_text_pass", col], True)
       self.assertEqual(df.loc["00003_text_fail", col], False)
@@ -377,8 +381,10 @@ class TestDblevelOutcomeDerivation(unittest.TestCase):
           eval_dir,
           "00001_ok",
           "m",
-          verifier_final_response_result='{"responses_are_same": true}',
-          verifier_instruction_result="Evaluation: SATISFIES_ALL_EXPECTATIONS",
+          verifier_final_response_output_text='{"responses_are_same": true}',
+          verifier_instruction_output_text=(
+              "Evaluation: SATISFIES_ALL_EXPECTATIONS"
+          ),
       )
       # rater error text in place of a verdict (e.g. verifier timeout):
       # must be excluded (NaN), not an explicit fail
@@ -386,24 +392,24 @@ class TestDblevelOutcomeDerivation(unittest.TestCase):
           eval_dir,
           "00002_err",
           "m",
-          verifier_final_response_result=(
+          verifier_final_response_output_text=(
               "Gemini API call timed out after 240s for model x"
           ),
-          verifier_instruction_result="LLM_API_ERROR",
+          verifier_instruction_output_text="LLM_API_ERROR",
       )
 
       df = self._generate(td).set_index("sample_id")
       self.assertEqual(
-          df.loc["00001_ok", "m_verifier_final_response_outcome"], True
+          df.loc["00001_ok", "m_verifier_final_response_verdict"], True
       )
       self.assertEqual(
-          df.loc["00001_ok", "m_verifier_instruction_outcome"], True
+          df.loc["00001_ok", "m_verifier_instruction_verdict"], True
       )
       self.assertTrue(
-          pd.isna(df.loc["00002_err", "m_verifier_final_response_outcome"])
+          pd.isna(df.loc["00002_err", "m_verifier_final_response_verdict"])
       )
       self.assertTrue(
-          pd.isna(df.loc["00002_err", "m_verifier_instruction_outcome"])
+          pd.isna(df.loc["00002_err", "m_verifier_instruction_verdict"])
       )
 
 
@@ -426,25 +432,27 @@ class TestMajorityVotingColumns(unittest.TestCase):
           eval_dir,
           "00000_voted",
           "modelA",
-          verifier_dblevel_result="rationale from pass 1",
-          verifier_dblevel_outcome=True,
-          verifier_instruction_result="free-form rationale, no verdict tag",
-          verifier_instruction_outcome=False,
-          verifier_vote_results=[
+          verifier_dblevel_output_text="rationale from pass 1",
+          verifier_dblevel_verdict=True,
+          verifier_instruction_output_text=(
+              "free-form rationale, no verdict tag"
+          ),
+          verifier_instruction_verdict=False,
+          verifier_votes=[
               {
-                  "pass": 1,
-                  "dblevel": {"result": "a", "outcome": True},
-                  "instruction": {"result": "x", "outcome": False},
+                  "voter_id": 1,
+                  "dblevel": {"output_text": "a", "verdict": True},
+                  "instruction": {"output_text": "x", "verdict": False},
               },
               {
-                  "pass": 2,
-                  "dblevel": {"result": "b", "outcome": False},
-                  "instruction": {"result": "y", "outcome": False},
+                  "voter_id": 2,
+                  "dblevel": {"output_text": "b", "verdict": False},
+                  "instruction": {"output_text": "y", "verdict": False},
               },
               {
-                  "pass": 3,
-                  "dblevel": {"result": "c", "outcome": True},
-                  "instruction": {"result": "z", "outcome": False},
+                  "voter_id": 3,
+                  "dblevel": {"output_text": "c", "verdict": True},
+                  "instruction": {"output_text": "z", "verdict": False},
               },
           ],
       )
@@ -453,7 +461,7 @@ class TestMajorityVotingColumns(unittest.TestCase):
           eval_dir,
           "00001_no_votes",
           "modelA",
-          verifier_dblevel_result="Evaluation: CORRECT_CHANGES",
+          verifier_dblevel_output_text="Evaluation: CORRECT_CHANGES",
       )
       # Votes-only result: all vote evidence exists without the scalar
       # result/outcome fields.
@@ -461,21 +469,21 @@ class TestMajorityVotingColumns(unittest.TestCase):
           eval_dir,
           "00002_votes_only",
           "modelA",
-          verifier_vote_results=[
+          verifier_votes=[
               {
-                  "pass": 1,
-                  "dblevel": {"result": "a", "outcome": True},
-                  "instruction": {"result": "x", "outcome": False},
+                  "voter_id": 1,
+                  "dblevel": {"output_text": "a", "verdict": True},
+                  "instruction": {"output_text": "x", "verdict": False},
               },
               {
-                  "pass": 2,
-                  "dblevel": {"result": "b", "outcome": True},
-                  "instruction": {"result": "y", "outcome": False},
+                  "voter_id": 2,
+                  "dblevel": {"output_text": "b", "verdict": True},
+                  "instruction": {"output_text": "y", "verdict": False},
               },
               {
-                  "pass": 3,
-                  "dblevel": {"result": "c", "outcome": False},
-                  "instruction": {"result": "z", "outcome": False},
+                  "voter_id": 3,
+                  "dblevel": {"output_text": "c", "verdict": False},
+                  "instruction": {"output_text": "z", "verdict": False},
               },
           ],
       )
@@ -488,16 +496,16 @@ class TestMajorityVotingColumns(unittest.TestCase):
 
     self.assertEqual(voted["modelA_verifier_dblevel_votes"], "2/3")
     self.assertEqual(voted["modelA_verifier_instruction_votes"], "3/3")
-    self.assertEqual(voted["modelA_verifier_dblevel_outcome"], True)
+    self.assertEqual(voted["modelA_verifier_dblevel_verdict"], True)
     # Stored instruction verifier outcome wins although the representative text has no
     # parseable verdict (a re-parse of the text would give NaN).
-    self.assertEqual(voted["modelA_verifier_instruction_outcome"], False)
+    self.assertEqual(voted["modelA_verifier_instruction_verdict"], False)
 
     # Row without votes: outcome recomputed from text, tally absent.
-    self.assertEqual(no_votes["modelA_verifier_dblevel_outcome"], True)
+    self.assertEqual(no_votes["modelA_verifier_dblevel_verdict"], True)
     self.assertTrue(pd.isna(no_votes["modelA_verifier_dblevel_votes"]))
 
-    self.assertEqual(votes_only["modelA_verifier_dblevel_outcome"], True)
-    self.assertEqual(votes_only["modelA_verifier_instruction_outcome"], False)
+    self.assertEqual(votes_only["modelA_verifier_dblevel_verdict"], True)
+    self.assertEqual(votes_only["modelA_verifier_instruction_verdict"], False)
     self.assertEqual(votes_only["modelA_verifier_dblevel_votes"], "2/3")
     self.assertEqual(votes_only["modelA_verifier_instruction_votes"], "3/3")

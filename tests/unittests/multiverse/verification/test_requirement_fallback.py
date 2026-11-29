@@ -29,7 +29,7 @@ from multiverse.verification import requirement_fallback as focused
 from multiverse.verification.instruction_following import InstructionFollowingEvaluator
 from multiverse.verification.scoring import _run_verifiers_voting_inplace
 from multiverse.verification.scoring import validate_scoring_stamp
-from multiverse.verification.verdicts import instruction_verifier_outcome_from_result
+from multiverse.verification.verdicts import instruction_verifier_verdict_from_output_text
 
 MODEL = "gemini_3_1_pro_high"
 REQUIREMENTS = ["Ask before writing.:TRACE", "Save the requested value.:DB"]
@@ -120,7 +120,7 @@ def test_all_original_requirements_receive_authentic_prompt_and_full_evidence():
   config = bounded.FallbackConfig(max_calls=17, max_history_bytes=900000)
   result, child = run(cancel_event=event, deadline=deadline, config=config)
   assert result.failure is None
-  assert instruction_verifier_outcome_from_result(result.result) is False
+  assert instruction_verifier_verdict_from_output_text(result.result) is False
   assert "coverage" not in result.metadata and "checks" not in result.metadata
   for index, call in enumerate(child.call_args_list):
     kwargs = call.kwargs
@@ -172,7 +172,7 @@ def test_parent_applicability_and_rubric_order_are_exact():
 def test_false_requirement_does_not_skip_remaining_requirements():
   result, child = run((False, True))
   assert child.call_count == 2 and result.metadata["completed"]
-  assert result.metadata["outcome"] is False
+  assert result.metadata["verdict"] is False
 
 
 def test_parent_tracks_and_validates_child_attempts_separately_from_calls():
@@ -287,14 +287,14 @@ def test_aggregate_excludes_raw_verdict_tokens_from_explanations_and_task_text()
         evidence=EVIDENCE,
         deadline=time.monotonic() + 100,
     )
-  assert instruction_verifier_outcome_from_result(result.result) is True
+  assert instruction_verifier_verdict_from_output_text(result.result) is True
   assert "FAILS_TO_SATISFY" not in result.result
   assert (
       "FAILS_TO_SATISFY"
       in result.metadata["reviews"][0]["metadata"]["checks"][0]["explanation"]
   )
   mixed, _ = run((True, False))
-  assert instruction_verifier_outcome_from_result(mixed.result) is False
+  assert instruction_verifier_verdict_from_output_text(mixed.result) is False
   assert "SATISFIES_ALL_EXPECTATIONS" not in mixed.result
 
 
@@ -312,7 +312,7 @@ def test_aggregate_excludes_raw_verdict_tokens_from_explanations_and_task_text()
         "child_model",
         "recursive",
         "extra_check",
-        "outcome",
+        "verdict",
         "raw_result",
         "aggregate",
         "calls",
@@ -347,8 +347,8 @@ def test_provenance_rejects_incomplete_or_crosswired_children(mutation):
     check = deepcopy(meta["reviews"][1]["metadata"]["checks"][0])
     check["requirement"] = 2
     meta["reviews"][1]["metadata"]["checks"].append(check)
-  elif mutation == "outcome":
-    meta["outcome"] = True
+  elif mutation == "verdict":
+    meta["verdict"] = True
   elif mutation == "raw_result":
     meta["reviews"][1]["result"] = focused.aggregate_result([True])
   elif mutation == "aggregate":
@@ -371,10 +371,10 @@ def test_and_is_inside_each_vote_not_after_per_requirement_majorities():
   def vote(payload, *args, **kwargs):
     result, _ = run(next(decisions))
     payload.update(
-        verifier_dblevel_result="Evaluation: CORRECT_CHANGES",
-        verifier_dblevel_outcome=True,
-        verifier_instruction_result=result.result,
-        verifier_instruction_outcome=result.metadata["outcome"],
+        verifier_dblevel_output_text="Evaluation: CORRECT_CHANGES",
+        verifier_dblevel_verdict=True,
+        verifier_instruction_output_text=result.result,
+        verifier_instruction_verdict=result.metadata["verdict"],
         verifier_context_fallback={
             "instruction": {**result.metadata, "trigger": "context_limit"}
         },
@@ -387,30 +387,39 @@ def test_and_is_inside_each_vote_not_after_per_requirement_majorities():
   ):
     assert _run_verifiers_voting_inplace(data, MODEL, evaluator_model=MODEL)
   assert [
-      vote["instruction"]["outcome"] for vote in data["verifier_vote_results"]
+      vote["instruction"]["verdict"] for vote in data["verifier_votes"]
   ] == [
       False,
       False,
       True,
   ]
-  assert data["verifier_instruction_outcome"] is False
+  assert data["verifier_instruction_verdict"] is False
   data.update(verifier_model=MODEL, scored_at="2026-10-24T00:00:00Z")
-  assert validate_scoring_stamp(data, declared_verifier_votes=3) == (True, "")
+  assert validate_scoring_stamp(data, declared_number_of_verifier_votes=3) == (
+      True,
+      "",
+  )
   changed = deepcopy(data)
   changed["developer_instructions"][0]["rubrics"][0][
       "rubric"
   ] = "Different actual requirement"
-  assert not validate_scoring_stamp(changed, declared_verifier_votes=3)[0]
+  assert not validate_scoring_stamp(
+      changed, declared_number_of_verifier_votes=3
+  )[0]
   changed = deepcopy(data)
   changed["developer_instructions"] = changed["developer_instructions"][0]
-  assert not validate_scoring_stamp(changed, declared_verifier_votes=3)[0]
+  assert not validate_scoring_stamp(
+      changed, declared_number_of_verifier_votes=3
+  )[0]
   changed = deepcopy(data)
   changed["verifier_context_fallback"]["passes"][0]["dimensions"][
       "instruction"
   ] = data["verifier_context_fallback"]["passes"][2]["dimensions"][
       "instruction"
   ]
-  assert not validate_scoring_stamp(changed, declared_verifier_votes=3)[0]
+  assert not validate_scoring_stamp(
+      changed, declared_number_of_verifier_votes=3
+  )[0]
 
 
 @pytest.mark.parametrize("retry", [False, True])

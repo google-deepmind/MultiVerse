@@ -123,7 +123,10 @@ class TestAgentTokenUsageFromHistory(unittest.TestCase):
     ]
     self.assertEqual(
         agent_token_usage_from_history(history),
-        {"number_of_model_calls_with_token_usage": 2, **_usage(30, 5, 35, reasoning_tokens=1)},
+        {
+            "number_of_model_calls_with_token_usage": 2,
+            **_usage(30, 5, 35, reasoning_tokens=1),
+        },
     )
 
   def test_history_without_usage_gives_none(self):

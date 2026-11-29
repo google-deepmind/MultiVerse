@@ -50,7 +50,7 @@ from .prompt_templates import PromptTemplate
 from .prompt_templates import SimplePromptTemplate
 from .prompts import DATABASE_STATE_VERIFIER_PROMPT
 from .prompts import FINAL_RESPONSE_VERIFIER_PROMPT
-from .verdicts import dblevel_outcome_from_result
+from .verdicts import dblevel_verdict_from_output_text
 
 # These connector modules intentionally expose the same in-memory Drive DB.
 # A task that loads more than one of them therefore captures the same physical
@@ -969,10 +969,10 @@ class Evaluator:
               db_rubrics,
               developer_instruction,
           )
-          model_data["verifier_dblevel_result"] = dblevel_result
-          dblevel_outcome = dblevel_outcome_from_result(dblevel_result)
-          if dblevel_outcome is not None:
-            model_data["verifier_dblevel_outcome"] = dblevel_outcome
+          model_data["verifier_dblevel_output_text"] = dblevel_result
+          dblevel_verdict = dblevel_verdict_from_output_text(dblevel_result)
+          if dblevel_verdict is not None:
+            model_data["verifier_dblevel_verdict"] = dblevel_verdict
           elif isinstance(dblevel_result, str) and dblevel_result.strip():
             # Non-empty rater text but no recognizable verdict: mark the
             # sample unscorable instead of recording a False outcome.
@@ -1006,8 +1006,8 @@ class Evaluator:
       print(error_msg)
       traceback.print_exc()
 
-      if model_data.get("verifier_dblevel_result") is not None:
-        model_data["verifier_dblevel_result"] = error_msg
+      if model_data.get("verifier_dblevel_output_text") is not None:
+        model_data["verifier_dblevel_output_text"] = error_msg
 
       return model_data
 

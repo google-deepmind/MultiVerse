@@ -17,7 +17,7 @@ import { getSampleModelStatus, escapeHtml, getEvalColor, getVoteTally } from '..
 import { VERIFIERS, getTerminationDetails } from '../constants.js';
 import MetricPopup from './MetricPopup.jsx';
 
-// Metric label -> key inside each verifier_vote_results entry (Assertion is
+// Metric label -> key inside each verifier_votes entry (Assertion is
 // deterministic, no votes).
 const VOTE_DIM_BY_LABEL = Object.fromEntries(
   VERIFIERS.filter(({ voteDim }) => voteDim).map(({ label, voteDim }) => [label, voteDim])
@@ -93,9 +93,9 @@ export default function ColumnHeader({ modelName, modelDisplayName, evalName, ev
 
   const results = {
     'Assertion': csvMetrics['final_assertion_errors'],
-    'DB State': csvMetrics['verifier_dblevel_result'],
-    'Response': csvMetrics['verifier_final_response_result'],
-    'Instruction': csvMetrics['verifier_instruction_result'],
+    'DB State': csvMetrics['verifier_dblevel_output_text'],
+    'Response': csvMetrics['verifier_final_response_output_text'],
+    'Instruction': csvMetrics['verifier_instruction_output_text'],
   };
 
   const raterErrors = Object.fromEntries(
@@ -110,15 +110,15 @@ export default function ColumnHeader({ modelName, modelDisplayName, evalName, ev
   const overallColor = isPass ? '#2e7d32' : '#c62828';
   const overallText = isPass ? 'PASS' : 'FAIL';
 
-  // Per-pass votes for one metric, as self-contained {pass, result, outcome}
+  // Per-pass votes for one metric, as self-contained {voter_id, output_text, verdict}
   // entries for the popup. null when the result predates majority voting.
   function votesForLabel(label) {
     const dim = VOTE_DIM_BY_LABEL[label];
-    const votes = csvMetrics['verifier_vote_results'];
+    const votes = csvMetrics['verifier_votes'];
     if (!dim || !Array.isArray(votes)) return null;
     const entries = votes
-      .filter(v => v && v[dim] && (v[dim].outcome != null || v[dim].result != null))
-      .map(v => ({ pass: v.pass, result: v[dim].result, outcome: v[dim].outcome }));
+      .filter(v => v && v[dim] && (v[dim].verdict != null || v[dim].output_text != null))
+      .map(v => ({ voter_id: v.voter_id, ...v[dim] }));
     return entries.length > 0 ? entries : null;
   }
 
@@ -131,7 +131,7 @@ export default function ColumnHeader({ modelName, modelDisplayName, evalName, ev
     if (!hasResult && !votes && label !== 'DB State' && !(label === 'Assertion' && hasAssertionCode)) return;
 
     const dim = VOTE_DIM_BY_LABEL[label];
-    const majorityPass = dim ? csvMetrics[`verifier_${dim}_majority_pass`] : null;
+    const representerVoterId = dim ? csvMetrics[`verifier_${dim}_majority_vote_verdict_representer`] : null;
     const rect = e.currentTarget.getBoundingClientRect();
     setPopup({
       title: label,
@@ -145,7 +145,7 @@ export default function ColumnHeader({ modelName, modelDisplayName, evalName, ev
       referenceFinalAnswer: label === 'Response' ? csvMetrics['reference_response'] : null,
       applicableInstructionRubrics: label === 'Instruction' ? extractApplicableInstructionRubrics(csvMetrics['developer_instructions']) : null,
       votes,
-      majorityPass: majorityPass != null ? Number(majorityPass) : null,
+      representerVoterId: representerVoterId != null ? Number(representerVoterId) : null,
     });
   }
 

@@ -120,7 +120,7 @@ def test_the_score_file_of_four_finished_evaluations(evaluation_folders):
       "resolved_model_name": "trial-model-001",
       "user_simulator_model": REFERENCE["user_simulator_model"],
       "verifier_model": REFERENCE["verifier_model"],
-      "verifier_votes": 3,
+      "number_of_verifier_votes": 3,
       "max_model_calls_allowed": 320,
       "model_call_timeout_seconds": [240],
       "action_model_behavior": [
@@ -215,7 +215,7 @@ def test_failed_cases_are_scored_cases(tmp_path):
   def fail_some(record):
     position = int(record["sample_id"].split("_")[0])
     if position == 1:
-      record["final_assertion_outcome"] = False
+      record["final_assertion_verdict"] = False
     if position == 2:
       builders.set_verdict(record, "dblevel", False)
 
@@ -423,13 +423,13 @@ def test_a_scored_case_marked_as_skipped_cannot_be_submitted(tmp_path):
 @pytest.mark.parametrize(
     "change",
     [
-        lambda record: record.pop("verifier_dblevel_outcome"),
+        lambda record: record.pop("verifier_dblevel_verdict"),
         lambda record: record["verifier_dimension_status"].update(
             dblevel="error"
         ),
-        lambda record: record.update(final_assertion_outcome=None),
-        lambda record: record.update(verifier_dblevel_outcome=False),
-        lambda record: record.update(verifier_vote_results=[]),
+        lambda record: record.update(final_assertion_verdict=None),
+        lambda record: record.update(verifier_dblevel_verdict=False),
+        lambda record: record.update(verifier_votes=[]),
     ],
 )
 def test_a_case_without_a_verdict_of_every_check_cannot_be_submitted(
@@ -633,7 +633,7 @@ def test_one_case_scored_by_another_verifier_model_cannot_be_submitted(
 def test_a_number_of_votes_shared_by_all_cases_is_stated_not_judged(tmp_path):
   def one_vote(record):
     record["multiverse_scoring_identity"]["scoring_semantics"][
-        "verifier_votes"
+        "number_of_verifier_votes"
     ] = 1
 
   folders = builders.write_evaluations(tmp_path, per_setting=1, change=one_vote)
@@ -643,9 +643,9 @@ def test_a_number_of_votes_shared_by_all_cases_is_stated_not_judged(tmp_path):
   # Reading the folders does not compare with the leaderboard's settings;
   # the check of the score file does.
   assert collected.errors == []
-  assert document["run"]["verifier_votes"] == 1
+  assert document["run"]["number_of_verifier_votes"] == 1
   assert (
-      "run.verifier_votes is 1; the leaderboard requires 3"
+      "run.number_of_verifier_votes is 1; the leaderboard requires 3"
       in fmt.check_submission(document, REFERENCE)
   )
 
@@ -661,14 +661,14 @@ def test_the_newest_of_two_result_files_of_a_sample_is_used(
       folders[0],
       "ST",
       1,
-      lambda record: record.update(final_assertion_outcome=not newest_passes),
+      lambda record: record.update(final_assertion_verdict=not newest_passes),
       run_ts=builders.EARLIER_RUN_TS,
   )
   rewrite(
       folders[0],
       "ST",
       1,
-      lambda record: record.update(final_assertion_outcome=newest_passes),
+      lambda record: record.update(final_assertion_verdict=newest_passes),
   )
   builders.write_metadata(
       folders[0],
@@ -685,7 +685,7 @@ def test_the_newest_of_two_result_files_of_a_sample_is_used(
   assert collected.errors == []
   assert document["tasks"][task_id]["passed"] is newest_passes
   assert (
-      json.loads(members[task_id])["final_assertion_outcome"] is newest_passes
+      json.loads(members[task_id])["final_assertion_verdict"] is newest_passes
   )
 
 
@@ -808,7 +808,7 @@ def test_a_result_file_changed_after_its_outcome_report_cannot_be_submitted(
       folders[0],
       "ST",
       2,
-      lambda record: record.update(final_assertion_outcome=False),
+      lambda record: record.update(final_assertion_verdict=False),
   )
   write_outcome_report(folders[0])
   # ...and its file says it passed now.
@@ -838,7 +838,7 @@ def test_a_report_that_names_a_folder_before_the_file_is_compared_as_well(
       folder,
       "ST",
       1,
-      lambda record: record.update(final_assertion_outcome=False),
+      lambda record: record.update(final_assertion_verdict=False),
   )
 
   _, collected = collect(folder)
@@ -1459,7 +1459,7 @@ def test_a_trajectory_that_was_scored_twice_is_one_attempt(tmp_path):
       folders[0],
       "ST",
       1,
-      lambda record: record.update(final_assertion_outcome=False),
+      lambda record: record.update(final_assertion_verdict=False),
       run_ts=builders.EARLIER_RUN_TS,
   )
   two_invocations(folders[0])
@@ -1569,7 +1569,7 @@ def test_every_kind_of_skip_in_a_report_is_a_skipped_attempt(
 
 def without_scores(record):
   """Leave the trajectory of a result and take its scores away."""
-  record["final_assertion_outcome"] = None
+  record["final_assertion_verdict"] = None
 
 
 def test_a_trajectory_that_was_scored_by_a_later_invocation_is_one_attempt(

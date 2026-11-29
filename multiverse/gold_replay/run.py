@@ -310,7 +310,7 @@ def replay_task(
       "error_kind": "oracle_incomplete",
       "message": "",
       "exceptions": [],
-      "final_assertion_outcome": None,
+      "final_assertion_verdict": None,
       "failing_line": None,
       "replay_complete": False,
       "replay_faithful": False,
@@ -461,10 +461,10 @@ def replay_task(
           runtime.final_assertion_cells, raise_program_errors=True
       )
       record.update(
-          assertion_helper_outcome=bool(passed),
+          assertion_helper_verdict=bool(passed),
           failing_line=failing_line,
           final_assertion_message=str(message or ""),
-          final_assertion_outcome=bool(passed),
+          final_assertion_verdict=bool(passed),
       )
       if record["replay_faithful"]:
         record.update(
@@ -563,7 +563,7 @@ def replay_task(
         evaluation_data.update({
             "trajectory": messages,
             "final_response_text": trace_info["final_response_text"],
-            "final_assertion_outcome": record["final_assertion_outcome"],
+            "final_assertion_verdict": record["final_assertion_verdict"],
             "final_assertion_errors": record.get("final_assertion_message"),
             "assertion_failing_line": record["failing_line"],
             "model_name": args.action_model,
@@ -600,8 +600,8 @@ def replay_task(
         prepare_inference_inputs(evaluation_data)
         # prepare_inference_inputs may read a terminal metadata item;
         # this standalone trace has an explicit assertion owner.
-        evaluation_data["final_assertion_outcome"] = record[
-            "final_assertion_outcome"
+        evaluation_data["final_assertion_verdict"] = record[
+            "final_assertion_verdict"
         ]
         evaluation_data["final_assertion_errors"] = record.get(
             "final_assertion_message"

@@ -173,11 +173,11 @@
 
     {% if not has_gold_diff %}
     <div class="warn">
-        No <code>gold_diff</code> recorded for this sample &mdash; golden column will fall back to the initial state.
+        No <code>gold_db_diff</code> recorded for this sample &mdash; golden column will fall back to the initial state.
     </div>
     {% elif not has_gold_final %}
     <div class="warn">
-        <code>gold_final</code> is not recorded for this sample.
+        <code>gold_final_db_state</code> is not recorded for this sample.
         Re-run the evaluator to populate it.
     </div>
     {% endif %}

@@ -92,7 +92,7 @@ def test_a_written_result_states_its_version_and_has_no_retired_field(
   assert next(iter(written)) == "schema_version"
   assert written["schema_version"] == RESULT_SCHEMA_VERSION
   assert not set(RETIRED_FIELDS) & set(written)
-  assert written["final_assertion_outcome"] is True
+  assert written["final_assertion_verdict"] is True
   assert written["agent_token_usage"] is None
   assert written["user_simulator_token_usage"] is None
   # A scoring output, absent until the case is scored.
@@ -106,7 +106,7 @@ def test_preparing_a_result_does_not_add_a_text_copy_of_the_trajectory():
 
   assert sorted(record) == [
       "final_assertion_errors",
-      "final_assertion_outcome",
+      "final_assertion_verdict",
       "setup_errors",
       "trajectory",
   ]
@@ -121,8 +121,8 @@ def test_summary_has_no_trajectory_column(tmp_path):
           "model_name": "model",
           "query": "q",
           "trajectory": [{"type": "ai", "data": {"content": "x" * 5000}}],
-          "final_assertion_outcome": True,
-          "verifier_dblevel_result": "Evaluation: CORRECT_CHANGES",
+          "final_assertion_verdict": True,
+          "verifier_dblevel_output_text": "Evaluation: CORRECT_CHANGES",
           "termination_reason": "completed",
       })
   )

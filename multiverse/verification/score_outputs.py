@@ -31,9 +31,14 @@ VERIFIER_DIMS = ("dblevel", "final_response", "instruction")
 VERIFIER_OUTPUT_KEYS = tuple(
     f"verifier_{dim}_{suffix}"
     for dim in VERIFIER_DIMS
-    for suffix in ("result", "outcome", "error", "majority_pass")
+    for suffix in (
+        "output_text",
+        "verdict",
+        "error",
+        "majority_vote_verdict_representer",
+    )
 ) + (
-    "verifier_vote_results",
+    "verifier_votes",
     "verifier_context_fallback",
     "verifier_model",
     "verifier_token_usage",
@@ -46,8 +51,8 @@ def has_verifier_outputs(eval_data: Dict[str, Any]) -> bool:
   """Whether a result contains completed score outputs."""
   if eval_data.get(VERIFIER_MARKER):
     return True
-  return bool(eval_data.get("verifier_dblevel_result")) or bool(
-      eval_data.get("verifier_instruction_result")
+  return bool(eval_data.get("verifier_dblevel_output_text")) or bool(
+      eval_data.get("verifier_instruction_output_text")
   )
 
 

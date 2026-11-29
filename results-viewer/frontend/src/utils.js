@@ -95,9 +95,9 @@ export function extractTextContent(content) {
   return '';
 }
 
-// Majority-voting verifier support. Scoring rates each sample VERIFIER_VOTES
-// times; result JSONs carry `verifier_vote_results` = [{pass, <dim>: {result,
-// outcome}, ...}, ...] and the scalar outcome fields hold the majority
+// Majority-voting verifier support. Scoring rates each sample NUMBER_OF_VERIFIER_VOTES
+// times; result JSONs carry `verifier_votes` = [{voter_id, <dim>: {output_text,
+// verdict}, ...}, ...] and the scalar outcome fields hold the majority
 // verdict. For a result without a votes list, getVoteTally returns null and
 // hasSplitVotes returns false.
 export const VOTE_DIMS = VERIFIERS.map(verifier => verifier.voteDim).filter(Boolean);
@@ -106,10 +106,10 @@ export const VOTE_DIMS = VERIFIERS.map(verifier => verifier.voteDim).filter(Bool
 // votes matching the majority verdict (e.g. 2/3 = a split worth inspecting).
 export function getVoteTally(metrics, dimKey) {
   if (!VOTE_DIMS.includes(dimKey)) return null;
-  const votes = metrics && metrics.verifier_vote_results;
+  const votes = metrics && metrics.verifier_votes;
   if (!Array.isArray(votes) || votes.length === 0) return null;
   const outcomes = votes
-    .map(v => v && v[dimKey] && v[dimKey].outcome)
+    .map(v => v && v[dimKey] && v[dimKey].verdict)
     .filter(o => o === true || o === false);
   if (outcomes.length === 0) return null;
   const majority = outcomes.filter(Boolean).length * 2 > outcomes.length;
@@ -148,10 +148,10 @@ export function getSampleModelStatus(sample, model, csvData) {
   const metrics = (csvData[sample.sample_id] && csvData[sample.sample_id][model]) || {};
   if (metrics['skipped'] === true || info.skipped) return 'skipped';
 
-  const db = metrics['verifier_dblevel_outcome'];
-  const as = metrics['final_assertion_outcome'];
-  const finalResponsePassed = metrics['verifier_final_response_outcome'];
-  const instructionPassed = metrics['verifier_instruction_outcome'];
+  const db = metrics['verifier_dblevel_verdict'];
+  const as = metrics['final_assertion_verdict'];
+  const finalResponsePassed = metrics['verifier_final_response_verdict'];
+  const instructionPassed = metrics['verifier_instruction_verdict'];
 
   const corePass = (db === true) && (as === true);
   const optionalPass = (finalResponsePassed !== false) && (instructionPassed !== false);

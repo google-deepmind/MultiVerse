@@ -18,6 +18,8 @@ import json
 from types import SimpleNamespace
 from unittest import mock
 
+import pytest
+
 from multiverse.execution import assertion_recheck
 from multiverse.verification.result_preparation import prepare_inference_inputs
 
@@ -43,8 +45,10 @@ def _runtime_with_module(module):
   return runtime
 
 
+@pytest.mark.parametrize("has_summary", [True, False])
 def test_recheck_runs_only_current_assertion_and_overwrites_old_verdict(
     tmp_path,
+    has_summary,
 ):
   storage = {"stale": True}
 
@@ -58,6 +62,11 @@ def test_recheck_runs_only_current_assertion_and_overwrites_old_verdict(
   module = SimpleNamespace(
       SimulationEngine=SimpleNamespace(db=Database),
   )
+  last_message = {"type": "ai", "data": {"content": "Finished"}}
+  summary = {
+      "final_assertion_passed": False,
+      "final_assertion_errors": ["old false error"],
+  }
   current_assertion = (
       "from multiverse.execution.connector_registry import "
       "loaded_connector_modules\n"
@@ -70,14 +79,13 @@ def test_recheck_runs_only_current_assertion_and_overwrites_old_verdict(
   result_path.write_text(
       json.dumps({
           "assertion_code": "raise RuntimeError('old assertion ran')",
-          "final_assertion_outcome": False,
+          "final_assertion_verdict": False,
           "final_assertion_errors": ["old false error"],
           "assertion_failing_line": 99,
           "final_db_state": {"mail": {"recorded": 7}},
-          "trajectory": [{
-              "final_assertion_passed": False,
-              "final_assertion_errors": ["old false error"],
-          }],
+          "trajectory": (
+              [last_message, summary] if has_summary else [last_message]
+          ),
       }),
       encoding="utf-8",
   )
@@ -102,15 +110,18 @@ def test_recheck_runs_only_current_assertion_and_overwrites_old_verdict(
 
   updated = json.loads(result_path.read_text(encoding="utf-8"))
   assert updated["assertion_code"] == current_assertion
-  assert updated["final_assertion_outcome"] is True
+  assert updated["final_assertion_verdict"] is True
   assert updated["final_assertion_errors"] == []
   assert "assertion_failing_line" not in updated
-  assert updated["trajectory"][-1]["final_assertion_passed"] is True
-  assert updated["trajectory"][-1]["final_assertion_errors"] == []
+  if has_summary:
+    assert updated["trajectory"][-1]["final_assertion_passed"] is True
+    assert updated["trajectory"][-1]["final_assertion_errors"] == []
+  else:
+    assert updated["trajectory"] == [last_message]
   assert storage == {"recorded": 7}
 
   prepare_inference_inputs(updated)
-  assert updated["final_assertion_outcome"] is True
+  assert updated["final_assertion_verdict"] is True
   assert updated["final_assertion_errors"] == []
 
 
@@ -126,7 +137,7 @@ def test_recheck_records_current_assertion_failure_as_a_verdict(tmp_path):
   result_path.write_text(
       json.dumps({
           "assertion_code": "assert True",
-          "final_assertion_outcome": True,
+          "final_assertion_verdict": True,
           "final_assertion_errors": [],
           "final_db_state": {"mail": {}},
           "trajectory": [
@@ -156,7 +167,7 @@ def test_recheck_records_current_assertion_failure_as_a_verdict(tmp_path):
 
   updated = json.loads(result_path.read_text(encoding="utf-8"))
   assert updated["assertion_code"] == "assert False, 'current failure'"
-  assert updated["final_assertion_outcome"] is False
+  assert updated["final_assertion_verdict"] is False
   assert updated["final_assertion_errors"] == ["current failure"]
   assert updated["assertion_failing_line"] == 1
   assert updated["trajectory"][-1]["final_assertion_passed"] is False
@@ -211,12 +222,17 @@ def test_recheck_runs_current_initializer_before_restoring_recorded_state(
   result_path.write_text(
       json.dumps({
           "assertion_code": "raise RuntimeError('old assertion ran')",
-          "final_assertion_outcome": False,
+          "final_assertion_verdict": False,
           "final_assertion_errors": ["old false error"],
           "final_db_state": {"mail": {"recorded": 7}},
       }),
       encoding="utf-8",
   )
+  last_message = {"type": "ai", "data": {"content": "Finished"}}
+  summary = {
+      "final_assertion_passed": False,
+      "final_assertion_errors": ["old false error"],
+  }
   current_assertion = (
       "from multiverse.execution.connector_registry import "
       "loaded_connector_modules\n"
@@ -295,6 +311,11 @@ def test_recheck_preserves_initializer_baseline_order_for_opt_in_connectors(
       }),
       encoding="utf-8",
   )
+  last_message = {"type": "ai", "data": {"content": "Finished"}}
+  summary = {
+      "final_assertion_passed": False,
+      "final_assertion_errors": ["old false error"],
+  }
   current_assertion = (
       "from multiverse.execution.connector_registry import "
       "loaded_connector_modules\n"

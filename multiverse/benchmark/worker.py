@@ -914,7 +914,7 @@ def _write_skeleton_result(
       "trajectory": [],
       "initial_db_state": None,
       "final_db_state": None,
-      "final_assertion_outcome": False,
+      "final_assertion_verdict": False,
       "final_assertion_errors": None,
       "setup_errors": None,
   }

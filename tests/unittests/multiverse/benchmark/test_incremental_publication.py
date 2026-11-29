@@ -67,7 +67,7 @@ def schedule_factory(tmp_path, monkeypatch):
       "verifier_model": "verifier",
       "scoring_semantics": {
           "schema_version": SCORING_SEMANTICS_VERSION,
-          "verifier_votes": 3,
+          "number_of_verifier_votes": 3,
       },
   }
 
@@ -114,7 +114,7 @@ def _write_completed_result(task):
       "query": "Complete the test task.",
       "trajectory": [{"type": "ai", "data": {"content": "done"}}],
       "termination_reason": "completed",
-      "final_assertion_outcome": True,
+      "final_assertion_verdict": True,
       "scored_at": "2026-09-19T12:00:00Z",
       "verifier_model": "verifier",
       "verifier_dimension_status": {
@@ -122,15 +122,15 @@ def _write_completed_result(task):
           "final_response": "not_applicable",
           "instruction": "not_applicable",
       },
-      "verifier_dblevel_result": "Evaluation: CORRECT_CHANGES",
-      "verifier_dblevel_outcome": True,
-      "verifier_dblevel_majority_pass": 1,
-      "verifier_vote_results": [
+      "verifier_dblevel_output_text": "Evaluation: CORRECT_CHANGES",
+      "verifier_dblevel_verdict": True,
+      "verifier_dblevel_majority_vote_verdict_representer": 1,
+      "verifier_votes": [
           {
-              "pass": ordinal,
+              "voter_id": ordinal,
               "dblevel": {
-                  "result": "Evaluation: CORRECT_CHANGES",
-                  "outcome": True,
+                  "output_text": "Evaluation: CORRECT_CHANGES",
+                  "verdict": True,
               },
           }
           for ordinal in range(1, 4)
@@ -406,7 +406,7 @@ def test_checkpoint_retains_existing_publication_rejections(
   if invalid == "scoring_identity":
     payload[SCORING_IDENTITY_FIELD] = {"schema_version": 0}
   elif invalid == "incomplete_votes":
-    payload["verifier_vote_results"].pop()
+    payload["verifier_votes"].pop()
   elif invalid == "worker_error":
     task["worker_status"] = "error"
     task["error_message"] = "worker failed before completing inference"
