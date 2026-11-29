@@ -767,10 +767,9 @@ process can be permanently blocked from submitting. The
 details.
 
 **1. Evaluate the four task settings.** Run them with the default user
-simulator, verifier, and limit on model calls, without changes to the tasks,
-the simulated services, the prompts, the verifiers, or the scoring, and with
-no uncommitted change to the code; the file of your own model need not be
-committed. This is
+simulator, verifier, and limit on model calls, and without changes to the
+tasks, the simulated services, the prompts, the verifiers, or the scoring;
+changes needed to run your model are fine. This is
 the [full evaluation](#running-a-full-evaluation), here for the model of
 [evaluating a model of your own](#evaluating-a-model-of-your-own):
 
@@ -837,11 +836,18 @@ in `.env` as `GITHUB_TOKEN`, so it is asked for once. A token in
 logged in with `gh auth login`, is used without a question. No other account
 is needed.
 
+The description of the pull request ends with three boxes. Tick them on GitHub
+to confirm that the tasks, simulated services, prompts, verifiers, and scoring
+were used unchanged, that each task has one scored attempt (tasks run again
+only after an infrastructure failure), and that neither the model nor the
+prompts were tuned on the validation tasks.
+
 **What happens next.** The leaderboard repository checks the pull request
 automatically and posts the result as a comment. The score file has to cover
 the 400 validation tasks, state the settings of the validation set
 leaderboard, and agree with the verifier votes in the trajectory archive. A
-maintainer then merges the pull request, and the validation set leaderboard is
+maintainer then merges the pull request once the boxes are ticked, and the
+validation set leaderboard is
 rebuilt with the new entry and its trajectories. The scores are the
 submitter's own: the run is not repeated, and the public trajectory archive
 lets anyone inspect it. An entry whose tasks were run again after a scored

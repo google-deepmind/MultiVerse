@@ -30,6 +30,18 @@ import urllib.request
 from multiverse.leaderboard import submission_format as fmt
 
 LEADERBOARD_REPOSITORY = "multiverse-benchmark/multiverse-benchmark.github.io"
+# What the submitter confirms by ticking the boxes of the pull request.
+CONFIRMATIONS = (
+    (
+        "The tasks, the simulated services, the prompts, the verifiers, and the"
+        " scoring were used unchanged."
+    ),
+    (
+        "Each task has one scored attempt; tasks were run again only after an"
+        " infrastructure failure."
+    ),
+    "Neither the model nor the prompts were tuned on the validation tasks.",
+)
 _API = "https://api.github.com"
 _USER_AGENT = "multiverse-submit"
 # Seconds a request may stay without an answer. The trajectory archive is sent
@@ -121,10 +133,6 @@ def pull_request_body(document: dict) -> str:
       f"| Harness | {entry['harness']} |",
       f"| Submitter | {entry['submitter']['name']} |",
       (
-          "| Code |"
-          f" {', '.join(commit[:12] for commit in run['code']['commits'])} |"
-      ),
-      (
           "| Tasks run again after a scored result |"
           f" {fmt.attempt_totals(document['tasks'])['rerun_after_score']} |"
       ),
@@ -160,19 +168,17 @@ def pull_request_body(document: dict) -> str:
           "Success rate in percent. The check of this repository confirms the"
           " numbers against the score file and the trajectory archive."
       ),
+      "",
+      "## Submission policy",
+      "",
+      (
+          "Tick each box to confirm it. A maintainer merges the pull request"
+          " only when every box is ticked; if one does not apply, say why in a"
+          " comment."
+      ),
+      "",
   ]
-  changed = run["code"].get("changed_paths")
-  if changed:
-    lines += ["", "Paths that differ from the public code:", ""]
-    lines += [f"- `{path}`" for path in changed[:50]]
-  elif changed is None:
-    lines += [
-        "",
-        (
-            "The difference between the code of the run and the public code was"
-            " not determined."
-        ),
-    ]
+  lines += [f"- [ ] {confirmation}" for confirmation in CONFIRMATIONS]
   return "\n".join(lines) + "\n"
 
 

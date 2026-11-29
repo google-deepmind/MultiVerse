@@ -31,7 +31,6 @@ from multiverse_cli import views
 import pytest
 from rich.console import Group
 
-from multiverse.leaderboard import run_folders
 from multiverse.leaderboard import submission_format as fmt
 from multiverse.leaderboard import submit
 from multiverse.utils import progress_pipe
@@ -49,7 +48,6 @@ _ENTRY_OPTIONS = [
     "--submitter",
     "Trial Lab",
 ]
-_CHANGED_PATHS = ["multiverse/model_registry/configs/trial-model.json"]
 _PULL_REQUEST = "https://github.com/multiverse-benchmark/example/pull/7"
 # An address for the two activities of the display that name one. The command
 # no longer reports them: the trajectory archive goes into the pull request.
@@ -89,9 +87,6 @@ def _report(arguments):
   printed = io.StringIO()
   with pytest.MonkeyPatch.context() as patched:
     patched.setenv(progress_pipe.PROGRESS_FD_ENV, str(write_fd))
-    patched.setattr(
-        run_folders, "changed_paths", lambda *_: list(_CHANGED_PATHS)
-    )
     with contextlib.redirect_stdout(printed):
       status = submit.main(arguments)
   os.close(write_fd)
@@ -212,7 +207,6 @@ def test_a_call_that_sends_nothing_reports_what_it_prints(dry_run):
       "warnings": {},
       "notes": [],
       "left_out": [],
-      "changed_paths": _CHANGED_PATHS,
       "model_settings": [{"tasks": 400, "settings": builders.MODEL_SETTINGS}],
       "developer_instruction_placement": "system",
       "attempts": {"rerun_after_score": 0, "retried_after_skip": 0},
@@ -254,7 +248,6 @@ def test_without_a_pipe_nothing_is_reported(folders, tmp_path, monkeypatch):
     raise AssertionError("an event was built or written")
 
   monkeypatch.delenv(progress_pipe.PROGRESS_FD_ENV, raising=False)
-  monkeypatch.setattr(run_folders, "changed_paths", lambda *_: [])
   monkeypatch.setattr(submit, "run_warnings", unexpected)
   monkeypatch.setattr(os, "write", unexpected)
   printed = io.StringIO()
@@ -420,7 +413,7 @@ def test_a_submission_that_passed_shows_everything_the_command_prints(
   # The checks, each with its mark.
   checks = text[text.index("╭─ Checks") : text.index("╭─ Entry")]
   assert [line.split()[1] for line in checks.splitlines()[1:-1]] == (
-      ["✓"] * 7 + ["·"] * 2
+      ["✓"] * 6 + ["·"] * 2
   )
   assert (
       "✓ The 4 evaluations hold a scored result for each of the 400"
@@ -464,10 +457,8 @@ def test_a_submission_that_passed_shows_everything_the_command_prints(
   for setting in settings:
     field, value = setting.strip().split(": ")
     assert _line_with(text, f"    {field} ").split() == [field, value]
-  # The paths, the files and the next step are lines of the plain output.
+  # The files and the next step are lines of the plain output.
   for line in (
-      "Paths in which the code of the run differs from the public code",
-      f"  {_CHANGED_PATHS[0]}",
       f"All checks passed for {builders.ENTRY_ID}.",
       f"  Score file:          {checked['score_file']}",
       f"  Trajectory archive:  {checked['archive']} (0.0 MB)",
@@ -490,7 +481,6 @@ def test_a_path_is_a_line_that_can_be_copied(checked, width):
   # Each on one line, with nothing drawn around it, however narrow the
   # terminal is.
   for path in (
-      f"  {_CHANGED_PATHS[0]}",
       f"  Score file:          {checked['score_file']}",
       f"  Trajectory archive:  {checked['archive']} (0.0 MB)",
   ):
@@ -534,7 +524,6 @@ def test_the_facts_off_their_default_are_lines_of_the_checks(checked):
   checked["attempts"]["retried_after_skip"] = 3
   checked["left_out"] = [["message of type 'chat'", 2]]
   checked["notes"] = ["A note of the command."]
-  checked["changed_paths"] = None
 
   text = _drawn(checked, width=150)
 
@@ -550,14 +539,8 @@ def test_the_facts_off_their_default_are_lines_of_the_checks(checked):
       ),
       "! A note of the command.",
       "! Left out of the archive: 2 x message of type 'chat'.",
-      (
-          "! This checkout does not have the commit of the run, so the"
-          " submission does not list how its code differs from the public code."
-      ),
   ):
     assert f"│ {line}" in text
-  # Without the commit there is no list of paths.
-  assert "Paths in which" not in text
   # None of them puts a warning mark on the entry.
   assert "⚠" not in text
 
@@ -748,6 +731,9 @@ def test_a_terminal_without_unicode_gets_ascii_marks(checked):
   text = _drawn(checked, file=file, width=120)
 
   text.encode("ascii")
-  assert "| + No case ran from code with uncommitted changes." in text
+  assert (
+      "| + Every case ran with the same action model and the same agent."
+      in text
+  )
   assert "| . Developer instructions were placed in the system message." in text
   assert "| ! Trial Model   Trial Lab - open - bare harness" in text

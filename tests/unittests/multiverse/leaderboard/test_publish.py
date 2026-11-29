@@ -665,14 +665,13 @@ def test_pull_request_body_names_the_model_and_gives_the_five_rates(valid):
       "MT": {"passed": 87, "scored": 100},
       "MTIF": {"passed": 63, "scored": 100},
   }
-  document["run"]["code"]["commits"] = [builders.COMMIT, "2e" * 20]
 
   body = publish.pull_request_body(document)
 
   assert "| Model | Trial Model (Trial Lab, open) |" in body
   assert "| Harness | bare |" in body
   assert "| Submitter | Trial Lab |" in body
-  assert "| Code | 1f1f1f1f1f1f, 2e2e2e2e2e2e |" in body
+  assert "| Code |" not in body
   assert "| Average | ST | IF | MT | MTIF |" in body
   assert "| 75.2 | 100.0 | 51.0 | 87.0 | 63.0 |" in body
   assert "the validation set of v1.1.0" in body
@@ -709,31 +708,15 @@ def test_pull_request_body_rounds_the_rates_to_one_decimal(valid):
   )
 
 
-def test_pull_request_body_lists_the_paths_that_differ_from_the_public_code(
-    valid,
-):
+def test_pull_request_body_ends_with_the_boxes_the_submitter_ticks(valid):
   document, _ = valid
-  code = document["run"]["code"]
 
-  code["changed_paths"] = []
-  unchanged = publish.pull_request_body(document)
-  assert "differ from the public code" not in unchanged
-  assert "not determined" not in unchanged
+  body = publish.pull_request_body(document)
 
-  code["changed_paths"] = None
-  assert "was not determined." in publish.pull_request_body(document)
-  del code["changed_paths"]
-  assert "was not determined." in publish.pull_request_body(document)
-
-  code["changed_paths"] = [
-      f"configs/model_{number}.yaml" for number in range(60)
-  ]
-  listed = publish.pull_request_body(document)
-  assert "Paths that differ from the public code:" in listed
-  assert "- `configs/model_0.yaml`" in listed
-  assert "- `configs/model_49.yaml`" in listed
-  assert "- `configs/model_50.yaml`" not in listed
-  assert "not determined" not in listed
+  assert "## Submission policy" in body
+  boxes = [line for line in body.splitlines() if line.startswith("- [ ] ")]
+  assert boxes == [f"- [ ] {text}" for text in publish.CONFIRMATIONS]
+  assert body.endswith(f"- [ ] {publish.CONFIRMATIONS[-1]}\n")
 
 
 def test_the_pull_request_names_the_tasks_that_were_run_again(valid):

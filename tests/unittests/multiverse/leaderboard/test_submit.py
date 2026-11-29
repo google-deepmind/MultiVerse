@@ -81,12 +81,6 @@ def nothing_leaves_this_machine(monkeypatch):
     monkeypatch.setattr(publish, name, unexpected(name))
 
 
-@pytest.fixture
-def no_git(monkeypatch):
-  """Answer the question about the public code without running git."""
-  monkeypatch.setattr(run_folders, "changed_paths", lambda *_: [])
-
-
 class Publishing:
   """Replaces the network calls of `--publish` and records them."""
 
@@ -109,7 +103,7 @@ class Publishing:
 
 
 def test_without_publish_main_writes_both_files_and_returns_0(
-    evaluation_folders, tmp_path, capsys, no_git
+    evaluation_folders, tmp_path, capsys
 ):
   output = tmp_path / "submission"
 
@@ -143,7 +137,7 @@ def test_without_publish_main_writes_both_files_and_returns_0(
 
 
 def test_the_score_file_on_disk_is_the_committed_byte_form(
-    evaluation_folders, tmp_path, no_git
+    evaluation_folders, tmp_path
 ):
   output = tmp_path / "submission"
 
@@ -155,7 +149,7 @@ def test_the_score_file_on_disk_is_the_committed_byte_form(
   assert len(raw) < fmt.MAX_SCORE_FILE_BYTES
 
 
-def test_two_runs_write_the_same_bytes(evaluation_folders, tmp_path, no_git):
+def test_two_runs_write_the_same_bytes(evaluation_folders, tmp_path):
   first, second = tmp_path / "first", tmp_path / "second"
 
   assert (
@@ -181,7 +175,7 @@ def test_two_runs_write_the_same_bytes(evaluation_folders, tmp_path, no_git):
   assert documents[0] == documents[1]
 
 
-def test_failed_cases_lower_the_printed_rates(tmp_path, capsys, no_git):
+def test_failed_cases_lower_the_printed_rates(tmp_path, capsys):
   def fail_the_first_ten(record):
     if int(record["sample_id"].split("_")[0]) <= 10:
       record["final_assertion_outcome"] = False
@@ -207,42 +201,22 @@ def test_failed_cases_lower_the_printed_rates(tmp_path, capsys, no_git):
   }
 
 
-def test_a_commit_this_checkout_does_not_have_is_mentioned(
-    evaluation_folders, tmp_path, capsys
+def test_uncommitted_changes_and_a_missing_commit_do_not_stop_a_submission(
+    tmp_path, capsys
 ):
-  # Not replaced here: git is asked about a commit that does not exist.
-  status = run_main(evaluation_folders, tmp_path / "submission")
+  folders = builders.write_evaluations(tmp_path / "results")
+  for folder in folders:
+    builders.write_metadata(
+        folder, [builders.invocation(commit=None, dirty=True)]
+    )
 
-  printed = capsys.readouterr().out
-  assert status == 0
-  assert "this checkout does not have the commit of the run" in printed
-  document = score_file(tmp_path / "submission")
-  assert document["run"]["code"]["changed_paths"] is None
+  status = run_main(folders, tmp_path / "submission")
 
-
-def test_the_paths_that_differ_from_the_public_code_are_printed(
-    evaluation_folders, tmp_path, capsys, monkeypatch
-):
-  asked = []
-
-  def changed_paths(repository, commits):
-    asked.append((repository, commits))
-    return ["multiverse/model_registry/configs/trial_model.yaml"]
-
-  monkeypatch.setattr(run_folders, "changed_paths", changed_paths)
-
-  status = run_main(evaluation_folders, tmp_path / "submission")
-
-  printed = capsys.readouterr().out
-  assert status == 0
-  assert asked == [(str(submit.config.PROJECT_ROOT), [builders.COMMIT])]
-  assert "differs from the public code:" in printed
-  assert "  multiverse/model_registry/configs/trial_model.yaml" in printed
+  assert status == 0, capsys.readouterr().out
+  assert "code" not in score_file(tmp_path / "submission")["run"]
 
 
-def test_message_parts_left_out_of_the_archive_are_mentioned(
-    tmp_path, capsys, no_git
-):
+def test_message_parts_left_out_of_the_archive_are_mentioned(tmp_path, capsys):
   def with_an_unknown_message(record):
     record["model_logs"].insert(2, {"type": "harness_event", "data": {}})
 
@@ -263,7 +237,7 @@ def test_message_parts_left_out_of_the_archive_are_mentioned(
 
 
 def test_evaluations_by_name_and_the_default_output_folder(
-    evaluation_folders, tmp_path, monkeypatch, no_git
+    evaluation_folders, tmp_path, monkeypatch
 ):
   results = Path(evaluation_folders[0]).parent
   monkeypatch.setattr(submit.config, "RESULTS_DIR", results)
@@ -302,7 +276,7 @@ def group_of_evaluations(evaluation_folders, tmp_path, monkeypatch):
 
 
 def test_the_name_of_a_group_stands_for_its_four_evaluations(
-    group_of_evaluations, evaluation_folders, tmp_path, capsys, no_git
+    group_of_evaluations, evaluation_folders, tmp_path, capsys
 ):
   status = submit.main(["my-model", *ENTRY_OPTIONS])
 
@@ -327,7 +301,7 @@ def test_the_name_of_a_group_stands_for_its_four_evaluations(
 
 
 def test_a_group_is_given_by_the_path_of_its_folder(
-    group_of_evaluations, tmp_path, capsys, no_git
+    group_of_evaluations, tmp_path, capsys
 ):
   for position, group in enumerate((
       str(group_of_evaluations / "my-model"),
@@ -343,7 +317,7 @@ def test_a_group_is_given_by_the_path_of_its_folder(
 
 
 def test_the_settings_of_a_group_are_given_one_by_one(
-    group_of_evaluations, tmp_path, capsys, no_git
+    group_of_evaluations, tmp_path, capsys
 ):
   # Names of two components, in any order, and one of them as a path.
   names = [
@@ -361,7 +335,7 @@ def test_the_settings_of_a_group_are_given_one_by_one(
 
 
 def test_a_group_without_one_of_its_settings_names_what_is_missing(
-    group_of_evaluations, tmp_path, capsys, no_git
+    group_of_evaluations, tmp_path, capsys
 ):
   shutil.rmtree(group_of_evaluations / "my-model" / "MTIF")
   # The folder of a setting that no run has written into is no evaluation.
@@ -383,7 +357,7 @@ def test_a_group_without_one_of_its_settings_names_what_is_missing(
 
 
 def test_a_group_and_a_folder_of_one_of_its_settings_are_two_evaluations(
-    group_of_evaluations, evaluation_folders, tmp_path, capsys, no_git
+    group_of_evaluations, evaluation_folders, tmp_path, capsys
 ):
   status = run_main(["my-model", evaluation_folders[0]], tmp_path / "none")
 
@@ -397,7 +371,7 @@ def test_a_group_and_a_folder_of_one_of_its_settings_are_two_evaluations(
 
 
 def test_the_settings_of_two_groups_are_told_apart(
-    group_of_evaluations, tmp_path, capsys, no_git
+    group_of_evaluations, tmp_path, capsys
 ):
   """A problem names the run with its group, also for a folder that is not
   under the results directory."""
@@ -423,7 +397,7 @@ def test_the_settings_of_two_groups_are_told_apart(
 
 
 def test_a_folder_that_holds_no_evaluation_and_no_setting_says_so(
-    group_of_evaluations, tmp_path, capsys, no_git
+    group_of_evaluations, tmp_path, capsys
 ):
   # Folders under the results directory that are neither a run nor a group:
   # an empty one, and one whose setting folder holds no run.
@@ -470,14 +444,13 @@ def test_a_name_of_no_folder_is_reported_as_before(
 
 
 def test_with_unusable_folders_main_returns_1_and_writes_nothing(
-    tmp_path, capsys, no_git
+    tmp_path, capsys
 ):
   folders = builders.write_evaluations(tmp_path / "results", per_setting=3)
   skipped = builders.result_record(builders.task_ids_of("IF")[0], 1)
   del skipped["final_assertion_outcome"]
   skipped.update(skipped=True, skip_kind="transient_infra", skip_reason="429")
   builders.write_result(folders[1], skipped)
-  builders.write_metadata(folders[2], [builders.invocation(dirty=True)])
   output = tmp_path / "submission"
 
   status = run_main(folders, output)
@@ -487,7 +460,6 @@ def test_with_unusable_folders_main_returns_1_and_writes_nothing(
   assert not output.exists()
   assert "These evaluations cannot be submitted:" in printed
   assert "  - trial-IF: 1 cases are not scored" in printed
-  assert "  - an evaluation ran from code with uncommitted changes" in printed
   assert "All checks passed" not in printed
 
 
@@ -525,9 +497,7 @@ def test_folders_that_are_not_evaluations(tmp_path, capsys):
   assert "  - no-such-evaluation: no readable run_metadata.json" in printed
 
 
-def test_incomplete_evaluations_do_not_pass_the_checks(
-    tmp_path, capsys, no_git
-):
+def test_incomplete_evaluations_do_not_pass_the_checks(tmp_path, capsys):
   folders = builders.write_evaluations(tmp_path / "results", per_setting=3)
 
   status = run_main(folders, tmp_path / "submission")
@@ -540,7 +510,7 @@ def test_incomplete_evaluations_do_not_pass_the_checks(
   assert "Nothing was sent" not in printed
 
 
-def test_a_submission_that_fails_the_checks_leaves_no_files(tmp_path, no_git):
+def test_a_submission_that_fails_the_checks_leaves_no_files(tmp_path):
   folders = builders.write_evaluations(tmp_path / "results", per_setting=3)
   output = tmp_path / "submission"
 
@@ -550,9 +520,7 @@ def test_a_submission_that_fails_the_checks_leaves_no_files(tmp_path, no_git):
   assert not output.exists() or os.listdir(output) == []
 
 
-def test_a_run_with_settings_the_leaderboard_does_not_accept(
-    tmp_path, capsys, no_git
-):
+def test_a_run_with_settings_the_leaderboard_does_not_accept(tmp_path, capsys):
   def other_verifier(record):
     record["multiverse_scoring_identity"]["verifier_model"] = "gemini_3_flash"
     record["verifier_model"] = "gemini_3_flash"
@@ -689,7 +657,7 @@ def test_multiverse_submit_hands_its_arguments_to_the_module(monkeypatch):
 
 
 def test_publish_opens_the_pull_request_with_both_files(
-    evaluation_folders, tmp_path, capsys, monkeypatch, no_git
+    evaluation_folders, tmp_path, capsys, monkeypatch
 ):
   sent = Publishing(monkeypatch)
   output = tmp_path / "submission"
@@ -722,7 +690,7 @@ def test_publish_opens_the_pull_request_with_both_files(
 
 
 def test_publish_sends_the_files_a_run_without_it_writes(
-    evaluation_folders, tmp_path, monkeypatch, no_git
+    evaluation_folders, tmp_path, monkeypatch
 ):
   run_main(evaluation_folders, tmp_path / "checked")
   Publishing(monkeypatch)
@@ -736,7 +704,7 @@ def test_publish_sends_the_files_a_run_without_it_writes(
 
 
 def test_publish_goes_to_the_named_leaderboard_repository(
-    evaluation_folders, tmp_path, monkeypatch, no_git
+    evaluation_folders, tmp_path, monkeypatch
 ):
   sent = Publishing(monkeypatch)
 
@@ -753,7 +721,7 @@ def test_publish_goes_to_the_named_leaderboard_repository(
 
 
 def test_publish_without_a_github_token_says_how_to_add_the_files_by_hand(
-    evaluation_folders, tmp_path, capsys, monkeypatch, no_git
+    evaluation_folders, tmp_path, capsys, monkeypatch
 ):
   sent = Publishing(monkeypatch, token=None)
   output = tmp_path / "submission"
@@ -775,7 +743,7 @@ def test_publish_without_a_github_token_says_how_to_add_the_files_by_hand(
 
 
 def test_publish_reports_a_pull_request_that_github_refuses(
-    evaluation_folders, tmp_path, capsys, monkeypatch, no_git
+    evaluation_folders, tmp_path, capsys, monkeypatch
 ):
   Publishing(monkeypatch)
 
@@ -793,7 +761,7 @@ def test_publish_reports_a_pull_request_that_github_refuses(
 
 
 def test_publish_does_nothing_for_evaluations_that_cannot_be_submitted(
-    tmp_path, monkeypatch, no_git
+    tmp_path, monkeypatch
 ):
   sent = Publishing(monkeypatch)
   folders = builders.write_evaluations(tmp_path / "results", per_setting=3)
@@ -885,9 +853,7 @@ def test_score_file_bytes_keeps_text_as_it_is_and_ends_with_a_newline():
   )
 
 
-def test_model_id_names_the_entry_and_its_files(
-    evaluation_folders, tmp_path, no_git
-):
+def test_model_id_names_the_entry_and_its_files(evaluation_folders, tmp_path):
   output = tmp_path / "submission"
 
   assert run_main(evaluation_folders, output, "--model_id", "other_id") == 0
@@ -899,7 +865,7 @@ def test_model_id_names_the_entry_and_its_files(
 
 
 def test_main_prints_how_many_tasks_were_run_again(
-    evaluation_folders, tmp_path, capsys, no_git
+    evaluation_folders, tmp_path, capsys
 ):
   assert run_main(evaluation_folders, tmp_path / "submission") == 0
 

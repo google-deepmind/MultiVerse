@@ -103,7 +103,6 @@ def build_submission(
     model_url: str,
     model_id: str | None = None,
     submitter_url: str | None = None,
-    repository: str | None = None,
     today: str | None = None,
     progress=None,
 ) -> tuple[dict | None, dict[str, bytes], run_folders.Collected]:
@@ -159,26 +158,10 @@ def build_submission(
         f" finished evaluation of each of {', '.join(fmt.SETTINGS)}"
     )
   shared = run_folders.shared_settings(collected) if collected.tasks else {}
-  if collected.dirty:
-    collected.errors.append(
-        "an evaluation ran from code with uncommitted changes (git_dirty);"
-        " commit the changes and run again"
-    )
   if collected.errors:
     return None, {}, collected
 
   harness = shared["harness"] or fmt.BARE_HARNESS
-  commits = sorted(collected.commits)
-  changed = (
-      run_folders.changed_paths(repository, commits) if repository else None
-  )
-  if changed is not None:
-    # A model file of the submitter's own that no commit holds differs from
-    # the public code like a committed one.
-    changed = sorted({*changed, *collected.new_model_files})
-  if changed is not None and len(changed) > fmt.MAX_CHANGED_PATHS:
-    listed = fmt.MAX_CHANGED_PATHS - 1
-    changed = changed[:listed] + [f"({len(changed) - listed} more paths)"]
   run = {
       "api_version": shared["api_version"],
       "agent": shared["agent"],
@@ -193,11 +176,6 @@ def build_submission(
       "developer_instruction_placement": shared[
           "developer_instruction_placement"
       ],
-      "code": {
-          "commits": commits,
-          "dirty": False,
-          "changed_paths": changed,
-      },
       "datasets": {
           setting: collected.datasets[setting] for setting in fmt.SETTINGS
       },
@@ -354,7 +332,6 @@ class _Events(ProgressPipe):
       publish: Whether the submission is sent next.
     """
     entry, run = document["entry"], document["run"]
-    changed = run["code"]["changed_paths"]
     harness = entry["harness"]
     self._write(
         "submission_checked",
@@ -371,7 +348,6 @@ class _Events(ProgressPipe):
         warnings=run_warnings(document),
         notes=collected.warnings[:10],
         left_out=sorted(collected.dropped.items()),
-        changed_paths=changed if changed is None else changed[:20],
         model_settings=[
             {
                 "tasks": group["tasks"],
@@ -501,7 +477,6 @@ def main(argv: list[str] | None = None) -> int:
       model_id=args.model_id,
       model_url=args.model_url,
       submitter_url=args.submitter_url,
-      repository=str(config.PROJECT_ROOT),
       progress=read,
   )
   if not_evaluations:
@@ -550,16 +525,6 @@ def main(argv: list[str] | None = None) -> int:
 
   for what, number in sorted(collected.dropped.items()):
     print(f"Note: left out of the archive: {number} x {what}")
-  changed = document["run"]["code"]["changed_paths"]
-  if changed is None:
-    print(
-        "Note: this checkout does not have the commit of the run, so the"
-        " submission does not list how its code differs from the public code."
-    )
-  elif changed:
-    print("Paths in which the code of the run differs from the public code:")
-    for path in changed[:20]:
-      print(f"  {path}")
   print("Settings of the action model, as the cases recorded them:")
   for group in document["run"]["action_model_behavior"]:
     print(f"  {group['tasks']} tasks:")

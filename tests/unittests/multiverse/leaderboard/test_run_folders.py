@@ -18,8 +18,6 @@ import datetime
 import json
 import os
 from pathlib import Path
-import shutil
-import subprocess
 
 import pytest
 
@@ -129,11 +127,6 @@ def test_the_score_file_of_four_finished_evaluations(evaluation_folders):
           {"tasks": 400, "settings": builders.MODEL_SETTINGS}
       ],
       "developer_instruction_placement": "system",
-      "code": {
-          "commits": [builders.COMMIT],
-          "dirty": False,
-          "changed_paths": None,
-      },
       "datasets": {
           setting: REFERENCE["datasets"][setting]["sha256"]
           for setting in fmt.SETTINGS
@@ -204,8 +197,6 @@ def test_collect_evaluation_returns_the_setting_of_the_folder(
   assert collected.errors == []
   assert set(collected.tasks) == set(builders.task_ids_of("IF"))
   assert collected.datasets == {"IF": REFERENCE["datasets"]["IF"]["sha256"]}
-  assert collected.commits == {builders.COMMIT}
-  assert collected.dirty is False
   assert collected.completed_at == builders.SCORED_AT
   assert messages == [
       f"trial-IF: read {count} of 100 cases" for count in (25, 50, 75, 100)
@@ -490,30 +481,21 @@ def test_no_evaluations_cannot_be_submitted():
   assert only_error(collected).startswith("no evaluation of ST, IF, MT, MTIF")
 
 
-@pytest.mark.parametrize("dirty", [True, None])
-def test_a_dirty_invocation_cannot_be_submitted(tmp_path, dirty):
+@pytest.mark.parametrize(
+    "commit, dirty", [(builders.COMMIT, True), (None, None)]
+)
+def test_the_code_state_of_an_invocation_does_not_matter(
+    tmp_path, commit, dirty
+):
   folders = builders.write_evaluations(tmp_path, per_setting=2)
-  builders.write_metadata(folders[3], [builders.invocation(dirty=dirty)])
+  builders.write_metadata(
+      folders[3], [builders.invocation(commit=commit, dirty=dirty)]
+  )
 
   document, _, collected = build(folders)
 
-  assert document is None
-  assert collected.errors == [
-      "an evaluation ran from code with uncommitted changes (git_dirty);"
-      " commit the changes and run again"
-  ]
-
-
-def test_an_invocation_without_a_commit_cannot_be_submitted(tmp_path):
-  folders = builders.write_evaluations(tmp_path, per_setting=1)
-  builders.write_metadata(folders[0], [builders.invocation(commit=None)])
-
-  document, _, collected = build(folders)
-
-  assert document is None
-  assert collected.errors == [
-      f"trial-ST: {sample_of('ST', 1)}: its invocation recorded no code commit"
-  ]
+  assert collected.errors == []
+  assert "code" not in document["run"]
 
 
 @pytest.mark.parametrize(
@@ -655,11 +637,9 @@ def test_the_newest_of_two_result_files_of_a_sample_is_used(
   assert (
       json.loads(members[task_id])["final_assertion_outcome"] is newest_passes
   )
-  # No result of the earlier invocation is part of the submission.
-  assert document["run"]["code"]["commits"] == [builders.COMMIT]
 
 
-def test_the_commits_of_every_invocation_with_a_result_are_listed(tmp_path):
+def test_an_evaluation_resumed_by_a_second_invocation_is_read(tmp_path):
   folders = builders.write_evaluations(tmp_path, per_setting=2)
   # An evaluation that was resumed: one case from each invocation.
   run_folder = Path(folders[1])
@@ -679,32 +659,7 @@ def test_the_commits_of_every_invocation_with_a_result_are_listed(tmp_path):
 
   assert collected.errors == []
   assert collected.warnings == []
-  assert document["run"]["code"]["commits"] == sorted(
-      [builders.COMMIT, builders.EARLIER_COMMIT]
-  )
-
-
-def test_an_earlier_dirty_invocation_with_a_result_in_use_is_dirty(tmp_path):
-  folders = builders.write_evaluations(tmp_path, per_setting=2)
-  run_folder = Path(folders[1])
-  sample = sample_of("IF", 1)
-  (run_folder / f"{sample}.{builders.RUN_TS}.json").rename(
-      run_folder / f"{sample}.{builders.EARLIER_RUN_TS}.json"
-  )
-  builders.write_metadata(
-      folders[1],
-      [
-          builders.invocation(builders.EARLIER_RUN_TS, dirty=True),
-          builders.invocation(),
-      ],
-  )
-
-  document, _, collected = build(folders)
-
-  assert document is None
-  assert only_error(collected).startswith(
-      "an evaluation ran from code with uncommitted changes"
-  )
+  assert document is not None
 
 
 def test_a_result_of_an_invocation_the_metadata_does_not_list_is_refused(
@@ -745,7 +700,7 @@ def test_an_invocation_is_also_read_from_its_own_snapshot(tmp_path):
   document, _, collected = build(folders)
 
   assert collected.errors == []
-  assert "b" * 40 in document["run"]["code"]["commits"]
+  assert document is not None
 
 
 def write_outcome_report(
@@ -1208,152 +1163,6 @@ def test_a_result_file_with_an_unpaired_surrogate_is_archived(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# The difference between the code of the run and the public code.
-# ---------------------------------------------------------------------------
-
-
-def test_changed_paths_of_the_commits_are_part_of_the_score_file(
-    tmp_path, monkeypatch
-):
-  folders = builders.write_evaluations(tmp_path, per_setting=1)
-  asked = []
-
-  def changed_paths(repository, commits):
-    asked.append((repository, commits))
-    return ["multiverse/model_registry/configs/trial_model.yaml"]
-
-  monkeypatch.setattr(run_folders, "changed_paths", changed_paths)
-
-  document, _, _ = build(folders, repository="/checkout")
-
-  assert asked == [("/checkout", [builders.COMMIT])]
-  assert document["run"]["code"]["changed_paths"] == [
-      "multiverse/model_registry/configs/trial_model.yaml"
-  ]
-
-
-def test_a_model_file_that_no_commit_holds_is_among_the_changed_paths(
-    tmp_path, monkeypatch
-):
-  folders = builders.write_evaluations(tmp_path, per_setting=1)
-  model_file = "multiverse/model_registry/configs/my-model.json"
-  # Two evaluations ran with the new file (one names it twice); the others
-  # recorded none, or could not read the state of the checkout.
-  for folder, recorded in zip(
-      folders, ([model_file], [model_file] * 2, [], None)
-  ):
-    builders.write_metadata(
-        folder, [{**builders.invocation(), "git_new_model_files": recorded}]
-    )
-  monkeypatch.setattr(run_folders, "changed_paths", lambda *_: ["README.md"])
-
-  document, _, collected = build(folders, repository="/checkout")
-
-  assert collected.errors == []
-  assert document["run"]["code"]["dirty"] is False
-  assert document["run"]["code"]["changed_paths"] == ["README.md", model_file]
-
-
-def test_a_new_model_file_does_not_stand_in_for_unknown_changed_paths(
-    tmp_path, monkeypatch
-):
-  folders = builders.write_evaluations(tmp_path, per_setting=1)
-  builders.write_metadata(
-      folders[0],
-      [{
-          **builders.invocation(),
-          "git_new_model_files": [
-              "multiverse/model_registry/configs/my-model.json"
-          ],
-      }],
-  )
-  # This checkout does not have the commit of the run.
-  monkeypatch.setattr(run_folders, "changed_paths", lambda *_: None)
-
-  document, _, _ = build(folders, repository="/checkout")
-
-  assert document["run"]["code"]["changed_paths"] is None
-
-
-def test_without_a_checkout_the_changed_paths_are_unknown(
-    tmp_path, monkeypatch
-):
-  folders = builders.write_evaluations(tmp_path, per_setting=1)
-  monkeypatch.setattr(
-      run_folders, "changed_paths", lambda *_: pytest.fail("not to be asked")
-  )
-
-  document, _, _ = build(folders)
-
-  assert document["run"]["code"]["changed_paths"] is None
-
-
-@pytest.mark.skipif(shutil.which("git") is None, reason="needs git")
-def test_changed_paths_lists_what_differs_from_the_public_code(tmp_path):
-  def git(*arguments):
-    completed = subprocess.run(
-        [
-            "git",
-            "-C",
-            str(tmp_path),
-            "-c",
-            "user.name=Trial",
-            "-c",
-            "user.email=trial@example.org",
-            "-c",
-            "commit.gpgsign=false",
-            "-c",
-            "core.hooksPath=/dev/null",
-            *arguments,
-        ],
-        check=True,
-        capture_output=True,
-        text=True,
-    )
-    return completed.stdout.strip()
-
-  git("init", "--quiet")
-  (tmp_path / "agent.py").write_text("public = 1\n")
-  (tmp_path / "README.md").write_text("Public.\n")
-  git("add", ".")
-  git("commit", "--quiet", "-m", "Public code")
-  public = git("rev-parse", "HEAD")
-  git("update-ref", "refs/remotes/origin/main", public)
-  (tmp_path / "agent.py").write_text("public = 2\n")
-  (tmp_path / "configs").mkdir()
-  (tmp_path / "configs" / "trial_model.yaml").write_text("name: trial\n")
-  git("add", ".")
-  git("commit", "--quiet", "-m", "Add the trial model")
-  first = git("rev-parse", "HEAD")
-  (tmp_path / "README.md").write_text("Changed.\n")
-  git("add", ".")
-  git("commit", "--quiet", "-m", "Change the README")
-  second = git("rev-parse", "HEAD")
-  repository = str(tmp_path)
-
-  assert run_folders.changed_paths(repository, [public]) == []
-  assert run_folders.changed_paths(repository, [first]) == [
-      "agent.py",
-      "configs/trial_model.yaml",
-  ]
-  assert run_folders.changed_paths(repository, [first, second]) == [
-      "README.md",
-      "agent.py",
-      "configs/trial_model.yaml",
-  ]
-  # A commit this checkout does not have, and a folder that is no checkout.
-  assert run_folders.changed_paths(repository, [first, "0" * 40]) is None
-  assert (
-      run_folders.changed_paths(str(tmp_path / "configs" / "x"), [first])
-      is None
-  )
-  assert (
-      run_folders.changed_paths(repository, [first], upstream="origin/gone")
-      is None
-  )
-
-
-# ---------------------------------------------------------------------------
 # The entry is checked before any result file is read.
 # ---------------------------------------------------------------------------
 
@@ -1372,9 +1181,7 @@ def test_a_model_name_without_ascii_letters_needs_a_model_id(tmp_path):
   assert collected.tasks == {} and collected.settings == {}
 
 
-def test_a_given_model_id_names_the_entry(evaluation_folders, monkeypatch):
-  monkeypatch.setattr(run_folders, "changed_paths", lambda *_: [])
-
+def test_a_given_model_id_names_the_entry(evaluation_folders):
   document, _, collected = build(
       evaluation_folders, model_name="通义千问", model_id="tongyi_qianwen"
   )
@@ -1395,21 +1202,6 @@ def test_an_entry_that_the_leaderboard_would_refuse_stops_before_reading():
       "entry.model.developer must be 1 to 60 printable characters",
       "entry.submitter.url must be an https address",
   ]
-
-
-def test_a_long_list_of_changed_paths_ends_with_the_count_of_the_rest(
-    evaluation_folders, monkeypatch
-):
-  paths = [f"multiverse/module_{at:04d}.py" for at in range(620)]
-  monkeypatch.setattr(run_folders, "changed_paths", lambda *_: paths)
-
-  document, _, collected = build(evaluation_folders, repository="/repository")
-
-  assert collected.errors == []
-  changed = document["run"]["code"]["changed_paths"]
-  assert len(changed) == fmt.MAX_CHANGED_PATHS
-  assert changed[:-1] == paths[: fmt.MAX_CHANGED_PATHS - 1]
-  assert changed[-1] == f"({620 - (fmt.MAX_CHANGED_PATHS - 1)} more paths)"
 
 
 def test_a_sensitive_string_is_found_as_json_writes_it(tmp_path):
@@ -1440,11 +1232,10 @@ def test_a_sensitive_string_is_found_as_json_writes_it(tmp_path):
 
 
 def test_the_limits_on_a_model_request_are_listed_in_ascending_order(
-    tmp_path, monkeypatch
+    tmp_path,
 ):
   # One case was run again under a longer limit; the other files state none
   # and so ran under the default.
-  monkeypatch.setattr(run_folders, "changed_paths", lambda *_: [])
   folders = builders.write_evaluations(tmp_path)
   rewrite(
       folders[0],
@@ -1739,11 +1530,10 @@ def test_a_skip_record_is_a_skipped_attempt_whatever_else_it_holds(tmp_path):
 
 
 def test_cases_run_again_under_a_larger_context_window_are_listed_apart(
-    evaluation_folders, tmp_path, monkeypatch
+    evaluation_folders, tmp_path
 ):
   # Ten cases were run again with a larger window; their result files record
   # it, and the entry lists both settings with their numbers of tasks.
-  monkeypatch.setattr(run_folders, "changed_paths", lambda *_: [])
   folders = builders.write_evaluations(tmp_path)
 
   def larger_window(record):

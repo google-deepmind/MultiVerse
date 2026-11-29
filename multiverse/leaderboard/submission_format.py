@@ -77,12 +77,6 @@ MAX_MEMBER_BYTES = 64 * 1024 * 1024
 MAX_UNPACKED_BYTES = 4 * 1024 * 1024 * 1024
 # The limit the leaderboard repository puts on a submitted score file.
 MAX_SCORE_FILE_BYTES = 2 * 1024 * 1024
-# A longer list of changed paths ends with one entry that counts the rest.
-MAX_CHANGED_PATHS = 500
-# A run completed on or after this time (UTC; 8 am in the UK) records the
-# commits of the code it ran from (`run.code`); for an earlier run the record
-# is optional.
-CODE_RECORD_REQUIRED_FROM = "2026-11-30T08:00:00Z"
 # The settings of the action model that a submission states, under the names
 # the result files use (`multiverse_inference_identity.action_model_behavior`).
 # They decide what the model is asked to do, so a reader needs them to compare
@@ -134,7 +128,6 @@ MIN_MODEL_CALL_TIMEOUT_SECONDS = 1
 MAX_MODEL_CALL_TIMEOUT_SECONDS = 3600
 
 _SHA256 = re.compile(r"[0-9a-f]{64}")
-_COMMIT = re.compile(r"[0-9a-f]{40}")
 _MODEL_ID = re.compile(r"[a-z0-9]+(?:_[a-z0-9]+)*")
 _TASK_ID = re.compile(r"[a-z0-9]{8,64}")
 _TERMINATION = re.compile(r"[a-z][a-z0-9_]{0,63}")
@@ -803,7 +796,7 @@ def _check_run(run: Any, reference: dict, errors: list[str]) -> None:
           "datasets",
           "completed_at",
       ),
-      ("resolved_model_name", "token_usage", "code"),
+      ("resolved_model_name", "token_usage"),
       errors,
   ):
     return
@@ -867,43 +860,6 @@ def _check_run(run: Any, reference: dict, errors: list[str]) -> None:
       and _UTC_TIME.fullmatch(run["completed_at"])
   ):
     errors.append("run.completed_at must be a UTC time ending in Z")
-  if "code" not in run:
-    if not (
-        isinstance(run["completed_at"], str)
-        and run["completed_at"] < CODE_RECORD_REQUIRED_FROM
-    ):
-      errors.append(
-          "run.code is required for a run completed on or after"
-          f" {CODE_RECORD_REQUIRED_FROM}"
-      )
-  elif _keys(
-      code := run["code"],
-      "run.code",
-      ("commits", "dirty"),
-      ("changed_paths",),
-      errors,
-  ):
-    commits = code["commits"]
-    if not (
-        isinstance(commits, list)
-        and 0 < len(commits) <= 16
-        and all(
-            isinstance(commit, str) and _COMMIT.fullmatch(commit)
-            for commit in commits
-        )
-    ):
-      errors.append("run.code.commits must list the commits of the run")
-    if code["dirty"] is not False:
-      errors.append(
-          "run.code.dirty must be false: the run must come from committed code"
-      )
-    paths = code.get("changed_paths")
-    if paths is not None and not (
-        isinstance(paths, list)
-        and len(paths) <= MAX_CHANGED_PATHS
-        and all(_text(path, 300) for path in paths)
-    ):
-      errors.append("run.code.changed_paths must be a list of paths or null")
   datasets = run["datasets"]
   if not isinstance(datasets, dict) or tuple(sorted(datasets)) != tuple(
       sorted(SETTINGS)

@@ -321,7 +321,6 @@ def submission(records=None, reference=REFERENCE):
               {"tasks": len(tasks), "settings": dict(MODEL_SETTINGS)}
           ],
           "developer_instruction_placement": "system",
-          "code": {"commits": [COMMIT], "dirty": False, "changed_paths": []},
           "datasets": {
               setting: reference["datasets"][setting]["sha256"]
               for setting in fmt.SETTINGS

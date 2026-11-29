@@ -847,7 +847,6 @@ def _checks(checked: dict, screen: _Screen) -> Panel:
               " requires."
           ),
       ),
-      (passed, "No case ran from code with uncommitted changes."),
       (
           passed,
           "No result file differs from the one its outcome report recorded.",
@@ -899,15 +898,6 @@ def _checks(checked: dict, screen: _Screen) -> Panel:
       (note, f"Left out of the archive: {number} x {what}.")
       for what, number in checked["left_out"]
   ]
-  if checked["changed_paths"] is None:
-    rows.append((
-        note,
-        (
-            "This checkout does not have the commit of the run, so the"
-            " submission does not list how its code differs from the public"
-            " code."
-        ),
-    ))
   return _panel(_marked(rows), "Checks", "mv.accent")
 
 
@@ -1077,7 +1067,6 @@ def print_submission(console: Console, progress: SubmissionProgress) -> None:
       _entry(checked, screen),
       *_model_settings(checked),
   ]
-  paths = [Text(f"  {path}") for path in checked["changed_paths"] or ()]
   files = [
       Text(f"  Score file:          {checked['score_file']}"),
       Text(f"  Trajectory archive:  {checked['archive']} ({megabytes:.1f} MB)"),
@@ -1086,16 +1075,6 @@ def print_submission(console: Console, progress: SubmissionProgress) -> None:
 
   for panel in panels:
     console.print(panel)
-  if paths:
-    console.print()
-    console.print(
-        Text(
-            "Paths in which the code of the run differs from the public code",
-            style="bold",
-        )
-    )
-  for path in paths:
-    console.print(path, soft_wrap=True)
   console.print()
   console.print(
       Text(f"All checks passed for {checked['entry_id']}.", style="mv.pass")

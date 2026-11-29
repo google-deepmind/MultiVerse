@@ -1238,12 +1238,10 @@ def test_parts_of_the_entry_and_the_run_that_are_not_objects(valid):
   document, _ = valid
   document["entry"]["model"] = "Trial Model"
   document["entry"]["submitter"] = ["Trial Lab"]
-  document["run"]["code"] = builders.COMMIT
 
   assert submission_errors(document) == [
       "entry.model must be an object",
       "entry.submitter must be an object",
-      "run.code must be an object",
   ]
 
 
@@ -1344,78 +1342,11 @@ def test_the_reference_requires_the_settings_of_the_paper():
   assert REFERENCE["verifier_model"] == "gemini_3_1_pro_high"
 
 
-@pytest.mark.parametrize("dirty", [True, None, "false", 0])
-def test_code_with_uncommitted_changes(valid, dirty):
+def test_a_score_file_records_no_code_commits(valid):
   document, _ = valid
-  document["run"]["code"]["dirty"] = dirty
+  document["run"]["code"] = {"commits": [builders.COMMIT], "dirty": False}
 
-  assert only(submission_errors(document)) == (
-      "run.code.dirty must be false: the run must come from committed code"
-  )
-
-
-@pytest.mark.parametrize(
-    "commits",
-    [[], ["1f1f1f1"], ["1F" * 20], [builders.COMMIT, None], "1f" * 20, None],
-)
-def test_bad_code_commits(valid, commits):
-  document, _ = valid
-  document["run"]["code"]["commits"] = commits
-
-  assert only(submission_errors(document)) == (
-      "run.code.commits must list the commits of the run"
-  )
-
-
-def test_several_commits_and_unknown_changed_paths_are_accepted(valid):
-  document, _ = valid
-  document["run"]["code"]["commits"] = [builders.COMMIT, "2e" * 20]
-  document["run"]["code"]["changed_paths"] = None
-  assert submission_errors(document) == []
-
-  del document["run"]["code"]["changed_paths"]
-  assert submission_errors(document) == []
-
-  document["run"]["code"]["changed_paths"] = ["multiverse/agents/agent.py"]
-  assert submission_errors(document) == []
-
-
-def test_a_run_before_the_code_record_date_may_omit_the_code(valid):
-  document, _ = valid
-  del document["run"]["code"]
-  document["run"]["completed_at"] = "2026-11-30T07:59:59Z"
-
-  assert submission_errors(document) == []
-
-
-def test_a_run_from_the_code_record_date_must_record_the_code(valid):
-  document, _ = valid
-  del document["run"]["code"]
-  document["run"]["completed_at"] = "2026-11-30T08:00:00Z"
-
-  assert only(submission_errors(document)) == (
-      "run.code is required for a run completed on or after"
-      " 2026-11-30T08:00:00Z"
-  )
-
-
-@pytest.mark.parametrize(
-    "paths",
-    [
-        "multiverse",
-        ["a<b>"],
-        [""],
-        [7],
-        ["path"] * (fmt.MAX_CHANGED_PATHS + 1),
-    ],
-)
-def test_bad_changed_paths(valid, paths):
-  document, _ = valid
-  document["run"]["code"]["changed_paths"] = paths
-
-  assert only(submission_errors(document)) == (
-      "run.code.changed_paths must be a list of paths or null"
-  )
+  assert only(submission_errors(document)) == "run has unknown fields: code"
 
 
 def test_wrong_dataset_hash(valid):
@@ -1928,7 +1859,7 @@ def test_every_problem_is_reported_together(valid):
   document, _ = valid
   document["entry"]["model"]["name"] = "<Trial>"
   document["run"]["verifier_votes"] = 1
-  document["run"]["code"]["dirty"] = True
+  document["run"]["completed_at"] = "yesterday"
   document["tasks"][ST_TASK]["passed"] = False
   document["trajectories"]["sha256"] = ""
 
@@ -1937,7 +1868,7 @@ def test_every_problem_is_reported_together(valid):
   assert len(errors) == 6
   assert errors[0].startswith("entry.model.name must be")
   assert errors[1].startswith("run.verifier_votes is 1")
-  assert errors[2].startswith("run.code.dirty must be false")
+  assert errors[2].startswith("run.completed_at must be a UTC time")
   assert errors[3].endswith("passed does not follow from its checks")
   assert errors[4].startswith("summary does not equal")
   assert errors[5] == "trajectories.sha256 must be a sha256"

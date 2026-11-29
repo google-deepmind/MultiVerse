@@ -48,15 +48,8 @@ run must meet these conditions. `multiverse submit` checks each of them.
   simulator and its prompt, the verifiers, their prompts and the number of
   votes, and the scoring. Changes needed to run your model are fine, such as a
   model file or a fix in the client code that connects a provider to an
-  end-user harness.
-- **Committed code.** A run from a working tree with uncommitted changes to
-  the code is not accepted; commit such changes before the first evaluation.
-  The file of your own model is not code and need not be committed: a new
-  [model file](../multiverse/model_registry/configs/README.md) in the
-  configurations folder does not count as a change. The submission lists the
-  paths in which your commit differs from the public code, with such a model
-  file among them, and the settings the model ran under, whether they come
-  from a model file or from the defaults of a `provider/model` reference.
+  end-user harness. Neither committed nor uncommitted changes are recorded;
+  you confirm this rule when you publish (see below).
 - **Every case scored.** All 100 tasks of each setting need a scored result.
   Skipped cases are infrastructure failures, not model failures:
   `--max_retries` evaluates them again, and if some are left, run the same
@@ -144,10 +137,22 @@ saves it in `.env` as `GITHUB_TOKEN`; elsewhere the command tells you how to
 add the two files by hand. The fork is made under your account if you have
 none.
 
+The description of the pull request ends with three boxes. Tick them on GitHub
+to confirm that:
+
+- the tasks, the simulated services, the prompts, the verifiers, and the
+  scoring were used unchanged;
+- each task has one scored attempt, and tasks were run again only after an
+  infrastructure failure;
+- neither the model nor the prompts were tuned on the validation tasks.
+
+If one does not apply, say why in a comment on the pull request.
+
 The leaderboard repository checks the pull request automatically and posts the
-result as a comment. A maintainer then merges it, and the leaderboard is
-rebuilt with the new entry and its trajectories. To correct an entry, run the
-command with `--publish` again: the new pull request replaces both files.
+result as a comment. A maintainer then merges it once the boxes are ticked, and
+the leaderboard is rebuilt with the new entry and its trajectories. To correct
+an entry, run the command with `--publish` again: the new pull request replaces
+both files.
 
 ## Submission rules
 
@@ -299,7 +304,6 @@ A score file is one JSON object with `"format":
 | `run.model_call_timeout_seconds` | The limits on one model request that the cases ran under, in ascending order; `[240]` for a run under the default |
 | `run.action_model_behavior` | The settings of the action model that the cases ran under: a list of `{tasks, settings}`, the most frequent first; one entry when every case ran under the same settings |
 | `run.developer_instruction_placement` | `system` or `user`: the message that carried the developer instructions |
-| `run.code` | `commits` of the invocations, `dirty` (always `false`), and `changed_paths`: the paths that differ from the public code, with a model file of your own that no commit holds among them, or `null` when the checkout that ran `multiverse submit` does not have the commits. Required for a run completed on or after 2026-11-30 08:00 UTC |
 | `run.datasets` | The sha256 of the task file of each setting |
 | `tasks.<task_id>` | `setting`, `passed`, `checks`, `termination`, `model_calls`, `tool_calls`, `turns`, and `trajectory_sha256` of the task's file in the archive |
 | `tasks.<task_id>.attempts` | `scored` and `skipped`: how often the task reached a score and how often it was skipped in its evaluation |
