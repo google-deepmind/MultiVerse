@@ -759,10 +759,9 @@ leaderboard takes at most one submission pull request per GitHub account, and
 one per model, in any seven days; a pull request that comes sooner is closed
 automatically. Anyone can submit a publicly available model, also one they did
 not develop; a model that is not publicly available can only be submitted by
-its developer. A submission is merged only when the maintainers can confirm who the
-submitter is, so the token that `multiverse submit --publish` uses should
-belong to a GitHub account that is clearly connected to you or your
-organization, not a throwaway one. An account that abuses the submission
+its developer. Submit from a GitHub account that is clearly connected to you or
+your organization, not a throwaway one (the owner of the token
+`multiverse submit --publish` uses). An account that abuses the submission
 process can be permanently blocked from submitting. The
 [submission guide](docs/leaderboard-submission.md#submission-rules) gives the
 details.

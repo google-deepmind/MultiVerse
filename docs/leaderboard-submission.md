@@ -177,26 +177,15 @@ available when anyone can download its weights or call it through a public
 API. You can submit results for such a model also when you did not develop
 it: the score file names the developer (`--model_developer`) and the submitter
 (`--submitter`) separately. A model that is not publicly available, such as an
-unreleased checkpoint, can only be submitted by its developer: the affiliation
-that identifies the submitter must match `--model_developer`.
+unreleased checkpoint, can only be submitted by its developer.
 
 **The submitter must be identifiable.** The GitHub account that opens the pull
 request is the owner of the token that `multiverse submit --publish` uses
 (from `GITHUB_TOKEN`, `GH_TOKEN`, `.env`, or the logged-in GitHub CLI), not the
-`--submitter` name. Use a token of an account that is clearly connected to you
-or your organization, such as one whose profile shows your name and
-affiliation, not a throwaway account. A submission is merged only when the
-maintainers can confirm who the submitter is, that the `--submitter` name is
-theirs, and, for a model that is not publicly available, that their
-affiliation matches the model's developer. When this is not clear from the account, a maintainer asks on the pull
-request for information that connects your GitHub account to you and your
-organization: for example, your public membership of an organization on
-Hugging Face or GitHub, or a LinkedIn profile or institutional homepage that
-shows your affiliation and links to your GitHub account, or that your GitHub
-profile links to. Information you would rather not post on the pull request
-can be sent to multiverse.benchmark@gmail.com with the number of the pull
-request. It is used only to confirm the submission. The pull request is merged
-only once the maintainers can confirm these points.
+`--submitter` name. Use an account that is clearly connected to you or your
+organization, not a throwaway account. If the maintainers cannot tell who
+submitted an entry, they may ask for more information on the pull request
+before merging it.
 
 An account that abuses the submission process, for example by repeatedly
 opening pull requests that the limit closes, or by claiming a name or a model
