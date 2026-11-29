@@ -31,7 +31,6 @@ from multiverse.harnesses.common import lifecycle
 from multiverse.results.inference_identity import sample_input_digests_from_object
 from multiverse.tool_server.harness_server import extract_db_init_code
 from multiverse.tool_server.harness_server import extract_modules
-from multiverse.utils.gold_budget import simulate_trajectory
 from multiverse.verification.result_preparation import _authoritative_scoring_context
 
 CANARY = "MULTIVERSE_CANARY_TEST_ONLY_not-a-real-release-marker"
@@ -251,55 +250,11 @@ def test_canary_of_a_result_record_stays_out_of_verifier_requests(monkeypatch):
   assert result["contamination_canary"] == CANARY
 
 
-def test_gold_reporting_and_scheduler_identity_use_task_fields(
-    tmp_path,
-):
-  unmarked, current = _tasks(False, False)
-  estimates = []
-  for index, task in enumerate((unmarked, current)):
-    estimates.append(
-        simulate_trajectory(
-            task, count=len, system_text="system", schema_json="[]"
-        )
-    )
+def test_scheduler_identity_uses_task_fields(tmp_path):
+  for index, task in enumerate(_tasks(False, False)):
     path = tmp_path / f"source-{index}.json"
     path.write_text(json.dumps(task))
     assert _sample_identity(str(path), 7) == ("schema-fixture", 7)
-  assert estimates[0] == estimates[1]
-  assert estimates[1]["model_calls"] == 1
-  assert estimates[1]["tool_calls"] == 1
-
-
-@pytest.mark.parametrize("stored, expected", [("8", 8), (None, None)])
-def test_code_trajectory_uses_the_recorded_tool_count(stored, expected):
-  _, task = _tasks(False, False)
-  gold = {"steps": [{"code": {"code": "pass", "code_output": ""}}]}
-  if stored is not None:
-    gold["tool_call_count"] = stored
-  task["gold_trajectories"] = [gold]
-  assert (
-      simulate_trajectory(
-          task, count=len, system_text="system", schema_json="[]"
-      )["tool_calls"]
-      == expected
-  )
-
-
-def test_parallel_gold_tool_calls_share_one_model_call():
-  _, task = _tasks(False, False)
-  task["gold_trajectories"] = [{
-      "steps": [
-          {"function_call": {"name": name, "arguments": {}}}
-          for name in ("slick_read", "clock_read", "gridwell_mail_search")
-      ],
-  }]
-
-  estimate = simulate_trajectory(
-      task, count=len, system_text="system", schema_json="[]"
-  )
-
-  assert estimate["model_calls"] == 1
-  assert estimate["tool_calls"] == 3
 
 
 def test_canary_remains_part_of_generic_task_identity():

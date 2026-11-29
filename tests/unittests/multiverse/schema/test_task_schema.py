@@ -57,6 +57,18 @@ def test_normalize_task_returns_an_independent_copy():
     normalize_task(["not", "a", "task"])
 
 
+@pytest.mark.parametrize(
+    "gold, expected",
+    [
+        ({"tool_call_count": "8", "steps": [{"code": {}}]}, 8),
+        ({"steps": [{"code": {}}]}, None),
+        ({"steps": [{"function_call": {}}] * 3}, 3),
+    ],
+)
+def test_gold_tool_count_for_viewers(gold, expected):
+  assert task_schema.gold_tool_call_count(gold) == expected
+
+
 def test_dataset_columns_are_the_top_level_fields_of_a_task():
   assert sorted(task_schema.TASK_COLUMNS) == [
       "contamination_canary",
