@@ -608,7 +608,7 @@ if __name__ == "__main__":
       default=None,
       help=(
           "Trusted fixed-origin OpenRouter attempt-proxy port. The benchmark"
-          " lifecycle enables this only for OpenRouter action models."
+          " lifecycle enables this only for OpenRouter agent models."
       ),
   )
   parser.add_argument(

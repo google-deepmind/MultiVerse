@@ -2722,7 +2722,7 @@ def test_settings_that_are_no_list_of_model_settings_are_refused(valid, change):
   change(document["run"]["action_model_behavior"])
 
   assert (
-      "run.action_model_behavior must list the settings of the action model"
+      "run.action_model_behavior must list the settings of the agent model"
       " that the cases ran under, each with its number of tasks, the most"
       " frequent first"
   ) in submission_errors(document)
@@ -2734,7 +2734,7 @@ def test_settings_listed_least_frequent_first_are_refused(valid):
   document["run"]["action_model_behavior"].reverse()
 
   assert only(submission_errors(document)) == (
-      "run.action_model_behavior must list the settings of the action model"
+      "run.action_model_behavior must list the settings of the agent model"
       " that the cases ran under, each with its number of tasks, the most"
       " frequent first"
   )

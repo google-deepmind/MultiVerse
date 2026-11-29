@@ -1300,7 +1300,7 @@ def start_evaluation(
 ):
   """Starts the evaluation process for a given dataset and model configuration."""
   print(
-      f"Starting evaluation with action model: {action_model}, user simulator"
+      f"Starting evaluation with agent model: {action_model}, user simulator"
       f" model: {user_simulator_model}"
   )
   evaluator = EvaluationOrchestrator(

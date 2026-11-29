@@ -181,7 +181,7 @@ export default function StickyControls({
         {showActionModelFilter && (
           <DropdownFilter
             id="actionmodel-filter-dropdown"
-            label="Action Model"
+            label="Agent Model"
             items={actionModelItems}
             activeItems={activeActionModelFilters}
             onToggle={toggleActionModelFilter}

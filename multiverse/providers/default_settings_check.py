@@ -528,7 +528,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
       "--opencode_models",
       nargs="*",
       default=(),
-      help="Action models that run under OpenCode, which needs their limits.",
+      help="Agent models that run under OpenCode, which needs their limits.",
   )
   args = parser.parse_args(argv)
   return check_models(

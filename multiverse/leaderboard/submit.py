@@ -566,7 +566,7 @@ def main(argv: list[str] | None = None) -> int:
 
   for what, number in sorted(collected.dropped.items()):
     print(f"Note: left out of the archive: {number} x {what}")
-  print("Settings of the action model, as the cases recorded them:")
+  print("Settings of the agent model, as the cases recorded them:")
   for group in document["run"]["action_model_behavior"]:
     print(f"  {group['tasks']} tasks:")
     for field in fmt.MODEL_SETTING_FIELDS:

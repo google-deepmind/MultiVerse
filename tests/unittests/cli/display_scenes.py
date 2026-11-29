@@ -44,7 +44,7 @@ _ENDPOINT_NOTICE = (
 )
 _RUNNER_OUTPUT = (
     "=== API key resolution (host-side) ===",
-    "  action model gpt_5_6_sol: OPENAI_API_KEY (set)",
+    "  agent model gpt_5_6_sol: OPENAI_API_KEY (set)",
     "========================================",
     "Traceback (most recent call last):",
     '  File "multiverse/benchmark/runner.py", line 4244, in <module>',

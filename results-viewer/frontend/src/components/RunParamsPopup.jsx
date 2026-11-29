@@ -15,7 +15,7 @@
 import React, { useEffect, useRef } from 'react';
 
 // Shows the run parameters for one eval: the re-runnable `multiverse eval` command,
-// when it ran, the action model, and the full launch history. Fed from the
+// when it ran, the agent model, and the full launch history. Fed from the
 // eval's run_metadata.json (evals_meta); an eval directory without that file
 // renders an explicit "not recorded" note rather than guessing.
 export default function RunParamsPopup({ evalName, color, meta, position, onClose }) {
@@ -88,7 +88,7 @@ export default function RunParamsPopup({ evalName, color, meta, position, onClos
           )}
           {Array.isArray(meta.action_models) && meta.action_models.length > 0 && (
             <div className="run-params-field">
-              <div className="run-params-label">Action model</div>
+              <div className="run-params-label">Agent model</div>
               <div className="run-params-value">{meta.action_models.join(', ')}</div>
             </div>
           )}

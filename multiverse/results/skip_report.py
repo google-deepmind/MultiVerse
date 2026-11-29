@@ -497,7 +497,7 @@ def render_skip_report(
         f"Suggested action: {group['suggested_action']}",
         "",
         (
-            "| Task ID | Action model | User simulator model | Verifier model |"
+            "| Task ID | Agent model | User simulator model | Verifier model |"
             " Harness | Agent | Disposition | Provider | Error kind | HTTP |"
             " Result | Log |"
         ),

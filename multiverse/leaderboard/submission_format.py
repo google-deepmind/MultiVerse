@@ -867,7 +867,7 @@ def _check_run(run: Any, reference: dict, errors: list[str]) -> None:
       and groups == settings_groups(_group_counts(groups))
   ):
     errors.append(
-        "run.action_model_behavior must list the settings of the action model"
+        "run.action_model_behavior must list the settings of the agent model"
         " that the cases ran under, each with its number of tasks, the most"
         " frequent first"
     )
