@@ -122,6 +122,8 @@ def pull_request_body(document: dict) -> str:
   """Describe a submission for the reader of its pull request."""
   entry, run, summary = document["entry"], document["run"], document["summary"]
   rate = lambda cell: f"{100 * cell['passed'] / cell['scored']:.1f}"
+  # A "|" in a name would end a cell of the table.
+  cell = lambda text: str(text).replace("|", "\\|")
   lines = [
       (
           f"Leaderboard submission for the {document['split']} set of"
@@ -130,11 +132,16 @@ def pull_request_body(document: dict) -> str:
       "",
       "| | |",
       "| --- | --- |",
+      (
+          f"| Model | {cell(entry['model']['name'])}"
+          f" ({cell(entry['model']['developer'])},"
+          f" {entry['model']['access']}) |"
+      ),
       *(
           [
-              f"| Method | {entry['method']['name']}"
+              f"| Method | {cell(entry['method']['name'])}"
               + (
-                  f" ({entry['method']['url']})"
+                  f" ({cell(entry['method']['url'])})"
                   if "url" in entry["method"]
                   else ""
               )
@@ -143,12 +150,8 @@ def pull_request_body(document: dict) -> str:
           if "method" in entry
           else []
       ),
-      (
-          f"| Model | {entry['model']['name']} ({entry['model']['developer']},"
-          f" {entry['model']['access']}) |"
-      ),
       f"| Harness | {entry['harness']} |",
-      f"| Submitter | {entry['submitter']['name']} |",
+      f"| Submitter | {cell(entry['submitter']['name'])} |",
       (
           "| Tasks run again after a scored result |"
           f" {fmt.attempt_totals(document['tasks'])['rerun_after_score']} |"

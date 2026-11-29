@@ -185,16 +185,23 @@ opened less than seven days before it and
 The earlier pull request counts whether it is still open, was merged, or was
 closed by a maintainer or by its author. A pull request that this rule closed
 does not count, so one opened too soon does not make the wait longer; its
-comment says from when a new one is accepted. One pull request can add several
-entries, for example one model under several harnesses, so submit them
-together.
+comment says from when a new one is accepted. The rule is applied again when
+new commits are pushed to a pull request.
+
+One pull request can add several entries, for example one model under several
+harnesses. `multiverse submit --publish` opens a pull request for one entry;
+to add another entry, run `multiverse submit` without `--publish` for it and
+add its two files to the branch of your open pull request (on GitHub, "Add
+file" on the branch, or a push to it). A second pull request with another
+entry within seven days is closed.
 
 To correct a pull request that is still open, run the same
 `multiverse submit ... --publish` command again. When every earlier pull
-request that counts is still open and comes from your account, the new pull
-request replaces them, and they are closed. A correction of an entry that is
-already merged is a new submission: if the rule closes it, say so in a comment
-on the pull request, and a maintainer can reopen it.
+request that counts is still open, comes from your account, and has the files
+of the same entry, the new pull request replaces them, and they are closed. A
+correction of an entry that is already merged is a new submission: if the rule
+closes it, say so in a comment on the pull request, and a maintainer can
+reopen it.
 
 **Anyone can submit a publicly available model.** A model is publicly
 available when anyone can download its weights or call it through a public

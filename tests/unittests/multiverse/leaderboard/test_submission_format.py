@@ -1251,6 +1251,8 @@ def test_an_entry_with_a_method(valid):
 @pytest.mark.parametrize(
     "method, error",
     [
+        (None, "entry.method must be an object"),
+        ("My Loop", "entry.method must be an object"),
         ({"name": "My Loop"}, "entry.method lacks id"),
         ({"id": "My Loop", "name": "My Loop"}, "entry.method.id must be"),
         ({"id": "loop", "name": ""}, "entry.method.name must be"),
@@ -1264,7 +1266,7 @@ def test_a_bad_method(valid, method, error):
   document, _ = valid
   entry = document["entry"]
   entry["method"] = method
-  if "id" in method and fmt.is_model_id(method["id"]):
+  if isinstance(method, dict) and fmt.is_model_id(method.get("id")):
     entry["id"] = fmt.entry_id_of(entry["model"]["id"], "bare", method["id"])
 
   errors = submission_errors(document)

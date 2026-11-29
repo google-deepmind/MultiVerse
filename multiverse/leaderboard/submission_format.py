@@ -745,7 +745,8 @@ def _check_entry(entry: Any, errors: list[str]) -> None:
   # The agent of the submitter's own around the model, where there is one.
   method = entry.get("method")
   method_id = None
-  if method is not None and _keys(
+  # Present means an object: `null` would be read as no method by some readers.
+  if "method" in entry and _keys(
       method, "entry.method", ("id", "name"), ("url",), errors
   ):
     if is_model_id(method["id"]):
