@@ -1,0 +1,36 @@
+{
+  "alias": "deepseek_v4_flash",
+  "name": "deepseek/deepseek-v4-flash",
+  "provider": "openrouter",
+  "whole_toolset_discovery": true,
+  "openrouter_provider_pin": [
+    "deepinfra"
+  ],
+  "capabilities": {
+    "context_window": 1000000,
+    "max_output_tokens": 65536,
+    "input_modalities": [
+      "text"
+    ],
+    "attachment": false
+  },
+  "pricing": {
+    "input": 0.14,
+    "output": 0.28,
+    "cache_read": 0.028
+  },
+  "metadata": {
+    "display_name": "DeepSeek V4 Flash",
+    "family": "deepseek-flash",
+    "release_date": "2026-04-24"
+  },
+  "advanced": {
+    "opencode": {
+      "catalog": {
+        "interleaved": {
+          "field": "reasoning_content"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1454 @@
+[
+  {
+    "name": "ask_for_message_body",
+    "description": "Display recipient and ask user for message body.\n\nThis method displays the recipient in a card shown to the user, with the intent\nto ask the user to provide the message body. It is used when there is a single\nrecipient with a single endpoint.\n\nReturns a response with the validated recipient data in action_card_content_passthrough.",
+    "parameters_json_schema": {
+      "description": "Request model for prompting the user to provide message content.\n\nThis model validates that the recipient has exactly one endpoint, as this operation\nis used when there's a single recipient with a single phone number.",
+      "type": "object",
+      "$defs": {
+        "ContactEndpoint": {
+          "description": "A single communication endpoint (phone number, email, etc.) for contacting a recipient.\n\nEndpoints represent the specific channel through which a message can be delivered.\nFor SMS/MMS messaging, this is a phone number or a 5-6 digit SMS short code.\nA contact may have multiple endpoints (e.g., mobile and work numbers), and the user\nor system must select the appropriate one for message delivery.\n\nUses extra='ignore' because this model receives data from the Contacts service\nwhich may include additional fields (is_primary, etc.) that messages doesn't need.\nThis ensures upstream model changes never break the messages service.",
+          "type": "object",
+          "properties": {
+            "endpoint_type": {
+              "description": "Type of communication endpoint. Must be 'PHONE_NUMBER' for SMS/MMS messages.",
+              "type": "string",
+              "const": "PHONE_NUMBER",
+              "title": "Endpoint Type"
+            },
+            "endpoint_value": {
+              "description": "The actual contact value for this endpoint. Accepts a 5-6 digit SMS short code with an optional '+' prefix or a 7-15 digit phone number with an optional '+' prefix (e.g., '32522', '+22000', or '+14155552671'). Common phone-number separators are accepted.",
+              "type": "string",
+              "minLength": 1,
+              "title": "Endpoint Value"
+            },
+            "endpoint_label": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Human-readable label describing this endpoint's purpose or context, such as 'mobile', 'home', 'work', or 'office'. Helps users distinguish between multiple endpoints for the same contact. Optional field.",
+              "title": "Endpoint Label"
+            }
+          },
+          "required": [
+            "endpoint_type",
+            "endpoint_value"
+          ],
+          "title": "ContactEndpoint"
+        },
+        "SingleEndpointMessageRecipient": {
+          "description": "Variant of ``MessageRecipient`` constrained to exactly one contact endpoint.\n\nUsed by endpoints that operate on a single recipient with a single phone\nnumber (``send_chat_message``, ``ask_for_message_body``). The runtime\n\"exactly one\" constraint is also enforced by the request models'\n``validate_recipient_has_one_endpoint`` field validators (which produce a\ndomain-specific ``InvalidRecipientError`` for the >1 case); this subclass\nadditionally annotates the generated JSON schema with ``maxItems: 1`` so\nthe Pydantic-generated schema matches the toolspec declared on these\nendpoints.",
+          "type": "object",
+          "properties": {
+            "contact_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Unique identifier linking this recipient to their full contact record in the Contacts API. This ID allows lookup of additional contact information like full address, company, notes, etc. May be None for ad-hoc recipients not in the contact database.",
+              "title": "Contact Id"
+            },
+            "contact_name": {
+              "description": "Display name for the contact, used in the message UI and conversation list. Required field. Examples: 'John Smith', 'Dr. Jane Doe', 'Acme Corp Support'.",
+              "type": "string",
+              "minLength": 1,
+              "title": "Contact Name"
+            },
+            "contact_endpoints": {
+              "description": "List with exactly one PHONE_NUMBER endpoint containing a 5-6 digit SMS short code or a valid 7-15 digit phone number; either may use an optional '+' prefix.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ContactEndpoint"
+              },
+              "maxItems": 1,
+              "minItems": 1,
+              "title": "Contact Endpoints"
+            },
+            "contact_photo_url": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "URL to the contact's profile photo or avatar image. Must be a valid HTTP/HTTPS URL when provided (e.g., 'https://example.com/photo.jpg'). Displayed in the message UI to help visually identify the contact Optional field - if not provided, UI will show a default avatar or initials.",
+              "title": "Contact Photo Url"
+            }
+          },
+          "required": [
+            "contact_name",
+            "contact_endpoints"
+          ],
+          "title": "SingleEndpointMessageRecipient"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "recipient": {
+          "$ref": "#/$defs/SingleEndpointMessageRecipient",
+          "description": "Recipient object with exactly one endpoint. Recipient information is displayed in the card to provide context while user composes message."
+        }
+      },
+      "required": [
+        "recipient"
+      ],
+      "title": "AskForMessageBodyRequest"
+    },
+    "response_json_schema": {
+      "description": "Response model for ask_for_message_body operation prompting user for message content.",
+      "type": "object",
+      "$defs": {
+        "AskForMessageBodyResult": {
+          "description": "Return type for validate_ask_for_message_body.",
+          "type": "object",
+          "properties": {
+            "recipient": {
+              "$ref": "#/$defs/SerializedRecipient"
+            }
+          },
+          "required": [
+            "recipient"
+          ],
+          "title": "AskForMessageBodyResult"
+        },
+        "SerializedContactEndpoint": {
+          "description": "Structure of a serialized ContactEndpoint from model_dump().",
+          "type": "object",
+          "properties": {
+            "endpoint_type": {
+              "const": "PHONE_NUMBER",
+              "title": "Endpoint Type",
+              "type": "string"
+            },
+            "endpoint_value": {
+              "title": "Endpoint Value",
+              "type": "string"
+            },
+            "endpoint_label": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Endpoint Label"
+            }
+          },
+          "required": [
+            "endpoint_type",
+            "endpoint_value"
+          ],
+          "title": "SerializedContactEndpoint"
+        },
+        "SerializedRecipient": {
+          "description": "Structure of a serialized MessageRecipient from model_dump().",
+          "type": "object",
+          "properties": {
+            "contact_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Contact Id"
+            },
+            "contact_name": {
+              "title": "Contact Name",
+              "type": "string"
+            },
+            "contact_endpoints": {
+              "items": {
+                "$ref": "#/$defs/SerializedContactEndpoint"
+              },
+              "title": "Contact Endpoints",
+              "type": "array"
+            },
+            "contact_photo_url": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Contact Photo Url"
+            }
+          },
+          "required": [
+            "contact_name",
+            "contact_endpoints"
+          ],
+          "title": "SerializedRecipient"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "description": "Status of the operation. Always 'asking_for_message_body' indicating the system is waiting for user to provide message content.",
+          "type": "string",
+          "const": "asking_for_message_body",
+          "title": "Status"
+        },
+        "sent_message_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Unique message identifier.",
+          "title": "Sent Message Id"
+        },
+        "emitted_action_count": {
+          "description": "Number of action records emitted. Always 0 for prompt operations.",
+          "type": "integer",
+          "minimum": 0,
+          "title": "Emitted Action Count"
+        },
+        "action_card_content_passthrough": {
+          "$ref": "#/$defs/AskForMessageBodyResult",
+          "description": "Data structure containing validated recipient information. Passed to UI for rendering the message composition card with recipient context."
+        }
+      },
+      "required": [
+        "status",
+        "emitted_action_count",
+        "action_card_content_passthrough"
+      ],
+      "title": "AskForMessageBodyResponse"
+    }
+  },
+  {
+    "name": "calculate_message_length",
+    "description": "Calculate SMS segment information for a message body.\n\nAnalyzes the message text to determine the number of SMS segments required,\nthe encoding type (GSM 7-bit or UCS-2 16-bit), and remaining character capacity.",
+    "parameters_json_schema": {
+      "description": "Request model for calculating SMS segment information.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "message_body": {
+          "description": "The message text to analyze for SMS segment calculation.",
+          "type": "string",
+          "minLength": 1,
+          "title": "Message Body"
+        }
+      },
+      "required": [
+        "message_body"
+      ],
+      "title": "CalculateMessageLengthRequest"
+    },
+    "response_json_schema": {
+      "description": "Response model for calculate_message_length with SMS segment analysis.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "description": "Always 'success' when calculation completes.",
+          "type": "string",
+          "const": "success",
+          "title": "Status"
+        },
+        "segments_count": {
+          "description": "Number of SMS segments required.",
+          "type": "integer",
+          "minimum": 1,
+          "title": "Segments Count"
+        },
+        "characters_used": {
+          "description": "Number of code units used.",
+          "type": "integer",
+          "minimum": 1,
+          "title": "Characters Used"
+        },
+        "characters_remaining": {
+          "description": "Code units remaining in current segment allocation.",
+          "type": "integer",
+          "minimum": 0,
+          "title": "Characters Remaining"
+        },
+        "encoding": {
+          "description": "Encoding type: '7bit' (GSM alphabet, 160 chars/segment) or '16bit' (UCS-2 Unicode, 70 chars/segment).",
+          "type": "string",
+          "title": "Encoding"
+        },
+        "max_characters_per_segment": {
+          "description": "Maximum characters per segment for the detected encoding. 160 for single 7-bit, 153 for multipart 7-bit, 70 for single 16-bit, 67 for multipart 16-bit.",
+          "type": "integer",
+          "minimum": 1,
+          "title": "Max Characters Per Segment"
+        }
+      },
+      "required": [
+        "status",
+        "segments_count",
+        "characters_used",
+        "characters_remaining",
+        "encoding",
+        "max_characters_per_segment"
+      ],
+      "title": "CalculateMessageLengthResponse"
+    }
+  },
+  {
+    "name": "delete_chat_message",
+    "description": "Delete a message by its unique ID.\n\nRemoves the message from the database and its associated history entries.\nLocked messages cannot be deleted.",
+    "parameters_json_schema": {
+      "description": "Request model for deleting a message by ID.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "message_id": {
+          "description": "Unique ID of the message to delete (e.g., 'msg_1').",
+          "type": "string",
+          "minLength": 1,
+          "title": "Message Id"
+        }
+      },
+      "required": [
+        "message_id"
+      ],
+      "title": "DeleteChatMessageRequest"
+    },
+    "response_json_schema": {
+      "description": "Response model for delete_chat_message confirming deletion.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "description": "Always 'success' when message is deleted.",
+          "type": "string",
+          "const": "success",
+          "title": "Status"
+        },
+        "deleted": {
+          "description": "True if message was successfully deleted.",
+          "type": "boolean",
+          "title": "Deleted"
+        }
+      },
+      "required": [
+        "status",
+        "deleted"
+      ],
+      "title": "DeleteChatMessageResponse"
+    }
+  },
+  {
+    "name": "get_message_contact",
+    "description": "Get a specific contact by resource name or phone number.\n\nLooks up the contact in the recipients database and returns messaging-compatible\ncontact data. Searches by resource name (e.g., 'people/c1234') or phone number.",
+    "parameters_json_schema": {
+      "description": "Request model for getting a contact by resource name or phone number.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "identifier": {
+          "description": "Resource name (people/...) or phone number (7-15 digits, optional '+' prefix).",
+          "type": "string",
+          "minLength": 1,
+          "title": "Identifier"
+        }
+      },
+      "required": [
+        "identifier"
+      ],
+      "title": "GetMessageContactRequest"
+    },
+    "response_json_schema": {
+      "description": "Response model for get_message_contact returning a single contact.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "description": "Always 'success' when lookup completes.",
+          "type": "string",
+          "const": "success",
+          "title": "Status"
+        },
+        "contact": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The matching contact data with messaging-compatible endpoints, or null if not found.",
+          "title": "Contact"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "GetMessageContactResponse"
+    }
+  },
+  {
+    "name": "get_messages",
+    "description": "Retrieve messages from the message history with optional filtering.\n\nReturns a list of messages matching the provided filters. If no filters are\nprovided, returns all messages. Supports filtering by recipient, date range,\ndelivery status, message type, read status, and conversation thread.",
+    "parameters_json_schema": {
+      "description": "Request model for retrieving messages with optional filters.\n\nAll parameters are optional. When no filters are provided, all messages are returned.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "recipient_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Filter by contact ID.",
+          "title": "Recipient Id"
+        },
+        "recipient_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Filter by recipient name (case-insensitive partial match).",
+          "title": "Recipient Name"
+        },
+        "start_date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Filter messages on or after this date (ISO 8601).",
+          "title": "Start Date"
+        },
+        "end_date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Filter messages on or before this date (ISO 8601).",
+          "title": "End Date"
+        },
+        "status": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Filter by delivery status: 'sent', 'failed', 'pending', 'delivered'.",
+          "title": "Status"
+        },
+        "message_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Filter by message type: 'inbox', 'sent', 'draft'.",
+          "title": "Message Type"
+        },
+        "read": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Filter by read status: 'true' or 'false'.",
+          "title": "Read"
+        },
+        "thread_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Filter by conversation thread ID.",
+          "title": "Thread Id"
+        }
+      },
+      "title": "GetMessagesRequest"
+    },
+    "response_json_schema": {
+      "description": "Response model for get_messages containing matching messages.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "description": "Always 'success' when messages are retrieved.",
+          "type": "string",
+          "const": "success",
+          "title": "Status"
+        },
+        "messages": {
+          "description": "List of message objects.",
+          "type": "array",
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Messages"
+        }
+      },
+      "required": [
+        "status",
+        "messages"
+      ],
+      "title": "GetMessagesResponse"
+    }
+  },
+  {
+    "name": "mark_message_as_read",
+    "description": "Mark a message as read.\n\nUpdates the message's read status to true and records a 'read' action\nin the message history.",
+    "parameters_json_schema": {
+      "description": "Request model for marking a message as read.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "message_id": {
+          "description": "Unique ID of the message to mark as read.",
+          "type": "string",
+          "minLength": 1,
+          "title": "Message Id"
+        }
+      },
+      "required": [
+        "message_id"
+      ],
+      "title": "MarkMessageAsReadRequest"
+    },
+    "response_json_schema": {
+      "description": "Response model for mark_message_as_read confirming read status.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "description": "Always 'success' when message is marked as read.",
+          "type": "string",
+          "const": "success",
+          "title": "Status"
+        },
+        "message_id": {
+          "description": "ID of the message that was marked as read.",
+          "type": "string",
+          "title": "Message Id"
+        },
+        "read": {
+          "description": "Always True after marking as read.",
+          "type": "boolean",
+          "title": "Read"
+        }
+      },
+      "required": [
+        "status",
+        "message_id",
+        "read"
+      ],
+      "title": "MarkMessageAsReadResponse"
+    }
+  },
+  {
+    "name": "prepare_chat_message",
+    "description": "Prepare to send a message to one or more candidate recipients via SMS/MMS.\n\nThis method prepares message cards that show information and can be interacted\nwith to send messages. It validates the message body and recipient list but\ndoes not actually send any messages.",
+    "parameters_json_schema": {
+      "description": "Request model for preparing interactive message cards for multiple recipients.\n\nThis model validates the message body and recipient list for the prepare operation.\nAt least one recipient must be provided and message_body must be non-empty.",
+      "type": "object",
+      "$defs": {
+        "ContactEndpoint": {
+          "description": "A single communication endpoint (phone number, email, etc.) for contacting a recipient.\n\nEndpoints represent the specific channel through which a message can be delivered.\nFor SMS/MMS messaging, this is a phone number or a 5-6 digit SMS short code.\nA contact may have multiple endpoints (e.g., mobile and work numbers), and the user\nor system must select the appropriate one for message delivery.\n\nUses extra='ignore' because this model receives data from the Contacts service\nwhich may include additional fields (is_primary, etc.) that messages doesn't need.\nThis ensures upstream model changes never break the messages service.",
+          "type": "object",
+          "properties": {
+            "endpoint_type": {
+              "description": "Type of communication endpoint. Must be 'PHONE_NUMBER' for SMS/MMS messages.",
+              "type": "string",
+              "const": "PHONE_NUMBER",
+              "title": "Endpoint Type"
+            },
+            "endpoint_value": {
+              "description": "The actual contact value for this endpoint. Accepts a 5-6 digit SMS short code with an optional '+' prefix or a 7-15 digit phone number with an optional '+' prefix (e.g., '32522', '+22000', or '+14155552671'). Common phone-number separators are accepted.",
+              "type": "string",
+              "minLength": 1,
+              "title": "Endpoint Value"
+            },
+            "endpoint_label": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Human-readable label describing this endpoint's purpose or context, such as 'mobile', 'home', 'work', or 'office'. Helps users distinguish between multiple endpoints for the same contact. Optional field.",
+              "title": "Endpoint Label"
+            }
+          },
+          "required": [
+            "endpoint_type",
+            "endpoint_value"
+          ],
+          "title": "ContactEndpoint"
+        },
+        "MessageRecipient": {
+          "description": "Contact information for a message recipient.\n\nThis model represents a person or entity that can receive messages. It contains\nthe contact's identifying information and one or more communication endpoints\n(typically phone numbers) through which messages can be delivered. This structure\nis used both for validating API requests and storing contact data in the database.\n\nWhen sending a message, if the recipient has multiple endpoints, the system or user\nmust select exactly one endpoint for delivery. The contact_id links this recipient\nto the full contact record in the Contacts API.\n\nUses extra='ignore' because this model receives data from the Contacts service\n(PhoneContact) which includes additional fields (recipient_type, address, distance,\nconfidence_level, etc.) that messages doesn't need. This ensures upstream model\nchanges never break the messages service.",
+          "type": "object",
+          "properties": {
+            "contact_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Unique identifier linking this recipient to their full contact record in the Contacts API. This ID allows lookup of additional contact information like full address, company, notes, etc. May be None for ad-hoc recipients not in the contact database.",
+              "title": "Contact Id"
+            },
+            "contact_name": {
+              "description": "Display name for the contact, used in the message UI and conversation list. Required field. Examples: 'John Smith', 'Dr. Jane Doe', 'Acme Corp Support'.",
+              "type": "string",
+              "minLength": 1,
+              "title": "Contact Name"
+            },
+            "contact_endpoints": {
+              "description": "List of communication endpoints (phone numbers, emails, etc.) for reaching this contact. Must contain at least one endpoint. For sending messages, exactly one endpoint must be selected from this list. Multiple endpoints are common when a contact has both mobile and work numbers.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ContactEndpoint"
+              },
+              "minItems": 1,
+              "title": "Contact Endpoints"
+            },
+            "contact_photo_url": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "URL to the contact's profile photo or avatar image. Must be a valid HTTP/HTTPS URL when provided (e.g., 'https://example.com/photo.jpg'). Displayed in the message UI to help visually identify the contact Optional field - if not provided, UI will show a default avatar or initials.",
+              "title": "Contact Photo Url"
+            }
+          },
+          "required": [
+            "contact_name",
+            "contact_endpoints"
+          ],
+          "title": "MessageRecipient"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "message_body": {
+          "description": "Text content of the message to prepare. Will be shown in cards for all recipients. Must be a non-empty string with proper grammar and punctuation.",
+          "type": "string",
+          "minLength": 1,
+          "title": "Message Body"
+        },
+        "recipients": {
+          "description": "List of recipient objects. Message cards will be created for each recipient. Must contain at least one recipient.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MessageRecipient"
+          },
+          "minItems": 1,
+          "title": "Recipients"
+        }
+      },
+      "required": [
+        "message_body",
+        "recipients"
+      ],
+      "title": "PrepareChatMessageRequest"
+    },
+    "response_json_schema": {
+      "description": "Response model for prepare_chat_message operation indicating message preparation completion.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "description": "Status of the operation. Always 'prepared' indicating message cards were created but no messages sent yet.",
+          "type": "string",
+          "const": "prepared",
+          "title": "Status"
+        },
+        "sent_message_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Unique message identifier.",
+          "title": "Sent Message Id"
+        },
+        "emitted_action_count": {
+          "description": "Number of action records emitted. Always 0 for prepare operations as no actual messaging action occurs.",
+          "type": "integer",
+          "minimum": 0,
+          "title": "Emitted Action Count"
+        },
+        "action_card_content_passthrough": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "UI content or card data.",
+          "title": "Action Card Content Passthrough"
+        }
+      },
+      "required": [
+        "status",
+        "emitted_action_count"
+      ],
+      "title": "PrepareChatMessageResponse"
+    }
+  },
+  {
+    "name": "search_message_contacts",
+    "description": "Search for message contacts by name or phone number.\n\nSearches the recipients database for contacts matching the query string.\nReturns contacts with messaging-compatible endpoints.",
+    "parameters_json_schema": {
+      "description": "Request model for searching message contacts by name or phone number.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "query": {
+          "description": "Search term: name or phone number.",
+          "type": "string",
+          "minLength": 1,
+          "title": "Query"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "title": "SearchMessageContactsRequest"
+    },
+    "response_json_schema": {
+      "description": "Response model for search_message_contacts containing matching contacts.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "description": "Always 'success' when search completes.",
+          "type": "string",
+          "const": "success",
+          "title": "Status"
+        },
+        "contacts": {
+          "description": "List of contacts matching the search query.",
+          "type": "array",
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Contacts"
+        }
+      },
+      "required": [
+        "status",
+        "contacts"
+      ],
+      "title": "SearchMessageContactsResponse"
+    }
+  },
+  {
+    "name": "send_chat_message",
+    "description": "Send a message to a recipient with a single phone number.\n\nThis method sends a message to a recipient via SMS/MMS.\nIt makes sure the recipient has exactly one phone number before sending.\nThe message can include text and/or media attachments.\nAt least one of message_body or media_attachments must be provided.\n\nLegacy parameters (recipient_name, recipient_phone_number, recipient_photo_url)\nare accepted for backward compatibility and undergo basic validation.\nHowever, these parameters are not used in message processing — all message routing\nand delivery are performed solely based on the 'recipient' object.\nThese legacy parameters are retained in the FCD for API compatibility purposes.",
+    "parameters_json_schema": {
+      "description": "Request model for sending a message to a recipient via SMS/MMS.\n\nThis model validates all input parameters including legacy parameters for backward\ncompatibility. The recipient object is required and must contain exactly one endpoint\nfor message delivery. At least one of message_body or media_attachments must be provided.",
+      "type": "object",
+      "$defs": {
+        "ContactEndpoint": {
+          "description": "A single communication endpoint (phone number, email, etc.) for contacting a recipient.\n\nEndpoints represent the specific channel through which a message can be delivered.\nFor SMS/MMS messaging, this is a phone number or a 5-6 digit SMS short code.\nA contact may have multiple endpoints (e.g., mobile and work numbers), and the user\nor system must select the appropriate one for message delivery.\n\nUses extra='ignore' because this model receives data from the Contacts service\nwhich may include additional fields (is_primary, etc.) that messages doesn't need.\nThis ensures upstream model changes never break the messages service.",
+          "type": "object",
+          "properties": {
+            "endpoint_type": {
+              "description": "Type of communication endpoint. Must be 'PHONE_NUMBER' for SMS/MMS messages.",
+              "type": "string",
+              "const": "PHONE_NUMBER",
+              "title": "Endpoint Type"
+            },
+            "endpoint_value": {
+              "description": "The actual contact value for this endpoint. Accepts a 5-6 digit SMS short code with an optional '+' prefix or a 7-15 digit phone number with an optional '+' prefix (e.g., '32522', '+22000', or '+14155552671'). Common phone-number separators are accepted.",
+              "type": "string",
+              "minLength": 1,
+              "title": "Endpoint Value"
+            },
+            "endpoint_label": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Human-readable label describing this endpoint's purpose or context, such as 'mobile', 'home', 'work', or 'office'. Helps users distinguish between multiple endpoints for the same contact. Optional field.",
+              "title": "Endpoint Label"
+            }
+          },
+          "required": [
+            "endpoint_type",
+            "endpoint_value"
+          ],
+          "title": "ContactEndpoint"
+        },
+        "MediaAttachment": {
+          "description": "Metadata describing a media file (image, video, etc.) attached to a message.\n\nThis model contains the metadata needed to identify and retrieve media content\nattached to SMS/MMS messages. The actual media file is stored separately (in cloud\nstorage, user's device, etc.), and this metadata provides the reference to locate it.\n\nCurrently only IMAGE media is supported for MMS messages. The media_id serves as the\nunique identifier to fetch the actual image data, while the source indicates where\nthe media originated (user upload, AI generation, Gridwell Photos, etc.).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "media_id": {
+              "description": "Unique identifier for this media file. Used to retrieve the actual media content from storage systems. Format is typically a UUID or service-specific ID like 'img_abc123' or 'photo_xyz789'. Required field.",
+              "type": "string",
+              "minLength": 1,
+              "title": "Media Id"
+            },
+            "media_type": {
+              "$ref": "#/$defs/MediaType",
+              "description": "Type of media content. Currently only 'IMAGE' is supported for MMS messages with photos. Future versions may support VIDEO, AUDIO, or DOCUMENT types for rich messaging."
+            },
+            "source": {
+              "$ref": "#/$defs/MediaSource",
+              "description": "Origin system or method through which this media was obtained. Options: 'IMAGE_RETRIEVAL' (fetched from URL), 'IMAGE_GENERATION' (created by AI like DALL-E), 'IMAGE_UPLOAD' (user uploaded from device), 'GRIDWELL_PHOTO' (selected from Gridwell Photos library). This helps track media provenance and apply appropriate handling."
+            }
+          },
+          "required": [
+            "media_id",
+            "media_type",
+            "source"
+          ],
+          "title": "MediaAttachment"
+        },
+        "MediaSource": {
+          "description": "Source systems from which media attachments originate.\n\n- IMAGE_RETRIEVAL: Media fetched from a URL or external source by the system\n- IMAGE_GENERATION: Media created by image generation\n- IMAGE_UPLOAD: Media uploaded directly by the user from their device\n- GRIDWELL_PHOTO: Media selected from the user's Gridwell Photos library",
+          "type": "string",
+          "enum": [
+            "IMAGE_RETRIEVAL",
+            "IMAGE_GENERATION",
+            "IMAGE_UPLOAD",
+            "GRIDWELL_PHOTO"
+          ],
+          "title": "MediaSource"
+        },
+        "MediaType": {
+          "description": "Media types supported for message attachments.\n\nCurrently only IMAGE type is supported.",
+          "type": "string",
+          "enum": [
+            "IMAGE"
+          ],
+          "title": "MediaType"
+        },
+        "SingleEndpointMessageRecipient": {
+          "description": "Variant of ``MessageRecipient`` constrained to exactly one contact endpoint.\n\nUsed by endpoints that operate on a single recipient with a single phone\nnumber (``send_chat_message``, ``ask_for_message_body``). The runtime\n\"exactly one\" constraint is also enforced by the request models'\n``validate_recipient_has_one_endpoint`` field validators (which produce a\ndomain-specific ``InvalidRecipientError`` for the >1 case); this subclass\nadditionally annotates the generated JSON schema with ``maxItems: 1`` so\nthe Pydantic-generated schema matches the toolspec declared on these\nendpoints.",
+          "type": "object",
+          "properties": {
+            "contact_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Unique identifier linking this recipient to their full contact record in the Contacts API. This ID allows lookup of additional contact information like full address, company, notes, etc. May be None for ad-hoc recipients not in the contact database.",
+              "title": "Contact Id"
+            },
+            "contact_name": {
+              "description": "Display name for the contact, used in the message UI and conversation list. Required field. Examples: 'John Smith', 'Dr. Jane Doe', 'Acme Corp Support'.",
+              "type": "string",
+              "minLength": 1,
+              "title": "Contact Name"
+            },
+            "contact_endpoints": {
+              "description": "List with exactly one PHONE_NUMBER endpoint containing a 5-6 digit SMS short code or a valid 7-15 digit phone number; either may use an optional '+' prefix.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ContactEndpoint"
+              },
+              "maxItems": 1,
+              "minItems": 1,
+              "title": "Contact Endpoints"
+            },
+            "contact_photo_url": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "URL to the contact's profile photo or avatar image. Must be a valid HTTP/HTTPS URL when provided (e.g., 'https://example.com/photo.jpg'). Displayed in the message UI to help visually identify the contact Optional field - if not provided, UI will show a default avatar or initials.",
+              "title": "Contact Photo Url"
+            }
+          },
+          "required": [
+            "contact_name",
+            "contact_endpoints"
+          ],
+          "title": "SingleEndpointMessageRecipient"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "recipient": {
+          "$ref": "#/$defs/SingleEndpointMessageRecipient",
+          "description": "Recipient object containing contact information and exactly one phone number endpoint for message delivery. Must include contact_name and contact_endpoints with a single PHONE_NUMBER entry (7-15 digits, optional '+' prefix)."
+        },
+        "message_body": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The text message content to send to the recipient. Optional if media_attachments are provided, but at least one of message_body or media_attachments must be non-empty. Should use correct grammar, capitalization, and punctuation. If the message body contains a list of items, format it as a bulleted list with asterisks.",
+          "title": "Message Body"
+        },
+        "media_attachments": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/MediaAttachment"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Metadata associated with media payload. Currently only supports images. Each attachment must include media_id, media_type (IMAGE), and source (IMAGE_RETRIEVAL, IMAGE_GENERATION, IMAGE_UPLOAD, or GRIDWELL_PHOTO).",
+          "title": "Media Attachments"
+        },
+        "recipient_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Legacy parameter: recipient's display name. Validated for backward compatibility but not used in message processing. Optional field.",
+          "title": "Recipient Name"
+        },
+        "recipient_phone_number": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Legacy parameter: recipient's phone number (7-15 digits, optional '+' prefix, e.g., '+14155552671' or '14155552671'). Validated for backward compatibility but not used in message routing. Optional field.",
+          "title": "Recipient Phone Number"
+        },
+        "recipient_photo_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Legacy parameter: URL to recipient's profile photo. Must be a valid HTTP/HTTPS URL when provided (e.g., 'https://example.com/photo.jpg'). Validated for backward compatibility but not used in message processing. Optional field.",
+          "title": "Recipient Photo Url"
+        }
+      },
+      "required": [
+        "recipient"
+      ],
+      "title": "SendChatMessageRequest"
+    },
+    "response_json_schema": {
+      "description": "Response model for send_chat_message operation indicating successful message delivery.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "description": "Status of the operation. Always 'success' when message is successfully sent to the carrier network.",
+          "type": "string",
+          "const": "success",
+          "title": "Status"
+        },
+        "sent_message_id": {
+          "description": "Unique identifier for the sent message (e.g., 'msg_1234567890'). This ID can be used to track the message status or reference it in future operations.",
+          "type": "string",
+          "minLength": 1,
+          "title": "Sent Message Id"
+        },
+        "emitted_action_count": {
+          "description": "Number of action records emitted for audit and tracking purposes. Always 1 for successful send operations.",
+          "type": "integer",
+          "minimum": 0,
+          "title": "Emitted Action Count"
+        },
+        "action_card_content_passthrough": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "UI content or card data to display.",
+          "title": "Action Card Content Passthrough"
+        }
+      },
+      "required": [
+        "status",
+        "sent_message_id",
+        "emitted_action_count"
+      ],
+      "title": "SendChatMessageResponse"
+    }
+  },
+  {
+    "name": "show_message_recipient_choices",
+    "description": "Display potential recipients in a card for user selection.\n\nThis method displays a list of one or more recipients that the user can choose\nto send a message to. It is used when there are multiple recipients or when\na single recipient has multiple endpoints, requiring user clarification.\n\nReturns a response with the validated recipient choices and message body in\naction_card_content_passthrough.",
+    "parameters_json_schema": {
+      "description": "Request model for displaying recipient selection choices to the user.\n\nThis model validates the recipients list and optional message body. At least one\nrecipient must be provided. Message body is optional and will prompt user after selection if not provided.",
+      "type": "object",
+      "$defs": {
+        "ContactEndpoint": {
+          "description": "A single communication endpoint (phone number, email, etc.) for contacting a recipient.\n\nEndpoints represent the specific channel through which a message can be delivered.\nFor SMS/MMS messaging, this is a phone number or a 5-6 digit SMS short code.\nA contact may have multiple endpoints (e.g., mobile and work numbers), and the user\nor system must select the appropriate one for message delivery.\n\nUses extra='ignore' because this model receives data from the Contacts service\nwhich may include additional fields (is_primary, etc.) that messages doesn't need.\nThis ensures upstream model changes never break the messages service.",
+          "type": "object",
+          "properties": {
+            "endpoint_type": {
+              "description": "Type of communication endpoint. Must be 'PHONE_NUMBER' for SMS/MMS messages.",
+              "type": "string",
+              "const": "PHONE_NUMBER",
+              "title": "Endpoint Type"
+            },
+            "endpoint_value": {
+              "description": "The actual contact value for this endpoint. Accepts a 5-6 digit SMS short code with an optional '+' prefix or a 7-15 digit phone number with an optional '+' prefix (e.g., '32522', '+22000', or '+14155552671'). Common phone-number separators are accepted.",
+              "type": "string",
+              "minLength": 1,
+              "title": "Endpoint Value"
+            },
+            "endpoint_label": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Human-readable label describing this endpoint's purpose or context, such as 'mobile', 'home', 'work', or 'office'. Helps users distinguish between multiple endpoints for the same contact. Optional field.",
+              "title": "Endpoint Label"
+            }
+          },
+          "required": [
+            "endpoint_type",
+            "endpoint_value"
+          ],
+          "title": "ContactEndpoint"
+        },
+        "MessageRecipient": {
+          "description": "Contact information for a message recipient.\n\nThis model represents a person or entity that can receive messages. It contains\nthe contact's identifying information and one or more communication endpoints\n(typically phone numbers) through which messages can be delivered. This structure\nis used both for validating API requests and storing contact data in the database.\n\nWhen sending a message, if the recipient has multiple endpoints, the system or user\nmust select exactly one endpoint for delivery. The contact_id links this recipient\nto the full contact record in the Contacts API.\n\nUses extra='ignore' because this model receives data from the Contacts service\n(PhoneContact) which includes additional fields (recipient_type, address, distance,\nconfidence_level, etc.) that messages doesn't need. This ensures upstream model\nchanges never break the messages service.",
+          "type": "object",
+          "properties": {
+            "contact_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Unique identifier linking this recipient to their full contact record in the Contacts API. This ID allows lookup of additional contact information like full address, company, notes, etc. May be None for ad-hoc recipients not in the contact database.",
+              "title": "Contact Id"
+            },
+            "contact_name": {
+              "description": "Display name for the contact, used in the message UI and conversation list. Required field. Examples: 'John Smith', 'Dr. Jane Doe', 'Acme Corp Support'.",
+              "type": "string",
+              "minLength": 1,
+              "title": "Contact Name"
+            },
+            "contact_endpoints": {
+              "description": "List of communication endpoints (phone numbers, emails, etc.) for reaching this contact. Must contain at least one endpoint. For sending messages, exactly one endpoint must be selected from this list. Multiple endpoints are common when a contact has both mobile and work numbers.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ContactEndpoint"
+              },
+              "minItems": 1,
+              "title": "Contact Endpoints"
+            },
+            "contact_photo_url": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "URL to the contact's profile photo or avatar image. Must be a valid HTTP/HTTPS URL when provided (e.g., 'https://example.com/photo.jpg'). Displayed in the message UI to help visually identify the contact Optional field - if not provided, UI will show a default avatar or initials.",
+              "title": "Contact Photo Url"
+            }
+          },
+          "required": [
+            "contact_name",
+            "contact_endpoints"
+          ],
+          "title": "MessageRecipient"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "recipients": {
+          "description": "List of potential recipient objects matching user's search criteria. User can select one or more to send message to. Must contain at least one recipient.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MessageRecipient"
+          },
+          "minItems": 1,
+          "title": "Recipients"
+        },
+        "message_body": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional pre-filled message content. If None or empty, user will be prompted for message body after selecting a recipient.",
+          "title": "Message Body"
+        }
+      },
+      "required": [
+        "recipients"
+      ],
+      "title": "ShowMessageRecipientChoicesRequest"
+    },
+    "response_json_schema": {
+      "description": "Response model for show_message_recipient_choices operation presenting recipient options to user.",
+      "type": "object",
+      "$defs": {
+        "SerializedContactEndpoint": {
+          "description": "Structure of a serialized ContactEndpoint from model_dump().",
+          "type": "object",
+          "properties": {
+            "endpoint_type": {
+              "const": "PHONE_NUMBER",
+              "title": "Endpoint Type",
+              "type": "string"
+            },
+            "endpoint_value": {
+              "title": "Endpoint Value",
+              "type": "string"
+            },
+            "endpoint_label": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Endpoint Label"
+            }
+          },
+          "required": [
+            "endpoint_type",
+            "endpoint_value"
+          ],
+          "title": "SerializedContactEndpoint"
+        },
+        "SerializedRecipient": {
+          "description": "Structure of a serialized MessageRecipient from model_dump().",
+          "type": "object",
+          "properties": {
+            "contact_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Contact Id"
+            },
+            "contact_name": {
+              "title": "Contact Name",
+              "type": "string"
+            },
+            "contact_endpoints": {
+              "items": {
+                "$ref": "#/$defs/SerializedContactEndpoint"
+              },
+              "title": "Contact Endpoints",
+              "type": "array"
+            },
+            "contact_photo_url": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Contact Photo Url"
+            }
+          },
+          "required": [
+            "contact_name",
+            "contact_endpoints"
+          ],
+          "title": "SerializedRecipient"
+        },
+        "ShowRecipientChoicesResult": {
+          "description": "Return type for validate_show_recipient_choices.",
+          "type": "object",
+          "properties": {
+            "recipients": {
+              "items": {
+                "$ref": "#/$defs/SerializedRecipient"
+              },
+              "title": "Recipients",
+              "type": "array"
+            },
+            "message_body": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Message Body"
+            }
+          },
+          "required": [
+            "recipients"
+          ],
+          "title": "ShowRecipientChoicesResult"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "description": "Status of the operation. Always 'choices_displayed' indicating recipient selection card was shown to user.",
+          "type": "string",
+          "const": "choices_displayed",
+          "title": "Status"
+        },
+        "sent_message_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Unique message identifier.",
+          "title": "Sent Message Id"
+        },
+        "emitted_action_count": {
+          "description": "Number of action records emitted. Always 0 for display operations.",
+          "type": "integer",
+          "minimum": 0,
+          "title": "Emitted Action Count"
+        },
+        "action_card_content_passthrough": {
+          "$ref": "#/$defs/ShowRecipientChoicesResult",
+          "description": "Data structure containing the list of recipient choices and optional pre-filled message body. Contains 'recipients' (list of recipient dicts) and 'message_body' (optional string)."
+        }
+      },
+      "required": [
+        "status",
+        "emitted_action_count",
+        "action_card_content_passthrough"
+      ],
+      "title": "ShowMessageRecipientChoicesResponse"
+    }
+  },
+  {
+    "name": "show_message_recipient_not_found_or_specified",
+    "description": "Inform the user that the message recipient is not found or not specified.\n\nThis method is used to inform the user that the message recipient is not found\nor not specified. It is invoked when there are no contacts returned from contact\nsearch or when the user has not specified a contact name in the query.\n\nThe contact_name and message_body parameters are retained in the FCD for compliance with the OpenAPI spec.\nThese parameters are not used in any processing logic.",
+    "parameters_json_schema": {
+      "description": "Request model for notifying user that message recipient is not found or not specified.\n\nThis model validates optional contact_name and message_body parameters.\nBoth parameters are optional and used only for context in the notification.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contact_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The recipient name that was searched for. May be None if no name was provided in the search.",
+          "title": "Contact Name"
+        },
+        "message_body": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The text message content to send to the recipient. May be None if user has not specified this yet.",
+          "title": "Message Body"
+        }
+      },
+      "title": "ShowMessageRecipientNotFoundOrSpecifiedRequest"
+    },
+    "response_json_schema": {
+      "description": "Response model for show_message_recipient_not_found_or_specified operation notifying user of missing recipient.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "description": "Status of the operation. Always 'recipient_not_found' indicating no matching recipient was found or user didn't specify one.",
+          "type": "string",
+          "const": "recipient_not_found",
+          "title": "Status"
+        },
+        "sent_message_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Unique message identifier.",
+          "title": "Sent Message Id"
+        },
+        "emitted_action_count": {
+          "description": "Number of action records emitted. Always 0 for notification operations.",
+          "type": "integer",
+          "minimum": 0,
+          "title": "Emitted Action Count"
+        },
+        "action_card_content_passthrough": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "UI content or card data.",
+          "title": "Action Card Content Passthrough"
+        }
+      },
+      "required": [
+        "status",
+        "emitted_action_count"
+      ],
+      "title": "ShowMessageRecipientNotFoundOrSpecifiedResponse"
+    }
+  }
+]

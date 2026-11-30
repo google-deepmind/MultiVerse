@@ -1,0 +1,234 @@
+{
+  "users": {
+    "me": {
+      "about": {
+        "kind": "drive#about",
+        "storageQuota": {
+          "limit": "107374182400",
+          "usageInDrive": "21474836480",
+          "usageInDriveTrash": "1073741824",
+          "usage": "22548578304"
+        },
+        "driveThemes": [],
+        "canCreateDrives": true,
+        "importFormats": {
+          "application/vnd.ms-excel": [
+            "application/vnd.gridwell-apps.spreadsheet"
+          ]
+        },
+        "exportFormats": {
+          "application/vnd.gridwell-apps.spreadsheet": [
+            "application/pdf",
+            "application/vnd.ms-excel"
+          ]
+        },
+        "appInstalled": true,
+        "user": {
+          "displayName": "John Doe",
+          "kind": "drive#user",
+          "me": true,
+          "permissionId": "user-1234",
+          "emailAddress": "john.doe@gridwellmail.com"
+        },
+        "folderColorPalette": "#FF0000, #00FF00, #0000FF",
+        "maxImportSizes": {
+          "application/vnd.ms-excel": "10485760"
+        },
+        "maxUploadSize": "52428800"
+      },
+      "files": {
+        "spreadsheet_1": {
+          "id": "spreadsheet_1",
+          "driveId": "",
+          "name": "Project Plan (Spreadsheet)",
+          "mimeType": "application/vnd.gridwell-apps.spreadsheet",
+          "createdTime": "2025-03-01T10:00:00Z",
+          "modifiedTime": "2025-03-10T10:00:00Z",
+          "parents": [
+            "drive-1"
+          ],
+          "owners": [
+            "john.doe@gridwellmail.com"
+          ],
+          "size": "0",
+          "trashed": false,
+          "starred": false,
+          "properties": {
+            "title": "Project Plan (Spreadsheet)",
+            "locale": "en_US",
+            "timeZone": "America/New_York"
+          },
+          "sheets": [
+            {
+              "properties": {
+                "sheetId": 1,
+                "title": "Overview",
+                "index": 0,
+                "sheetType": "GRID",
+                "gridProperties": {
+                  "rowCount": 100,
+                  "columnCount": 20
+                }
+              }
+            },
+            {
+              "properties": {
+                "sheetId": 2,
+                "title": "Tasks",
+                "index": 1,
+                "sheetType": "GRID",
+                "gridProperties": {
+                  "rowCount": 200,
+                  "columnCount": 10
+                }
+              }
+            }
+          ],
+          "data": {
+            "Overview!A1:E10": [
+              [
+                "Task 1",
+                "In Progress"
+              ],
+              [
+                "Task 2",
+                "Done"
+              ]
+            ]
+          },
+          "permissions": [
+            {
+              "id": "permission-3",
+              "role": "owner",
+              "type": "user",
+              "emailAddress": "john.doe@gridwellmail.com"
+            }
+          ]
+        },
+        "spreadsheet_2": {
+          "id": "spreadsheet_2",
+          "driveId": "drive-1",
+          "name": "Team Roster",
+          "mimeType": "application/vnd.gridwell-apps.spreadsheet",
+          "createdTime": "2025-03-02T12:00:00Z",
+          "modifiedTime": "2025-03-10T12:00:00Z",
+          "parents": [
+            "drive-1"
+          ],
+          "owners": [
+            "john.doe@gridwellmail.com"
+          ],
+          "size": "0",
+          "trashed": false,
+          "starred": false,
+          "properties": {
+            "title": "Team Roster",
+            "locale": "en_GB",
+            "timeZone": "Europe/London"
+          },
+          "sheets": [
+            {
+              "properties": {
+                "sheetId": 3,
+                "title": "Roster",
+                "index": 0,
+                "sheetType": "GRID",
+                "gridProperties": {
+                  "rowCount": 50,
+                  "columnCount": 5
+                }
+              }
+            }
+          ],
+          "data": {
+            "Roster!A1:C2": [
+              [
+                "Alice"
+              ],
+              [
+                "Bob"
+              ]
+            ]
+          },
+          "permissions": [
+            {
+              "id": "permission-4",
+              "role": "owner",
+              "type": "user",
+              "emailAddress": "john.doe@gridwellmail.com"
+            }
+          ]
+        }
+      },
+      "drives": {
+        "drive-1": {
+          "id": "drive-1",
+          "name": "Marketing Team Drive",
+          "kind": "drive#drive",
+          "createdTime": "2024-12-15T09:00:00Z"
+        }
+      },
+      "comments": {
+        "comment-1": {
+          "id": "comment-1",
+          "fileId": "spreadsheet_2", 
+          "content": "Please review this section.",
+          "author": {
+            "displayName": "Alice Smith",
+            "emailAddress": "asmith2000@gridwellmail.com"
+          },
+          "createdTime": "2025-03-09T14:00:00Z"
+        }
+      },
+      "replies": {
+        "reply-1": {
+          "id": "reply-1",
+          "commentId": "comment-1",
+          "fileId": "spreadsheet_2", 
+          "content": "Looks good to me!",
+          "author": {
+            "displayName": "John Doe",
+            "emailAddress": "john.doe@gridwellmail.com"
+          },
+          "createdTime": "2025-03-10T11:00:00Z"
+        }
+      },
+      "labels": {
+        "label-1": {
+          "id": "label-1",
+          "kind": "drive#label",
+          "revisionId": "rev-1",
+          "fields": {}
+        },
+        "label-2": {
+          "id": "label-2",
+          "kind": "drive#label",
+          "revisionId": "rev-2",
+          "fields": {}
+        }
+      },
+      "accessproposals": {
+        "proposal-1": {
+          "id": "proposal-1",
+          "fileId": "spreadsheet_2", 
+          "role": "reader",
+          "state": "pending",
+          "requester": {
+            "displayName": "Michael Brown",
+            "emailAddress": "michael.brown@outlook.com"
+          },
+          "createdTime": "2025-03-11T09:00:00Z"
+        }
+      },
+      "counters": {
+        "file": 2,
+        "drive": 1,
+        "comment": 1,
+        "reply": 1,
+        "label": 2,
+        "accessproposal": 1,
+        "revision": 0
+      }
+    }
+  }
+}

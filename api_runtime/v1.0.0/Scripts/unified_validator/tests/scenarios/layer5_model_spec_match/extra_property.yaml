@@ -1,0 +1,2561 @@
+# =============================================================================
+# Layer 5: Model-Spec Match - EXTRA_PROPERTY Scenarios
+# =============================================================================
+#
+# Tests for properties that exist in the spec but NOT in the Pydantic model.
+# The API accepts/returns fields that the model doesn't know about.
+#
+# Impact:
+# - Input models: API accepts data the model can't provide
+# - Output models: API returns data the model ignores/drops
+#
+# Common causes:
+# - Model not updated after API changes
+# - Selective model implementation (ignoring optional fields)
+# - API version differences
+# =============================================================================
+
+scenarios:
+
+# =============================================================================
+# BASIC EXTRA PROPERTY - INPUT MODELS
+# =============================================================================
+
+- id: l5_extra_property_single_field_input
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: EXTRA_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    Spec has a single field not present in model.
+    API accepts a parameter the model doesn't expose.
+  focus: |
+    Pattern: API evolved but model wasn't updated
+    
+    Spec added 'format' parameter but model doesn't have it.
+    Users can't access this API capability through the model.
+  service: test_service
+  function_name: export_data
+  model_type: input
+  model_definition: |
+    class ExportDataInput(BaseModel):
+        data_id: str
+        # Missing 'format' field that spec defines
+  spec_schema:
+    name: export_data
+    description: Export data in various formats
+    parameters:
+      type: object
+      properties:
+        data_id:
+          type: string
+          description: Data ID to export
+        format:
+          type: string
+          description: Export format
+          enum:
+            - json
+            - csv
+            - xml
+          default: json
+      required:
+        - data_id
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: format
+      model_value: null
+      spec_value: "string (enum)"
+      message_contains: in spec but not in model
+
+- id: l5_extra_property_multiple_fields
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: EXTRA_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    Spec has multiple fields not present in model.
+    Model is significantly incomplete.
+  focus: |
+    Pattern: Incomplete model implementation
+    
+    Spec defines filters, sorting, and pagination but
+    model only has basic query parameter.
+  service: test_service
+  function_name: search_items
+  model_type: input
+  model_definition: |
+    class SearchItemsInput(BaseModel):
+        query: str
+        # Missing: filters, sort_by, sort_order, page, page_size
+  spec_schema:
+    name: search_items
+    description: Search items with filters and pagination
+    parameters:
+      type: object
+      properties:
+        query:
+          type: string
+          description: Search query
+        filters:
+          type: object
+          description: Filter criteria
+          properties:
+            status:
+              type: string
+            category:
+              type: string
+          required: []
+        sort_by:
+          type: string
+          description: Sort field
+        sort_order:
+          type: string
+          description: Sort direction
+          enum:
+            - asc
+            - desc
+        page:
+          type: integer
+          description: Page number
+          default: 1
+        page_size:
+          type: integer
+          description: Items per page
+          default: 20
+      required:
+        - query
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: filters
+    - issue_type: EXTRA_PROPERTY
+      property_path: sort_by
+    - issue_type: EXTRA_PROPERTY
+      property_path: sort_order
+    - issue_type: EXTRA_PROPERTY
+      property_path: page
+    - issue_type: EXTRA_PROPERTY
+      property_path: page_size
+
+# =============================================================================
+# EXTRA PROPERTY - OUTPUT MODELS
+# =============================================================================
+
+- id: l5_extra_property_output_model
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: EXTRA_PROPERTY
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Output spec returns fields the model doesn't capture.
+    Data is returned but lost during model parsing.
+  focus: |
+    Pattern: Data loss in output model
+    
+    API returns metadata fields but model ignores them.
+    Information is lost when parsing response.
+  service: test_service
+  function_name: get_document
+  model_type: output
+  model_definition: |
+    class GetDocumentOutput(BaseModel):
+        id: str
+        title: str
+        content: str
+        # Missing: created_at, updated_at, author, version
+  spec_schema:
+    name: get_document
+    description: Get document details
+    response:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Document ID
+        title:
+          type: string
+          description: Document title
+        content:
+          type: string
+          description: Document content
+        created_at:
+          type: string
+          description: Creation timestamp
+        updated_at:
+          type: string
+          description: Last update timestamp
+        author:
+          type: string
+          description: Author ID
+        version:
+          type: integer
+          description: Document version
+      required:
+        - id
+        - title
+        - content
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: created_at
+    - issue_type: EXTRA_PROPERTY
+      property_path: updated_at
+    - issue_type: EXTRA_PROPERTY
+      property_path: author
+    - issue_type: EXTRA_PROPERTY
+      property_path: version
+
+- id: l5_extra_property_output_required_field
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: EXTRA_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    Output spec has REQUIRED field not in model.
+    Critical data is returned but not captured.
+  focus: |
+    Pattern: Missing required output field
+    
+    API always returns 'status' but model doesn't have it.
+    Important information is always lost.
+  service: test_service
+  function_name: get_job_status
+  model_type: output
+  model_definition: |
+    class GetJobStatusOutput(BaseModel):
+        job_id: str
+        progress: int
+        # Missing required 'status' field
+  spec_schema:
+    name: get_job_status
+    description: Get job status
+    response:
+      type: object
+      properties:
+        job_id:
+          type: string
+          description: Job ID
+        progress:
+          type: integer
+          description: Progress percentage
+        status:
+          type: string
+          description: Job status
+          enum:
+            - pending
+            - running
+            - completed
+            - failed
+      required:
+        - job_id
+        - progress
+        - status
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: status
+      message_contains: required field in spec
+
+# =============================================================================
+# NESTED EXTRA PROPERTIES
+# =============================================================================
+
+- id: l5_extra_property_nested_field
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: EXTRA_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Nested object in spec has fields not in model.
+    Deep property missing in model.
+  focus: |
+    Pattern: Incomplete nested object model
+    
+    Spec's address has postal_code and country but
+    model only has street and city.
+  service: test_service
+  function_name: get_location
+  model_type: output
+  model_definition: |
+    class AddressModel(BaseModel):
+        street: str
+        city: str
+        # Missing: postal_code, country
+    
+    class GetLocationOutput(BaseModel):
+        name: str
+        address: AddressModel
+  spec_schema:
+    name: get_location
+    description: Get location details
+    response:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Location name
+        address:
+          type: object
+          description: Address
+          properties:
+            street:
+              type: string
+              description: Street address
+            city:
+              type: string
+              description: City
+            postal_code:
+              type: string
+              description: Postal/ZIP code
+            country:
+              type: string
+              description: Country code
+          required:
+            - street
+            - city
+      required:
+        - name
+        - address
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: address.postal_code
+    - issue_type: EXTRA_PROPERTY
+      property_path: address.country
+
+- id: l5_extra_property_entire_nested_object
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: EXTRA_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    Entire nested object in spec is missing from model.
+    Model is missing a whole sub-structure.
+  focus: |
+    Pattern: Missing entire nested structure
+    
+    Spec has 'permissions' object but model doesn't
+    have it at all. All permission data lost.
+  service: test_service
+  function_name: get_file
+  model_type: output
+  model_definition: |
+    class GetFileOutput(BaseModel):
+        id: str
+        name: str
+        size: int
+        # Missing entire 'permissions' object
+  spec_schema:
+    name: get_file
+    description: Get file details
+    response:
+      type: object
+      properties:
+        id:
+          type: string
+          description: File ID
+        name:
+          type: string
+          description: File name
+        size:
+          type: integer
+          description: File size in bytes
+        permissions:
+          type: object
+          description: File permissions
+          properties:
+            owner:
+              type: string
+            can_read:
+              type: array
+              items:
+                type: string
+            can_write:
+              type: array
+              items:
+                type: string
+          required:
+            - owner
+      required:
+        - id
+        - name
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: permissions
+
+# =============================================================================
+# ARRAY ITEM EXTRA PROPERTIES
+# =============================================================================
+
+- id: l5_extra_property_array_item_field
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: EXTRA_PROPERTY
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Array item objects in spec have fields not in model.
+    Each array element loses data.
+  focus: |
+    Pattern: Incomplete array item model
+    
+    Each task item has 'priority' and 'tags' but
+    model only captures title and status.
+  service: test_service
+  function_name: list_tasks
+  model_type: output
+  model_definition: |
+    class TaskModel(BaseModel):
+        id: str
+        title: str
+        status: str
+        # Missing: priority, tags, due_date
+    
+    class ListTasksOutput(BaseModel):
+        tasks: List[TaskModel]
+  spec_schema:
+    name: list_tasks
+    description: List all tasks
+    response:
+      type: object
+      properties:
+        tasks:
+          type: array
+          description: Task list
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              title:
+                type: string
+              status:
+                type: string
+              priority:
+                type: integer
+              tags:
+                type: array
+                items:
+                  type: string
+              due_date:
+                type: string
+            required:
+              - id
+              - title
+      required:
+        - tasks
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: tasks[].priority
+    - issue_type: EXTRA_PROPERTY
+      property_path: tasks[].tags
+    - issue_type: EXTRA_PROPERTY
+      property_path: tasks[].due_date
+
+# =============================================================================
+# OPTIONAL VS REQUIRED CONTEXT
+# =============================================================================
+
+- id: l5_extra_property_optional_in_spec
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: EXTRA_PROPERTY
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    Spec has optional fields not in model.
+    Less severe since fields are optional.
+  focus: |
+    Pattern: Ignoring optional API features
+    
+    Spec has optional 'dry_run' and 'notify' parameters
+    but model doesn't expose them. API features unavailable.
+  service: test_service
+  function_name: delete_resource
+  model_type: input
+  model_definition: |
+    class DeleteResourceInput(BaseModel):
+        resource_id: str
+        # Missing optional: dry_run, notify
+  spec_schema:
+    name: delete_resource
+    description: Delete a resource
+    parameters:
+      type: object
+      properties:
+        resource_id:
+          type: string
+          description: Resource ID
+        dry_run:
+          type: boolean
+          description: Preview deletion without executing
+          default: false
+        notify:
+          type: boolean
+          description: Send notification after deletion
+          default: true
+      required:
+        - resource_id
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: dry_run
+      severity: warning
+    - issue_type: EXTRA_PROPERTY
+      property_path: notify
+      severity: warning
+
+# =============================================================================
+# REAL-WORLD SERVICE EXAMPLES
+# =============================================================================
+
+- id: l5_extra_property_gridwell_mail_headers
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: EXTRA_PROPERTY
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    GridwellMail-like example where model misses header fields.
+  focus: |
+    Real-world: Incomplete message model
+    
+    GridwellMail messages have many header fields that a
+    simplified model might not capture.
+  service: gridwell_mail
+  function_name: get_message
+  model_type: output
+  model_definition: |
+    class MessageOutput(BaseModel):
+        id: str
+        thread_id: str
+        subject: str
+        body: str
+        # Missing: from, to, cc, bcc, date, headers, attachments
+  spec_schema:
+    name: get_message
+    description: Get GridwellMail message
+    response:
+      type: object
+      properties:
+        id:
+          type: string
+        thread_id:
+          type: string
+        subject:
+          type: string
+        body:
+          type: string
+        from_address:
+          type: string
+        to_addresses:
+          type: array
+          items:
+            type: string
+        cc_addresses:
+          type: array
+          items:
+            type: string
+        date:
+          type: string
+        headers:
+          type: object
+          additionalProperties: true
+      required:
+        - id
+        - thread_id
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: from_address
+    - issue_type: EXTRA_PROPERTY
+      property_path: to_addresses
+    - issue_type: EXTRA_PROPERTY
+      property_path: cc_addresses
+    - issue_type: EXTRA_PROPERTY
+      property_path: date
+    - issue_type: EXTRA_PROPERTY
+      property_path: headers
+
+- id: l5_extra_property_zira_fields
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: EXTRA_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    ZIRA-like example where model misses custom fields.
+  focus: |
+    Real-world: ZIRA custom fields not in model
+    
+    ZIRA issues have many fields. Model might miss
+    project-specific or custom fields.
+  service: zira
+  function_name: get_issue
+  model_type: output
+  model_definition: |
+    class IssueOutput(BaseModel):
+        key: str
+        summary: str
+        description: str
+        status: str
+        # Missing: priority, assignee, reporter, created, updated, custom_fields
+  spec_schema:
+    name: get_issue
+    description: Get ZIRA issue
+    response:
+      type: object
+      properties:
+        key:
+          type: string
+        summary:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+        priority:
+          type: string
+        assignee:
+          type: object
+          properties:
+            name:
+              type: string
+            email:
+              type: string
+          required: []
+        reporter:
+          type: object
+          properties:
+            name:
+              type: string
+          required: []
+        created:
+          type: string
+        updated:
+          type: string
+      required:
+        - key
+        - summary
+        - status
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: priority
+    - issue_type: EXTRA_PROPERTY
+      property_path: assignee
+    - issue_type: EXTRA_PROPERTY
+      property_path: reporter
+    - issue_type: EXTRA_PROPERTY
+      property_path: created
+    - issue_type: EXTRA_PROPERTY
+      property_path: updated
+
+# =============================================================================
+# EXTRA PROPERTY IN UNION/ANYOF BRANCHES
+# =============================================================================
+
+- id: l5_extra_property_in_anyof_branch
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: EXTRA_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Spec anyOf branch has property that corresponding model Union branch
+    doesn't have. The spec expects more data than model can provide.
+  focus: |
+    Edge case: Extra property in specific Union branch
+    
+    Spec's 'premium' payment option expects 'rewards_id' field.
+    Model's PremiumPayment doesn't have 'rewards_id'.
+    
+    This is branch-specific - only affects one Union option.
+  service: test_service
+  function_name: process_payment
+  model_type: input
+  model_definition: |
+    class BasicPayment(BaseModel):
+        method: Literal["basic"] = "basic"
+        amount: float
+    
+    class PremiumPayment(BaseModel):
+        method: Literal["premium"] = "premium"
+        amount: float
+        card_id: str
+        # MISSING: rewards_id that spec expects for premium
+    
+    class ProcessPaymentInput(BaseModel):
+        payment: Union[BasicPayment, PremiumPayment]
+  spec_schema:
+    name: process_payment
+    description: Process payment
+    parameters:
+      type: object
+      properties:
+        payment:
+          anyOf:
+            - type: object
+              properties:
+                method:
+                  const: basic
+                amount:
+                  type: number
+              required:
+                - method
+                - amount
+            - type: object
+              properties:
+                method:
+                  const: premium
+                amount:
+                  type: number
+                card_id:
+                  type: string
+                rewards_id:
+                  type: string
+                  description: Rewards program ID for premium payments
+              required:
+                - method
+                - amount
+                - card_id
+          description: Payment details
+      required:
+        - payment
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: payment.rewards_id
+      message_contains: in spec anyOf branch but not in model Union branch
+
+# =============================================================================
+# EXTRA PROPERTY WITH ADDITIONAL PROPERTIES
+# =============================================================================
+
+- id: l5_extra_property_additional_properties_true
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: EXTRA_PROPERTY
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    Spec uses additionalProperties:true allowing arbitrary fields.
+    Model is strict and can't accept unknown fields.
+  focus: |
+    Pattern: Spec allows dynamic properties, model doesn't
+    
+    Spec's metadata field accepts any key-value pairs.
+    Model has fixed MetadataModel with specific fields only.
+    
+    API accepts {"custom_field": "value"} but model rejects it.
+  service: test_service
+  function_name: create_resource
+  model_type: input
+  model_definition: |
+    class MetadataModel(BaseModel):
+        name: str
+        version: str
+        # Model has fixed fields - can't accept arbitrary keys
+    
+    class CreateResourceInput(BaseModel):
+        id: str
+        metadata: MetadataModel
+  spec_schema:
+    name: create_resource
+    description: Create resource with metadata
+    parameters:
+      type: object
+      properties:
+        id:
+          type: string
+        metadata:
+          type: object
+          description: Resource metadata (extensible)
+          properties:
+            name:
+              type: string
+            version:
+              type: string
+          additionalProperties: true  # Allows any extra fields!
+          required:
+            - name
+      required:
+        - id
+        - metadata
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: metadata
+      message_contains: spec allows additionalProperties but model is strict
+
+- id: l5_extra_property_additional_properties_typed
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: EXTRA_PROPERTY
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    Spec uses typed additionalProperties (e.g., all values must be strings).
+    Model doesn't support this pattern.
+  focus: |
+    Pattern: Typed additional properties
+    
+    Spec allows arbitrary string keys with string values.
+    Model uses Dict but with Any values.
+  service: test_service
+  function_name: set_labels
+  model_type: input
+  model_definition: |
+    class SetLabelsInput(BaseModel):
+        resource_id: str
+        labels: Dict[str, Any]  # Model accepts any value type
+  spec_schema:
+    name: set_labels
+    description: Set resource labels
+    parameters:
+      type: object
+      properties:
+        resource_id:
+          type: string
+        labels:
+          type: object
+          description: Key-value labels
+          additionalProperties:
+            type: string  # Spec requires string values only!
+      required:
+        - resource_id
+        - labels
+  expected_result: fail
+  expected_issues:
+    - issue_type: TYPE_MISMATCH
+      property_path: labels
+      message_contains: additionalProperties type mismatch
+
+# =============================================================================
+# DEEPLY NESTED EXTRA PROPERTIES (3+ LEVELS)
+# =============================================================================
+
+- id: l5_extra_property_deeply_nested
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: EXTRA_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Extra property at 3+ nesting levels deep.
+    Tests that validator traverses deep structures.
+  focus: |
+    Pattern: Deep nesting property detection
+    
+    Missing property at: order.shipping.tracking.carrier_details.phone
+    4 levels deep - validator must traverse entire structure.
+  service: test_service
+  function_name: get_order
+  model_type: output
+  model_definition: |
+    class CarrierDetails(BaseModel):
+        name: str
+        code: str
+        # MISSING: phone, email, website
+    
+    class TrackingInfo(BaseModel):
+        number: str
+        status: str
+        carrier_details: CarrierDetails
+    
+    class ShippingInfo(BaseModel):
+        method: str
+        tracking: TrackingInfo
+    
+    class GetOrderOutput(BaseModel):
+        order_id: str
+        shipping: ShippingInfo
+  spec_schema:
+    name: get_order
+    description: Get order with shipping details
+    response:
+      type: object
+      properties:
+        order_id:
+          type: string
+        shipping:
+          type: object
+          properties:
+            method:
+              type: string
+            tracking:
+              type: object
+              properties:
+                number:
+                  type: string
+                status:
+                  type: string
+                carrier_details:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                    code:
+                      type: string
+                    phone:
+                      type: string
+                    email:
+                      type: string
+                    website:
+                      type: string
+                  required:
+                    - name
+                    - code
+              required:
+                - number
+          required:
+            - method
+      required:
+        - order_id
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: shipping.tracking.carrier_details.phone
+    - issue_type: EXTRA_PROPERTY
+      property_path: shipping.tracking.carrier_details.email
+    - issue_type: EXTRA_PROPERTY
+      property_path: shipping.tracking.carrier_details.website
+
+# =============================================================================
+# EXTRA ARRAY-TYPE PROPERTY
+# =============================================================================
+
+- id: l5_extra_property_array_type
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: EXTRA_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Spec has an array-type property that model doesn't have at all.
+    Entire array of data is lost.
+  focus: |
+    Pattern: Missing array property
+    
+    Spec returns 'attachments' array but model doesn't capture it.
+    All attachment data is completely lost.
+  service: test_service
+  function_name: get_message
+  model_type: output
+  model_definition: |
+    class GetMessageOutput(BaseModel):
+        id: str
+        subject: str
+        body: str
+        # MISSING: attachments array
+  spec_schema:
+    name: get_message
+    description: Get message with attachments
+    response:
+      type: object
+      properties:
+        id:
+          type: string
+        subject:
+          type: string
+        body:
+          type: string
+        attachments:
+          type: array
+          description: Message attachments
+          items:
+            type: object
+            properties:
+              filename:
+                type: string
+              size:
+                type: integer
+              mime_type:
+                type: string
+              url:
+                type: string
+            required:
+              - filename
+              - url
+      required:
+        - id
+        - subject
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: attachments
+      message_contains: array property in spec not in model
+
+# =============================================================================
+# EXTRA ENUM/CONSTRAINED PROPERTY
+# =============================================================================
+
+- id: l5_extra_property_enum_field
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: EXTRA_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Spec has an enum property that model doesn't have.
+    Model can't validate or pass enum values.
+  focus: |
+    Pattern: Missing enum property
+    
+    Spec has 'priority' enum field for input.
+    Model doesn't have it - can't set priority.
+  service: test_service
+  function_name: create_ticket
+  model_type: input
+  model_definition: |
+    class CreateTicketInput(BaseModel):
+        title: str
+        description: str
+        # MISSING: priority enum field
+  spec_schema:
+    name: create_ticket
+    description: Create support ticket
+    parameters:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        priority:
+          type: string
+          description: Ticket priority
+          enum:
+            - low
+            - medium
+            - high
+            - urgent
+          default: medium
+      required:
+        - title
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: priority
+      message_contains: enum property in spec not in model
+
+- id: l5_extra_property_constrained_field
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: EXTRA_PROPERTY
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Spec has a constrained field (min/max) that model doesn't have.
+    API accepts constrained values, model can't provide them.
+  focus: |
+    Pattern: Missing constrained property
+    
+    Spec has 'rating' with min:1, max:5.
+    Model doesn't have rating field at all.
+  service: test_service
+  function_name: submit_review
+  model_type: input
+  model_definition: |
+    class SubmitReviewInput(BaseModel):
+        product_id: str
+        comment: str
+        # MISSING: rating (1-5)
+  spec_schema:
+    name: submit_review
+    description: Submit product review
+    parameters:
+      type: object
+      properties:
+        product_id:
+          type: string
+        comment:
+          type: string
+        rating:
+          type: integer
+          description: Rating from 1 to 5
+          minimum: 1
+          maximum: 5
+      required:
+        - product_id
+        - rating
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: rating
+      message_contains: constrained property in spec not in model
+
+# =============================================================================
+# READ-ONLY / WRITE-ONLY PROPERTIES
+# =============================================================================
+
+- id: l5_extra_property_read_only
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: EXTRA_PROPERTY
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    Spec marks property as readOnly (output only).
+    Model doesn't capture this read-only data.
+  focus: |
+    Pattern: Missing read-only property
+    
+    Spec's 'created_by' is readOnly - set by server, returned in response.
+    Model doesn't capture this metadata.
+  service: test_service
+  function_name: get_document
+  model_type: output
+  model_definition: |
+    class GetDocumentOutput(BaseModel):
+        id: str
+        title: str
+        content: str
+        # MISSING: read-only fields
+  spec_schema:
+    name: get_document
+    description: Get document
+    response:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        content:
+          type: string
+        created_by:
+          type: string
+          description: User who created the document
+          readOnly: true
+        created_at:
+          type: string
+          description: Creation timestamp
+          readOnly: true
+        last_modified_by:
+          type: string
+          description: User who last modified
+          readOnly: true
+      required:
+        - id
+        - title
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: created_by
+      message_contains: readOnly property not in model
+    - issue_type: EXTRA_PROPERTY
+      property_path: created_at
+    - issue_type: EXTRA_PROPERTY
+      property_path: last_modified_by
+
+- id: l5_extra_property_write_only
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: EXTRA_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    Spec marks property as writeOnly (input only, not returned).
+    Model doesn't have this input-only field.
+  focus: |
+    Pattern: Missing write-only property
+    
+    Spec's 'password' is writeOnly - sent in request but never returned.
+    Model doesn't have password field to send.
+  service: test_service
+  function_name: create_user
+  model_type: input
+  model_definition: |
+    class CreateUserInput(BaseModel):
+        username: str
+        email: str
+        # MISSING: password (writeOnly)
+  spec_schema:
+    name: create_user
+    description: Create user account
+    parameters:
+      type: object
+      properties:
+        username:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+          description: Account password
+          writeOnly: true
+          minLength: 8
+      required:
+        - username
+        - email
+        - password
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: password
+      message_contains: writeOnly property not in model
+
+# =============================================================================
+# CONDITIONAL/POLYMORPHIC EXTRA PROPERTIES
+# =============================================================================
+
+- id: l5_extra_property_conditional
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: EXTRA_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    Spec has properties that only apply in certain conditions.
+    Model doesn't have the conditional properties.
+  focus: |
+    Pattern: Conditional property missing
+    
+    When type="scheduled", spec expects 'schedule_time'.
+    Model doesn't have schedule_time for scheduled posts.
+  service: test_service
+  function_name: create_post
+  model_type: input
+  model_definition: |
+    class CreatePostInput(BaseModel):
+        content: str
+        post_type: Literal["immediate", "scheduled", "draft"]
+        # MISSING: schedule_time for scheduled posts
+        # MISSING: draft_id for draft posts
+  spec_schema:
+    name: create_post
+    description: Create a post
+    parameters:
+      type: object
+      properties:
+        content:
+          type: string
+        post_type:
+          type: string
+          enum:
+            - immediate
+            - scheduled
+            - draft
+        schedule_time:
+          type: string
+          description: When to publish (required if post_type=scheduled)
+        draft_id:
+          type: string
+          description: Draft reference (required if post_type=draft)
+      required:
+        - content
+        - post_type
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: schedule_time
+      message_contains: conditional property not in model
+    - issue_type: EXTRA_PROPERTY
+      property_path: draft_id
+
+# =============================================================================
+# EXTRA PROPERTY - DIFFERENT DATA TYPES
+# =============================================================================
+
+- id: l5_extra_property_boolean_field
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: EXTRA_PROPERTY
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Spec has boolean flag properties model doesn't expose.
+  focus: |
+    Pattern: Missing feature flags
+    
+    Spec has various boolean options (verbose, async, validate).
+    Model doesn't expose these configuration options.
+  service: test_service
+  function_name: process_data
+  model_type: input
+  model_definition: |
+    class ProcessDataInput(BaseModel):
+        data: str
+        # MISSING: boolean flags
+  spec_schema:
+    name: process_data
+    description: Process data with options
+    parameters:
+      type: object
+      properties:
+        data:
+          type: string
+        verbose:
+          type: boolean
+          description: Enable verbose output
+          default: false
+        async_mode:
+          type: boolean
+          description: Process asynchronously
+          default: false
+        validate_input:
+          type: boolean
+          description: Validate input before processing
+          default: true
+        dry_run:
+          type: boolean
+          description: Simulate without executing
+          default: false
+      required:
+        - data
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: verbose
+    - issue_type: EXTRA_PROPERTY
+      property_path: async_mode
+    - issue_type: EXTRA_PROPERTY
+      property_path: validate_input
+    - issue_type: EXTRA_PROPERTY
+      property_path: dry_run
+
+- id: l5_extra_property_numeric_fields
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: EXTRA_PROPERTY
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Spec has numeric configuration properties model doesn't have.
+  focus: |
+    Pattern: Missing numeric configuration
+    
+    Spec has timeout, retries, batch_size - model has none.
+  service: test_service
+  function_name: batch_import
+  model_type: input
+  model_definition: |
+    class BatchImportInput(BaseModel):
+        file_path: str
+        # MISSING: numeric configuration options
+  spec_schema:
+    name: batch_import
+    description: Import data in batch
+    parameters:
+      type: object
+      properties:
+        file_path:
+          type: string
+        batch_size:
+          type: integer
+          description: Records per batch
+          default: 100
+          minimum: 1
+          maximum: 1000
+        timeout_seconds:
+          type: integer
+          description: Operation timeout
+          default: 300
+        max_retries:
+          type: integer
+          description: Max retry attempts
+          default: 3
+        parallel_workers:
+          type: integer
+          description: Number of parallel workers
+          default: 4
+      required:
+        - file_path
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: batch_size
+    - issue_type: EXTRA_PROPERTY
+      property_path: timeout_seconds
+    - issue_type: EXTRA_PROPERTY
+      property_path: max_retries
+    - issue_type: EXTRA_PROPERTY
+      property_path: parallel_workers
+
+# =============================================================================
+# $REF REFERENCE SCENARIOS
+# =============================================================================
+
+- id: l5_extra_property_ref_reference
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: EXTRA_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Spec uses $ref to reference a shared schema definition.
+    Model doesn't have properties defined in the referenced schema.
+  focus: |
+    Pattern: Missing property from $ref referenced schema
+    
+    Spec's 'author' property references '#/definitions/Person' schema.
+    Person has 'name', 'email', 'avatar_url' but model only has 'name'.
+    
+    Common in OpenAPI specs that reuse definitions.
+  service: test_service
+  function_name: get_article
+  model_type: output
+  model_definition: |
+    class PersonModel(BaseModel):
+        name: str
+        # MISSING: email, avatar_url from $ref Person definition
+    
+    class GetArticleOutput(BaseModel):
+        title: str
+        content: str
+        author: PersonModel
+  spec_schema:
+    name: get_article
+    description: Get article with author
+    definitions:
+      Person:
+        type: object
+        properties:
+          name:
+            type: string
+          email:
+            type: string
+          avatar_url:
+            type: string
+        required:
+          - name
+    response:
+      type: object
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+        author:
+          $ref: '#/definitions/Person'
+      required:
+        - title
+        - author
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: author.email
+      message_contains: from $ref definition
+    - issue_type: EXTRA_PROPERTY
+      property_path: author.avatar_url
+
+- id: l5_extra_property_nested_ref
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: EXTRA_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Nested $ref reference where referenced schema has missing properties.
+  focus: |
+    Pattern: $ref inside nested object
+    
+    Spec's 'order.customer' uses $ref to Customer schema.
+    Model's CustomerModel is missing 'phone' and 'loyalty_id'.
+  service: test_service
+  function_name: get_order_details
+  model_type: output
+  model_definition: |
+    class CustomerModel(BaseModel):
+        id: str
+        name: str
+        email: str
+        # MISSING: phone, loyalty_id from $ref
+    
+    class OrderModel(BaseModel):
+        order_id: str
+        total: float
+        customer: CustomerModel
+    
+    class GetOrderDetailsOutput(BaseModel):
+        order: OrderModel
+  spec_schema:
+    name: get_order_details
+    description: Get order with customer details
+    definitions:
+      Customer:
+        type: object
+        properties:
+          id:
+            type: string
+          name:
+            type: string
+          email:
+            type: string
+          phone:
+            type: string
+          loyalty_id:
+            type: string
+        required:
+          - id
+          - name
+    response:
+      type: object
+      properties:
+        order:
+          type: object
+          properties:
+            order_id:
+              type: string
+            total:
+              type: number
+            customer:
+              $ref: '#/definitions/Customer'
+          required:
+            - order_id
+            - customer
+      required:
+        - order
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: order.customer.phone
+    - issue_type: EXTRA_PROPERTY
+      property_path: order.customer.loyalty_id
+
+# =============================================================================
+# ALLOF COMPOSITION SCENARIOS
+# =============================================================================
+
+- id: l5_extra_property_allof_composition
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: EXTRA_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Spec uses allOf to combine multiple schemas. Model is missing
+    properties from one or more of the combined schemas.
+  focus: |
+    Pattern: Missing property from allOf composition
+    
+    Spec combines 'BaseResource' and 'Timestamped' schemas via allOf.
+    Model has properties from BaseResource but missing from Timestamped.
+    
+    allOf means ALL schemas must be satisfied - missing any is an error.
+  service: test_service
+  function_name: get_resource
+  model_type: output
+  model_definition: |
+    class GetResourceOutput(BaseModel):
+        id: str
+        name: str
+        description: str
+        # MISSING: created_at, updated_at from Timestamped schema
+  spec_schema:
+    name: get_resource
+    description: Get resource with timestamps
+    definitions:
+      BaseResource:
+        type: object
+        properties:
+          id:
+            type: string
+          name:
+            type: string
+          description:
+            type: string
+        required:
+          - id
+          - name
+      Timestamped:
+        type: object
+        properties:
+          created_at:
+            type: string
+            format: date-time
+          updated_at:
+            type: string
+            format: date-time
+        required:
+          - created_at
+    response:
+      allOf:
+        - $ref: '#/definitions/BaseResource'
+        - $ref: '#/definitions/Timestamped'
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: created_at
+      message_contains: from allOf composition
+    - issue_type: EXTRA_PROPERTY
+      property_path: updated_at
+
+- id: l5_extra_property_allof_with_inline
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: EXTRA_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    allOf combines a $ref with inline schema additions.
+    Model missing properties from the inline additions.
+  focus: |
+    Pattern: allOf with $ref + inline schema
+    
+    Spec extends Person with inline 'role' and 'permissions'.
+    Model has Person fields but not the inline additions.
+  service: test_service
+  function_name: get_team_member
+  model_type: output
+  model_definition: |
+    class GetTeamMemberOutput(BaseModel):
+        name: str
+        email: str
+        # MISSING: role, permissions from inline allOf schema
+  spec_schema:
+    name: get_team_member
+    description: Get team member with role
+    definitions:
+      Person:
+        type: object
+        properties:
+          name:
+            type: string
+          email:
+            type: string
+        required:
+          - name
+    response:
+      allOf:
+        - $ref: '#/definitions/Person'
+        - type: object
+          properties:
+            role:
+              type: string
+              enum:
+                - admin
+                - member
+                - viewer
+            permissions:
+              type: array
+              items:
+                type: string
+          required:
+            - role
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: role
+      message_contains: from allOf inline schema
+    - issue_type: EXTRA_PROPERTY
+      property_path: permissions
+
+# =============================================================================
+# ONEOF (MUTUALLY EXCLUSIVE) SCENARIOS
+# =============================================================================
+
+- id: l5_extra_property_oneof_branch
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: EXTRA_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Spec uses oneOf for mutually exclusive options.
+    Model's Union branch is missing properties from spec's oneOf branch.
+  focus: |
+    Pattern: Missing property in oneOf (mutually exclusive) branch
+    
+    oneOf is stricter than anyOf - EXACTLY ONE must match.
+    Spec's 'card' oneOf option has 'security_code' model doesn't have.
+    
+    Unlike anyOf where partial match might work, oneOf requires exact match.
+  service: test_service
+  function_name: process_payment
+  model_type: input
+  model_definition: |
+    class CardPayment(BaseModel):
+        method: Literal["card"] = "card"
+        card_number: str
+        expiry: str
+        # MISSING: security_code - oneOf requires EXACT match
+    
+    class BankPayment(BaseModel):
+        method: Literal["bank"] = "bank"
+        account_number: str
+        routing_number: str
+    
+    class ProcessPaymentInput(BaseModel):
+        payment: Union[CardPayment, BankPayment]
+  spec_schema:
+    name: process_payment
+    description: Process payment (card or bank)
+    parameters:
+      type: object
+      properties:
+        payment:
+          oneOf:
+            - type: object
+              title: CardPayment
+              properties:
+                method:
+                  const: card
+                card_number:
+                  type: string
+                expiry:
+                  type: string
+                security_code:
+                  type: string
+                  description: CVV/CVC code
+              required:
+                - method
+                - card_number
+                - expiry
+                - security_code
+            - type: object
+              title: BankPayment
+              properties:
+                method:
+                  const: bank
+                account_number:
+                  type: string
+                routing_number:
+                  type: string
+              required:
+                - method
+                - account_number
+                - routing_number
+          description: Payment method (exactly one)
+      required:
+        - payment
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: payment.security_code
+      message_contains: oneOf branch requires exact match
+
+- id: l5_extra_property_oneof_multiple_branches
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: EXTRA_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Multiple oneOf branches have missing properties in model.
+    Each Union branch is incomplete.
+  focus: |
+    Pattern: Multiple incomplete oneOf branches
+    
+    Spec has 3 notification types, each with unique required fields.
+    Model's Union types are missing type-specific properties.
+  service: test_service
+  function_name: send_notification
+  model_type: input
+  model_definition: |
+    class EmailNotification(BaseModel):
+        type: Literal["email"] = "email"
+        recipient: str
+        subject: str
+        # MISSING: html_body, attachments
+    
+    class SmsNotification(BaseModel):
+        type: Literal["sms"] = "sms"
+        phone_number: str
+        # MISSING: sender_id
+    
+    class PushNotification(BaseModel):
+        type: Literal["push"] = "push"
+        device_token: str
+        title: str
+        # MISSING: badge_count, sound, data
+    
+    class SendNotificationInput(BaseModel):
+        notification: Union[EmailNotification, SmsNotification, PushNotification]
+  spec_schema:
+    name: send_notification
+    description: Send notification via various channels
+    parameters:
+      type: object
+      properties:
+        notification:
+          oneOf:
+            - type: object
+              title: EmailNotification
+              properties:
+                type:
+                  const: email
+                recipient:
+                  type: string
+                subject:
+                  type: string
+                html_body:
+                  type: string
+                attachments:
+                  type: array
+                  items:
+                    type: string
+              required:
+                - type
+                - recipient
+                - subject
+            - type: object
+              title: SmsNotification
+              properties:
+                type:
+                  const: sms
+                phone_number:
+                  type: string
+                sender_id:
+                  type: string
+              required:
+                - type
+                - phone_number
+            - type: object
+              title: PushNotification
+              properties:
+                type:
+                  const: push
+                device_token:
+                  type: string
+                title:
+                  type: string
+                badge_count:
+                  type: integer
+                sound:
+                  type: string
+                data:
+                  type: object
+                  additionalProperties: true
+              required:
+                - type
+                - device_token
+                - title
+      required:
+        - notification
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: notification.html_body
+    - issue_type: EXTRA_PROPERTY
+      property_path: notification.attachments
+    - issue_type: EXTRA_PROPERTY
+      property_path: notification.sender_id
+    - issue_type: EXTRA_PROPERTY
+      property_path: notification.badge_count
+    - issue_type: EXTRA_PROPERTY
+      property_path: notification.sound
+    - issue_type: EXTRA_PROPERTY
+      property_path: notification.data
+
+# =============================================================================
+# RECURSIVE/SELF-REFERENCING STRUCTURES
+# =============================================================================
+
+- id: l5_extra_property_recursive_structure
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: EXTRA_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    Spec has self-referencing/recursive structure.
+    Model's recursive type is missing properties at each level.
+  focus: |
+    Pattern: Missing property in recursive schema
+    
+    Spec's 'TreeNode' references itself for children.
+    Model's TreeNodeModel is missing 'metadata' at all levels.
+    
+    Recursive structures need property checks at each recursion level.
+  service: test_service
+  function_name: get_tree
+  model_type: output
+  model_definition: |
+    from __future__ import annotations
+    
+    class TreeNodeModel(BaseModel):
+        id: str
+        name: str
+        children: List[TreeNodeModel] = []
+        # MISSING: metadata, parent_id at each recursion level
+    
+    class GetTreeOutput(BaseModel):
+        root: TreeNodeModel
+  spec_schema:
+    name: get_tree
+    description: Get tree structure
+    definitions:
+      TreeNode:
+        type: object
+        properties:
+          id:
+            type: string
+          name:
+            type: string
+          metadata:
+            type: object
+            additionalProperties: true
+          parent_id:
+            type: string
+            nullable: true
+          children:
+            type: array
+            items:
+              $ref: '#/definitions/TreeNode'
+        required:
+          - id
+          - name
+    response:
+      type: object
+      properties:
+        root:
+          $ref: '#/definitions/TreeNode'
+      required:
+        - root
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: root.metadata
+      message_contains: in recursive structure
+    - issue_type: EXTRA_PROPERTY
+      property_path: root.parent_id
+
+- id: l5_extra_property_mutual_recursion
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: EXTRA_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 80
+  description: |
+    Mutually recursive structures (A references B, B references A).
+    Missing properties in the cycle.
+  focus: |
+    Pattern: Mutual recursion with missing properties
+    
+    Folder contains Files, File can have parent Folder.
+    Both models missing properties from spec.
+  service: test_service
+  function_name: get_folder
+  model_type: output
+  model_definition: |
+    from __future__ import annotations
+    
+    class FileModel(BaseModel):
+        id: str
+        name: str
+        # MISSING: size, mime_type, parent reference
+    
+    class FolderModel(BaseModel):
+        id: str
+        name: str
+        files: List[FileModel] = []
+        subfolders: List[FolderModel] = []
+        # MISSING: owner, permissions
+    
+    class GetFolderOutput(BaseModel):
+        folder: FolderModel
+  spec_schema:
+    name: get_folder
+    description: Get folder with contents
+    definitions:
+      File:
+        type: object
+        properties:
+          id:
+            type: string
+          name:
+            type: string
+          size:
+            type: integer
+          mime_type:
+            type: string
+          parent_folder_id:
+            type: string
+        required:
+          - id
+          - name
+      Folder:
+        type: object
+        properties:
+          id:
+            type: string
+          name:
+            type: string
+          owner:
+            type: string
+          permissions:
+            type: object
+            properties:
+              read:
+                type: array
+                items:
+                  type: string
+              write:
+                type: array
+                items:
+                  type: string
+          files:
+            type: array
+            items:
+              $ref: '#/definitions/File'
+          subfolders:
+            type: array
+            items:
+              $ref: '#/definitions/Folder'
+        required:
+          - id
+          - name
+    response:
+      type: object
+      properties:
+        folder:
+          $ref: '#/definitions/Folder'
+      required:
+        - folder
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: folder.owner
+    - issue_type: EXTRA_PROPERTY
+      property_path: folder.permissions
+    - issue_type: EXTRA_PROPERTY
+      property_path: folder.files[].size
+    - issue_type: EXTRA_PROPERTY
+      property_path: folder.files[].mime_type
+    - issue_type: EXTRA_PROPERTY
+      property_path: folder.files[].parent_folder_id
+
+# =============================================================================
+# FORMAT-CONSTRAINED PROPERTIES
+# =============================================================================
+
+- id: l5_extra_property_format_datetime
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: EXTRA_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Spec has properties with format: date-time constraint.
+    Model doesn't have these datetime fields.
+  focus: |
+    Pattern: Missing format-constrained datetime properties
+    
+    Spec has 'scheduled_at', 'expires_at' with date-time format.
+    Model doesn't expose these scheduling capabilities.
+  service: test_service
+  function_name: create_scheduled_task
+  model_type: input
+  model_definition: |
+    class CreateScheduledTaskInput(BaseModel):
+        name: str
+        action: str
+        # MISSING: scheduled_at, expires_at (date-time format)
+  spec_schema:
+    name: create_scheduled_task
+    description: Create a scheduled task
+    parameters:
+      type: object
+      properties:
+        name:
+          type: string
+        action:
+          type: string
+        scheduled_at:
+          type: string
+          format: date-time
+          description: When to execute the task
+        expires_at:
+          type: string
+          format: date-time
+          description: Task expiration time
+        repeat_until:
+          type: string
+          format: date
+          description: Repeat until this date
+      required:
+        - name
+        - action
+        - scheduled_at
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: scheduled_at
+      message_contains: format date-time
+    - issue_type: EXTRA_PROPERTY
+      property_path: expires_at
+    - issue_type: EXTRA_PROPERTY
+      property_path: repeat_until
+
+- id: l5_extra_property_format_email_uri
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: EXTRA_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Spec has properties with format: email, uri, uuid constraints.
+    Model doesn't have these formatted fields.
+  focus: |
+    Pattern: Missing format-constrained properties (email, uri, uuid)
+    
+    Spec has contact fields with specific formats.
+    Model is missing all formatted contact properties.
+  service: test_service
+  function_name: create_contact
+  model_type: input
+  model_definition: |
+    class CreateContactInput(BaseModel):
+        name: str
+        # MISSING: email (format: email), website (format: uri), 
+        #          profile_id (format: uuid), phone (format: phone)
+  spec_schema:
+    name: create_contact
+    description: Create contact with formatted fields
+    parameters:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+          description: Contact email address
+        website:
+          type: string
+          format: uri
+          description: Contact website URL
+        profile_id:
+          type: string
+          format: uuid
+          description: Unique profile identifier
+        callback_url:
+          type: string
+          format: uri
+          description: Webhook callback URL
+      required:
+        - name
+        - email
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: email
+      message_contains: format email
+    - issue_type: EXTRA_PROPERTY
+      property_path: website
+    - issue_type: EXTRA_PROPERTY
+      property_path: profile_id
+    - issue_type: EXTRA_PROPERTY
+      property_path: callback_url
+
+# =============================================================================
+# PATTERN-CONSTRAINED PROPERTIES
+# =============================================================================
+
+- id: l5_extra_property_pattern_constraint
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: EXTRA_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Spec has properties with pattern (regex) constraints.
+    Model doesn't have these pattern-validated fields.
+  focus: |
+    Pattern: Missing pattern-constrained properties
+    
+    Spec has 'sku', 'serial_number', 'version' with regex patterns.
+    Model doesn't have any of these validated fields.
+  service: test_service
+  function_name: register_product
+  model_type: input
+  model_definition: |
+    class RegisterProductInput(BaseModel):
+        name: str
+        category: str
+        # MISSING: sku, serial_number, version with pattern constraints
+  spec_schema:
+    name: register_product
+    description: Register product with validated codes
+    parameters:
+      type: object
+      properties:
+        name:
+          type: string
+        category:
+          type: string
+        sku:
+          type: string
+          pattern: ^[A-Z]{3}-[0-9]{6}$
+          description: SKU format XXX-000000
+        serial_number:
+          type: string
+          pattern: ^SN[0-9]{10}$
+          description: Serial number format SN0000000000
+        version:
+          type: string
+          pattern: ^[0-9]+\.[0-9]+\.[0-9]+$
+          description: Semantic version X.Y.Z
+        batch_code:
+          type: string
+          pattern: ^B[0-9]{4}-[A-Z]{2}$
+          description: Batch code format B0000-XX
+      required:
+        - name
+        - sku
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: sku
+      message_contains: pattern constraint
+    - issue_type: EXTRA_PROPERTY
+      property_path: serial_number
+    - issue_type: EXTRA_PROPERTY
+      property_path: version
+    - issue_type: EXTRA_PROPERTY
+      property_path: batch_code
+
+- id: l5_extra_property_multiple_constraints
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: EXTRA_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Spec has property with multiple constraints (pattern + minLength + maxLength).
+    Model doesn't have this heavily constrained field.
+  focus: |
+    Pattern: Missing property with multiple validation constraints
+    
+    Spec's 'api_key' has pattern, minLength, maxLength.
+    Model can't accept or validate API keys.
+  service: test_service
+  function_name: configure_integration
+  model_type: input
+  model_definition: |
+    class ConfigureIntegrationInput(BaseModel):
+        name: str
+        endpoint: str
+        # MISSING: api_key with multiple constraints
+  spec_schema:
+    name: configure_integration
+    description: Configure API integration
+    parameters:
+      type: object
+      properties:
+        name:
+          type: string
+        endpoint:
+          type: string
+          format: uri
+        api_key:
+          type: string
+          description: API key for authentication
+          pattern: ^[A-Za-z0-9_-]+$
+          minLength: 32
+          maxLength: 64
+        secret_key:
+          type: string
+          description: Secret key
+          pattern: ^sk_[a-z]+_[A-Za-z0-9]{24}$
+          minLength: 30
+      required:
+        - name
+        - endpoint
+        - api_key
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: api_key
+      message_contains: multiple constraints
+    - issue_type: EXTRA_PROPERTY
+      property_path: secret_key
+
+# =============================================================================
+# COMPLEX UNION BRANCH SCENARIOS
+# =============================================================================
+
+- id: l5_extra_property_different_missing_per_branch
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: EXTRA_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Different properties missing from different Union branches.
+    Each model branch has unique missing fields.
+  focus: |
+    Pattern: Branch-specific missing properties
+    
+    Storage types: S3 missing 'region', GCS missing 'project_id', Azure missing 'container'.
+    Each cloud provider has different missing configuration.
+  service: test_service
+  function_name: configure_storage
+  model_type: input
+  model_definition: |
+    class S3Storage(BaseModel):
+        type: Literal["s3"] = "s3"
+        bucket: str
+        # MISSING: region, access_key_id
+    
+    class GcsStorage(BaseModel):
+        type: Literal["gcs"] = "gcs"
+        bucket: str
+        # MISSING: project_id, service_account
+    
+    class BlobStorage(BaseModel):
+        type: Literal["blob"] = "blob"
+        account: str
+        # MISSING: container, sas_token
+
+    class ConfigureStorageInput(BaseModel):
+        storage: Union[S3Storage, GcsStorage, BlobStorage]
+  spec_schema:
+    name: configure_storage
+    description: Configure cloud storage
+    parameters:
+      type: object
+      properties:
+        storage:
+          anyOf:
+            - type: object
+              title: S3Storage
+              properties:
+                type:
+                  const: s3
+                bucket:
+                  type: string
+                region:
+                  type: string
+                  description: AWS region
+                access_key_id:
+                  type: string
+              required:
+                - type
+                - bucket
+                - region
+            - type: object
+              title: GcsStorage
+              properties:
+                type:
+                  const: gcs
+                bucket:
+                  type: string
+                project_id:
+                  type: string
+                  description: GCP project ID
+                service_account:
+                  type: string
+              required:
+                - type
+                - bucket
+                - project_id
+            - type: object
+              title: BlobStorage
+              properties:
+                type:
+                  const: blob
+                account:
+                  type: string
+                container:
+                  type: string
+                  description: Blob container name
+                sas_token:
+                  type: string
+              required:
+                - type
+                - account
+                - container
+      required:
+        - storage
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: storage.region
+      message_contains: S3 branch
+    - issue_type: EXTRA_PROPERTY
+      property_path: storage.access_key_id
+    - issue_type: EXTRA_PROPERTY
+      property_path: storage.project_id
+      message_contains: GCS branch
+    - issue_type: EXTRA_PROPERTY
+      property_path: storage.service_account
+    - issue_type: EXTRA_PROPERTY
+      property_path: storage.container
+      message_contains: Azure branch
+    - issue_type: EXTRA_PROPERTY
+      property_path: storage.sas_token
+
+- id: l5_extra_property_nested_in_union_branch
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: EXTRA_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    Nested object inside Union branch has missing properties.
+    Deep property missing within a specific discriminated type.
+  focus: |
+    Pattern: Nested object missing in Union branch
+    
+    WebhookConfig's 'headers' nested object is missing 'content_type'.
+    Deep nesting within discriminated union.
+  service: test_service
+  function_name: create_trigger
+  model_type: input
+  model_definition: |
+    class WebhookHeaders(BaseModel):
+        authorization: str
+        # MISSING: content_type, custom_headers
+    
+    class WebhookConfig(BaseModel):
+        type: Literal["webhook"] = "webhook"
+        url: str
+        headers: WebhookHeaders
+    
+    class EmailConfig(BaseModel):
+        type: Literal["email"] = "email"
+        recipients: List[str]
+    
+    class CreateTriggerInput(BaseModel):
+        name: str
+        config: Union[WebhookConfig, EmailConfig]
+  spec_schema:
+    name: create_trigger
+    description: Create automation trigger
+    parameters:
+      type: object
+      properties:
+        name:
+          type: string
+        config:
+          anyOf:
+            - type: object
+              title: WebhookConfig
+              properties:
+                type:
+                  const: webhook
+                url:
+                  type: string
+                  format: uri
+                headers:
+                  type: object
+                  properties:
+                    authorization:
+                      type: string
+                    content_type:
+                      type: string
+                      default: application/json
+                    custom_headers:
+                      type: object
+                      additionalProperties:
+                        type: string
+                  required:
+                    - authorization
+                retry_count:
+                  type: integer
+                  default: 3
+              required:
+                - type
+                - url
+            - type: object
+              title: EmailConfig
+              properties:
+                type:
+                  const: email
+                recipients:
+                  type: array
+                  items:
+                    type: string
+                template_id:
+                  type: string
+              required:
+                - type
+                - recipients
+      required:
+        - name
+        - config
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: config.headers.content_type
+    - issue_type: EXTRA_PROPERTY
+      property_path: config.headers.custom_headers
+    - issue_type: EXTRA_PROPERTY
+      property_path: config.retry_count
+    - issue_type: EXTRA_PROPERTY
+      property_path: config.template_id
+

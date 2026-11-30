@@ -1,0 +1,41 @@
+{
+  "alias": "claude_fable_5",
+  "name": "claude-fable-5",
+  "provider": "anthropic",
+  "whole_toolset_discovery": true,
+  "capabilities": {
+    "context_window": 1000000,
+    "max_output_tokens": 128000,
+    "supports_sampling": false,
+    "input_modalities": [
+      "text",
+      "image",
+      "pdf"
+    ],
+    "attachment": true,
+    "thinking_efforts": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+    ],
+    "adaptive_thinking_required": true
+  },
+  "pricing": {
+    "input": 10,
+    "output": 50,
+    "cache_read": 1,
+    "cache_write": 12.5
+  },
+  "metadata": {
+    "display_name": "Claude Fable 5",
+    "family": "claude-fable",
+    "release_date": "2026-06-07"
+  },
+  "advanced": {
+    "hermes": {
+      "adaptive_guard_prefix": "claude-fable"
+    }
+  }
+}

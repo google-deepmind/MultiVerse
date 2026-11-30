@@ -1,0 +1,43 @@
+{
+  "alias": "gemini_3_1_pro_high",
+  "name": "gemini-3.1-pro-preview",
+  "provider": "google",
+  "whole_toolset_discovery": true,
+  "capabilities": {
+    "context_window": 1048576,
+    "max_output_tokens": 65536,
+    "input_modalities": [
+      "text",
+      "image",
+      "video",
+      "audio",
+      "pdf"
+    ],
+    "attachment": true
+  },
+  "pricing": {
+    "input": 2,
+    "output": 12,
+    "cache_read": 0.2,
+    "cache_write": 0,
+    "context_tiers": {
+      "200000": {
+        "input": 4,
+        "output": 18,
+        "cache_read": 0.4
+      }
+    }
+  },
+  "metadata": {
+    "display_name": "Gemini 3.1 Pro Preview",
+    "family": "gemini-pro",
+    "release_date": "2026-02-19"
+  },
+  "variants": {
+    "gemini_3_1_pro_low": {
+      "generation": {
+        "thinking_level": "low"
+      }
+    }
+  }
+}

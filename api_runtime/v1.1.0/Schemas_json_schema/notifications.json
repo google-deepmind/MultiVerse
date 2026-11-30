@@ -1,0 +1,416 @@
+[
+  {
+    "name": "get_notifications",
+    "description": "Get Device notifications with optional filtering.\n\nThis function retrieves device notifications with optional filtering by sender name and application name.\nIt supports filtering by read/unread status and automatically marks unread notifications as read when fetched.\n\nFiltering Behavior:\n- sender_name and app_name use exact match only (no prefix or partial matching)\n- Matching is case-insensitive (e.g., \"John Doe\" matches \"john doe\")\n- When multiple filters are provided (sender_name and app_name), they use AND logic (both must match)\n- Filters are applied after whitespace trimming",
+    "parameters_json_schema": {
+      "description": "Request model for get_notifications function",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sender_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Filter notifications by sender or group name. The value must be a non-empty string with a maximum length of 256 characters. Matching is case-insensitive and requires an exact match.",
+          "title": "Sender Name"
+        },
+        "app_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Filter notifications by application name. The value must be a non-empty string with a maximum length of 256 characters. Matching is case-insensitive and requires an exact match (no prefix or partial matching).",
+          "title": "App Name"
+        },
+        "unread": {
+          "description": "If True (default), fetches only unread notifications and marks them as read. If False, fetches only read notifications without changing their read status.",
+          "type": "boolean",
+          "default": true,
+          "title": "Unread"
+        }
+      },
+      "title": "GetNotificationsRequest"
+    },
+    "response_json_schema": {
+      "description": "All notifications retrieved from user's device as returned by the API",
+      "type": "object",
+      "$defs": {
+        "BundledMessageNotificationResponse": {
+          "description": "Notification bundle as returned by the API",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "localized_app_name": {
+              "description": "The localized app name",
+              "type": "string",
+              "title": "Localized App Name"
+            },
+            "app_package_name": {
+              "description": "The app package name",
+              "type": "string",
+              "title": "App Package Name"
+            },
+            "message_count": {
+              "description": "The number of messages in this bundle",
+              "type": "integer",
+              "title": "Message Count"
+            },
+            "supported_actions": {
+              "description": "The supported actions on this notifications bundle",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/SupportedAction"
+              },
+              "title": "Supported Actions"
+            },
+            "key": {
+              "description": "Unique identifier for this notification bundle",
+              "type": "string",
+              "title": "Key"
+            },
+            "sender": {
+              "$ref": "#/$defs/MessageSender",
+              "description": "The sender of the bundle"
+            },
+            "message_notifications": {
+              "description": "All message notifications in this bundle",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/MessageNotificationResponse"
+              },
+              "title": "Message Notifications"
+            },
+            "sender_id": {
+              "description": "The unique identifier of the message sender",
+              "type": "string",
+              "title": "Sender Id"
+            }
+          },
+          "required": [
+            "localized_app_name",
+            "app_package_name",
+            "message_count",
+            "key",
+            "sender",
+            "message_notifications",
+            "sender_id"
+          ],
+          "title": "BundledMessageNotificationResponse"
+        },
+        "ContentType": {
+          "description": "Content type enum used by both database and endpoint models",
+          "type": "string",
+          "enum": [
+            "text",
+            "image",
+            "audio",
+            "video",
+            "document",
+            "sticker",
+            "location"
+          ],
+          "title": "ContentType"
+        },
+        "MessageNotificationResponse": {
+          "description": "Message notification as returned by the API (with sender_name instead of sender_id)",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "content": {
+              "description": "The main content of the notification",
+              "type": "string",
+              "title": "Content"
+            },
+            "content_type": {
+              "$ref": "#/$defs/ContentType",
+              "description": "The type of content in the notification"
+            },
+            "date": {
+              "description": "Date when the message was sent in format YYYY-MM-DD",
+              "type": "string",
+              "format": "date",
+              "title": "Date"
+            },
+            "sender_name": {
+              "description": "The name of the user who sent the message",
+              "type": "string",
+              "title": "Sender Name"
+            },
+            "time_of_day": {
+              "description": "Time when the message was sent in format hh:mm:ss",
+              "type": "string",
+              "title": "Time Of Day"
+            }
+          },
+          "required": [
+            "content",
+            "content_type",
+            "date",
+            "sender_name",
+            "time_of_day"
+          ],
+          "title": "MessageNotificationResponse"
+        },
+        "MessageSender": {
+          "description": "The sender of the message as returned by the API",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "$ref": "#/$defs/MessageSenderType",
+              "description": "The type of the sender"
+            },
+            "name": {
+              "description": "The name of the sender",
+              "type": "string",
+              "minLength": 1,
+              "title": "Name"
+            }
+          },
+          "required": [
+            "type",
+            "name"
+          ],
+          "title": "MessageSender"
+        },
+        "MessageSenderType": {
+          "description": "Message sender type enum used by both database and endpoint models",
+          "type": "string",
+          "enum": [
+            "user",
+            "group"
+          ],
+          "title": "MessageSenderType"
+        },
+        "StatusCode": {
+          "description": "Status code enum for endpoint responses",
+          "type": "string",
+          "enum": [
+            "OK",
+            "PERMISSION_DENIED"
+          ],
+          "title": "StatusCode"
+        },
+        "SupportedAction": {
+          "description": "Supported action enum used by both database and endpoint models",
+          "type": "string",
+          "enum": [
+            "reply"
+          ],
+          "title": "SupportedAction"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "action_card_content_passthrough": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Action card content passthrough",
+          "title": "Action Card Content Passthrough"
+        },
+        "card_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Card ID",
+          "title": "Card Id"
+        },
+        "bundled_message_notifications": {
+          "description": "Notifications bundled by sender and app",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BundledMessageNotificationResponse"
+          },
+          "title": "Bundled Message Notifications"
+        },
+        "is_permission_denied": {
+          "description": "Indicates permission issue when fetching notifications",
+          "type": "boolean",
+          "title": "Is Permission Denied"
+        },
+        "status_code": {
+          "$ref": "#/$defs/StatusCode",
+          "description": "The status code of the operation"
+        },
+        "skip_reply_disclaimer": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Indicates whether the reply disclaimer should be skipped",
+          "title": "Skip Reply Disclaimer"
+        },
+        "total_message_count": {
+          "description": "The total number of messages across all bundled notifications",
+          "type": "integer",
+          "title": "Total Message Count"
+        }
+      },
+      "required": [
+        "is_permission_denied",
+        "status_code",
+        "total_message_count"
+      ],
+      "title": "NotificationsResponse"
+    }
+  },
+  {
+    "name": "reply_notification",
+    "description": "Reply to a notification with confirmation. If the service supports reply from notification trigger, it is handled by the service. A reply action is created in the notification DB only when the reply completes successfully; failed attempts are not tracked (e.g. failure due to missing bundle key)",
+    "parameters_json_schema": {
+      "description": "Request model for reply_notification function",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "description": "Unique bundle identifier to reply to. Must be a non-empty string with maximum length of 256 characters.",
+          "type": "string",
+          "title": "Key"
+        },
+        "message_body": {
+          "description": "The reply message text. Must be a non-empty string with maximum length of 256 characters.",
+          "type": "string",
+          "title": "Message Body"
+        },
+        "recipient_name": {
+          "description": "Display name of the recipient. Must be a non-empty string with maximum length of 256 characters.",
+          "type": "string",
+          "title": "Recipient Name"
+        },
+        "app_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional application name for the reply. Must be a non-empty string with maximum length of 256 characters if provided.",
+          "title": "App Name"
+        },
+        "app_package_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional package name for the reply. If not provided, the bundle's app package name will be used. Must be a non-empty string with maximum length of 256 characters if provided.",
+          "title": "App Package Name"
+        }
+      },
+      "required": [
+        "key",
+        "message_body",
+        "recipient_name"
+      ],
+      "title": "ReplyNotificationRequest"
+    },
+    "response_json_schema": {
+      "description": "Response confirming that a reply was successfully sent and always returns a non-null card_id.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "action_card_content_passthrough": {
+          "description": "Action card content passthrough. Always provided (empty string if no content).",
+          "type": "string",
+          "title": "Action Card Content Passthrough"
+        },
+        "card_id": {
+          "description": "Card identifier (service message ID if available, otherwise tracking ID). Always provided.",
+          "type": "string",
+          "title": "Card Id"
+        },
+        "emitted_action_count": {
+          "description": "Number of replies generated with this tool call",
+          "type": "integer",
+          "title": "Emitted Action Count"
+        }
+      },
+      "required": [
+        "action_card_content_passthrough",
+        "card_id",
+        "emitted_action_count"
+      ],
+      "title": "ReplyNotificationResponse"
+    }
+  },
+  {
+    "name": "reply_notification_message_or_contact_missing",
+    "description": "Handle cases where message body or recipient is missing.\n\nThis function is called when a reply attempt is made without\nproviding the necessary information (message body or recipient name).",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "response_json_schema": {
+      "description": "Response confirming whether or not the reply was successfully sent.\n\nReplyNotificationResponse extends ReplyResponse and makes card_id required for the success path",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "action_card_content_passthrough": {
+          "description": "Action card content passthrough. Always provided (empty string if no content).",
+          "type": "string",
+          "title": "Action Card Content Passthrough"
+        },
+        "card_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Card ID",
+          "title": "Card Id"
+        },
+        "emitted_action_count": {
+          "description": "Number of replies generated with this tool call",
+          "type": "integer",
+          "title": "Emitted Action Count"
+        }
+      },
+      "required": [
+        "action_card_content_passthrough",
+        "emitted_action_count"
+      ],
+      "title": "ReplyResponse"
+    }
+  }
+]

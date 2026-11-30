@@ -1,0 +1,781 @@
+[
+  {
+    "name": "get_installed_apps",
+    "description": "Gets the list of installed applications on the device.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "response_json_schema": {
+      "description": "Minimal representation of an installed application.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "Human-readable name of the installed application.",
+          "type": "string",
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Name"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "InstalledAppName"
+    }
+  },
+  {
+    "name": "open_app",
+    "description": "Opens the requested application on the device.\n\nAlternative app names:\n - If the user wants to open \"alarms\" or \"timers\" but there is no app with an\n   obviously matching name, open any clock app, if present, as a less-preferred fallback.",
+    "parameters_json_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "app_name": {
+          "description": "The name of the application to open. Must match an entry from get_installed_apps.",
+          "type": "string",
+          "maxLength": 200,
+          "title": "App Name"
+        },
+        "app_package_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Package name of the application to open.",
+          "title": "App Package Name"
+        },
+        "extras": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 2,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The extras in json string format to send to the application being opened.\nNote:\n* This should only be populated when opening the screenshots app (\"Pixel Screenshots\", also accepted as \"Screenshots\").\n* When opening the screenshots app, always extract the information-seeking part of the user prompt and populate it in the extras field.\n* The key of the extras field is \"query\". The value of the extras field is the query extracted from the user prompt.\n* The query should be a full question/sentence, unless the original user prompt is too terse to infer one.",
+          "title": "Extras"
+        }
+      },
+      "required": [
+        "app_name"
+      ],
+      "title": "OpenAppInput",
+      "type": "object"
+    },
+    "response_json_schema": {
+      "description": "The description of the tool action result.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "result": {
+          "description": "Human-readable message describing the outcome.",
+          "type": "string",
+          "title": "Result"
+        },
+        "action_card_content_passthrough": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional UI payload surfaced to the client.",
+          "title": "Action Card Content Passthrough"
+        },
+        "card_id": {
+          "description": "Unique identifier for the generated action card.",
+          "type": "string",
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Card Id"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "title": "ActionSummary"
+    }
+  },
+  {
+    "name": "open_camera",
+    "description": "Opens the device's camera.\n\nThis method allows specifying which camera to use (e.g., front or rear)\nand the initial mode it should open in (e.g., photo or video mode).",
+    "parameters_json_schema": {
+      "$defs": {
+        "CameraMode": {
+          "description": "The mode the camera should use when taking a picture.",
+          "type": "string",
+          "enum": [
+            "DEFAULT",
+            "PORTRAIT"
+          ],
+          "title": "CameraMode"
+        },
+        "CameraOperation": {
+          "description": "Which camera operation to select.",
+          "type": "string",
+          "enum": [
+            "PHOTO",
+            "VIDEO"
+          ],
+          "title": "CameraOperation"
+        },
+        "CameraType": {
+          "description": "Which camera to use.",
+          "type": "string",
+          "enum": [
+            "FRONT",
+            "REAR",
+            "DEFAULT"
+          ],
+          "title": "CameraType"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "camera_type": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CameraType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Selected camera lens (FRONT/REAR/DEFAULT)."
+        },
+        "camera_operation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CameraOperation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Camera operation mode (PHOTO or VIDEO)."
+        },
+        "camera_mode": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CameraMode"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Preferred UI camera mode such as DEFAULT or PORTRAIT."
+        }
+      },
+      "title": "OpenCameraInput",
+      "type": "object"
+    },
+    "response_json_schema": {
+      "description": "The description of the tool action result.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "result": {
+          "description": "Human-readable message describing the outcome.",
+          "type": "string",
+          "title": "Result"
+        },
+        "action_card_content_passthrough": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional UI payload surfaced to the client.",
+          "title": "Action Card Content Passthrough"
+        },
+        "card_id": {
+          "description": "Unique identifier for the generated action card.",
+          "type": "string",
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Card Id"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "title": "ActionSummary"
+    }
+  },
+  {
+    "name": "open_home_screen",
+    "description": "Navigates to home screen on the device.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "response_json_schema": {
+      "description": "The description of the tool action result.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "result": {
+          "description": "Human-readable message describing the outcome.",
+          "type": "string",
+          "title": "Result"
+        },
+        "action_card_content_passthrough": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional UI payload surfaced to the client.",
+          "title": "Action Card Content Passthrough"
+        },
+        "card_id": {
+          "description": "Unique identifier for the generated action card.",
+          "type": "string",
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Card Id"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "title": "ActionSummary"
+    }
+  },
+  {
+    "name": "open_url",
+    "description": "Opens the requested url in a browser.\n\nDo not use it unless the user prompt contains a url or explicitly asks to open a website.",
+    "parameters_json_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "description": "The URL to open.",
+          "type": "string",
+          "maxLength": 2048,
+          "minLength": 1,
+          "title": "Url"
+        },
+        "website_name": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The name of the website to open. Do not include the top-level domain.",
+          "title": "Website Name"
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "title": "OpenUrlInput",
+      "type": "object"
+    },
+    "response_json_schema": {
+      "description": "The description of the tool action result.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "result": {
+          "description": "Human-readable message describing the outcome.",
+          "type": "string",
+          "title": "Result"
+        },
+        "action_card_content_passthrough": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional UI payload surfaced to the client.",
+          "title": "Action Card Content Passthrough"
+        },
+        "card_id": {
+          "description": "Unique identifier for the generated action card.",
+          "type": "string",
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Card Id"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "title": "ActionSummary"
+    }
+  },
+  {
+    "name": "open_websearch",
+    "description": "Opens a Gridwell search page with the provided query in the browser (e.g. Chrome).",
+    "parameters_json_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "query": {
+          "description": "The search query to open.",
+          "type": "string",
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Query"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "title": "OpenWebsearchInput",
+      "type": "object"
+    },
+    "response_json_schema": {
+      "description": "The description of the tool action result.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "result": {
+          "description": "Human-readable message describing the outcome.",
+          "type": "string",
+          "title": "Result"
+        },
+        "action_card_content_passthrough": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional UI payload surfaced to the client.",
+          "title": "Action Card Content Passthrough"
+        },
+        "card_id": {
+          "description": "Unique identifier for the generated action card.",
+          "type": "string",
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Card Id"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "title": "ActionSummary"
+    }
+  },
+  {
+    "name": "power_off_device",
+    "description": "Powers off the device. It can only open the power options menu.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "response_json_schema": {
+      "description": "The description of the tool action result.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "result": {
+          "description": "Human-readable message describing the outcome.",
+          "type": "string",
+          "title": "Result"
+        },
+        "action_card_content_passthrough": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional UI payload surfaced to the client.",
+          "title": "Action Card Content Passthrough"
+        },
+        "card_id": {
+          "description": "Unique identifier for the generated action card.",
+          "type": "string",
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Card Id"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "title": "ActionSummary"
+    }
+  },
+  {
+    "name": "record_video",
+    "description": "Records a video using the device camera.\n\nIf the user requests to record a video with a delay, ignore the delay and start recording immediately.",
+    "parameters_json_schema": {
+      "$defs": {
+        "CameraType": {
+          "description": "Which camera to use.",
+          "type": "string",
+          "enum": [
+            "FRONT",
+            "REAR",
+            "DEFAULT"
+          ],
+          "title": "CameraType"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "camera_type": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CameraType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The type of camera to open (e.g., FRONT or REAR). When the user asks to take a selfie, use the value FRONT.."
+        },
+        "self_timer_delay": {
+          "anyOf": [
+            {
+              "maxLength": 50,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Delay time to start taking a photo. If the user does not specify the delay time, always provide a default value '3 seconds'.",
+          "title": "Self Timer Delay"
+        },
+        "video_duration": {
+          "anyOf": [
+            {
+              "maxLength": 50,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Duration of the video recording, for example \"record a 15 second video\".",
+          "title": "Video Duration"
+        }
+      },
+      "title": "RecordVideoInput",
+      "type": "object"
+    },
+    "response_json_schema": {
+      "description": "The description of the tool action result.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "result": {
+          "description": "Human-readable message describing the outcome.",
+          "type": "string",
+          "title": "Result"
+        },
+        "action_card_content_passthrough": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional UI payload surfaced to the client.",
+          "title": "Action Card Content Passthrough"
+        },
+        "card_id": {
+          "description": "Unique identifier for the generated action card.",
+          "type": "string",
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Card Id"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "title": "ActionSummary"
+    }
+  },
+  {
+    "name": "restart_device",
+    "description": "Restarts the device. It can only open the power options menu.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "response_json_schema": {
+      "description": "The description of the tool action result.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "result": {
+          "description": "Human-readable message describing the outcome.",
+          "type": "string",
+          "title": "Result"
+        },
+        "action_card_content_passthrough": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional UI payload surfaced to the client.",
+          "title": "Action Card Content Passthrough"
+        },
+        "card_id": {
+          "description": "Unique identifier for the generated action card.",
+          "type": "string",
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Card Id"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "title": "ActionSummary"
+    }
+  },
+  {
+    "name": "ring_phone",
+    "description": "Sends an action to the device requesting it to remotely ring the user's paired phone.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "response_json_schema": {
+      "description": "The description of the tool action result.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "result": {
+          "description": "Human-readable message describing the outcome.",
+          "type": "string",
+          "title": "Result"
+        },
+        "action_card_content_passthrough": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional UI payload surfaced to the client.",
+          "title": "Action Card Content Passthrough"
+        },
+        "card_id": {
+          "description": "Unique identifier for the generated action card.",
+          "type": "string",
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Card Id"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "title": "ActionSummary"
+    }
+  },
+  {
+    "name": "take_photo",
+    "description": "Takes a photo using the device camera.",
+    "parameters_json_schema": {
+      "$defs": {
+        "CameraMode": {
+          "description": "The mode the camera should use when taking a picture.",
+          "type": "string",
+          "enum": [
+            "DEFAULT",
+            "PORTRAIT"
+          ],
+          "title": "CameraMode"
+        },
+        "CameraType": {
+          "description": "Which camera to use.",
+          "type": "string",
+          "enum": [
+            "FRONT",
+            "REAR",
+            "DEFAULT"
+          ],
+          "title": "CameraType"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "camera_type": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CameraType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Camera selection when capturing a photo."
+        },
+        "self_timer_delay": {
+          "description": "Self timer delay before capturing.",
+          "type": "string",
+          "default": "3 seconds",
+          "maxLength": 50,
+          "minLength": 1,
+          "title": "Self Timer Delay"
+        },
+        "camera_mode": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CameraMode"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The mode the camera should use when taking a picture, such as DEFAULT or PORTRAIT.such as DEFAULT or PORTRAIT."
+        }
+      },
+      "title": "TakePhotoInput",
+      "type": "object"
+    },
+    "response_json_schema": {
+      "description": "The description of the tool action result.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "result": {
+          "description": "Human-readable message describing the outcome.",
+          "type": "string",
+          "title": "Result"
+        },
+        "action_card_content_passthrough": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional UI payload surfaced to the client.",
+          "title": "Action Card Content Passthrough"
+        },
+        "card_id": {
+          "description": "Unique identifier for the generated action card.",
+          "type": "string",
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Card Id"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "title": "ActionSummary"
+    }
+  },
+  {
+    "name": "take_screenshot",
+    "description": "Takes a screenshot on the device.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "response_json_schema": {
+      "description": "The description of the tool action result.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "result": {
+          "description": "Human-readable message describing the outcome.",
+          "type": "string",
+          "title": "Result"
+        },
+        "action_card_content_passthrough": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional UI payload surfaced to the client.",
+          "title": "Action Card Content Passthrough"
+        },
+        "card_id": {
+          "description": "Unique identifier for the generated action card.",
+          "type": "string",
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Card Id"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "title": "ActionSummary"
+    }
+  }
+]

@@ -1,0 +1,704 @@
+{
+    "gridwell_drive.Files.copy": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDrive file service encountered an unexpected error while copying file"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDrive file service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The file copy request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of file copy operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_drive.Files.create": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDrive file service encountered an unexpected error while creating file"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDrive file service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The file creation request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of file creation operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_drive.Files.delete": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDrive file service encountered an unexpected error while deleting file"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDrive file service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The file deletion request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of file deletion operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_drive.Files.emptyTrash": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDrive file service encountered an unexpected error while emptying trash"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDrive file service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The trash emptying request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of trash emptying operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_drive.Files.export": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDrive file service encountered an unexpected error while exporting file"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDrive file service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The file export request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of file export operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_drive.Files.generateIds": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDrive file service encountered an unexpected error while generating file IDs"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDrive file service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The file ID generation request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of file ID generation operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_drive.Files.get": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDrive file service encountered an unexpected error while retrieving file"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDrive file service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The file retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of file retrieval operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_drive.Files.list": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDrive file service encountered an unexpected error while listing files"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDrive file service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The file listing request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of file listing operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_drive.Files.update": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDrive file service encountered an unexpected error while updating file"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDrive file service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The file update request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of file update operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_drive.Files.watch": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDrive file service encountered an unexpected error while setting up file watch"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDrive file service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The file watch setup request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of file watch operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_drive.Drives.create": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDrive shared drive service encountered an unexpected error while creating shared drive"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDrive shared drive service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The shared drive creation request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of shared drive creation operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_drive.Drives.delete": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDrive shared drive service encountered an unexpected error while deleting shared drive"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDrive shared drive service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The shared drive deletion request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of shared drive deletion operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_drive.Drives.get": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDrive shared drive service encountered an unexpected error while retrieving shared drive"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDrive shared drive service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The shared drive retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of shared drive retrieval operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_drive.Drives.hide": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDrive shared drive service encountered an unexpected error while hiding shared drive"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDrive shared drive service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The shared drive hide request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of shared drive hide operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_drive.Drives.list": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDrive shared drive service encountered an unexpected error while listing shared drives"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDrive shared drive service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The shared drive listing request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of shared drive listing operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_drive.Drives.unhide": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDrive shared drive service encountered an unexpected error while unhiding shared drive"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDrive shared drive service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The shared drive unhide request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of shared drive unhide operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_drive.Drives.update": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDrive shared drive service encountered an unexpected error while updating shared drive"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDrive shared drive service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The shared drive update request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of shared drive update operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_drive.Comments.create": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDrive comment service encountered an unexpected error while creating comment"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDrive comment service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The comment creation request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of comment creation operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_drive.Comments.get": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDrive comment service encountered an unexpected error while retrieving comment"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDrive comment service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The comment retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of comment retrieval operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_drive.Comments.list": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDrive comment service encountered an unexpected error while listing comments"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDrive comment service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The comment listing request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of comment listing operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_drive.Comments.update": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDrive comment service encountered an unexpected error while updating comment"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDrive comment service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The comment update request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of comment update operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_drive.Comments.delete": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDrive comment service encountered an unexpected error while deleting comment"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDrive comment service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The comment deletion request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of comment deletion operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_drive.About.get": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDrive about service encountered an unexpected error while retrieving about information"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDrive about service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The about information retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of about information retrieval operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_drive.Permissions.create": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDrive permission service encountered an unexpected error while creating permission"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDrive permission service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The permission creation request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of permission creation operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_drive.Permissions.delete": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDrive permission service encountered an unexpected error while deleting permission"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDrive permission service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The permission deletion request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of permission deletion operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_drive.Permissions.get": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDrive permission service encountered an unexpected error while retrieving permission"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDrive permission service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The permission retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of permission retrieval operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_drive.Permissions.list": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDrive permission service encountered an unexpected error while listing permissions"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDrive permission service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The permission listing request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of permission listing operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_drive.Permissions.update": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDrive permission service encountered an unexpected error while updating permission"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDrive permission service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The permission update request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of permission update operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_drive.Apps.get": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDrive app service encountered an unexpected error while retrieving app"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDrive app service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The app retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of app retrieval operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_drive.Apps.list": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDrive app service encountered an unexpected error while listing apps"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDrive app service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The app listing request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of app listing operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_drive.Channels.stop": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDrive channel service encountered an unexpected error while stopping channel"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDrive channel service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The channel stop request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of channel stop operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_drive.Changes.getStartPageToken": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDrive changes service encountered an unexpected error while getting start page token"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDrive changes service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The start page token retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of start page token retrieval operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_drive.Changes.list": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDrive changes service encountered an unexpected error while listing changes"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDrive changes service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The changes listing request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of changes listing operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_drive.Changes.watch": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDrive changes service encountered an unexpected error while setting up changes watch"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDrive changes service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The changes watch setup request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of changes watch operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_drive.Replies.create": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDrive reply service encountered an unexpected error while creating reply"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDrive reply service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The reply creation request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of reply creation operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_drive.Replies.delete": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDrive reply service encountered an unexpected error while deleting reply"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDrive reply service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The reply deletion request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of reply deletion operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_drive.Replies.get": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDrive reply service encountered an unexpected error while retrieving reply"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDrive reply service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The reply retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of reply retrieval operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_drive.Replies.list": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDrive reply service encountered an unexpected error while listing replies"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDrive reply service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The reply listing request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of reply listing operations allowed. Please try again later."
+        }
+    ],
+    "gridwell_drive.Replies.update": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDrive reply service encountered an unexpected error while updating reply"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDrive reply service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The reply update request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of reply update operations allowed. Please try again later."
+        }
+    ]
+}

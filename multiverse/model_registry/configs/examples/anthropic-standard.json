@@ -1,0 +1,17 @@
+{
+  "alias": "example_anthropic_standard",
+  "name": "example-anthropic-standard",
+  "provider": "anthropic",
+  "capabilities": {
+    "context_window": 200000,
+    "max_output_tokens": 32000,
+    "supports_thinking": false,
+    "input_modalities": [
+      "text",
+      "image"
+    ]
+  },
+  "metadata": {
+    "display_name": "Example anthropic standard"
+  }
+}

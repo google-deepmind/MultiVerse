@@ -1,0 +1,252 @@
+# =============================================================================
+# Layer 1: GenAI Pydantic - Unsupported JSON Schema Features
+# =============================================================================
+#
+# These JSON Schema features are NOT supported by Google GenAI and will
+# be rejected at the API level.
+# =============================================================================
+
+scenarios:
+
+- id: l1_invalid_unique_items_not_supported
+  layer: 1
+  layer_name: genai_pydantic
+  rule_id: GENAI001
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    Google GenAI does NOT support the 'uniqueItems' constraint.
+    Schemas using uniqueItems will be rejected at the API level.
+  focus: |
+    Tests that uniqueItems constraint is caught by Layer 1.
+    GenAI API rejects this with "Extra inputs are not permitted".
+  schema:
+    name: process_items
+    description: Process a list of unique items
+    parameters:
+      type: object
+      properties:
+        items:
+          type: array
+          description: List of unique item IDs
+          items:
+            type: string
+            description: Item ID
+          uniqueItems: true
+      required:
+        - items
+  expected_result: fail
+  expected_errors:
+    - rule_id: GENAI001
+      message_contains: Extra inputs are not permitted
+
+- id: l1_invalid_type_array_not_supported
+  layer: 1
+  layer_name: genai_pydantic
+  rule_id: GENAI001
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    Google GenAI does NOT support type arrays like ["string", "null"].
+    Use 'nullable: true' property instead.
+  focus: |
+    Tests that type arrays are rejected by Layer 1.
+    GenAI expects single type string with nullable property.
+  schema:
+    name: get_user
+    description: Get user by ID
+    parameters:
+      type: object
+      properties:
+        user_id:
+          type:
+            - string
+            - "null"
+          description: User ID, can be null
+      required: []
+  expected_result: fail
+  expected_errors:
+    - rule_id: GENAI001
+      message_contains: validation error
+
+- id: l1_invalid_oneof_not_supported
+  layer: 1
+  layer_name: genai_pydantic
+  rule_id: GENAI001
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    Google GenAI uses 'anyOf' for union types, NOT 'oneOf'.
+    The oneOf keyword is not supported and will be rejected.
+  focus: |
+    Tests that oneOf is rejected by GenAI validation.
+    Only anyOf is supported for union types.
+  schema:
+    name: set_value
+    description: Set a value that can be string or number
+    parameters:
+      type: object
+      properties:
+        value:
+          oneOf:
+            - type: string
+              description: String value
+            - type: integer
+              description: Integer value
+          description: Value to set
+      required:
+        - value
+  expected_result: fail
+  expected_errors:
+    - rule_id: GENAI001
+      message_contains: Extra inputs are not permitted
+
+- id: l1_invalid_not_keyword
+  layer: 1
+  layer_name: genai_pydantic
+  rule_id: GENAI001
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Google GenAI does NOT support the 'not' keyword.
+  schema:
+    name: validate_input
+    description: Validate input
+    parameters:
+      type: object
+      properties:
+        value:
+          type: string
+          description: Value
+          not:
+            type: string
+            enum:
+              - forbidden
+      required:
+        - value
+  expected_result: fail
+  expected_errors:
+    - rule_id: GENAI001
+      message_contains: Extra inputs are not permitted
+
+- id: l1_invalid_if_then_else
+  layer: 1
+  layer_name: genai_pydantic
+  rule_id: GENAI001
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Google GenAI does NOT support if/then/else conditionals.
+  schema:
+    name: conditional_input
+    description: Conditional input
+    parameters:
+      type: object
+      properties:
+        type:
+          type: string
+          description: Type
+        value:
+          type: string
+          description: Value
+      if:
+        properties:
+          type:
+            const: special
+      then:
+        required:
+          - value
+      required:
+        - type
+  expected_result: fail
+  expected_errors:
+    - rule_id: GENAI001
+      message_contains: Extra inputs are not permitted
+
+- id: l1_invalid_all_of_not_supported
+  layer: 1
+  layer_name: genai_pydantic
+  rule_id: GENAI001
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Google GenAI does NOT support 'allOf' composition.
+  schema:
+    name: combined_input
+    description: Combined input
+    parameters:
+      type: object
+      allOf:
+        - properties:
+            name:
+              type: string
+        - properties:
+            age:
+              type: integer
+      required:
+        - name
+  expected_result: fail
+  expected_errors:
+    - rule_id: GENAI001
+      message_contains: Extra inputs are not permitted
+
+- id: l1_invalid_pattern_properties
+  layer: 1
+  layer_name: genai_pydantic
+  rule_id: GENAI001
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Google GenAI does NOT support 'patternProperties'.
+  schema:
+    name: dynamic_input
+    description: Dynamic input
+    parameters:
+      type: object
+      properties:
+        config:
+          type: object
+          patternProperties:
+            ^x-:
+              type: string
+      required: []
+  expected_result: fail
+  expected_errors:
+    - rule_id: GENAI001
+      message_contains: Extra inputs are not permitted
+
+- id: l1_invalid_additional_items
+  layer: 1
+  layer_name: genai_pydantic
+  rule_id: GENAI001
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Google GenAI does NOT support 'additionalItems'.
+  schema:
+    name: tuple_input
+    description: Tuple input
+    parameters:
+      type: object
+      properties:
+        values:
+          type: array
+          items:
+            - type: string
+            - type: integer
+          additionalItems: false
+      required: []
+  expected_result: fail
+  expected_errors:
+    - rule_id: GENAI001
+      message_contains: Extra inputs are not permitted
+
+

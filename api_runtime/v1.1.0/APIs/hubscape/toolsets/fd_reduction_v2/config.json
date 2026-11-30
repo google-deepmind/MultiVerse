@@ -1,0 +1,457 @@
+{
+  "blocked_tools": [
+    "create_form_global_event_subscription",
+    "delete_form_global_event_subscription",
+    "update_form_global_event_subscription"
+  ],
+  "blocked_fields": {
+    "create_form": {
+      "fields": [
+        "fieldGroups.fields.defaultValue",
+        "fieldGroups.fields.placeholder",
+        "legalConsentOptions.implicitConsentToProcess"
+      ]
+    },
+    "update_form": {
+      "fields": [
+        "fieldGroups.fields.placeholder",
+        "legalConsentOptions.implicitConsentToProcess",
+        "legalConsentOptions.legitimateInterest"
+      ]
+    },
+    "send_single_email_with_template": {
+      "fields": [
+        "message.replyTo.name"
+      ]
+    },
+    "send_transactional_email": {
+      "fields": [
+        "message.cc",
+        "message.replyTo"
+      ]
+    }
+  },
+  "tool_descriptions": {
+    "get_templates": "Lists templates with optional filters and pagination, sorted by creation time.",
+    "create_template": "Creates a coded template in Design Manager; idempotent on identical source+params.",
+    "get_template_by_id": "Fetches a template by its ID.",
+    "update_template_by_id": "Partially updates a template; only provided fields change.",
+    "delete_template_by_id": "Soft-deletes a template; can be restored later.",
+    "restore_deleted_template": "Restores a previously deleted template.",
+    "get_forms": "Lists marketing forms with filters (date, name, id, archived) and pagination.",
+    "create_form": "Creates a marketing form with field groups, fields, and legal consent options.",
+    "get_form_by_id": "Fetches a marketing form by ID with all field groups and metadata.",
+    "update_form": "Partially updates a marketing form; dict-typed fields are replaced wholesale.",
+    "delete_form": "Deletes a marketing form by ID.",
+    "get_marketing_events": "Lists marketing events with optional time filters and pagination.",
+    "create_marketing_event": "Creates a marketing event tied to an external system and account.",
+    "get_marketing_event_by_id": "Fetches a marketing event by external event id, scoped to an account.",
+    "delete_marketing_event": "Deletes a marketing event by external event id and account.",
+    "update_marketing_event": "Partially updates a marketing event's fields, attendees, and properties.",
+    "cancel_marketing_event": "Marks a marketing event as cancelled; mutually exclusive with completed.",
+    "create_or_update_marketing_event_attendee": "Creates or updates an attendee on a marketing event.",
+    "get_marketing_event_attendees": "Lists attendees of a marketing event with pagination.",
+    "delete_marketing_event_attendee": "Removes an attendee from a marketing event.",
+    "send_single_email_with_template": "Sends a transactional email using a pre-existing template (simulated).",
+    "send_transactional_email": "Sends a one-off transactional email with inline content (simulated).",
+    "get_form_global_event_subscription_definitions": "Lists available global form event subscription definitions.",
+    "get_form_global_event_subscriptions": "Lists existing global form event webhook subscriptions.",
+    "get_campaigns": "Lists marketing campaigns with filters (id, name, date) and pagination.",
+    "create_campaign": "Creates a marketing campaign; auto-generates id/slug and validates dates.",
+    "get_campaign_by_id": "Fetches a campaign by ID; returns null if missing.",
+    "update_campaign": "Partially updates a campaign; date order is not re-validated.",
+    "archive_campaign": "Archives a campaign by setting is_archived=true.",
+    "create_marketing_email": "Creates a marketing email with optional promotional fields.",
+    "get_marketing_email_by_id": "Fetches a marketing email by ID.",
+    "update_marketing_email": "Partially updates a marketing email; None fields are ignored.",
+    "delete_marketing_email": "Permanently deletes a marketing email by ID.",
+    "clone_marketing_email": "Clones a marketing email with a new name and new ID."
+  },
+  "field_descriptions": {
+    "get_templates": {
+      "limit": "Max templates to return (default 20).",
+      "offset": "Offset of first template (default 0).",
+      "deleted_at": "Filter by deletion timestamp in ms since epoch.",
+      "id": "Filter by template ID (non-empty).",
+      "is_available_for_new_content": "Filter by availability for new content ('true'/'false').",
+      "label": "Filter by template label (non-empty).",
+      "path": "Filter by template path (non-empty)."
+    },
+    "create_template": {
+      "source": "Template source code (non-empty).",
+      "created": "Creation time in ms since epoch as digit string; auto-set if null.",
+      "template_type": "Template type code (default 2=Email; see 2/4/11/12/13/14/19/27/29/30/31/32).",
+      "category_id": "Category code (default 2=Email; 0=Unmapped,1=Landing,3=Blog,4=Site).",
+      "folder": "Folder path (default '/templates/').",
+      "path": "Save path (default '/home/templates/').",
+      "is_available_for_new_content": "Whether available for new content (default False)."
+    },
+    "get_template_by_id": {
+      "template_id": "Template ID."
+    },
+    "update_template_by_id": {
+      "template_id": "Template ID.",
+      "category_id": "Category code (0=Unmapped,1=Landing,2=Email,3=Blog,4=Site).",
+      "folder": "Folder path.",
+      "template_type": "Template type code (2=Email,4=Page,11=Error,...).",
+      "source": "Template source code.",
+      "path": "Save path.",
+      "created": "Creation time in ms since epoch.",
+      "is_available_for_new_content": "Whether available for new content.",
+      "versions": "List of template versions.",
+      "versions.source": "Source code of this version.",
+      "versions.version_id": "Version identifier.",
+      "label": "Template label."
+    },
+    "delete_template_by_id": {
+      "template_id": "Template ID.",
+      "deleted_at": "Deletion time in ms since epoch as digit string; defaults to now."
+    },
+    "restore_deleted_template": {
+      "template_id": "Template ID."
+    },
+    "get_forms": {
+      "after": "Paging cursor for next page.",
+      "limit": "Max results per page.",
+      "created_at": "Filter by exact creation date (ISO 8601).",
+      "created_at__gt": "Forms created after this ISO 8601 date.",
+      "created_at__gte": "Forms created on/after this ISO 8601 date.",
+      "created_at__lt": "Forms created before this ISO 8601 date.",
+      "created_at__lte": "Forms created on/before this ISO 8601 date.",
+      "updated_at": "Filter by exact update date (ISO 8601).",
+      "updated_at__gt": "Forms updated after this ISO 8601 date.",
+      "updated_at__gte": "Forms updated on/after this ISO 8601 date.",
+      "updated_at__lt": "Forms updated before this ISO 8601 date.",
+      "updated_at__lte": "Forms updated on/before this ISO 8601 date.",
+      "name": "Filter by exact form name.",
+      "id": "Filter by exact form ID.",
+      "archived": "Filter by archived status (true/false/null)."
+    },
+    "create_form": {
+      "name": "Form name (non-empty).",
+      "submitText": "Submit button text (non-empty).",
+      "fieldGroups": "List of field groups in the form.",
+      "fieldGroups.groupType": "Field group type.",
+      "fieldGroups.richTextType": "Rich text type (default 'text').",
+      "fieldGroups.richText": "HTML content for the group.",
+      "fieldGroups.fields": "Fields within the group.",
+      "fieldGroups.fields.fieldType": "Field type: email|phone|mobile_phone|single_line_text|multi_line_text|number|single_checkbox|multiple_checkboxes|dropdown|radio|datepicker|file|payment_link_radio.",
+      "fieldGroups.fields.name": "Internal field name.",
+      "fieldGroups.fields.label": "Public-facing field label.",
+      "fieldGroups.fields.required": "Whether the field is required.",
+      "fieldGroups.fields.placeholder": "Placeholder text.",
+      "fieldGroups.fields.defaultValue": "Default field value.",
+      "fieldGroups.fields.options": "Choice labels; required (non-empty) for dropdown/radio/multiple_checkboxes.",
+      "fieldGroups.fields.hidden": "Whether the field is hidden.",
+      "legalConsentOptions": "Legal consent options for the form.",
+      "legalConsentOptions.explicitConsentToProcess": "Explicit consent configuration.",
+      "legalConsentOptions.explicitConsentToProcess.communicationsCheckboxes": "Communication consent checkboxes.",
+      "legalConsentOptions.explicitConsentToProcess.communicationsCheckboxes.subscriptionTypeId": "Subscription type ID.",
+      "legalConsentOptions.explicitConsentToProcess.communicationsCheckboxes.label": "Checkbox label.",
+      "legalConsentOptions.explicitConsentToProcess.communicationsCheckboxes.required": "Whether checkbox is required.",
+      "legalConsentOptions.explicitConsentToProcess.communicationConsentText": "Communication consent text.",
+      "legalConsentOptions.explicitConsentToProcess.consentToProcessCheckboxLabel": "Consent-to-process checkbox label.",
+      "legalConsentOptions.explicitConsentToProcess.consentToProcessFooterText": "Consent-to-process footer text.",
+      "legalConsentOptions.explicitConsentToProcess.type": "Consent type.",
+      "legalConsentOptions.explicitConsentToProcess.privacyText": "Privacy text.",
+      "legalConsentOptions.explicitConsentToProcess.consentToProcessText": "Consent-to-process text.",
+      "legalConsentOptions.implicitConsentToProcess": "Implicit consent configuration.",
+      "legalConsentOptions.implicitConsentToProcess.communicationsCheckboxes": "Communication consent checkboxes.",
+      "legalConsentOptions.implicitConsentToProcess.communicationsCheckboxes.subscriptionTypeId": "Subscription type ID.",
+      "legalConsentOptions.implicitConsentToProcess.communicationsCheckboxes.label": "Checkbox label.",
+      "legalConsentOptions.implicitConsentToProcess.communicationsCheckboxes.required": "Whether checkbox is required.",
+      "legalConsentOptions.implicitConsentToProcess.communicationConsentText": "Communication consent text.",
+      "legalConsentOptions.implicitConsentToProcess.type": "Consent type.",
+      "legalConsentOptions.implicitConsentToProcess.privacyText": "Privacy text.",
+      "legalConsentOptions.implicitConsentToProcess.consentToProcessText": "Consent-to-process text.",
+      "legalConsentOptions.legitimateInterest": "Legitimate interest options.",
+      "legalConsentOptions.legitimateInterest.lawfulBasis": "Lawful basis for consent.",
+      "legalConsentOptions.legitimateInterest.type": "Type ('legitimate_interest').",
+      "legalConsentOptions.legitimateInterest.privacyText": "Privacy text."
+    },
+    "get_form_by_id": {
+      "formId": "Form ID to retrieve."
+    },
+    "update_form": {
+      "formId": "Form ID to update (non-empty, must exist).",
+      "name": "New form name (non-empty if set).",
+      "submitText": "New submit button text (non-empty if set).",
+      "fieldGroups": "New field groups for the form.",
+      "fieldGroups.groupType": "Field group type.",
+      "fieldGroups.richTextType": "Rich text type (default 'text').",
+      "fieldGroups.richText": "Rich text or image block.",
+      "fieldGroups.fields": "Fields within the group.",
+      "fieldGroups.fields.fieldType": "Field type: email|phone|mobile_phone|single_line_text|multi_line_text|number|single_checkbox|multiple_checkboxes|dropdown|radio|datepicker|file|payment_link_radio.",
+      "fieldGroups.fields.name": "Internal field name.",
+      "fieldGroups.fields.label": "Public-facing field label.",
+      "fieldGroups.fields.required": "Whether the field is required.",
+      "fieldGroups.fields.placeholder": "Placeholder text.",
+      "fieldGroups.fields.defaultValue": "Default field value.",
+      "fieldGroups.fields.options": "Choice labels; required (non-empty) for dropdown/radio/multiple_checkboxes.",
+      "fieldGroups.fields.hidden": "Whether the field is hidden (default False).",
+      "legalConsentOptions": "New legal consent options.",
+      "legalConsentOptions.explicitConsentToProcess": "Explicit consent configuration.",
+      "legalConsentOptions.explicitConsentToProcess.communicationsCheckboxes": "Communication consent checkboxes.",
+      "legalConsentOptions.explicitConsentToProcess.communicationsCheckboxes.subscriptionTypeId": "Subscription type ID.",
+      "legalConsentOptions.explicitConsentToProcess.communicationsCheckboxes.label": "Checkbox label.",
+      "legalConsentOptions.explicitConsentToProcess.communicationsCheckboxes.required": "Whether checkbox is required.",
+      "legalConsentOptions.explicitConsentToProcess.communicationConsentText": "Communication consent text.",
+      "legalConsentOptions.explicitConsentToProcess.consentToProcessCheckboxLabel": "Consent-to-process checkbox label.",
+      "legalConsentOptions.explicitConsentToProcess.consentToProcessFooterText": "Consent-to-process footer text.",
+      "legalConsentOptions.explicitConsentToProcess.type": "Consent type.",
+      "legalConsentOptions.explicitConsentToProcess.privacyText": "Privacy text.",
+      "legalConsentOptions.explicitConsentToProcess.consentToProcessText": "Consent-to-process text.",
+      "legalConsentOptions.implicitConsentToProcess": "Implicit consent configuration.",
+      "legalConsentOptions.implicitConsentToProcess.communicationsCheckboxes": "Communication consent checkboxes.",
+      "legalConsentOptions.implicitConsentToProcess.communicationsCheckboxes.subscriptionTypeId": "Subscription type ID.",
+      "legalConsentOptions.implicitConsentToProcess.communicationsCheckboxes.label": "Checkbox label.",
+      "legalConsentOptions.implicitConsentToProcess.communicationsCheckboxes.required": "Whether checkbox is required.",
+      "legalConsentOptions.implicitConsentToProcess.communicationConsentText": "Communication consent text.",
+      "legalConsentOptions.implicitConsentToProcess.type": "Consent type.",
+      "legalConsentOptions.implicitConsentToProcess.privacyText": "Privacy text.",
+      "legalConsentOptions.implicitConsentToProcess.consentToProcessText": "Consent-to-process text.",
+      "legalConsentOptions.legitimateInterest": "Legitimate interest options.",
+      "legalConsentOptions.legitimateInterest.lawfulBasis": "Lawful basis for consent.",
+      "legalConsentOptions.legitimateInterest.type": "Type (must be 'legitimate_interest').",
+      "legalConsentOptions.legitimateInterest.privacyText": "Privacy text."
+    },
+    "delete_form": {
+      "formId": "Form ID to delete (non-empty)."
+    },
+    "get_marketing_events": {
+      "occurredAfter": "ISO 8601 lower bound on event time.",
+      "occurredBefore": "ISO 8601 upper bound on event time.",
+      "limit": "Max events (1-100, default 10).",
+      "after": "Cursor for next page."
+    },
+    "create_marketing_event": {
+      "externalEventId": "External system's event ID.",
+      "externalAccountId": "External system's account ID.",
+      "event_name": "Event name.",
+      "event_type": "Event type.",
+      "event_organizer": "Event organizer.",
+      "start_date_time": "Event start (ISO 8601).",
+      "end_date_time": "Event end (ISO 8601).",
+      "event_description": "Event description.",
+      "event_url": "Absolute http/https info URL.",
+      "custom_properties": "Custom properties list.",
+      "custom_properties.sourceId": "Source ID of the property.",
+      "custom_properties.selectedByUser": "Whether selected by user.",
+      "custom_properties.sourceLabel": "Source label.",
+      "custom_properties.source": "Source enum (e.g. ACADEMY, WORKFLOWS).",
+      "custom_properties.updatedByUserId": "Last-updating user ID.",
+      "custom_properties.persistenceTimestamp": "Persistence time (ms; defaults to now).",
+      "custom_properties.sourceMetadata": "Source metadata.",
+      "custom_properties.dataSensitivity": "Sensitivity: high|none|standard.",
+      "custom_properties.unit": "Value unit.",
+      "custom_properties.requestId": "Request ID.",
+      "custom_properties.isEncrypted": "Whether the value is encrypted.",
+      "custom_properties.name": "Property name.",
+      "custom_properties.useTimestampAsPersistenceTimestamp": "Use timestamp as persistence timestamp.",
+      "custom_properties.value": "Property value.",
+      "custom_properties.selectedByUserTimestamp": "Selected-by-user time (ms; defaults to now).",
+      "custom_properties.timestamp": "Property timestamp (ms; defaults to now).",
+      "custom_properties.isLargeValue": "Whether the value is large.",
+      "custom_properties.sourceUpstreamDeployable": "Upstream service that made the change.",
+      "custom_properties.sourceVid": "Source-associated unique ID."
+    },
+    "get_marketing_event_by_id": {
+      "externalEventId": "External system's event ID.",
+      "externalAccountId": "External system's account ID."
+    },
+    "delete_marketing_event": {
+      "externalEventId": "External system's event ID.",
+      "externalAccountId": "External system's account ID."
+    },
+    "update_marketing_event": {
+      "externalEventId": "External system's event ID.",
+      "externalAccountId": "External system's account ID.",
+      "registrants": "Registered Hubscape contacts (>= 0).",
+      "event_name": "Event name.",
+      "event_type": "Event type.",
+      "start_date_time": "Event start (YYYY-MM-DDTHH:MM:SS).",
+      "end_date_time": "Event end (YYYY-MM-DDTHH:MM:SS).",
+      "event_organizer": "Event organizer.",
+      "event_description": "Event description.",
+      "event_url": "Absolute http/https info URL.",
+      "attendees": "Map of attendeeId -> attendee object.",
+      "attendees.attendeeId": "Attendee unique ID.",
+      "attendees.email": "Attendee email.",
+      "attendees.eventId": "External event ID.",
+      "attendees.externalAccountId": "External account ID.",
+      "attendees.joinedAt": "Joined time (ISO 8601).",
+      "attendees.leftAt": "Left time (ISO 8601).",
+      "attendees.contactProperties": "String key/value contact properties; replaces existing when provided.",
+      "no_shows": "No-show count (>= 0); only when event_completed=true.",
+      "event_completed": "Whether the event is completed.",
+      "custom_properties": "Custom properties list.",
+      "custom_properties.sourceId": "Source ID of the property.",
+      "custom_properties.selectedByUser": "Whether selected by user.",
+      "custom_properties.sourceLabel": "Source label.",
+      "custom_properties.source": "Source enum (e.g. ACADEMY, WORKFLOWS).",
+      "custom_properties.updatedByUserId": "Last-updating user ID.",
+      "custom_properties.persistenceTimestamp": "Persistence time (ms; defaults to now).",
+      "custom_properties.sourceMetadata": "Source metadata.",
+      "custom_properties.dataSensitivity": "Sensitivity: high|none|standard.",
+      "custom_properties.unit": "Value unit.",
+      "custom_properties.requestId": "Request ID.",
+      "custom_properties.isEncrypted": "Whether the value is encrypted.",
+      "custom_properties.name": "Property name.",
+      "custom_properties.useTimestampAsPersistenceTimestamp": "Use timestamp as persistence timestamp.",
+      "custom_properties.value": "Property value.",
+      "custom_properties.selectedByUserTimestamp": "Selected-by-user time (ms; defaults to now).",
+      "custom_properties.timestamp": "Property timestamp (ms; defaults to now).",
+      "custom_properties.isLargeValue": "Whether the value is large.",
+      "custom_properties.sourceUpstreamDeployable": "Upstream service that made the change.",
+      "custom_properties.sourceVid": "Source-associated unique ID."
+    },
+    "cancel_marketing_event": {
+      "externalEventId": "External system's event ID (non-empty).",
+      "externalAccountId": "External system's account ID (non-empty)."
+    },
+    "create_or_update_marketing_event_attendee": {
+      "externalEventId": "External system's event ID.",
+      "externalAccountId": "External system's account ID.",
+      "email": "Attendee email.",
+      "joinedAt": "Joined time (ISO 8601).",
+      "leftAt": "Left time (ISO 8601).",
+      "contactProperties": "String key/value contact properties; replaces existing on each call."
+    },
+    "get_marketing_event_attendees": {
+      "externalEventId": "External system's event ID.",
+      "limit": "Max attendees (default 10, max 100).",
+      "after": "Cursor for next page."
+    },
+    "delete_marketing_event_attendee": {
+      "externalEventId": "External system's event ID.",
+      "attendeeId": "Attendee unique ID.",
+      "externalAccountId": "External system's account ID."
+    },
+    "send_single_email_with_template": {
+      "template_id": "Pre-existing transactional email template ID.",
+      "message": "Email content and recipient info.",
+      "message.to": "Recipients (required).",
+      "message.to.email": "Recipient email (required).",
+      "message.to.name": "Recipient name.",
+      "message.cc": "CC recipients.",
+      "message.cc.email": "CC email (required).",
+      "message.cc.name": "CC name.",
+      "message.bcc": "BCC recipients.",
+      "message.bcc.email": "BCC email (required).",
+      "message.bcc.name": "BCC name.",
+      "message.from": "Sender info.",
+      "message.from.email": "Sender email (required).",
+      "message.from.name": "Sender name.",
+      "message.replyTo": "Reply-to addresses.",
+      "message.replyTo.email": "Reply-to email (required).",
+      "message.replyTo.name": "Reply-to name.",
+      "customProperties": "Custom properties for template personalization (string keys, scalar values).",
+      "contactProperties": "Contact properties (string keys, scalar values)."
+    },
+    "send_transactional_email": {
+      "message": "Email content and recipient info.",
+      "message.to": "Recipient email.",
+      "message.from": "Sender email.",
+      "message.subject": "Email subject.",
+      "message.htmlBody": "HTML body.",
+      "message.cc": "CC email(s).",
+      "message.bcc": "BCC email(s).",
+      "message.replyTo": "Reply-to email.",
+      "customProperties": "Custom properties for email personalization (string keys, scalar values)."
+    },
+    "get_campaigns": {
+      "limit": "Max campaigns (>= 1).",
+      "offset": "Pagination offset (>= 0).",
+      "created_at": "Exact creation date (ISO 8601).",
+      "created_at__gt": "Created after ISO 8601 date.",
+      "created_at__gte": "Created on/after ISO 8601 date.",
+      "created_at__lt": "Created before ISO 8601 date.",
+      "created_at__lte": "Created on/before ISO 8601 date.",
+      "updated_at": "Exact update date (ISO 8601).",
+      "updated_at__gt": "Updated after ISO 8601 date.",
+      "updated_at__gte": "Updated on/after ISO 8601 date.",
+      "updated_at__lt": "Updated before ISO 8601 date.",
+      "updated_at__lte": "Updated on/before ISO 8601 date.",
+      "name": "Exact name match.",
+      "name__contains": "Name contains substring (case-sensitive).",
+      "name__icontains": "Name contains substring (case-insensitive).",
+      "name__ne": "Name not equal to value.",
+      "id": "Exact ID match.",
+      "id__ne": "ID not equal to value."
+    },
+    "create_campaign": {
+      "name": "Campaign name (non-empty).",
+      "slug": "URL-safe slug; auto-generated if missing/invalid.",
+      "description": "Campaign description.",
+      "start_year": "Start year (>= 1900).",
+      "start_month": "Start month (1-12).",
+      "start_day": "Start day (1-31; validated vs month/year).",
+      "end_year": "End year (>= 1900).",
+      "end_month": "End month (1-12).",
+      "end_day": "End day (1-31; validated vs month/year).",
+      "theme": "Campaign theme.",
+      "resource": "Campaign resource.",
+      "color_label": "Color label.",
+      "budget": "Budget (>= 0)."
+    },
+    "get_campaign_by_id": {
+      "campaign_id": "Campaign UUID."
+    },
+    "update_campaign": {
+      "campaign_id": "Campaign UUID.",
+      "name": "Campaign name.",
+      "slug": "Campaign slug.",
+      "description": "Campaign description.",
+      "start_year": "Start year.",
+      "start_month": "Start month.",
+      "start_day": "Start day.",
+      "end_year": "End year.",
+      "end_month": "End month.",
+      "end_day": "End day.",
+      "theme": "Campaign theme.",
+      "resource": "Campaign resource.",
+      "color_label": "Color label.",
+      "budget": "Budget (>= 0 when set)."
+    },
+    "archive_campaign": {
+      "campaign_id": "Campaign UUID to archive."
+    },
+    "create_marketing_email": {
+      "name": "Internal email name (non-empty).",
+      "subject": "Email subject line.",
+      "htmlBody": "HTML body content.",
+      "isTransactional": "Whether transactional (default False).",
+      "status": "Email status: sent|pending|scheduled|draft.",
+      "discount_code": "Promotional discount code.",
+      "expiration": "Offer expiration date (YYYY-MM-DD).",
+      "launch_date": "Launch date (YYYY-MM-DD).",
+      "sale_end_date": "Sale end date (YYYY-MM-DD).",
+      "reward_points": "Loyalty reward points (>= 0).",
+      "access_code": "VIP/exclusive access code."
+    },
+    "get_marketing_email_by_id": {
+      "email_id": "Marketing email ID (must exist)."
+    },
+    "update_marketing_email": {
+      "email_id": "Marketing email ID (must exist).",
+      "name": "Internal email name.",
+      "subject": "Email subject line.",
+      "htmlBody": "HTML body content.",
+      "isTransactional": "Whether transactional.",
+      "status": "Email status: sent|pending|scheduled|draft.",
+      "discount_code": "Promotional discount code.",
+      "expiration": "Offer expiration date (YYYY-MM-DD).",
+      "launch_date": "Launch date (YYYY-MM-DD).",
+      "sale_end_date": "Sale end date (YYYY-MM-DD).",
+      "reward_points": "Loyalty reward points.",
+      "access_code": "VIP/exclusive access code."
+    },
+    "delete_marketing_email": {
+      "email_id": "Marketing email ID to delete."
+    },
+    "clone_marketing_email": {
+      "email_id": "Source marketing email ID.",
+      "name": "Name for the cloned email (non-empty)."
+    }
+  }
+}

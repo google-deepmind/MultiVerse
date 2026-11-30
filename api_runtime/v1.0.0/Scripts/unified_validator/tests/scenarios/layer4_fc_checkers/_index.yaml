@@ -1,0 +1,52 @@
+# =============================================================================
+# Layer 4: FC Checkers (Runtime Validation) - Index Configuration
+# =============================================================================
+#
+# Layer 4 performs runtime input/output validation via pytest tests.
+# It validates that actual function execution matches declared schema.
+# =============================================================================
+
+layer_config:
+  layer: 4
+  layer_name: fc_checkers
+  description: |
+    Runtime validation that function behavior matches schema declarations.
+    Tests actual input/output against schema constraints.
+  
+  # Categories
+  categories:
+    input_validation:
+      description: Verify inputs match schema constraints
+      subcategories:
+        - type_checking
+        - required_fields
+        - constraints
+        - anyof
+    
+    output_validation:
+      description: Verify outputs match declared response schema
+      subcategories:
+        - type_checking
+        - required_fields
+    
+    edge_case:
+      description: Boundary conditions and special values
+      subcategories:
+        - empty_values
+        - null_values
+        - boundary_values
+    
+    positive:
+      description: Valid inputs that should pass
+
+  # Files in this layer
+  scenario_files:
+    - input_type_validation.yaml     # Type checking scenarios
+    - input_required_fields.yaml     # Required field validation
+    - input_constraints.yaml         # Constraint validation (min, max, pattern)
+    - input_anyof.yaml               # Union type validation
+    - output_validation.yaml         # Output/response validation
+    - edge_cases.yaml                # Edge cases and boundary conditions
+    - positive_cases.yaml            # Valid cases that should pass
+
+

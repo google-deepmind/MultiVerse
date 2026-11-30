@@ -1,0 +1,99 @@
+# =============================================================================
+# Layer 6: Function-Signature Match - MISSING_PARAMETER Scenarios
+# =============================================================================
+#
+# Parameter exists in Pydantic model but not in function signature.
+# Model accepts data that function cannot process.
+# =============================================================================
+
+scenarios:
+
+- id: l6_missing_parameter_model_has_extra
+  layer: 6
+  layer_name: function_signature
+  issue_type: MISSING_PARAMETER
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Pydantic model has a parameter that doesn't exist in function signature.
+    The model accepts input that the function cannot process.
+  focus: |
+    Model has 'verbose' parameter but function doesn't accept it.
+    Input validation passes but parameter is silently dropped.
+  service: test_service
+  function_name: fetch_data
+  function_signature: |
+    def fetch_data(query: str, limit: int = 10) -> Dict[str, Any]:
+        ...
+  model_definition: |
+    class FetchDataInput(BaseModel):
+        query: str
+        limit: int = 10
+        verbose: bool = False  # Extra parameter not in function
+  expected_result: fail
+  expected_issues:
+    - issue_type: MISSING_PARAMETER
+      parameter_name: verbose
+      message_contains: in model but not in signature
+
+- id: l6_missing_parameter_nested_model_field
+  layer: 6
+  layer_name: function_signature
+  issue_type: MISSING_PARAMETER
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Model has nested object with fields not accessible from function signature.
+  focus: |
+    Model's options parameter has 'debug' field but function uses flat params.
+  service: test_service
+  function_name: process_request
+  function_signature: |
+    def process_request(request_id: str, timeout: int = 30) -> Dict[str, Any]:
+        ...
+  model_definition: |
+    class RequestOptions(BaseModel):
+        timeout: int = 30
+        debug: bool = False  # Function doesn't have this
+    
+    class ProcessRequestInput(BaseModel):
+        request_id: str
+        options: RequestOptions
+  expected_result: fail
+  expected_issues:
+    - issue_type: MISSING_PARAMETER
+      parameter_name: options
+      message_contains: in model but not in signature
+
+- id: l6_missing_parameter_multiple
+  layer: 6
+  layer_name: function_signature
+  issue_type: MISSING_PARAMETER
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Model has multiple parameters not in function signature.
+  service: test_service
+  function_name: simple_action
+  function_signature: |
+    def simple_action(name: str) -> str:
+        ...
+  model_definition: |
+    class SimpleActionInput(BaseModel):
+        name: str
+        debug: bool = False
+        verbose: bool = False
+        dry_run: bool = False
+  expected_result: fail
+  expected_issues:
+    - issue_type: MISSING_PARAMETER
+      parameter_name: debug
+    - issue_type: MISSING_PARAMETER
+      parameter_name: verbose
+    - issue_type: MISSING_PARAMETER
+      parameter_name: dry_run
+
+

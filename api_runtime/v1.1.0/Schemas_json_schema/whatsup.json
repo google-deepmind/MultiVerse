@@ -1,0 +1,3331 @@
+[
+  {
+    "name": "download_media",
+    "description": "Download media from a Whatsup message and get the local file path.\n\nThis function downloads media content from a specific Whatsup message. It uses the provided message ID and chat JID to locate the message, attempts to retrieve its media, and if successful, saves the media to a local file. The function then returns a dictionary detailing the outcome of this operation, including the success status, a message, and the path to the downloaded file.",
+    "parameters_json_schema": {
+      "description": "Request model for the download_media function.\nValidates parameters for downloading media from a message.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "message_id": {
+          "description": "The ID of the message containing the media. Must be a non-empty string.",
+          "type": "string",
+          "minLength": 1,
+          "title": "Message Id"
+        },
+        "chat_jid": {
+          "description": "The JID of the chat containing the message. Must be a non-empty string.",
+          "type": "string",
+          "minLength": 1,
+          "title": "Chat Jid"
+        }
+      },
+      "required": [
+        "message_id",
+        "chat_jid"
+      ],
+      "title": "DownloadMediaInput"
+    },
+    "response_json_schema": {
+      "description": "Response model for the download_media function.\nDetails the outcome of a media download operation.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "success": {
+          "description": "True if the media was downloaded successfully, False otherwise",
+          "type": "boolean",
+          "title": "Success"
+        },
+        "status_message": {
+          "description": "A human-readable message describing the outcome of the download attempt",
+          "type": "string",
+          "title": "Status Message"
+        },
+        "file_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The absolute local file path where the downloaded media is saved. Only present if success is True.",
+          "title": "File Path"
+        },
+        "original_file_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The original file name of the media, as provided by the sender or platform. Only present if success is True.",
+          "title": "Original File Name"
+        },
+        "mime_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The MIME type of the downloaded media (e.g., 'image/jpeg', 'video/mp4', 'application/pdf'). Only present if success is True.",
+          "title": "Mime Type"
+        },
+        "file_size_bytes": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The size of the downloaded file in bytes. Only present if success is True.",
+          "title": "File Size Bytes"
+        },
+        "media_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The high-level media type from the message (e.g. 'image', 'video', 'audio', 'document', 'sticker'). Only present if success is True.",
+          "title": "Media Type"
+        }
+      },
+      "required": [
+        "success",
+        "status_message"
+      ],
+      "title": "DownloadMediaResponse"
+    }
+  },
+  {
+    "name": "get_chat",
+    "description": "Get Whatsup chat metadata by JID.\n\nThis function retrieves metadata for a Whatsup chat identified by its\nJabber Identifier (JID). It can also include the last message of the\nchat if specified.",
+    "parameters_json_schema": {
+      "description": "Request model for the get_chat function.\nValidates parameters for retrieving detailed information about a specific chat.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "chat_jid": {
+          "description": "Whatsup JID of the chat to retrieve",
+          "type": "string",
+          "minLength": 1,
+          "title": "Chat Jid"
+        },
+        "include_last_message": {
+          "description": "Whether to include the full last message object. Set to False for faster responses when the last message isn't needed.",
+          "type": "boolean",
+          "default": true,
+          "title": "Include Last Message"
+        }
+      },
+      "required": [
+        "chat_jid"
+      ],
+      "title": "GetChatRequest"
+    },
+    "response_json_schema": {
+      "description": "Response model for the get_chat function.\nProvides comprehensive information about a specific chat including metadata and settings.",
+      "type": "object",
+      "$defs": {
+        "GroupMetadata": {
+          "description": "Model representing metadata about a Whatsup group chat.\nContains group description, creation timestamp, owner information,\nparticipant count, and the full list of participants with their roles.\nThis metadata is embedded within Group Chat objects.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "group_description": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Description text for the group set by admins, explaining the group's purpose or rules",
+              "title": "Group Description"
+            },
+            "creation_timestamp": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "ISO-8601 formatted timestamp indicating when the group was created",
+              "title": "Creation Timestamp"
+            },
+            "owner_jid": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Whatsup JID of the user who created the group and has owner privileges",
+              "title": "Owner Jid"
+            },
+            "participants_count": {
+              "description": "Total number of participants currently in the group",
+              "type": "integer",
+              "title": "Participants Count"
+            },
+            "participants": {
+              "description": "List of all participants in the group with their admin status and display names",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/GroupParticipant"
+              },
+              "title": "Participants"
+            }
+          },
+          "required": [
+            "participants_count"
+          ],
+          "title": "GroupMetadata"
+        },
+        "GroupParticipant": {
+          "description": "Model representing a participant in a Whatsup group chat.\nContains participant identification, display names, and admin status.\nParticipants can be regular members or admins with elevated permissions\nto modify group settings, add/remove members, etc.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "jid": {
+              "description": "Whatsup JID of the group participant",
+              "type": "string",
+              "title": "Jid"
+            },
+            "name_in_address_book": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Name of the participant as saved in the current user's address book",
+              "title": "Name In Address Book"
+            },
+            "profile_name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Whatsup profile name set by the participant",
+              "title": "Profile Name"
+            },
+            "is_admin": {
+              "description": "Whether this participant has admin privileges in the group (can modify group, add/remove members, etc.)",
+              "type": "boolean",
+              "default": false,
+              "title": "Is Admin"
+            }
+          },
+          "required": [
+            "jid"
+          ],
+          "title": "GroupParticipant"
+        },
+        "MediaInfo": {
+          "description": "Model representing media attachment information in Whatsup messages.\nContains metadata about media files including type, file name, caption,\nMIME type, and simulation-specific fields for local file paths and sizes.\nUsed for messages containing images, videos, audio, documents, or stickers.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "media_type": {
+              "$ref": "#/$defs/MediaType",
+              "description": "Type of media (e.g., 'image', 'video', 'audio', 'document', 'sticker')"
+            },
+            "file_name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Original file name of the media attachment",
+              "title": "File Name"
+            },
+            "caption": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Caption text accompanying the media attachment",
+              "title": "Caption"
+            },
+            "mime_type": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "MIME type of the media file (e.g., image/jpeg, video/mp4)",
+              "title": "Mime Type"
+            },
+            "simulated_local_path": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Local file system path to the media file in simulation environment",
+              "title": "Simulated Local Path"
+            },
+            "simulated_file_size_bytes": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Size of the media file in bytes, if any",
+              "title": "Simulated File Size Bytes"
+            }
+          },
+          "required": [
+            "media_type"
+          ],
+          "title": "MediaInfo"
+        },
+        "MediaType": {
+          "description": "Enum representing the types of media that can be shared in Whatsup messages.\nUsed for validating media attachments in messages and file operations.",
+          "type": "string",
+          "enum": [
+            "image",
+            "video",
+            "audio",
+            "document",
+            "sticker"
+          ],
+          "title": "MediaType"
+        },
+        "Message": {
+          "description": "Model representing a single Whatsup message in a chat.\nMessages are stored within Chat objects in the database.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "message_id": {
+              "description": "Unique identifier for this message assigned by Whatsup servers",
+              "type": "string",
+              "title": "Message Id"
+            },
+            "chat_jid": {
+              "description": "Whatsup JID of the chat (individual or group) this message belongs to",
+              "type": "string",
+              "title": "Chat Jid"
+            },
+            "sender_jid": {
+              "description": "Whatsup JID of the user who sent this message",
+              "type": "string",
+              "title": "Sender Jid"
+            },
+            "sender_name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Display name of the sender",
+              "title": "Sender Name"
+            },
+            "timestamp": {
+              "description": "ISO-8601 formatted timestamp when the message was sent or received",
+              "type": "string",
+              "title": "Timestamp"
+            },
+            "text_content": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Text content of the message, if any",
+              "title": "Text Content"
+            },
+            "is_outgoing": {
+              "description": "True if sent by the current user; false if received from another user",
+              "type": "boolean",
+              "title": "Is Outgoing"
+            },
+            "is_read": {
+              "description": "Whether this message has been read by the current user.",
+              "type": "boolean",
+              "title": "Is Read"
+            },
+            "media_info": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/MediaInfo"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Media attachment information, if present"
+            },
+            "quoted_message_info": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/QuotedMessageInfo"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Information about a quoted message, if present"
+            },
+            "reaction": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Emoji reaction added to this message",
+              "title": "Reaction"
+            },
+            "status": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Delivery status: 'sent', 'delivered', 'read', or 'failed'",
+              "title": "Status"
+            },
+            "forwarded": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Whether this message was forwarded from another chat",
+              "title": "Forwarded"
+            }
+          },
+          "required": [
+            "message_id",
+            "chat_jid",
+            "sender_jid",
+            "timestamp",
+            "is_outgoing",
+            "is_read"
+          ],
+          "title": "Message"
+        },
+        "QuotedMessageInfo": {
+          "description": "Model representing information about a quoted (replied-to) message in Whatsup.\nWhen a user replies to a message, this model stores the reference to the original\nmessage including its ID, sender, and a preview of the quoted text for context.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "quoted_message_id": {
+              "description": "Unique identifier of the message being quoted or replied to",
+              "type": "string",
+              "title": "Quoted Message Id"
+            },
+            "quoted_sender_jid": {
+              "description": "Whatsup JID of the user who sent the original quoted message",
+              "type": "string",
+              "title": "Quoted Sender Jid"
+            },
+            "quoted_text_preview": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Short preview or excerpt of the text from the quoted message for display context",
+              "title": "Quoted Text Preview"
+            }
+          },
+          "required": [
+            "quoted_message_id",
+            "quoted_sender_jid"
+          ],
+          "title": "QuotedMessageInfo"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "chat_jid": {
+          "description": "Whatsup JID uniquely identifying this chat",
+          "type": "string",
+          "title": "Chat Jid"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Display name of the chat (contact name or group subject)",
+          "title": "Name"
+        },
+        "is_group": {
+          "description": "Whether this is a group chat",
+          "type": "boolean",
+          "title": "Is Group"
+        },
+        "unread_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Number of unread messages in this chat",
+          "title": "Unread Count"
+        },
+        "is_archived": {
+          "description": "Whether this chat is archived",
+          "type": "boolean",
+          "title": "Is Archived"
+        },
+        "group_metadata": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GroupMetadata"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Group metadata including participants, description, and admin list. Only present for group chats."
+        },
+        "is_muted_until": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "ISO-8601 timestamp until notifications are muted, or 'indefinitely' for permanent muting. None if not muted.",
+          "title": "Is Muted Until"
+        },
+        "last_message": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Message"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Full message object for the most recent message if include_last_message was True"
+        }
+      },
+      "required": [
+        "chat_jid",
+        "is_group",
+        "is_archived"
+      ],
+      "title": "GetChatResponse"
+    }
+  },
+  {
+    "name": "get_contact_chats",
+    "description": "Get all Whatsup chats involving the contact.\n\nThis function retrieves all Whatsup chats that involve the contact specified by their JID.\nThe number of chats returned can be controlled using `limit`, and `page` allows for\nfetching subsequent sets of chats.",
+    "parameters_json_schema": {
+      "description": "Request model for the get_contact_chats function.\nValidates parameters for retrieving all chats involving a specific contact.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "jid": {
+          "description": "The contact's JID to search for (e.g., '19876543210@s.whatsup.net').",
+          "type": "string",
+          "minLength": 1,
+          "title": "Jid"
+        },
+        "limit": {
+          "description": "Maximum number of chats to return per page (1-1000). Defaults to 20.",
+          "type": "integer",
+          "default": 20,
+          "exclusiveMinimum": 0,
+          "maximum": 1000,
+          "title": "Limit"
+        },
+        "page": {
+          "description": "Zero-based page number for pagination. Must be >= 0. Defaults to 0.",
+          "type": "integer",
+          "default": 0,
+          "minimum": 0,
+          "title": "Page"
+        }
+      },
+      "required": [
+        "jid"
+      ],
+      "title": "GetContactChatsInput"
+    },
+    "response_json_schema": {
+      "description": "Response model for the get_contact_chats function.\nReturns paginated list of chats involving the specified contact.",
+      "type": "object",
+      "$defs": {
+        "ContactChatInfo": {
+          "description": "Response model representing a single chat involving a contact.\nUsed in the get_contact_chats response to provide chat overview information.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "chat_jid": {
+              "description": "Whatsup JID uniquely identifying this chat",
+              "type": "string",
+              "title": "Chat Jid"
+            },
+            "name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Display name of the chat (contact name or group subject)",
+              "title": "Name"
+            },
+            "is_group": {
+              "description": "Whether this is a group chat",
+              "type": "boolean",
+              "title": "Is Group"
+            },
+            "unread_count": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Number of unread messages in this chat",
+              "title": "Unread Count"
+            },
+            "is_archived": {
+              "description": "True if the chat is archived by the current user.",
+              "type": "boolean",
+              "default": false,
+              "title": "Is Archived"
+            },
+            "last_active_timestamp": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "ISO-8601 timestamp of the most recent activity in this chat",
+              "title": "Last Active Timestamp"
+            },
+            "is_pinned": {
+              "description": "True if the chat is pinned by the current user.",
+              "type": "boolean",
+              "default": false,
+              "title": "Is Pinned"
+            },
+            "last_message_preview": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/LastMessagePreview"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Preview of the most recent message in this chat"
+            }
+          },
+          "required": [
+            "chat_jid",
+            "is_group"
+          ],
+          "title": "ContactChatInfo"
+        },
+        "LastMessagePreview": {
+          "description": "Model representing a preview of the last message in a chat.\nUsed in chat list views to show a snippet of the most recent message\nalong with sender information and timestamp. Helps users quickly scan\ntheir conversations without opening each chat.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "message_id": {
+              "description": "Unique identifier of the last message in the chat.",
+              "type": "string",
+              "title": "Message Id"
+            },
+            "text_snippet": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Short excerpt of the message text, or placeholder like 'Photo', 'Video', 'Audio', 'Document', or 'Sticker' for media messages",
+              "title": "Text Snippet"
+            },
+            "sender_name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Display name of the person who sent the last message",
+              "title": "Sender Name"
+            },
+            "timestamp": {
+              "description": "ISO-8601 formatted timestamp of when the last message was sent",
+              "type": "string",
+              "title": "Timestamp"
+            },
+            "is_outgoing": {
+              "description": "Whether the last message was sent by the current user (True) or received (False)",
+              "type": "boolean",
+              "title": "Is Outgoing"
+            }
+          },
+          "required": [
+            "message_id",
+            "timestamp",
+            "is_outgoing"
+          ],
+          "title": "LastMessagePreview"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "total_chats": {
+          "description": "Total number of chats across all pages",
+          "type": "integer",
+          "title": "Total Chats"
+        },
+        "page": {
+          "description": "Current page number (zero-based)",
+          "type": "integer",
+          "title": "Page"
+        },
+        "limit": {
+          "description": "Maximum number of chats per page",
+          "type": "integer",
+          "title": "Limit"
+        },
+        "chats": {
+          "description": "List of chats involving the contact",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ContactChatInfo"
+          },
+          "title": "Chats"
+        }
+      },
+      "required": [
+        "total_chats",
+        "page",
+        "limit",
+        "chats"
+      ],
+      "title": "GetContactChatsResponse"
+    }
+  },
+  {
+    "name": "get_direct_chat_by_contact",
+    "description": "Get Whatsup chat metadata by sender phone number.\n\nThis function retrieves metadata for a direct Whatsup chat associated with a specific sender's phone number.",
+    "parameters_json_schema": {
+      "description": "Request model for the get_direct_chat_by_contact function.\nValidates the phone number parameter used to find a direct chat.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sender_phone_number": {
+          "description": "The phone number to search for. Accepts various formats including E.164 format with country code (e.g., '+14155552671'), without the plus sign (e.g., '14155552671'), or with common separators like spaces, hyphens, or parentheses (e.g., '+1 (415) 555-2671').",
+          "type": "string",
+          "minLength": 1,
+          "title": "Sender Phone Number"
+        }
+      },
+      "required": [
+        "sender_phone_number"
+      ],
+      "title": "GetDirectChatByContactInput"
+    },
+    "response_json_schema": {
+      "description": "Response model for the get_direct_chat_by_contact function.\nContains metadata for a direct Whatsup chat associated with a specific contact.",
+      "type": "object",
+      "$defs": {
+        "MediaInfo": {
+          "description": "Model representing media attachment information in Whatsup messages.\nContains metadata about media files including type, file name, caption,\nMIME type, and simulation-specific fields for local file paths and sizes.\nUsed for messages containing images, videos, audio, documents, or stickers.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "media_type": {
+              "$ref": "#/$defs/MediaType",
+              "description": "Type of media (e.g., 'image', 'video', 'audio', 'document', 'sticker')"
+            },
+            "file_name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Original file name of the media attachment",
+              "title": "File Name"
+            },
+            "caption": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Caption text accompanying the media attachment",
+              "title": "Caption"
+            },
+            "mime_type": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "MIME type of the media file (e.g., image/jpeg, video/mp4)",
+              "title": "Mime Type"
+            },
+            "simulated_local_path": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Local file system path to the media file in simulation environment",
+              "title": "Simulated Local Path"
+            },
+            "simulated_file_size_bytes": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Size of the media file in bytes, if any",
+              "title": "Simulated File Size Bytes"
+            }
+          },
+          "required": [
+            "media_type"
+          ],
+          "title": "MediaInfo"
+        },
+        "MediaType": {
+          "description": "Enum representing the types of media that can be shared in Whatsup messages.\nUsed for validating media attachments in messages and file operations.",
+          "type": "string",
+          "enum": [
+            "image",
+            "video",
+            "audio",
+            "document",
+            "sticker"
+          ],
+          "title": "MediaType"
+        },
+        "Message": {
+          "description": "Model representing a single Whatsup message in a chat.\nMessages are stored within Chat objects in the database.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "message_id": {
+              "description": "Unique identifier for this message assigned by Whatsup servers",
+              "type": "string",
+              "title": "Message Id"
+            },
+            "chat_jid": {
+              "description": "Whatsup JID of the chat (individual or group) this message belongs to",
+              "type": "string",
+              "title": "Chat Jid"
+            },
+            "sender_jid": {
+              "description": "Whatsup JID of the user who sent this message",
+              "type": "string",
+              "title": "Sender Jid"
+            },
+            "sender_name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Display name of the sender",
+              "title": "Sender Name"
+            },
+            "timestamp": {
+              "description": "ISO-8601 formatted timestamp when the message was sent or received",
+              "type": "string",
+              "title": "Timestamp"
+            },
+            "text_content": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Text content of the message, if any",
+              "title": "Text Content"
+            },
+            "is_outgoing": {
+              "description": "True if sent by the current user; false if received from another user",
+              "type": "boolean",
+              "title": "Is Outgoing"
+            },
+            "is_read": {
+              "description": "Whether this message has been read by the current user.",
+              "type": "boolean",
+              "title": "Is Read"
+            },
+            "media_info": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/MediaInfo"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Media attachment information, if present"
+            },
+            "quoted_message_info": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/QuotedMessageInfo"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Information about a quoted message, if present"
+            },
+            "reaction": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Emoji reaction added to this message",
+              "title": "Reaction"
+            },
+            "status": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Delivery status: 'sent', 'delivered', 'read', or 'failed'",
+              "title": "Status"
+            },
+            "forwarded": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Whether this message was forwarded from another chat",
+              "title": "Forwarded"
+            }
+          },
+          "required": [
+            "message_id",
+            "chat_jid",
+            "sender_jid",
+            "timestamp",
+            "is_outgoing",
+            "is_read"
+          ],
+          "title": "Message"
+        },
+        "QuotedMessageInfo": {
+          "description": "Model representing information about a quoted (replied-to) message in Whatsup.\nWhen a user replies to a message, this model stores the reference to the original\nmessage including its ID, sender, and a preview of the quoted text for context.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "quoted_message_id": {
+              "description": "Unique identifier of the message being quoted or replied to",
+              "type": "string",
+              "title": "Quoted Message Id"
+            },
+            "quoted_sender_jid": {
+              "description": "Whatsup JID of the user who sent the original quoted message",
+              "type": "string",
+              "title": "Quoted Sender Jid"
+            },
+            "quoted_text_preview": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Short preview or excerpt of the text from the quoted message for display context",
+              "title": "Quoted Text Preview"
+            }
+          },
+          "required": [
+            "quoted_message_id",
+            "quoted_sender_jid"
+          ],
+          "title": "QuotedMessageInfo"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "chat_jid": {
+          "description": "Whatsup JID uniquely identifying this chat",
+          "type": "string",
+          "title": "Chat Jid"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Display name of the chat (contact name or group subject)",
+          "title": "Name"
+        },
+        "is_group": {
+          "description": "Whether this is a group chat",
+          "type": "boolean",
+          "title": "Is Group"
+        },
+        "unread_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 0,
+          "description": "Number of unread messages in this chat. Defaults to 0 if there are no unread messages.",
+          "title": "Unread Count"
+        },
+        "is_archived": {
+          "description": "Whether this chat is archived",
+          "type": "boolean",
+          "title": "Is Archived"
+        },
+        "contact_jid": {
+          "description": "Whatsup JID of the contact in this direct chat",
+          "type": "string",
+          "title": "Contact Jid"
+        },
+        "is_muted_until": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "ISO-8601 timestamp until muted or 'indefinitely'. None if not muted.",
+          "title": "Is Muted Until"
+        },
+        "last_message": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Message"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The most recent message in this chat"
+        }
+      },
+      "required": [
+        "chat_jid",
+        "is_group",
+        "is_archived",
+        "contact_jid"
+      ],
+      "title": "GetDirectChatByContactResponse"
+    }
+  },
+  {
+    "name": "get_last_interaction",
+    "description": "Gets the most recent Whatsup message involving the contact.\n\nThis function gets the most recent Whatsup message that was either sent to\nor received from the contact specified by the JID.",
+    "parameters_json_schema": {
+      "description": "Request model for the get_last_interaction function.\nValidates parameters for retrieving the last interaction with a contact.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "jid": {
+          "description": "The JID of the contact to search for. Must be a valid Whatsup JID in the format: digits@s.whatsup.net (e.g., \"1234567890@s.whatsup.net\").",
+          "type": "string",
+          "minLength": 1,
+          "title": "Jid"
+        }
+      },
+      "required": [
+        "jid"
+      ],
+      "title": "GetLastInteractionInput"
+    },
+    "response_json_schema": {
+      "description": "Response model for the get_last_interaction function.\nReturns the last interaction with a contact.",
+      "type": "object",
+      "$defs": {
+        "MediaInfo": {
+          "description": "Model representing media attachment information in Whatsup messages.\nContains metadata about media files including type, file name, caption,\nMIME type, and simulation-specific fields for local file paths and sizes.\nUsed for messages containing images, videos, audio, documents, or stickers.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "media_type": {
+              "$ref": "#/$defs/MediaType",
+              "description": "Type of media (e.g., 'image', 'video', 'audio', 'document', 'sticker')"
+            },
+            "file_name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Original file name of the media attachment",
+              "title": "File Name"
+            },
+            "caption": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Caption text accompanying the media attachment",
+              "title": "Caption"
+            },
+            "mime_type": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "MIME type of the media file (e.g., image/jpeg, video/mp4)",
+              "title": "Mime Type"
+            },
+            "simulated_local_path": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Local file system path to the media file in simulation environment",
+              "title": "Simulated Local Path"
+            },
+            "simulated_file_size_bytes": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Size of the media file in bytes, if any",
+              "title": "Simulated File Size Bytes"
+            }
+          },
+          "required": [
+            "media_type"
+          ],
+          "title": "MediaInfo"
+        },
+        "MediaType": {
+          "description": "Enum representing the types of media that can be shared in Whatsup messages.\nUsed for validating media attachments in messages and file operations.",
+          "type": "string",
+          "enum": [
+            "image",
+            "video",
+            "audio",
+            "document",
+            "sticker"
+          ],
+          "title": "MediaType"
+        },
+        "QuotedMessageInfo": {
+          "description": "Model representing information about a quoted (replied-to) message in Whatsup.\nWhen a user replies to a message, this model stores the reference to the original\nmessage including its ID, sender, and a preview of the quoted text for context.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "quoted_message_id": {
+              "description": "Unique identifier of the message being quoted or replied to",
+              "type": "string",
+              "title": "Quoted Message Id"
+            },
+            "quoted_sender_jid": {
+              "description": "Whatsup JID of the user who sent the original quoted message",
+              "type": "string",
+              "title": "Quoted Sender Jid"
+            },
+            "quoted_text_preview": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Short preview or excerpt of the text from the quoted message for display context",
+              "title": "Quoted Text Preview"
+            }
+          },
+          "required": [
+            "quoted_message_id",
+            "quoted_sender_jid"
+          ],
+          "title": "QuotedMessageInfo"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "message_id": {
+          "description": "The unique ID of the message.",
+          "type": "string",
+          "title": "Message Id"
+        },
+        "chat_jid": {
+          "description": "The JID of the chat this message belongs to.",
+          "type": "string",
+          "title": "Chat Jid"
+        },
+        "sender_jid": {
+          "description": "Whatsup JID of the user who sent this message",
+          "type": "string",
+          "title": "Sender Jid"
+        },
+        "sender_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Display name of the sender",
+          "title": "Sender Name"
+        },
+        "timestamp": {
+          "description": "ISO-8601 formatted timestamp when the message was sent or received",
+          "type": "string",
+          "title": "Timestamp"
+        },
+        "text_content": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Text content of the message, if any",
+          "title": "Text Content"
+        },
+        "is_outgoing": {
+          "description": "True if sent by the current user; false if received from another user",
+          "type": "boolean",
+          "title": "Is Outgoing"
+        },
+        "is_read": {
+          "description": "Whether this message has been read by the current user.",
+          "type": "boolean",
+          "title": "Is Read"
+        },
+        "media_info": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MediaInfo"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Media attachment information, if present"
+        },
+        "quoted_message_info": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QuotedMessageInfo"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Information about a quoted message, if present"
+        },
+        "reaction": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Emoji reaction added to this message",
+          "title": "Reaction"
+        },
+        "status": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Delivery status: 'sent', 'delivered', 'read', or 'failed'",
+          "title": "Status"
+        },
+        "forwarded": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Whether this message was forwarded from another chat",
+          "title": "Forwarded"
+        }
+      },
+      "required": [
+        "message_id",
+        "chat_jid",
+        "sender_jid",
+        "timestamp",
+        "is_outgoing",
+        "is_read"
+      ],
+      "title": "GetLastInteractionResponse"
+    }
+  },
+  {
+    "name": "get_message_context",
+    "description": "Get context around a specific Whatsup message.\n\nThis function retrieves context around a specific Whatsup message. It allows specifying the number of messages to fetch before and after the identified target message, aiding in understanding the conversation flow around that particular message.",
+    "parameters_json_schema": {
+      "description": "Request model for the get_message_context function.\nSpecifies which message to retrieve context for and how many surrounding messages to include.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "message_id": {
+          "description": "The ID of the message to get context for.",
+          "type": "string",
+          "title": "Message Id"
+        },
+        "before": {
+          "description": "Number of messages to include before the target message. Defaults to 5.",
+          "type": "integer",
+          "default": 5,
+          "title": "Before"
+        },
+        "after": {
+          "description": "Number of messages to include after the target message. Defaults to 5.",
+          "type": "integer",
+          "default": 5,
+          "title": "After"
+        }
+      },
+      "required": [
+        "message_id"
+      ],
+      "title": "GetMessageContextRequest"
+    },
+    "response_json_schema": {
+      "description": "Response model for the get_message_context function.\nReturns a target message with surrounding messages for conversation context.",
+      "type": "object",
+      "$defs": {
+        "ContextMessage": {
+          "description": "Response model representing a message in the get_message_context function.\nProvides comprehensive message details including content, sender, status, and relationships.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "description": "Unique message identifier",
+              "type": "string",
+              "title": "Id"
+            },
+            "timestamp": {
+              "description": "UNIX timestamp (seconds since epoch) when the message was sent",
+              "type": "integer",
+              "title": "Timestamp"
+            },
+            "sender_id": {
+              "description": "Whatsup JID of the user who sent the message",
+              "type": "string",
+              "title": "Sender Id"
+            },
+            "chat_id": {
+              "description": "Whatsup JID of the chat this message belongs to",
+              "type": "string",
+              "title": "Chat Id"
+            },
+            "content_type": {
+              "description": "Type of message content: 'text', 'image', 'audio', 'video', 'document', 'sticker', 'location', etc.",
+              "type": "string",
+              "title": "Content Type"
+            },
+            "text_content": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Text content of the message if content_type is 'text' or caption for media",
+              "title": "Text Content"
+            },
+            "media_caption": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Caption accompanying media content",
+              "title": "Media Caption"
+            },
+            "is_sent_by_me": {
+              "description": "Whether the current user sent this message",
+              "type": "boolean",
+              "title": "Is Sent By Me"
+            },
+            "is_read": {
+              "description": "Whether this message has been read by the current user. For incoming messages, indicates if the user has viewed the message. For outgoing messages, always True.",
+              "type": "boolean",
+              "title": "Is Read"
+            },
+            "status": {
+              "description": "Delivery status of the message: 'sent', 'delivered', 'read', or 'failed'",
+              "type": "string",
+              "title": "Status"
+            },
+            "replied_to_message_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Message ID of the message being replied to if this is a reply",
+              "title": "Replied To Message Id"
+            },
+            "forwarded": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Whether this message was forwarded from another chat",
+              "title": "Forwarded"
+            },
+            "reaction": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Emoji reaction on the message",
+              "title": "Reaction"
+            },
+            "media_info": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/MediaInfo"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Full media attachment info (media_type, file_name, caption, mime_type, etc.) when present"
+            }
+          },
+          "required": [
+            "id",
+            "timestamp",
+            "sender_id",
+            "chat_id",
+            "content_type",
+            "is_sent_by_me",
+            "is_read",
+            "status"
+          ],
+          "title": "ContextMessage"
+        },
+        "MediaInfo": {
+          "description": "Model representing media attachment information in Whatsup messages.\nContains metadata about media files including type, file name, caption,\nMIME type, and simulation-specific fields for local file paths and sizes.\nUsed for messages containing images, videos, audio, documents, or stickers.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "media_type": {
+              "$ref": "#/$defs/MediaType",
+              "description": "Type of media (e.g., 'image', 'video', 'audio', 'document', 'sticker')"
+            },
+            "file_name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Original file name of the media attachment",
+              "title": "File Name"
+            },
+            "caption": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Caption text accompanying the media attachment",
+              "title": "Caption"
+            },
+            "mime_type": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "MIME type of the media file (e.g., image/jpeg, video/mp4)",
+              "title": "Mime Type"
+            },
+            "simulated_local_path": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Local file system path to the media file in simulation environment",
+              "title": "Simulated Local Path"
+            },
+            "simulated_file_size_bytes": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Size of the media file in bytes, if any",
+              "title": "Simulated File Size Bytes"
+            }
+          },
+          "required": [
+            "media_type"
+          ],
+          "title": "MediaInfo"
+        },
+        "MediaType": {
+          "description": "Enum representing the types of media that can be shared in Whatsup messages.\nUsed for validating media attachments in messages and file operations.",
+          "type": "string",
+          "enum": [
+            "image",
+            "video",
+            "audio",
+            "document",
+            "sticker"
+          ],
+          "title": "MediaType"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "target_message": {
+          "$ref": "#/$defs/ContextMessage",
+          "description": "The requested message"
+        },
+        "messages_before": {
+          "description": "Chronologically ordered messages that occurred before the target message",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ContextMessage"
+          },
+          "title": "Messages Before"
+        },
+        "messages_after": {
+          "description": "Chronologically ordered messages that occurred after the target message",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ContextMessage"
+          },
+          "title": "Messages After"
+        }
+      },
+      "required": [
+        "target_message",
+        "messages_before",
+        "messages_after"
+      ],
+      "title": "GetMessageContextResponse"
+    }
+  },
+  {
+    "name": "list_chats",
+    "description": "Get Whatsup chats matching specified criteria.\n\nThis function retrieves Whatsup chats based on specified criteria including an optional\nsearch term to filter chats by name or JID, pagination controls, an option to include\nthe last message preview, and sorting options.",
+    "parameters_json_schema": {
+      "description": "Request model for the list_chats function.\nValidates parameters for retrieving and filtering the user's chat list.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "query": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional search term to filter chats by name or JID. Performs case-insensitive substring matching.",
+          "title": "Query"
+        },
+        "limit": {
+          "description": "Maximum number of chats to return (0-1000). Use 0 for unlimited (not recommended for large datasets).",
+          "type": "integer",
+          "default": 20,
+          "maximum": 1000,
+          "minimum": 0,
+          "title": "Limit"
+        },
+        "page": {
+          "description": "Zero-based page number for pagination. Use 0 for the first page.",
+          "type": "integer",
+          "default": 0,
+          "minimum": 0,
+          "title": "Page"
+        },
+        "include_last_message": {
+          "description": "Whether to include a preview of the last message in each chat. Set to False for faster responses when message previews aren't needed.",
+          "type": "boolean",
+          "default": true,
+          "title": "Include Last Message"
+        },
+        "sort_by": {
+          "description": "Sort order for the chat list. Supports 'last_active' (most recently active chats first) or 'name' (alphabetically by chat name).",
+          "type": "string",
+          "default": "last_active",
+          "enum": [
+            "last_active",
+            "name"
+          ],
+          "title": "Sort By"
+        }
+      },
+      "title": "ListChatsInput"
+    },
+    "response_json_schema": {
+      "description": "Response model for the list_chats function.\nReturns paginated list of chats with metadata.",
+      "type": "object",
+      "$defs": {
+        "ChatListInfo": {
+          "description": "Extended chat info for chat list item representations.\nAdds fields commonly needed when displaying chats in a list view.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "chat_jid": {
+              "description": "Whatsup JID uniquely identifying this chat",
+              "type": "string",
+              "title": "Chat Jid"
+            },
+            "name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Display name of the chat (contact name or group subject)",
+              "title": "Name"
+            },
+            "is_group": {
+              "description": "Whether this is a group chat",
+              "type": "boolean",
+              "title": "Is Group"
+            },
+            "unread_count": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Number of unread messages in this chat",
+              "title": "Unread Count"
+            },
+            "is_archived": {
+              "description": "Whether this chat is archived",
+              "type": "boolean",
+              "title": "Is Archived"
+            },
+            "last_active_timestamp": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "ISO-8601 timestamp of the most recent activity in this chat",
+              "title": "Last Active Timestamp"
+            },
+            "is_pinned": {
+              "description": "Whether this chat is pinned",
+              "type": "boolean",
+              "title": "Is Pinned"
+            },
+            "last_message_preview": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/LastMessagePreview"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Preview of the most recent message in this chat"
+            }
+          },
+          "required": [
+            "chat_jid",
+            "is_group",
+            "is_archived",
+            "is_pinned"
+          ],
+          "title": "ChatListInfo"
+        },
+        "LastMessagePreview": {
+          "description": "Model representing a preview of the last message in a chat.\nUsed in chat list views to show a snippet of the most recent message\nalong with sender information and timestamp. Helps users quickly scan\ntheir conversations without opening each chat.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "message_id": {
+              "description": "Unique identifier of the last message in the chat.",
+              "type": "string",
+              "title": "Message Id"
+            },
+            "text_snippet": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Short excerpt of the message text, or placeholder like 'Photo', 'Video', 'Audio', 'Document', or 'Sticker' for media messages",
+              "title": "Text Snippet"
+            },
+            "sender_name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Display name of the person who sent the last message",
+              "title": "Sender Name"
+            },
+            "timestamp": {
+              "description": "ISO-8601 formatted timestamp of when the last message was sent",
+              "type": "string",
+              "title": "Timestamp"
+            },
+            "is_outgoing": {
+              "description": "Whether the last message was sent by the current user (True) or received (False)",
+              "type": "boolean",
+              "title": "Is Outgoing"
+            }
+          },
+          "required": [
+            "message_id",
+            "timestamp",
+            "is_outgoing"
+          ],
+          "title": "LastMessagePreview"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "total_chats": {
+          "description": "Total number of chats across all pages",
+          "type": "integer",
+          "title": "Total Chats"
+        },
+        "page": {
+          "description": "Current page number (zero-based)",
+          "type": "integer",
+          "title": "Page"
+        },
+        "limit": {
+          "description": "Maximum number of chats per page",
+          "type": "integer",
+          "title": "Limit"
+        },
+        "chats": {
+          "description": "List of chat overview items",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ChatListInfo"
+          },
+          "title": "Chats"
+        }
+      },
+      "required": [
+        "total_chats",
+        "page",
+        "limit",
+        "chats"
+      ],
+      "title": "ListChatsResponse"
+    }
+  },
+  {
+    "name": "list_messages",
+    "description": "Get Whatsup messages matching specified criteria with optional context.\n\nThis function searches and retrieves Whatsup messages based on various filter criteria including\ntime ranges, sender, chat, and text content. Results can be paginated and optionally include\nsurrounding context messages for better conversation understanding.",
+    "parameters_json_schema": {
+      "description": "Request model for the list_messages function.\nValidates parameters for searching and filtering messages across chats.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "after": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "ISO-8601 timestamp to filter messages sent after this time",
+          "title": "After"
+        },
+        "before": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "ISO-8601 timestamp to filter messages sent before this time",
+          "title": "Before"
+        },
+        "sender_phone_number": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Filter messages by sender's phone number. Accepts E.164 format with country code (e.g., '+14155552671'), without the plus sign (e.g., '14155552671'), or with common separators like spaces, hyphens, or parentheses (e.g., '+1 (415) 555-2671').",
+          "title": "Sender Phone Number"
+        },
+        "chat_jid": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Whatsup JID to filter messages from a specific chat",
+          "title": "Chat Jid"
+        },
+        "query": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Search term to match against message text content. Performs case-insensitive substring matching.",
+          "title": "Query"
+        },
+        "limit": {
+          "description": "Maximum number of messages to return per page (0-1000)",
+          "type": "integer",
+          "default": 20,
+          "maximum": 1000,
+          "minimum": 0,
+          "title": "Limit"
+        },
+        "page": {
+          "description": "Zero-based page number for pagination",
+          "type": "integer",
+          "default": 0,
+          "minimum": 0,
+          "title": "Page"
+        },
+        "include_context": {
+          "description": "Whether to include surrounding context messages for each match. Useful for understanding conversation flow.",
+          "type": "boolean",
+          "default": true,
+          "title": "Include Context"
+        },
+        "context_before": {
+          "description": "Number of messages before each matched message to include as context. Only used if include_context is True.",
+          "type": "integer",
+          "default": 1,
+          "minimum": 0,
+          "title": "Context Before"
+        },
+        "context_after": {
+          "description": "Number of messages after each matched message to include as context. Only used if include_context is True.",
+          "type": "integer",
+          "default": 1,
+          "minimum": 0,
+          "title": "Context After"
+        }
+      },
+      "title": "ListMessagesInput"
+    },
+    "response_json_schema": {
+      "description": "Response model for the list_messages function.\nReturns paginated list of messages matching the search criteria.",
+      "type": "object",
+      "$defs": {
+        "ListMessagesResultItem": {
+          "description": "Unified result item for list_messages that can represent either a Message or MessageWithContext.\n\nWhen include_context is False:\n    - message_id, chat_jid, sender_jid, timestamp, is_outgoing, etc. are populated\n    - matched_message, context_before, context_after are None\n\nWhen include_context is True:\n    - matched_message contains the Message that matched\n    - context_before and context_after contain surrounding messages\n    - Top-level message fields (message_id, chat_jid, etc.) are None",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "matched_message": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Message"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "The matched message (only present when include_context=True)"
+            },
+            "context_before": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/$defs/Message"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Messages that occurred before the matched message for context",
+              "title": "Context Before"
+            },
+            "context_after": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/$defs/Message"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Messages that occurred after the matched message for context",
+              "title": "Context After"
+            },
+            "message_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Unique identifier for the message (only present when include_context=False)",
+              "title": "Message Id"
+            },
+            "chat_jid": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "JID of the chat (only present when include_context=False)",
+              "title": "Chat Jid"
+            },
+            "sender_jid": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "JID of the sender (only present when include_context=False)",
+              "title": "Sender Jid"
+            },
+            "sender_name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Display name of the sender (only present when include_context=False)",
+              "title": "Sender Name"
+            },
+            "timestamp": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "ISO-8601 timestamp (only present when include_context=False)",
+              "title": "Timestamp"
+            },
+            "text_content": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Text content of the message (only present when include_context=False)",
+              "title": "Text Content"
+            },
+            "is_outgoing": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "True if sent by user (only present when include_context=False)",
+              "title": "Is Outgoing"
+            },
+            "is_read": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Whether this message has been read by the current user (only present when include_context=False)",
+              "title": "Is Read"
+            },
+            "media_info": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/MediaInfo"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Media attachment info (only present when include_context=False)"
+            },
+            "quoted_message_info": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/QuotedMessageInfo"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Quoted message info (only present when include_context=False)"
+            },
+            "reaction": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Reaction to the message (only present when include_context=False)",
+              "title": "Reaction"
+            },
+            "status": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Message status (only present when include_context=False)",
+              "title": "Status"
+            },
+            "forwarded": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "True if forwarded (only present when include_context=False)",
+              "title": "Forwarded"
+            }
+          },
+          "title": "ListMessagesResultItem"
+        },
+        "MediaInfo": {
+          "description": "Model representing media attachment information in Whatsup messages.\nContains metadata about media files including type, file name, caption,\nMIME type, and simulation-specific fields for local file paths and sizes.\nUsed for messages containing images, videos, audio, documents, or stickers.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "media_type": {
+              "$ref": "#/$defs/MediaType",
+              "description": "Type of media (e.g., 'image', 'video', 'audio', 'document', 'sticker')"
+            },
+            "file_name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Original file name of the media attachment",
+              "title": "File Name"
+            },
+            "caption": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Caption text accompanying the media attachment",
+              "title": "Caption"
+            },
+            "mime_type": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "MIME type of the media file (e.g., image/jpeg, video/mp4)",
+              "title": "Mime Type"
+            },
+            "simulated_local_path": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Local file system path to the media file in simulation environment",
+              "title": "Simulated Local Path"
+            },
+            "simulated_file_size_bytes": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Size of the media file in bytes, if any",
+              "title": "Simulated File Size Bytes"
+            }
+          },
+          "required": [
+            "media_type"
+          ],
+          "title": "MediaInfo"
+        },
+        "MediaType": {
+          "description": "Enum representing the types of media that can be shared in Whatsup messages.\nUsed for validating media attachments in messages and file operations.",
+          "type": "string",
+          "enum": [
+            "image",
+            "video",
+            "audio",
+            "document",
+            "sticker"
+          ],
+          "title": "MediaType"
+        },
+        "Message": {
+          "description": "Model representing a single Whatsup message in a chat.\nMessages are stored within Chat objects in the database.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "message_id": {
+              "description": "Unique identifier for this message assigned by Whatsup servers",
+              "type": "string",
+              "title": "Message Id"
+            },
+            "chat_jid": {
+              "description": "Whatsup JID of the chat (individual or group) this message belongs to",
+              "type": "string",
+              "title": "Chat Jid"
+            },
+            "sender_jid": {
+              "description": "Whatsup JID of the user who sent this message",
+              "type": "string",
+              "title": "Sender Jid"
+            },
+            "sender_name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Display name of the sender",
+              "title": "Sender Name"
+            },
+            "timestamp": {
+              "description": "ISO-8601 formatted timestamp when the message was sent or received",
+              "type": "string",
+              "title": "Timestamp"
+            },
+            "text_content": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Text content of the message, if any",
+              "title": "Text Content"
+            },
+            "is_outgoing": {
+              "description": "True if sent by the current user; false if received from another user",
+              "type": "boolean",
+              "title": "Is Outgoing"
+            },
+            "is_read": {
+              "description": "Whether this message has been read by the current user.",
+              "type": "boolean",
+              "title": "Is Read"
+            },
+            "media_info": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/MediaInfo"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Media attachment information, if present"
+            },
+            "quoted_message_info": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/QuotedMessageInfo"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Information about a quoted message, if present"
+            },
+            "reaction": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Emoji reaction added to this message",
+              "title": "Reaction"
+            },
+            "status": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Delivery status: 'sent', 'delivered', 'read', or 'failed'",
+              "title": "Status"
+            },
+            "forwarded": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Whether this message was forwarded from another chat",
+              "title": "Forwarded"
+            }
+          },
+          "required": [
+            "message_id",
+            "chat_jid",
+            "sender_jid",
+            "timestamp",
+            "is_outgoing",
+            "is_read"
+          ],
+          "title": "Message"
+        },
+        "QuotedMessageInfo": {
+          "description": "Model representing information about a quoted (replied-to) message in Whatsup.\nWhen a user replies to a message, this model stores the reference to the original\nmessage including its ID, sender, and a preview of the quoted text for context.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "quoted_message_id": {
+              "description": "Unique identifier of the message being quoted or replied to",
+              "type": "string",
+              "title": "Quoted Message Id"
+            },
+            "quoted_sender_jid": {
+              "description": "Whatsup JID of the user who sent the original quoted message",
+              "type": "string",
+              "title": "Quoted Sender Jid"
+            },
+            "quoted_text_preview": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Short preview or excerpt of the text from the quoted message for display context",
+              "title": "Quoted Text Preview"
+            }
+          },
+          "required": [
+            "quoted_message_id",
+            "quoted_sender_jid"
+          ],
+          "title": "QuotedMessageInfo"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "results": {
+          "description": "List of matched messages. Each item contains either Message fields (when include_context=False) or MessageWithContext fields (when include_context=True).",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ListMessagesResultItem"
+          },
+          "title": "Results"
+        },
+        "total_matches": {
+          "description": "Total number of messages matching the criteria across all pages",
+          "type": "integer",
+          "title": "Total Matches"
+        },
+        "page": {
+          "description": "Current page number (zero-based)",
+          "type": "integer",
+          "title": "Page"
+        },
+        "limit": {
+          "description": "Maximum number of messages per page",
+          "type": "integer",
+          "title": "Limit"
+        }
+      },
+      "required": [
+        "results",
+        "total_matches",
+        "page",
+        "limit"
+      ],
+      "title": "ListMessagesResponse"
+    }
+  },
+  {
+    "name": "make_call",
+    "description": "Make a call to a single recipient with exactly one phone number endpoint.\n\nTo resolve the phone number endpoint, you may have to call one or more tools\nprior to calling this operation. Before calling this operation, always check\nif the Geofencing Policy applies. If there is a recipient with more than one\nphone number endpoints, ask the user for the intended endpoint by invoking\nshow_call_recipient_choices. Do not call this operation until the user has\nchosen a single recipient with exactly one phone number endpoint.\n\nThe function validates that contact_name and contact_endpoints belong to the same contact\nin the database to prevent mismatched data.",
+    "parameters_json_schema": {
+      "description": "Request model for the make_call function.\nValidates parameters for making a phone call to a single recipient.",
+      "type": "object",
+      "$defs": {
+        "PhoneEndpoint": {
+          "description": "Model representing a single phone contact endpoint.\nUsed to store callable endpoint information for contacts in the phone system.\nEach endpoint represents a phone number that can be used to contact the person.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "endpoint_type": {
+              "description": "Type of endpoint. Currently only 'PHONE_NUMBER' is supported.",
+              "type": "string",
+              "const": "PHONE_NUMBER",
+              "default": "PHONE_NUMBER",
+              "title": "Endpoint Type"
+            },
+            "endpoint_value": {
+              "description": "The endpoint value (e.g., phone number in E.164 format like '+14155552671')",
+              "type": "string",
+              "title": "Endpoint Value"
+            },
+            "endpoint_label": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Human-readable label for the endpoint (e.g., 'Mobile', 'Work', 'Home') to distinguish between multiple endpoints",
+              "title": "Endpoint Label"
+            }
+          },
+          "required": [
+            "endpoint_value"
+          ],
+          "title": "PhoneEndpoint"
+        },
+        "Recipient": {
+          "description": "Response model representing a recipient for phone calls integration.\nUsed when Whatsup needs to provide recipient information to calling APIs.\nCorresponds to the 'Recipient' schema in phone calling specifications.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "contact_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Unique identifier for the contact in the phone system",
+              "title": "Contact Id"
+            },
+            "contact_name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Display name of the contact in the phone system",
+              "title": "Contact Name"
+            },
+            "contact_photo_url": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "URL to the contact's profile photo or avatar image",
+              "title": "Contact Photo Url"
+            },
+            "recipient_type": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "CONTACT",
+                    "BUSINESS",
+                    "DIRECT",
+                    "VOICEMAIL"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Type of recipient: CONTACT (from address book), BUSINESS (business number), DIRECT (direct number entry), or VOICEMAIL",
+              "title": "Recipient Type"
+            },
+            "contact_endpoints": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/$defs/PhoneEndpoint"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "List of callable endpoints for this contact (e.g., phone numbers). Each endpoint contains type, value, and optional label.",
+              "title": "Contact Endpoints"
+            },
+            "address": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Physical address of the recipient if available",
+              "title": "Address"
+            },
+            "distance": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Distance to the recipient (e.g., '5.2 miles')",
+              "title": "Distance"
+            },
+            "confidence_level": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "LOW",
+                    "MEDIUM",
+                    "HIGH"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Confidence level of the recipient match when resolved from ambiguous input",
+              "title": "Confidence Level"
+            }
+          },
+          "title": "Recipient"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "recipient": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Recipient"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The recipient of the phone call. Contains contact_id, contact_name, contact_endpoints (with endpoint_type, endpoint_value, endpoint_label), contact_photo_url, recipient_type, address, distance, and confidence_level fields."
+        },
+        "on_speakerphone": {
+          "description": "If True, the phone call will be placed on the speakerphone. Defaults to False.",
+          "type": "boolean",
+          "default": false,
+          "title": "On Speakerphone"
+        },
+        "recipient_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The recipient's name.",
+          "title": "Recipient Name"
+        },
+        "recipient_phone_number": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The phone number of the recipient to make the call to, e.g. '+11234567890'. This value is validated for proper format.",
+          "title": "Recipient Phone Number"
+        },
+        "recipient_photo_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The url to the profile photo of the recipient.",
+          "title": "Recipient Photo Url"
+        },
+        "video_call": {
+          "description": "If True, the phone call will be a video call. Defaults to False.",
+          "type": "boolean",
+          "default": false,
+          "title": "Video Call"
+        }
+      },
+      "title": "MakeCallInput"
+    },
+    "response_json_schema": {
+      "description": "Response model for the make_call function.\nConfirms the call operation with status and call metadata.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "description": "Status of the call operation. Always 'success' for successful calls.",
+          "type": "string",
+          "const": "success",
+          "title": "Status"
+        },
+        "call_id": {
+          "description": "Unique identifier for the call",
+          "type": "string",
+          "minLength": 1,
+          "title": "Call Id"
+        },
+        "emitted_action_count": {
+          "description": "Number of actions generated (always 1)",
+          "type": "integer",
+          "minimum": 1,
+          "title": "Emitted Action Count"
+        },
+        "templated_tts": {
+          "description": "Text-to-speech message about the call",
+          "type": "string",
+          "minLength": 1,
+          "title": "Templated Tts"
+        },
+        "action_card_content_passthrough": {
+          "description": "Content for action card display",
+          "type": "string",
+          "minLength": 1,
+          "title": "Action Card Content Passthrough"
+        }
+      },
+      "required": [
+        "status",
+        "call_id",
+        "emitted_action_count",
+        "templated_tts",
+        "action_card_content_passthrough"
+      ],
+      "title": "MakeCallResponse"
+    }
+  },
+  {
+    "name": "mark_messages_as_read",
+    "description": "Mark one or more messages as read in a Whatsup chat.\n\nThis function marks the specified messages as read for the current user. It updates the\nis_read field of each message to True and decrements the chat's unread_count accordingly.\nOnly incoming messages (is_outgoing=False) that were previously unread will be affected.",
+    "parameters_json_schema": {
+      "description": "Input model for marking messages as read.\n\nThis model validates the input parameters for the mark_messages_as_read function,\nwhich marks specified messages as read for the current user.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "chat_jid": {
+          "description": "The JID of the chat containing the messages to mark as read",
+          "type": "string",
+          "minLength": 1,
+          "title": "Chat Jid"
+        },
+        "message_ids": {
+          "description": "List of message IDs to mark as read",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Message Ids"
+        }
+      },
+      "required": [
+        "chat_jid",
+        "message_ids"
+      ],
+      "title": "MarkMessagesAsReadInput"
+    },
+    "response_json_schema": {
+      "description": "Response model for the mark_messages_as_read function.\n\nContains information about which messages were successfully marked as read\nand the updated unread count for the chat.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "success": {
+          "description": "Whether the operation was successful",
+          "type": "boolean",
+          "title": "Success"
+        },
+        "marked_count": {
+          "description": "Number of messages that were marked as read",
+          "type": "integer",
+          "minimum": 0,
+          "title": "Marked Count"
+        },
+        "updated_unread_count": {
+          "description": "The updated unread count for the chat after marking messages as read",
+          "type": "integer",
+          "minimum": 0,
+          "title": "Updated Unread Count"
+        }
+      },
+      "required": [
+        "success",
+        "marked_count",
+        "updated_unread_count"
+      ],
+      "title": "MarkMessagesAsReadResponse"
+    }
+  },
+  {
+    "name": "search_contacts",
+    "description": "Search contacts by name or phone number.\n\nThis function searches contacts by name or phone number. It uses the provided query term to match against contact names or phone numbers using case-insensitive substring matching.",
+    "parameters_json_schema": {
+      "description": "Request model for the search_contacts function.\nValidates the search query parameter used to find contacts by name or phone number.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "query": {
+          "description": "Search term to match against contact names, phone numbers, or Whatsup JIDs. Performs case-insensitive substring matching.",
+          "type": "string",
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Query"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "title": "SearchContactsRequest"
+    },
+    "response_json_schema": {
+      "description": "One contact in search_contacts results. jid is None for contacts not on Whatsup (e.g. show \"send invite\").",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "jid": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Whatsup JID when contact is on Whatsup; None for contacts without Whatsup (invite flow).",
+          "title": "Jid"
+        },
+        "name_in_address_book": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Name as saved in the user's address book or from contact names",
+          "title": "Name In Address Book"
+        },
+        "profile_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Display name (Whatsup profile or contact names)",
+          "title": "Profile Name"
+        },
+        "phone_number": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Phone number associated with the contact",
+          "title": "Phone Number"
+        },
+        "is_whatsup_user": {
+          "description": "True if the contact is on Whatsup; False for invite-only results.",
+          "type": "boolean",
+          "default": false,
+          "title": "Is Whatsup User"
+        }
+      },
+      "title": "SearchContactItem"
+    }
+  },
+  {
+    "name": "send_audio_message",
+    "description": "Send any audio file as a Whatsup audio message to the specified recipient.\n\nFor group messages, the JID is used for the recipient. If an error occurs due to ffmpeg not being installed or conversion failing, an attempt is made to send the original file as a generic audio message. The function sends the audio file specified by `media_path`; this file is converted to Opus .ogg if it is not already a .ogg file.",
+    "parameters_json_schema": {
+      "description": "Request model for the send_audio_message function.\nValidates parameters for sending audio messages.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "recipient": {
+          "description": "The recipient - either a phone number with country code, optionally with + prefix, or a JID (e.g., \"123456789@s.whatsup.net\" or a group JID like \"123456789@g.us\"). Must be a non-empty string.",
+          "type": "string",
+          "minLength": 1,
+          "title": "Recipient"
+        },
+        "media_path": {
+          "description": "The absolute path to the audio file to send (will be converted to Opus .ogg if it's not a .ogg file). Must be a non-empty string pointing to an existing file.",
+          "type": "string",
+          "minLength": 1,
+          "title": "Media Path"
+        }
+      },
+      "required": [
+        "recipient",
+        "media_path"
+      ],
+      "title": "SendAudioMessageInput"
+    },
+    "response_json_schema": {
+      "description": "Response model for the send_audio_message function.\nConfirms the audio message send operation.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "success": {
+          "description": "True if the operation was successfully queued for sending, False if the operation failed",
+          "type": "boolean",
+          "title": "Success"
+        },
+        "status_message": {
+          "description": "Human-readable message describing the outcome of the send operation",
+          "type": "string",
+          "minLength": 1,
+          "title": "Status Message"
+        },
+        "message_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Server-assigned unique identifier for the sent message. Only present if success is True.",
+          "title": "Message Id"
+        },
+        "timestamp": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "ISO-8601 formatted timestamp of server acknowledgement. Only present if success is True.",
+          "title": "Timestamp"
+        }
+      },
+      "required": [
+        "success",
+        "status_message"
+      ],
+      "title": "SendAudioMessageResponse"
+    }
+  },
+  {
+    "name": "send_file",
+    "description": "Send a file such as a picture, raw audio, video or document via Whatsup to the specified recipient.\n\nThis function sends various types of media files (images, videos, documents, audio) to a Whatsup contact or group.\nThe file type is automatically detected based on the file extension and MIME type.",
+    "parameters_json_schema": {
+      "description": "Request model for the send_file function.\nValidates parameters for sending media files via Whatsup.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "recipient": {
+          "description": "The recipient - either a phone number (which will be validated) with country code, optionally with + prefix, or a JID (e.g., '123456789@s.whatsup.net' or a group JID like '123456789@g.us').",
+          "type": "string",
+          "minLength": 1,
+          "title": "Recipient"
+        },
+        "media_path": {
+          "description": "The absolute path to the media file to send.",
+          "type": "string",
+          "minLength": 1,
+          "title": "Media Path"
+        },
+        "caption": {
+          "anyOf": [
+            {
+              "maxLength": 1024,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional caption text to accompany the media file. Maximum 1024 characters.",
+          "title": "Caption"
+        }
+      },
+      "required": [
+        "recipient",
+        "media_path"
+      ],
+      "title": "SendFileRequest"
+    },
+    "response_json_schema": {
+      "description": "Response model for the send_file function.\nConfirms the file send operation with status and message metadata.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "success": {
+          "description": "True if the operation was successfully queued for sending, False if the operation failed",
+          "type": "boolean",
+          "title": "Success"
+        },
+        "status_message": {
+          "description": "Human-readable message describing the outcome of the send operation",
+          "type": "string",
+          "minLength": 1,
+          "title": "Status Message"
+        },
+        "message_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Server-assigned unique identifier for the sent message. Only present if success is True.",
+          "title": "Message Id"
+        },
+        "timestamp": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "ISO-8601 formatted timestamp of server acknowledgement. Only present if success is True.",
+          "title": "Timestamp"
+        }
+      },
+      "required": [
+        "success",
+        "status_message"
+      ],
+      "title": "SendFileResponse"
+    }
+  },
+  {
+    "name": "send_message",
+    "description": "Send a Whatsup message to a person or group.\n\nThis function sends a Whatsup message to a specified person or group.\nFor group chats, the JID (Jabber ID) must be used as the recipient identifier.\nYou can send message as a response to a specific thread by providing the preceding message's ID.",
+    "parameters_json_schema": {
+      "description": "Request model for the send_message function.\nValidates parameters for sending a text message to a contact or group.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "recipient": {
+          "description": "Recipient identifier: either a phone number (e.g., '14155552671') or a Whatsup JID (e.g., '19876543210@s.whatsup.net' or 'groupid@g.us')",
+          "type": "string",
+          "minLength": 1,
+          "title": "Recipient"
+        },
+        "message": {
+          "description": "Text content of the message to send. Cannot be empty.",
+          "type": "string",
+          "minLength": 1,
+          "title": "Message"
+        },
+        "reply_to_message_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional message ID to reply to. When provided, creates a quoted reply to the specified message. Cannot be empty if provided.",
+          "title": "Reply To Message Id"
+        }
+      },
+      "required": [
+        "recipient",
+        "message"
+      ],
+      "title": "SendMessageInput"
+    },
+    "response_json_schema": {
+      "description": "Response model for the send_message function.\nConfirms the message send operation with status and message metadata.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "success": {
+          "description": "True if the operation was successfully queued for sending, False if the operation failed",
+          "type": "boolean",
+          "title": "Success"
+        },
+        "status_message": {
+          "description": "Human-readable message describing the outcome of the send operation",
+          "type": "string",
+          "minLength": 1,
+          "title": "Status Message"
+        },
+        "message_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Server-assigned unique identifier for the sent message. Only present if success is True.",
+          "title": "Message Id"
+        },
+        "timestamp": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "ISO-8601 formatted timestamp of server acknowledgement. Only present if success is True.",
+          "title": "Timestamp"
+        }
+      },
+      "required": [
+        "success",
+        "status_message"
+      ],
+      "title": "SendMessageResponse"
+    }
+  }
+]

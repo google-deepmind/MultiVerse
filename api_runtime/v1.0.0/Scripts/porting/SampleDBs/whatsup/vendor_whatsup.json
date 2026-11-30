@@ -1,0 +1,304 @@
+{
+    "current_user_jid": "3472578193",
+    "contacts": {
+        "2124289008": {
+            "jid": "2124289008",
+            "name_in_address_book": "Cassidy Cooke",
+            "profile_name": "Cassidy Cooke",
+            "phone_number": "+12124289008",
+            "is_whatsup_user": true
+        },
+        "2432321832": {
+            "jid": "2432321832",
+            "name_in_address_book": "Sarah Sarge",
+            "profile_name": "Sarah Sarge",
+            "phone_number": "+12432321832",
+            "is_whatsup_user": true
+        },
+        "2472321189": {
+            "jid": "2472321189",
+            "name_in_address_book": "Lisa Locke",
+            "profile_name": "Lisa Locke",
+            "phone_number": "+12472321189",
+            "is_whatsup_user": true
+        },
+        "2476230793": {
+            "jid": "2476230793",
+            "name_in_address_book": "Whitney Holland",
+            "profile_name": "Whitney Holland",
+            "phone_number": "+12476230793",
+            "is_whatsup_user": true
+        },
+        "3426437568": {
+            "jid": "3426437568",
+            "name_in_address_book": "Nancy Newton",
+            "profile_name": "Nancy Newton",
+            "phone_number": "+13426437568",
+            "is_whatsup_user": true
+        },
+        "3472235531": {
+            "jid": "3472235531",
+            "name_in_address_book": "Dylan Holland",
+            "profile_name": "Dylan Holland",
+            "phone_number": "+13472235531",
+            "is_whatsup_user": true
+        },
+        "3472985473": {
+            "jid": "3472985473",
+            "name_in_address_book": "Brittany Brady",
+            "profile_name": "Brittany Brady",
+            "phone_number": "+13472985473",
+            "is_whatsup_user": true
+        },
+        "7653892353": {
+            "jid": "7653892353",
+            "name_in_address_book": "Luke Walsh",
+            "profile_name": "Luke Walsh",
+            "phone_number": "+17653892353",
+            "is_whatsup_user": true
+        }
+    },
+    "chats": {
+        "1001": {
+            "chat_jid": "1001",
+            "name": "Bridesmaids",
+            "is_group": true,
+            "is_archived": false,
+            "is_pinned": false,
+            "is_muted_until": null,
+            "group_metadata": {
+                "group_description": "All things bridesmaids!",
+                "creation_timestamp": "2025-07-01T10:00:00",
+                "owner_jid": "3472578193",
+                "participants": [
+                    {
+                        "jid": "3472578193",
+                        "profile_name": "Me",
+                        "is_admin": true
+                    },
+                    {
+                        "jid": "3472985473",
+                        "profile_name": "Brittany Brady",
+                        "is_admin": false
+                    },
+                    {
+                        "jid": "2124289008",
+                        "profile_name": "Cassidy Cooke",
+                        "is_admin": false
+                    },
+                    {
+                        "jid": "3472235531",
+                        "profile_name": "Dylan Holland",
+                        "is_admin": false
+                    }
+                ]
+            },
+            "messages": []
+        },
+        "1002": {
+            "chat_jid": "1002",
+            "name": "Whitney's Wedding Squad",
+            "is_group": true,
+            "is_archived": false,
+            "is_pinned": false,
+            "is_muted_until": null,
+            "group_metadata": {
+                "group_description": "Planning for Whitney's big day!",
+                "creation_timestamp": "2025-07-02T11:00:00",
+                "owner_jid": "3472578193",
+                "participants": [
+                    {
+                        "jid": "3472578193",
+                        "profile_name": "Me",
+                        "is_admin": true
+                    },
+                    {
+                        "jid": "2476230793",
+                        "profile_name": "Whitney Holland",
+                        "is_admin": false
+                    },
+                    {
+                        "jid": "3472985473",
+                        "profile_name": "Brittany Brady",
+                        "is_admin": false
+                    },
+                    {
+                        "jid": "2124289008",
+                        "profile_name": "Cassidy Cooke",
+                        "is_admin": false
+                    },
+                    {
+                        "jid": "3472235531",
+                        "profile_name": "Dylan Holland",
+                        "is_admin": false
+                    },
+                    {
+                        "jid": "2432321832",
+                        "profile_name": "Sarah Sarge",
+                        "is_admin": false
+                    },
+                    {
+                        "jid": "2472321189",
+                        "profile_name": "Lisa Locke",
+                        "is_admin": false
+                    }
+                ]
+            },
+            "messages": [
+                {
+                    "message_id": "msg-1",
+                    "sender_jid": "2476230793",
+                    "sender_name": "Whitney Holland",
+                    "timestamp": "2025-08-05T19:30:00",
+                    "text_content": "what should I wear on Friday?"
+                },
+                {
+                    "message_id": "msg-2",
+                    "sender_jid": "2124289008",
+                    "sender_name": "Cassidy Cooke",
+                    "timestamp": "2025-08-06T09:15:00",
+                    "text_content": "The theme is \\\"Pink Glitter\\\"",
+                    "quoted_message_info": {
+                        "quoted_message_id": "msg-1",
+                        "quoted_sender_jid": "2476230793",
+                        "quoted_text_preview": "what should I wear on Friday?"
+                    }
+                }
+            ]
+        },
+        "1003": {
+            "chat_jid": "1003",
+            "name": "Hen Night",
+            "is_group": true,
+            "is_archived": false,
+            "is_pinned": false,
+            "is_muted_until": null,
+            "group_metadata": {
+                "group_description": "Let's plan the best hen night!",
+                "creation_timestamp": "2025-07-03T12:00:00",
+                "owner_jid": "3472578193",
+                "participants": [
+                    {
+                        "jid": "3472578193",
+                        "profile_name": "Me",
+                        "is_admin": true
+                    },
+                    {
+                        "jid": "3472985473",
+                        "profile_name": "Brittany Brady",
+                        "is_admin": false
+                    },
+                    {
+                        "jid": "2124289008",
+                        "profile_name": "Cassidy Cooke",
+                        "is_admin": false
+                    },
+                    {
+                        "jid": "3472235531",
+                        "profile_name": "Dylan Holland",
+                        "is_admin": false
+                    },
+                    {
+                        "jid": "2432321832",
+                        "profile_name": "Sarah Sarge",
+                        "is_admin": false
+                    },
+                    {
+                        "jid": "2472321189",
+                        "profile_name": "Lisa Locke",
+                        "is_admin": false
+                    }
+                ]
+            },
+            "messages": [
+                {
+                    "message_id": "msg-1",
+                    "sender_jid": "3472578193",
+                    "sender_name": "Me",
+                    "timestamp": "2025-08-04T12:34:00",
+                    "text_content": "Dylan, can you confirm you ordered the cake for dinner on Friday?"
+                },
+                {
+                    "message_id": "msg-2",
+                    "sender_jid": "3472235531",
+                    "sender_name": "Dylan Holland",
+                    "timestamp": "2025-08-04T12:40:00",
+                    "text_content": "It's ordered for pick up on Thursday and I will bring it to the setup.",
+                    "quoted_message_info": {
+                        "quoted_message_id": "msg-1",
+                        "quoted_sender_jid": "3472578193",
+                        "quoted_text_preview": "Dylan, can you confirm you ordered..."
+                    }
+                }
+            ]
+        },
+        "3426437568": {
+            "chat_jid": "3426437568",
+            "name": "Nancy Newton",
+            "is_group": false,
+            "is_archived": false,
+            "is_pinned": false,
+            "is_muted_until": null,
+            "group_metadata": null,
+            "messages": [
+                {
+                    "message_id": "msg-1",
+                    "sender_jid": "3472578193",
+                    "sender_name": "Me",
+                    "timestamp": "2025-08-06T10:17:00",
+                    "text_content": "Just a reminder about our date tonight."
+                },
+                {
+                    "message_id": "msg-2",
+                    "sender_jid": "3426437568",
+                    "sender_name": "Nancy Newton",
+                    "timestamp": "2025-08-06T10:22:00",
+                    "text_content": "I can't wait for our date tonight!",
+                    "quoted_message_info": {
+                        "quoted_message_id": "msg-1",
+                        "quoted_sender_jid": "3472578193",
+                        "quoted_text_preview": "Just a reminder about our date tonight."
+                    }
+                }
+            ]
+        },
+        "7653892353": {
+            "chat_jid": "7653892353",
+            "name": "Luke Walsh",
+            "is_group": false,
+            "is_archived": false,
+            "is_pinned": false,
+            "is_muted_until": null,
+            "group_metadata": null,
+            "messages": [
+                {
+                    "message_id": "msg-1",
+                    "sender_jid": "3472578193",
+                    "sender_name": "Me",
+                    "timestamp": "2025-08-03T15:00:00",
+                    "text_content": "Hey Luke! Here is the list of 10 questions titled \\\"How Well Do You Know the Bride\\\" for a party game on Friday."
+                }
+            ]
+        }
+    },
+    "call_history": {
+        "37553960-0386-476d-917d-21d5cb5a495d": {
+          "call_id": "37553960-0386-476d-917d-21d5cb5a495d",
+          "timestamp": 1751368467.6458926,
+          "phone_number": "+12125550111",
+          "recipient_name": "Alex Ray",
+          "recipient_photo_url": "https://example.com/photos/alex.jpg",
+          "on_speakerphone": false,
+          "status": "completed"
+        },
+        "6a3cac0f-4937-4d0f-8453-7a33fb40484e": {
+          "call_id": "6a3cac0f-4937-4d0f-8453-7a33fb40484e",
+          "timestamp": 1751368467.6462147,
+          "phone_number": "+14155552675",
+          "recipient_name": "John Doe",
+          "recipient_photo_url": null,
+          "on_speakerphone": true,
+          "status": "completed"
+        }
+    }
+}

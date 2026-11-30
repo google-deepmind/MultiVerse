@@ -1,0 +1,98 @@
+# =============================================================================
+# Layer 6: Function-Signature Match - EXTRA_PARAMETER Scenarios
+# =============================================================================
+#
+# Parameter exists in function signature but not in Pydantic model.
+# Function expects data that model doesn't validate/expose.
+# =============================================================================
+
+scenarios:
+
+- id: l6_extra_parameter_function_has_extra
+  layer: 6
+  layer_name: function_signature
+  issue_type: EXTRA_PARAMETER
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Function signature has a parameter that doesn't exist in model.
+    The function expects input that model doesn't validate.
+  focus: |
+    Function has 'cache' parameter but model doesn't define it.
+    Callers using the model won't know about this parameter.
+  service: test_service
+  function_name: search_items
+  function_signature: |
+    def search_items(query: str, max_results: int = 100, cache: bool = True) -> List[Dict]:
+        ...
+  model_definition: |
+    class SearchItemsInput(BaseModel):
+        query: str
+        max_results: int = 100
+        # missing 'cache' parameter
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PARAMETER
+      parameter_name: cache
+      message_contains: in signature but not in model
+
+- id: l6_extra_parameter_internal_param
+  layer: 6
+  layer_name: function_signature
+  issue_type: EXTRA_PARAMETER
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    Function has internal parameters (like session, context) not in model.
+    These are typically injected, not user-provided.
+  focus: |
+    Function has '_context' parameter that model doesn't expose.
+    This may be intentional but should be documented.
+  service: test_service
+  function_name: create_resource
+  function_signature: |
+    def create_resource(name: str, _context: Optional[Dict] = None) -> Dict[str, Any]:
+        ...
+  model_definition: |
+    class CreateResourceInput(BaseModel):
+        name: str
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PARAMETER
+      parameter_name: _context
+      message_contains: in signature but not in model
+
+- id: l6_extra_parameter_multiple
+  layer: 6
+  layer_name: function_signature
+  issue_type: EXTRA_PARAMETER
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Function has multiple parameters not in model.
+  service: test_service
+  function_name: complex_action
+  function_signature: |
+    def complex_action(
+        data: str,
+        validate: bool = True,
+        retries: int = 3,
+        timeout: float = 30.0
+    ) -> Dict:
+        ...
+  model_definition: |
+    class ComplexActionInput(BaseModel):
+        data: str
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PARAMETER
+      parameter_name: validate
+    - issue_type: EXTRA_PARAMETER
+      parameter_name: retries
+    - issue_type: EXTRA_PARAMETER
+      parameter_name: timeout
+
+

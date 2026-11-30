@@ -1,0 +1,169 @@
+{
+  "active_media_player": "Streamify",
+  "media_players": {
+    "Streamify": {
+      "app_name": "Streamify",
+      "current_media": {
+        "id": "streamify_track_queen_davidbowie_underpressure",
+        "title": "Under Pressure",
+        "artist": "Queen, David Bowie",
+        "album": "Whitney's Wedding Mix",
+        "duration_seconds": 247,
+        "current_position_seconds": 72,
+        "media_type": "TRACK",
+        "rating": null,
+        "app_name": "Streamify"
+      },
+      "playback_state": "PLAYING",
+      "playlist": [
+        {
+          "id": "streamify_track_cyndilauper_girlsjustwannahavefun",
+          "title": "Girls Just Wanna Have Fun",
+          "artist": "Cyndi Lauper",
+          "album": "Whitney's Wedding Mix",
+          "duration_seconds": 223,
+          "current_position_seconds": 0,
+          "media_type": "TRACK",
+          "rating": null,
+          "app_name": "Streamify"
+        },
+        {
+          "id": "streamify_track_fleetwoodmac_gypsy",
+          "title": "Gypsy",
+          "artist": "Fleetwood Mac",
+          "album": "Whitney's Wedding Mix",
+          "duration_seconds": 264,
+          "current_position_seconds": 0,
+          "media_type": "TRACK",
+          "rating": null,
+          "app_name": "Streamify"
+        },
+        {
+          "id": "streamify_track_brucespringsteen_dancinginthedark",
+          "title": "Dancing in the Dark",
+          "artist": "Bruce Springsteen",
+          "album": "Whitney's Wedding Mix",
+          "duration_seconds": 241,
+          "current_position_seconds": 0,
+          "media_type": "TRACK",
+          "rating": null,
+          "app_name": "Streamify"
+        },
+        {
+          "id": "streamify_track_cher_believe",
+          "title": "Believe",
+          "artist": "Cher",
+          "album": "Whitney's Wedding Mix",
+          "duration_seconds": 238,
+          "current_position_seconds": 0,
+          "media_type": "TRACK",
+          "rating": null,
+          "app_name": "Streamify"
+        },
+        {
+          "id": "streamify_track_billyjoel_uptowngirl",
+          "title": "Uptown Girl",
+          "artist": "Billy Joel",
+          "album": "Whitney's Wedding Mix",
+          "duration_seconds": 197,
+          "current_position_seconds": 0,
+          "media_type": "TRACK",
+          "rating": null,
+          "app_name": "Streamify"
+        },
+        {
+          "id": "streamify_track_smashingpumpkins_landslide",
+          "title": "Landslide",
+          "artist": "Smashing Pumpkins",
+          "album": "Whitney's Wedding Mix",
+          "duration_seconds": 190,
+          "current_position_seconds": 0,
+          "media_type": "TRACK",
+          "rating": null,
+          "app_name": "Streamify"
+        },
+        {
+          "id": "streamify_track_queen_davidbowie_underpressure",
+          "title": "Under Pressure",
+          "artist": "Queen, David Bowie",
+          "album": "Whitney's Wedding Mix",
+          "duration_seconds": 247,
+          "current_position_seconds": 72,
+          "media_type": "TRACK",
+          "rating": null,
+          "app_name": "Streamify"
+        },
+        {
+          "id": "streamify_track_youngmc_bustamove",
+          "title": "Bust a Move",
+          "artist": "Young MC",
+          "album": "Whitney's Wedding Mix",
+          "duration_seconds": 263,
+          "current_position_seconds": 0,
+          "media_type": "TRACK",
+          "rating": null,
+          "app_name": "Streamify"
+        }
+      ],
+      "current_playlist_index": 6
+    },
+    "Youtube": {
+      "app_name": "Youtube",
+      "current_media": {
+        "id": "youtube_video_top10henpartygames",
+        "title": "Top 10 Hen Party Games",
+        "artist": "Unknown",
+        "album": "Unknown",
+        "duration_seconds": 900,
+        "current_position_seconds": 155,
+        "media_type": "VIDEO",
+        "rating": null,
+        "app_name": "Youtube"
+      },
+      "playback_state": "PAUSED",
+      "playlist": [
+        {
+          "id": "youtube_video_top10henpartygames",
+          "title": "Top 10 Hen Party Games",
+          "artist": "Unknown",
+          "album": "Unknown",
+          "duration_seconds": 900,
+          "current_position_seconds": 155,
+          "media_type": "VIDEO",
+          "rating": null,
+          "app_name": "Youtube"
+        }
+      ],
+      "current_playlist_index": 0
+    },
+    "Audible": {
+      "app_name": "Audible",
+      "current_media": {
+        "id": "audible_book_thepairing",
+        "title": "The Pairing",
+        "artist": "Casey McQuiston",
+        "album": "The Pairing",
+        "duration_seconds": 29733,
+        "current_position_seconds": 22533,
+        "media_type": "AUDIOBOOK",
+        "rating": null,
+        "app_name": "Audible"
+      },
+      "playback_state": "PAUSED",
+      "playlist": [
+        {
+          "id": "audible_book_thepairing",
+          "title": "The Pairing",
+          "artist": "Casey McQuiston",
+          "album": "The Pairing",
+          "duration_seconds": 29733,
+          "current_position_seconds": 22533,
+          "media_type": "AUDIOBOOK",
+          "rating": null,
+          "app_name": "Audible"
+        }
+      ],
+      "current_playlist_index": 0
+    }
+  }
+}

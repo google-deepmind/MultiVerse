@@ -1,0 +1,150 @@
+# =============================================================================
+# Layer 3: Provider Compatibility - Google (Vertex AI / Gemini)
+# =============================================================================
+
+scenarios:
+
+- id: l3_google_anyof_support
+  layer: 3
+  layer_name: provider_compatibility
+  provider: google
+  test_type: positive
+  is_included: true
+  confidence: 95
+  description: |
+    Google Vertex AI supports anyOf for union types.
+    This validates proper anyOf usage is accepted.
+  schema:
+    name: flexible_input
+    description: Accept string or number input
+    parameters:
+      type: object
+      properties:
+        value:
+          anyOf:
+            - type: string
+              description: String value
+            - type: number
+              description: Numeric value
+          description: The input value
+      required:
+        - value
+  expected_result: pass
+  expected_errors: []
+
+- id: l3_google_nullable_support
+  layer: 3
+  layer_name: provider_compatibility
+  provider: google
+  test_type: positive
+  is_included: true
+  confidence: 95
+  description: |
+    Google Vertex AI supports nullable: true property.
+  schema:
+    name: optional_value
+    description: Accept nullable value
+    parameters:
+      type: object
+      properties:
+        data:
+          type: string
+          description: Optional data
+          nullable: true
+      required: []
+  expected_result: pass
+  expected_errors: []
+
+- id: l3_google_no_oneof_support
+  layer: 3
+  layer_name: provider_compatibility
+  provider: google
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    Google Vertex AI does NOT support oneOf keyword.
+    Use anyOf instead for union types.
+  focus: |
+    oneOf is rejected by Google's API.
+    Schemas must use anyOf for unions.
+  schema:
+    name: invalid_union
+    description: Invalid union using oneOf
+    parameters:
+      type: object
+      properties:
+        value:
+          oneOf:
+            - type: string
+              description: String
+            - type: integer
+              description: Integer
+          description: Union value
+      required:
+        - value
+  expected_result: fail
+  expected_errors:
+    - provider: google
+      message_contains: not supported
+
+- id: l3_google_enum_support
+  layer: 3
+  layer_name: provider_compatibility
+  provider: google
+  test_type: positive
+  is_included: true
+  confidence: 95
+  description: |
+    Google Vertex AI supports enum values.
+  schema:
+    name: select_option
+    description: Select from options
+    parameters:
+      type: object
+      properties:
+        option:
+          type: string
+          description: Selected option
+          enum:
+            - option_a
+            - option_b
+            - option_c
+      required:
+        - option
+  expected_result: pass
+  expected_errors: []
+
+- id: l3_google_nested_objects
+  layer: 3
+  layer_name: provider_compatibility
+  provider: google
+  test_type: positive
+  is_included: true
+  confidence: 95
+  description: |
+    Google Vertex AI supports nested object structures.
+  schema:
+    name: create_order
+    description: Create order with nested customer
+    parameters:
+      type: object
+      properties:
+        customer:
+          type: object
+          description: Customer info
+          properties:
+            name:
+              type: string
+              description: Name
+            email:
+              type: string
+              description: Email
+          required:
+            - name
+      required:
+        - customer
+  expected_result: pass
+  expected_errors: []
+
+

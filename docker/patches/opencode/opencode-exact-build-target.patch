@@ -1,0 +1,37 @@
+diff --git a/packages/opencode/script/build.ts b/packages/opencode/script/build.ts
+index 2f2edb4..0edbc52 100755
+--- a/packages/opencode/script/build.ts
++++ b/packages/opencode/script/build.ts
+@@ -146 +146,15 @@ const allTargets: {
+-const targets = singleFlag
++const targetFlag = process.argv.find((arg) => arg.startsWith("--target="))?.slice("--target=".length)
++const targetName = (item: (typeof allTargets)[number]) =>
++  [
++    pkg.name,
++    item.os === "win32" ? "windows" : item.os,
++    item.arch,
++    item.avx2 === false ? "baseline" : undefined,
++    item.abi === undefined ? undefined : item.abi,
++  ]
++    .filter(Boolean)
++    .join("-")
++
++const targets = targetFlag
++  ? allTargets.filter((item) => targetName(item) === targetFlag)
++  : singleFlag
+@@ -165,0 +180,3 @@ const targets = singleFlag
++if (targetFlag && targets.length !== 1) {
++  throw new Error(`Unknown or ambiguous build target: ${targetFlag}`)
++}
+@@ -175,10 +192 @@ for (const item of targets) {
+-  const name = [
+-    pkg.name,
+-    // changing to win32 flags npm for some reason
+-    item.os === "win32" ? "windows" : item.os,
+-    item.arch,
+-    item.avx2 === false ? "baseline" : undefined,
+-    item.abi === undefined ? undefined : item.abi,
+-  ]
+-    .filter(Boolean)
+-    .join("-")
++  const name = targetName(item)

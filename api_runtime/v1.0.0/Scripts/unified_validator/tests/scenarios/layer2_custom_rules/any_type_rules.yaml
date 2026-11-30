@@ -1,0 +1,292 @@
+# =============================================================================
+# Layer 2: Custom Rules - Any Type Usage Rules (FC042)
+# =============================================================================
+
+scenarios:
+
+- id: l2_fc042_dict_str_any_detected
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC042
+  rule_name: any_type_usage
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC042: Dict[str, Any] patterns are detected and flagged.
+    Object without properties suggests underspecified typing.
+  focus: |
+    Tests that object type without properties (Dict[str, Any] pattern) is flagged.
+  schema:
+    name: store_metadata
+    description: Store arbitrary metadata
+    parameters:
+      type: object
+      properties:
+        metadata:
+          type: object
+          description: Arbitrary key-value metadata
+      required:
+        - metadata
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC042
+      message_contains: Dict[str, Any]
+
+- id: l2_fc042_list_any_detected
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC042
+  rule_name: any_type_usage
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC042: List[Any] patterns are detected and flagged.
+    Array with empty items suggests underspecified typing.
+  focus: |
+    Tests that array with empty items (List[Any] pattern) is flagged.
+  schema:
+    name: process_items
+    description: Process arbitrary items
+    parameters:
+      type: object
+      properties:
+        items:
+          type: array
+          description: List of arbitrary items
+          items: {}
+      required:
+        - items
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC042
+      message_contains: List[Any]
+
+- id: l2_fc042_nested_any_type
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC042
+  rule_name: any_type_usage
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC042: Any types in nested structures are flagged.
+  schema:
+    name: process_data
+    description: Process data with nested any
+    parameters:
+      type: object
+      properties:
+        wrapper:
+          type: object
+          description: Wrapper object
+          properties:
+            data:
+              type: object
+              description: Arbitrary nested data
+          required: []
+      required:
+        - wrapper
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC042
+      message_contains: Dict[str, Any]
+
+- id: l2_fc042_array_of_any_objects
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC042
+  rule_name: any_type_usage
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC042: Array of untyped objects is flagged.
+  schema:
+    name: batch_process
+    description: Batch process items
+    parameters:
+      type: object
+      properties:
+        items:
+          type: array
+          description: Items to process
+          items:
+            type: object
+            description: Arbitrary item
+      required:
+        - items
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC042
+      message_contains: Dict[str, Any]
+
+# =============================================================================
+# Circular Reference Tests (Whitelisted from FC042)
+# =============================================================================
+
+- id: l2_fc042_circular_reference_whitelisted
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC042
+  rule_name: any_type_usage
+  test_type: positive
+  is_included: true
+  confidence: 100
+  description: |
+    FC042: Circular references with proper marker are whitelisted.
+    The tool_spec_decorator.py auto-generates these for recursive types.
+  focus: |
+    Tests that "Circular reference" description whitelists the empty items.
+  schema:
+    name: get_tree_node
+    description: Get a tree node with children
+    parameters:
+      type: object
+      properties:
+        node:
+          type: object
+          description: A tree node
+          properties:
+            name:
+              type: string
+              description: Node name
+            children:
+              type: array
+              description: Circular reference
+              items: {}
+          required:
+            - name
+      required:
+        - node
+  expected_result: pass
+  expected_errors: []
+
+- id: l2_fc042_circular_reference_detected_marker
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC042
+  rule_name: any_type_usage
+  test_type: positive
+  is_included: true
+  confidence: 100
+  description: |
+    FC042: "Circular reference detected" marker also whitelists.
+  schema:
+    name: get_recursive_item
+    description: Get recursive item
+    parameters:
+      type: object
+      properties:
+        item:
+          type: object
+          description: Recursive item
+          properties:
+            id:
+              type: string
+              description: Item ID
+            nested:
+              type: array
+              description: Circular reference detected
+              items: {}
+          required:
+            - id
+      required:
+        - item
+  expected_result: pass
+  expected_errors: []
+
+- id: l2_fc014_circular_reference_array_needs_items
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC014
+  rule_name: array_structure
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC014: Even circular reference arrays must have 'items' field.
+    OpenAI requires 'items' field on all arrays.
+  focus: |
+    Tests that circular reference array without items is rejected.
+  schema:
+    name: get_tree
+    description: Get tree structure
+    parameters:
+      type: object
+      properties:
+        root:
+          type: object
+          description: Root node
+          properties:
+            name:
+              type: string
+              description: Node name
+            children:
+              type: array
+              description: Circular reference
+          required:
+            - name
+      required:
+        - root
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC014
+      message_contains: must have 'items' field
+
+- id: l2_fc012_circular_reference_object_whitelisted
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC012
+  rule_name: object_structure
+  test_type: positive
+  is_included: true
+  confidence: 100
+  description: |
+    FC012: Circular reference objects are whitelisted from properties requirement.
+  focus: |
+    Tests that object with "Circular reference" description doesn't need properties.
+  schema:
+    name: get_nested
+    description: Get nested structure
+    parameters:
+      type: object
+      properties:
+        data:
+          type: object
+          description: Circular reference
+      required:
+        - data
+  expected_result: pass
+  expected_errors: []
+
+- id: l2_fc005_circular_reference_empty_items_whitelisted
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC005
+  rule_name: type_field_presence
+  test_type: positive
+  is_included: true
+  confidence: 100
+  description: |
+    FC005: Empty items {} inside circular reference arrays are whitelisted.
+  focus: |
+    Tests that empty items in circular reference array doesn't fail type check.
+  schema:
+    name: process_tree
+    description: Process tree structure
+    parameters:
+      type: object
+      properties:
+        nodes:
+          type: array
+          description: Circular reference
+          items: {}
+      required:
+        - nodes
+  expected_result: pass
+  expected_errors: []
+
+

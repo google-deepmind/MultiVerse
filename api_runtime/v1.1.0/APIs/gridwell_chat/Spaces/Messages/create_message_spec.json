@@ -1,0 +1,332 @@
+{
+  "name": "create_message",
+  "description": " Creates a message in a space, or returns an existing message if a matching requestId is provided.\n    \n    The space is identified by `parent`, for example, \"spaces/AAA\". The caller must be a member\n    of \"spaces/{space}/members/{CURRENT_USER_ID}\" to create a message.\n    \n    Idempotency: If the optional `requestId` parameter is provided and matches an existing message's requestId,\n    the function returns the existing message instead of creating a new one. This enables safe retry behavior. ",
+  "parameters": {
+    "type": "object",
+    "description": "Input model for create_message function with strict validation.",
+    "properties": {
+      "parent": {
+        "type": "string",
+        "description": "Resource name of the space (format: 'spaces/{space}' where {space} is an opaque ID, not a display name).",
+        "pattern": "^spaces/[^/]+$",
+        "minLength": 1
+      },
+      "message_body": {
+        "type": "object",
+        "description": "Message body input model with strict validation.\nDefines all accepted fields for message creation.\nFollows the same structure as MessageModel for consistency.",
+        "properties": {
+          "text": {
+            "type": "string",
+            "nullable": true,
+            "description": "Plain-text body of the message",
+            "default": ""
+          },
+          "attachment": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "Attachment information for a message with strict validation of nested structures.",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "pattern": "^spaces/[^/]+/messages/[^/]+/attachments/[^/]+$",
+                  "nullable": true,
+                  "description": "Optional. Resource name of the attachment, in the form `spaces/{space}/messages/{message}/attachments/{attachment}`."
+                },
+                "contentName": {
+                  "type": "string",
+                  "description": "Output only. The original file name for the content, not the full path.",
+                  "maxLength": 255,
+                  "default": ""
+                },
+                "contentType": {
+                  "type": "string",
+                  "description": "Output only. The content type (MIME type) of the file.",
+                  "default": ""
+                },
+                "attachmentDataRef": {
+                  "type": "object",
+                  "description": "A reference to the attachment data.",
+                  "properties": {
+                    "resourceName": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Optional. The resource name of the attachment data. This field is used with the media API to download the attachment data."
+                    },
+                    "attachmentUploadToken": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Optional. Opaque token containing a reference to an uploaded attachment. Treated by clients as an opaque string and used to create or update Chat messages with attachments."
+                    }
+                  },
+                  "required": [],
+                  "nullable": true
+                },
+                "driveDataRef": {
+                  "type": "object",
+                  "description": "A reference to the data of a drive attachment.",
+                  "properties": {
+                    "driveFileId": {
+                      "type": "string",
+                      "description": "The ID for the drive file. Use with the Drive API.",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "driveFileId"
+                  ],
+                  "nullable": true
+                },
+                "source": {
+                  "type": "string",
+                  "description": "Output only. The source of the attachment.",
+                  "enum": [
+                    "UPLOADED_CONTENT",
+                    "DRIVE_FILE"
+                  ],
+                  "nullable": true
+                }
+              },
+              "required": []
+            },
+            "nullable": true,
+            "description": "List of message attachments with validated structure"
+          },
+          "thread": {
+            "type": "object",
+            "description": "Thread information for a message. All fields are optional.\nUses StrictBaseModel for strict validation - only defined fields are accepted.",
+            "properties": {
+              "name": {
+                "type": "string",
+                "nullable": true,
+                "description": "Resource name of the thread (e.g., 'spaces/AAA/threads/BBB')"
+              },
+              "threadKey": {
+                "type": "string",
+                "nullable": true,
+                "description": "Thread key for the thread"
+              }
+            },
+            "required": [],
+            "nullable": true
+          },
+          "quotedMessageMetadata": {
+            "type": "object",
+            "description": "Information about a message that another message quotes. When you create a message, you can quote messages within the same thread, or quote a root message to create a new root message. However, you can't quote a message reply from a different thread. When you update a message, you can't add or replace the `quotedMessageMetadata` field, but you can remove it. For example usage, see Quote another message.",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Required. Resource name of the message that is quoted. Format: `spaces/{space}/messages/{message}`"
+              },
+              "lastUpdateTime": {
+                "type": "string",
+                "description": "Required. The timestamp when the quoted message was created or when the quoted message was last updated. If the message was edited, use this field, `last_update_time`. If the message was never edited, use `create_time`. If `last_update_time` doesn't match the latest version of the quoted message, the request fails.",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "name",
+              "lastUpdateTime"
+            ],
+            "nullable": true
+          },
+          "privateMessageViewer": {
+            "type": "object",
+            "description": "A user in GridwellChat. When returned as an output from a request, if your Chat app authenticates as a user, the output for a `User` resource only populates the user's `name` and `type`.",
+            "properties": {
+              "isAnonymous": {
+                "type": "boolean",
+                "nullable": true,
+                "description": "Output only. When `true`, the user is deleted or their profile is not visible.",
+                "default": false
+              }
+            },
+            "required": [],
+            "nullable": true
+          }
+        },
+        "required": []
+      },
+      "requestId": {
+        "type": "string",
+        "nullable": true,
+        "description": "Unique request ID for idempotency"
+      },
+      "messageReplyOption": {
+        "type": "string",
+        "description": "Optional. Specifies how the message starts or replies to a conversation thread. Defaults to MESSAGE_REPLY_OPTION_UNSPECIFIED if not provided.",
+        "enum": [
+          "MESSAGE_REPLY_OPTION_UNSPECIFIED",
+          "REPLY_MESSAGE_FALLBACK_TO_NEW_THREAD",
+          "REPLY_MESSAGE_OR_FAIL",
+          "NEW_THREAD"
+        ],
+        "default": "MESSAGE_REPLY_OPTION_UNSPECIFIED"
+      },
+      "messageId": {
+        "type": "string",
+        "nullable": true,
+        "description": "Custom ID starting with 'client-'"
+      }
+    },
+    "required": [
+      "parent",
+      "message_body"
+    ]
+  },
+  "response": {
+    "type": "object",
+    "description": "Response model for create_message function with strict validation.\nValidates the structure of the returned message object.\nOnly includes fields explicitly defined in the FCD response schema.\nFollows the same structure as MessageModel for consistency.",
+    "properties": {
+      "name": {
+        "type": "string",
+        "description": "Resource name of the message (format: 'spaces/{space}/messages/{message}')"
+      },
+      "text": {
+        "type": "string",
+        "description": "Plain-text body of the message (can be empty string)",
+        "default": ""
+      },
+      "attachment": {
+        "type": "array",
+        "description": "List of message attachments (can be empty list)",
+        "items": {
+          "type": "object",
+          "description": "An attachment in GridwellChat.",
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^spaces/[^/]+/messages/[^/]+/attachments/[^/]+$",
+              "nullable": true,
+              "description": "Optional. Resource name of the attachment, in the form `spaces/{space}/messages/{message}/attachments/{attachment}`."
+            },
+            "contentName": {
+              "type": "string",
+              "description": "Output only. The original file name for the content, not the full path.",
+              "default": ""
+            },
+            "contentType": {
+              "type": "string",
+              "description": "Output only. The content type (MIME type) of the file.",
+              "default": ""
+            },
+            "attachmentDataRef": {
+              "type": "object",
+              "description": "A reference to the attachment data.",
+              "properties": {
+                "resourceName": {
+                  "type": "string",
+                  "nullable": true,
+                  "description": "Optional. The resource name of the attachment data. This field is used with the media API to download the attachment data."
+                },
+                "attachmentUploadToken": {
+                  "type": "string",
+                  "nullable": true,
+                  "description": "Optional. Opaque token containing a reference to an uploaded attachment. Treated by clients as an opaque string and used to create or update Chat messages with attachments."
+                }
+              },
+              "required": [],
+              "nullable": true
+            },
+            "driveDataRef": {
+              "type": "object",
+              "description": "A reference to the data of a drive attachment.",
+              "properties": {
+                "driveFileId": {
+                  "type": "string",
+                  "description": "The ID for the drive file. Use with the Drive API."
+                }
+              },
+              "required": [
+                "driveFileId"
+              ],
+              "nullable": true
+            },
+            "thumbnailUri": {
+              "type": "string",
+              "description": "Output only. The thumbnail URL which should be used to preview the attachment to a human user. Chat apps shouldn't use this URL to download attachment content.",
+              "default": ""
+            },
+            "downloadUri": {
+              "type": "string",
+              "description": "Output only. The download URL which should be used to allow a human user to download the attachment. Chat apps shouldn't use this URL to download attachment content.",
+              "default": ""
+            },
+            "source": {
+              "type": "string",
+              "description": "Output only. The source of the attachment.",
+              "enum": [
+                "UPLOADED_CONTENT",
+                "DRIVE_FILE"
+              ],
+              "nullable": true
+            }
+          },
+          "required": []
+        }
+      },
+      "createTime": {
+        "type": "string",
+        "description": "RFC-3339 timestamp when message was created",
+        "nullable": true
+      },
+      "thread": {
+        "type": "object",
+        "description": "Thread information for a message response.\nOnly includes the 'name' field as documented in the FCD response schema.\nExtra fields from input (like threadKey) are filtered out.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "description": "Resource name of the thread"
+          }
+        },
+        "required": []
+      },
+      "sender": {
+        "type": "object",
+        "description": "Sender information for a message response.\nOnly includes fields explicitly defined in the FCD response schema.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Resource name of the sender (e.g., 'users/USER123')"
+          },
+          "type": {
+            "type": "string",
+            "description": "Type of user from the User row, or TYPE_UNSPECIFIED when missing or null (matches BaseUser.type default). Enum: TYPE_UNSPECIFIED, HUMAN, BOT.",
+            "enum": [
+              "TYPE_UNSPECIFIED",
+              "HUMAN",
+              "BOT"
+            ],
+            "default": "TYPE_UNSPECIFIED"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "requestId": {
+        "type": "string",
+        "nullable": true,
+        "description": "Optional unique request ID for this message. If provided during creation, this value is echoed back."
+      },
+      "clientAssignedMessageId": {
+        "type": "string",
+        "nullable": true,
+        "description": "Optional client-assigned identifier for the message. Only present if messageId was provided during creation."
+      },
+      "formattedText": {
+        "type": "string",
+        "nullable": true,
+        "description": "Output only. A plain-text description of the message's cards, used when the actual cards can't be displayed."
+      }
+    },
+    "required": [
+      "name",
+      "attachment",
+      "createTime",
+      "thread",
+      "sender"
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "container_engine": "podman",
+  "image_ref": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+  "expected_image_id": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+  "expected_platform": "linux/amd64",
+  "model_root": "/srv/multiverse-vllm/models",
+  "runtime_cache_root": "/srv/multiverse-vllm/runtime-cache",
+  "state_dir": "/srv/multiverse-vllm/state",
+  "controller_id_file": "/srv/multiverse-vllm/state/controller-id",
+  "state_file": "/srv/multiverse-vllm/state/deployment.json",
+  "lock_file": "/srv/multiverse-vllm/state/controller.lock",
+  "control_token_file": "/etc/multiverse-vllm/control.token",
+  "inference_token_file": "/etc/multiverse-vllm/inference.token",
+  "hf_token_file": null,
+  "podman_home": "/srv/multiverse-vllm/podman-home",
+  "podman_runtime_dir": "/srv/multiverse-vllm/podman-runtime",
+  "controller_host": "127.0.0.1",
+  "controller_port": 8000,
+  "inference_host": "127.0.0.1",
+  "inference_port": 8777,
+  "container_port": 8000,
+  "profiles": {
+    "qwen3.6-35b-a3b": {
+      "gpu_ids": ["2", "7"],
+      "shared_memory_bytes": 17179869184,
+      "tmpfs_bytes": 1073741824,
+      "pids_limit": 4096,
+      "log_max_size_bytes": 10485760,
+      "inference_max_body_bytes": 67108864,
+      "startup_timeout_seconds": 3600
+    },
+    "qwen3.6-35b-a3b-fp8-a40": {
+      "gpu_ids": ["0"],
+      "shared_memory_bytes": 17179869184,
+      "tmpfs_bytes": 1073741824,
+      "pids_limit": 4096,
+      "log_max_size_bytes": 10485760,
+      "inference_max_body_bytes": 67108864,
+      "startup_timeout_seconds": 3600
+    }
+  }
+}

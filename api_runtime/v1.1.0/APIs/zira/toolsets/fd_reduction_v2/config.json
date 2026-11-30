@@ -1,0 +1,169 @@
+{
+  "blocked_tools": [
+    "crop_temporary_avatar",
+    "delete_webhooks_by_ids",
+    "get_all_permission_schemes",
+    "get_all_permissions",
+    "get_all_roles",
+    "get_all_security_levels",
+    "get_all_settings",
+    "get_all_workflows",
+    "get_application_properties",
+    "get_application_role_by_key",
+    "get_application_roles",
+    "get_dashboard_by_id",
+    "get_filter_by_id",
+    "get_jql_autocomplete_suggestions",
+    "get_permission_scheme_by_id",
+    "get_project_avatars_by_key",
+    "get_reindex_status",
+    "get_role_by_id",
+    "get_security_level_by_id",
+    "get_user_avatars_by_username",
+    "start_reindex",
+    "update_application_property_by_id",
+    "update_current_user_preferences",
+    "update_filter_by_id",
+    "upload_avatar",
+    "upload_temporary_avatar",
+    "validate_license"
+  ],
+  "blocked_fields": {
+    "search_issues_jql": {
+      "fields": ["start_at"]
+    },
+    "get_all_dashboards": {
+      "fields": ["startAt"]
+    },
+    "create_issue": {
+      "fields": ["fields.created", "fields.closedDate"]
+    },
+    "create_version": {
+      "fields": [
+        "id",
+        "overdue",
+        "user_release_date",
+        "user_start_date",
+        "move_unfixed_issues_to"
+      ]
+    },
+    "search_issues_for_picker": {
+      "fields": ["currentJQL", "currentIssueKey", "showSubTasks"]
+    },
+    "find_groups_for_picker": {
+      "fields": ["exclude", "excludeId", "caseInsensitive"]
+    },
+    "create_issue_type": {
+      "fields": ["id"]
+    }
+  },
+  "field_descriptions": {
+    "search_issues_jql": {
+      "max_results": "Max issues to return. Defaults to 50."
+    },
+    "find_users": {
+      "search_string": "Search string to match against user name, display name, or email. Cannot be empty or whitespace-only.",
+      "maxResults": "Max users to return. Defaults to 50."
+    },
+    "get_all_dashboards": {
+      "maxResults": "Max dashboards to return. Defaults to all."
+    },
+    "find_groups_for_picker": {
+      "maxResults": "Max groups to return. Must be between 1 and 1000. Defaults to 20.",
+      "accountId": "Account ID of a user. Returns only groups containing this user. Cannot be empty or whitespace-only if provided."
+    },
+    "create_project": {
+      "proj_key": "Project key (e.g., 'PROJ'). Must be a non-empty string. Automatically uppercased."
+    },
+    "create_issue": {
+      "fields.project": "Project key the issue belongs to. Must reference an existing project. Cannot be empty or whitespace-only. Normalized to uppercase.",
+      "fields.resolution": "Resolution ID (e.g., 'RES-1', 'RES-2'). Use get_all_resolutions for available IDs. Defaults to None if not provided.",
+      "fields.issuetype": "Issue type ID (e.g., 'BUG', 'TASK', 'STORY', 'SUBTASK'). Must reference a valid issue type. Defaults to 'TASK' if not provided.",
+      "fields.priority": "Priority ID (e.g., 'Highest', 'High', 'Medium', 'Low', 'Lowest'). Must reference a valid priority. Defaults to 'Low' if not provided.",
+      "fields.status": "Status ID (e.g., 'To Do', 'Open', 'In Progress', 'Resolved', 'Closed', 'Done'). Must reference a valid status. Defaults to 'Open' if not provided.",
+      "fields.due_date": "Due date. Supported formats: YYYY-MM-DD, YYYY-MM-DDTHH:MM:SS, MM/DD/YYYY, DD/MM/YYYY. Normalized to YYYY-MM-DD.",
+      "fields.startDate": "Start date. Supported formats: YYYY-MM-DD, YYYY-MM-DDTHH:MM:SS, MM/DD/YYYY, DD/MM/YYYY. Normalized to YYYY-MM-DD.",
+      "fields.assignee": "Assignee object with 'name' key. Defaults to {'name': 'Unassigned'} if not provided.",
+      "fields.parent": "Parent issue ID for subtasks. Must belong to the same project. Example: 'ISSUE-1'.",
+      "fields.fixVersion": "Target fix version IDs. Each must exist and belong to the issue's project.",
+      "fields.affectedVersion": "Affected version IDs. Each must exist and belong to the issue's project.",
+      "fields.components": "Component IDs for the issue. Each must exist and belong to the project."
+    },
+    "add_attachment": {
+      "file_path": "Filesystem path to the file to attach. Filename is extracted from the path."
+    },
+    "assign_issue_to_user": {
+      "assignee.name": "Assignee username (e.g., 'jdoe'). Use 'Unassigned' or '' to unassign. None is normalized to 'Unassigned'."
+    },
+    "create_webhooks": {
+      "webhooks.events": "Event types to subscribe to. Valid: issue_created, issue_updated, issue_deleted, issue_assigned, project_created, project_updated, project_deleted, user_created, user_updated, user_deleted. Duplicates are deduplicated.",
+      "webhooks.url": "Webhook endpoint URL. Must start with http:// or https://."
+    },
+    "create_issue_type": {
+      "type": "Issue type kind: 'subtask' for subtask types, 'standard' for regular issue types."
+    },
+    "create_issue_link": {
+      "type": "Link type to create (e.g., 'Blocks', 'Duplicates'). Use get_all_issue_link_types to retrieve available types."
+    },
+    "create_project_component": {
+      "project": "Project key where the component will be created. Must be a non-empty string. Normalized to uppercase.",
+      "name": "Component name. Must be a non-empty string. Maximum length is 255 characters."
+    },
+    "create_user": {
+      "payload.emailAddress": "Primary email address. Normalized by stripping whitespace and converting to lowercase before storage.",
+      "payload.settings.theme": "UI theme preference: 'light', 'dark', or 'auto'. Defaults to 'light'.",
+      "payload.profile.joined": "Date the user joined in YYYY-MM-DD format (e.g., '2022-01-15'). Cannot be a future date."
+    },
+    "create_version": {
+      "project": "Project key this version belongs to. Required. Normalized to uppercase."
+    },
+    "get_user_by_username_or_account_id": {
+      "account_id": "Account ID of the user to retrieve. Only one of username or account_id should be provided.",
+      "username": "Username of the user to retrieve. Only one of username or account_id should be provided."
+    },
+    "get_issue_create_metadata": {
+      "issueTypeNames": "Comma-separated issue type names to filter. If None, all types returned. Case-insensitive. Non-existent types are silently ignored."
+    },
+    "delete_group_by_name": {
+      "groupname": "Group name to delete (case-insensitive). Cannot be used with groupId. Cannot be empty or whitespace-only.",
+      "groupId": "Group ID to delete. Cannot be used with groupname. Cannot be empty or whitespace-only."
+    },
+    "get_priority_by_id": {
+      "priority_id": "Priority ID to retrieve (e.g., 'High', 'Medium', 'Low'). Must be a non-empty string. Case-sensitive."
+    },
+    "update_group_members_by_name": {
+      "users": "Complete list of usernames for the group. REPLACES all existing members. Duplicates are removed automatically."
+    },
+    "update_issue_by_id": {
+      "fields.priority": "Priority ID (e.g., 'Highest', 'High', 'Medium', 'Low', 'Lowest'). Must reference a valid priority. Pass None to clear.",
+      "fields.issuetype": "Issue type ID (e.g., 'BUG', 'TASK', 'STORY', 'SUBTASK'). Must reference a valid issue type.",
+      "fields.resolution": "Resolution ID (e.g., 'RES-1', 'RES-2'). Use get_all_resolutions for available IDs. Pass None to clear.",
+      "fields.fixVersion": "Target fix version IDs. Each must exist and belong to the issue's project. REPLACES all existing fix versions. Pass an empty list to clear.",
+      "fields.affectedVersion": "Affected version IDs. Each must exist and belong to the issue's project. REPLACES all existing affected versions. Pass an empty list to clear.",
+      "fields.due_date": "Due date. Supported formats: YYYY-MM-DD, YYYY-MM-DDTHH:MM:SS, MM/DD/YYYY, DD/MM/YYYY. Normalized to YYYY-MM-DD. Pass None to clear.",
+      "fields.startDate": "Start date. Supported formats: YYYY-MM-DD, YYYY-MM-DDTHH:MM:SS, MM/DD/YYYY, DD/MM/YYYY. Normalized to YYYY-MM-DD. Pass None to clear.",
+      "fields.closedDate": "Closed date. Supported formats: YYYY-MM-DD, YYYY-MM-DDTHH:MM:SS, MM/DD/YYYY, DD/MM/YYYY. Normalized to YYYY-MM-DD. Pass None to clear.",
+      "fields.parent": "Parent issue ID for subtasks. Must belong to the same project. Pass None to clear.",
+      "fields.assignee.name": "Assignee username (e.g., 'jdoe'). Use 'Unassigned' or '' to unassign.",
+      "fields.assignee": "Assignee object (e.g., {\"name\": \"jdoe\"}). Pass None to unassign.",
+      "fields.labels": "Labels for the issue (e.g., [\"bug\", \"urgent\"]). Pass an empty list to clear.",
+      "fields.comments": "Comments to replace all existing comments. Pass an empty list to clear."
+    },
+    "perform_bulk_issue_operations": {
+      "issueUpdates.fields.fixVersion": "Target fix version IDs. Each must exist and belong to the issue's project. REPLACES all existing fix versions. Pass an empty list to clear.",
+      "issueUpdates.fields.affectedVersion": "Affected version IDs. Each must exist and belong to the issue's project. REPLACES all existing affected versions. Pass an empty list to clear.",
+      "issueUpdates.fields.resolution": "Resolution ID (e.g., 'RES-1', 'RES-2'). Must reference a valid resolution. Use get_all_resolutions for available IDs.",
+      "issueUpdates.fields.priority": "Priority ID (e.g., 'Highest', 'High', 'Medium', 'Low', 'Lowest'). Must reference a valid priority.",
+      "issueUpdates.fields.issuetype": "Issue type ID (e.g., 'BUG', 'TASK', 'STORY', 'SUBTASK'). Must reference a valid issue type.",
+      "issueUpdates.fields.parent": "Parent issue ID for subtasks. Must belong to the same project. Set to update the parent relationship.",
+      "issueUpdates.fields.status": "Status ID (e.g., 'To Do', 'Open', 'In Progress', 'Resolved', 'Closed', 'Done'). Must reference a valid status.",
+      "issueUpdates.resolution": "Direct resolution ID (takes precedence over fields.resolution). Must reference a valid resolution.",
+      "issueUpdates.priority": "Direct priority ID (takes precedence over fields.priority). Must reference a valid priority.",
+      "issueUpdates.status": "Direct status ID (takes precedence over fields.status). Must reference a valid status."
+    },
+    "update_component_by_id": {
+      "name": "Component name. Cannot be empty or whitespace-only. Maximum length is 255 characters.",
+      "description": "Component description. Pass an empty string to clear. Maximum length is 1000 characters."
+    }
+  }
+}

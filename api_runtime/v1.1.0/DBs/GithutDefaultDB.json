@@ -1,0 +1,1015 @@
+{
+  "CurrentUser": {
+    "login": "alice_dev",
+    "id": 1
+  },
+  "Users": [
+    {
+      "login": "alice_dev",
+      "id": 1,
+      "node_id": "MDQ6VXNlcjE=",
+      "type": "User",
+      "site_admin": false,
+      "name": "Alice Developer",
+      "email": "alice@example.com",
+      "company": "DevCorp",
+      "location": "San Francisco, CA",
+      "bio": "Passionate developer.",
+      "public_repos": 2,
+      "public_gists": 1,
+      "followers": 150,
+      "following": 30,
+      "created_at": "2018-03-15T10:30:00Z",
+      "updated_at": "2025-05-10T12:00:00Z",
+      "score": null
+    },
+    {
+      "login": "bob_coder",
+      "id": 2,
+      "node_id": "MDQ6VXNlcjI=",
+      "type": "User",
+      "site_admin": false,
+      "name": "Bob Coder",
+      "email": "bob@example.com",
+      "company": "CodeBuilders",
+      "location": "New York, NY",
+      "bio": "Building cool things with code.",
+      "public_repos": 3,
+      "public_gists": 0,
+      "followers": 75,
+      "following": 20,
+      "created_at": "2019-07-22T14:00:00Z",
+      "updated_at": "2025-05-01T10:00:00Z",
+      "score": null
+    }
+  ],
+  "Repositories": [
+    {
+      "id": 101,
+      "node_id": "MDEwOlJlcG9zaXRvcnkxMDE=",
+      "name": "sim-engine",
+      "full_name": "alice_dev/sim-engine",
+      "private": false,
+      "owner": {
+        "login": "alice_dev",
+        "id": 1,
+        "node_id": "MDQ6VXNlcjE=",
+        "type": "User",
+        "site_admin": false
+      },
+      "description": "A simulation engine for complex systems.",
+      "fork": false,
+      "created_at": "2024-01-10T09:00:00Z",
+      "updated_at": "2025-05-15T17:30:00Z",
+      "pushed_at": "2025-05-15T17:30:00Z",
+      "size": 1280,
+      "stargazers_count": 25,
+      "watchers_count": 25,
+      "language": "Python",
+      "has_issues": true,
+      "has_projects": true,
+      "has_downloads": true,
+      "has_wiki": true,
+      "has_pages": false,
+      "forks_count": 3,
+      "archived": false,
+      "disabled": false,
+      "open_issues_count": 1,
+      "license": {
+        "key": "mit",
+        "name": "MIT License",
+        "spdx_id": "MIT"
+      },
+      "allow_forking": true,
+      "is_template": false,
+      "web_commit_signoff_required": false,
+      "topics": ["simulation", "python", "api"],
+      "visibility": "public",
+      "default_branch": "main",
+      "forks": 3,
+      "open_issues": 1,
+      "watchers": 25,
+      "score": null,
+      "fork_details": null
+    },
+    {
+      "id": 102,
+      "node_id": "MDEwOlJlcG9zaXRvcnkxMDI=",
+      "name": "private-sim",
+      "full_name": "alice_dev/private-sim",
+      "private": true,
+      "owner": {
+        "login": "alice_dev",
+        "id": 1,
+        "node_id": "MDQ6VXNlcjE=",
+        "type": "User",
+        "site_admin": false
+      },
+      "description": "A private simulation engine for sensitive data.",
+      "fork": false,
+      "created_at": "2024-01-15T09:00:00Z",
+      "updated_at": "2025-05-15T17:30:00Z",
+      "pushed_at": "2025-05-15T17:30:00Z",
+      "size": 1280,
+      "stargazers_count": 0,
+      "watchers_count": 0,
+      "language": "Python",
+      "has_issues": true,
+      "has_projects": true,
+      "has_downloads": true,
+      "has_wiki": true,
+      "has_pages": false,
+      "forks_count": 0,
+      "archived": false,
+      "disabled": false,
+      "open_issues_count": 0,
+      "license": {
+        "key": "mit",
+        "name": "MIT License",
+        "spdx_id": "MIT"
+      },
+      "allow_forking": false,
+      "is_template": false,
+      "web_commit_signoff_required": false,
+      "topics": ["simulation", "python", "private"],
+      "visibility": "private",
+      "default_branch": "main",
+      "forks": 0,
+      "open_issues": 0,
+      "watchers": 0,
+      "score": null
+    },
+    {
+      "id": 2100015,
+      "node_id": "MDEwOlJlcG9zaXRvcnkyMTAwMDE1",
+      "name": "ai-project-alpha",
+      "full_name": "devjane/ai-project-alpha",
+      "private": true,
+      "owner": {
+        "login": "devjane",
+        "id": 25,
+        "node_id": "MDQ6VXNlcjI1",
+        "type": "User",
+        "site_admin": false
+      },
+      "description": "Alpha version of an exciting AI project.",
+      "fork": false,
+      "created_at": "2023-02-10T09:30:00Z",
+      "updated_at": "2025-05-12T18:00:00Z",
+      "pushed_at": "2025-05-12T17:55:00Z",
+      "size": 10240,
+      "stargazers_count": 5,
+      "watchers_count": 5,
+      "forks_count": 0,
+      "open_issues_count": 0,
+      "language": "Python",
+      "license": null,
+      "allow_forking": false,
+      "is_template": false,
+      "web_commit_signoff_required": true,
+      "topics": ["ai", "machine-learning", "python", "research"],
+      "visibility": "private",
+      "default_branch": "develop",
+      "has_issues": true,
+      "has_projects": true,
+      "has_downloads": true,
+      "has_wiki": true,
+      "has_pages": false,
+      "archived": false,
+      "disabled": false,
+      "score": 0.89,
+      "fork_details": null
+    },
+    {
+      "id": 103,
+      "node_id": "MDEwOlJlcG9zaXRvcnkxMDM=",
+      "name": "sim-engine-fork",
+      "full_name": "bob_coder/sim-engine-fork",
+      "private": false,
+      "owner": {
+        "login": "bob_coder",
+        "id": 2,
+        "node_id": "MDQ6VXNlcjI=",
+        "type": "User",
+        "site_admin": false
+      },
+      "description": "Fork for contributor experiments.",
+      "fork": true,
+      "created_at": "2025-01-10T09:00:00Z",
+      "updated_at": "2025-05-15T17:30:00Z",
+      "pushed_at": "2025-05-15T17:30:00Z",
+      "size": 900,
+      "stargazers_count": 0,
+      "watchers_count": 0,
+      "language": "Python",
+      "has_issues": true,
+      "has_projects": true,
+      "has_downloads": true,
+      "has_wiki": true,
+      "has_pages": false,
+      "forks_count": 0,
+      "archived": false,
+      "disabled": false,
+      "open_issues_count": 0,
+      "license": {
+        "key": "mit",
+        "name": "MIT License",
+        "spdx_id": "MIT"
+      },
+      "allow_forking": true,
+      "is_template": false,
+      "web_commit_signoff_required": false,
+      "topics": ["fork"],
+      "visibility": "public",
+      "default_branch": "main",
+      "forks": 0,
+      "open_issues": 0,
+      "watchers": 0,
+      "score": null,
+      "fork_details": {
+        "parent_id": 101,
+        "parent_full_name": "alice_dev/sim-engine",
+        "source_id": 101,
+        "source_full_name": "alice_dev/sim-engine"
+      }
+    }
+  ],
+  "RepositoryCollaborators": [
+    {
+      "repository_id": 101,
+      "user_id": 1,
+      "permission": "admin"
+    },
+    {
+      "repository_id": 101,
+      "user_id": 2,
+      "permission": "write"
+    }
+  ],
+  "RepositoryLabels": [
+    {
+      "id": 1001,
+      "node_id": "LA_kwDOA6PXO88AAAABeaH44g",
+      "repository_id": 101,
+      "name": "bug",
+      "color": "d73a4a",
+      "description": "Something isn't working",
+      "default": true
+    },
+    {
+      "id": 1002,
+      "node_id": "LA_kwDOA6PXO88AAAABeaH5IQ",
+      "repository_id": 101,
+      "name": "enhancement",
+      "color": "a2eeef",
+      "description": "New feature or request",
+      "default": false
+    }
+  ],
+  "Milestones": [
+    {
+      "id": 2001,
+      "node_id": "MI_kwDOA6PXO88AAAABeaH_JQ",
+      "repository_id": 101,
+      "number": 1,
+      "title": "v1.0 Release",
+      "description": "Tasks for the version 1.0 release.",
+      "creator": {
+        "login": "alice_dev",
+        "id": 1,
+        "node_id": "MDQ6VXNlcjE=",
+        "type": "User",
+        "site_admin": false
+      },
+      "open_issues": 1,
+      "closed_issues": 0,
+      "state": "open",
+      "created_at": "2024-02-01T10:00:00Z",
+      "updated_at": "2024-04-15T11:00:00Z",
+      "closed_at": null,
+      "due_on": "2025-06-30T00:00:00Z"
+    }
+  ],
+  "Issues": [
+    {
+      "id": 3001,
+      "node_id": "I_kwDOA6PXO88AAAABeaIFDQ",
+      "repository_id": 101,
+      "number": 1,
+      "repo_full_name": "alice_dev/sim-engine",
+      "title": "Fix data overflow in core module",
+      "user": {
+        "login": "bob_coder",
+        "id": 2,
+        "node_id": "MDQ6VXNlcjI=",
+        "type": "User",
+        "site_admin": false
+      },
+      "labels": [
+        {
+          "id": 1001,
+          "node_id": "LA_kwDOA6PXO88AAAABeaH44g",
+          "repository_id": 101,
+          "name": "bug",
+          "color": "d73a4a",
+          "description": "Something isn't working",
+          "default": true
+        }
+      ],
+      "state": "open",
+      "locked": false,
+      "assignee": {
+        "login": "alice_dev",
+        "id": 1,
+        "node_id": "MDQ6VXNlcjE=",
+        "type": "User",
+        "site_admin": false
+      },
+      "assignees": [
+        {
+          "login": "alice_dev",
+          "id": 1,
+          "node_id": "MDQ6VXNlcjE=",
+          "type": "User",
+          "site_admin": false
+        }
+      ],
+      "milestone": {
+        "id": 2001,
+        "node_id": "MI_kwDOA6PXO88AAAABeaH_JQ",
+        "repository_id": 101,
+        "number": 1,
+        "title": "v1.0 Release",
+        "description": "Tasks for the version 1.0 release.",
+        "creator": { "login": "alice_dev", "id": 1, "node_id": "MDQ6VXNlcjE=", "type": "User", "site_admin": false },
+        "open_issues": 1,
+        "closed_issues": 5,
+        "state": "open",
+        "created_at": "2024-02-01T10:00:00Z",
+        "updated_at": "2024-04-15T11:00:00Z",
+        "closed_at": null,
+        "due_on": "2025-06-30T00:00:00Z"
+      },
+      "comments": 1,
+      "created_at": "2025-05-01T14:20:00Z",
+      "updated_at": "2025-05-02T10:05:00Z",
+      "closed_at": null,
+      "body": "The core simulation module experiences a data overflow when processing large datasets. Need to investigate and patch.",
+      "author_association": "CONTRIBUTOR",
+      "active_lock_reason": null,
+      "reactions": {
+        "total_count": 1,
+        "reactions": [
+          {"content": "+1", "count": 1},
+          {"content": "-1", "count": 0},
+          {"content": "laugh", "count": 0},
+          {"content": "hooray", "count": 0},
+          {"content": "confused", "count": 0},
+          {"content": "heart", "count": 0},
+          {"content": "rocket", "count": 0},
+          {"content": "eyes", "count": 0}
+        ]
+      },
+      "score": null
+    }
+  ],
+  "IssueComments": [
+    {
+      "id": 4001,
+      "node_id": "IC_kwDOA6PXO88AAAABeaIGLw",
+      "issue_id": 3001,
+      "repository_id": 101,
+      "issue_number": 1,
+      "repo_full_name": "alice_dev/sim-engine",
+      "user": {
+        "login": "alice_dev",
+        "id": 1,
+        "node_id": "MDQ6VXNlcjE=",
+        "type": "User",
+        "site_admin": false
+      },
+      "created_at": "2025-05-02T10:05:00Z",
+      "updated_at": "2025-05-02T10:05:00Z",
+      "author_association": "OWNER",
+      "body": "Thanks for reporting @bob_coder, I'll take a look at this."
+    }
+  ],
+  "PullRequests": [
+    {
+      "id": 5001,
+      "node_id": "PR_kwDOA6PXO88AAAABeaIKaw",
+      "number": 2,
+      "repo_full_name": "alice_dev/sim-engine",
+      "title": "Feature: Add advanced logging module",
+      "user": {
+        "login": "bob_coder",
+        "id": 2,
+        "node_id": "MDQ6VXNlcjI=",
+        "type": "User",
+        "site_admin": false
+      },
+      "labels": [
+         {
+          "id": 1002,
+          "node_id": "LA_kwDOA6PXO88AAAABeaH5IQ",
+          "repository_id": 101,
+          "name": "enhancement",
+          "color": "a2eeef",
+          "description": "New feature or request",
+          "default": false
+        }
+      ],
+      "state": "open",
+      "locked": false,
+      "assignee": null,
+      "assignees": [],
+      "milestone": null,
+      "created_at": "2025-05-10T11:00:00Z",
+      "updated_at": "2025-05-10T11:05:00Z",
+      "closed_at": null,
+      "merged_at": null,
+      "body": "This PR introduces an advanced logging module to track system events more effectively.",
+      "author_association": "CONTRIBUTOR",
+      "draft": false,
+      "merged": false,
+      "mergeable": true,
+      "rebaseable": true,
+      "mergeable_state": "clean",
+      "merged_by": null,
+      "comments": 0,
+      "review_comments": 1,
+      "commits": 1,
+      "additions": 50,
+      "deletions": 5,
+      "changed_files": 2,
+      "head": {
+        "label": "bob_coder:feature/logging",
+        "ref": "feature/logging",
+        "sha": "02b9c3f72d5c02828b3c3f1918c08689f1facde7",
+        "user": {"login": "bob_coder", "id": 2, "node_id": "MDQ6VXNlcjI=", "type": "User", "site_admin": false},
+        "repo": {
+          "id": 101, "node_id": "MDEwOlJlcG9zaXRvcnkxMDE=", "name": "sim-engine", "full_name": "alice_dev/sim-engine", "private": false, "owner": {"login": "alice_dev", "id": 1}, "description": "A simulation engine for complex systems.", "fork": false, "created_at": "2024-01-10T09:00:00Z", "updated_at": "2025-05-15T17:30:00Z", "pushed_at": "2025-05-15T17:30:00Z", "size": 1280, "default_branch": "main"
+        }
+      },
+      "base": {
+        "label": "alice_dev:main",
+        "ref": "main",
+        "sha": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0",
+        "user": {"login": "alice_dev", "id": 1, "node_id": "MDQ6VXNlcjE=", "type": "User", "site_admin": false},
+        "repo": {
+           "id": 101, "node_id": "MDEwOlJlcG9zaXRvcnkxMDE=", "name": "sim-engine", "full_name": "alice_dev/sim-engine", "private": false, "owner": {"login": "alice_dev", "id": 1}, "description": "A simulation engine for complex systems.", "fork": false, "created_at": "2024-01-10T09:00:00Z", "updated_at": "2025-05-15T17:30:00Z", "pushed_at": "2025-05-15T17:30:00Z", "size": 1280, "default_branch": "main"
+        }
+      },
+      "maintainer_can_modify": false,
+      "requested_teams": [
+        {
+          "id": 9001,
+          "node_id": "T_kwDOAHABCa",
+          "name": "reviewers",
+          "slug": "reviewers",
+          "description": "Engineering reviewers",
+          "privacy": "closed",
+          "permission": "pull",
+          "url": "https://api.githut.com/organizations/1/team/9001",
+          "html_url": "https://githut.com/orgs/alice_dev/teams/reviewers",
+          "members_url": "https://api.githut.com/organizations/1/team/9001/members{/member}",
+          "repositories_url": "https://api.githut.com/organizations/1/team/9001/repos"
+        }
+      ]
+    }
+  ],
+  "PullRequestReviewComments": [
+    {
+      "id": 6001,
+      "node_id": "PRRC_kwDOA6PXO88AAAABeaIKaw",
+      "pull_request_review_id": 7001,
+      "pull_request_id": 5001,
+      "pull_request_number": 2,
+      "repo_full_name": "alice_dev/sim-engine",
+      "user": {
+        "login": "alice_dev",
+        "id": 1,
+        "node_id": "MDQ6VXNlcjE=",
+        "type": "User",
+        "site_admin": false
+      },
+      "body": "Nice implementation! Just a small suggestion.",
+      "commit_id": "02b9c3f72d5c02828b3c3f1918c08689f1facde7",
+      "path": "src/logging.py",
+      "position": 15,
+      "original_position": 15,
+      "diff_hunk": "@@ -10,3 +10,7 @@ def setup_logging():\n     logger = logging.getLogger(__name__)\n     logger.setLevel(logging.INFO)\n \n+    # Add file handler\n+    file_handler = logging.FileHandler('app.log')\n+    logger.addHandler(file_handler)\n+    return logger",
+      "created_at": "2025-05-10T11:10:00Z",
+      "updated_at": "2025-05-10T11:10:00Z",
+      "author_association": "OWNER",
+      "start_line": null,
+      "original_start_line": null,
+      "start_side": null,
+      "line": 13,
+      "original_line": 13,
+      "side": "RIGHT"
+    }
+  ],
+  "PullRequestReviews": [
+    {
+      "id": 7001,
+      "node_id": "PRR_kwDOA6PXO88AAAABeaIKaw",
+      "pull_request_id": 5001,
+      "pull_request_number": 2,
+      "repo_full_name": "alice_dev/sim-engine",
+      "user": {
+        "login": "alice_dev",
+        "id": 1,
+        "node_id": "MDQ6VXNlcjE=",
+        "type": "User",
+        "site_admin": false
+      },
+      "body": "Overall looks good. Just one minor suggestion about the logging configuration.",
+      "state": "COMMENTED",
+      "commit_id": "02b9c3f72d5c02828b3c3f1918c08689f1facde7",
+      "submitted_at": "2025-05-10T11:15:00Z",
+      "author_association": "OWNER"
+    }
+  ],
+  "Commits": [
+    {
+      "sha": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0",
+      "node_id": "C_kwDOA6PXO8oAKGExYjJjM2Q0ZTVmNmE3YjhjOWQwZTFmMmEzYjRjNWQ2ZTdmOGE5YjA",
+      "repository_id": 101,
+      "commit": {
+        "author": {
+          "name": "Alice Developer",
+          "email": "alice@example.com",
+          "date": "2024-01-10T09:05:00Z"
+        },
+        "committer": {
+          "name": "Alice Developer",
+          "email": "alice@example.com",
+          "date": "2024-01-10T09:05:00Z"
+        },
+        "message": "Initial commit",
+        "tree": {"sha": "f0e1d2c3b4a5f6e7d8c9b0a1f2e3d4c5b6a7f8e9"},
+        "comment_count": 0
+      },
+      "author": {
+        "login": "alice_dev",
+        "id": 1,
+        "node_id": "MDQ6VXNlcjE=",
+        "gravatar_id": null,
+        "type": "User",
+        "site_admin": false
+      },
+      "committer": {
+        "login": "alice_dev",
+        "id": 1,
+        "node_id": "MDQ6VXNlcjE=",
+        "gravatar_id": null,
+        "type": "User",
+        "site_admin": false
+      },
+      "parents": [],
+      "stats": {"total": 0, "additions": 0, "deletions": 0},
+      "files": []
+    },
+    {
+      "sha": "c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0",
+      "node_id": "C_kwDOA6PXO8oAKGMxZDJlM2Y0YTViNmM3ZDhlOWYwYTFiMmMzZDRlNWY2YTdiOGM5ZDA",
+      "repository_id": 101,
+      "commit": {
+        "author": {
+          "name": "Alice Developer",
+          "email": "alice@example.com",
+          "date": "2025-05-15T17:30:00Z"
+        },
+        "committer": {
+          "name": "Alice Developer",
+          "email": "alice@example.com",
+          "date": "2025-05-15T17:30:00Z"
+        },
+        "message": "Add README and initial project structure",
+        "tree": {"sha": "d0c1b2a3f4e5d6c7b8a9f0e1d2c3b4a5f6e7d8c9"},
+        "comment_count": 0
+      },
+      "author": {
+        "login": "alice_dev",
+        "id": 1,
+        "node_id": "MDQ6VXNlcjE=",
+        "gravatar_id": null,
+        "type": "User",
+        "site_admin": false
+      },
+      "committer": {
+        "login": "alice_dev",
+        "id": 1,
+        "node_id": "MDQ6VXNlcjE=",
+        "gravatar_id": null,
+        "type": "User",
+        "site_admin": false
+      },
+      "parents": [
+        {
+          "sha": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0",
+          "node_id": "C_kwDOA6PXO8oAKGExYjJjM2Q0ZTVmNmE3YjhjOWQwZTFmMmEzYjRjNWQ2ZTdmOGE5YjA"
+        }
+      ],
+      "stats": {"total": 25, "additions": 25, "deletions": 0},
+      "files": [
+        {
+          "sha": "1af2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0",
+          "filename": "README.md",
+          "status": "added",
+          "additions": 10,
+          "deletions": 0,
+          "changes": 10,
+          "patch": "@@ -0,0 +1,10 @@\n+# sim-engine\n+A simulation engine for complex systems.\n+\n+## Overview\n+This project provides a flexible and extensible engine...\n+\n+## Usage\n+..."
+        },
+        {
+          "sha": "2bf3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1",
+          "filename": "src/main.py",
+          "status": "added",
+          "additions": 15,
+          "deletions": 0,
+          "changes": 15,
+          "patch": "@@ -0,0 +1,15 @@\n+def run_simulation():\n+    print(\"Initializing simulation environment...\")\n+    # TODO: Add core simulation logic\n+    print(\"Simulation parameters loaded.\")\n+    print(\"Starting simulation...\")\n+    # Placeholder for actual simulation steps\n+    for i in range(3):\n+        print(f\"Simulating step {i+1}...\")\n+    print(\"Simulation finished.\")\n+\n+if __name__ == \"__main__\":\n+    run_simulation()\n+"
+        }
+      ]
+    },
+    {
+      "sha": "02b9c3f72d5c02828b3c3f1918c08689f1facde7",
+      "node_id": "C_kwDOA6PXO8oAKDAyYjljM2Y3MmQ1YzAyODI4YjNjM2YxOTE4YzA4Njg5ZjFmYWNkZTc",
+      "repository_id": 101,
+      "commit": {
+        "author": {
+          "name": "Bob Coder",
+          "email": "bob@example.com",
+          "date": "2025-05-10T10:55:00Z"
+        },
+        "committer": {
+          "name": "Bob Coder",
+          "email": "bob@example.com",
+          "date": "2025-05-10T10:55:00Z"
+        },
+        "message": "Add advanced logging module",
+        "tree": {"sha": "e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0"},
+        "comment_count": 0
+      },
+      "author": {
+        "login": "bob_coder",
+        "id": 2,
+        "node_id": "MDQ6VXNlcjI=",
+        "gravatar_id": null,
+        "type": "User",
+        "site_admin": false
+      },
+      "committer": {
+        "login": "bob_coder",
+        "id": 2,
+        "node_id": "MDQ6VXNlcjI=",
+        "gravatar_id": null,
+        "type": "User",
+        "site_admin": false
+      },
+      "parents": [
+        {
+          "sha": "c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0",
+          "node_id": "C_kwDOA6PXO8oAKGMxZDJlM2Y0YTViNmM3ZDhlOWYwYTFiMmMzZDRlNWY2YTdiOGM5ZDA"
+        }
+      ],
+      "stats": {"total": 45, "additions": 45, "deletions": 0},
+      "files": []
+    },
+    {
+      "sha": "4df5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3",
+      "node_id": "C_kwDOA6PXO8oAKDRkZjVlNmY3YThiOWMwZDFlMmYzYTRiNWM2ZDdlOGY5YTBiMWMyZDM",
+      "repository_id": 102,
+      "commit": {
+        "author": {
+          "name": "Alice Developer",
+          "email": "alice@example.com",
+          "date": "2024-01-15T09:10:00Z"
+        },
+        "committer": {
+          "name": "Alice Developer",
+          "email": "alice@example.com",
+          "date": "2024-01-15T09:10:00Z"
+        },
+        "message": "Initial commit for private-sim",
+        "tree": {"sha": "f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1"},
+        "comment_count": 0
+      },
+      "author": {
+        "login": "alice_dev",
+        "id": 1,
+        "node_id": "MDQ6VXNlcjE=",
+        "gravatar_id": null,
+        "type": "User",
+        "site_admin": false
+      },
+      "committer": {
+        "login": "alice_dev",
+        "id": 1,
+        "node_id": "MDQ6VXNlcjE=",
+        "gravatar_id": null,
+        "type": "User",
+        "site_admin": false
+      },
+      "parents": [],
+      "stats": {"total": 0, "additions": 0, "deletions": 0},
+      "files": []
+    }
+  ],
+  "Branches": [
+    {
+      "name": "main",
+      "commit": {"sha": "c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0"},
+      "protected": false,
+      "repository_id": 101
+    },
+    {
+      "name": "feature/logging",
+      "commit": {"sha": "02b9c3f72d5c02828b3c3f1918c08689f1facde7"},
+      "protected": false,
+      "repository_id": 101
+    },
+    {
+      "name": "main",
+      "commit": {"sha": "4df5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3"},
+      "protected": true,
+      "repository_id": 102
+    }
+  ],
+  "Tags": [
+    {
+      "name": "v1.0.0",
+      "commit": {"sha": "c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0"},
+      "repository_id": 101
+    }
+  ],
+  "BranchCreationDetailsCollection": [
+    {
+      "id": 1,
+      "repo_full_name": "alice_dev/sim-engine",
+      "ref": "refs/heads/feature/logging",
+      "node_id": "MDE6UmVmcmVmcy9oZWFkcy9mZWF0dXJlL2xvZ2dpbmc=",
+      "object": {
+        "type": "commit",
+        "sha": "02b9c3f72d5c02828b3c3f1918c08689f1facde7"
+      }
+    }
+  ],
+  "PullRequestFilesCollection": [
+    {
+      "pull_request_id": 5001,
+      "repo_full_name": "alice_dev/sim-engine",
+      "pull_request_number": 2,
+      "files": [
+        {
+          "sha": "3cf4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2",
+          "filename": "src/logging.py",
+          "status": "added",
+          "additions": 45,
+          "deletions": 0,
+          "changes": 45,
+          "patch": "@@ -0,0 +1,45 @@\n+import logging\n+import os\n+from datetime import datetime\n+\n+def setup_logging():\n+    \"\"\"Setup logging configuration for the application.\"\"\"\n+    logger = logging.getLogger(__name__)\n+    logger.setLevel(logging.INFO)\n+\n+    # Add file handler\n+    file_handler = logging.FileHandler('app.log')\n+    logger.addHandler(file_handler)\n+    return logger\n+\n+class LogManager:\n+    \"\"\"Manager class for handling application logs.\"\"\"\n+    \n+    def __init__(self):\n+        self.logger = setup_logging()\n+    \n+    def log_info(self, message):\n+        \"\"\"Log an info message.\"\"\"\n+        self.logger.info(f\"{datetime.now()}: {message}\")\n+    \n+    def log_error(self, message):\n+        \"\"\"Log an error message.\"\"\"\n+        self.logger.error(f\"{datetime.now()}: {message}\")\n+    \n+    def log_warning(self, message):\n+        \"\"\"Log a warning message.\"\"\"\n+        self.logger.warning(f\"{datetime.now()}: {message}\")\n+"
+        }
+      ]
+    }
+  ],
+  "CodeSearchResultsCollection": [
+    {
+      "name": "main.py",
+      "path": "src/main.py",
+      "sha": "2bf3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1",
+      "repo_full_name": "alice_dev/sim-engine",
+      "repository": {
+        "id": 101,
+        "node_id": "MDEwOlJlcG9zaXRvcnkxMDE=",
+        "name": "sim-engine",
+        "full_name": "alice_dev/sim-engine",
+        "owner": {
+          "login": "alice_dev",
+          "id": 1,
+          "node_id": "MDQ6VXNlcjE=",
+          "type": "User",
+          "site_admin": false
+        },
+        "private": false,
+        "description": "A simulation engine for complex systems.",
+        "fork": false
+      },
+      "score": 25.5
+    },
+    {
+      "name": "utils.py",
+      "path": "src/utils.py",
+      "sha": "3cf4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2",
+      "repo_full_name": "alice_dev/sim-engine",
+      "repository": {
+        "id": 101,
+        "node_id": "MDEwOlJlcG9zaXRvcnkxMDE=",
+        "name": "sim-engine",
+        "full_name": "alice_dev/sim-engine",
+        "owner": {
+          "login": "alice_dev",
+          "id": 1,
+          "node_id": "MDQ6VXNlcjE=",
+          "type": "User",
+          "site_admin": false
+        },
+        "private": false,
+        "description": "A simulation engine for complex systems.",
+        "fork": false
+      },
+      "score": 18.2
+    },
+    {
+      "name": "README.md",
+      "path": "README.md",
+      "sha": "1af2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0",
+      "repo_full_name": "alice_dev/sim-engine",
+      "repository": {
+        "id": 101,
+        "node_id": "MDEwOlJlcG9zaXRvcnkxMDE=",
+        "name": "sim-engine",
+        "full_name": "alice_dev/sim-engine",
+        "owner": {
+          "login": "alice_dev",
+          "id": 1,
+          "node_id": "MDQ6VXNlcjE=",
+          "type": "User",
+          "site_admin": false
+        },
+        "private": false,
+        "description": "A simulation engine for complex systems.",
+        "fork": false
+      },
+      "score": 15.0
+    },
+    {
+      "name": "main.py",
+      "path": "src/main.py",
+      "sha": "4df5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3",
+      "repo_full_name": "alice_dev/private-sim",
+      "repository": {
+        "id": 102,
+        "node_id": "MDEwOlJlcG9zaXRvcnkxMDI=",
+        "name": "private-sim",
+        "full_name": "alice_dev/private-sim",
+        "owner": {
+          "login": "alice_dev",
+          "id": 1,
+          "node_id": "MDQ6VXNlcjE=",
+          "type": "User",
+          "site_admin": false
+        },
+        "private": true,
+        "description": "A private simulation engine for sensitive data.",
+        "fork": false
+      },
+      "score": 20.5
+    }
+  ],
+  "CodeScanningAlerts": [
+    {
+      "number": 1,
+      "repository_id": 101,
+      "repo_full_name": "alice_dev/sim-engine",
+      "created_at": "2025-05-14T10:00:00Z",
+      "updated_at": "2025-05-14T10:00:00Z",
+      "state": "open",
+      "dismissed_by": null,
+      "dismissed_at": null,
+      "dismissed_reason": null,
+      "rule": {
+        "id": "py/unsafe-deserialization",
+        "severity": "error",
+        "description": "Use of unsafe deserialization function.",
+        "name": "Unsafe Deserialization",
+        "full_description": "Deserializing untrusted data can lead to remote code execution.",
+        "tags": ["security", "cwe-502"]
+      },
+      "tool": {"name": "CodeQL", "version": "2.15.3"},
+      "most_recent_instance": {
+        "ref": "refs/heads/main",
+        "analysis_key": ".githut/workflows/codeql-analysis.yml:analyze",
+        "category": "py/unsafe-deserialization",
+        "state": "open",
+        "location": {"path": "src/utils.py", "start_line": 42, "end_line": 42},
+        "message": {"text": "The application uses 'pickle.load' which can be unsafe."},
+        "classifications": [],
+        "environment": "{}",
+        "commit_sha": "c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0"
+      }
+    }
+  ],
+  "SecretScanningAlerts": [
+    {
+      "number": 1,
+      "repository_id": 101,
+      "repo_full_name": "alice_dev/sim-engine",
+      "created_at": "2025-05-14T11:00:00Z",
+      "state": "open",
+      "secret_type": "githut_personal_access_token",
+      "secret_type_display_name": "Githut Personal Access Token",
+      "secret": "ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx (redacted)",
+      "resolution": null,
+      "resolved_by": null,
+      "resolved_at": null,
+      "resolution_comment": null
+    }
+  ],
+  "CommitCombinedStatuses": [
+    {
+      "sha": "c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0",
+      "repository_id": 101,
+      "state": "success",
+      "total_count": 2,
+      "statuses": [
+        {
+          "context": "ci/build-test",
+          "state": "success",
+          "description": "Build and tests passed",
+          "created_at": "2025-05-15T17:35:00Z",
+          "updated_at": "2025-05-15T17:35:00Z"
+        },
+        {
+          "context": "security/codeql",
+          "state": "success",
+          "description": "CodeQL scan completed",
+          "created_at": "2025-05-15T17:36:00Z",
+          "updated_at": "2025-05-15T17:36:00Z"
+        }
+      ]
+    }
+  ],
+  "FileContents": {
+    "101:c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0:README.md": {
+      "type": "file",
+      "encoding": "base64",
+      "size": 150,
+      "name": "README.md",
+      "path": "README.md",
+      "content": "IyBzaW0tZW5naW5lCkEgc2ltdWxhdGlvbiBlbmdpbmUgZm9yIGNvbXBsZXggc3lzdGVtcy4KCiMjIE92ZXJ2aWV3ClRoaXMgcHJvamVjdCBwcm92aWRlcyBhIGZsZXhpYmxlIGFuZCBleHRlbnNpYmxlIGVuZ2luZSBmb3IgdmFyaW91cyBzaW11bGF0aW9ucy4KCiMjIFVzYWdlCkRldGFpbHMgb24gaG93IHRvIHVzZSB0aGUgZW5naW5lIHdpbGwgYmUgcHJvdmlkZWQgaGVyZS4=",
+      "sha": "1af2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0"
+    },
+    "101:c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0:src/main.py": {
+      "type": "file",
+      "encoding": "base64",
+      "size": 350,
+      "name": "main.py",
+      "path": "src/main.py",
+      "content": "ZGVmIHJ1bl9zaW11bGF0aW9uKCk6CiAgICBwcmludCgiSW5pdGlhbGl6aW5nIHNpbXVsYXRpb24gZW52aXJvbm1lbnQuLi4iKQogICAgIyBUT0RPOiBBZGQgY29yZSBzaW11bGF0aW9uIGxvZ2ljCiAgICBwcmludCgiU2ltdWxhdGlvbiBwYXJhbWV0ZXJzIGxvYWRlZC4iKQogICAgcHJpbnQoIlN0YXJ0aW5nIHNpbXVsYXRpb24uLi4iKQogICAgIyBQbGFjZWhvbGRlciBmb3IgYWN0dWFsIHNpbXVsYXRpb24gc3RlcHMKICAgIGZvciBpIGluIHJhbmdlKDMpOgogICAgICAgIHByaW50KGYiU2ltdWxhdGluZyBzdGVwIHtpKzF9Li4uIikKICAgIHByaW50KCJTaW11bGF0aW9uIGZpbmlzaGVkLiIpCgppZiBfX25hbWVfXyA9PSAiX19tYWluX18iOgogICAgcnVuX3NpbXVsYXRpb24oKQo=",
+      "sha": "2bf3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1"
+    },
+    "101:c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0:/" : [
+        {
+            "type": "file",
+            "size": 150,
+            "name": "README.md",
+            "path": "README.md",
+            "sha": "1af2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0"
+        },
+        {
+            "type": "dir",
+            "name": "src",
+            "path": "src",
+            "sha": "5ef6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2d3e5"
+        }
+    ],
+    "101:c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0:src/" : [
+        {
+            "type": "file",
+            "size": 350,
+            "name": "main.py",
+            "path": "src/main.py",
+            "sha": "2bf3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1"
+        }
+    ],
+    "102:4df5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3:src/main.py": {
+      "type": "file",
+      "encoding": "base64",
+      "size": 450,
+      "name": "main.py",
+      "path": "src/main.py",
+      "content": "ZGVmIHJ1bl9wcml2YXRlX3NpbXVsYXRpb24oKToKICAgIHByaW50KCJJbml0aWFsaXppbmcgcHJpdmF0ZSBzaW11bGF0aW9uIGVudmlyb25tZW50Li4uIikKICAgICMgVE9ETzogQWRkIGNvcmUgc2ltdWxhdGlvbiBsb2dpYwogICAgcHJpbnQoIkxvYWRpbmcgc2Vuc2l0aXZlIGRhdGEuLi4iKQogICAgcHJpbnQoIlN0YXJ0aW5nIHNpbXVsYXRpb24uLi4iKQogICAgIyBQbGFjZWhvbGRlciBmb3IgYWN0dWFsIHNpbXVsYXRpb24gc3RlcHMKICAgIGZvciBpIGluIHJhbmdlKDMpOgogICAgICAgIHByaW50KGYiU2ltdWxhdGluZyBzdGVwIHtpKzF9Li4uIikKICAgIHByaW50KCJTaW11bGF0aW9uIGZpbmlzaGVkLiIpCgppZiBfX25hbWVfXyA9PSAiX19tYWluX18iOgogICAgcnVuX3ByaXZhdGVfc2ltdWxhdGlvbigpCg==",
+      "sha": "4df5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3"
+    },
+    "102:4df5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3:/": [
+      {
+        "type": "dir",
+        "name": "src",
+        "path": "src",
+        "sha": "ab1cf2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9"
+      }
+    ],
+    "102:4df5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3:src/": [
+      {
+        "type": "file",
+        "size": 450,
+        "name": "main.py",
+        "path": "src/main.py",
+        "sha": "4df5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3"
+      }
+    ]
+  }
+}

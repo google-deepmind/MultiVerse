@@ -1,0 +1,215 @@
+# =============================================================================
+# Layer 2: Custom Rules - Positive Test Cases (Should Pass)
+# =============================================================================
+
+scenarios:
+
+- id: l2_valid_complete_schema
+  layer: 2
+  layer_name: custom_rules
+  rule_id: ALL
+  test_type: positive
+  is_included: true
+  description: |
+    A complete well-formed schema that passes all Layer 2 rules.
+  schema:
+    name: create_user
+    description: Creates a new user account with the specified details
+    parameters:
+      type: object
+      properties:
+        username:
+          type: string
+          description: The unique username for the account
+          minLength: 3
+          maxLength: 50
+        email:
+          type: string
+          description: The email address for the account
+          format: email
+        age:
+          type: integer
+          description: The user's age in years
+          minimum: 13
+          maximum: 120
+        role:
+          type: string
+          description: The user's role in the system
+          enum:
+            - user
+            - admin
+            - moderator
+        tags:
+          type: array
+          description: Tags associated with the user
+          items:
+            type: string
+            description: A tag name
+          minItems: 0
+          maxItems: 10
+      required:
+        - username
+        - email
+  expected_result: pass
+  expected_errors: []
+
+- id: l2_valid_anyof_usage
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC009
+  test_type: positive
+  is_included: true
+  description: |
+    Valid anyOf usage with proper structure.
+  schema:
+    name: set_identifier
+    description: Set an identifier using either ID or name
+    parameters:
+      type: object
+      properties:
+        identifier:
+          anyOf:
+            - type: string
+              description: A string-based UUID identifier
+            - type: integer
+              description: A numeric database ID
+          description: The identifier for the resource, can be UUID string or numeric ID
+      required:
+        - identifier
+  expected_result: pass
+  expected_errors: []
+
+- id: l2_valid_nested_objects
+  layer: 2
+  layer_name: custom_rules
+  rule_id: ALL
+  test_type: positive
+  is_included: true
+  description: |
+    Valid nested object structure.
+  schema:
+    name: create_order
+    description: Creates a new order with customer and item details
+    parameters:
+      type: object
+      properties:
+        customer:
+          type: object
+          description: Customer information
+          properties:
+            name:
+              type: string
+              description: Customer full name
+            email:
+              type: string
+              description: Customer email address
+              format: email
+          required:
+            - name
+        items:
+          type: array
+          description: Order items
+          items:
+            type: object
+            description: Individual order item
+            properties:
+              product_id:
+                type: string
+                description: Product identifier
+              quantity:
+                type: integer
+                description: Quantity ordered
+                minimum: 1
+            required:
+              - product_id
+              - quantity
+          minItems: 1
+      required:
+        - customer
+        - items
+  expected_result: pass
+  expected_errors: []
+
+- id: l2_valid_nullable_field
+  layer: 2
+  layer_name: custom_rules
+  rule_id: ALL
+  test_type: positive
+  is_included: true
+  description: |
+    Valid nullable field usage.
+  schema:
+    name: update_profile
+    description: Update user profile with optional fields
+    parameters:
+      type: object
+      properties:
+        bio:
+          type: string
+          description: User biography, can be null to clear
+          nullable: true
+        website:
+          type: string
+          description: User website URL
+          format: uri
+          nullable: true
+      required: []
+  expected_result: pass
+  expected_errors: []
+
+- id: l2_valid_simple_function
+  layer: 2
+  layer_name: custom_rules
+  rule_id: ALL
+  test_type: positive
+  is_included: true
+  description: |
+    Simple valid function with minimal parameters.
+  schema:
+    name: get_status
+    description: Get the current status of a resource
+    parameters:
+      type: object
+      properties:
+        resource_id:
+          type: string
+          description: The unique identifier of the resource
+      required:
+        - resource_id
+  expected_result: pass
+  expected_errors: []
+
+- id: l2_valid_with_defaults
+  layer: 2
+  layer_name: custom_rules
+  rule_id: ALL
+  test_type: positive
+  is_included: true
+  description: |
+    Valid function with default values on optional fields.
+  schema:
+    name: search_items
+    description: Search for items with optional pagination
+    parameters:
+      type: object
+      properties:
+        query:
+          type: string
+          description: Search query string
+        limit:
+          type: integer
+          description: Maximum number of results to return
+          default: 10
+          minimum: 1
+          maximum: 100
+        offset:
+          type: integer
+          description: Number of results to skip
+          default: 0
+          minimum: 0
+      required:
+        - query
+  expected_result: pass
+  expected_errors: []
+
+

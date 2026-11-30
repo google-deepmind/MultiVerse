@@ -1,0 +1,87 @@
+{
+  "id": "sheet_daec2563e73d777c681e8cf7aab4813b",
+  "driveId": "",
+  "name": "Production Costs - Waxahatchee",
+  "mimeType": "application/vnd.gridwell-apps.spreadsheet",
+  "createdTime": "2025-07-02T20:35:04Z",
+  "modifiedTime": "2025-07-02T20:35:04Z",
+  "parents": [],
+  "owners": [
+    "john.doe@gridwellmail.com"
+  ],
+  "size": "50",
+  "trashed": false,
+  "starred": false,
+  "properties": {
+    "title": "Production Costs - Waxahatchee",
+    "locale": "en_US",
+    "timeZone": "UTC"
+  },
+  "sheets": [
+    {
+      "properties": {
+        "sheetId": 1,
+        "title": "Sheet1",
+        "index": 0,
+        "sheetType": "GRID",
+        "gridProperties": {
+          "rowCount": 1000,
+          "columnCount": 26
+        }
+      }
+    }
+  ],
+  "data": {
+    "Sheet1!A1:C8": [
+      [
+        "Color",
+        "Cost per unit",
+        "Shipping per 1,000 units"
+      ],
+      [
+        "Red",
+        "0.15",
+        "100.0"
+      ],
+      [
+        "Yellow",
+        "0.35",
+        "200.0"
+      ],
+      [
+        "Green",
+        "0.05",
+        "50.0"
+      ],
+      [
+        "Blue",
+        "1.5",
+        "100.0"
+      ],
+      [
+        "Teal",
+        "3.0",
+        "200.0"
+      ],
+      [
+        "Mauve",
+        "2.5",
+        "200.0"
+      ],
+      [
+        "Crimson",
+        "4.0",
+        "200.0"
+      ]
+    ]
+  },
+  "permissions": [
+    {
+      "id": "permission_sheet_daec2563e73d777c681e8cf7aab4813b",
+      "role": "owner",
+      "type": "user",
+      "emailAddress": "john.doe@gridwellmail.com"
+    }
+  ],
+  "revisions": []
+}

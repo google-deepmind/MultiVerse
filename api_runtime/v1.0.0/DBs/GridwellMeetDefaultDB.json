@@ -1,0 +1,154 @@
+{
+    "conferenceRecords": {
+        "conf1": {
+            "id": "conf1",
+            "start_time": "2025-11-20T10:00:00Z",
+            "end_time": "2025-11-20T11:00:00Z",
+            "name": "Q4 Planning Session",
+            "meeting_code": "abc-mnop-xyz"
+        },
+        "conf2": {
+            "id": "conf2",
+            "start_time": "2025-11-20T11:00:00Z",
+            "end_time": "2025-11-20T12:00:00Z",
+            "name": "Team Standup",
+            "meeting_code": "def-ghi-jkl"
+        },
+        "conf3": {
+            "id": "conf3",
+            "start_time": "2025-11-20T12:00:00Z",
+            "name": "Product Review"
+        },
+        "conf4": {
+            "id": "conf4",
+            "start_time": "2025-11-20T13:00:00Z"
+        },
+        "conf5": {
+            "id": "conf5",
+            "start_time": "2025-11-20T14:00:00Z"
+        }
+    },
+    "recordings": {
+        "rec1": {
+            "id": "rec1",
+            "parent": "conf1",
+            "start_time": "2025-11-20T10:05:00Z",
+            "duration": "50m",
+            "state": "completed"
+        },
+        "rec2": {
+            "id": "rec2",
+            "parent": "conf1",
+            "start_time": "2025-11-20T10:10:00Z",
+            "duration": "45m",
+            "state": "completed"
+        },
+        "rec3": {
+            "id": "rec3",
+            "parent": "conf2",
+            "start_time": "2025-11-20T11:05:00Z",
+            "duration": "15m",
+            "state": "processing"
+        }
+    },
+    "transcripts": {
+        "trans1": {
+            "id": "trans1",
+            "parent": "conf1",
+            "start_time": "2025-11-20T10:15:00Z"
+        },
+        "trans2": {
+            "id": "trans2",
+            "parent": "conf1",
+            "start_time": "2025-11-20T10:20:00Z"
+        },
+        "trans3": {
+            "id": "trans3",
+            "parent": "conf2",
+            "start_time": "2025-11-20T11:15:00Z"
+        }
+    },
+    "entries": {
+        "entry1": {
+            "id": "entry1",
+            "parent": "trans1",
+            "start_time": "2025-11-20T10:16:00Z",
+            "text": "Welcome to the meeting."
+        },
+        "entry2": {
+            "id": "entry2",
+            "parent": "trans1",
+            "start_time": "2025-11-20T10:18:00Z",
+            "text": "Let's begin with the agenda."
+        },
+        "entry3": {
+            "id": "entry3",
+            "parent": "trans2",
+            "start_time": "2025-11-20T10:21:00Z",
+            "text": "Thank you all for joining."
+        }
+    },
+    "participants": {
+        "part1": {
+            "id": "part1",
+            "conferenceRecordId": "conf1",
+            "join_time": "2025-11-20T09:59:00Z",
+            "displayName": "Alice Johnson",
+            "email": "alice@example.com"
+        },
+        "part2": {
+            "id": "part2",
+            "conferenceRecordId": "conf1",
+            "join_time": "2025-11-20T10:01:00Z",
+            "displayName": "Bob Smith",
+            "email": "bob@example.com"
+        },
+        "part3": {
+            "id": "part3",
+            "conferenceRecordId": "conf2",
+            "join_time": "2025-11-20T11:00:00Z",
+            "displayName": "Charlie Brown"
+        }
+    },
+    "participantSessions": {
+        "session1": {
+            "id": "session1",
+            "participantId": "part1",
+            "join_time": "2025-11-20T09:59:00Z"
+        },
+        "session2": {
+            "id": "session2",
+            "participantId": "part2",
+            "join_time": "2025-11-20T10:01:00Z"
+        },
+        "session3": {
+            "id": "session3",
+            "participantId": "part1",
+            "join_time": "2025-11-20T10:30:00Z"
+        }
+    },
+    "spaces": {
+        "space1": {
+            "meetingCode": "abc-mnop-xyz",
+            "meetingUri": "https://meet.gridwell.com/abc-mnop-xyz",
+            "accessType": "TRUSTED",
+            "entryPointAccess": "ALL"
+        },
+        "space2": {
+            "meetingCode": "def-ghi-jkl",
+            "meetingUri": "https://meet.gridwell.com/def-ghi-jkl",
+            "accessType": "RESTRICTED",
+            "entryPointAccess": "CREATOR_APP_ONLY"
+        },
+        "space3": {
+            "meetingCode": "mno-pqr-stu",
+            "meetingUri": "https://meet.gridwell.com/mno-pqr-stu",
+            "accessType": "OPEN",
+            "entryPointAccess": "ALL",
+            "activeConference": {
+                "conferenceId": "conf1",
+                "details": "Q4 Planning Session"
+            }
+        }
+    }
+}

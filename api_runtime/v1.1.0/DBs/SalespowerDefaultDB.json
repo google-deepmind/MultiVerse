@@ -1,0 +1,4562 @@
+{
+  "Event": {
+    "00U1e8f9g0h1i2j3k4": {
+      "Id": "00U1e8f9g0h1i2j3k4",
+      "Name": "Meeting with Client A",
+      "Subject": "Meeting with Client A",
+      "Location": "Conference Room 1",
+      "StartDateTime": "2024-03-15T10:00:00Z",
+      "EndDateTime": "2024-03-15T12:00:00Z",
+      "Description": "Important client meeting to discuss project requirements",
+      "CreatedDate": "2024-03-10T08:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-15T12:00:00Z",
+      "IsAllDayEvent": false,
+      "OwnerId": "0055g000001wxyzUSR",
+      "WhoId": "0035g00000pqrstUVW",
+      "WhatId": "0015g00000xyzabCDE"
+    },
+    "00U2l5m6n7o8p9q0r1": {
+      "Id": "00U2l5m6n7o8p9q0r1",
+      "Name": "Product Demo",
+      "Subject": "Product Demo",
+      "Location": "Web Conference",
+      "StartDateTime": "2024-03-16T14:00:00Z",
+      "EndDateTime": "2024-03-16T15:00:00Z",
+      "Description": "Demonstration of new product features to potential clients",
+      "CreatedDate": "2024-03-11T09:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-16T15:00:00Z",
+      "IsAllDayEvent": false,
+      "OwnerId": "0055g000001wxyzUSR",
+      "WhoId": "0035g00000abcdefGHI",
+      "WhatId": "0015g00000hijklMNO"
+    },
+    "00U3s2t3u4v5w6x7y8": {
+      "Id": "00U3s2t3u4v5w6x7y8",
+      "Name": "Team Lunch",
+      "Subject": "Team Lunch",
+      "Location": "Office Cafeteria",
+      "StartDateTime": "2024-03-17T12:30:00Z",
+      "EndDateTime": "2024-03-17T13:30:00Z",
+      "Description": "Monthly team building lunch event",
+      "CreatedDate": "2024-03-12T10:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-17T13:30:00Z",
+      "IsAllDayEvent": false,
+      "OwnerId": "0055g000002uvwxUSR",
+      "WhoId": null,
+      "WhatId": null
+    },
+    "00U4z9a0b1c2d3e4f5": {
+      "Id": "00U4z9a0b1c2d3e4f5",
+      "Name": "Training Session",
+      "Subject": "Training Session",
+      "Location": "Training Room A",
+      "StartDateTime": "2024-03-18T09:00:00Z",
+      "EndDateTime": "2024-03-18T11:00:00Z",
+      "Description": "Employee training on new software tools and processes",
+      "CreatedDate": "2024-03-13T11:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-18T11:00:00Z",
+      "IsAllDayEvent": false,
+      "OwnerId": "0055g000001wxyzUSR",
+      "WhoId": "0035g00000stuvwxYZ",
+      "WhatId": "0015g00000opqrstUVW"
+    },
+    "00U5g6h7i8j9k0l1m2": {
+      "Id": "00U5g6h7i8j9k0l1m2",
+      "Name": "Project Kickoff",
+      "Subject": "Project Kickoff",
+      "Location": "Conference Room 2",
+      "StartDateTime": "2024-03-19T13:00:00Z",
+      "EndDateTime": "2024-03-19T14:00:00Z",
+      "Description": "Kickoff meeting for the new project initiative",
+      "CreatedDate": "2024-03-14T12:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-19T14:00:00Z",
+      "IsAllDayEvent": false,
+      "OwnerId": "0055g000002uvwxUSR",
+      "WhoId": "0035g00000pqrstUVW",
+      "WhatId": "0015g00000xyzabCDE"
+    }
+  },
+  "Task": {
+    "00T1a2b3c4d5e6f7g8": {
+      "Id": "00T1a2b3c4d5e6f7g8",
+      "Name": "Follow up with Client A",
+      "Subject": "Follow up with Client A",
+      "Priority": "High",
+      "Status": "In Progress",
+      "DueDate": "2024-03-20",
+      "ActivityDate": "2024-03-20",
+      "Description": "Follow up on meeting outcomes and next steps",
+      "CreatedDate": "2024-03-15T09:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-15T09:00:00Z",
+      "OwnerId": "0055g000001wxyzUSR",
+      "WhoId": "0035g00000pqrstUVW",
+      "WhatId": "0015g00000xyzabCDE",
+      "IsReminderSet": true,
+      "ReminderDateTime": "2024-03-20T09:00:00"
+    },
+    "00T2h3i4j5k6l7m8n9": {
+      "Id": "00T2h3i4j5k6l7m8n9",
+      "Name": "Prepare Product Demo Slides",
+      "Subject": "Prepare Product Demo Slides",
+      "Priority": "Normal",
+      "Status": "Not Started",
+      "DueDate": "2024-03-16",
+      "ActivityDate": "2024-03-16",
+      "Description": "Create presentation slides for the upcoming product demo",
+      "CreatedDate": "2024-03-14T10:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-14T10:00:00Z",
+      "OwnerId": "0055g000001wxyzUSR",
+      "WhoId": "0035g00000abcdefGHI",
+      "WhatId": "0015g00000hijklMNO",
+      "IsReminderSet": false,
+      "ReminderDateTime": null
+    },
+    "00T3o4p5q6r7s8t9u0": {
+      "Id": "00T3o4p5q6r7s8t9u0",
+      "Name": "Send Team Lunch Reminder",
+      "Subject": "Send Team Lunch Reminder",
+      "Priority": "Low",
+      "Status": "Completed",
+      "DueDate": "2024-03-17",
+      "ActivityDate": "2024-03-17",
+      "Description": "Send reminder email to all team members about the lunch event",
+      "CreatedDate": "2024-03-13T11:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-17T14:00:00Z",
+      "OwnerId": "0055g000002uvwxUSR",
+      "WhoId": null,
+      "WhatId": null,
+      "IsReminderSet": false,
+      "ReminderDateTime": null
+    },
+    "00T4v5w6x7y8z9a0b1": {
+      "Id": "00T4v5w6x7y8z9a0b1",
+      "Name": "Organize Training Materials",
+      "Subject": "Organize Training Materials",
+      "Priority": "High",
+      "Status": "Not Started",
+      "DueDate": "2024-03-18",
+      "ActivityDate": "2024-03-18",
+      "Description": "Prepare and organize all materials needed for the training session",
+      "CreatedDate": "2024-03-12T12:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-12T12:00:00Z",
+      "OwnerId": "0055g000001wxyzUSR",
+      "WhoId": "0035g00000stuvwxYZ",
+      "WhatId": "0015g00000opqrstUVW",
+      "IsReminderSet": true,
+      "ReminderDateTime": "2024-03-18T08:00:00"
+    },
+    "00T5c2d3e4f5g6h7i8": {
+      "Id": "00T5c2d3e4f5g6h7i8",
+      "Name": "Prepare Project Kickoff Agenda",
+      "Subject": "Prepare Project Kickoff Agenda",
+      "Priority": "Normal",
+      "Status": "In Progress",
+      "DueDate": "2024-03-19",
+      "ActivityDate": "2024-03-19",
+      "Description": "Create detailed agenda for the project kickoff meeting",
+      "CreatedDate": "2024-03-11T13:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-19T13:00:00Z",
+      "OwnerId": "0055g000002uvwxUSR",
+      "WhoId": "0035g00000pqrstUVW",
+      "WhatId": "0015g00000xyzabCDE",
+      "IsReminderSet": true,
+      "ReminderDateTime": "2024-03-19T08:30:00"
+    },
+    "00T6j7k8l9m0n1o2p3": {
+      "Id": "00T6j7k8l9m0n1o2p3",
+      "Name": "Contact VIP",
+      "Subject": "Contact VIP",
+      "Priority": "Normal",
+      "Status": "Open",
+      "DueDate": "2024-03-19",
+      "ActivityDate": "2024-03-19",
+      "Description": "Reach out to VIP client for important business discussion",
+      "CreatedDate": "2024-03-11T13:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-19T13:00:00Z",
+      "OwnerId": "0055g000001wxyzUSR",
+      "WhoId": "0035g00000vipcontact",
+      "WhatId": "0015g00000vipaccount",
+      "IsReminderSet": false,
+      "ReminderDateTime": null
+    }
+  },
+  "User": {
+    "0055g000001wxyzUSR": {
+      "Id": "0055g000001wxyzUSR",
+      "Username": "alex.sales@example.com",
+      "LastName": "Sales",
+      "Email": "alex.sales@example.com",
+      "Name": "Alex Sales",
+      "ProfileId": "00e5g000001standard",
+      "TimeZoneSidKey": "America/Los_Angeles",
+      "LocaleSidKey": "en_US",
+      "EmailEncodingKey": "UTF-8",
+      "LanguageLocaleKey": "en_US",
+      "CreatedDate": "2024-03-01T09:00:00Z",
+      "SystemModstamp": "2024-03-01T09:00:00Z",
+      "IsDeleted": false,
+      "Alias": "asales",
+      "IsActive": true,
+      "IsAdmin": false
+    },
+    "0055g000002uvwxUSR": {
+      "Id": "0055g000002uvwxUSR",
+      "Username": "casey.sales@example.com",
+      "LastName": "Sales",
+      "Email": "casey.sales@example.com",
+      "Name": "Casey Sales",
+      "ProfileId": "00e5g000001standard",
+      "TimeZoneSidKey": "America/Los_Angeles",
+      "LocaleSidKey": "en_US",
+      "EmailEncodingKey": "UTF-8",
+      "LanguageLocaleKey": "en_US",
+      "CreatedDate": "2024-03-01T09:00:00Z",
+      "SystemModstamp": "2024-03-01T09:00:00Z",
+      "IsDeleted": false,
+      "Alias": "csales",
+      "IsActive": true,
+      "IsAdmin": false
+    },
+    "0055g000003admnUSR": {
+      "Id": "0055g000003admnUSR",
+      "Username": "admin.sales@example.com",
+      "LastName": "Admin",
+      "Email": "admin.sales@example.com",
+      "Name": "Salespower Admin",
+      "ProfileId": "00e5g000001admin",
+      "TimeZoneSidKey": "America/Los_Angeles",
+      "LocaleSidKey": "en_US",
+      "EmailEncodingKey": "UTF-8",
+      "LanguageLocaleKey": "en_US",
+      "CreatedDate": "2024-03-01T09:00:00Z",
+      "SystemModstamp": "2024-03-01T09:00:00Z",
+      "IsDeleted": false,
+      "Alias": "sadmin",
+      "IsActive": true,
+      "IsAdmin": true
+    }
+  },
+  "current_user": {
+    "id": "0055g000003admnUSR",
+    "is_admin": true
+  },
+  "Account": {
+    "0015g00000xyzabCDE": {
+      "Id": "0015g00000xyzabCDE",
+      "attributes": {
+        "type": "Account",
+        "url": "/services/data/v65.0/sobjects/Account/0015g00000xyzabCDE"
+      },
+      "Name": "Acme Corporation",
+      "OwnerId": "0055g000001wxyzUSR",
+      "Type": "Customer - Direct",
+      "Industry": "Technology",
+      "Phone": "(555) 010-1000",
+      "Website": "https://www.acme.example.com",
+      "CreatedDate": "2024-03-01T09:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-15T12:00:00Z"
+    },
+    "0015g00000hijklMNO": {
+      "Id": "0015g00000hijklMNO",
+      "attributes": {
+        "type": "Account",
+        "url": "/services/data/v65.0/sobjects/Account/0015g00000hijklMNO"
+      },
+      "Name": "Global Industries Inc",
+      "OwnerId": "0055g000001wxyzUSR",
+      "Type": "Prospect",
+      "Industry": "Manufacturing",
+      "Phone": "(555) 010-2000",
+      "Website": "https://www.global-industries.example.com",
+      "CreatedDate": "2024-03-02T09:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-16T15:00:00Z"
+    },
+    "0015g00000opqrstUVW": {
+      "Id": "0015g00000opqrstUVW",
+      "attributes": {
+        "type": "Account",
+        "url": "/services/data/v65.0/sobjects/Account/0015g00000opqrstUVW"
+      },
+      "Name": "Training Partners LLC",
+      "OwnerId": "0055g000001wxyzUSR",
+      "Type": "Customer - Channel",
+      "Industry": "Education",
+      "Phone": "(555) 010-3000",
+      "CreatedDate": "2024-03-03T09:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-18T11:00:00Z"
+    },
+    "0015g00000vipaccount": {
+      "Id": "0015g00000vipaccount",
+      "attributes": {
+        "type": "Account",
+        "url": "/services/data/v65.0/sobjects/Account/0015g00000vipaccount"
+      },
+      "Name": "VIP Strategic Account",
+      "OwnerId": "0055g000001wxyzUSR",
+      "Type": "Customer - Direct",
+      "Industry": "Financial Services",
+      "Phone": "(555) 010-4000",
+      "CreatedDate": "2024-03-04T09:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-19T13:00:00Z"
+    }
+  },
+  "Contact": {
+    "0035g00000pqrstUVW": {
+      "Id": "0035g00000pqrstUVW",
+      "attributes": {
+        "type": "Contact",
+        "url": "/services/data/v65.0/sobjects/Contact/0035g00000pqrstUVW"
+      },
+      "Name": "Jordan Smith",
+      "FirstName": "Jordan",
+      "LastName": "Smith",
+      "AccountId": "0015g00000xyzabCDE",
+      "OwnerId": "0055g000001wxyzUSR",
+      "Email": "jordan.smith@example.com",
+      "Phone": "(555) 020-1000",
+      "Title": "Director of Operations",
+      "CreatedDate": "2024-03-01T10:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-15T12:00:00Z"
+    },
+    "0035g00000stuvwxYZ": {
+      "Id": "0035g00000stuvwxYZ",
+      "attributes": {
+        "type": "Contact",
+        "url": "/services/data/v65.0/sobjects/Contact/0035g00000stuvwxYZ"
+      },
+      "Name": "Riley Williams",
+      "FirstName": "Riley",
+      "LastName": "Williams",
+      "AccountId": "0015g00000opqrstUVW",
+      "OwnerId": "0055g000001wxyzUSR",
+      "Email": "riley.williams@example.com",
+      "Phone": "(555) 020-2000",
+      "Title": "Training Manager",
+      "CreatedDate": "2024-03-02T10:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-18T11:00:00Z"
+    },
+    "0035g00000abcdefGHI": {
+      "Id": "0035g00000abcdefGHI",
+      "attributes": {
+        "type": "Contact",
+        "url": "/services/data/v65.0/sobjects/Contact/0035g00000abcdefGHI"
+      },
+      "Name": "Taylor Johnson",
+      "FirstName": "Taylor",
+      "LastName": "Johnson",
+      "AccountId": "0015g00000hijklMNO",
+      "OwnerId": "0055g000001wxyzUSR",
+      "Email": "taylor.johnson@example.com",
+      "Phone": "(555) 020-3000",
+      "Title": "Product Sponsor",
+      "CreatedDate": "2024-03-03T10:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-16T15:00:00Z"
+    },
+    "0035g00000vipcontact": {
+      "Id": "0035g00000vipcontact",
+      "attributes": {
+        "type": "Contact",
+        "url": "/services/data/v65.0/sobjects/Contact/0035g00000vipcontact"
+      },
+      "Name": "Morgan VIP",
+      "FirstName": "Morgan",
+      "LastName": "VIP",
+      "AccountId": "0015g00000vipaccount",
+      "OwnerId": "0055g000001wxyzUSR",
+      "Email": "morgan.vip@example.com",
+      "Phone": "(555) 020-4000",
+      "Title": "Executive Sponsor",
+      "CreatedDate": "2024-03-04T10:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-19T13:00:00Z"
+    }
+  },
+  "Lead": {
+    "00Q5g000002mnboEAA": {
+      "Id": "00Q5g000002mnboEAA",
+      "attributes": {
+        "type": "Lead",
+        "url": "/services/data/v65.0/sobjects/Lead/00Q5g000002mnboEAA"
+      },
+      "Name": "Avery Brown",
+      "FirstName": "Avery",
+      "LastName": "Brown",
+      "Company": "Northwind Prospects",
+      "Status": "Open - Not Contacted",
+      "OwnerId": "0055g000002uvwxUSR",
+      "Email": "avery.brown@example.com",
+      "Phone": "(555) 030-1000",
+      "CreatedDate": "2024-03-05T09:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-05T09:00:00Z"
+    },
+    "00Q5g000003qrstEAA": {
+      "Id": "00Q5g000003qrstEAA",
+      "attributes": {
+        "type": "Lead",
+        "url": "/services/data/v65.0/sobjects/Lead/00Q5g000003qrstEAA"
+      },
+      "Name": "Casey Davis",
+      "FirstName": "Casey",
+      "LastName": "Davis",
+      "Company": "Summit Pipeline",
+      "Status": "Working - Contacted",
+      "OwnerId": "0055g000001wxyzUSR",
+      "Email": "casey.davis@example.com",
+      "Phone": "(555) 030-2000",
+      "CreatedDate": "2024-03-06T09:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-06T09:00:00Z"
+    }
+  },
+  "Opportunity": {
+    "0065g000001abcdAAA": {
+      "Id": "0065g000001abcdAAA",
+      "attributes": {
+        "type": "Opportunity",
+        "url": "/services/data/v65.0/sobjects/Opportunity/0065g000001abcdAAA"
+      },
+      "Name": "Acme Corporation - Q1 Deal",
+      "StageName": "Proposal/Price Quote",
+      "CloseDate": "2024-03-31",
+      "AccountId": "0015g00000xyzabCDE",
+      "OwnerId": "0055g000001wxyzUSR",
+      "Amount": 75000.0,
+      "Probability": 60,
+      "Type": "New Customer",
+      "CreatedDate": "2024-03-07T09:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-07T09:00:00Z"
+    },
+    "0065g000002fghiAAA": {
+      "Id": "0065g000002fghiAAA",
+      "attributes": {
+        "type": "Opportunity",
+        "url": "/services/data/v65.0/sobjects/Opportunity/0065g000002fghiAAA"
+      },
+      "Name": "Global Industries - Expansion",
+      "StageName": "Negotiation/Review",
+      "CloseDate": "2024-04-15",
+      "AccountId": "0015g00000hijklMNO",
+      "OwnerId": "0055g000001wxyzUSR",
+      "Amount": 125000.0,
+      "Probability": 75,
+      "Type": "Existing Customer - Upgrade",
+      "CreatedDate": "2024-03-08T09:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-08T09:00:00Z"
+    }
+  },
+  "DeletedAccounts": {},
+  "DeletedContacts": {},
+  "DeletedLeads": {},
+  "DeletedOpportunities": {},
+  "DeletedTasks": {
+    "00T7q4r5s6t7u8v9w0": {
+      "Id": "00T7q4r5s6t7u8v9w0",
+      "Name": "Follow up with Previous Client",
+      "Priority": "High",
+      "Status": "Completed",
+      "DueDate": "2024-03-10",
+      "CreatedDate": "2024-03-05T09:00:00Z",
+      "IsDeleted": true,
+      "SystemModstamp": "2024-03-10T15:30:00Z",
+      "OwnerId": "0055g000001wxyzUSR",
+      "deletedDate": "2024-03-10T15:30:00Z"
+    },
+    "00T8x1y2z3a4b5c6d7": {
+      "Id": "00T8x1y2z3a4b5c6d7",
+      "Name": "Complete Monthly Report",
+      "Priority": "Normal",
+      "Status": "Completed",
+      "DueDate": "2024-03-08",
+      "CreatedDate": "2024-03-01T10:00:00Z",
+      "IsDeleted": true,
+      "SystemModstamp": "2024-03-08T17:45:00Z",
+      "OwnerId": "0055g000002uvwxUSR",
+      "deletedDate": "2024-03-08T17:45:00Z"
+    }
+  },
+  "TaskLayouts": [
+    {
+      "description": "Standard layout for Task object.",
+      "id": "00h000000000001AAA",
+      "name": "TaskLayout",
+      "label": "Task Layout",
+      "editLayoutSections": [
+        {
+          "heading": "Task Information",
+          "columns": 2,
+          "useFfPage": false,
+          "rows": [
+            {
+              "fields": [
+                {
+                  "behavior": "Required",
+                  "editable": true,
+                  "label": "Subject",
+                  "readable": true,
+                  "required": true,
+                  "field": "Subject",
+                  "type": "Field"
+                },
+                {
+                  "behavior": "Edit",
+                  "editable": true,
+                  "label": "Due Date",
+                  "readable": true,
+                  "required": false,
+                  "field": "ActivityDate",
+                  "type": "Field"
+                }
+              ]
+            },
+            {
+              "fields": [
+                {
+                  "behavior": "Edit",
+                  "editable": true,
+                  "label": "Status",
+                  "readable": true,
+                  "required": true,
+                  "field": "Status",
+                  "type": "Field"
+                },
+                {
+                  "behavior": "Edit",
+                  "editable": true,
+                  "label": "Priority",
+                  "readable": true,
+                  "required": true,
+                  "field": "Priority",
+                  "type": "Field"
+                }
+              ]
+            },
+            {
+              "fields": [
+                {
+                  "behavior": "Edit",
+                  "editable": true,
+                  "label": "Name",
+                  "readable": true,
+                  "required": false,
+                  "field": "WhoId",
+                  "type": "Field"
+                },
+                {
+                  "behavior": "Edit",
+                  "editable": true,
+                  "label": "Related To",
+                  "readable": true,
+                  "required": false,
+                  "field": "WhatId",
+                  "type": "Field"
+                }
+              ]
+            },
+            {
+              "fields": [
+                {
+                  "behavior": "Edit",
+                  "editable": true,
+                  "label": "Assigned To",
+                  "readable": true,
+                  "required": true,
+                  "field": "OwnerId",
+                  "type": "Field"
+                },
+                {
+                  "behavior": "EmptySpace",
+                  "type": "EmptySpace"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Additional Information",
+          "columns": 2,
+          "useFfPage": false,
+          "rows": [
+            {
+              "fields": [
+                {
+                  "behavior": "Edit",
+                  "editable": true,
+                  "label": "Phone",
+                  "readable": true,
+                  "required": false,
+                  "field": "Phone",
+                  "type": "Field"
+                },
+                {
+                  "behavior": "Edit",
+                  "editable": true,
+                  "label": "Email",
+                  "readable": true,
+                  "required": false,
+                  "field": "Email",
+                  "type": "Field"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Description Information",
+          "columns": 1,
+          "useFfPage": false,
+          "rows": [
+            {
+              "fields": [
+                {
+                  "behavior": "Edit",
+                  "editable": true,
+                  "label": "Comments",
+                  "readable": true,
+                  "required": false,
+                  "field": "Description",
+                  "type": "Field"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "detailLayoutSections": [
+        {
+          "heading": "Task Information",
+          "columns": 2,
+          "useFfPage": false,
+          "rows": [
+            {
+              "fields": [
+                {
+                  "behavior": "Required",
+                  "editable": false,
+                  "label": "Subject",
+                  "readable": true,
+                  "required": true,
+                  "field": "Subject",
+                  "type": "Field"
+                },
+                {
+                  "behavior": "Readonly",
+                  "editable": false,
+                  "label": "Due Date",
+                  "readable": true,
+                  "required": false,
+                  "field": "ActivityDate",
+                  "type": "Field"
+                }
+              ]
+            },
+            {
+              "fields": [
+                {
+                  "behavior": "Readonly",
+                  "editable": false,
+                  "label": "Status",
+                  "readable": true,
+                  "required": true,
+                  "field": "Status",
+                  "type": "Field"
+                },
+                {
+                  "behavior": "Readonly",
+                  "editable": false,
+                  "label": "Priority",
+                  "readable": true,
+                  "required": true,
+                  "field": "Priority",
+                  "type": "Field"
+                }
+              ]
+            },
+            {
+              "fields": [
+                {
+                  "behavior": "Readonly",
+                  "editable": false,
+                  "label": "Name",
+                  "readable": true,
+                  "required": false,
+                  "field": "WhoId",
+                  "type": "Field"
+                },
+                {
+                  "behavior": "Readonly",
+                  "editable": false,
+                  "label": "Related To",
+                  "readable": true,
+                  "required": false,
+                  "field": "WhatId",
+                  "type": "Field"
+                }
+              ]
+            },
+            {
+              "fields": [
+                {
+                  "behavior": "Readonly",
+                  "editable": false,
+                  "label": "Assigned To",
+                  "readable": true,
+                  "required": true,
+                  "field": "OwnerId",
+                  "type": "Field"
+                },
+                {
+                  "behavior": "EmptySpace",
+                  "type": "EmptySpace"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Additional Information",
+          "columns": 2,
+          "useFfPage": false,
+          "rows": [
+            {
+              "fields": [
+                {
+                  "behavior": "Readonly",
+                  "editable": false,
+                  "label": "Phone",
+                  "readable": true,
+                  "required": false,
+                  "field": "Phone",
+                  "type": "Field"
+                },
+                {
+                  "behavior": "Readonly",
+                  "editable": false,
+                  "label": "Email",
+                  "readable": true,
+                  "required": false,
+                  "field": "Email",
+                  "type": "Field"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Description Information",
+          "columns": 1,
+          "useFfPage": false,
+          "rows": [
+            {
+              "fields": [
+                {
+                  "behavior": "Readonly",
+                  "editable": false,
+                  "label": "Comments",
+                  "readable": true,
+                  "required": false,
+                  "field": "Description",
+                  "type": "Field"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "standardButtons": [
+        "Edit",
+        "Delete",
+        "View",
+        "MarkComplete",
+        "Clone"
+      ],
+      "layoutAssignments": [
+        {
+          "layoutId": "00h000000000001AAA",
+          "recordTypeId": null,
+          "profileId": null
+        },
+        {
+          "layoutId": "00h000000000001AAA",
+          "recordTypeId": "012000000000000BBB",
+          "profileId": "00e000000000000CCC"
+        }
+      ]
+    }
+  ],
+  "AccountSObject": {
+    "actionOverrides": [],
+    "childRelationships": [],
+    "createable": false,
+    "deletable": false,
+    "fields": [
+      {
+        "name": "Id",
+        "label": "Id",
+        "type": "id",
+        "soapType": "tns:ID",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "CreatedDate",
+        "label": "CreatedDate",
+        "type": "datetime",
+        "soapType": "xsd:dateTime",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "CreatedById",
+        "label": "CreatedById",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "referenceTo": [
+          "User"
+        ],
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "relationshipName": "CreatedBy"
+      },
+      {
+        "name": "IsDeleted",
+        "label": "IsDeleted",
+        "type": "boolean",
+        "soapType": "xsd:boolean",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "SystemModstamp",
+        "label": "SystemModstamp",
+        "type": "datetime",
+        "soapType": "xsd:dateTime",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "LastModifiedDate",
+        "label": "LastModifiedDate",
+        "type": "datetime",
+        "soapType": "xsd:dateTime",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "LastModifiedById",
+        "label": "LastModifiedById",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "referenceTo": [
+          "User"
+        ],
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "relationshipName": "LastModifiedBy"
+      },
+      {
+        "name": "LastActivityDate",
+        "label": "LastActivityDate",
+        "type": "date",
+        "soapType": "xsd:date",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "LastReferencedDate",
+        "label": "LastReferencedDate",
+        "type": "datetime",
+        "soapType": "xsd:dateTime",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "LastViewedDate",
+        "label": "LastViewedDate",
+        "type": "datetime",
+        "soapType": "xsd:dateTime",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "MasterRecordId",
+        "label": "MasterRecordId",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "referenceTo": [
+          "Account",
+          "Contact",
+          "Lead",
+          "Opportunity",
+          "Case"
+        ],
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "relationshipName": "MasterRecord"
+      },
+      {
+        "name": "Description",
+        "label": "Description",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "PhotoUrl",
+        "label": "PhotoUrl",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Name",
+        "label": "Name",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "OwnerId",
+        "label": "OwnerId",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "referenceTo": [
+          "User"
+        ],
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "relationshipName": "Owner"
+      },
+      {
+        "name": "ParentId",
+        "label": "ParentId",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "referenceTo": [
+          "Account",
+          "Case"
+        ],
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "relationshipName": "Parent"
+      },
+      {
+        "name": "Type",
+        "label": "Type",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Industry",
+        "label": "Industry",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "AccountNumber",
+        "label": "AccountNumber",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Phone",
+        "label": "Phone",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Website",
+        "label": "Website",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "AccountSource",
+        "label": "AccountSource",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Active__c",
+        "label": "Active__c",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "AnnualRevenue",
+        "label": "AnnualRevenue",
+        "type": "double",
+        "soapType": "xsd:double",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "BillingAddress",
+        "label": "BillingAddress",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "BillingCity",
+        "label": "BillingCity",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "BillingCountry",
+        "label": "BillingCountry",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "BillingCountryCode",
+        "label": "BillingCountryCode",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "BillingGeocodeAccuracy",
+        "label": "BillingGeocodeAccuracy",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "BillingLatitude",
+        "label": "BillingLatitude",
+        "type": "double",
+        "soapType": "xsd:double",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "BillingLongitude",
+        "label": "BillingLongitude",
+        "type": "double",
+        "soapType": "xsd:double",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "BillingPostalCode",
+        "label": "BillingPostalCode",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "BillingState",
+        "label": "BillingState",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "BillingStateCode",
+        "label": "BillingStateCode",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "BillingStreet",
+        "label": "BillingStreet",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "CleanStatus",
+        "label": "CleanStatus",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "CustomerPriority__c",
+        "label": "CustomerPriority__c",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "DandbCompanyId",
+        "label": "DandbCompanyId",
+        "type": "id",
+        "soapType": "tns:ID",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "DunsNumber",
+        "label": "DunsNumber",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Fax",
+        "label": "Fax",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Jigsaw",
+        "label": "Jigsaw",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "JigsawCompanyId",
+        "label": "JigsawCompanyId",
+        "type": "id",
+        "soapType": "tns:ID",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "NaicsCode",
+        "label": "NaicsCode",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "NaicsDesc",
+        "label": "NaicsDesc",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "NumberOfEmployees",
+        "label": "NumberOfEmployees",
+        "type": "int",
+        "soapType": "xsd:int",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "NumberofLocations__c",
+        "label": "NumberofLocations__c",
+        "type": "int",
+        "soapType": "xsd:int",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "OperatingHoursId",
+        "label": "OperatingHoursId",
+        "type": "id",
+        "soapType": "tns:ID",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Ownership",
+        "label": "Ownership",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Rating",
+        "label": "Rating",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "SLAExpirationDate__c",
+        "label": "SLAExpirationDate__c",
+        "type": "date",
+        "soapType": "xsd:date",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "SLASerialNumber__c",
+        "label": "SLASerialNumber__c",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "SLA__c",
+        "label": "SLA__c",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "ShippingAddress",
+        "label": "ShippingAddress",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "ShippingCity",
+        "label": "ShippingCity",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "ShippingCountry",
+        "label": "ShippingCountry",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "ShippingCountryCode",
+        "label": "ShippingCountryCode",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "ShippingGeocodeAccuracy",
+        "label": "ShippingGeocodeAccuracy",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "ShippingLatitude",
+        "label": "ShippingLatitude",
+        "type": "double",
+        "soapType": "xsd:double",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "ShippingLongitude",
+        "label": "ShippingLongitude",
+        "type": "double",
+        "soapType": "xsd:double",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "ShippingPostalCode",
+        "label": "ShippingPostalCode",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "ShippingState",
+        "label": "ShippingState",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "ShippingStateCode",
+        "label": "ShippingStateCode",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "ShippingStreet",
+        "label": "ShippingStreet",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Sic",
+        "label": "Sic",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "SicDesc",
+        "label": "SicDesc",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Site",
+        "label": "Site",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "TickerSymbol",
+        "label": "TickerSymbol",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Tradestyle",
+        "label": "Tradestyle",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "UpsellOpportunity__c",
+        "label": "UpsellOpportunity__c",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "YearStarted",
+        "label": "YearStarted",
+        "type": "int",
+        "soapType": "xsd:int",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      }
+    ],
+    "keyPrefix": "001",
+    "label": "Account",
+    "labelPlural": "Accounts",
+    "name": "Account",
+    "queryable": true,
+    "recordTypeInfos": [],
+    "retrieveable": true,
+    "searchable": true,
+    "supportedScopes": [],
+    "updateable": false
+  },
+  "ContactSObject": {
+    "actionOverrides": [],
+    "childRelationships": [],
+    "createable": false,
+    "deletable": false,
+    "fields": [
+      {
+        "name": "Id",
+        "label": "Id",
+        "type": "id",
+        "soapType": "tns:ID",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "CreatedDate",
+        "label": "CreatedDate",
+        "type": "datetime",
+        "soapType": "xsd:dateTime",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "CreatedById",
+        "label": "CreatedById",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "referenceTo": [
+          "User"
+        ],
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "relationshipName": "CreatedBy"
+      },
+      {
+        "name": "IsDeleted",
+        "label": "IsDeleted",
+        "type": "boolean",
+        "soapType": "xsd:boolean",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "SystemModstamp",
+        "label": "SystemModstamp",
+        "type": "datetime",
+        "soapType": "xsd:dateTime",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "LastModifiedDate",
+        "label": "LastModifiedDate",
+        "type": "datetime",
+        "soapType": "xsd:dateTime",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "LastModifiedById",
+        "label": "LastModifiedById",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "referenceTo": [
+          "User"
+        ],
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "relationshipName": "LastModifiedBy"
+      },
+      {
+        "name": "LastActivityDate",
+        "label": "LastActivityDate",
+        "type": "date",
+        "soapType": "xsd:date",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "LastReferencedDate",
+        "label": "LastReferencedDate",
+        "type": "datetime",
+        "soapType": "xsd:dateTime",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "LastViewedDate",
+        "label": "LastViewedDate",
+        "type": "datetime",
+        "soapType": "xsd:dateTime",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "MasterRecordId",
+        "label": "MasterRecordId",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "referenceTo": [
+          "Account",
+          "Contact",
+          "Lead",
+          "Opportunity",
+          "Case"
+        ],
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "relationshipName": "MasterRecord"
+      },
+      {
+        "name": "Description",
+        "label": "Description",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "PhotoUrl",
+        "label": "PhotoUrl",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Name",
+        "label": "Name",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "LastName",
+        "label": "LastName",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "AccountId",
+        "label": "AccountId",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "referenceTo": [
+          "Account"
+        ],
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "relationshipName": "Account"
+      },
+      {
+        "name": "OwnerId",
+        "label": "OwnerId",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "referenceTo": [
+          "User"
+        ],
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "relationshipName": "Owner"
+      },
+      {
+        "name": "FirstName",
+        "label": "FirstName",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Email",
+        "label": "Email",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Phone",
+        "label": "Phone",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Title",
+        "label": "Title",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "AssistantName",
+        "label": "AssistantName",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "AssistantPhone",
+        "label": "AssistantPhone",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Birthdate",
+        "label": "Birthdate",
+        "type": "date",
+        "soapType": "xsd:date",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "CleanStatus",
+        "label": "CleanStatus",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "ContactSource",
+        "label": "ContactSource",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Department",
+        "label": "Department",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "EmailBouncedDate",
+        "label": "EmailBouncedDate",
+        "type": "datetime",
+        "soapType": "xsd:dateTime",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "EmailBouncedReason",
+        "label": "EmailBouncedReason",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Fax",
+        "label": "Fax",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "HomePhone",
+        "label": "HomePhone",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "IndividualId",
+        "label": "IndividualId",
+        "type": "id",
+        "soapType": "tns:ID",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "IsEmailBounced",
+        "label": "IsEmailBounced",
+        "type": "boolean",
+        "soapType": "xsd:boolean",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "IsPriorityRecord",
+        "label": "IsPriorityRecord",
+        "type": "boolean",
+        "soapType": "xsd:boolean",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Jigsaw",
+        "label": "Jigsaw",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "JigsawContactId",
+        "label": "JigsawContactId",
+        "type": "id",
+        "soapType": "tns:ID",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Languages__c",
+        "label": "Languages__c",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "LastCURequestDate",
+        "label": "LastCURequestDate",
+        "type": "date",
+        "soapType": "xsd:date",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "LastCUUpdateDate",
+        "label": "LastCUUpdateDate",
+        "type": "datetime",
+        "soapType": "xsd:dateTime",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "LeadSource",
+        "label": "LeadSource",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Level__c",
+        "label": "Level__c",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "MailingAddress",
+        "label": "MailingAddress",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "MailingCity",
+        "label": "MailingCity",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "MailingCountry",
+        "label": "MailingCountry",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "MailingCountryCode",
+        "label": "MailingCountryCode",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "MailingGeocodeAccuracy",
+        "label": "MailingGeocodeAccuracy",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "MailingLatitude",
+        "label": "MailingLatitude",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "MailingLongitude",
+        "label": "MailingLongitude",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "MailingPostalCode",
+        "label": "MailingPostalCode",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "MailingState",
+        "label": "MailingState",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "MailingStateCode",
+        "label": "MailingStateCode",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "MailingStreet",
+        "label": "MailingStreet",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "MobilePhone",
+        "label": "MobilePhone",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "OtherAddress",
+        "label": "OtherAddress",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "OtherCity",
+        "label": "OtherCity",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "OtherCountry",
+        "label": "OtherCountry",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "OtherCountryCode",
+        "label": "OtherCountryCode",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "OtherGeocodeAccuracy",
+        "label": "OtherGeocodeAccuracy",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "OtherLatitude",
+        "label": "OtherLatitude",
+        "type": "double",
+        "soapType": "xsd:double",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "OtherLongitude",
+        "label": "OtherLongitude",
+        "type": "double",
+        "soapType": "xsd:double",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "OtherPhone",
+        "label": "OtherPhone",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "OtherPostalCode",
+        "label": "OtherPostalCode",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "OtherState",
+        "label": "OtherState",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "OtherStateCode",
+        "label": "OtherStateCode",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "OtherStreet",
+        "label": "OtherStreet",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "ReportsToId",
+        "label": "ReportsToId",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "referenceTo": [
+          "Contact"
+        ],
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "relationshipName": "ReportsTo"
+      },
+      {
+        "name": "Salutation",
+        "label": "Salutation",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      }
+    ],
+    "keyPrefix": "003",
+    "label": "Contact",
+    "labelPlural": "Contacts",
+    "name": "Contact",
+    "queryable": true,
+    "recordTypeInfos": [],
+    "retrieveable": true,
+    "searchable": true,
+    "supportedScopes": [],
+    "updateable": false
+  },
+  "LeadSObject": {
+    "actionOverrides": [],
+    "childRelationships": [],
+    "createable": false,
+    "deletable": false,
+    "fields": [
+      {
+        "name": "Id",
+        "label": "Id",
+        "type": "id",
+        "soapType": "tns:ID",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "CreatedDate",
+        "label": "CreatedDate",
+        "type": "datetime",
+        "soapType": "xsd:dateTime",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "CreatedById",
+        "label": "CreatedById",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "referenceTo": [
+          "User"
+        ],
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "relationshipName": "CreatedBy"
+      },
+      {
+        "name": "IsDeleted",
+        "label": "IsDeleted",
+        "type": "boolean",
+        "soapType": "xsd:boolean",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "SystemModstamp",
+        "label": "SystemModstamp",
+        "type": "datetime",
+        "soapType": "xsd:dateTime",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "LastModifiedDate",
+        "label": "LastModifiedDate",
+        "type": "datetime",
+        "soapType": "xsd:dateTime",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "LastModifiedById",
+        "label": "LastModifiedById",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "referenceTo": [
+          "User"
+        ],
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "relationshipName": "LastModifiedBy"
+      },
+      {
+        "name": "LastActivityDate",
+        "label": "LastActivityDate",
+        "type": "date",
+        "soapType": "xsd:date",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "LastReferencedDate",
+        "label": "LastReferencedDate",
+        "type": "datetime",
+        "soapType": "xsd:dateTime",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "LastViewedDate",
+        "label": "LastViewedDate",
+        "type": "datetime",
+        "soapType": "xsd:dateTime",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "MasterRecordId",
+        "label": "MasterRecordId",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "referenceTo": [
+          "Account",
+          "Contact",
+          "Lead",
+          "Opportunity",
+          "Case"
+        ],
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "relationshipName": "MasterRecord"
+      },
+      {
+        "name": "Description",
+        "label": "Description",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "PhotoUrl",
+        "label": "PhotoUrl",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Name",
+        "label": "Name",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "LastName",
+        "label": "LastName",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Company",
+        "label": "Company",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Status",
+        "label": "Status",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "OwnerId",
+        "label": "OwnerId",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "referenceTo": [
+          "User"
+        ],
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "relationshipName": "Owner"
+      },
+      {
+        "name": "Email",
+        "label": "Email",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Phone",
+        "label": "Phone",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Notes",
+        "label": "Notes",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "ConvertedAccountId",
+        "label": "ConvertedAccountId",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "referenceTo": [
+          "Account"
+        ],
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "relationshipName": "ConvertedAccount"
+      },
+      {
+        "name": "Address",
+        "label": "Address",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "AnnualRevenue",
+        "label": "AnnualRevenue",
+        "type": "double",
+        "soapType": "xsd:double",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "City",
+        "label": "City",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "CleanStatus",
+        "label": "CleanStatus",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "CompanyDunsNumber",
+        "label": "CompanyDunsNumber",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "ConvertedContactId",
+        "label": "ConvertedContactId",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "referenceTo": [
+          "Contact"
+        ],
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "relationshipName": "ConvertedContact"
+      },
+      {
+        "name": "ConvertedDate",
+        "label": "ConvertedDate",
+        "type": "date",
+        "soapType": "xsd:date",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Country",
+        "label": "Country",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "CountryCode",
+        "label": "CountryCode",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "CurrentGenerators__c",
+        "label": "CurrentGenerators__c",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "DandbCompanyId",
+        "label": "DandbCompanyId",
+        "type": "id",
+        "soapType": "tns:ID",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "EmailBouncedDate",
+        "label": "EmailBouncedDate",
+        "type": "datetime",
+        "soapType": "xsd:dateTime",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "EmailBouncedReason",
+        "label": "EmailBouncedReason",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Fax",
+        "label": "Fax",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "FirstName",
+        "label": "FirstName",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "GeocodeAccuracy",
+        "label": "GeocodeAccuracy",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "IndividualId",
+        "label": "IndividualId",
+        "type": "id",
+        "soapType": "tns:ID",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Industry",
+        "label": "Industry",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "IsConverted",
+        "label": "IsConverted",
+        "type": "boolean",
+        "soapType": "xsd:boolean",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "IsPriorityRecord",
+        "label": "IsPriorityRecord",
+        "type": "boolean",
+        "soapType": "xsd:boolean",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "IsUnreadByOwner",
+        "label": "IsUnreadByOwner",
+        "type": "boolean",
+        "soapType": "xsd:boolean",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Jigsaw",
+        "label": "Jigsaw",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "JigsawContactId",
+        "label": "JigsawContactId",
+        "type": "id",
+        "soapType": "tns:ID",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Latitude",
+        "label": "Latitude",
+        "type": "double",
+        "soapType": "xsd:double",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "LeadSource",
+        "label": "LeadSource",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Longitude",
+        "label": "Longitude",
+        "type": "double",
+        "soapType": "xsd:double",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "MobilePhone",
+        "label": "MobilePhone",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "NumberOfEmployees",
+        "label": "NumberOfEmployees",
+        "type": "int",
+        "soapType": "xsd:int",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "NumberofLocations__c",
+        "label": "NumberofLocations__c",
+        "type": "int",
+        "soapType": "xsd:int",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "PostalCode",
+        "label": "PostalCode",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Primary__c",
+        "label": "Primary__c",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "ProductInterest__c",
+        "label": "ProductInterest__c",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Rating",
+        "label": "Rating",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "SICCode__c",
+        "label": "SICCode__c",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Salutation",
+        "label": "Salutation",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "State",
+        "label": "State",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "StateCode",
+        "label": "StateCode",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Street",
+        "label": "Street",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Title",
+        "label": "Title",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Website",
+        "label": "Website",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "ConvertedOpportunityId",
+        "label": "ConvertedOpportunityId",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "referenceTo": [
+          "Opportunity"
+        ],
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "relationshipName": "ConvertedOpportunity"
+      }
+    ],
+    "keyPrefix": "00Q",
+    "label": "Lead",
+    "labelPlural": "Leads",
+    "name": "Lead",
+    "queryable": true,
+    "recordTypeInfos": [],
+    "retrieveable": true,
+    "searchable": true,
+    "supportedScopes": [],
+    "updateable": false
+  },
+  "OpportunitySObject": {
+    "actionOverrides": [],
+    "childRelationships": [],
+    "createable": false,
+    "deletable": false,
+    "fields": [
+      {
+        "name": "Id",
+        "label": "Id",
+        "type": "id",
+        "soapType": "tns:ID",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "CreatedDate",
+        "label": "CreatedDate",
+        "type": "datetime",
+        "soapType": "xsd:dateTime",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "CreatedById",
+        "label": "CreatedById",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "referenceTo": [
+          "User"
+        ],
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "relationshipName": "CreatedBy"
+      },
+      {
+        "name": "IsDeleted",
+        "label": "IsDeleted",
+        "type": "boolean",
+        "soapType": "xsd:boolean",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "SystemModstamp",
+        "label": "SystemModstamp",
+        "type": "datetime",
+        "soapType": "xsd:dateTime",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "LastModifiedDate",
+        "label": "LastModifiedDate",
+        "type": "datetime",
+        "soapType": "xsd:dateTime",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "LastModifiedById",
+        "label": "LastModifiedById",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "referenceTo": [
+          "User"
+        ],
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "relationshipName": "LastModifiedBy"
+      },
+      {
+        "name": "LastActivityDate",
+        "label": "LastActivityDate",
+        "type": "date",
+        "soapType": "xsd:date",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "LastReferencedDate",
+        "label": "LastReferencedDate",
+        "type": "datetime",
+        "soapType": "xsd:dateTime",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "LastViewedDate",
+        "label": "LastViewedDate",
+        "type": "datetime",
+        "soapType": "xsd:dateTime",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "MasterRecordId",
+        "label": "MasterRecordId",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "referenceTo": [
+          "Account",
+          "Contact",
+          "Lead",
+          "Opportunity",
+          "Case"
+        ],
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "relationshipName": "MasterRecord"
+      },
+      {
+        "name": "Description",
+        "label": "Description",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "PhotoUrl",
+        "label": "PhotoUrl",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Name",
+        "label": "Name",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "StageName",
+        "label": "StageName",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "CloseDate",
+        "label": "CloseDate",
+        "type": "date",
+        "soapType": "xsd:date",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "AccountId",
+        "label": "AccountId",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "referenceTo": [
+          "Account"
+        ],
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "relationshipName": "Account"
+      },
+      {
+        "name": "OwnerId",
+        "label": "OwnerId",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "referenceTo": [
+          "User"
+        ],
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "relationshipName": "Owner"
+      },
+      {
+        "name": "Amount",
+        "label": "Amount",
+        "type": "double",
+        "soapType": "xsd:double",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Probability",
+        "label": "Probability",
+        "type": "double",
+        "soapType": "xsd:double",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Type",
+        "label": "Type",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "CampaignId",
+        "label": "CampaignId",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "referenceTo": [
+          "Campaign"
+        ],
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "relationshipName": "Campaign"
+      },
+      {
+        "name": "ContactId",
+        "label": "ContactId",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "referenceTo": [
+          "Contact"
+        ],
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "relationshipName": "Contact"
+      },
+      {
+        "name": "CurrentGenerators__c",
+        "label": "CurrentGenerators__c",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "DeliveryInstallationStatus__c",
+        "label": "DeliveryInstallationStatus__c",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "ExpectedRevenue",
+        "label": "ExpectedRevenue",
+        "type": "double",
+        "soapType": "xsd:double",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Fiscal",
+        "label": "Fiscal",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "FiscalQuarter",
+        "label": "FiscalQuarter",
+        "type": "int",
+        "soapType": "xsd:int",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "FiscalYear",
+        "label": "FiscalYear",
+        "type": "int",
+        "soapType": "xsd:int",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "ForecastCategory",
+        "label": "ForecastCategory",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "ForecastCategoryName",
+        "label": "ForecastCategoryName",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "HasOpenActivity",
+        "label": "HasOpenActivity",
+        "type": "boolean",
+        "soapType": "xsd:boolean",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "HasOpportunityLineItem",
+        "label": "HasOpportunityLineItem",
+        "type": "boolean",
+        "soapType": "xsd:boolean",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "HasOverdueTask",
+        "label": "HasOverdueTask",
+        "type": "boolean",
+        "soapType": "xsd:boolean",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "IsClosed",
+        "label": "IsClosed",
+        "type": "boolean",
+        "soapType": "xsd:boolean",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "IsPrivate",
+        "label": "IsPrivate",
+        "type": "boolean",
+        "soapType": "xsd:boolean",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "IsWon",
+        "label": "IsWon",
+        "type": "boolean",
+        "soapType": "xsd:boolean",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "LastAmountChangedHistoryId",
+        "label": "LastAmountChangedHistoryId",
+        "type": "id",
+        "soapType": "tns:ID",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "LastCloseDateChangedHistoryId",
+        "label": "LastCloseDateChangedHistoryId",
+        "type": "id",
+        "soapType": "tns:ID",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "LastStageChangeDate",
+        "label": "LastStageChangeDate",
+        "type": "datetime",
+        "soapType": "xsd:dateTime",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "LeadSource",
+        "label": "LeadSource",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "MainCompetitors__c",
+        "label": "MainCompetitors__c",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "NextStep",
+        "label": "NextStep",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "OrderNumber__c",
+        "label": "OrderNumber__c",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Pricebook2Id",
+        "label": "Pricebook2Id",
+        "type": "id",
+        "soapType": "tns:ID",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "PushCount",
+        "label": "PushCount",
+        "type": "int",
+        "soapType": "xsd:int",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "TotalOpportunityQuantity",
+        "label": "TotalOpportunityQuantity",
+        "type": "double",
+        "soapType": "xsd:double",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "TrackingNumber__c",
+        "label": "TrackingNumber__c",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      }
+    ],
+    "keyPrefix": "006",
+    "label": "Opportunity",
+    "labelPlural": "Opportunities",
+    "name": "Opportunity",
+    "queryable": true,
+    "recordTypeInfos": [],
+    "retrieveable": true,
+    "searchable": true,
+    "supportedScopes": [],
+    "updateable": false
+  },
+  "CaseSObject": {
+    "actionOverrides": [],
+    "childRelationships": [],
+    "createable": false,
+    "deletable": false,
+    "fields": [
+      {
+        "name": "Id",
+        "label": "Id",
+        "type": "id",
+        "soapType": "tns:ID",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "AccountId",
+        "label": "AccountId",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "referenceTo": [
+          "Account"
+        ],
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "relationshipName": "Account"
+      },
+      {
+        "name": "AssetId",
+        "label": "AssetId",
+        "type": "id",
+        "soapType": "tns:ID",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "CaseNumber",
+        "label": "CaseNumber",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "ClosedDate",
+        "label": "ClosedDate",
+        "type": "date",
+        "soapType": "xsd:date",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Comments",
+        "label": "Comments",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "ContactEmail",
+        "label": "ContactEmail",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "ContactFax",
+        "label": "ContactFax",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "ContactId",
+        "label": "ContactId",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "referenceTo": [
+          "Contact"
+        ],
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "relationshipName": "Contact"
+      },
+      {
+        "name": "ContactMobile",
+        "label": "ContactMobile",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "ContactPhone",
+        "label": "ContactPhone",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "CreatedById",
+        "label": "CreatedById",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "referenceTo": [
+          "User"
+        ],
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "relationshipName": "CreatedBy"
+      },
+      {
+        "name": "CreatedDate",
+        "label": "CreatedDate",
+        "type": "datetime",
+        "soapType": "xsd:dateTime",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Description",
+        "label": "Description",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "EngineeringReqNumber__c",
+        "label": "EngineeringReqNumber__c",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "IsClosed",
+        "label": "IsClosed",
+        "type": "boolean",
+        "soapType": "xsd:boolean",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "IsDeleted",
+        "label": "IsDeleted",
+        "type": "boolean",
+        "soapType": "xsd:boolean",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "IsEscalated",
+        "label": "IsEscalated",
+        "type": "boolean",
+        "soapType": "xsd:boolean",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "LastModifiedById",
+        "label": "LastModifiedById",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "referenceTo": [
+          "User"
+        ],
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "relationshipName": "LastModifiedBy"
+      },
+      {
+        "name": "LastModifiedDate",
+        "label": "LastModifiedDate",
+        "type": "datetime",
+        "soapType": "xsd:dateTime",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "LastReferencedDate",
+        "label": "LastReferencedDate",
+        "type": "datetime",
+        "soapType": "xsd:dateTime",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "LastViewedDate",
+        "label": "LastViewedDate",
+        "type": "datetime",
+        "soapType": "xsd:dateTime",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "MasterRecordId",
+        "label": "MasterRecordId",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "referenceTo": [
+          "Account",
+          "Contact",
+          "Lead",
+          "Opportunity",
+          "Case"
+        ],
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "relationshipName": "MasterRecord"
+      },
+      {
+        "name": "Origin",
+        "label": "Origin",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "OwnerId",
+        "label": "OwnerId",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "referenceTo": [
+          "User"
+        ],
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "relationshipName": "Owner"
+      },
+      {
+        "name": "ParentId",
+        "label": "ParentId",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "referenceTo": [
+          "Account",
+          "Case"
+        ],
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "relationshipName": "Parent"
+      },
+      {
+        "name": "PotentialLiability__c",
+        "label": "PotentialLiability__c",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Priority",
+        "label": "Priority",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Product__c",
+        "label": "Product__c",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Reason",
+        "label": "Reason",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "SLAViolation__c",
+        "label": "SLAViolation__c",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "SourceId",
+        "label": "SourceId",
+        "type": "id",
+        "soapType": "tns:ID",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Status",
+        "label": "Status",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Subject",
+        "label": "Subject",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "SuppliedCompany",
+        "label": "SuppliedCompany",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "SuppliedEmail",
+        "label": "SuppliedEmail",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "SuppliedName",
+        "label": "SuppliedName",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "SuppliedPhone",
+        "label": "SuppliedPhone",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "SystemModstamp",
+        "label": "SystemModstamp",
+        "type": "datetime",
+        "soapType": "xsd:dateTime",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      },
+      {
+        "name": "Type",
+        "label": "Type",
+        "type": "string",
+        "soapType": "xsd:string",
+        "filterable": true,
+        "groupable": true,
+        "sortable": true
+      }
+    ],
+    "keyPrefix": "500",
+    "label": "Case",
+    "labelPlural": "Cases",
+    "name": "Case",
+    "queryable": true,
+    "recordTypeInfos": [],
+    "retrieveable": true,
+    "searchable": true,
+    "supportedScopes": [],
+    "updateable": false
+  },
+  "TaskSObject": {
+    "activateable": false,
+    "associateEntityType": null,
+    "associateParentEntity": null,
+    "actionOverrides": [
+      {
+        "formFactor": "Large",
+        "isAvailableInTouch": true,
+        "name": "New",
+        "pageId": "07p5g000001ABCD",
+        "url": "/apex/c__NewProjectOverride"
+      },
+      {
+        "formFactor": "Small",
+        "isAvailableInTouch": true,
+        "name": "Tab",
+        "pageId": "07p5g000001EFGH",
+        "url": null
+      }
+    ],
+    "childRelationships": [
+      {
+        "cascadeDelete": true,
+        "childSObject": "TaskWhoRelation",
+        "deprecatedAndHidden": false,
+        "field": "TaskId",
+        "junctionIdListNames": [],
+        "junctionReferenceTo": [],
+        "relationshipName": "TaskWhoRelations",
+        "restrictedDelete": false
+      },
+      {
+        "cascadeDelete": false,
+        "childSObject": "Attachment",
+        "deprecatedAndHidden": false,
+        "field": "ParentId",
+        "junctionIdListNames": [],
+        "junctionReferenceTo": [],
+        "relationshipName": "Attachments",
+        "restrictedDelete": false
+      },
+      {
+        "cascadeDelete": true,
+        "childSObject": "ContentDocumentLink",
+        "deprecatedAndHidden": false,
+        "field": "LinkedEntityId",
+        "junctionIdListNames": [],
+        "junctionReferenceTo": [],
+        "relationshipName": "ContentDocumentLinks",
+        "restrictedDelete": false
+      }
+    ],
+    "compactLayoutable": true,
+    "createable": true,
+    "custom": false,
+    "customSetting": false,
+    "dataTranslationEnabled": false,
+    "deepCloneable": false,
+    "defaultImplementation": null,
+    "deletable": true,
+    "deprecatedAndHidden": false,
+    "extendedBy": null,
+    "extendsInterfaces": null,
+    "feedEnabled": true,
+    "fields": [
+      {
+        "name": "Id",
+        "label": "Task ID",
+        "type": "id",
+        "soapType": "tns:ID",
+        "length": 18,
+        "byteLength": 18,
+        "nillable": false,
+        "permissionable": true,
+        "createable": false,
+        "updateable": false,
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "custom": false,
+        "calculated": false,
+        "idLookup": true,
+        "defaultedOnCreate": true,
+        "digits": 0,
+        "nameField": false,
+        "precision": 0,
+        "scale": 0,
+        "unique": false
+      },
+      {
+        "name": "Subject",
+        "label": "Subject",
+        "type": "string",
+        "soapType": "xsd:string",
+        "length": 255,
+        "byteLength": 765,
+        "nillable": true,
+        "permissionable": true,
+        "createable": true,
+        "updateable": true,
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "custom": false,
+        "calculated": false,
+        "idLookup": false,
+        "defaultedOnCreate": false,
+        "inlineHelpText": "A brief summary of the to-do item.",
+        "digits": 0,
+        "nameField": false,
+        "unique": false
+      },
+      {
+        "name": "ActivityDate",
+        "label": "Due Date",
+        "type": "date",
+        "soapType": "xsd:date",
+        "length": 0,
+        "byteLength": 0,
+        "nillable": true,
+        "permissionable": true,
+        "createable": true,
+        "updateable": true,
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "custom": false,
+        "calculated": false,
+        "idLookup": false,
+        "defaultedOnCreate": false,
+        "digits": 0,
+        "nameField": false,
+        "unique": false
+      },
+      {
+        "name": "CompletedDateTime",
+        "label": "Completed Date/Time",
+        "type": "datetime",
+        "soapType": "xsd:dateTime",
+        "length": 0,
+        "byteLength": 0,
+        "nillable": true,
+        "permissionable": true,
+        "createable": true,
+        "updateable": true,
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "custom": false,
+        "calculated": false,
+        "idLookup": false,
+        "defaultedOnCreate": false,
+        "digits": 0,
+        "nameField": false,
+        "unique": false
+      },
+      {
+        "name": "Status",
+        "label": "Status",
+        "type": "picklist",
+        "soapType": "xsd:string",
+        "length": 255,
+        "byteLength": 765,
+        "nillable": false,
+        "permissionable": true,
+        "createable": true,
+        "updateable": true,
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "custom": false,
+        "calculated": false,
+        "idLookup": false,
+        "defaultedOnCreate": true,
+        "restrictedPicklist": false,
+        "dependentPicklist": false,
+        "digits": 0,
+        "nameField": false,
+        "unique": false,
+        "picklistValues": [
+          {
+            "active": true,
+            "defaultValue": true,
+            "label": "Not Started",
+            "value": "Not Started",
+            "validFor": null
+          },
+          {
+            "active": true,
+            "defaultValue": false,
+            "label": "In Progress",
+            "value": "In Progress",
+            "validFor": null
+          },
+          {
+            "active": true,
+            "defaultValue": false,
+            "label": "Completed",
+            "value": "Completed",
+            "validFor": null
+          },
+          {
+            "active": true,
+            "defaultValue": false,
+            "label": "Waiting on someone else",
+            "value": "Waiting on someone else",
+            "validFor": null
+          },
+          {
+            "active": true,
+            "defaultValue": false,
+            "label": "Deferred",
+            "value": "Deferred",
+            "validFor": null
+          }
+        ]
+      },
+      {
+        "name": "Priority",
+        "label": "Priority",
+        "type": "picklist",
+        "soapType": "xsd:string",
+        "length": 255,
+        "byteLength": 765,
+        "nillable": false,
+        "permissionable": true,
+        "createable": true,
+        "updateable": true,
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "custom": false,
+        "calculated": false,
+        "idLookup": false,
+        "defaultedOnCreate": true,
+        "restrictedPicklist": false,
+        "dependentPicklist": false,
+        "digits": 0,
+        "nameField": false,
+        "unique": false,
+        "picklistValues": [
+          {
+            "active": true,
+            "defaultValue": false,
+            "label": "High",
+            "value": "High",
+            "validFor": null
+          },
+          {
+            "active": true,
+            "defaultValue": true,
+            "label": "Normal",
+            "value": "Normal",
+            "validFor": null
+          },
+          {
+            "active": true,
+            "defaultValue": false,
+            "label": "Low",
+            "value": "Low",
+            "validFor": null
+          }
+        ]
+      },
+      {
+        "name": "IsClosed",
+        "label": "Closed",
+        "type": "boolean",
+        "soapType": "xsd:boolean",
+        "length": 0,
+        "byteLength": 0,
+        "nillable": false,
+        "permissionable": true,
+        "createable": false,
+        "updateable": false,
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "custom": false,
+        "calculated": true,
+        "idLookup": false,
+        "defaultedOnCreate": true,
+        "digits": 0,
+        "nameField": false,
+        "unique": false
+      },
+      {
+        "name": "WhoId",
+        "label": "Name ID",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "length": 18,
+        "byteLength": 18,
+        "nillable": true,
+        "permissionable": true,
+        "createable": true,
+        "updateable": true,
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "custom": false,
+        "calculated": false,
+        "idLookup": false,
+        "defaultedOnCreate": false,
+        "polymorphicForeignKey": true,
+        "referenceTo": [
+          "Contact",
+          "Lead"
+        ],
+        "relationshipName": "Who",
+        "precision": 0,
+        "scale": 0,
+        "unique": false
+      },
+      {
+        "name": "WhatId",
+        "label": "Related To ID",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "length": 18,
+        "byteLength": 18,
+        "nillable": true,
+        "permissionable": true,
+        "createable": true,
+        "updateable": true,
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "custom": false,
+        "calculated": false,
+        "idLookup": false,
+        "defaultedOnCreate": false,
+        "polymorphicForeignKey": true,
+        "referenceTo": [
+          "Account",
+          "Opportunity",
+          "Campaign",
+          "Case",
+          "Contract"
+        ],
+        "relationshipName": "What",
+        "precision": 0,
+        "scale": 0,
+        "unique": false
+      },
+      {
+        "name": "OwnerId",
+        "label": "Assigned To ID",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "length": 18,
+        "byteLength": 18,
+        "nillable": false,
+        "permissionable": true,
+        "createable": true,
+        "updateable": true,
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "custom": false,
+        "calculated": false,
+        "idLookup": false,
+        "defaultedOnCreate": true,
+        "referenceTo": [
+          "User",
+          "Group"
+        ],
+        "relationshipName": "Owner",
+        "precision": 0,
+        "scale": 0,
+        "unique": false
+      },
+      {
+        "name": "Description",
+        "label": "Comments",
+        "type": "textarea",
+        "soapType": "xsd:string",
+        "length": 32000,
+        "byteLength": 32000,
+        "nillable": true,
+        "permissionable": true,
+        "createable": true,
+        "updateable": true,
+        "filterable": false,
+        "groupable": false,
+        "sortable": false,
+        "custom": false,
+        "calculated": false,
+        "idLookup": false,
+        "defaultedOnCreate": false,
+        "precision": 0,
+        "scale": 0,
+        "unique": false
+      },
+      {
+        "name": "SystemModstamp",
+        "label": "System Modstamp",
+        "type": "datetime",
+        "soapType": "xsd:dateTime",
+        "length": 0,
+        "byteLength": 0,
+        "nillable": false,
+        "permissionable": true,
+        "createable": false,
+        "updateable": false,
+        "filterable": true,
+        "groupable": false,
+        "sortable": true,
+        "custom": false,
+        "calculated": true,
+        "idLookup": false,
+        "defaultedOnCreate": true,
+        "precision": 0,
+        "scale": 0,
+        "unique": false
+      }
+    ],
+    "implementedBy": null,
+    "implementsInterfaces": null,
+    "isInterface": false,
+    "keyPrefix": "00T",
+    "label": "Task",
+    "labelPlural": "Tasks",
+    "layoutable": true,
+    "mergeable": false,
+    "mruEnabled": true,
+    "name": "Task",
+    "namedLayoutInfos": [
+      {
+        "name": "Default"
+      }
+    ],
+    "networkScopeFieldName": null,
+    "queryable": true,
+    "recordTypeInfos": [
+      {
+        "available": true,
+        "defaultRecordTypeMapping": true,
+        "master": true,
+        "name": "Master",
+        "developerName": "Master",
+        "recordTypeId": "012000000000000AAA",
+        "urls": {
+          "layout": "/services/data/v58.0/sobjects/Task/describe/layouts/012000000000000AAA"
+        }
+      },
+      {
+        "available": true,
+        "defaultRecordTypeMapping": false,
+        "master": false,
+        "name": "Sales Follow-up",
+        "developerName": "Sales_Follow_up",
+        "recordTypeId": "0125g000001AbCdEfG",
+        "urls": {
+          "layout": "/services/data/v58.0/sobjects/Task/describe/layouts/0125g000001AbCdEfG"
+        }
+      }
+    ],
+    "replicateable": true,
+    "retrieveable": true,
+    "searchable": true,
+    "searchLayoutable": true,
+    "supportedScopes": [
+      {
+        "label": "My tasks",
+        "name": "mine"
+      },
+      {
+        "label": "My team's tasks",
+        "name": "team"
+      }
+    ],
+    "triggerable": true,
+    "undeletable": true,
+    "updateable": true,
+    "urlDetail": "https://yourInstance.salespower.com/{ID}",
+    "urlEdit": "https://yourInstance.salespower.com/{ID}/e",
+    "urlNew": "https://yourInstance.salespower.com/00T/e"
+  },
+  "EventSObject": {
+    "actionOverrides": [
+      {
+        "formFactor": "Large",
+        "isAvailableInTouch": true,
+        "name": "View",
+        "pageId": "000000000000000AAA",
+        "url": null
+      },
+      {
+        "formFactor": "Large",
+        "isAvailableInTouch": true,
+        "name": "Edit",
+        "pageId": "000000000000000BBB",
+        "url": null
+      },
+      {
+        "formFactor": "Small",
+        "isAvailableInTouch": true,
+        "name": "View",
+        "pageId": "000000000000000CCC",
+        "url": null
+      }
+    ],
+    "activateable": false,
+    "associateEntityType": null,
+    "associateParentEntity": null,
+    "childRelationships": [
+      {
+        "cascadeDelete": true,
+        "childSObject": "EventWhoRelation",
+        "deprecatedAndHidden": false,
+        "field": "EventId",
+        "junctionIdListNames": [],
+        "junctionReferenceTo": [],
+        "relationshipName": "EventWhoRelations",
+        "restrictedDelete": false
+      },
+      {
+        "cascadeDelete": false,
+        "childSObject": "Attachment",
+        "deprecatedAndHidden": false,
+        "field": "ParentId",
+        "junctionIdListNames": [],
+        "junctionReferenceTo": [],
+        "relationshipName": "Attachments",
+        "restrictedDelete": false
+      },
+      {
+        "cascadeDelete": true,
+        "childSObject": "ContentDocumentLink",
+        "deprecatedAndHidden": false,
+        "field": "LinkedEntityId",
+        "junctionIdListNames": [],
+        "junctionReferenceTo": [],
+        "relationshipName": "ContentDocumentLinks",
+        "restrictedDelete": false
+      }
+    ],
+    "compactLayoutable": true,
+    "createable": true,
+    "custom": false,
+    "customSetting": false,
+    "dataTranslationEnabled": false,
+    "deepCloneable": false,
+    "defaultImplementation": null,
+    "deletable": true,
+    "deprecatedAndHidden": false,
+    "extendedBy": null,
+    "extendsInterfaces": null,
+    "feedEnabled": true,
+    "fields": [
+      {
+        "name": "Id",
+        "label": "Event ID",
+        "type": "id",
+        "soapType": "tns:ID",
+        "length": 18,
+        "byteLength": 18,
+        "digits": 0,
+        "precision": 0,
+        "scale": 0,
+        "nillable": false,
+        "permissionable": true,
+        "createable": false,
+        "updateable": false,
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "custom": false,
+        "calculated": false,
+        "idLookup": true,
+        "unique": false,
+        "caseSensitive": true,
+        "defaultedOnCreate": true,
+        "restrictedPicklist": false,
+        "dependentPicklist": false
+      },
+      {
+        "name": "Subject",
+        "label": "Subject",
+        "type": "string",
+        "soapType": "xsd:string",
+        "length": 255,
+        "byteLength": 765,
+        "digits": 0,
+        "precision": 0,
+        "scale": 0,
+        "nillable": true,
+        "permissionable": true,
+        "createable": true,
+        "updateable": true,
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "custom": false,
+        "calculated": false,
+        "idLookup": false,
+        "unique": false,
+        "caseSensitive": false,
+        "defaultedOnCreate": false,
+        "restrictedPicklist": false,
+        "dependentPicklist": false,
+        "inlineHelpText": "A brief summary of the event."
+      },
+      {
+        "name": "StartDateTime",
+        "label": "Start",
+        "type": "datetime",
+        "soapType": "xsd:dateTime",
+        "length": 0,
+        "byteLength": 0,
+        "digits": 0,
+        "precision": 0,
+        "scale": 0,
+        "nillable": false,
+        "permissionable": true,
+        "createable": true,
+        "updateable": true,
+        "filterable": true,
+        "groupable": false,
+        "sortable": true,
+        "custom": false,
+        "calculated": false,
+        "idLookup": false,
+        "unique": false,
+        "caseSensitive": false,
+        "defaultedOnCreate": false,
+        "restrictedPicklist": false,
+        "dependentPicklist": false
+      },
+      {
+        "name": "EndDateTime",
+        "label": "End",
+        "type": "datetime",
+        "soapType": "xsd:dateTime",
+        "length": 0,
+        "byteLength": 0,
+        "digits": 0,
+        "precision": 0,
+        "scale": 0,
+        "nillable": false,
+        "permissionable": true,
+        "createable": true,
+        "updateable": true,
+        "filterable": true,
+        "groupable": false,
+        "sortable": true,
+        "custom": false,
+        "calculated": false,
+        "idLookup": false,
+        "unique": false,
+        "caseSensitive": false,
+        "defaultedOnCreate": false,
+        "restrictedPicklist": false,
+        "dependentPicklist": false
+      },
+      {
+        "name": "IsAllDayEvent",
+        "label": "All-Day Event",
+        "type": "boolean",
+        "soapType": "xsd:boolean",
+        "length": 0,
+        "byteLength": 0,
+        "digits": 0,
+        "precision": 0,
+        "scale": 0,
+        "nillable": false,
+        "permissionable": true,
+        "createable": true,
+        "updateable": true,
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "custom": false,
+        "calculated": false,
+        "idLookup": false,
+        "unique": false,
+        "caseSensitive": false,
+        "defaultedOnCreate": true,
+        "defaultValue": false,
+        "restrictedPicklist": false,
+        "dependentPicklist": false
+      },
+      {
+        "name": "WhoId",
+        "label": "Name ID",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "length": 18,
+        "byteLength": 18,
+        "digits": 0,
+        "precision": 0,
+        "scale": 0,
+        "nillable": true,
+        "permissionable": true,
+        "createable": true,
+        "updateable": true,
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "custom": false,
+        "calculated": false,
+        "idLookup": false,
+        "unique": false,
+        "caseSensitive": false,
+        "defaultedOnCreate": false,
+        "restrictedPicklist": false,
+        "dependentPicklist": false,
+        "polymorphicForeignKey": true,
+        "referenceTo": [
+          "Contact",
+          "Lead"
+        ],
+        "relationshipName": "Who"
+      },
+      {
+        "name": "WhatId",
+        "label": "Related To ID",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "length": 18,
+        "byteLength": 18,
+        "digits": 0,
+        "precision": 0,
+        "scale": 0,
+        "nillable": true,
+        "permissionable": true,
+        "createable": true,
+        "updateable": true,
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "custom": false,
+        "calculated": false,
+        "idLookup": false,
+        "unique": false,
+        "caseSensitive": false,
+        "defaultedOnCreate": false,
+        "restrictedPicklist": false,
+        "dependentPicklist": false,
+        "polymorphicForeignKey": true,
+        "referenceTo": [
+          "Account",
+          "Opportunity",
+          "Campaign",
+          "Case",
+          "Contract"
+        ],
+        "relationshipName": "What"
+      },
+      {
+        "name": "Type",
+        "label": "Type",
+        "type": "picklist",
+        "soapType": "xsd:string",
+        "length": 40,
+        "byteLength": 120,
+        "digits": 0,
+        "precision": 0,
+        "scale": 0,
+        "nillable": true,
+        "permissionable": true,
+        "createable": true,
+        "updateable": true,
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "custom": true,
+        "calculated": false,
+        "idLookup": false,
+        "unique": false,
+        "caseSensitive": false,
+        "defaultedOnCreate": false,
+        "restrictedPicklist": true,
+        "dependentPicklist": false,
+        "picklistValues": [
+          {
+            "active": true,
+            "defaultValue": false,
+            "label": "Meeting",
+            "value": "Meeting",
+            "validFor": null
+          },
+          {
+            "active": true,
+            "defaultValue": true,
+            "label": "Call",
+            "value": "Call",
+            "validFor": null
+          },
+          {
+            "active": true,
+            "defaultValue": false,
+            "label": "Email",
+            "value": "Email",
+            "validFor": null
+          },
+          {
+            "active": false,
+            "defaultValue": false,
+            "label": "Other (Legacy)",
+            "value": "Other",
+            "validFor": null
+          }
+        ]
+      },
+      {
+        "name": "SystemModstamp",
+        "label": "System Modstamp",
+        "type": "datetime",
+        "soapType": "xsd:dateTime",
+        "length": 0,
+        "byteLength": 0,
+        "digits": 0,
+        "precision": 0,
+        "scale": 0,
+        "nillable": false,
+        "permissionable": true,
+        "createable": false,
+        "updateable": false,
+        "filterable": true,
+        "groupable": false,
+        "sortable": true,
+        "custom": false,
+        "calculated": true,
+        "idLookup": false,
+        "unique": false,
+        "caseSensitive": false,
+        "defaultedOnCreate": true,
+        "restrictedPicklist": false,
+        "dependentPicklist": false
+      }
+    ],
+    "implementedBy": null,
+    "implementsInterfaces": null,
+    "isInterface": false,
+    "keyPrefix": "00U",
+    "label": "Event",
+    "labelPlural": "Events",
+    "layoutable": true,
+    "mergeable": false,
+    "mruEnabled": true,
+    "name": "Event",
+    "namedLayoutInfos": [],
+    "networkScopeFieldName": null,
+    "queryable": true,
+    "recordTypeInfos": [
+      {
+        "available": true,
+        "defaultRecordTypeMapping": true,
+        "master": true,
+        "name": "Master",
+        "developerName": "Master",
+        "recordTypeId": "012000000000000AAA",
+        "urls": {
+          "layout": "/services/data/v58.0/sobjects/Event/describe/layouts/012000000000000AAA"
+        }
+      },
+      {
+        "available": true,
+        "defaultRecordTypeMapping": false,
+        "master": false,
+        "name": "Client Meeting",
+        "developerName": "Client_Meeting",
+        "recordTypeId": "0125g000001AbCdEfG",
+        "urls": {
+          "layout": "/services/data/v58.0/sobjects/Event/describe/layouts/0125g000001AbCdEfG"
+        }
+      }
+    ],
+    "replicateable": true,
+    "retrieveable": true,
+    "searchable": true,
+    "searchLayoutable": true,
+    "supportedScopes": [
+      {
+        "label": "My events",
+        "name": "mine"
+      },
+      {
+        "label": "My team's events",
+        "name": "team"
+      }
+    ],
+    "triggerable": true,
+    "undeletable": true,
+    "updateable": true,
+    "urlDetail": "https://yourInstance.salespower.com/{ID}",
+    "urlEdit": "https://yourInstance.salespower.com/{ID}/e",
+    "urlNew": "https://yourInstance.salespower.com/00U/e"
+  },
+  "DeletedEvents": {
+    "00U7n3o4p5q6r7s8t9": {
+      "Id": "00U7n3o4p5q6r7s8t9",
+      "Name": "Cancelled Client Meeting",
+      "Subject": "Cancelled Client Meeting",
+      "Location": "Conference Room 3",
+      "StartDateTime": "2024-03-10T09:00:00Z",
+      "EndDateTime": "2024-03-10T10:00:00Z",
+      "Description": "Meeting that was cancelled and later deleted",
+      "CreatedDate": "2024-03-05T08:00:00Z",
+      "IsDeleted": true,
+      "SystemModstamp": "2024-03-10T10:30:00Z",
+      "IsAllDayEvent": false,
+      "OwnerId": "0055g000001wxyzUSR",
+      "deletedDate": "2024-03-10T10:30:00Z"
+    },
+    "00U8u0v1w2x3y4z5a6": {
+      "Id": "00U8u0v1w2x3y4z5a6",
+      "Name": "Old Team Standup",
+      "Subject": "Old Team Standup",
+      "Location": "Virtual",
+      "StartDateTime": "2024-03-08T09:00:00Z",
+      "EndDateTime": "2024-03-08T09:30:00Z",
+      "Description": "Standup meeting that was deleted",
+      "CreatedDate": "2024-03-01T08:00:00Z",
+      "IsDeleted": true,
+      "SystemModstamp": "2024-03-08T09:30:00Z",
+      "IsAllDayEvent": false,
+      "OwnerId": "0055g000002uvwxUSR",
+      "deletedDate": "2024-03-08T09:30:00Z"
+    }
+  }
+}

@@ -1,0 +1,1649 @@
+# =============================================================================
+# Layer 5: Model-Spec Match - CONSTRAINT_MISMATCH Scenarios
+# =============================================================================
+#
+# Tests for constraint mismatches between Pydantic models and spec schemas.
+# Constraints are validation rules beyond just type (e.g., min/max values).
+#
+# JSON Schema constraint keywords:
+# - Numbers: minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf
+# - Strings: minLength, maxLength, pattern
+# - Arrays: minItems, maxItems, uniqueItems
+# - Objects: minProperties, maxProperties
+#
+# Pydantic equivalents:
+# - Field(ge=, le=, gt=, lt=) for numbers
+# - Field(min_length=, max_length=) for strings
+# - constr(pattern=) or Field(pattern=) for regex
+# - conlist(min_length=, max_length=) for arrays
+#
+# Impact of mismatches:
+# - Model constraint stricter: Rejects valid API data
+# - Spec constraint stricter: Accepts data API will reject
+# - Missing constraint: No validation where expected
+# =============================================================================
+
+scenarios:
+
+# =============================================================================
+# TEST FILE MATCHING SCENARIOS
+# =============================================================================
+# These scenarios match the test functions in test_constraint_mismatch.py
+
+- id: l5_constraint_mismatch_minimum
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: CONSTRAINT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: Model has different minimum than spec.
+  service: test_service
+  function_name: set_rating
+  model_type: input
+  model_definition: |
+    class RatingInput(BaseModel):
+        rating: int = Field(ge=0)  # Model: minimum 0
+  spec_schema:
+    name: set_rating
+    parameters:
+      type: object
+      properties:
+        rating:
+          type: integer
+          minimum: 1
+      required:
+        - rating
+  expected_result: fail
+  expected_issues:
+    - issue_type: CONSTRAINT_MISMATCH
+      property_path: rating
+
+- id: l5_constraint_mismatch_maximum
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: CONSTRAINT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: Model has different maximum than spec.
+  service: test_service
+  function_name: set_score
+  model_type: input
+  model_definition: |
+    class ScoreInput(BaseModel):
+        score: int = Field(le=100)  # Model: maximum 100
+  spec_schema:
+    name: set_score
+    parameters:
+      type: object
+      properties:
+        score:
+          type: integer
+          maximum: 10
+      required:
+        - score
+  expected_result: fail
+  expected_issues:
+    - issue_type: CONSTRAINT_MISMATCH
+      property_path: score
+
+- id: l5_constraint_mismatch_model_no_constraint_spec_has
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: CONSTRAINT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: Spec has constraint but model doesn't.
+  service: test_service
+  function_name: set_quantity
+  model_type: input
+  model_definition: |
+    class QuantityInput(BaseModel):
+        quantity: int  # No constraints in model
+  spec_schema:
+    name: set_quantity
+    parameters:
+      type: object
+      properties:
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 1000
+      required:
+        - quantity
+  expected_result: fail
+  expected_issues:
+    - issue_type: CONSTRAINT_MISMATCH
+      property_path: quantity
+
+- id: l5_constraint_mismatch_min_length
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: CONSTRAINT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: String minLength mismatch.
+  service: test_service
+  function_name: create_user
+  model_type: input
+  model_definition: |
+    class UsernameInput(BaseModel):
+        username: str = Field(min_length=1)  # Model: min 1
+  spec_schema:
+    name: create_user
+    parameters:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 3
+      required:
+        - username
+  expected_result: fail
+  expected_issues:
+    - issue_type: CONSTRAINT_MISMATCH
+      property_path: username
+
+- id: l5_constraint_mismatch_max_length
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: CONSTRAINT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: String maxLength mismatch.
+  service: test_service
+  function_name: update_description
+  model_type: input
+  model_definition: |
+    class DescriptionInput(BaseModel):
+        description: str = Field(max_length=500)  # Model: max 500
+  spec_schema:
+    name: update_description
+    parameters:
+      type: object
+      properties:
+        description:
+          type: string
+          maxLength: 255
+      required:
+        - description
+  expected_result: fail
+  expected_issues:
+    - issue_type: CONSTRAINT_MISMATCH
+      property_path: description
+
+- id: l5_constraint_mismatch_pattern
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: CONSTRAINT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: String pattern mismatch.
+  service: test_service
+  function_name: validate_code
+  model_type: input
+  model_definition: |
+    class CodeInput(BaseModel):
+        code: str = Field(pattern=r'^[A-Z]{2}-\d{4}$')
+  spec_schema:
+    name: validate_code
+    parameters:
+      type: object
+      properties:
+        code:
+          type: string
+          pattern: "^[A-Z]{3}-[0-9]{6}$"
+      required:
+        - code
+  expected_result: fail
+  expected_issues:
+    - issue_type: CONSTRAINT_MISMATCH
+      property_path: code
+
+- id: l5_constraint_mismatch_min_items
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: CONSTRAINT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: Array minItems mismatch.
+  service: test_service
+  function_name: batch_process
+  model_type: input
+  model_definition: |
+    class BatchInput(BaseModel):
+        items: List[str] = Field(min_length=1)
+  spec_schema:
+    name: batch_process
+    parameters:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: string
+          minItems: 5
+      required:
+        - items
+  expected_result: fail
+  expected_issues:
+    - issue_type: CONSTRAINT_MISMATCH
+      property_path: items
+
+- id: l5_constraint_mismatch_max_items
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: CONSTRAINT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: Array maxItems mismatch.
+  service: test_service
+  function_name: set_tags
+  model_type: input
+  model_definition: |
+    class TagsInput(BaseModel):
+        tags: List[str] = Field(max_length=100)
+  spec_schema:
+    name: set_tags
+    parameters:
+      type: object
+      properties:
+        tags:
+          type: array
+          items:
+            type: string
+          maxItems: 10
+      required:
+        - tags
+  expected_result: fail
+  expected_issues:
+    - issue_type: CONSTRAINT_MISMATCH
+      property_path: tags
+
+- id: l5_constraint_mismatch_multiple_numeric
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: CONSTRAINT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: Multiple numeric constraints differ.
+  service: test_service
+  function_name: set_price
+  model_type: input
+  model_definition: |
+    class PriceInput(BaseModel):
+        price: float = Field(ge=0, le=10000)  # Model: 0-10000
+  spec_schema:
+    name: set_price
+    parameters:
+      type: object
+      properties:
+        price:
+          type: number
+          minimum: 0.01
+          maximum: 1000
+      required:
+        - price
+  expected_result: fail
+  expected_issues:
+    - issue_type: CONSTRAINT_MISMATCH
+      property_path: price
+
+# =============================================================================
+# NUMBER CONSTRAINTS - minimum/maximum
+# =============================================================================
+
+- id: l5_constraint_minimum_mismatch
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: CONSTRAINT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Model has different minimum constraint than spec.
+    Model allows lower values than API accepts.
+  focus: |
+    Pattern: minimum value mismatch
+    
+    Spec: minimum: 1
+    Model: ge=0 (allows 0)
+    
+    Model accepts 0 but API will reject it.
+  service: test_service
+  function_name: set_quantity
+  model_type: input
+  model_definition: |
+    class SetQuantityInput(BaseModel):
+        quantity: int = Field(ge=0)  # Model allows 0
+  spec_schema:
+    name: set_quantity
+    description: Set item quantity
+    parameters:
+      type: object
+      properties:
+        quantity:
+          type: integer
+          minimum: 1  # Spec requires at least 1
+      required:
+        - quantity
+  expected_result: fail
+  expected_issues:
+    - issue_type: CONSTRAINT_MISMATCH
+      property_path: quantity
+      model_value: "ge=0"
+      spec_value: "minimum=1"
+      message_contains: minimum constraint mismatch
+
+- id: l5_constraint_maximum_mismatch
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: CONSTRAINT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Model has different maximum constraint than spec.
+    Model allows higher values than API accepts.
+  focus: |
+    Pattern: maximum value mismatch
+    
+    Spec: maximum: 100
+    Model: le=1000 (allows up to 1000)
+    
+    Model accepts 500 but API will reject it.
+  service: test_service
+  function_name: set_percentage
+  model_type: input
+  model_definition: |
+    class SetPercentageInput(BaseModel):
+        percentage: int = Field(ge=0, le=1000)  # Model allows up to 1000
+  spec_schema:
+    name: set_percentage
+    description: Set percentage value
+    parameters:
+      type: object
+      properties:
+        percentage:
+          type: integer
+          minimum: 0
+          maximum: 100  # Spec caps at 100
+      required:
+        - percentage
+  expected_result: fail
+  expected_issues:
+    - issue_type: CONSTRAINT_MISMATCH
+      property_path: percentage
+      model_value: "le=1000"
+      spec_value: "maximum=100"
+      message_contains: maximum constraint mismatch
+
+- id: l5_constraint_missing_minimum
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: CONSTRAINT_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Model has no minimum constraint but spec does.
+    Model accepts values the API will reject.
+  focus: |
+    Pattern: Missing minimum constraint in model
+    
+    Spec: minimum: 0
+    Model: no constraint (allows negative)
+    
+    Model accepts -10 but API will reject it.
+  service: test_service
+  function_name: set_count
+  model_type: input
+  model_definition: |
+    class SetCountInput(BaseModel):
+        count: int  # No minimum constraint
+  spec_schema:
+    name: set_count
+    description: Set count value
+    parameters:
+      type: object
+      properties:
+        count:
+          type: integer
+          minimum: 0  # Spec requires non-negative
+      required:
+        - count
+  expected_result: fail
+  expected_issues:
+    - issue_type: CONSTRAINT_MISMATCH
+      property_path: count
+      model_value: "no constraint"
+      spec_value: "minimum=0"
+      message_contains: missing minimum constraint
+
+- id: l5_constraint_missing_maximum
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: CONSTRAINT_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Model has no maximum constraint but spec does.
+    Model accepts values the API will reject.
+  focus: |
+    Pattern: Missing maximum constraint in model
+    
+    Spec: maximum: 10000
+    Model: no constraint (unlimited)
+    
+    Model accepts 99999 but API will reject it.
+  service: test_service
+  function_name: set_limit
+  model_type: input
+  model_definition: |
+    class SetLimitInput(BaseModel):
+        limit: int  # No maximum constraint
+  spec_schema:
+    name: set_limit
+    description: Set limit value
+    parameters:
+      type: object
+      properties:
+        limit:
+          type: integer
+          maximum: 10000  # Spec has max
+      required:
+        - limit
+  expected_result: fail
+  expected_issues:
+    - issue_type: CONSTRAINT_MISMATCH
+      property_path: limit
+      model_value: "no constraint"
+      spec_value: "maximum=10000"
+      message_contains: missing maximum constraint
+
+# =============================================================================
+# NUMBER CONSTRAINTS - exclusiveMinimum/exclusiveMaximum
+# =============================================================================
+
+- id: l5_constraint_exclusive_minimum
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: CONSTRAINT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Model uses inclusive minimum (ge) but spec uses exclusive (exclusiveMinimum).
+    Boundary value handling differs.
+  focus: |
+    Pattern: Inclusive vs exclusive minimum
+    
+    Spec: exclusiveMinimum: 0 (must be > 0)
+    Model: ge=0 (allows = 0)
+    
+    Model accepts 0, API requires > 0.
+  service: test_service
+  function_name: set_rate
+  model_type: input
+  model_definition: |
+    class SetRateInput(BaseModel):
+        rate: float = Field(ge=0)  # Inclusive: allows 0
+  spec_schema:
+    name: set_rate
+    description: Set rate value
+    parameters:
+      type: object
+      properties:
+        rate:
+          type: number
+          exclusiveMinimum: 0  # Exclusive: must be > 0
+      required:
+        - rate
+  expected_result: fail
+  expected_issues:
+    - issue_type: CONSTRAINT_MISMATCH
+      property_path: rate
+      model_value: "ge=0 (inclusive)"
+      spec_value: "exclusiveMinimum=0 (exclusive)"
+      message_contains: exclusive boundary mismatch
+
+- id: l5_constraint_exclusive_maximum
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: CONSTRAINT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Model uses inclusive maximum (le) but spec uses exclusive (exclusiveMaximum).
+    Boundary value handling differs.
+  focus: |
+    Pattern: Inclusive vs exclusive maximum
+    
+    Spec: exclusiveMaximum: 1.0 (must be < 1.0)
+    Model: le=1.0 (allows = 1.0)
+    
+    Model accepts 1.0, API requires < 1.0.
+  service: test_service
+  function_name: set_probability
+  model_type: input
+  model_definition: |
+    class SetProbabilityInput(BaseModel):
+        probability: float = Field(ge=0, le=1.0)  # Inclusive
+  spec_schema:
+    name: set_probability
+    description: Set probability value
+    parameters:
+      type: object
+      properties:
+        probability:
+          type: number
+          minimum: 0
+          exclusiveMaximum: 1.0  # Exclusive: must be < 1.0
+      required:
+        - probability
+  expected_result: fail
+  expected_issues:
+    - issue_type: CONSTRAINT_MISMATCH
+      property_path: probability
+      model_value: "le=1.0 (inclusive)"
+      spec_value: "exclusiveMaximum=1.0 (exclusive)"
+
+# =============================================================================
+# NUMBER CONSTRAINTS - multipleOf
+# =============================================================================
+
+- id: l5_constraint_multiple_of_missing
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: CONSTRAINT_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    Spec requires value to be multiple of N, model doesn't enforce.
+  focus: |
+    Pattern: Missing multipleOf constraint
+    
+    Spec: multipleOf: 0.01 (cents precision)
+    Model: no constraint
+    
+    Model accepts 1.234 but API requires 2 decimal places.
+  service: test_service
+  function_name: set_price
+  model_type: input
+  model_definition: |
+    class SetPriceInput(BaseModel):
+        price: float  # No multipleOf constraint
+  spec_schema:
+    name: set_price
+    description: Set price (in dollars)
+    parameters:
+      type: object
+      properties:
+        price:
+          type: number
+          minimum: 0
+          multipleOf: 0.01  # Must be cents precision
+      required:
+        - price
+  expected_result: fail
+  expected_issues:
+    - issue_type: CONSTRAINT_MISMATCH
+      property_path: price
+      model_value: "no multipleOf"
+      spec_value: "multipleOf=0.01"
+      message_contains: missing multipleOf constraint
+
+- id: l5_constraint_multiple_of_mismatch
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: CONSTRAINT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    Model and spec have different multipleOf values.
+  focus: |
+    Pattern: multipleOf value mismatch
+    
+    Spec: multipleOf: 5 (multiples of 5)
+    Model: multipleOf: 10 (stricter)
+    
+    Model rejects 5, 15 but API accepts them.
+  service: test_service
+  function_name: set_interval
+  model_type: input
+  model_definition: |
+    class SetIntervalInput(BaseModel):
+        interval: int = Field(multiple_of=10)  # Stricter than spec
+  spec_schema:
+    name: set_interval
+    description: Set interval in minutes
+    parameters:
+      type: object
+      properties:
+        interval:
+          type: integer
+          multipleOf: 5  # Less strict
+      required:
+        - interval
+  expected_result: fail
+  expected_issues:
+    - issue_type: CONSTRAINT_MISMATCH
+      property_path: interval
+      model_value: "multipleOf=10"
+      spec_value: "multipleOf=5"
+
+# =============================================================================
+# STRING CONSTRAINTS - minLength/maxLength
+# =============================================================================
+
+- id: l5_constraint_min_length_mismatch
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: CONSTRAINT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Model has different minLength than spec.
+  focus: |
+    Pattern: minLength mismatch
+    
+    Spec: minLength: 3
+    Model: min_length=1 (allows shorter)
+    
+    Model accepts "ab" but API requires at least 3 chars.
+  service: test_service
+  function_name: set_username
+  model_type: input
+  model_definition: |
+    class SetUsernameInput(BaseModel):
+        username: str = Field(min_length=1)  # Too permissive
+  spec_schema:
+    name: set_username
+    description: Set username
+    parameters:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 3  # Requires at least 3 chars
+      required:
+        - username
+  expected_result: fail
+  expected_issues:
+    - issue_type: CONSTRAINT_MISMATCH
+      property_path: username
+      model_value: "min_length=1"
+      spec_value: "minLength=3"
+      message_contains: minLength constraint mismatch
+
+- id: l5_constraint_max_length_mismatch
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: CONSTRAINT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Model has different maxLength than spec.
+  focus: |
+    Pattern: maxLength mismatch
+    
+    Spec: maxLength: 50
+    Model: max_length=100 (allows longer)
+    
+    Model accepts 80-char string but API caps at 50.
+  service: test_service
+  function_name: set_title
+  model_type: input
+  model_definition: |
+    class SetTitleInput(BaseModel):
+        title: str = Field(max_length=100)  # Too permissive
+  spec_schema:
+    name: set_title
+    description: Set title
+    parameters:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 50  # Stricter limit
+      required:
+        - title
+  expected_result: fail
+  expected_issues:
+    - issue_type: CONSTRAINT_MISMATCH
+      property_path: title
+      model_value: "max_length=100"
+      spec_value: "maxLength=50"
+      message_contains: maxLength constraint mismatch
+
+- id: l5_constraint_missing_min_length
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: CONSTRAINT_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Model has no minLength but spec does.
+  focus: |
+    Pattern: Missing minLength constraint
+    
+    Spec: minLength: 1 (non-empty)
+    Model: no constraint (allows empty string)
+    
+    Model accepts "" but API rejects empty.
+  service: test_service
+  function_name: set_name
+  model_type: input
+  model_definition: |
+    class SetNameInput(BaseModel):
+        name: str  # No length constraint
+  spec_schema:
+    name: set_name
+    description: Set name
+    parameters:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1  # Non-empty required
+      required:
+        - name
+  expected_result: fail
+  expected_issues:
+    - issue_type: CONSTRAINT_MISMATCH
+      property_path: name
+      model_value: "no constraint"
+      spec_value: "minLength=1"
+      message_contains: missing minLength constraint
+
+- id: l5_constraint_missing_max_length
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: CONSTRAINT_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Model has no maxLength but spec does.
+  focus: |
+    Pattern: Missing maxLength constraint
+    
+    Spec: maxLength: 255
+    Model: no constraint (unlimited)
+    
+    Model accepts very long strings that API will reject.
+  service: test_service
+  function_name: set_description
+  model_type: input
+  model_definition: |
+    class SetDescriptionInput(BaseModel):
+        description: str  # No length constraint
+  spec_schema:
+    name: set_description
+    description: Set description
+    parameters:
+      type: object
+      properties:
+        description:
+          type: string
+          maxLength: 255  # Limited length
+      required:
+        - description
+  expected_result: fail
+  expected_issues:
+    - issue_type: CONSTRAINT_MISMATCH
+      property_path: description
+      model_value: "no constraint"
+      spec_value: "maxLength=255"
+      message_contains: missing maxLength constraint
+
+# =============================================================================
+# STRING CONSTRAINTS - pattern (regex)
+# =============================================================================
+
+- id: l5_constraint_pattern_missing
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: CONSTRAINT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Spec has pattern constraint, model doesn't.
+    Model accepts invalid format.
+  focus: |
+    Pattern: Missing regex pattern constraint
+    
+    Spec: pattern: ^[A-Z]{2}[0-9]{4}$ (e.g., AB1234)
+    Model: plain str
+    
+    Model accepts "invalid" but API requires pattern.
+  service: test_service
+  function_name: set_code
+  model_type: input
+  model_definition: |
+    class SetCodeInput(BaseModel):
+        code: str  # No pattern validation
+  spec_schema:
+    name: set_code
+    description: Set product code
+    parameters:
+      type: object
+      properties:
+        code:
+          type: string
+          pattern: ^[A-Z]{2}[0-9]{4}$  # Format: AB1234
+      required:
+        - code
+  expected_result: fail
+  expected_issues:
+    - issue_type: CONSTRAINT_MISMATCH
+      property_path: code
+      model_value: "no pattern"
+      spec_value: "pattern=^[A-Z]{2}[0-9]{4}$"
+      message_contains: missing pattern constraint
+
+- id: l5_constraint_pattern_mismatch
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: CONSTRAINT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Model and spec have different pattern constraints.
+  focus: |
+    Pattern: Regex pattern mismatch
+    
+    Spec: ^[a-z]+$ (lowercase only)
+    Model: ^[A-Za-z]+$ (allows uppercase)
+    
+    Model accepts "ABC" but API only allows lowercase.
+  service: test_service
+  function_name: set_identifier
+  model_type: input
+  model_definition: |
+    class SetIdentifierInput(BaseModel):
+        identifier: str = Field(pattern=r'^[A-Za-z]+$')  # Allows uppercase
+  spec_schema:
+    name: set_identifier
+    description: Set identifier
+    parameters:
+      type: object
+      properties:
+        identifier:
+          type: string
+          pattern: ^[a-z]+$  # Lowercase only
+      required:
+        - identifier
+  expected_result: fail
+  expected_issues:
+    - issue_type: CONSTRAINT_MISMATCH
+      property_path: identifier
+      model_value: "pattern=^[A-Za-z]+$"
+      spec_value: "pattern=^[a-z]+$"
+      message_contains: pattern constraint mismatch
+
+- id: l5_constraint_pattern_stricter_model
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: CONSTRAINT_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    Model has stricter pattern than spec.
+    Model rejects valid API values.
+  focus: |
+    Pattern: Model pattern too strict
+    
+    Spec: ^[A-Za-z0-9]+$ (alphanumeric)
+    Model: ^[A-Z]+$ (uppercase letters only)
+    
+    Model rejects "abc123" but API accepts it.
+  service: test_service
+  function_name: set_token
+  model_type: input
+  model_definition: |
+    class SetTokenInput(BaseModel):
+        token: str = Field(pattern=r'^[A-Z]+$')  # Too strict
+  spec_schema:
+    name: set_token
+    description: Set token
+    parameters:
+      type: object
+      properties:
+        token:
+          type: string
+          pattern: ^[A-Za-z0-9]+$  # More permissive
+      required:
+        - token
+  expected_result: fail
+  expected_issues:
+    - issue_type: CONSTRAINT_MISMATCH
+      property_path: token
+      model_value: "pattern=^[A-Z]+$ (stricter)"
+      spec_value: "pattern=^[A-Za-z0-9]+$"
+      message_contains: model pattern stricter than spec
+
+# =============================================================================
+# ARRAY CONSTRAINTS - minItems/maxItems
+# =============================================================================
+
+- id: l5_constraint_min_items_mismatch
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: CONSTRAINT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Model has different minItems than spec.
+  focus: |
+    Pattern: minItems mismatch
+    
+    Spec: minItems: 1 (at least one)
+    Model: no min constraint (allows empty)
+    
+    Model accepts [] but API requires at least 1 item.
+  service: test_service
+  function_name: set_tags
+  model_type: input
+  model_definition: |
+    class SetTagsInput(BaseModel):
+        tags: List[str]  # No min constraint
+  spec_schema:
+    name: set_tags
+    description: Set tags
+    parameters:
+      type: object
+      properties:
+        tags:
+          type: array
+          items:
+            type: string
+          minItems: 1  # At least one tag required
+      required:
+        - tags
+  expected_result: fail
+  expected_issues:
+    - issue_type: CONSTRAINT_MISMATCH
+      property_path: tags
+      model_value: "no minItems"
+      spec_value: "minItems=1"
+      message_contains: missing minItems constraint
+
+- id: l5_constraint_max_items_mismatch
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: CONSTRAINT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Model has different maxItems than spec.
+  focus: |
+    Pattern: maxItems mismatch
+    
+    Spec: maxItems: 10
+    Model: no max constraint (unlimited)
+    
+    Model accepts 50 items but API caps at 10.
+  service: test_service
+  function_name: add_recipients
+  model_type: input
+  model_definition: |
+    class AddRecipientsInput(BaseModel):
+        recipients: List[str]  # No max constraint
+  spec_schema:
+    name: add_recipients
+    description: Add recipients
+    parameters:
+      type: object
+      properties:
+        recipients:
+          type: array
+          items:
+            type: string
+          maxItems: 10  # Max 10 recipients
+      required:
+        - recipients
+  expected_result: fail
+  expected_issues:
+    - issue_type: CONSTRAINT_MISMATCH
+      property_path: recipients
+      model_value: "no maxItems"
+      spec_value: "maxItems=10"
+      message_contains: missing maxItems constraint
+
+- id: l5_constraint_unique_items_missing
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: CONSTRAINT_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    Spec requires unique items, model doesn't enforce.
+  focus: |
+    Pattern: Missing uniqueItems constraint
+    
+    Spec: uniqueItems: true
+    Model: List (allows duplicates)
+    
+    Model accepts ["a", "a"] but API rejects duplicates.
+  service: test_service
+  function_name: set_categories
+  model_type: input
+  model_definition: |
+    class SetCategoriesInput(BaseModel):
+        categories: List[str]  # Allows duplicates
+  spec_schema:
+    name: set_categories
+    description: Set categories
+    parameters:
+      type: object
+      properties:
+        categories:
+          type: array
+          items:
+            type: string
+          uniqueItems: true  # No duplicates allowed
+      required:
+        - categories
+  expected_result: fail
+  expected_issues:
+    - issue_type: CONSTRAINT_MISMATCH
+      property_path: categories
+      model_value: "List (allows duplicates)"
+      spec_value: "uniqueItems=true"
+      message_contains: missing uniqueItems constraint
+
+- id: l5_constraint_array_conlist
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: CONSTRAINT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Model uses conlist with different constraints than spec.
+  focus: |
+    Pattern: conlist constraint mismatch
+    
+    Model: conlist(str, min_length=2, max_length=5)
+    Spec: minItems: 1, maxItems: 10
+    
+    Both min and max differ.
+  service: test_service
+  function_name: set_options
+  model_type: input
+  model_definition: |
+    from pydantic import conlist
+    
+    class SetOptionsInput(BaseModel):
+        options: conlist(str, min_length=2, max_length=5)  # Different from spec
+  spec_schema:
+    name: set_options
+    description: Set options
+    parameters:
+      type: object
+      properties:
+        options:
+          type: array
+          items:
+            type: string
+          minItems: 1
+          maxItems: 10
+      required:
+        - options
+  expected_result: fail
+  expected_issues:
+    - issue_type: CONSTRAINT_MISMATCH
+      property_path: options
+      model_value: "min_length=2, max_length=5"
+      spec_value: "minItems=1, maxItems=10"
+
+# =============================================================================
+# OBJECT CONSTRAINTS - minProperties/maxProperties
+# =============================================================================
+
+- id: l5_constraint_min_properties
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: CONSTRAINT_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 80
+  description: |
+    Spec requires minimum number of properties.
+    Model doesn't enforce this.
+  focus: |
+    Pattern: minProperties constraint
+    
+    Spec: minProperties: 1 (at least one field required)
+    Model: Dict with no constraint
+    
+    Model accepts {} but API requires at least 1 property.
+  service: test_service
+  function_name: set_attributes
+  model_type: input
+  model_definition: |
+    class SetAttributesInput(BaseModel):
+        attributes: Dict[str, str]  # No min constraint
+  spec_schema:
+    name: set_attributes
+    description: Set attributes
+    parameters:
+      type: object
+      properties:
+        attributes:
+          type: object
+          additionalProperties:
+            type: string
+          minProperties: 1  # At least one attribute
+      required:
+        - attributes
+  expected_result: fail
+  expected_issues:
+    - issue_type: CONSTRAINT_MISMATCH
+      property_path: attributes
+      model_value: "no minProperties"
+      spec_value: "minProperties=1"
+
+- id: l5_constraint_max_properties
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: CONSTRAINT_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 80
+  description: |
+    Spec limits number of properties.
+    Model doesn't enforce this.
+  focus: |
+    Pattern: maxProperties constraint
+    
+    Spec: maxProperties: 50
+    Model: Dict with no limit
+    
+    Model accepts 100 properties but API caps at 50.
+  service: test_service
+  function_name: set_metadata
+  model_type: input
+  model_definition: |
+    class SetMetadataInput(BaseModel):
+        metadata: Dict[str, Any]  # No max constraint
+  spec_schema:
+    name: set_metadata
+    description: Set metadata
+    parameters:
+      type: object
+      properties:
+        metadata:
+          type: object
+          additionalProperties: true
+          maxProperties: 50  # Limit to 50 properties
+      required:
+        - metadata
+  expected_result: fail
+  expected_issues:
+    - issue_type: CONSTRAINT_MISMATCH
+      property_path: metadata
+      model_value: "no maxProperties"
+      spec_value: "maxProperties=50"
+
+# =============================================================================
+# NESTED CONSTRAINT MISMATCHES
+# =============================================================================
+
+- id: l5_constraint_nested_mismatch
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: CONSTRAINT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Constraint mismatch in nested object property.
+  focus: |
+    Pattern: Nested constraint mismatch
+    
+    Spec: address.postal_code maxLength: 10
+    Model: no length constraint
+    
+    Nested property constraints must also match.
+  service: test_service
+  function_name: create_contact
+  model_type: input
+  model_definition: |
+    class AddressModel(BaseModel):
+        street: str
+        city: str
+        postal_code: str  # No length constraint
+    
+    class CreateContactInput(BaseModel):
+        name: str
+        address: AddressModel
+  spec_schema:
+    name: create_contact
+    description: Create contact
+    parameters:
+      type: object
+      properties:
+        name:
+          type: string
+        address:
+          type: object
+          properties:
+            street:
+              type: string
+            city:
+              type: string
+            postal_code:
+              type: string
+              maxLength: 10  # Nested constraint
+          required:
+            - street
+            - city
+      required:
+        - name
+        - address
+  expected_result: fail
+  expected_issues:
+    - issue_type: CONSTRAINT_MISMATCH
+      property_path: address.postal_code
+      spec_value: "maxLength=10"
+      message_contains: nested constraint mismatch
+
+- id: l5_constraint_array_item_nested
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: CONSTRAINT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Constraint mismatch in array item properties.
+  focus: |
+    Pattern: Array item constraint mismatch
+    
+    Each item's 'quantity' has spec constraint (minimum: 1)
+    but model doesn't enforce it.
+  service: test_service
+  function_name: create_order
+  model_type: input
+  model_definition: |
+    class OrderItemModel(BaseModel):
+        product_id: str
+        quantity: int  # No minimum constraint
+    
+    class CreateOrderInput(BaseModel):
+        items: List[OrderItemModel]
+  spec_schema:
+    name: create_order
+    description: Create order
+    parameters:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              product_id:
+                type: string
+              quantity:
+                type: integer
+                minimum: 1  # At least 1
+            required:
+              - product_id
+              - quantity
+          minItems: 1  # At least one item
+      required:
+        - items
+  expected_result: fail
+  expected_issues:
+    - issue_type: CONSTRAINT_MISMATCH
+      property_path: items[].quantity
+      spec_value: "minimum=1"
+    - issue_type: CONSTRAINT_MISMATCH
+      property_path: items
+      spec_value: "minItems=1"
+
+# =============================================================================
+# MULTIPLE CONSTRAINTS
+# =============================================================================
+
+- id: l5_constraint_multiple_missing
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: CONSTRAINT_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Spec has multiple constraints, model has none.
+  focus: |
+    Pattern: Multiple missing constraints
+    
+    Spec: minLength: 8, maxLength: 100, pattern: ^(?=.*[A-Z])(?=.*[0-9])
+    Model: plain str
+    
+    Password field has no validation.
+  service: test_service
+  function_name: set_password
+  model_type: input
+  model_definition: |
+    class SetPasswordInput(BaseModel):
+        password: str  # No constraints at all
+  spec_schema:
+    name: set_password
+    description: Set password
+    parameters:
+      type: object
+      properties:
+        password:
+          type: string
+          minLength: 8
+          maxLength: 100
+          pattern: ^(?=.*[A-Z])(?=.*[0-9])  # Must have uppercase and number
+      required:
+        - password
+  expected_result: fail
+  expected_issues:
+    - issue_type: CONSTRAINT_MISMATCH
+      property_path: password
+      message_contains: multiple constraints missing
+
+- id: l5_constraint_multiple_partial
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: CONSTRAINT_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    Model has some constraints, missing others.
+  focus: |
+    Pattern: Partial constraint match
+    
+    Spec: minimum: 0, maximum: 100, multipleOf: 5
+    Model: ge=0, le=100 (missing multipleOf)
+    
+    Model has range but not divisibility constraint.
+  service: test_service
+  function_name: set_volume
+  model_type: input
+  model_definition: |
+    class SetVolumeInput(BaseModel):
+        volume: int = Field(ge=0, le=100)  # Missing multipleOf=5
+  spec_schema:
+    name: set_volume
+    description: Set volume (0-100, step 5)
+    parameters:
+      type: object
+      properties:
+        volume:
+          type: integer
+          minimum: 0
+          maximum: 100
+          multipleOf: 5  # Step of 5
+      required:
+        - volume
+  expected_result: fail
+  expected_issues:
+    - issue_type: CONSTRAINT_MISMATCH
+      property_path: volume
+      model_value: "ge=0, le=100"
+      spec_value: "minimum=0, maximum=100, multipleOf=5"
+      message_contains: missing multipleOf
+
+# =============================================================================
+# OUTPUT MODEL CONSTRAINTS
+# =============================================================================
+
+- id: l5_constraint_output_informational
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: CONSTRAINT_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 75
+  description: |
+    Output spec has constraints that model doesn't enforce.
+    Less critical since API provides the data.
+  focus: |
+    Pattern: Output model missing constraints
+    
+    Spec guarantees: score minimum: 0, maximum: 100
+    Model: plain int
+    
+    Output constraints are informational - API guarantees range.
+    Model not enforcing is less critical than input mismatch.
+  service: test_service
+  function_name: get_score
+  model_type: output
+  model_definition: |
+    class GetScoreOutput(BaseModel):
+        score: int  # No constraints (API guarantees range)
+  spec_schema:
+    name: get_score
+    description: Get score
+    response:
+      type: object
+      properties:
+        score:
+          type: integer
+          minimum: 0
+          maximum: 100
+      required:
+        - score
+  expected_result: fail
+  expected_issues:
+    - issue_type: CONSTRAINT_MISMATCH
+      property_path: score
+      severity: warning  # Lower severity for output
+      message_contains: output constraint informational
+
+# =============================================================================
+# POSITIVE CASES - Correct Constraint Matches
+# =============================================================================
+
+- id: l5_constraint_correct_number_range
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: null
+  severity: null
+  test_type: positive
+  is_included: true
+  confidence: 100
+  description: |
+    Model and spec have matching number constraints.
+  focus: |
+    Pattern: Correct number constraint match
+    
+    Spec: minimum: 1, maximum: 100
+    Model: ge=1, le=100
+  service: test_service
+  function_name: set_rating
+  model_type: input
+  model_definition: |
+    class SetRatingInput(BaseModel):
+        rating: int = Field(ge=1, le=100)
+  spec_schema:
+    name: set_rating
+    description: Set rating
+    parameters:
+      type: object
+      properties:
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 100
+      required:
+        - rating
+  expected_result: pass
+  expected_issues: []
+
+- id: l5_constraint_correct_string_length
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: null
+  severity: null
+  test_type: positive
+  is_included: true
+  confidence: 100
+  description: |
+    Model and spec have matching string length constraints.
+  focus: |
+    Pattern: Correct string length match
+    
+    Spec: minLength: 1, maxLength: 255
+    Model: min_length=1, max_length=255
+  service: test_service
+  function_name: set_name
+  model_type: input
+  model_definition: |
+    class SetNameInput(BaseModel):
+        name: str = Field(min_length=1, max_length=255)
+  spec_schema:
+    name: set_name
+    description: Set name
+    parameters:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+      required:
+        - name
+  expected_result: pass
+  expected_issues: []
+
+- id: l5_constraint_correct_pattern
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: null
+  severity: null
+  test_type: positive
+  is_included: true
+  confidence: 100
+  description: |
+    Model and spec have matching pattern constraints.
+  focus: |
+    Pattern: Correct regex pattern match
+    
+    Both use: ^[A-Z]{3}-[0-9]{4}$
+  service: test_service
+  function_name: set_code
+  model_type: input
+  model_definition: |
+    class SetCodeInput(BaseModel):
+        code: str = Field(pattern=r'^[A-Z]{3}-[0-9]{4}$')
+  spec_schema:
+    name: set_code
+    description: Set code
+    parameters:
+      type: object
+      properties:
+        code:
+          type: string
+          pattern: ^[A-Z]{3}-[0-9]{4}$
+      required:
+        - code
+  expected_result: pass
+  expected_issues: []
+
+- id: l5_constraint_correct_array
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: null
+  severity: null
+  test_type: positive
+  is_included: true
+  confidence: 100
+  description: |
+    Model and spec have matching array constraints.
+  focus: |
+    Pattern: Correct array constraint match
+    
+    Spec: minItems: 1, maxItems: 10
+    Model: conlist with matching constraints
+  service: test_service
+  function_name: set_items
+  model_type: input
+  model_definition: |
+    from pydantic import conlist
+    
+    class SetItemsInput(BaseModel):
+        items: conlist(str, min_length=1, max_length=10)
+  spec_schema:
+    name: set_items
+    description: Set items
+    parameters:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: string
+          minItems: 1
+          maxItems: 10
+      required:
+        - items
+  expected_result: pass
+  expected_issues: []
+
+

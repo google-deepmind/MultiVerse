@@ -1,0 +1,443 @@
+{
+    "current_user_jid": "111222333@s.whatsup.net",
+    "contacts": {
+        "people/111222333@s.whatsup.net": {
+            "resourceName": "people/111222333@s.whatsup.net",
+            "etag": "cUrReNtUsErEtAg123456",
+            "names": [
+                {
+                    "givenName": "Alex",
+                    "familyName": "Martinez"
+                }
+            ],
+            "emailAddresses": [
+                {
+                    "value": "alex.martinez@example.com",
+                    "type": "home",
+                    "primary": true
+                }
+            ],
+            "phoneNumbers": [
+                {
+                    "value": "+1234567890",
+                    "type": "mobile",
+                    "primary": true
+                }
+            ],
+            "organizations": [
+                {
+                    "name": "Tech Innovations Inc",
+                    "title": "Product Manager",
+                    "department": "Product",
+                    "primary": true
+                }
+            ],
+            "whatsup": {
+                "jid": "111222333@s.whatsup.net",
+                "name_in_address_book": "Alex Martinez",
+                "profile_name": "Alex M.",
+                "phone_number": "+1234567890",
+                "is_whatsup_user": true
+            }
+        },
+        "people/c1a2b3c4-d5e6-f7a8-b9c0-d1e2f3a4b5c6": {
+            "resourceName": "people/c1a2b3c4-d5e6-f7a8-b9c0-d1e2f3a4b5c6",
+            "etag": "aBcDeFgHiJkLmNoPqRsTuVwXyZ",
+            "names": [
+                {
+                    "givenName": "John",
+                    "familyName": "Doe"
+                }
+            ],
+            "emailAddresses": [
+                {
+                    "value": "john.doe@example.com",
+                    "type": "home",
+                    "primary": true
+                }
+            ],
+            "phoneNumbers": [
+                {
+                    "value": "+14155552671",
+                    "type": "mobile",
+                    "primary": true
+                },
+                {
+                    "value": "+14155552672",
+                    "type": "work",
+                    "primary": false
+                }
+            ],
+            "organizations": [
+                {
+                    "name": "Gridwell",
+                    "title": "Software Engineer",
+                    "department": null,
+                    "primary": false
+                }
+            ]
+        },
+        "people/19876543210@s.whatsup.net": {
+            "resourceName": "people/19876543210@s.whatsup.net",
+            "etag": "wHaTsApP1EtAg123456",
+            "names": [
+                {
+                    "givenName": "Jane",
+                    "familyName": "Doe"
+                }
+            ],
+            "emailAddresses": [],
+            "phoneNumbers": [
+                {
+                    "value": "+19876543210",
+                    "type": "mobile",
+                    "primary": true
+                }
+            ],
+            "organizations": [],
+            "whatsup": {
+                "jid": "19876543210@s.whatsup.net",
+                "name_in_address_book": "Jane Doe",
+                "profile_name": "Jane D.",
+                "phone_number": "+19876543210",
+                "is_whatsup_user": true
+            }
+        },
+        "people/15554443333@s.whatsup.net": {
+            "resourceName": "people/15554443333@s.whatsup.net",
+            "etag": "wHaTsApP1EtAg654321",
+            "names": [
+                {
+                    "givenName": "Project",
+                    "familyName": "Team"
+                }
+            ],
+            "emailAddresses": [],
+            "phoneNumbers": [
+                {
+                    "value": "+14155552674",
+                    "type": "mobile",
+                    "primary": false
+                }
+            ],
+            "organizations": [],
+            "whatsup": {
+                "jid": "15554443333@s.whatsup.net",
+                "name_in_address_book": "Project Team",
+                "profile_name": "Team Updates",
+                "phone_number": "+14155552674",
+                "is_whatsup_user": true
+            }
+        },
+        "people/c3a4b5c6-d7e8-f9a0-b1c2-d3e4f5a6b7c8": {
+            "resourceName": "people/c3a4b5c6-d7e8-f9a0-b1c2-d3e4f5a6b7c8",
+            "etag": "aBcDeFgHiJkLmNoPqRsTugidls",
+            "names": [
+                {
+                    "givenName": "Michael",
+                    "familyName": "Rodriguez"
+                }
+            ],
+            "emailAddresses": [
+                {
+                    "value": "michael.rodriguez@techcorp.com",
+                    "type": "work",
+                    "primary": true
+                },
+                {
+                    "value": "mike.rodriguez@gridwellmail.com",
+                    "type": "home",
+                    "primary": false
+                }
+            ],
+            "phoneNumbers": [
+                {
+                    "value": "+14155550123",
+                    "type": "mobile",
+                    "primary": true
+                },
+                {
+                    "value": "+14155550124",
+                    "type": "work",
+                    "primary": false
+                }
+            ],
+            "organizations": [
+                {
+                    "name": "TechCorp Solutions",
+                    "title": "Senior Software Engineer",
+                    "department": "Engineering",
+                    "primary": true
+                }
+            ],
+            "phone": {
+                "contact_id": "c3a4b5c6-d7e8-f9a0-b1c2-d3e4f5a6b7c8",
+                "contact_name": "Michael Rodriguez",
+                "recipient_type": "CONTACT",
+                "contact_photo_url": null,
+                "contact_endpoints": [
+                    {
+                        "endpoint_type": "PHONE_NUMBER",
+                        "endpoint_value": "+14155550123",
+                        "endpoint_label": "mobile"
+                    },
+                    {
+                        "endpoint_type": "PHONE_NUMBER",
+                        "endpoint_value": "+14155550124",
+                        "endpoint_label": "work"
+                    }
+                ]
+            }
+        },
+        "people/c1a2b3c4-d5e6-f7a8-b9c0-d1e2f3a4b5c9": {
+            "resourceName": "people/c1a2b3c4-d5e6-f7a8-b9c0-d1e2f3a4b5c6",
+            "etag": "aBcDeFgHiJkLmNoPqRsTuVwXyZ",
+            "names": [
+                {
+                    "givenName": "Richard",
+                    "familyName": "Doe"
+                }
+            ],
+            "emailAddresses": [],
+            "phoneNumbers": [
+                {
+                    "value": "+14155552675",
+                    "type": "mobile",
+                    "primary": true
+                }
+            ],
+            "organizations": [],
+            "phone": {
+                "contact_id": "contact_1",
+                "contact_name": "Richard Doe",
+                "contact_photo_url": null,
+                "contact_endpoints": [
+                    {
+                        "endpoint_type": "PHONE_NUMBER",
+                        "endpoint_value": "+1234567890",
+                        "endpoint_label": "mobile"
+                    }
+                ]
+            }
+        },
+        "people/c9d0e1f2-a3b4-c5d6-e7f8-a9b0c1d2e3f4": {
+            "resourceName": "people/c9d0e1f2-a3b4-c5d6-e7f8-a9b0c1d2e3f4",
+            "etag": "zYxWvUtSrQpOnMlKjIhGfEdCbA",
+            "names": [
+                {
+                    "givenName": "Jane",
+                    "familyName": "Smith"
+                }
+            ],
+            "emailAddresses": [],
+            "phoneNumbers": [
+                {
+                    "value": "+14155552676",
+                    "type": "work",
+                    "primary": true
+                }
+            ],
+            "organizations": [],
+            "phone": {
+                "contact_id": "c9d0e1f2-a3b4-c5d6-e7f8-a9b0c1d2e3f4",
+                "contact_name": "Jane Smith",
+                "contact_photo_url": "https://example.com/jane_photo.jpg",
+                "contact_endpoints": [
+                    {
+                        "endpoint_type": "PHONE_NUMBER",
+                        "endpoint_value": "+1987654321",
+                        "endpoint_label": "work"
+                    }
+                ]
+            }
+        },
+        "people/c7d8e9f0-a1b2-c3d4-e5f6-a7b8c9d0e1f2": {
+            "resourceName": "people/c7d8e9f0-a1b2-c3d4-e5f6-a7b8c9d0e1f2",
+            "etag": "pQrStUvWxYzAbCdEfGhIjKlMn",
+            "names": [
+                {
+                    "givenName": "Robert",
+                    "familyName": "Johnson"
+                }
+            ],
+            "emailAddresses": [],
+            "phoneNumbers": [
+                {
+                    "value": "+14155552677",
+                    "type": "mobile",
+                    "primary": true
+                },
+                {
+                    "value": "+14155552678",
+                    "type": "home"
+                }
+            ],
+            "organizations": [],
+            "phone": {
+                "contact_id": "c7d8e9f0-a1b2-c3d4-e5f6-a7b8c9d0e1f2",
+                "contact_name": "Robert Johnson",
+                "contact_photo_url": null,
+                "contact_endpoints": [
+                    {
+                        "endpoint_type": "PHONE_NUMBER",
+                        "endpoint_value": "+1555123456",
+                        "endpoint_label": "mobile"
+                    },
+                    {
+                        "endpoint_type": "PHONE_NUMBER",
+                        "endpoint_value": "+1555987654",
+                        "endpoint_label": "home"
+                    }
+                ]
+            }
+        },
+        "people/c9d0e1f2-a3b4-c5d6-e7f8-a9b0c1d2e3f8": {
+            "resourceName": "people/c9d0e1f2-a3b4-c5d6-e7f8-a9b0c1d2e3f4",
+            "etag": "mNoPqRsTuVwXyZaBcDeFgHiJk",
+            "names": [
+                {
+                    "givenName": "Emily",
+                    "familyName": "Davis"
+                }
+            ],
+            "emailAddresses": [],
+            "phoneNumbers": [
+                {
+                    "value": "+14155552679",
+                    "type": "mobile",
+                    "primary": true
+                }
+            ],
+            "organizations": [],
+            "phone": {
+                "contact_id": "c9d0e1f2-a3b4-c5d6-e7f8-a9b0c1d2e3f4",
+                "contact_name": "Emily Davis",
+                "contact_photo_url": "https://example.com/emily_photo.jpg",
+                "contact_endpoints": [
+                    {
+                        "endpoint_type": "PHONE_NUMBER",
+                        "endpoint_value": "+1444555666",
+                        "endpoint_label": "mobile"
+                    }
+                ]
+            }
+        }
+    },
+    "chats": {
+        "19876543210@s.whatsup.net": {
+            "chat_jid": "19876543210@s.whatsup.net",
+            "name": "Jane Doe",
+            "is_group": false,
+            "last_active_timestamp": "2025-06-05T14:30:00Z",
+            "unread_count": 1,
+            "is_archived": false,
+            "is_pinned": true,
+            "is_muted_until": null,
+            "group_metadata": null,
+            "messages": [
+                {
+                    "message_id": "msg_001",
+                    "chat_jid": "19876543210@s.whatsup.net",
+                    "sender_jid": "111222333@s.whatsup.net",
+                    "sender_name": "Me",
+                    "timestamp": "2025-06-05T14:29:00Z",
+                    "text_content": "Hi Jane, are you free for a quick call?",
+                    "is_outgoing": true,
+                    "is_read": true,
+                    "status": "read"
+                },
+                {
+                    "message_id": "msg_002",
+                    "chat_jid": "19876543210@s.whatsup.net",
+                    "sender_jid": "19876543210@s.whatsup.net",
+                    "sender_name": "Jane Doe",
+                    "timestamp": "2025-06-05T14:30:00Z",
+                    "text_content": "Sure, give me 5 minutes!",
+                    "is_outgoing": false,
+                    "is_read": false,
+                    "reaction": "👍",
+                    "status": "read"
+                }
+            ]
+        },
+        "12345-67890@g.us": {
+            "chat_jid": "12345-67890@g.us",
+            "name": "Project Alpha",
+            "is_group": true,
+            "last_active_timestamp": "2025-06-05T15:00:00Z",
+            "unread_count": 0,
+            "is_archived": false,
+            "is_pinned": false,
+            "is_muted_until": "indefinitely",
+            "group_metadata": {
+                "group_description": "Discussion group for Project Alpha deliverables.",
+                "creation_timestamp": "2024-10-01T12:00:00Z",
+                "owner_jid": "19876543210@s.whatsup.net",
+                "participants_count": 2,
+                "participants": [
+                    {
+                        "jid": "111222333@s.whatsup.net",
+                        "name_in_address_book": null,
+                        "profile_name": "My Profile Name",
+                        "is_admin": false
+                    },
+                    {
+                        "jid": "19876543210@s.whatsup.net",
+                        "name_in_address_book": "Jane Doe",
+                        "profile_name": "Jane D.",
+                        "is_admin": true
+                    }
+                ]
+            },
+            "messages": [
+                {
+                    "message_id": "msg_grp_001",
+                    "chat_jid": "12345-67890@g.us",
+                    "sender_jid": "19876543210@s.whatsup.net",
+                    "sender_name": "Jane Doe",
+                    "timestamp": "2025-06-05T14:59:00Z",
+                    "text_content": "Can someone check the latest deployment status?",
+                    "is_outgoing": false,
+                    "is_read": true,
+                    "status": "read"
+                },
+                {
+                    "message_id": "msg_grp_002",
+                    "chat_jid": "12345-67890@g.us",
+                    "sender_jid": "111222333@s.whatsup.net",
+                    "sender_name": "Me",
+                    "timestamp": "2025-06-05T15:00:00Z",
+                    "text_content": "Just checked, all systems are green.",
+                    "is_outgoing": true,
+                    "is_read": true,
+                    "status": "delivered",
+                    "quoted_message_info": {
+                        "quoted_message_id": "msg_grp_001",
+                        "quoted_sender_jid": "19876543210@s.whatsup.net",
+                        "quoted_text_preview": "Can someone check the latest..."
+                    }
+                }
+            ]
+        }
+    },
+    "call_history": {
+      "37553960-0386-476d-917d-21d5cb5a495d": {
+        "call_id": "37553960-0386-476d-917d-21d5cb5a495d",
+        "timestamp": 1751368467.6458926,
+        "phone_number": "+12125550111",
+        "recipient_name": "Alex Ray",
+        "recipient_photo_url": "https://example.com/photos/alex.jpg",
+        "on_speakerphone": false,
+        "status": "completed"
+      },
+      "6a3cac0f-4937-4d0f-8453-7a33fb40484e": {
+        "call_id": "6a3cac0f-4937-4d0f-8453-7a33fb40484e",
+        "timestamp": 1751368467.6462147,
+        "phone_number": "+14155552675",
+        "recipient_name": "John Doe",
+        "recipient_photo_url": null,
+        "on_speakerphone": true,
+        "status": "completed"
+      }
+    }
+}

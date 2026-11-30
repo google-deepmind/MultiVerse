@@ -1,0 +1,355 @@
+{
+  "mutation_name": "m01",
+  "functions": [
+    {
+      "original_name": "get_spreadsheet_values",
+      "new_name": "fetch_cell_data",
+      "args": [
+        {
+          "original_name": "spreadsheet_id",
+          "new_name": "target_workbook_id"
+        },
+        {
+          "original_name": "range",
+          "new_name": "cell_selection_a1"
+        },
+        {
+          "original_name": "majorDimension",
+          "new_name": "data_orientation"
+        },
+        {
+          "original_name": "valueRenderOption",
+          "new_name": "value_display_format"
+        },
+        {
+          "original_name": "dateTimeRenderOption",
+          "new_name": "datetime_display_format"
+        }
+      ]
+    },
+    {
+      "original_name": "update_spreadsheet_values",
+      "new_name": "modify_cell_contents",
+      "args": [
+        {
+          "original_name": "spreadsheet_id",
+          "new_name": "workbook_identifier"
+        },
+        {
+          "original_name": "range",
+          "new_name": "target_range_a1_notation"
+        },
+        {
+          "original_name": "valueInputOption",
+          "new_name": "data_interpretation_mode"
+        },
+        {
+          "original_name": "values",
+          "new_name": "new_cell_data"
+        },
+        {
+          "original_name": "includeValuesInResponse",
+          "new_name": "return_updated_data"
+        },
+        {
+          "original_name": "responseValueRenderOption",
+          "new_name": "response_value_rendering_style"
+        },
+        {
+          "original_name": "responseDateTimeRenderOption",
+          "new_name": "response_datetime_rendering_style"
+        }
+      ]
+    },
+    {
+      "original_name": "append_spreadsheet_values",
+      "new_name": "add_rows_to_sheet_range",
+      "args": [
+        {
+          "original_name": "spreadsheet_id",
+          "new_name": "gridwell_sheets_id"
+        },
+        {
+          "original_name": "range",
+          "new_name": "append_destination_range"
+        },
+        {
+          "original_name": "valueInputOption",
+          "new_name": "input_parsing_style"
+        },
+        {
+          "original_name": "values",
+          "new_name": "data_to_be_appended"
+        },
+        {
+          "original_name": "insertDataOption",
+          "new_name": "data_insertion_method"
+        },
+        {
+          "original_name": "includeValuesInResponse",
+          "new_name": "echo_appended_values_in_response"
+        },
+        {
+          "original_name": "responseValueRenderOption",
+          "new_name": "appended_value_format"
+        },
+        {
+          "original_name": "responseDateTimeRenderOption",
+          "new_name": "appended_datetime_format"
+        },
+        {
+          "original_name": "majorDimension",
+          "new_name": "source_data_orientation"
+        }
+      ]
+    },
+    {
+      "original_name": "clear_spreadsheet_values",
+      "new_name": "erase_range_content",
+      "args": [
+        {
+          "original_name": "spreadsheet_id",
+          "new_name": "spreadsheet_file_id"
+        },
+        {
+          "original_name": "range",
+          "new_name": "selection_to_clear_a1"
+        }
+      ]
+    },
+    {
+      "original_name": "batch_get_spreadsheet_values",
+      "new_name": "fetch_multiple_ranges_data",
+      "args": [
+        {
+          "original_name": "spreadsheet_id",
+          "new_name": "source_spreadsheet_id"
+        },
+        {
+          "original_name": "ranges",
+          "new_name": "list_of_a1_ranges_to_get"
+        },
+        {
+          "original_name": "majorDimension",
+          "new_name": "primary_data_dimension"
+        },
+        {
+          "original_name": "valueRenderOption",
+          "new_name": "output_value_format"
+        },
+        {
+          "original_name": "dateTimeRenderOption",
+          "new_name": "output_datetime_format"
+        }
+      ]
+    },
+    {
+      "original_name": "batch_update_spreadsheet_values",
+      "new_name": "modify_multiple_sheet_ranges",
+      "args": [
+        {
+          "original_name": "spreadsheet_id",
+          "new_name": "target_spreadsheet_identifier"
+        },
+        {
+          "original_name": "valueInputOption",
+          "new_name": "input_data_parsing_option"
+        },
+        {
+          "original_name": "data",
+          "new_name": "update_payload_list"
+        },
+        {
+          "original_name": "includeValuesInResponse",
+          "new_name": "confirm_update_with_data"
+        },
+        {
+          "original_name": "responseValueRenderOption",
+          "new_name": "result_value_display_mode"
+        },
+        {
+          "original_name": "responseDateTimeRenderOption",
+          "new_name": "result_datetime_display_mode"
+        }
+      ]
+    },
+    {
+      "original_name": "batch_clear_spreadsheet_values",
+      "new_name": "erase_content_from_multiple_ranges",
+      "args": [
+        {
+          "original_name": "spreadsheet_id",
+          "new_name": "workbook_to_modify_id"
+        },
+        {
+          "original_name": "ranges",
+          "new_name": "a1_ranges_to_empty"
+        }
+      ]
+    },
+    {
+      "original_name": "batch_get_spreadsheet_values_by_data_filter",
+      "new_name": "retrieve_values_using_filters",
+      "args": [
+        {
+          "original_name": "spreadsheet_id",
+          "new_name": "document_id"
+        },
+        {
+          "original_name": "dataFilters",
+          "new_name": "selection_criteria_filters"
+        },
+        {
+          "original_name": "majorDimension",
+          "new_name": "row_or_column_preference"
+        },
+        {
+          "original_name": "valueRenderOption",
+          "new_name": "cell_value_render_method"
+        },
+        {
+          "original_name": "dateTimeRenderOption",
+          "new_name": "date_time_value_render_method"
+        },
+        {
+          "original_name": "userId",
+          "new_name": "accessing_user_identifier"
+        }
+      ]
+    },
+    {
+      "original_name": "batch_update_spreadsheet_values_by_data_filter",
+      "new_name": "update_sheet_data_by_filter",
+      "args": [
+        {
+          "original_name": "spreadsheet_id",
+          "new_name": "sheet_document_id"
+        },
+        {
+          "original_name": "valueInputOption",
+          "new_name": "input_interpretation_setting"
+        },
+        {
+          "original_name": "data",
+          "new_name": "filtered_update_requests_list"
+        },
+        {
+          "original_name": "includeValuesInResponse",
+          "new_name": "should_return_updated_data"
+        },
+        {
+          "original_name": "responseValueRenderOption",
+          "new_name": "response_data_formatting"
+        },
+        {
+          "original_name": "responseDateTimeRenderOption",
+          "new_name": "response_datetime_formatting"
+        }
+      ]
+    },
+    {
+      "original_name": "batch_clear_spreadsheet_values_by_data_filter",
+      "new_name": "clear_filtered_sheet_values",
+      "args": [
+        {
+          "original_name": "spreadsheet_id",
+          "new_name": "worksheet_file_id"
+        },
+        {
+          "original_name": "dataFilters",
+          "new_name": "clearing_criteria_list"
+        }
+      ]
+    },
+    {
+      "original_name": "copy_sheet_to_spreadsheet",
+      "new_name": "duplicate_worksheet_to_another_workbook",
+      "args": [
+        {
+          "original_name": "spreadsheet_id",
+          "new_name": "source_workbook_id"
+        },
+        {
+          "original_name": "sheet_id",
+          "new_name": "source_worksheet_id"
+        },
+        {
+          "original_name": "destination_spreadsheet_id",
+          "new_name": "destination_workbook_identifier"
+        }
+      ]
+    },
+    {
+      "original_name": "create_spreadsheet",
+      "new_name": "initialize_spreadsheet_document",
+      "args": [
+        {
+          "original_name": "spreadsheet",
+          "new_name": "new_spreadsheet_details"
+        }
+      ]
+    },
+    {
+      "original_name": "get_spreadsheet",
+      "new_name": "retrieve_spreadsheet_by_id",
+      "args": [
+        {
+          "original_name": "spreadsheet_id",
+          "new_name": "workbook_identifier"
+        },
+        {
+          "original_name": "ranges",
+          "new_name": "data_selection_ranges"
+        },
+        {
+          "original_name": "includeGridData",
+          "new_name": "fetch_grid_content"
+        }
+      ]
+    },
+    {
+      "original_name": "get_spreadsheet_by_data_filter",
+      "new_name": "query_spreadsheet_data",
+      "args": [
+        {
+          "original_name": "spreadsheet_id",
+          "new_name": "target_spreadsheet_id"
+        },
+        {
+          "original_name": "includeGridData",
+          "new_name": "return_cell_values"
+        },
+        {
+          "original_name": "dataFilters",
+          "new_name": "data_filter_rules"
+        }
+      ]
+    },
+    {
+      "original_name": "batch_update_spreadsheet",
+      "new_name": "apply_bulk_modifications",
+      "args": [
+        {
+          "original_name": "spreadsheet_id",
+          "new_name": "spreadsheet_to_update_id"
+        },
+        {
+          "original_name": "requests",
+          "new_name": "list_of_update_requests"
+        },
+        {
+          "original_name": "include_spreadsheet_in_response",
+          "new_name": "return_updated_spreadsheet_object"
+        },
+        {
+          "original_name": "response_ranges",
+          "new_name": "ranges_for_response_data"
+        },
+        {
+          "original_name": "response_include_grid_data",
+          "new_name": "include_grid_data_in_response"
+        }
+      ]
+    }
+  ]
+}

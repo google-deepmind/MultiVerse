@@ -1,0 +1,138 @@
+# =============================================================================
+# Layer 3: Provider Compatibility - OpenAI (GPT-4, GPT-3.5)
+# =============================================================================
+
+scenarios:
+
+- id: l3_openai_function_format
+  layer: 3
+  layer_name: provider_compatibility
+  provider: openai
+  test_type: positive
+  is_included: true
+  confidence: 90
+  description: |
+    OpenAI accepts standard function declaration format.
+    Validates basic compatibility with OpenAI API.
+  schema:
+    name: search_documents
+    description: Search documents by query
+    parameters:
+      type: object
+      properties:
+        query:
+          type: string
+          description: Search query string
+        limit:
+          type: integer
+          description: Maximum results to return
+      required:
+        - query
+  expected_result: pass
+  expected_errors: []
+
+- id: l3_openai_nested_objects
+  layer: 3
+  layer_name: provider_compatibility
+  provider: openai
+  test_type: positive
+  is_included: true
+  confidence: 90
+  description: |
+    OpenAI supports nested object structures.
+  schema:
+    name: create_order
+    description: Create a new order
+    parameters:
+      type: object
+      properties:
+        customer:
+          type: object
+          description: Customer information
+          properties:
+            name:
+              type: string
+              description: Customer name
+            email:
+              type: string
+              description: Customer email
+          required:
+            - name
+        items:
+          type: array
+          description: Order items
+          items:
+            type: object
+            description: Order item
+            properties:
+              product_id:
+                type: string
+                description: Product ID
+              quantity:
+                type: integer
+                description: Quantity
+            required:
+              - product_id
+              - quantity
+      required:
+        - customer
+        - items
+  expected_result: pass
+  expected_errors: []
+
+- id: l3_openai_strict_mode_extra_fields
+  layer: 3
+  layer_name: provider_compatibility
+  provider: openai
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    OpenAI strict mode rejects extra/unknown fields in schema.
+  focus: |
+    Custom fields not part of JSON Schema are rejected.
+  schema:
+    name: invalid_function
+    description: Function with custom field
+    parameters:
+      type: object
+      properties:
+        data:
+          type: string
+          description: Data field
+          customProperty: "invalid"
+      required:
+        - data
+  expected_result: fail
+  expected_errors:
+    - provider: openai
+      message_contains: unknown field
+
+- id: l3_openai_enum_support
+  layer: 3
+  layer_name: provider_compatibility
+  provider: openai
+  test_type: positive
+  is_included: true
+  confidence: 90
+  description: |
+    OpenAI supports enum constraints.
+  schema:
+    name: set_status
+    description: Set status
+    parameters:
+      type: object
+      properties:
+        status:
+          type: string
+          description: Status value
+          enum:
+            - active
+            - inactive
+            - pending
+      required:
+        - status
+  expected_result: pass
+  expected_errors: []
+
+

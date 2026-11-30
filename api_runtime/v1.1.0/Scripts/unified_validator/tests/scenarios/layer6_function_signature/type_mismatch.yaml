@@ -1,0 +1,116 @@
+# =============================================================================
+# Layer 6: Function-Signature Match - TYPE_MISMATCH Scenarios
+# =============================================================================
+#
+# Types differ between function signature and Pydantic model.
+# =============================================================================
+
+scenarios:
+
+- id: l6_type_mismatch_str_vs_int
+  layer: 6
+  layer_name: function_signature
+  issue_type: TYPE_MISMATCH
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    Type mismatch between function signature and model.
+    Function expects str but model accepts int.
+  focus: |
+    Function declares 'item_id' as str but model has it as int.
+    Type coercion may happen or validation may fail.
+  service: test_service
+  function_name: get_item
+  function_signature: |
+    def get_item(item_id: str) -> Dict[str, Any]:
+        ...
+  model_definition: |
+    class GetItemInput(BaseModel):
+        item_id: int  # Type mismatch: str vs int
+  expected_result: fail
+  expected_issues:
+    - issue_type: TYPE_MISMATCH
+      parameter_name: item_id
+      message_contains: type mismatch
+
+- id: l6_type_mismatch_list_vs_single
+  layer: 6
+  layer_name: function_signature
+  issue_type: TYPE_MISMATCH
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    Function expects single value but model defines list.
+  focus: |
+    Function takes 'email' as str but model has List[str].
+  service: test_service
+  function_name: send_notification
+  function_signature: |
+    def send_notification(email: str, message: str) -> bool:
+        ...
+  model_definition: |
+    class SendNotificationInput(BaseModel):
+        email: List[str]  # Function expects single str
+        message: str
+  expected_result: fail
+  expected_issues:
+    - issue_type: TYPE_MISMATCH
+      parameter_name: email
+      message_contains: type mismatch
+
+- id: l6_type_mismatch_optional_handling
+  layer: 6
+  layer_name: function_signature
+  issue_type: TYPE_MISMATCH
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Optional type handling differs between signature and model.
+  focus: |
+    Function uses Union[str, None] but model uses Optional[int].
+    Both types differ fundamentally.
+  service: test_service
+  function_name: update_setting
+  function_signature: |
+    def update_setting(key: str, value: Optional[str] = None) -> bool:
+        ...
+  model_definition: |
+    class UpdateSettingInput(BaseModel):
+        key: str
+        value: Optional[int] = None  # str vs int
+  expected_result: fail
+  expected_issues:
+    - issue_type: TYPE_MISMATCH
+      parameter_name: value
+      message_contains: type mismatch
+
+- id: l6_type_mismatch_dict_vs_object
+  layer: 6
+  layer_name: function_signature
+  issue_type: TYPE_MISMATCH
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    Function uses generic Dict, model uses specific typed class.
+  service: test_service
+  function_name: process_config
+  function_signature: |
+    def process_config(config: Dict[str, str]) -> bool:
+        ...
+  model_definition: |
+    class ConfigModel(BaseModel):
+        host: str
+        port: int
+    
+    class ProcessConfigInput(BaseModel):
+        config: ConfigModel  # Typed class vs generic Dict
+  expected_result: fail
+  expected_issues:
+    - issue_type: TYPE_MISMATCH
+      parameter_name: config
+
+

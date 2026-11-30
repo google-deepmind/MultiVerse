@@ -1,0 +1,558 @@
+{
+  "current_user": {
+    "id": "U04L7NE5Q1Y",
+    "is_admin": true
+  },
+  "users": {
+    "U04L7NE5Q1Y": {
+      "id": "U04L7NE5Q1Y",
+      "team_id": "T04L7NE5Q1X",
+      "name": "jane.smith",
+      "real_name": "Jane Smith",
+      "profile": {
+        "email": "jane.smith@gridwellmail.com",
+        "display_name": "JaneS",
+        "image": "base64encodedimage_jane",
+        "image_crop_x": 5,
+        "image_crop_y": 15,
+        "image_crop_w": 90,
+        "title": "Marketing Manager"
+      },
+      "is_admin": true,
+      "is_bot": false,
+      "deleted": false,
+      "presence": "active"
+    },
+    "U04M2R8JCQ6": {
+      "id": "U04M2R8JCQ6",
+      "team_id": "T04L7NE5Q1X",
+      "name": "david.lee",
+      "real_name": "David Lee",
+      "profile": {
+        "email": "david.lee@gridwellmail.com",
+        "display_name": "DavidL",
+        "image": "base64encodedimage_david",
+        "image_crop_x": 12,
+        "image_crop_y": 25,
+        "image_crop_w": 110,
+        "title": "Marketing Specialist"
+      },
+      "is_admin": false,
+      "is_bot": false,
+      "deleted": false,
+      "presence": "away"
+    },
+    "U04M526DV51": {
+      "id": "U04M526DV51",
+      "team_id": "T04L7NE5Q1X",
+      "name": "sarah.jones",
+      "real_name": "Sarah Jones",
+      "profile": {
+        "email": "sarah.jones@gridwellmail.com",
+        "display_name": "SarahJ",
+        "image": "base64encodedimage_sarah",
+        "image_crop_x": 8,
+        "image_crop_y": 18,
+        "image_crop_w": 95,
+        "title": "Product Designer"
+      },
+      "is_admin": false,
+      "is_bot": false,
+      "deleted": false,
+      "presence": "active"
+    },
+    "U04LMCYSD2X": {
+      "id": "U04LMCYSD2X",
+      "team_id": "T04L7NE5Q1X",
+      "name": "michael.brown",
+      "real_name": "Michael Brown",
+      "profile": {
+        "email": "michael.brown@gridwellmail.com",
+        "display_name": "MichaelB",
+        "image": "base64encodedimage_michael",
+        "image_crop_x": 20,
+        "image_crop_y": 30,
+        "image_crop_w": 120,
+        "title": "Sales Representative"
+      },
+      "is_admin": false,
+      "is_bot": false,
+      "deleted": false,
+      "presence": "active"
+    },
+    "U04LJHD22S": {
+      "id": "U04LJHD22S",
+      "team_id": "T04L7NE5Q1X",
+      "name": "emily.davis",
+      "real_name": "Emily Davis",
+      "profile": {
+        "email": "emily.davis@gridwellmail.com",
+        "display_name": "EmilyD",
+        "image": "base64encodedimage_emily",
+        "image_crop_x": 2,
+        "image_crop_y": 10,
+        "image_crop_w": 85,
+        "title": "Software Engineer"
+      },
+      "is_admin": false,
+      "is_bot": false,
+      "deleted": false,
+      "presence": "active"
+    }
+  },
+  "channels": {
+    "C04MKV1KQD6": {
+      "messages": [
+        {
+          "ts": "1688682784.334459",
+          "user": "U04L7NE5Q1Y",
+          "text": "Welcome everyone to the marketing brainstorming session!  Let's kick off by sharing any initial campaign ideas for Q3.",
+          "reactions": [
+            {
+              "name": "rocket",
+              "users": ["U04L7NE5Q1Y", "U04M2R8JCQ6", "U04M526DV51"],
+              "count": 3
+            }
+          ],
+          "is_starred": true
+        },
+        {
+          "ts": "1688683000.456789",
+          "user": "U04M2R8JCQ6",
+          "text": "I think we should focus on a social media campaign highlighting our sustainability initiatives.",
+          "reactions": [
+            {
+              "name": "thumbsup",
+              "users": ["U04L7NE5Q1Y", "U04M526DV51", "U04LMCYSD2X"],
+              "count": 3
+            }
+          ],
+          "is_starred": false
+        },
+        {
+          "ts": "1688684000.987654",
+          "user": "U04LMCYSD2X",
+          "text": "Has anyone seen those interactive ads on platform X?",
+          "reactions": [],
+          "is_starred": false
+        },
+        {
+          "ts": "1688685000.123456",
+          "user": "U04M2R8JCQ6",
+          "text": "Check out this great resource: https://marketing.example.com/best-practices",
+          "reactions": [],
+          "is_starred": false,
+          "links": []
+        },
+        {
+          "ts": "1688686000.234567",
+          "user": "U04L7NE5Q1Y",
+          "text": "Found a helpful guide at www.socialmedia.com/tips",
+          "reactions": [],
+          "is_starred": false,
+          "links": []
+        }
+      ],
+      "conversations": {
+        "members": ["U04L7NE5Q1Y", "U04M2R8JCQ6", "U04M526DV51", "U04LMCYSD2X"]
+      },
+      "name": "Default_Channel",
+      "id": "C04MKV1KQD6",
+      "is_private": false,
+      "team_id": null,
+      "files": {
+        "F04M89K2N": true,
+        "F04Pq7M9L": true
+      }
+    },
+    "C04L9T7PQ4E": {
+      "messages": [
+        {
+          "ts": "1688682884.445569",
+          "user": "U04M526DV51",
+          "text": "Hey team, let's discuss the latest product feature designs.  Please review the attached mockups.",
+          "reactions": [
+            {
+              "name": "eyes",
+              "users": ["U04L7NE5Q1Y", "U04M2R8JCQ6"],
+              "count": 2
+            }
+          ],
+          "is_starred": true
+        },
+        {
+          "ts": "1688682900.123456",
+          "user": "U04L7NE5Q1Y",
+          "text": "The user flow looks good, but the color scheme might need some tweaking.",
+          "reactions": [],
+          "is_starred": false
+        }
+      ],
+      "conversations": {
+        "members": ["U04L7NE5Q1Y", "U04M2R8JCQ6", "U04M526DV51"]
+      },
+      "name": "Sales_Channel",
+      "id": "C04L9T7PQ4E",
+      "is_private": false,
+      "team_id": null,
+      "files": {
+        "F04N1A2B3": true
+      }
+    },
+    "C04M1S5HJ7Z": {
+      "messages": [
+        {
+          "ts": "1688682984.556679",
+          "user": "U04LMCYSD2X",
+          "text": "Good morning, everyone!  Just a reminder about the company-wide meeting at 10 AM today.",
+          "reactions": [
+            {
+              "name": "raising_hand",
+              "users": ["U04M526DV51", "U04LJHD22S"],
+              "count": 2
+            }
+          ],
+          "is_starred": false
+        },
+        {
+          "ts": "1688683055.556679",
+          "user": "U04LJHD22S",
+          "text": "Thanks for the headsup",
+          "reactions": [
+            {
+              "name": "thumbsup",
+              "users": ["U04LMCYSD2X"],
+              "count": 1
+            }
+          ],
+          "is_starred": false
+        }
+      ],
+      "conversations": {
+        "members": ["U04LMCYSD2X", "U04LJHD22S", "U04M526DV51"]
+      },
+      "name": "IT_Channel",
+      "id": "C04M1S5HJ7Z",
+      "is_private": false,
+      "team_id": null,
+      "files": {}
+    },
+    "C04M5B8PQ5G": {
+      "messages": [
+        {
+          "ts": "1688683084.667789",
+          "user": "U04M2R8JCQ6",
+          "text": "Does anyone have experience with the new CRM software? I'm having some trouble generating reports.",
+          "reactions": [],
+          "is_starred": false
+        },
+        {
+          "ts": "1688683500.778899",
+          "user": "U04L7NE5Q1Y",
+          "text": "I can help you with that.  Let's schedule a quick call.",
+          "reactions": [
+            {
+              "name": "phone",
+              "users": ["U04M2R8JCQ6"],
+              "count": 1
+            }
+          ],
+          "is_starred": true
+        }
+      ],
+      "conversations": {
+        "members": ["U04M2R8JCQ6", "U04L7NE5Q1Y"]
+      },
+      "name": "Product_Review_Channel",
+      "id": "C04M5B8PQ5G",
+      "is_private": false,
+      "team_id": null,
+      "files": {}
+    },
+    "C04LJHA4P9K": {
+      "messages": [
+        {
+          "ts": "1688683184.778899",
+          "user": "U04LJHD22S",
+          "text": "Let's share our favorite coding resources and tips here!",
+          "reactions": [
+            {
+              "name": "computer",
+              "users": ["U04M526DV51"],
+              "count": 1
+            }
+          ],
+          "is_starred": false
+        },
+        {
+          "ts": "1688684000.889900",
+          "user": "U04M526DV51",
+          "text": "I found this amazing article to handle API requests",
+          "reactions": [],
+          "is_starred": false
+        }
+      ],
+      "conversations": {
+        "members": ["U04LJHD22S", "U04M526DV51"]
+      },
+      "name": "HR_Channel",
+      "id": "C04LJHA4P9K",
+      "is_private": false,
+      "team_id": null,
+      "files": {
+        "F04K9C1D2": true
+      }
+    }
+  },
+  "files": {
+    "F04M89K2N": {
+      "id": "F04M89K2N",
+      "created": 1688682790,
+      "timestamp": 1688682790,
+      "name": "Q3_Campaign_Ideas.docx",
+      "title": "Q3 Campaign Brainstorming Document",
+      "mimetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "filetype": "docx",
+      "user": "U04L7NE5Q1Y",
+      "size": 25600,
+      "url_private": "https://example.com/private/F04M89K2N",
+      "permalink": "https://example.com/permalink/F04M89K2N",
+      "comments": [],
+      "channels": ["C04MKV1KQD6"],
+      "is_starred": false,
+      "is_pinned": false,
+      "is_saved": false,
+      "content": "UEsDBBQAAAAIAIuOzVQ..."
+    },
+    "F04Pq7M9L": {
+      "id": "F04Pq7M9L",
+      "created": 1688682800,
+      "timestamp": 1688682800,
+      "name": "Social_Media_Calendar.xlsx",
+      "title": "Social Media Content Calendar",
+      "mimetype": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "filetype": "xlsx",
+      "user": "U04M2R8JCQ6",
+      "size": 18432,
+      "url_private": "https://example.com/private/F04Pq7M9L",
+      "permalink": "https://example.com/permalink/F04Pq7M9L",
+      "comments": [],
+      "channels": ["C04MKV1KQD6"],
+      "is_starred": true,
+      "is_pinned": false,
+      "is_saved": false,
+      "content": "UEsDBBQACAgIAAAAIQA..."
+    },
+    "F04N1A2B3": {
+      "id": "F04N1A2B3",
+      "created": 1688682890,
+      "timestamp": 1688682890,
+      "name": "Product_Feature_Mockups.zip",
+      "title": "New Product Feature Mockups (v1)",
+      "mimetype": "application/zip",
+      "filetype": "zip",
+      "user": "U04M526DV51",
+      "size": 1258291,
+      "url_private": "https://example.com/private/F04N1A2B3",
+      "permalink": "https://example.com/permalink/F04N1A2B3",
+      "comments": [
+        {
+          "user": "U04L7NE5Q1Y",
+          "comment": "Looks good overall!",
+          "timestamp": 1688682950
+        }
+      ],
+      "channels": ["C04L9T7PQ4E"],
+      "is_starred": false,
+      "is_pinned": true,
+      "is_saved": false,
+      "content": "UEsFBgAAAAAAAAAAAA=="
+    },
+    "F04K9C1D2": {
+      "id": "F04K9C1D2",
+      "created": 1688683200,
+      "timestamp": 1688683200,
+      "name": "api_handling_article.pdf",
+      "title": "Best Practices for API Request Handling",
+      "mimetype": "application/pdf",
+      "filetype": "pdf",
+      "user": "U04M526DV51",
+      "size": 450000,
+      "url_private": "https://example.com/private/F04K9C1D2",
+      "permalink": "https://example.com/permalink/F04K9C1D2",
+      "comments": [],
+      "channels": ["C04LJHA4P9K"],
+      "is_starred": false,
+      "is_pinned": false,
+      "is_saved": true,
+      "content": "JVBERi0xLjQKJeLjz9MK..."
+    }
+  },
+  "reminders": {
+    "R04MKTGMEET": {
+      "id": "R04MKTGMEET",
+      "creator_id": "U04L7NE5Q1Y",
+      "user_id": "U04L7NE5Q1Y",
+      "text": "Prepare presentation slides for the weekly marketing meeting.",
+      "time": 1688745600,
+      "complete_ts": null,
+      "channel_id": "C04MKV1KQD6"
+    },
+    "R04PRODREV": {
+      "id": "R04PRODREV",
+      "creator_id": "U04M526DV51",
+      "user_id": "U04M526DV51",
+      "text": "Review and provide feedback on the latest product mockups.",
+      "time": 1688702400,
+      "complete_ts": null,
+      "channel_id": "C04L9T7PQ4E"
+    },
+    "R04ALLHANDS": {
+      "id": "R04ALLHANDS",
+      "creator_id": "U04L7NE5Q1Y",
+      "user_id": "U04L7NE5Q1Y",
+      "text": "Attend the all-hands company meeting.",
+      "time": 1688685600,
+      "complete_ts": null,
+      "channel_id": "C04M1S5HJ7Z"
+    },
+    "R04CRMTRAIN": {
+      "id": "R04CRMTRAIN",
+      "creator_id": "U04M2R8JCQ6",
+      "user_id": "U04M2R8JCQ6",
+      "text": "Complete the CRM software training module.",
+      "time": 1688959200,
+      "complete_ts": null,
+      "channel_id": null
+    },
+    "R04CODEREV": {
+      "id": "R04CODEREV",
+      "creator_id": "U04LJHD22S",
+      "user_id": "U04LJHD22S",
+      "text": "Submit code for review by end of day.",
+      "time": 1688774400,
+      "complete_ts": null,
+      "channel_id": "C04LJHA4P9K"
+    }
+  },
+  "usergroups": {
+    "S04MKTTEAM": {
+      "id": "S04MKTTEAM",
+      "team_id": "T04L7NE5Q1X",
+      "is_usergroup": true,
+      "name": "Marketing Team",
+      "handle": "marketing-team",
+      "description": "Group for all marketing-related discussions and collaborations.",
+      "date_create": 1688682500,
+      "date_update": 1688682500,
+      "date_delete": 0,
+      "auto_type": null,
+      "created_by": "U04L7NE5Q1Y",
+      "updated_by": "U04L7NE5Q1Y",
+      "deleted_by": null,
+      "prefs": {
+        "channels": ["C04MKV1KQD6", "C04M5B8PQ5G"],
+        "groups": []
+      },
+      "users": ["U04L7NE5Q1Y", "U04M2R8JCQ6"],
+      "user_count": "2",
+      "disabled": false
+    },
+    "S04PRODTEAM": {
+      "id": "S04PRODTEAM",
+      "team_id": "T04L7NE5Q1X",
+      "is_usergroup": true,
+      "name": "Product Team",
+      "handle": "product-team",
+      "description": "Group for product design and development.",
+      "date_create": 1688682600,
+      "date_update": 1688682600,
+      "date_delete": 0,
+      "auto_type": null,
+      "created_by": "U04M526DV51",
+      "updated_by": "U04M526DV51",
+      "deleted_by": null,
+      "prefs": {
+        "channels": ["C04L9T7PQ4E"],
+        "groups": []
+      },
+      "users": ["U04M526DV51"],
+      "user_count": "1",
+      "disabled": false
+    },
+    "S04SALESTEAM": {
+      "id": "S04SALESTEAM",
+      "team_id": "T04L7NE5Q1X",
+      "is_usergroup": true,
+      "name": "Sales Team",
+      "handle": "sales_team",
+      "description": "For Sales related discussions",
+      "date_create": 1688682990,
+      "date_update": 1688682990,
+      "date_delete": 0,
+      "auto_type": null,
+      "created_by": "U04LMCYSD2X",
+      "updated_by": "U04LMCYSD2X",
+      "deleted_by": null,
+      "prefs": {
+        "channels": [],
+        "groups": []
+      },
+      "users": ["U04LMCYSD2X"],
+      "user_count": "1",
+      "disabled": false
+    },
+    "S04ENGTEAM": {
+      "id": "S04ENGTEAM",
+      "team_id": "T04L7NE5Q1X",
+      "is_usergroup": true,
+      "name": "Engineering Team",
+      "handle": "eng-team",
+      "description": "Group for the engineering team.",
+      "date_create": 1688683190,
+      "date_update": 1688683190,
+      "date_delete": 0,
+      "auto_type": null,
+      "created_by": "U04LJHD22S",
+      "updated_by": "U04LJHD22S",
+      "deleted_by": null,
+      "prefs": {
+        "channels": ["C04LJHA4P9K"],
+        "groups": []
+      },
+      "users": ["U04LJHD22S"],
+      "user_count": "1",
+      "disabled": false
+    },
+    "S04ALLUSERS": {
+      "id": "S04ALLUSERS",
+      "team_id": "T04L7NE5Q1X",
+      "is_usergroup": true,
+      "name": "All Employees",
+      "handle": "all-employees",
+      "description": "Group for all company employees.",
+      "date_create": 1688682700,
+      "date_update": 1688682700,
+      "date_delete": 0,
+      "auto_type": "admin",
+      "created_by": "U04L7NE5Q1Y",
+      "updated_by": "U04L7NE5Q1Y",
+      "deleted_by": null,
+      "prefs": {
+        "channels": ["C04M1S5HJ7Z"],
+        "groups": []
+      },
+      "users": [
+        "U04L7NE5Q1Y",
+        "U04M2R8JCQ6",
+        "U04M526DV51",
+        "U04LMCYSD2X",
+        "U04LJHD22S"
+      ],
+      "user_count": "5",
+      "disabled": false
+    }
+  },
+  "scheduled_messages": [],
+  "ephemeral_messages": []
+}

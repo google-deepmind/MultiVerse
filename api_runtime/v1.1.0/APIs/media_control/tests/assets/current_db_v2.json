@@ -1,0 +1,74 @@
+{
+  "media_players": {
+    "Streamify": {
+      "app_name": "Streamify",
+      "current_media": {
+        "id": "streamify:track:4cOdK2wGLETOMsV3g9B1rA",
+        "title": "Bohemian Rhapsody",
+        "artist": "Queen",
+        "album": "A Night at the Opera",
+        "duration_seconds": 355,
+        "current_position_seconds": 180,
+        "media_type": "TRACK",
+        "rating": "POSITIVE",
+        "app_name": "Streamify"
+      },
+      "playback_state": "PAUSED",
+      "playlist": [
+        {
+          "id": "streamify:track:4cOdK2wGLETOMsV3g9B1rA",
+          "title": "Bohemian Rhapsody",
+          "artist": "Queen",
+          "album": "A Night at the Opera",
+          "duration_seconds": 355,
+          "current_position_seconds": 180,
+          "media_type": "TRACK",
+          "rating": "POSITIVE",
+          "app_name": "Streamify"
+        },
+        {
+          "id": "streamify:track:5QO5khJYVFrB0ONGoSujSS",
+          "title": "Another One Bites the Dust",
+          "artist": "Queen",
+          "album": "The Game",
+          "duration_seconds": 213,
+          "current_position_seconds": 0,
+          "media_type": "TRACK",
+          "rating": null,
+          "app_name": "Streamify"
+        }
+      ],
+      "current_playlist_index": 0
+    },
+    "Youtube Music": {
+      "app_name": "Youtube Music",
+      "current_media": {
+        "id": "yt:video:dQw4w9WgXcQ",
+        "title": "Rick Astley - Never Gonna Give You Up",
+        "artist": "Rick Astley",
+        "album": null,
+        "duration_seconds": 212,
+        "current_position_seconds": 45,
+        "media_type": "VIDEO",
+        "rating": "NEGATIVE",
+        "app_name": "Youtube Music"
+      },
+      "playback_state": "PLAYING",
+      "playlist": [
+        {
+          "id": "yt:video:dQw4w9WgXcQ",
+          "title": "Rick Astley - Never Gonna Give You Up",
+          "artist": "Rick Astley",
+          "album": null,
+          "duration_seconds": 212,
+          "current_position_seconds": 45,
+          "media_type": "VIDEO",
+          "rating": "NEGATIVE",
+          "app_name": "Youtube Music"
+        }
+      ],
+      "current_playlist_index": 0
+    }
+  },
+  "active_media_player": "Youtube Music"
+}

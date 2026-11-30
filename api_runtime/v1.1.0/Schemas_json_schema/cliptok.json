@@ -1,0 +1,1995 @@
+[
+  {
+    "name": "create_business_account",
+    "description": "Create a new Cliptok business account. Only the admin business account may create accounts.",
+    "parameters_json_schema": {
+      "description": "Request model for creating a business account.",
+      "type": "object",
+      "$defs": {
+        "Analytics": {
+          "description": "Base analytics model with common fields shared between DB and endpoint models.\n\nThis model defines the core structure for analytics data. DB models add\nstricter validation, while endpoint models use this base structure.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "total_likes": {
+              "description": "Total number of likes received across all published content for this account.",
+              "type": "integer",
+              "title": "Total Likes"
+            },
+            "total_views": {
+              "description": "Total number of views/impressions across all published content for this account.",
+              "type": "integer",
+              "title": "Total Views"
+            },
+            "engagement_rate": {
+              "description": "Engagement rate as a decimal value (e.g., 0.05 represents 5%). Calculated as (likes + comments + shares) / views.",
+              "type": "number",
+              "title": "Engagement Rate"
+            }
+          },
+          "required": [
+            "total_likes",
+            "total_views",
+            "engagement_rate"
+          ],
+          "title": "Analytics"
+        },
+        "BusinessAccountInputData": {
+          "description": "Partial business account fields accepted on create/update requests.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "username": {
+              "anyOf": [
+                {
+                  "maxLength": 24,
+                  "minLength": 4,
+                  "pattern": "^[a-zA-Z0-9._]+$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "The unique username for the Cliptok account.",
+              "title": "Username"
+            },
+            "display_name": {
+              "anyOf": [
+                {
+                  "maxLength": 30,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "The display name shown on the account profile.",
+              "title": "Display Name"
+            },
+            "profile": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Profile"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Profile information including bio, followers, and website."
+            },
+            "analytics": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Analytics"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Performance metrics and engagement data for the account."
+            },
+            "settings": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Settings"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Account configuration and privacy settings."
+            }
+          },
+          "title": "BusinessAccountInputData"
+        },
+        "LanguageCode": {
+          "description": "Supported language codes for Cliptok accounts.",
+          "type": "string",
+          "enum": [
+            "en",
+            "es",
+            "fr",
+            "de",
+            "it",
+            "pt",
+            "zh",
+            "ja",
+            "ko",
+            "ru"
+          ],
+          "title": "LanguageCode"
+        },
+        "Profile": {
+          "description": "User profile information including bio, follower counts, and website.\n\nShared between DB and endpoint models. Contains validation for bio content.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "bio": {
+              "anyOf": [
+                {
+                  "maxLength": 300,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "The account's bio/description text.",
+              "title": "Bio"
+            },
+            "followers_count": {
+              "description": "Number of followers for this account.",
+              "type": "integer",
+              "maximum": 8000000000,
+              "minimum": 0,
+              "title": "Followers Count"
+            },
+            "following_count": {
+              "description": "Number of accounts this user is following.",
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 0,
+              "title": "Following Count"
+            },
+            "website": {
+              "anyOf": [
+                {
+                  "format": "uri",
+                  "maxLength": 2083,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "The account's website URL if provided.",
+              "title": "Website"
+            }
+          },
+          "required": [
+            "followers_count",
+            "following_count"
+          ],
+          "title": "Profile"
+        },
+        "Settings": {
+          "description": "Account configuration and privacy settings.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "notifications_enabled": {
+              "description": "Whether push notifications are enabled for this account.",
+              "type": "boolean",
+              "title": "Notifications Enabled"
+            },
+            "ads_enabled": {
+              "description": "Whether advertisements are enabled for this account.",
+              "type": "boolean",
+              "title": "Ads Enabled"
+            },
+            "language": {
+              "$ref": "#/$defs/LanguageCode",
+              "description": "The primary language setting for the account interface."
+            }
+          },
+          "required": [
+            "notifications_enabled",
+            "ads_enabled",
+            "language"
+          ],
+          "title": "Settings"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "business_id": {
+          "description": "Business account id to delete.",
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "title": "Business Id"
+        },
+        "account_data": {
+          "$ref": "#/$defs/BusinessAccountInputData",
+          "description": "Account fields such as username, display_name, profile, analytics, and settings."
+        }
+      },
+      "required": [
+        "business_id",
+        "account_data"
+      ],
+      "title": "CreateBusinessAccountRequest"
+    },
+    "response_json_schema": {
+      "description": "Response model for creating a business account.",
+      "type": "object",
+      "$defs": {
+        "Analytics": {
+          "description": "Base analytics model with common fields shared between DB and endpoint models.\n\nThis model defines the core structure for analytics data. DB models add\nstricter validation, while endpoint models use this base structure.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "total_likes": {
+              "description": "Total number of likes received across all published content for this account.",
+              "type": "integer",
+              "title": "Total Likes"
+            },
+            "total_views": {
+              "description": "Total number of views/impressions across all published content for this account.",
+              "type": "integer",
+              "title": "Total Views"
+            },
+            "engagement_rate": {
+              "description": "Engagement rate as a decimal value (e.g., 0.05 represents 5%). Calculated as (likes + comments + shares) / views.",
+              "type": "number",
+              "title": "Engagement Rate"
+            }
+          },
+          "required": [
+            "total_likes",
+            "total_views",
+            "engagement_rate"
+          ],
+          "title": "Analytics"
+        },
+        "LanguageCode": {
+          "description": "Supported language codes for Cliptok accounts.",
+          "type": "string",
+          "enum": [
+            "en",
+            "es",
+            "fr",
+            "de",
+            "it",
+            "pt",
+            "zh",
+            "ja",
+            "ko",
+            "ru"
+          ],
+          "title": "LanguageCode"
+        },
+        "Profile": {
+          "description": "User profile information including bio, follower counts, and website.\n\nShared between DB and endpoint models. Contains validation for bio content.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "bio": {
+              "anyOf": [
+                {
+                  "maxLength": 300,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "The account's bio/description text.",
+              "title": "Bio"
+            },
+            "followers_count": {
+              "description": "Number of followers for this account.",
+              "type": "integer",
+              "maximum": 8000000000,
+              "minimum": 0,
+              "title": "Followers Count"
+            },
+            "following_count": {
+              "description": "Number of accounts this user is following.",
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 0,
+              "title": "Following Count"
+            },
+            "website": {
+              "anyOf": [
+                {
+                  "format": "uri",
+                  "maxLength": 2083,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "The account's website URL if provided.",
+              "title": "Website"
+            }
+          },
+          "required": [
+            "followers_count",
+            "following_count"
+          ],
+          "title": "Profile"
+        },
+        "Settings": {
+          "description": "Account configuration and privacy settings.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "notifications_enabled": {
+              "description": "Whether push notifications are enabled for this account.",
+              "type": "boolean",
+              "title": "Notifications Enabled"
+            },
+            "ads_enabled": {
+              "description": "Whether advertisements are enabled for this account.",
+              "type": "boolean",
+              "title": "Ads Enabled"
+            },
+            "language": {
+              "$ref": "#/$defs/LanguageCode",
+              "description": "The primary language setting for the account interface."
+            }
+          },
+          "required": [
+            "notifications_enabled",
+            "ads_enabled",
+            "language"
+          ],
+          "title": "Settings"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "username": {
+          "description": "The unique username for the Cliptok account.",
+          "type": "string",
+          "maxLength": 24,
+          "minLength": 4,
+          "pattern": "^[a-zA-Z0-9._]+$",
+          "title": "Username"
+        },
+        "display_name": {
+          "description": "The display name shown on the account profile.",
+          "type": "string",
+          "maxLength": 30,
+          "minLength": 1,
+          "title": "Display Name"
+        },
+        "profile": {
+          "$ref": "#/$defs/Profile",
+          "description": "Profile information including bio, followers, and website."
+        },
+        "analytics": {
+          "$ref": "#/$defs/Analytics",
+          "description": "Performance metrics and engagement data for the account."
+        },
+        "settings": {
+          "$ref": "#/$defs/Settings"
+        }
+      },
+      "required": [
+        "username",
+        "display_name",
+        "profile",
+        "analytics",
+        "settings"
+      ],
+      "title": "CreateBusinessAccountResponse"
+    }
+  },
+  {
+    "name": "delete_business_account",
+    "description": "Delete a Cliptok business account. The admin business account may delete any account except itself; account owners may delete their own account.",
+    "parameters_json_schema": {
+      "description": "Request model for deleting a business account.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "business_id": {
+          "description": "Business account id to delete.",
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "title": "Business Id"
+        }
+      },
+      "required": [
+        "business_id"
+      ],
+      "title": "DeleteBusinessAccountRequest"
+    },
+    "response_json_schema": {
+      "description": "Response model for deleting a business account.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "description": "HTTP status code (200 for success).",
+          "type": "integer",
+          "title": "Code"
+        },
+        "message": {
+          "description": "Status message confirming the account was deleted.",
+          "type": "string",
+          "title": "Message"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "title": "DeleteBusinessAccountResponse"
+    }
+  },
+  {
+    "name": "get_business_profile_data",
+    "description": "Get profile data of a Cliptok account, including analytics and insights. Note: For non admin users, only the user's own account is fully visible, all other accounts are visible with limited fields. If extra fields are requested, they will be omitted.",
+    "parameters_json_schema": {
+      "description": "Request model for getting business profile data.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "business_id": {
+          "description": "Application specific unique identifier for the Cliptok account.",
+          "type": "string",
+          "title": "Business Id"
+        },
+        "fields": {
+          "anyOf": [
+            {
+              "items": {
+                "description": "Field to include in the response.",
+                "type": "string",
+                "enum": [
+                  "username",
+                  "display_name",
+                  "profile",
+                  "analytics",
+                  "settings"
+                ]
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "List of requested fields to include in the response.",
+          "title": "Fields"
+        }
+      },
+      "required": [
+        "business_id"
+      ],
+      "title": "GetBusinessProfileDataRequest"
+    },
+    "response_json_schema": {
+      "description": "Response model for getting business profile data (profile payload in ``data``).",
+      "type": "object",
+      "$defs": {
+        "Analytics": {
+          "description": "Base analytics model with common fields shared between DB and endpoint models.\n\nThis model defines the core structure for analytics data. DB models add\nstricter validation, while endpoint models use this base structure.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "total_likes": {
+              "description": "Total number of likes received across all published content for this account.",
+              "type": "integer",
+              "title": "Total Likes"
+            },
+            "total_views": {
+              "description": "Total number of views/impressions across all published content for this account.",
+              "type": "integer",
+              "title": "Total Views"
+            },
+            "engagement_rate": {
+              "description": "Engagement rate as a decimal value (e.g., 0.05 represents 5%). Calculated as (likes + comments + shares) / views.",
+              "type": "number",
+              "title": "Engagement Rate"
+            }
+          },
+          "required": [
+            "total_likes",
+            "total_views",
+            "engagement_rate"
+          ],
+          "title": "Analytics"
+        },
+        "GetBusinessProfileDataResponseData": {
+          "description": "Data model for get business profile response (field-filtered subset of business account).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "username": {
+              "anyOf": [
+                {
+                  "maxLength": 24,
+                  "minLength": 4,
+                  "pattern": "^[a-zA-Z0-9._]+$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "The unique username for the Cliptok account.",
+              "title": "Username"
+            },
+            "display_name": {
+              "anyOf": [
+                {
+                  "maxLength": 30,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "The display name shown on the account profile.",
+              "title": "Display Name"
+            },
+            "profile": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Profile"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Profile information including bio, followers, and website."
+            },
+            "analytics": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Analytics"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Performance metrics and engagement data for the account."
+            },
+            "settings": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Settings"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Account configuration and privacy settings."
+            }
+          },
+          "title": "GetBusinessProfileDataResponseData"
+        },
+        "LanguageCode": {
+          "description": "Supported language codes for Cliptok accounts.",
+          "type": "string",
+          "enum": [
+            "en",
+            "es",
+            "fr",
+            "de",
+            "it",
+            "pt",
+            "zh",
+            "ja",
+            "ko",
+            "ru"
+          ],
+          "title": "LanguageCode"
+        },
+        "Profile": {
+          "description": "User profile information including bio, follower counts, and website.\n\nShared between DB and endpoint models. Contains validation for bio content.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "bio": {
+              "anyOf": [
+                {
+                  "maxLength": 300,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "The account's bio/description text.",
+              "title": "Bio"
+            },
+            "followers_count": {
+              "description": "Number of followers for this account.",
+              "type": "integer",
+              "maximum": 8000000000,
+              "minimum": 0,
+              "title": "Followers Count"
+            },
+            "following_count": {
+              "description": "Number of accounts this user is following.",
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 0,
+              "title": "Following Count"
+            },
+            "website": {
+              "anyOf": [
+                {
+                  "format": "uri",
+                  "maxLength": 2083,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "The account's website URL if provided.",
+              "title": "Website"
+            }
+          },
+          "required": [
+            "followers_count",
+            "following_count"
+          ],
+          "title": "Profile"
+        },
+        "Settings": {
+          "description": "Account configuration and privacy settings.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "notifications_enabled": {
+              "description": "Whether push notifications are enabled for this account.",
+              "type": "boolean",
+              "title": "Notifications Enabled"
+            },
+            "ads_enabled": {
+              "description": "Whether advertisements are enabled for this account.",
+              "type": "boolean",
+              "title": "Ads Enabled"
+            },
+            "language": {
+              "$ref": "#/$defs/LanguageCode",
+              "description": "The primary language setting for the account interface."
+            }
+          },
+          "required": [
+            "notifications_enabled",
+            "ads_enabled",
+            "language"
+          ],
+          "title": "Settings"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "description": "HTTP status code (200 for success)",
+          "type": "integer",
+          "title": "Code"
+        },
+        "message": {
+          "description": "Status message",
+          "type": "string",
+          "title": "Message"
+        },
+        "data": {
+          "$ref": "#/$defs/GetBusinessProfileDataResponseData",
+          "description": "Endpoint-specific payload"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data"
+      ],
+      "title": "GetBusinessProfileDataResponse"
+    }
+  },
+  {
+    "name": "get_business_publish_status",
+    "description": "Get the publishing status of a Cliptok video or photo post.\n\nThis endpoint allows you to check the current status of a post publishing task,\nincluding whether it has completed successfully or is still in progress.",
+    "parameters_json_schema": {
+      "description": "Request model for getting business publish status.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "business_id": {
+          "description": "Application specific unique identifier for the Cliptok account.",
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "title": "Business Id"
+        },
+        "publish_id": {
+          "description": "Unique identifier for a post publishing task.",
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "title": "Publish Id"
+        }
+      },
+      "required": [
+        "business_id",
+        "publish_id"
+      ],
+      "title": "GetBusinessPublishStatusRequest"
+    },
+    "response_json_schema": {
+      "description": "Response model for getting business publish status.",
+      "type": "object",
+      "$defs": {
+        "GetBusinessPublishStatusData": {
+          "description": "Data model for get business publish status response.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "status": {
+              "description": "Current status of the publishing task. Valid values: DRAFT, PUBLISH_COMPLETE, PUBLISH_FAILED, PUBLISH_PENDING",
+              "type": "string",
+              "enum": [
+                "PUBLISH_COMPLETE",
+                "PUBLISH_PENDING",
+                "PUBLISH_FAILED",
+                "DRAFT"
+              ],
+              "title": "Status"
+            },
+            "post_ids": {
+              "description": "List of IDs for the published posts",
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "title": "Post Ids"
+            }
+          },
+          "required": [
+            "status",
+            "post_ids"
+          ],
+          "title": "GetBusinessPublishStatusData"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "description": "HTTP status code (200 for success)",
+          "type": "integer",
+          "title": "Code"
+        },
+        "message": {
+          "description": "Status message",
+          "type": "string",
+          "title": "Message"
+        },
+        "data": {
+          "$ref": "#/$defs/GetBusinessPublishStatusData",
+          "description": "Endpoint-specific payload"
+        },
+        "request_id": {
+          "description": "Unique identifier for the request",
+          "type": "string",
+          "title": "Request Id"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "request_id"
+      ],
+      "title": "GetBusinessPublishStatusResponse"
+    }
+  },
+  {
+    "name": "get_current_business_account",
+    "description": "Get the currently authenticated Cliptok business account.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "response_json_schema": {
+      "description": "Response model for getting the current business account.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "business_id": {
+          "description": "The authenticated business account id.",
+          "type": "string",
+          "title": "Business Id"
+        },
+        "username": {
+          "description": "The username of the authenticated business account.",
+          "type": "string",
+          "title": "Username"
+        },
+        "display_name": {
+          "description": "The display name of the authenticated business account.",
+          "type": "string",
+          "title": "Display Name"
+        }
+      },
+      "required": [
+        "business_id",
+        "username",
+        "display_name"
+      ],
+      "title": "GetCurrentBusinessAccountResponse"
+    }
+  },
+  {
+    "name": "list_business_accounts",
+    "description": "List and search all available Cliptok business accounts. This method allows you to discover business_id values that can be used with other Cliptok API methods. Note: For non admin users, only the user's own account is fully visible, all other accounts are visible with limited fields. If extra fields are requested, they will be omitted.",
+    "parameters_json_schema": {
+      "description": "Request model for listing business accounts.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "search_query": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional search query to filter accounts by username, display_name, or bio. Case-insensitive partial matching.",
+          "title": "Search Query"
+        },
+        "fields": {
+          "anyOf": [
+            {
+              "items": {
+                "description": "Field to include in the response.",
+                "type": "string",
+                "enum": [
+                  "business_id",
+                  "username",
+                  "display_name",
+                  "profile",
+                  "analytics",
+                  "settings"
+                ]
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "List of fields to include in the response. If omitted, defaults to all available fields (business_id, username, display_name, profile, analytics, settings), when fields is omitted. Must be one of the available fields: analytics (includes total_likes, total_views, engagement_rate if available), business_id (always included), display_name, profile (includes bio, followers_count, following_count, website if available), settings (includes notifications_enabled, ads_enabled, language if available), username",
+          "title": "Fields"
+        },
+        "limit": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 50,
+          "description": "Maximum number of accounts to return. Defaults to 50, must be between 1 and 100.",
+          "title": "Limit"
+        },
+        "offset": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 0,
+          "description": "Number of accounts to skip for pagination. Defaults to 0. Must be non-negative.",
+          "title": "Offset"
+        }
+      },
+      "title": "ListBusinessAccountsRequest"
+    },
+    "response_json_schema": {
+      "description": "Response model for listing business accounts.",
+      "type": "object",
+      "$defs": {
+        "Analytics": {
+          "description": "Base analytics model with common fields shared between DB and endpoint models.\n\nThis model defines the core structure for analytics data. DB models add\nstricter validation, while endpoint models use this base structure.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "total_likes": {
+              "description": "Total number of likes received across all published content for this account.",
+              "type": "integer",
+              "title": "Total Likes"
+            },
+            "total_views": {
+              "description": "Total number of views/impressions across all published content for this account.",
+              "type": "integer",
+              "title": "Total Views"
+            },
+            "engagement_rate": {
+              "description": "Engagement rate as a decimal value (e.g., 0.05 represents 5%). Calculated as (likes + comments + shares) / views.",
+              "type": "number",
+              "title": "Engagement Rate"
+            }
+          },
+          "required": [
+            "total_likes",
+            "total_views",
+            "engagement_rate"
+          ],
+          "title": "Analytics"
+        },
+        "BusinessAccountListItem": {
+          "description": "Business account row for list response; includes ``business_id`` plus shared account fields.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "username": {
+              "anyOf": [
+                {
+                  "maxLength": 24,
+                  "minLength": 4,
+                  "pattern": "^[a-zA-Z0-9._]+$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "The unique username for the Cliptok account.",
+              "title": "Username"
+            },
+            "display_name": {
+              "anyOf": [
+                {
+                  "maxLength": 30,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "The display name shown on the account profile.",
+              "title": "Display Name"
+            },
+            "profile": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Profile"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Profile information including bio, followers, and website."
+            },
+            "analytics": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Analytics"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Performance metrics and engagement data for the account."
+            },
+            "settings": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Settings"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Account configuration and privacy settings."
+            },
+            "business_id": {
+              "description": "Application-specific unique identifier for the account.",
+              "type": "string",
+              "title": "Business Id"
+            }
+          },
+          "required": [
+            "business_id"
+          ],
+          "title": "BusinessAccountListItem"
+        },
+        "LanguageCode": {
+          "description": "Supported language codes for Cliptok accounts.",
+          "type": "string",
+          "enum": [
+            "en",
+            "es",
+            "fr",
+            "de",
+            "it",
+            "pt",
+            "zh",
+            "ja",
+            "ko",
+            "ru"
+          ],
+          "title": "LanguageCode"
+        },
+        "ListBusinessAccountsResponseData": {
+          "description": "Data model for list business accounts response.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "accounts": {
+              "description": "List of business accounts matching the criteria",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/BusinessAccountListItem"
+              },
+              "title": "Accounts"
+            },
+            "total_count": {
+              "description": "Total number of accounts available (before pagination)",
+              "type": "integer",
+              "title": "Total Count"
+            },
+            "returned_count": {
+              "description": "Number of accounts returned in this response",
+              "type": "integer",
+              "title": "Returned Count"
+            },
+            "has_more": {
+              "description": "Whether there are more accounts available for pagination",
+              "type": "boolean",
+              "title": "Has More"
+            },
+            "pagination": {
+              "$ref": "#/$defs/PaginationInfo",
+              "description": "Pagination information"
+            }
+          },
+          "required": [
+            "accounts",
+            "total_count",
+            "returned_count",
+            "has_more",
+            "pagination"
+          ],
+          "title": "ListBusinessAccountsResponseData"
+        },
+        "PaginationInfo": {
+          "description": "Pagination information model.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "limit": {
+              "description": "The limit used for this request",
+              "type": "integer",
+              "title": "Limit"
+            },
+            "offset": {
+              "description": "The offset used for this request",
+              "type": "integer",
+              "title": "Offset"
+            },
+            "next_offset": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "The offset to use for the next page, or None if no more pages",
+              "title": "Next Offset"
+            }
+          },
+          "required": [
+            "limit",
+            "offset"
+          ],
+          "title": "PaginationInfo"
+        },
+        "Profile": {
+          "description": "User profile information including bio, follower counts, and website.\n\nShared between DB and endpoint models. Contains validation for bio content.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "bio": {
+              "anyOf": [
+                {
+                  "maxLength": 300,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "The account's bio/description text.",
+              "title": "Bio"
+            },
+            "followers_count": {
+              "description": "Number of followers for this account.",
+              "type": "integer",
+              "maximum": 8000000000,
+              "minimum": 0,
+              "title": "Followers Count"
+            },
+            "following_count": {
+              "description": "Number of accounts this user is following.",
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 0,
+              "title": "Following Count"
+            },
+            "website": {
+              "anyOf": [
+                {
+                  "format": "uri",
+                  "maxLength": 2083,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "The account's website URL if provided.",
+              "title": "Website"
+            }
+          },
+          "required": [
+            "followers_count",
+            "following_count"
+          ],
+          "title": "Profile"
+        },
+        "Settings": {
+          "description": "Account configuration and privacy settings.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "notifications_enabled": {
+              "description": "Whether push notifications are enabled for this account.",
+              "type": "boolean",
+              "title": "Notifications Enabled"
+            },
+            "ads_enabled": {
+              "description": "Whether advertisements are enabled for this account.",
+              "type": "boolean",
+              "title": "Ads Enabled"
+            },
+            "language": {
+              "$ref": "#/$defs/LanguageCode",
+              "description": "The primary language setting for the account interface."
+            }
+          },
+          "required": [
+            "notifications_enabled",
+            "ads_enabled",
+            "language"
+          ],
+          "title": "Settings"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "description": "HTTP status code (200 for success)",
+          "type": "integer",
+          "title": "Code"
+        },
+        "message": {
+          "description": "Status message",
+          "type": "string",
+          "title": "Message"
+        },
+        "data": {
+          "$ref": "#/$defs/ListBusinessAccountsResponseData",
+          "description": "Endpoint-specific payload"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data"
+      ],
+      "title": "ListBusinessAccountsResponse"
+    }
+  },
+  {
+    "name": "publish_business_video",
+    "description": "Publish a public video post to a Cliptok account.\n\nThis endpoint allows you to upload and publish a video to your Cliptok account with various\ncustomization options for the post's visibility and interaction settings.",
+    "parameters_json_schema": {
+      "description": "Request model for publishing a business video.",
+      "type": "object",
+      "$defs": {
+        "PostInfo": {
+          "description": "Pydantic model for post_info validation in video publish endpoint.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "description": "Title of the video",
+              "type": "string",
+              "minLength": 1,
+              "title": "Title"
+            },
+            "description": {
+              "description": "Description of the video",
+              "type": "string",
+              "title": "Description"
+            },
+            "tags": {
+              "description": "List of tags for the video",
+              "type": "array",
+              "items": {
+                "description": "Tag for the video.",
+                "type": "string"
+              },
+              "title": "Tags"
+            },
+            "thumbnail_url": {
+              "description": "URL of the thumbnail for the video",
+              "type": "string",
+              "minLength": 1,
+              "title": "Thumbnail Url"
+            },
+            "thumbnail_offset": {
+              "description": "Time offset in seconds for video thumbnail",
+              "type": "integer",
+              "minimum": 0,
+              "title": "Thumbnail Offset"
+            },
+            "is_ai_generated": {
+              "description": "Whether the content is AI-generated",
+              "type": "boolean",
+              "title": "Is Ai Generated"
+            }
+          },
+          "required": [
+            "title",
+            "description",
+            "tags",
+            "thumbnail_url",
+            "thumbnail_offset",
+            "is_ai_generated"
+          ],
+          "title": "PostInfo"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "business_id": {
+          "description": "Application specific unique identifier for the Cliptok account. Must be a non-empty string (min_length=1) with alphanumeric, underscores, and hyphens only.",
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "title": "Business Id"
+        },
+        "video_url": {
+          "description": "URL of the video to be published.",
+          "type": "string",
+          "title": "Video Url"
+        },
+        "post_info": {
+          "$ref": "#/$defs/PostInfo",
+          "description": "Additional information about the post."
+        },
+        "caption": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Caption text for the video.",
+          "title": "Caption"
+        },
+        "is_brand_organic": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": false,
+          "description": "Whether the post is organic branded content",
+          "title": "Is Brand Organic"
+        },
+        "is_branded_content": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": false,
+          "description": "Whether the post is branded content",
+          "title": "Is Branded Content"
+        },
+        "disable_comment": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": false,
+          "description": "Whether to disable comments",
+          "title": "Disable Comment"
+        },
+        "disable_duet": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": false,
+          "description": "Whether to disable duet feature",
+          "title": "Disable Duet"
+        },
+        "disable_stitch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": false,
+          "description": "Whether to disable stitch feature",
+          "title": "Disable Stitch"
+        },
+        "upload_to_draft": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": false,
+          "description": "Whether to save as draft instead of publishing",
+          "title": "Upload To Draft"
+        }
+      },
+      "required": [
+        "business_id",
+        "video_url",
+        "post_info"
+      ],
+      "title": "PublishBusinessVideoRequest"
+    },
+    "response_json_schema": {
+      "description": "Response model for publishing a business video.",
+      "type": "object",
+      "$defs": {
+        "PublishBusinessVideoData": {
+          "description": "Data model for publish business video response.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "description": "Title of the video",
+              "type": "string",
+              "minLength": 1,
+              "title": "Title"
+            },
+            "description": {
+              "description": "Description of the video",
+              "type": "string",
+              "title": "Description"
+            },
+            "tags": {
+              "description": "List of tags for the video",
+              "type": "array",
+              "items": {
+                "description": "Tag for the video.",
+                "type": "string"
+              },
+              "title": "Tags"
+            },
+            "thumbnail_url": {
+              "description": "URL of the thumbnail for the video",
+              "type": "string",
+              "minLength": 1,
+              "title": "Thumbnail Url"
+            },
+            "thumbnail_offset": {
+              "description": "Time offset in seconds for video thumbnail",
+              "type": "integer",
+              "minimum": 0,
+              "title": "Thumbnail Offset"
+            },
+            "is_ai_generated": {
+              "description": "Whether the content is AI-generated",
+              "type": "boolean",
+              "title": "Is Ai Generated"
+            },
+            "publish_id": {
+              "description": "Unique identifier for the publish task",
+              "type": "string",
+              "title": "Publish Id"
+            },
+            "post_id": {
+              "description": "Unique identifier for the video post",
+              "type": "string",
+              "title": "Post Id"
+            },
+            "share_id": {
+              "description": "Unique identifier for the published video",
+              "type": "string",
+              "title": "Share Id"
+            },
+            "caption": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Caption text",
+              "title": "Caption"
+            },
+            "is_brand_organic": {
+              "description": "Whether organic branded content",
+              "type": "boolean",
+              "title": "Is Brand Organic"
+            },
+            "is_branded_content": {
+              "description": "Whether branded content",
+              "type": "boolean",
+              "title": "Is Branded Content"
+            },
+            "disable_comment": {
+              "description": "Whether comments disabled",
+              "type": "boolean",
+              "title": "Disable Comment"
+            },
+            "disable_duet": {
+              "description": "Whether duet disabled",
+              "type": "boolean",
+              "title": "Disable Duet"
+            },
+            "disable_stitch": {
+              "description": "Whether stitch disabled",
+              "type": "boolean",
+              "title": "Disable Stitch"
+            },
+            "upload_to_draft": {
+              "description": "Whether saved as draft",
+              "type": "boolean",
+              "title": "Upload To Draft"
+            }
+          },
+          "required": [
+            "title",
+            "description",
+            "tags",
+            "thumbnail_url",
+            "thumbnail_offset",
+            "is_ai_generated",
+            "publish_id",
+            "post_id",
+            "share_id",
+            "is_brand_organic",
+            "is_branded_content",
+            "disable_comment",
+            "disable_duet",
+            "disable_stitch",
+            "upload_to_draft"
+          ],
+          "title": "PublishBusinessVideoData"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "description": "HTTP status code (200 for success)",
+          "type": "integer",
+          "title": "Code"
+        },
+        "message": {
+          "description": "Status message",
+          "type": "string",
+          "title": "Message"
+        },
+        "data": {
+          "$ref": "#/$defs/PublishBusinessVideoData",
+          "description": "Endpoint-specific payload"
+        },
+        "request_id": {
+          "description": "Unique identifier for the request",
+          "type": "string",
+          "title": "Request Id"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "data",
+        "request_id"
+      ],
+      "title": "PublishBusinessVideoResponse"
+    }
+  },
+  {
+    "name": "update_business_account",
+    "description": "Update a Cliptok business account. The admin business account may update any account including analytics; account owners may update their own username, display_name, profile (bio, website), and settings.",
+    "parameters_json_schema": {
+      "description": "Request model for updating a business account.",
+      "type": "object",
+      "$defs": {
+        "Analytics": {
+          "description": "Base analytics model with common fields shared between DB and endpoint models.\n\nThis model defines the core structure for analytics data. DB models add\nstricter validation, while endpoint models use this base structure.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "total_likes": {
+              "description": "Total number of likes received across all published content for this account.",
+              "type": "integer",
+              "title": "Total Likes"
+            },
+            "total_views": {
+              "description": "Total number of views/impressions across all published content for this account.",
+              "type": "integer",
+              "title": "Total Views"
+            },
+            "engagement_rate": {
+              "description": "Engagement rate as a decimal value (e.g., 0.05 represents 5%). Calculated as (likes + comments + shares) / views.",
+              "type": "number",
+              "title": "Engagement Rate"
+            }
+          },
+          "required": [
+            "total_likes",
+            "total_views",
+            "engagement_rate"
+          ],
+          "title": "Analytics"
+        },
+        "BusinessAccountInputData": {
+          "description": "Partial business account fields accepted on create/update requests.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "username": {
+              "anyOf": [
+                {
+                  "maxLength": 24,
+                  "minLength": 4,
+                  "pattern": "^[a-zA-Z0-9._]+$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "The unique username for the Cliptok account.",
+              "title": "Username"
+            },
+            "display_name": {
+              "anyOf": [
+                {
+                  "maxLength": 30,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "The display name shown on the account profile.",
+              "title": "Display Name"
+            },
+            "profile": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Profile"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Profile information including bio, followers, and website."
+            },
+            "analytics": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Analytics"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Performance metrics and engagement data for the account."
+            },
+            "settings": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Settings"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Account configuration and privacy settings."
+            }
+          },
+          "title": "BusinessAccountInputData"
+        },
+        "LanguageCode": {
+          "description": "Supported language codes for Cliptok accounts.",
+          "type": "string",
+          "enum": [
+            "en",
+            "es",
+            "fr",
+            "de",
+            "it",
+            "pt",
+            "zh",
+            "ja",
+            "ko",
+            "ru"
+          ],
+          "title": "LanguageCode"
+        },
+        "Profile": {
+          "description": "User profile information including bio, follower counts, and website.\n\nShared between DB and endpoint models. Contains validation for bio content.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "bio": {
+              "anyOf": [
+                {
+                  "maxLength": 300,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "The account's bio/description text.",
+              "title": "Bio"
+            },
+            "followers_count": {
+              "description": "Number of followers for this account.",
+              "type": "integer",
+              "maximum": 8000000000,
+              "minimum": 0,
+              "title": "Followers Count"
+            },
+            "following_count": {
+              "description": "Number of accounts this user is following.",
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 0,
+              "title": "Following Count"
+            },
+            "website": {
+              "anyOf": [
+                {
+                  "format": "uri",
+                  "maxLength": 2083,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "The account's website URL if provided.",
+              "title": "Website"
+            }
+          },
+          "required": [
+            "followers_count",
+            "following_count"
+          ],
+          "title": "Profile"
+        },
+        "Settings": {
+          "description": "Account configuration and privacy settings.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "notifications_enabled": {
+              "description": "Whether push notifications are enabled for this account.",
+              "type": "boolean",
+              "title": "Notifications Enabled"
+            },
+            "ads_enabled": {
+              "description": "Whether advertisements are enabled for this account.",
+              "type": "boolean",
+              "title": "Ads Enabled"
+            },
+            "language": {
+              "$ref": "#/$defs/LanguageCode",
+              "description": "The primary language setting for the account interface."
+            }
+          },
+          "required": [
+            "notifications_enabled",
+            "ads_enabled",
+            "language"
+          ],
+          "title": "Settings"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "business_id": {
+          "description": "Business account id to delete.",
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "title": "Business Id"
+        },
+        "account_data": {
+          "$ref": "#/$defs/BusinessAccountInputData",
+          "description": "Account fields such as username, display_name, profile, analytics, and settings."
+        }
+      },
+      "required": [
+        "business_id",
+        "account_data"
+      ],
+      "title": "UpdateBusinessAccountRequest"
+    },
+    "response_json_schema": {
+      "description": "Response model for updating a business account.",
+      "type": "object",
+      "$defs": {
+        "Analytics": {
+          "description": "Base analytics model with common fields shared between DB and endpoint models.\n\nThis model defines the core structure for analytics data. DB models add\nstricter validation, while endpoint models use this base structure.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "total_likes": {
+              "description": "Total number of likes received across all published content for this account.",
+              "type": "integer",
+              "title": "Total Likes"
+            },
+            "total_views": {
+              "description": "Total number of views/impressions across all published content for this account.",
+              "type": "integer",
+              "title": "Total Views"
+            },
+            "engagement_rate": {
+              "description": "Engagement rate as a decimal value (e.g., 0.05 represents 5%). Calculated as (likes + comments + shares) / views.",
+              "type": "number",
+              "title": "Engagement Rate"
+            }
+          },
+          "required": [
+            "total_likes",
+            "total_views",
+            "engagement_rate"
+          ],
+          "title": "Analytics"
+        },
+        "LanguageCode": {
+          "description": "Supported language codes for Cliptok accounts.",
+          "type": "string",
+          "enum": [
+            "en",
+            "es",
+            "fr",
+            "de",
+            "it",
+            "pt",
+            "zh",
+            "ja",
+            "ko",
+            "ru"
+          ],
+          "title": "LanguageCode"
+        },
+        "Profile": {
+          "description": "User profile information including bio, follower counts, and website.\n\nShared between DB and endpoint models. Contains validation for bio content.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "bio": {
+              "anyOf": [
+                {
+                  "maxLength": 300,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "The account's bio/description text.",
+              "title": "Bio"
+            },
+            "followers_count": {
+              "description": "Number of followers for this account.",
+              "type": "integer",
+              "maximum": 8000000000,
+              "minimum": 0,
+              "title": "Followers Count"
+            },
+            "following_count": {
+              "description": "Number of accounts this user is following.",
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 0,
+              "title": "Following Count"
+            },
+            "website": {
+              "anyOf": [
+                {
+                  "format": "uri",
+                  "maxLength": 2083,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "The account's website URL if provided.",
+              "title": "Website"
+            }
+          },
+          "required": [
+            "followers_count",
+            "following_count"
+          ],
+          "title": "Profile"
+        },
+        "Settings": {
+          "description": "Account configuration and privacy settings.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "notifications_enabled": {
+              "description": "Whether push notifications are enabled for this account.",
+              "type": "boolean",
+              "title": "Notifications Enabled"
+            },
+            "ads_enabled": {
+              "description": "Whether advertisements are enabled for this account.",
+              "type": "boolean",
+              "title": "Ads Enabled"
+            },
+            "language": {
+              "$ref": "#/$defs/LanguageCode",
+              "description": "The primary language setting for the account interface."
+            }
+          },
+          "required": [
+            "notifications_enabled",
+            "ads_enabled",
+            "language"
+          ],
+          "title": "Settings"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "username": {
+          "description": "The unique username for the Cliptok account.",
+          "type": "string",
+          "maxLength": 24,
+          "minLength": 4,
+          "pattern": "^[a-zA-Z0-9._]+$",
+          "title": "Username"
+        },
+        "display_name": {
+          "description": "The display name shown on the account profile.",
+          "type": "string",
+          "maxLength": 30,
+          "minLength": 1,
+          "title": "Display Name"
+        },
+        "profile": {
+          "$ref": "#/$defs/Profile",
+          "description": "Profile information including bio, followers, and website."
+        },
+        "analytics": {
+          "$ref": "#/$defs/Analytics",
+          "description": "Performance metrics and engagement data for the account."
+        },
+        "settings": {
+          "$ref": "#/$defs/Settings"
+        }
+      },
+      "required": [
+        "username",
+        "display_name",
+        "profile",
+        "analytics",
+        "settings"
+      ],
+      "title": "UpdateBusinessAccountResponse"
+    }
+  }
+]

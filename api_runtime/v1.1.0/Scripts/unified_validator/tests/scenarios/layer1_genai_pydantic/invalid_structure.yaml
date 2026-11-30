@@ -1,0 +1,169 @@
+# =============================================================================
+# Layer 1: GenAI Pydantic - Invalid Structure
+# =============================================================================
+#
+# Structural errors in schema definition that GenAI will reject.
+# =============================================================================
+
+scenarios:
+
+- id: l1_invalid_missing_name_field
+  layer: 1
+  layer_name: genai_pydantic
+  rule_id: GENAI001
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    Function declarations must have a 'name' field.
+    This is a required field in GenAI's FunctionDeclaration model.
+  focus: |
+    Tests that missing 'name' field triggers validation error.
+  schema:
+    description: A function without a name
+    parameters:
+      type: object
+      properties:
+        param1:
+          type: string
+          description: A parameter
+      required: []
+  expected_result: fail
+  expected_errors:
+    - rule_id: GENAI001
+      message_contains: Field required
+
+- id: l1_invalid_wrong_parameters_type
+  layer: 1
+  layer_name: genai_pydantic
+  rule_id: GENAI001
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    The 'parameters' field must be an object/dict, not an array or primitive.
+    GenAI expects parameters to be a Schema object.
+  focus: |
+    Tests that non-object parameters value is rejected.
+  schema:
+    name: invalid_params
+    description: Function with invalid parameters structure
+    parameters:
+      - param1
+      - param2
+  expected_result: fail
+  expected_errors:
+    - rule_id: GENAI001
+      message_contains: validation error
+
+- id: l1_invalid_parameters_as_string
+  layer: 1
+  layer_name: genai_pydantic
+  rule_id: GENAI001
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    Parameters cannot be a string.
+  schema:
+    name: invalid_params
+    description: Function with string parameters
+    parameters: "not an object"
+  expected_result: fail
+  expected_errors:
+    - rule_id: GENAI001
+      message_contains: validation error
+
+- id: l1_invalid_empty_name
+  layer: 1
+  layer_name: genai_pydantic
+  rule_id: GENAI001
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Empty function name is not allowed.
+  schema:
+    name: ""
+    description: Function with empty name
+    parameters:
+      type: object
+      properties: {}
+      required: []
+  expected_result: fail
+  expected_errors:
+    - rule_id: GENAI001
+      message_contains: validation error
+
+- id: l1_invalid_missing_type_in_property
+  layer: 1
+  layer_name: genai_pydantic
+  rule_id: GENAI001
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Properties should have a type field.
+  schema:
+    name: test_function
+    description: Test function
+    parameters:
+      type: object
+      properties:
+        param1:
+          description: Missing type
+      required: []
+  expected_result: fail
+  expected_errors:
+    - rule_id: GENAI001
+      message_contains: validation error
+
+- id: l1_invalid_wrong_type_value
+  layer: 1
+  layer_name: genai_pydantic
+  rule_id: GENAI001
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Invalid type value that GenAI doesn't recognize.
+  schema:
+    name: test_function
+    description: Test function
+    parameters:
+      type: object
+      properties:
+        param1:
+          type: invalid_type
+          description: Parameter with invalid type
+      required: []
+  expected_result: fail
+  expected_errors:
+    - rule_id: GENAI001
+      message_contains: validation error
+
+- id: l1_invalid_array_missing_items
+  layer: 1
+  layer_name: genai_pydantic
+  rule_id: GENAI001
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Array type should have items definition.
+  schema:
+    name: test_function
+    description: Test function
+    parameters:
+      type: object
+      properties:
+        list_param:
+          type: array
+          description: Array without items
+      required: []
+  expected_result: fail
+  expected_errors:
+    - rule_id: GENAI001
+      message_contains: validation error
+
+

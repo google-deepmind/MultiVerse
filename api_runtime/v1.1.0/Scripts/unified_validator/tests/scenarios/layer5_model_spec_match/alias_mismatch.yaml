@@ -1,0 +1,951 @@
+# =============================================================================
+# Layer 5: Model-Spec Match - ALIAS_MISMATCH Scenarios
+# =============================================================================
+#
+# Tests for property name/alias mismatches between Pydantic models and specs.
+#
+# Pydantic alias mechanisms:
+# - Field(alias="camelCase") - Single alias
+# - Field(validation_alias="input_name") - Alias for validation only
+# - Field(serialization_alias="output_name") - Alias for serialization only
+# - model_config = ConfigDict(alias_generator=to_camel) - Auto-generate aliases
+# - model_config = ConfigDict(populate_by_name=True) - Allow both names
+#
+# Common patterns:
+# - API uses camelCase, Python uses snake_case
+# - API uses abbreviations, model uses full names
+# - API uses legacy names, model uses modern names
+#
+# Impact of mismatches:
+# - Wrong alias: Data not mapped correctly (None values or errors)
+# - Missing alias: Model expects different key than API provides
+# - Extra alias: Confusing API contract
+# =============================================================================
+
+scenarios:
+
+# =============================================================================
+# TEST FILE MATCHING SCENARIOS
+# =============================================================================
+# These scenarios match the test functions in test_alias_mismatch.py
+
+- id: l5_alias_mismatch_wrong_alias
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: ALIAS_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Model uses alias that doesn't match spec property name.
+  focus: |
+    Model: user_name with alias="userName"
+    Spec: user_name (snake_case)
+    
+    Alias doesn't match spec property name.
+  service: test_service
+  function_name: get_user
+  model_type: input
+  model_definition: |
+    class UserInput(BaseModel):
+        user_name: str = Field(alias="userName")  # Alias: userName
+  spec_schema:
+    name: get_user
+    description: Get user
+    parameters:
+      type: object
+      properties:
+        user_name:
+          type: string
+      required:
+        - user_name
+  expected_result: fail
+  expected_issues:
+    - issue_type: ALIAS_MISMATCH
+      property_path: user_name
+      message_contains: alias mismatch
+
+- id: l5_alias_mismatch_camel_to_snake
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: ALIAS_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Common case: Model uses camelCase alias but spec uses snake_case.
+  focus: |
+    Model: message_id with alias="messageId", thread_id with alias="threadId"
+    Spec: message_id, thread_id (snake_case)
+  service: test_service
+  function_name: get_message
+  model_type: input
+  model_definition: |
+    class MessageInput(BaseModel):
+        message_id: str = Field(alias="messageId")
+        thread_id: str = Field(alias="threadId")
+  spec_schema:
+    name: get_message
+    description: Get message
+    parameters:
+      type: object
+      properties:
+        message_id:
+          type: string
+        thread_id:
+          type: string
+      required:
+        - message_id
+  expected_result: fail
+  expected_issues:
+    - issue_type: ALIAS_MISMATCH
+      property_path: message_id
+    - issue_type: ALIAS_MISMATCH
+      property_path: thread_id
+
+- id: l5_alias_mismatch_spec_uses_different_name
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: EXTRA_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Spec uses entirely different name than model's field or alias.
+  focus: |
+    Model: is_enabled with alias="enabled"
+    Spec: active (completely different name)
+    
+    Results in EXTRA_PROPERTY + MISSING_PROPERTY.
+  service: test_service
+  function_name: update_config
+  model_type: input
+  model_definition: |
+    class ConfigInput(BaseModel):
+        is_enabled: bool = Field(alias="enabled")
+  spec_schema:
+    name: update_config
+    description: Update config
+    parameters:
+      type: object
+      properties:
+        active:
+          type: boolean
+      required:
+        - active
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: active
+
+- id: l5_alias_correct_match
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: null
+  severity: null
+  test_type: positive
+  is_included: true
+  confidence: 100
+  description: |
+    Positive case: Alias correctly matches spec property name.
+  focus: |
+    Model: item_id with alias="itemId"
+    Spec: itemId
+    
+    Alias matches spec - no error.
+  service: test_service
+  function_name: get_item
+  model_type: input
+  model_definition: |
+    class ItemInput(BaseModel):
+        item_id: str = Field(alias="itemId")
+  spec_schema:
+    name: get_item
+    description: Get item
+    parameters:
+      type: object
+      properties:
+        itemId:
+          type: string
+      required:
+        - itemId
+  expected_result: pass
+  expected_issues: []
+
+- id: l5_alias_mismatch_nested_field
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: ALIAS_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Alias mismatch in nested object field.
+  focus: |
+    Nested model: postal_code with alias="postalCode"
+    Spec: postal_code (snake_case)
+  service: test_service
+  function_name: create_contact
+  model_type: input
+  model_definition: |
+    class AddressModel(BaseModel):
+        postal_code: str = Field(alias="postalCode")
+    
+    class ContactInput(BaseModel):
+        name: str
+        address: AddressModel
+  spec_schema:
+    name: create_contact
+    description: Create contact
+    parameters:
+      type: object
+      properties:
+        name:
+          type: string
+        address:
+          type: object
+          properties:
+            postal_code:
+              type: string
+      required:
+        - name
+  expected_result: fail
+  expected_issues:
+    - issue_type: ALIAS_MISMATCH
+      property_path: address.postal_code
+
+# =============================================================================
+# CAMEL CASE vs SNAKE CASE
+# =============================================================================
+
+- id: l5_alias_camel_to_snake_missing
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: ALIAS_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Spec uses camelCase property names, model uses snake_case without alias.
+    Property names don't match - data won't map.
+  focus: |
+    Pattern: Missing camelCase alias
+    
+    Spec: userId, firstName, lastName
+    Model: user_id, first_name, last_name (no aliases)
+    
+    API sends {"userId": "123"} but model expects {"user_id": "123"}.
+  service: test_service
+  function_name: get_user
+  model_type: output
+  model_definition: |
+    class GetUserOutput(BaseModel):
+        user_id: str       # Spec: userId
+        first_name: str    # Spec: firstName
+        last_name: str     # Spec: lastName
+        email_address: str # Spec: emailAddress
+  spec_schema:
+    name: get_user
+    description: Get user details
+    response:
+      type: object
+      properties:
+        userId:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        emailAddress:
+          type: string
+      required:
+        - userId
+        - firstName
+        - lastName
+  expected_result: fail
+  expected_issues:
+    - issue_type: ALIAS_MISMATCH
+      property_path: user_id
+      model_value: "user_id"
+      spec_value: "userId"
+      message_contains: camelCase mismatch
+    - issue_type: ALIAS_MISMATCH
+      property_path: first_name
+      model_value: "first_name"
+      spec_value: "firstName"
+    - issue_type: ALIAS_MISMATCH
+      property_path: last_name
+      model_value: "last_name"
+      spec_value: "lastName"
+    - issue_type: ALIAS_MISMATCH
+      property_path: email_address
+      model_value: "email_address"
+      spec_value: "emailAddress"
+
+- id: l5_alias_camel_to_snake_correct
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: null
+  severity: null
+  test_type: positive
+  is_included: true
+  confidence: 100
+  description: |
+    Model uses Field(alias=) to map camelCase spec to snake_case model.
+  focus: |
+    Pattern: Correct alias mapping
+    
+    Model uses alias to bridge naming conventions.
+  service: test_service
+  function_name: get_profile
+  model_type: output
+  model_definition: |
+    class GetProfileOutput(BaseModel):
+        user_id: str = Field(alias="userId")
+        first_name: str = Field(alias="firstName")
+        display_name: str = Field(alias="displayName")
+  spec_schema:
+    name: get_profile
+    description: Get profile
+    response:
+      type: object
+      properties:
+        userId:
+          type: string
+        firstName:
+          type: string
+        displayName:
+          type: string
+      required:
+        - userId
+  expected_result: pass
+  expected_issues: []
+
+- id: l5_alias_generator_correct
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: null
+  severity: null
+  test_type: positive
+  is_included: true
+  confidence: 100
+  description: |
+    Model uses alias_generator for automatic camelCase conversion.
+  focus: |
+    Pattern: Alias generator for bulk conversion
+    
+    ConfigDict(alias_generator=to_camel) auto-converts all fields.
+  service: test_service
+  function_name: get_settings
+  model_type: output
+  model_definition: |
+    def to_camel(s: str) -> str:
+        parts = s.split('_')
+        return parts[0] + ''.join(p.capitalize() for p in parts[1:])
+    
+    class GetSettingsOutput(BaseModel):
+        model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
+        
+        notification_enabled: bool
+        dark_mode: bool
+        auto_save: bool
+  spec_schema:
+    name: get_settings
+    description: Get settings
+    response:
+      type: object
+      properties:
+        notificationEnabled:
+          type: boolean
+        darkMode:
+          type: boolean
+        autoSave:
+          type: boolean
+      required:
+        - notificationEnabled
+  expected_result: pass
+  expected_issues: []
+
+# =============================================================================
+# WRONG ALIAS VALUE
+# =============================================================================
+
+- id: l5_alias_wrong_value
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: ALIAS_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Model has alias but it's wrong value.
+  focus: |
+    Pattern: Incorrect alias value
+    
+    Model: Field(alias="userId")
+    Spec: "user_id" (underscore)
+    
+    Alias doesn't match actual spec property name.
+  service: test_service
+  function_name: get_account
+  model_type: output
+  model_definition: |
+    class GetAccountOutput(BaseModel):
+        account_id: str = Field(alias="userId")  # Wrong! Spec uses "user_id"
+  spec_schema:
+    name: get_account
+    description: Get account
+    response:
+      type: object
+      properties:
+        user_id:
+          type: string
+      required:
+        - user_id
+  expected_result: fail
+  expected_issues:
+    - issue_type: ALIAS_MISMATCH
+      property_path: account_id
+      model_value: "alias='userId'"
+      spec_value: "user_id"
+      message_contains: wrong alias
+
+- id: l5_alias_typo
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: ALIAS_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Alias has a typo, doesn't match spec.
+  focus: |
+    Pattern: Alias typo
+    
+    Model: alias="userNmae" (typo)
+    Spec: "userName"
+  service: test_service
+  function_name: get_member
+  model_type: output
+  model_definition: |
+    class GetMemberOutput(BaseModel):
+        user_name: str = Field(alias="userNmae")  # Typo!
+  spec_schema:
+    name: get_member
+    description: Get member
+    response:
+      type: object
+      properties:
+        userName:
+          type: string
+      required:
+        - userName
+  expected_result: fail
+  expected_issues:
+    - issue_type: ALIAS_MISMATCH
+      property_path: user_name
+      model_value: "alias='userNmae'"
+      spec_value: "userName"
+      message_contains: alias typo
+
+# =============================================================================
+# INPUT MODEL ALIASES
+# =============================================================================
+
+- id: l5_alias_input_missing
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: ALIAS_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Input model needs serialization_alias to send camelCase to API.
+  focus: |
+    Pattern: Missing input serialization alias
+    
+    API expects camelCase but model serializes snake_case.
+    Need serialization_alias or by_alias=True in serialization.
+  service: test_service
+  function_name: create_user
+  model_type: input
+  model_definition: |
+    class CreateUserInput(BaseModel):
+        first_name: str   # Serializes as "first_name"
+        last_name: str    # Serializes as "last_name"
+        email_address: str
+  spec_schema:
+    name: create_user
+    description: Create user
+    parameters:
+      type: object
+      properties:
+        firstName:         # API expects camelCase
+          type: string
+        lastName:
+          type: string
+        emailAddress:
+          type: string
+      required:
+        - firstName
+        - lastName
+  expected_result: fail
+  expected_issues:
+    - issue_type: ALIAS_MISMATCH
+      property_path: first_name
+      model_value: "first_name (serializes as snake_case)"
+      spec_value: "firstName (expects camelCase)"
+
+- id: l5_alias_input_correct
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: null
+  severity: null
+  test_type: positive
+  is_included: true
+  confidence: 100
+  description: |
+    Input model uses serialization_alias for API camelCase.
+  focus: |
+    Pattern: Correct input serialization alias
+  service: test_service
+  function_name: update_user
+  model_type: input
+  model_definition: |
+    class UpdateUserInput(BaseModel):
+        first_name: str = Field(serialization_alias="firstName")
+        last_name: str = Field(serialization_alias="lastName")
+  spec_schema:
+    name: update_user
+    description: Update user
+    parameters:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+      required:
+        - firstName
+  expected_result: pass
+  expected_issues: []
+
+# =============================================================================
+# NESTED ALIAS MISMATCHES
+# =============================================================================
+
+- id: l5_alias_nested_missing
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: ALIAS_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Nested object has property name mismatch.
+  focus: |
+    Pattern: Nested alias mismatch
+    
+    Spec: address.streetAddress
+    Model: address.street_address (no alias)
+  service: test_service
+  function_name: get_contact
+  model_type: output
+  model_definition: |
+    class AddressModel(BaseModel):
+        street_address: str  # Spec: streetAddress
+        postal_code: str     # Spec: postalCode
+    
+    class GetContactOutput(BaseModel):
+        full_name: str = Field(alias="fullName")
+        address: AddressModel  # Nested model without aliases
+  spec_schema:
+    name: get_contact
+    description: Get contact
+    response:
+      type: object
+      properties:
+        fullName:
+          type: string
+        address:
+          type: object
+          properties:
+            streetAddress:
+              type: string
+            postalCode:
+              type: string
+      required:
+        - fullName
+  expected_result: fail
+  expected_issues:
+    - issue_type: ALIAS_MISMATCH
+      property_path: address.street_address
+      model_value: "street_address"
+      spec_value: "streetAddress"
+    - issue_type: ALIAS_MISMATCH
+      property_path: address.postal_code
+      model_value: "postal_code"
+      spec_value: "postalCode"
+
+# =============================================================================
+# ABBREVIATION ALIASES
+# =============================================================================
+
+- id: l5_alias_abbreviation_missing
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: ALIAS_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Spec uses abbreviations, model uses full names without alias.
+  focus: |
+    Pattern: Abbreviation vs full name mismatch
+    
+    Spec: id, desc, qty
+    Model: identifier, description, quantity
+  service: test_service
+  function_name: get_product
+  model_type: output
+  model_definition: |
+    class GetProductOutput(BaseModel):
+        identifier: str    # Spec: id
+        description: str   # Spec: desc
+        quantity: int      # Spec: qty
+  spec_schema:
+    name: get_product
+    description: Get product
+    response:
+      type: object
+      properties:
+        id:
+          type: string
+        desc:
+          type: string
+        qty:
+          type: integer
+      required:
+        - id
+  expected_result: fail
+  expected_issues:
+    - issue_type: ALIAS_MISMATCH
+      property_path: identifier
+      model_value: "identifier"
+      spec_value: "id"
+    - issue_type: ALIAS_MISMATCH
+      property_path: description
+      model_value: "description"
+      spec_value: "desc"
+    - issue_type: ALIAS_MISMATCH
+      property_path: quantity
+      model_value: "quantity"
+      spec_value: "qty"
+
+# =============================================================================
+# RESERVED KEYWORD ALIASES
+# =============================================================================
+
+- id: l5_alias_reserved_keyword
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: ALIAS_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Spec uses Python reserved keyword, model renames but forgets alias.
+  focus: |
+    Pattern: Reserved keyword without alias
+    
+    Spec: "class", "type", "from", "import"
+    Model: class_, type_, from_, import_ (no alias)
+    
+    Must use alias to map reserved keywords.
+  service: test_service
+  function_name: get_resource
+  model_type: output
+  model_definition: |
+    class GetResourceOutput(BaseModel):
+        id: str
+        class_: str       # Spec uses "class" (reserved)
+        type_: str        # Spec uses "type" (reserved)
+        from_: str        # Spec uses "from" (reserved)
+  spec_schema:
+    name: get_resource
+    description: Get resource
+    response:
+      type: object
+      properties:
+        id:
+          type: string
+        class:
+          type: string
+        type:
+          type: string
+        from:
+          type: string
+      required:
+        - id
+  expected_result: fail
+  expected_issues:
+    - issue_type: ALIAS_MISMATCH
+      property_path: class_
+      model_value: "class_"
+      spec_value: "class"
+      message_contains: reserved keyword
+    - issue_type: ALIAS_MISMATCH
+      property_path: type_
+      model_value: "type_"
+      spec_value: "type"
+    - issue_type: ALIAS_MISMATCH
+      property_path: from_
+      model_value: "from_"
+      spec_value: "from"
+
+- id: l5_alias_reserved_keyword_correct
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: null
+  severity: null
+  test_type: positive
+  is_included: true
+  confidence: 100
+  description: |
+    Model correctly aliases Python reserved keywords.
+  focus: |
+    Pattern: Correct reserved keyword aliasing
+  service: test_service
+  function_name: get_item
+  model_type: output
+  model_definition: |
+    class GetItemOutput(BaseModel):
+        id: str
+        class_: str = Field(alias="class")
+        type_: str = Field(alias="type")
+  spec_schema:
+    name: get_item
+    description: Get item
+    response:
+      type: object
+      properties:
+        id:
+          type: string
+        class:
+          type: string
+        type:
+          type: string
+      required:
+        - id
+  expected_result: pass
+  expected_issues: []
+
+# =============================================================================
+# SPECIAL CHARACTER PROPERTY NAMES
+# =============================================================================
+
+- id: l5_alias_special_chars
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: ALIAS_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Spec uses property names with special characters (hyphens, dots).
+  focus: |
+    Pattern: Special character property names
+    
+    Spec: "content-type", "x-custom-header", "data.value"
+    Model: content_type, x_custom_header, data_value (no alias)
+    
+    Hyphens and dots are invalid in Python identifiers.
+  service: test_service
+  function_name: get_headers
+  model_type: output
+  model_definition: |
+    class GetHeadersOutput(BaseModel):
+        content_type: str      # Spec: content-type
+        x_custom_header: str   # Spec: x-custom-header
+        accept_encoding: str   # Spec: accept-encoding
+  spec_schema:
+    name: get_headers
+    description: Get HTTP headers
+    response:
+      type: object
+      properties:
+        content-type:
+          type: string
+        x-custom-header:
+          type: string
+        accept-encoding:
+          type: string
+      required:
+        - content-type
+  expected_result: fail
+  expected_issues:
+    - issue_type: ALIAS_MISMATCH
+      property_path: content_type
+      model_value: "content_type"
+      spec_value: "content-type"
+      message_contains: special character
+    - issue_type: ALIAS_MISMATCH
+      property_path: x_custom_header
+      model_value: "x_custom_header"
+      spec_value: "x-custom-header"
+
+- id: l5_alias_special_chars_correct
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: null
+  severity: null
+  test_type: positive
+  is_included: true
+  confidence: 100
+  description: |
+    Model correctly aliases special character property names.
+  focus: |
+    Pattern: Correct special character aliasing
+  service: test_service
+  function_name: get_response_headers
+  model_type: output
+  model_definition: |
+    class GetResponseHeadersOutput(BaseModel):
+        content_type: str = Field(alias="content-type")
+        cache_control: str = Field(alias="cache-control")
+  spec_schema:
+    name: get_response_headers
+    description: Get response headers
+    response:
+      type: object
+      properties:
+        content-type:
+          type: string
+        cache-control:
+          type: string
+      required:
+        - content-type
+  expected_result: pass
+  expected_issues: []
+
+# =============================================================================
+# ARRAY ITEM ALIASES
+# =============================================================================
+
+- id: l5_alias_array_item
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: ALIAS_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Array item properties have alias mismatches.
+  focus: |
+    Pattern: Array item alias mismatch
+    
+    Each item in array has camelCase properties.
+    Model's item class uses snake_case without aliases.
+  service: test_service
+  function_name: list_orders
+  model_type: output
+  model_definition: |
+    class OrderItem(BaseModel):
+        order_id: str        # Spec: orderId
+        total_amount: float  # Spec: totalAmount
+        created_at: str      # Spec: createdAt
+    
+    class ListOrdersOutput(BaseModel):
+        orders: List[OrderItem]
+  spec_schema:
+    name: list_orders
+    description: List orders
+    response:
+      type: object
+      properties:
+        orders:
+          type: array
+          items:
+            type: object
+            properties:
+              orderId:
+                type: string
+              totalAmount:
+                type: number
+              createdAt:
+                type: string
+            required:
+              - orderId
+      required:
+        - orders
+  expected_result: fail
+  expected_issues:
+    - issue_type: ALIAS_MISMATCH
+      property_path: orders[].order_id
+      model_value: "order_id"
+      spec_value: "orderId"
+    - issue_type: ALIAS_MISMATCH
+      property_path: orders[].total_amount
+      model_value: "total_amount"
+      spec_value: "totalAmount"
+
+# =============================================================================
+# VALIDATION vs SERIALIZATION ALIAS
+# =============================================================================
+
+- id: l5_alias_validation_vs_serialization
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: ALIAS_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 80
+  description: |
+    Model uses validation_alias but needs serialization_alias for output.
+  focus: |
+    Pattern: Wrong alias type
+    
+    Model: validation_alias="userId" (for input parsing)
+    Need: serialization_alias="userId" (for output)
+    
+    validation_alias doesn't affect serialization output.
+  service: test_service
+  function_name: transform_data
+  model_type: output
+  model_definition: |
+    class TransformDataOutput(BaseModel):
+        # validation_alias is for INPUT, not output serialization
+        user_id: str = Field(validation_alias="userId")
+  spec_schema:
+    name: transform_data
+    description: Transform data
+    response:
+      type: object
+      properties:
+        userId:
+          type: string
+      required:
+        - userId
+  expected_result: fail
+  expected_issues:
+    - issue_type: ALIAS_MISMATCH
+      property_path: user_id
+      model_value: "validation_alias='userId' (input only)"
+      spec_value: "userId (output expects serialization_alias)"
+      message_contains: wrong alias type
+
+

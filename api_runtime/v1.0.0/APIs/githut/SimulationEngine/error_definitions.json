@@ -1,0 +1,464 @@
+{
+    "githut.users.get_me": [
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - Githut API is currently experiencing issues. Please try again later."
+        },
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Githut API encountered an unexpected error while retrieving user information."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The request to retrieve user information timed out. Please try again."
+        }
+    ],
+    "githut.issues.get_issue": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Githut API encountered an unexpected error while retrieving issue details."
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - Githut Issues service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the Githut API rate limit. Please try again in a few minutes."
+        }
+    ],
+    "githut.issues.get_issue_comments": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Githut API encountered an unexpected error while retrieving issue comments."
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - Githut Issues service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The request to retrieve issue comments timed out. Please try again."
+        }
+    ],
+    "githut.issues.create_issue": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Githut API encountered an unexpected error while creating the issue."
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - Githut Issues service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the Githut API rate limit. Please try again in a few minutes."
+        }
+    ],
+    "githut.issues.add_issue_comment": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Githut API encountered an unexpected error while adding the comment."
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - Githut Issues service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the Githut API rate limit. Please try again in a few minutes."
+        }
+    ],
+    "githut.issues.list_issues": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Githut API encountered an unexpected error while listing repository issues."
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - Githut Issues service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The request to list repository issues timed out. Please try again."
+        }
+    ],
+    "githut.issues.update_issue": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Githut API encountered an unexpected error while updating the issue."
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - Githut Issues service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the Githut API rate limit. Please try again in a few minutes."
+        }
+    ],
+    "githut.pull_requests.get_pull_request": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Githut API encountered an unexpected error while retrieving pull request details."
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - Githut Pull Requests service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The request to retrieve pull request details timed out. Please try again."
+        }
+    ],
+    "githut.pull_requests.list_pull_requests": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Githut API encountered an unexpected error while listing pull requests."
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - Githut Pull Requests service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The request to list pull requests timed out. Please try again."
+        }
+    ],
+    "githut.pull_requests.merge_pull_request": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Githut API encountered an unexpected error while merging the pull request."
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - Githut Pull Requests service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the Githut API rate limit. Please try again in a few minutes."
+        }
+    ],
+    "githut.pull_requests.get_pull_request_files": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Githut API encountered an unexpected error while retrieving pull request files."
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - Githut Pull Requests service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The request to retrieve pull request files timed out. Please try again."
+        }
+    ],
+    "githut.pull_requests.get_pull_request_status": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Githut API encountered an unexpected error while retrieving pull request status."
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - Githut Pull Requests service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The request to retrieve pull request status timed out. Please try again."
+        }
+    ],
+    "githut.pull_requests.update_pull_request_branch": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Githut API encountered an unexpected error while updating the pull request branch."
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - Githut Pull Requests service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the Githut API rate limit. Please try again in a few minutes."
+        }
+    ],
+    "githut.pull_requests.get_pull_request_comments": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Githut API encountered an unexpected error while retrieving pull request comments."
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - Githut Pull Requests service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The request to retrieve pull request comments timed out. Please try again."
+        }
+    ],
+    "githut.pull_requests.get_pull_request_reviews": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Githut API encountered an unexpected error while retrieving pull request reviews."
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - Githut Pull Requests service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The request to retrieve pull request reviews timed out. Please try again."
+        }
+    ],
+    "githut.pull_requests.create_pull_request_review": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Githut API encountered an unexpected error while creating the pull request review."
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - Githut Pull Requests service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the Githut API rate limit. Please try again in a few minutes."
+        }
+    ],
+    "githut.pull_requests.create_pull_request": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Githut API encountered an unexpected error while creating the pull request."
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - Githut Pull Requests service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the Githut API rate limit. Please try again in a few minutes."
+        }
+    ],
+    "githut.pull_requests.add_pull_request_review_comment": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Githut API encountered an unexpected error while adding the review comment."
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - Githut Pull Requests service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the Githut API rate limit. Please try again in a few minutes."
+        }
+    ],
+    "githut.pull_requests.update_pull_request": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Githut API encountered an unexpected error while updating the pull request."
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - Githut Pull Requests service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the Githut API rate limit. Please try again in a few minutes."
+        }
+    ],
+    "githut.repositories.create_or_update_file": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Githut API encountered an unexpected error while creating or updating the file."
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - Githut Repositories service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the Githut API rate limit. Please try again in a few minutes."
+        }
+    ],
+    "githut.repositories.list_branches": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Githut API encountered an unexpected error while listing repository branches."
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - Githut Repositories service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The request to list repository branches timed out. Please try again."
+        }
+    ],
+    "githut.repositories.push_files": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Githut API encountered an unexpected error while pushing files to the repository."
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - Githut Repositories service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the Githut API rate limit. Please try again in a few minutes."
+        }
+    ],
+    "githut.repositories.create_repository": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Githut API encountered an unexpected error while creating the repository."
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - Githut Repositories service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the Githut API rate limit. Please try again in a few minutes."
+        }
+    ],
+    "githut.repositories.get_file_contents": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Githut API encountered an unexpected error while retrieving file contents."
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - Githut Repositories service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The request to retrieve file contents timed out. Please try again."
+        }
+    ],
+    "githut.repositories.fork_repository": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Githut API encountered an unexpected error while forking the repository."
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - Githut Repositories service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the Githut API rate limit. Please try again in a few minutes."
+        }
+    ],
+    "githut.repositories.create_branch": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Githut API encountered an unexpected error while creating the branch."
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - Githut Repositories service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the Githut API rate limit. Please try again in a few minutes."
+        }
+    ],
+    "githut.repositories.list_commits": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Githut API encountered an unexpected error while listing repository commits."
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - Githut Repositories service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The request to list repository commits timed out. Please try again."
+        }
+    ],
+    "githut.repositories.get_commit": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Githut API encountered an unexpected error while retrieving commit details."
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - Githut Repositories service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The request to retrieve commit details timed out. Please try again."
+        }
+    ],
+    "githut.users.search_users": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Githut API encountered an unexpected error while searching users."
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - Githut Users service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the Githut API rate limit. Please try again in a few minutes."
+        }
+    ],
+    "githut.issues.search_issues": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Githut API encountered an unexpected error while searching issues and pull requests."
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - Githut Issues service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the Githut API rate limit. Please try again in a few minutes."
+        }
+    ],
+    "githut.pull_requests.add_pull_request_review_comment": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Githut API encountered an unexpected error while adding the pull request review comment."
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - Githut Pull Requests service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the Githut API rate limit. Please try again in a few minutes."
+        }
+    ],
+    "githut.pull_requests.update_pull_request": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Githut API encountered an unexpected error while updating the pull request."
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - Githut Pull Requests service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the Githut API rate limit. Please try again in a few minutes."
+        }
+    ],
+    "githut.repositories.search_code": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Githut API encountered an unexpected error while searching repository code."
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - Githut Repositories service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the Githut API rate limit. Please try again in a few minutes."
+        }
+    ]
+} 

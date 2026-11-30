@@ -1,0 +1,68 @@
+{
+    "sapspend.sapspendAPI.list_tables": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Failed to list tables in dataset"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - Sapspend API is temporarily unavailable"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The request to list tables timed out"
+        },
+        {
+            "exception": "PermissionError",
+            "message": "Error 403: Forbidden - Insufficient permissions to list tables in this dataset"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Too many requests - Table listing quota exceeded. Please try again later"
+        }
+    ],
+    "sapspend.sapspendAPI.describe_table": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Failed to retrieve table schema"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - Sapspend API is temporarily unavailable"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The request to get table schema timed out"
+        },
+        {
+            "exception": "PermissionError",
+            "message": "Error 403: Forbidden - Insufficient permissions to access this table"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Too many requests - Table metadata retrieval quota exceeded. Please try again later"
+        }
+    ],
+    "sapspend.sapspendAPI.execute_query": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Failed to execute query"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - Sapspend API is temporarily unavailable"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The query execution timed out"
+        },
+        {
+            "exception": "PermissionError",
+            "message": "Error 403: Forbidden - Insufficient permissions to execute this query"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Too many requests - Query quota exceeded. Please try again later"
+        }
+    ]
+}

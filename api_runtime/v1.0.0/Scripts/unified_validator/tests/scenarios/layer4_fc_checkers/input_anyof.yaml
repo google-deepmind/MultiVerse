@@ -1,0 +1,137 @@
+# =============================================================================
+# Layer 4: FC Checkers - Input anyOf/Union Validation
+# =============================================================================
+
+scenarios:
+
+- id: l4_input_anyof_valid_first_option
+  layer: 4
+  layer_name: fc_checkers
+  category: input_validation
+  test_type: positive
+  is_included: true
+  confidence: 90
+  description: |
+    Verify that anyOf accepts first valid option.
+  focus: |
+    String value should be accepted for anyOf with string option.
+  service: test_service
+  function_name: set_identifier
+  schema_snippet:
+    parameters:
+      properties:
+        id:
+          anyOf:
+            - type: string
+              description: UUID string
+            - type: integer
+              description: Numeric ID
+          description: Resource identifier
+      required:
+        - id
+  test_input:
+    id: "abc-123-def"
+  expected_behavior: success
+
+- id: l4_input_anyof_valid_second_option
+  layer: 4
+  layer_name: fc_checkers
+  category: input_validation
+  test_type: positive
+  is_included: true
+  confidence: 90
+  description: |
+    Verify that anyOf accepts second valid option.
+  focus: |
+    Integer value should be accepted for anyOf with integer option.
+  service: test_service
+  function_name: set_identifier
+  schema_snippet:
+    parameters:
+      properties:
+        id:
+          anyOf:
+            - type: string
+              description: UUID string
+            - type: integer
+              description: Numeric ID
+          description: Resource identifier
+      required:
+        - id
+  test_input:
+    id: 12345
+  expected_behavior: success
+
+- id: l4_input_anyof_invalid_neither_option
+  layer: 4
+  layer_name: fc_checkers
+  category: input_validation
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Verify that anyOf rejects values matching neither option.
+  focus: |
+    Boolean value should fail for string/integer anyOf.
+  service: test_service
+  function_name: set_identifier
+  schema_snippet:
+    parameters:
+      properties:
+        id:
+          anyOf:
+            - type: string
+              description: UUID string
+            - type: integer
+              description: Numeric ID
+          description: Resource identifier
+      required:
+        - id
+  test_input:
+    id: true
+  expected_behavior: validation_error
+  expected_error_contains: anyOf
+
+- id: l4_input_anyof_object_options
+  layer: 4
+  layer_name: fc_checkers
+  category: input_validation
+  test_type: positive
+  is_included: true
+  confidence: 85
+  description: |
+    Verify anyOf with object type options.
+  service: test_service
+  function_name: process_input
+  schema_snippet:
+    parameters:
+      properties:
+        data:
+          anyOf:
+            - type: object
+              properties:
+                type:
+                  const: file
+                path:
+                  type: string
+              required:
+                - type
+                - path
+            - type: object
+              properties:
+                type:
+                  const: url
+                url:
+                  type: string
+              required:
+                - type
+                - url
+      required:
+        - data
+  test_input:
+    data:
+      type: file
+      path: "/data/file.txt"
+  expected_behavior: success
+
+

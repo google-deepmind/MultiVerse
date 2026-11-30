@@ -1,0 +1,592 @@
+{
+  "message_notifications": {
+    "d7b3f016-57eb-4491-bbd9-ecc01b257436": {
+      "id": "d7b3f016-57eb-4491-bbd9-ecc01b257436",
+      "sender_id": "070ddf08-4419-448b-a632-6e49fd1b5a12",
+      "content": "Hey, are we still meeting at 3 PM?",
+      "content_type": "text",
+      "date": "2024-01-01",
+      "time_of_day": "14:30:00",
+      "bundle_key": "bundle_001"
+    },
+    "a5b30438-3ffe-4f00-974f-f7762efb81c8": {
+      "id": "a5b30438-3ffe-4f00-974f-f7762efb81c8",
+      "sender_id": "070ddf08-4419-448b-a632-6e49fd1b5a12",
+      "content": "Let me know if you need to reschedule",
+      "content_type": "text",
+      "date": "2024-01-01",
+      "time_of_day": "14:31:00",
+      "bundle_key": "bundle_001"
+    },
+    "7dd16e90-f3d9-453a-959e-146c5b692a92": {
+      "id": "7dd16e90-f3d9-453a-959e-146c5b692a92",
+      "sender_id": "070ddf08-4419-448b-a632-6e49fd1b5a12",
+      "content": "I'll be in the conference room",
+      "content_type": "text",
+      "date": "2024-01-01",
+      "time_of_day": "14:32:00",
+      "bundle_key": "bundle_001"
+    },
+    "e176ac97-5eb0-4e4b-a0ce-af1953d5400c": {
+      "id": "e176ac97-5eb0-4e4b-a0ce-af1953d5400c",
+      "sender_id": "3658fc77-31db-4968-bca4-cb413f46b89d",
+      "content": "Meeting agenda attached",
+      "content_type": "text",
+      "date": "2024-01-01",
+      "time_of_day": "10:15:00",
+      "bundle_key": "bundle_002"
+    },
+    "8e3ed2b6-4362-4a21-bb1d-9773253b0dc8": {
+      "id": "8e3ed2b6-4362-4a21-bb1d-9773253b0dc8",
+      "sender_id": "87c624dd-4110-45d6-9a64-273f07e429c2",
+      "content": "Great presentation today!",
+      "content_type": "text",
+      "date": "2024-01-01",
+      "time_of_day": "16:45:00",
+      "bundle_key": "bundle_003"
+    },
+    "58c1423b-2bbf-4fca-a62b-0a1a756ed524": {
+      "id": "58c1423b-2bbf-4fca-a62b-0a1a756ed524",
+      "sender_id": "87c624dd-4110-45d6-9a64-273f07e429c2",
+      "content": "[Photo]",
+      "content_type": "image",
+      "date": "2024-01-01",
+      "time_of_day": "16:46:00",
+      "bundle_key": "bundle_003"
+    },
+    "bd2712ff-e0b7-43b8-880f-aafb915aa44b": {
+      "id": "bd2712ff-e0b7-43b8-880f-aafb915aa44b",
+      "sender_id": "aaa3514f-9e57-4e6e-8eb6-4df02695ab71",
+      "content": "Running 5 minutes late",
+      "content_type": "text",
+      "date": "2024-01-01",
+      "time_of_day": "09:25:00",
+      "bundle_key": "bundle_004"
+    },
+    "84028c71-4177-4e81-bda2-0252c2c7920e": {
+      "id": "84028c71-4177-4e81-bda2-0252c2c7920e",
+      "sender_id": "d34f1e4d-fa72-419b-ae69-79327cf10a97",
+      "content": "Happy New Year everyone!",
+      "content_type": "text",
+      "date": "2024-01-01",
+      "time_of_day": "00:05:00",
+      "bundle_key": "bundle_010"
+    },
+    "36f1b6b1-3501-46ce-a522-ad07722234cb": {
+      "id": "36f1b6b1-3501-46ce-a522-ad07722234cb",
+      "sender_id": "4932d911-4c80-44b1-b067-a99b47cb2bcf",
+      "content": "Happy New Year! \ud83c\udf89",
+      "content_type": "text",
+      "date": "2024-01-01",
+      "time_of_day": "00:06:00",
+      "bundle_key": "bundle_011"
+    },
+    "cd61683c-3138-42ba-af43-c1caf0b78302": {
+      "id": "cd61683c-3138-42ba-af43-c1caf0b78302",
+      "sender_id": "8e745313-ca47-48cb-969f-8ba4622c947c",
+      "content": "Wishing everyone a great year ahead!",
+      "content_type": "text",
+      "date": "2024-01-01",
+      "time_of_day": "00:07:00",
+      "bundle_key": "bundle_012"
+    },
+    "75761968-ffc7-4df5-b7dd-930b5abc30c1": {
+      "id": "75761968-ffc7-4df5-b7dd-930b5abc30c1",
+      "sender_id": "e7d05b36-7304-4ff7-b384-85ed8136e531",
+      "content": "Call me when you get this",
+      "content_type": "text",
+      "date": "2024-01-01",
+      "time_of_day": "11:30:00",
+      "bundle_key": "bundle_006"
+    },
+    "f1dc5de3-6ab6-46ee-8225-03824783cc43": {
+      "id": "f1dc5de3-6ab6-46ee-8225-03824783cc43",
+      "sender_id": "e7d05b36-7304-4ff7-b384-85ed8136e531",
+      "content": "It's important",
+      "content_type": "text",
+      "date": "2024-01-01",
+      "time_of_day": "11:35:00",
+      "bundle_key": "bundle_006"
+    },
+    "e94bb7dc-243d-4bb5-9a6a-e5a1791ba293": {
+      "id": "e94bb7dc-243d-4bb5-9a6a-e5a1791ba293",
+      "sender_id": "4ce7cdcc-faaf-40aa-9932-ea98bafbd625",
+      "content": "Project update: Phase 1 complete",
+      "content_type": "text",
+      "date": "2024-01-01",
+      "time_of_day": "13:20:00",
+      "bundle_key": "bundle_007"
+    },
+    "e7e03c04-92b3-4247-a2d6-6fc21bf5897e": {
+      "id": "e7e03c04-92b3-4247-a2d6-6fc21bf5897e",
+      "sender_id": "54b98e8a-c72b-406d-97bc-8ab97911ea47",
+      "content": "Your package has been delivered",
+      "content_type": "text",
+      "date": "2024-01-01",
+      "time_of_day": "15:10:00",
+      "bundle_key": "bundle_008"
+    },
+    "bc88ddc0-349a-426c-939e-ccb75417f40b": {
+      "id": "bc88ddc0-349a-426c-939e-ccb75417f40b",
+      "sender_id": "77d471d4-356e-456f-b135-fc95e22acea3",
+      "content": "[Voice message - 0:45]",
+      "content_type": "audio",
+      "date": "2024-01-01",
+      "time_of_day": "17:30:00",
+      "bundle_key": "bundle_009"
+    },
+    "c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f": {
+      "id": "c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f",
+      "sender_id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+      "content": "Can we schedule a meeting for next week?",
+      "content_type": "text",
+      "date": "2024-01-01",
+      "time_of_day": "14:00:00",
+      "bundle_key": "bundle_013"
+    },
+    "d2e3f4a5-b6c7-4d8e-9f0a-1b2c3d4e5f6a": {
+      "id": "d2e3f4a5-b6c7-4d8e-9f0a-1b2c3d4e5f6a",
+      "sender_id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+      "content": "The Q4 report is ready for review",
+      "content_type": "text",
+      "date": "2024-01-01",
+      "time_of_day": "15:30:00",
+      "bundle_key": "bundle_014"
+    },
+    "b3fed806-1943-405e-b7d7-6aa440677302": {
+      "id": "b3fed806-1943-405e-b7d7-6aa440677302",
+      "sender_id": "4ce7cdcc-faaf-40aa-9932-ea98bafbd625",
+      "content": "Can we discuss the project timeline?",
+      "content_type": "text",
+      "date": "2024-01-01",
+      "time_of_day": "16:00:00",
+      "bundle_key": "bundle_015"
+    },
+    "69d5202e-ab91-4e77-b8cf-d46736ee4b27": {
+      "id": "69d5202e-ab91-4e77-b8cf-d46736ee4b27",
+      "sender_id": "4ce7cdcc-faaf-40aa-9932-ea98bafbd625",
+      "content": "Team standup is at 10 AM today",
+      "content_type": "text",
+      "date": "2024-01-01",
+      "time_of_day": "09:00:00",
+      "bundle_key": "bundle_016"
+    }
+  },
+  "message_senders": {
+    "070ddf08-4419-448b-a632-6e49fd1b5a12": {
+      "id": "070ddf08-4419-448b-a632-6e49fd1b5a12",
+      "name": "John Doe",
+      "type": "user",
+      "phone_number": "+19876543210"
+    },
+    "3658fc77-31db-4968-bca4-cb413f46b89d": {
+      "id": "3658fc77-31db-4968-bca4-cb413f46b89d",
+      "name": "Sarah Johnson",
+      "type": "user",
+      "phone_number": "+15554443333"
+    },
+    "87c624dd-4110-45d6-9a64-273f07e429c2": {
+      "id": "87c624dd-4110-45d6-9a64-273f07e429c2",
+      "name": "Mike Wilson",
+      "type": "user"
+    },
+    "aaa3514f-9e57-4e6e-8eb6-4df02695ab71": {
+      "id": "aaa3514f-9e57-4e6e-8eb6-4df02695ab71",
+      "name": "Emily Chen",
+      "type": "user",
+      "phone_number": "+1234567890"
+    },
+    "3775a264-2e6c-4735-a90a-67f178e425eb": {
+      "id": "3775a264-2e6c-4735-a90a-67f178e425eb",
+      "name": "New York Trip",
+      "type": "group",
+      "phone_number": "12345-67890@g.us"
+    },
+    "e7d05b36-7304-4ff7-b384-85ed8136e531": {
+      "id": "e7d05b36-7304-4ff7-b384-85ed8136e531",
+      "name": "Mom",
+      "type": "user",
+      "phone_number": "+1987654321"
+    },
+    "4ce7cdcc-faaf-40aa-9932-ea98bafbd625": {
+      "id": "4ce7cdcc-faaf-40aa-9932-ea98bafbd625",
+      "name": "James Brown",
+      "type": "user",
+      "channel": "C04MKV1KQD6"
+    },
+    "54b98e8a-c72b-406d-97bc-8ab97911ea47": {
+      "id": "54b98e8a-c72b-406d-97bc-8ab97911ea47",
+      "name": "Unknown",
+      "type": "user"
+    },
+    "77d471d4-356e-456f-b135-fc95e22acea3": {
+      "id": "77d471d4-356e-456f-b135-fc95e22acea3",
+      "name": "Jennifer Lee",
+      "type": "user",
+      "phone_number": "+19876543210"
+    },
+    "d34f1e4d-fa72-419b-ae69-79327cf10a97": {
+      "id": "d34f1e4d-fa72-419b-ae69-79327cf10a97",
+      "name": "David Martinez",
+      "type": "user",
+      "phone_number": "+15554443333"
+    },
+    "4932d911-4c80-44b1-b067-a99b47cb2bcf": {
+      "id": "4932d911-4c80-44b1-b067-a99b47cb2bcf",
+      "name": "Lisa Thompson",
+      "type": "user",
+      "phone_number": "+19876543210"
+    },
+    "8e745313-ca47-48cb-969f-8ba4622c947c": {
+      "id": "8e745313-ca47-48cb-969f-8ba4622c947c",
+      "name": "Alex Rodriguez",
+      "type": "user",
+      "phone_number": "+15554443333"
+    },
+    "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d": {
+      "id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+      "name": "Project Team",
+      "type": "user",
+      "space_id": "spaces/1"
+    },
+    "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e": {
+      "id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+      "name": "Marketing Team",
+      "type": "user",
+      "space_id": "spaces/1"
+    }
+  },
+  "bundled_notifications": {
+    "bundle_001": {
+      "id": "b375a455-7a22-4f8c-8067-00f2d64aeed8",
+      "key": "bundle_001",
+      "localized_app_name": "Whatsup",
+      "app_package_name": "com.whatsup",
+      "sender_id": "070ddf08-4419-448b-a632-6e49fd1b5a12",
+      "message_count": 3,
+      "message_notification_ids": [
+        "d7b3f016-57eb-4491-bbd9-ecc01b257436",
+        "a5b30438-3ffe-4f00-974f-f7762efb81c8",
+        "7dd16e90-f3d9-453a-959e-146c5b692a92"
+      ],
+      "supported_actions": [
+        "reply"
+      ],
+      "is_read": false,
+      "metadata": {
+        "chat_jid": "19876543210@s.whatsup.net"
+      }
+    },
+    "bundle_002": {
+      "id": "ef036375-0d0f-4ac0-a64e-d995beff772d",
+      "key": "bundle_002",
+      "localized_app_name": "Whatsup",
+      "app_package_name": "com.whatsup",
+      "sender_id": "3658fc77-31db-4968-bca4-cb413f46b89d",
+      "message_count": 1,
+      "message_notification_ids": [
+        "e176ac97-5eb0-4e4b-a0ce-af1953d5400c"
+      ],
+      "supported_actions": [
+        "reply"
+      ],
+      "is_read": false,
+      "metadata": {
+        "chat_jid": "15554443333@s.whatsup.net"
+      }
+    },
+    "bundle_003": {
+      "id": "0d1250cd-8773-48b2-ad83-23f20d39617c",
+      "key": "bundle_003",
+      "localized_app_name": "Telegram",
+      "app_package_name": "org.telegram.messenger",
+      "sender_id": "87c624dd-4110-45d6-9a64-273f07e429c2",
+      "message_count": 2,
+      "message_notification_ids": [
+        "8e3ed2b6-4362-4a21-bb1d-9773253b0dc8",
+        "58c1423b-2bbf-4fca-a62b-0a1a756ed524"
+      ],
+      "supported_actions": [
+        "reply"
+      ],
+      "is_read": true
+    },
+    "bundle_004": {
+      "id": "1d92e625-368b-427c-9dda-2b96af285c84",
+      "key": "bundle_004",
+      "localized_app_name": "Messages",
+      "app_package_name": "com.gridwell.android.apps.messaging",
+      "sender_id": "aaa3514f-9e57-4e6e-8eb6-4df02695ab71",
+      "message_count": 1,
+      "message_notification_ids": [
+        "bd2712ff-e0b7-43b8-880f-aafb915aa44b"
+      ],
+      "supported_actions": [
+        "reply"
+      ],
+      "is_read": false,
+      "metadata": {
+        "recipient": {
+          "contact_id": "contact_1",
+          "contact_name": "John Doe",
+          "contact_endpoints": [
+            {
+              "endpoint_type": "PHONE_NUMBER",
+              "endpoint_value": "+1234567890",
+              "endpoint_label": "mobile"
+            }
+          ]
+        }
+      }
+    },
+    "bundle_005": {
+      "id": "236e3a03-4a7c-4f65-a51a-4b28df777a5e",
+      "key": "bundle_005",
+      "localized_app_name": "Whatsup",
+      "app_package_name": "com.whatsup",
+      "sender_id": "3775a264-2e6c-4735-a90a-67f178e425eb",
+      "message_count": 0,
+      "message_notification_ids": [],
+      "supported_actions": [
+        "reply"
+      ],
+      "is_read": false,
+      "metadata": {
+        "chat_jid": "12345-67890@g.us"
+      }
+    },
+    "bundle_006": {
+      "id": "8ad60444-516a-4aea-9062-e8539dc4c3c0",
+      "key": "bundle_006",
+      "localized_app_name": "Messages",
+      "app_package_name": "com.gridwell.android.apps.messaging",
+      "sender_id": "e7d05b36-7304-4ff7-b384-85ed8136e531",
+      "message_count": 2,
+      "message_notification_ids": [
+        "75761968-ffc7-4df5-b7dd-930b5abc30c1",
+        "f1dc5de3-6ab6-46ee-8225-03824783cc43"
+      ],
+      "supported_actions": [
+        "reply"
+      ],
+      "is_read": true,
+      "metadata": {
+        "recipient": {
+          "contact_id": "contact_2",
+          "contact_name": "Jane Smith",
+          "contact_endpoints": [
+            {
+              "endpoint_type": "PHONE_NUMBER",
+              "endpoint_value": "+1987654321",
+              "endpoint_label": "work"
+            }
+          ]
+        }
+      }
+    },
+    "bundle_007": {
+      "id": "5247fe06-eb02-4097-8f13-06077d67f67a",
+      "key": "bundle_007",
+      "localized_app_name": "Slick",
+      "app_package_name": "com.Slick",
+      "sender_id": "4ce7cdcc-faaf-40aa-9932-ea98bafbd625",
+      "message_count": 1,
+      "message_notification_ids": [
+        "e94bb7dc-243d-4bb5-9a6a-e5a1791ba293"
+      ],
+      "supported_actions": [
+        "reply"
+      ],
+      "is_read": false,
+      "metadata": {
+        "channel": "C04MKV1KQD6",
+        "thread_ts": "1640000000.123456"
+      }
+    },
+    "bundle_008": {
+      "id": "e17b15d9-d008-4e9c-910a-77845797464b",
+      "key": "bundle_008",
+      "localized_app_name": "SMS",
+      "app_package_name": "com.android.mms",
+      "sender_id": "54b98e8a-c72b-406d-97bc-8ab97911ea47",
+      "message_count": 1,
+      "message_notification_ids": [
+        "e7e03c04-92b3-4247-a2d6-6fc21bf5897e"
+      ],
+      "supported_actions": [],
+      "is_read": true
+    },
+    "bundle_009": {
+      "id": "3d197c3b-9ad7-43c9-bec1-259166f32371",
+      "key": "bundle_009",
+      "localized_app_name": "Whatsup",
+      "app_package_name": "com.whatsup",
+      "sender_id": "77d471d4-356e-456f-b135-fc95e22acea3",
+      "message_count": 1,
+      "message_notification_ids": [
+        "bc88ddc0-349a-426c-939e-ccb75417f40b"
+      ],
+      "supported_actions": [
+        "reply"
+      ],
+      "is_read": false,
+      "metadata": {
+        "chat_jid": "19876543210@s.whatsup.net"
+      }
+    },
+    "bundle_010": {
+      "id": "c9049255-47d1-42d7-9014-06a169ceda9b",
+      "key": "bundle_010",
+      "localized_app_name": "Whatsup",
+      "app_package_name": "com.whatsup",
+      "sender_id": "d34f1e4d-fa72-419b-ae69-79327cf10a97",
+      "message_count": 1,
+      "message_notification_ids": [
+        "84028c71-4177-4e81-bda2-0252c2c7920e"
+      ],
+      "supported_actions": [
+        "reply"
+      ],
+      "is_read": true,
+      "metadata": {
+        "chat_jid": "15554443333@s.whatsup.net"
+      }
+    },
+    "bundle_011": {
+      "id": "a5561e3c-1d9d-4b43-92d4-a46c9df86f99",
+      "key": "bundle_011",
+      "localized_app_name": "Whatsup",
+      "app_package_name": "com.whatsup",
+      "sender_id": "4932d911-4c80-44b1-b067-a99b47cb2bcf",
+      "message_count": 1,
+      "message_notification_ids": [
+        "36f1b6b1-3501-46ce-a522-ad07722234cb"
+      ],
+      "supported_actions": [
+        "reply"
+      ],
+      "is_read": false,
+      "metadata": {
+        "chat_jid": "19876543210@s.whatsup.net"
+      }
+    },
+    "bundle_012": {
+      "id": "1d30eb05-f26d-491c-8b19-cb9ac6886b54",
+      "key": "bundle_012",
+      "localized_app_name": "Whatsup",
+      "app_package_name": "com.whatsup",
+      "sender_id": "8e745313-ca47-48cb-969f-8ba4622c947c",
+      "message_count": 1,
+      "message_notification_ids": [
+        "cd61683c-3138-42ba-af43-c1caf0b78302"
+      ],
+      "supported_actions": [
+        "reply"
+      ],
+      "is_read": true,
+      "metadata": {
+        "chat_jid": "15554443333@s.whatsup.net"
+      }
+    },
+    "bundle_013": {
+      "id": "e3f4a5b6-c7d8-4e9f-0a1b-2c3d4e5f6a7b",
+      "key": "bundle_013",
+      "localized_app_name": "GridwellChat",
+      "app_package_name": "com.gridwell.android.apps.dynamite",
+      "sender_id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+      "message_count": 1,
+      "message_notification_ids": [
+        "c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f"
+      ],
+      "supported_actions": [
+        "reply"
+      ],
+      "is_read": false,
+      "metadata": {
+        "space_id": "spaces/1",
+        "thread_name": "spaces/1/threads/1"
+      }
+    },
+    "bundle_014": {
+      "id": "f4a5b6c7-d8e9-4f0a-1b2c-3d4e5f6a7b8c",
+      "key": "bundle_014",
+      "localized_app_name": "GridwellChat",
+      "app_package_name": "com.gridwell.android.apps.dynamite",
+      "sender_id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+      "message_count": 1,
+      "message_notification_ids": [
+        "d2e3f4a5-b6c7-4d8e-9f0a-1b2c3d4e5f6a"
+      ],
+      "supported_actions": [
+        "reply"
+      ],
+      "is_read": false,
+      "metadata": {
+        "space_id": "spaces/1"
+      }
+    },
+    "bundle_015": {
+      "id": "c1041aa0-6432-4dd0-a7a3-88016e45556e",
+      "key": "bundle_015",
+      "localized_app_name": "Slick",
+      "app_package_name": "com.Slick",
+      "sender_id": "4ce7cdcc-faaf-40aa-9932-ea98bafbd625",
+      "message_count": 1,
+      "message_notification_ids": [
+        "b3fed806-1943-405e-b7d7-6aa440677302"
+      ],
+      "supported_actions": [
+        "reply"
+      ],
+      "is_read": false,
+      "metadata": {
+        "channel": "C04L9T7PQ4E",
+        "thread_ts": "1640000100.654321"
+      }
+    },
+    "bundle_016": {
+      "id": "c175046f-8d7a-4d66-9f85-c7f96afd52c5",
+      "key": "bundle_016",
+      "localized_app_name": "Slick",
+      "app_package_name": "com.Slick",
+      "sender_id": "4ce7cdcc-faaf-40aa-9932-ea98bafbd625",
+      "message_count": 1,
+      "message_notification_ids": [
+        "69d5202e-ab91-4e77-b8cf-d46736ee4b27"
+      ],
+      "supported_actions": [
+        "reply"
+      ],
+      "is_read": false,
+      "metadata": {
+        "channel": "C04M1S5HJ7Z"
+      }
+    }
+  },
+  "reply_actions": {
+    "a8b2c4d6-e8f0-4a2b-8c4d-9e1f0a2b3c4d": {
+      "id": "a8b2c4d6-e8f0-4a2b-8c4d-9e1f0a2b3c4d",
+      "bundle_key": "bundle_001",
+      "recipient_name": "John Doe",
+      "message_body": "Thanks for the update!",
+      "app_name": "Whatsup",
+      "app_package_name": "com.whatsup",
+      "status": "sent",
+      "created_at": "2023-10-27T10:00:00",
+      "updated_at": "2023-10-27T10:00:00",
+      "service_message_id": null
+    },
+    "f0a1b2c3-d4e5-f6a7-b8c9-d0e1f2a3b4c5": {
+      "id": "f0a1b2c3-d4e5-f6a7-b8c9-d0e1f2a3b4c5",
+      "bundle_key": "bundle_002",
+      "recipient_name": "Sarah Johnson",
+      "message_body": "Got it, I'll take a look.",
+      "app_name": "Whatsup",
+      "app_package_name": "com.whatsup",
+      "status": "sent",
+      "created_at": "2023-10-27T10:05:00",
+      "updated_at": "2023-10-27T10:05:00",
+      "service_message_id": null
+    }
+  }
+}

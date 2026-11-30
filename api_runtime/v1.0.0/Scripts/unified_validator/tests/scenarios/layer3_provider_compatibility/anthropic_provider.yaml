@@ -1,0 +1,109 @@
+# =============================================================================
+# Layer 3: Provider Compatibility - Anthropic (Claude)
+# =============================================================================
+
+scenarios:
+
+- id: l3_anthropic_tool_format
+  layer: 3
+  layer_name: provider_compatibility
+  provider: anthropic
+  test_type: positive
+  is_included: true
+  confidence: 90
+  description: |
+    Anthropic Claude accepts standard tool format.
+  schema:
+    name: get_weather
+    description: Get weather for a location
+    parameters:
+      type: object
+      properties:
+        location:
+          type: string
+          description: City or location name
+        units:
+          type: string
+          description: Temperature units
+          enum:
+            - celsius
+            - fahrenheit
+      required:
+        - location
+  expected_result: pass
+  expected_errors: []
+
+- id: l3_anthropic_array_support
+  layer: 3
+  layer_name: provider_compatibility
+  provider: anthropic
+  test_type: positive
+  is_included: true
+  confidence: 90
+  description: |
+    Anthropic Claude supports array types with items.
+  schema:
+    name: process_batch
+    description: Process batch of items
+    parameters:
+      type: object
+      properties:
+        items:
+          type: array
+          description: Items to process
+          items:
+            type: string
+            description: Item identifier
+        options:
+          type: object
+          description: Processing options
+          properties:
+            parallel:
+              type: boolean
+              description: Process in parallel
+          required: []
+      required:
+        - items
+  expected_result: pass
+  expected_errors: []
+
+- id: l3_anthropic_nested_objects
+  layer: 3
+  layer_name: provider_compatibility
+  provider: anthropic
+  test_type: positive
+  is_included: true
+  confidence: 90
+  description: |
+    Anthropic Claude supports nested object structures.
+  schema:
+    name: create_contact
+    description: Create contact
+    parameters:
+      type: object
+      properties:
+        person:
+          type: object
+          description: Person details
+          properties:
+            name:
+              type: string
+              description: Full name
+            contact:
+              type: object
+              description: Contact info
+              properties:
+                email:
+                  type: string
+                phone:
+                  type: string
+              required:
+                - email
+          required:
+            - name
+      required:
+        - person
+  expected_result: pass
+  expected_errors: []
+
+

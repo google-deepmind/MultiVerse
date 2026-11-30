@@ -1,0 +1,796 @@
+[
+  {
+    "name": "change_playback_state",
+    "description": "Changes the playback state of the media player.\n\nThis function can pause, resume, or stop media playback. It works with media\nin any current state (playing, paused, or stopped) and will perform the\nappropriate state transition based on the target_state parameter.\n\n- PAUSE: Pauses playing media (no-op if already paused)\n- RESUME: Resumes paused media from the same position, or starts stopped media from the beginning (no-op if already playing)\n- STOP: Stops media playback and resets position to 0 (no-op for playback state if already stopped, but position may be reset for consistency)",
+    "parameters_json_schema": {
+      "description": "Request model for the change_playback_state endpoint.",
+      "type": "object",
+      "$defs": {
+        "PlaybackTargetState": {
+          "description": "The target playback state (e.g. pause, resume, stop).",
+          "type": "string",
+          "enum": [
+            "STOP",
+            "PAUSE",
+            "RESUME"
+          ],
+          "title": "PlaybackTargetState"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "target_state": {
+          "$ref": "#/$defs/PlaybackTargetState",
+          "description": "The target playback state (STOP, PAUSE, RESUME)"
+        },
+        "app_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The name of the media application.",
+          "title": "App Name"
+        }
+      },
+      "required": [
+        "target_state"
+      ],
+      "title": "ChangePlaybackStateRequest"
+    },
+    "response_json_schema": {
+      "description": "Response model for the change_playback_state endpoint.",
+      "type": "object",
+      "$defs": {
+        "MediaType": {
+          "description": "Type of media item.",
+          "type": "string",
+          "enum": [
+            "ALBUM",
+            "AUDIO_BOOK",
+            "EPISODE",
+            "MOVIE",
+            "MUSIC_STATION",
+            "NEWS",
+            "OTHER",
+            "PLAYLIST",
+            "PODCAST_EPISODE",
+            "PODCAST_SERIES",
+            "RADIO_STATION",
+            "TRACK",
+            "TV_CHANNEL",
+            "TV_SHOW_EPISODE",
+            "VIDEO",
+            "YOUTUBE_CHANNEL"
+          ],
+          "title": "MediaType"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "result": {
+          "description": "Result of the action.",
+          "type": "string",
+          "title": "Result"
+        },
+        "title": {
+          "description": "Title of the media item.",
+          "type": "string",
+          "title": "Title"
+        },
+        "app_name": {
+          "description": "App playing the media",
+          "type": "string",
+          "title": "App Name"
+        },
+        "media_type": {
+          "$ref": "#/$defs/MediaType",
+          "description": "Type of the media item."
+        }
+      },
+      "required": [
+        "result",
+        "title",
+        "app_name",
+        "media_type"
+      ],
+      "title": "ChangePlaybackStateResponse"
+    }
+  },
+  {
+    "name": "dislike",
+    "description": "Dislike the currently playing media.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "response_json_schema": {
+      "description": "Output model for the dislike endpoint.",
+      "type": "object",
+      "$defs": {
+        "MediaType": {
+          "description": "Type of media item.",
+          "type": "string",
+          "enum": [
+            "ALBUM",
+            "AUDIO_BOOK",
+            "EPISODE",
+            "MOVIE",
+            "MUSIC_STATION",
+            "NEWS",
+            "OTHER",
+            "PLAYLIST",
+            "PODCAST_EPISODE",
+            "PODCAST_SERIES",
+            "RADIO_STATION",
+            "TRACK",
+            "TV_CHANNEL",
+            "TV_SHOW_EPISODE",
+            "VIDEO",
+            "YOUTUBE_CHANNEL"
+          ],
+          "title": "MediaType"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "result": {
+          "description": "Result of the action.",
+          "type": "string",
+          "title": "Result"
+        },
+        "title": {
+          "description": "Title of the media item.",
+          "type": "string",
+          "title": "Title"
+        },
+        "app_name": {
+          "description": "App playing the media",
+          "type": "string",
+          "title": "App Name"
+        },
+        "media_type": {
+          "$ref": "#/$defs/MediaType",
+          "description": "Type of the media item."
+        }
+      },
+      "required": [
+        "result",
+        "title",
+        "app_name",
+        "media_type"
+      ],
+      "title": "DislikeOutput"
+    }
+  },
+  {
+    "name": "like",
+    "description": "Like the currently playing media.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "response_json_schema": {
+      "description": "Output model for the like endpoint.",
+      "type": "object",
+      "$defs": {
+        "MediaType": {
+          "description": "Type of media item.",
+          "type": "string",
+          "enum": [
+            "ALBUM",
+            "AUDIO_BOOK",
+            "EPISODE",
+            "MOVIE",
+            "MUSIC_STATION",
+            "NEWS",
+            "OTHER",
+            "PLAYLIST",
+            "PODCAST_EPISODE",
+            "PODCAST_SERIES",
+            "RADIO_STATION",
+            "TRACK",
+            "TV_CHANNEL",
+            "TV_SHOW_EPISODE",
+            "VIDEO",
+            "YOUTUBE_CHANNEL"
+          ],
+          "title": "MediaType"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "result": {
+          "description": "Result of the action.",
+          "type": "string",
+          "title": "Result"
+        },
+        "title": {
+          "description": "Title of the media item.",
+          "type": "string",
+          "title": "Title"
+        },
+        "app_name": {
+          "description": "App playing the media",
+          "type": "string",
+          "title": "App Name"
+        },
+        "media_type": {
+          "$ref": "#/$defs/MediaType",
+          "description": "Type of the media item."
+        }
+      },
+      "required": [
+        "result",
+        "title",
+        "app_name",
+        "media_type"
+      ],
+      "title": "LikeOutput"
+    }
+  },
+  {
+    "name": "next",
+    "description": "Skip to the next media item. If already at the last item in the playlist, returns success without changing the track (no-op).",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "response_json_schema": {
+      "description": "Response model for the next endpoint.",
+      "type": "object",
+      "$defs": {
+        "MediaType": {
+          "description": "Type of media item.",
+          "type": "string",
+          "enum": [
+            "ALBUM",
+            "AUDIO_BOOK",
+            "EPISODE",
+            "MOVIE",
+            "MUSIC_STATION",
+            "NEWS",
+            "OTHER",
+            "PLAYLIST",
+            "PODCAST_EPISODE",
+            "PODCAST_SERIES",
+            "RADIO_STATION",
+            "TRACK",
+            "TV_CHANNEL",
+            "TV_SHOW_EPISODE",
+            "VIDEO",
+            "YOUTUBE_CHANNEL"
+          ],
+          "title": "MediaType"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "result": {
+          "description": "Result of the action.",
+          "type": "string",
+          "title": "Result"
+        },
+        "title": {
+          "description": "Title of the media item.",
+          "type": "string",
+          "title": "Title"
+        },
+        "app_name": {
+          "description": "App playing the media",
+          "type": "string",
+          "title": "App Name"
+        },
+        "media_type": {
+          "$ref": "#/$defs/MediaType",
+          "description": "Type of the media item."
+        }
+      },
+      "required": [
+        "result",
+        "title",
+        "app_name",
+        "media_type"
+      ],
+      "title": "NextResponse"
+    }
+  },
+  {
+    "name": "pause",
+    "description": "Pause the currently playing media. This function takes no parameters.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "response_json_schema": {
+      "description": "Response model for the pause endpoint.",
+      "type": "object",
+      "$defs": {
+        "MediaType": {
+          "description": "Type of media item.",
+          "type": "string",
+          "enum": [
+            "ALBUM",
+            "AUDIO_BOOK",
+            "EPISODE",
+            "MOVIE",
+            "MUSIC_STATION",
+            "NEWS",
+            "OTHER",
+            "PLAYLIST",
+            "PODCAST_EPISODE",
+            "PODCAST_SERIES",
+            "RADIO_STATION",
+            "TRACK",
+            "TV_CHANNEL",
+            "TV_SHOW_EPISODE",
+            "VIDEO",
+            "YOUTUBE_CHANNEL"
+          ],
+          "title": "MediaType"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "result": {
+          "description": "Result of the action.",
+          "type": "string",
+          "title": "Result"
+        },
+        "title": {
+          "description": "Title of the media item.",
+          "type": "string",
+          "title": "Title"
+        },
+        "app_name": {
+          "description": "App playing the media",
+          "type": "string",
+          "title": "App Name"
+        },
+        "media_type": {
+          "$ref": "#/$defs/MediaType",
+          "description": "Type of the media item."
+        }
+      },
+      "required": [
+        "result",
+        "title",
+        "app_name",
+        "media_type"
+      ],
+      "title": "PauseResponse"
+    }
+  },
+  {
+    "name": "previous",
+    "description": "Skip to the previous media item.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "response_json_schema": {
+      "description": "Response model for the previous endpoint.",
+      "type": "object",
+      "$defs": {
+        "MediaType": {
+          "description": "Type of media item.",
+          "type": "string",
+          "enum": [
+            "ALBUM",
+            "AUDIO_BOOK",
+            "EPISODE",
+            "MOVIE",
+            "MUSIC_STATION",
+            "NEWS",
+            "OTHER",
+            "PLAYLIST",
+            "PODCAST_EPISODE",
+            "PODCAST_SERIES",
+            "RADIO_STATION",
+            "TRACK",
+            "TV_CHANNEL",
+            "TV_SHOW_EPISODE",
+            "VIDEO",
+            "YOUTUBE_CHANNEL"
+          ],
+          "title": "MediaType"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "result": {
+          "description": "Result of the action.",
+          "type": "string",
+          "title": "Result"
+        },
+        "title": {
+          "description": "Title of the media item.",
+          "type": "string",
+          "title": "Title"
+        },
+        "app_name": {
+          "description": "App playing the media",
+          "type": "string",
+          "title": "App Name"
+        },
+        "media_type": {
+          "$ref": "#/$defs/MediaType",
+          "description": "Type of the media item."
+        }
+      },
+      "required": [
+        "result",
+        "title",
+        "app_name",
+        "media_type"
+      ],
+      "title": "PreviousResponse"
+    }
+  },
+  {
+    "name": "replay",
+    "description": "Replay the current media item from the beginning.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "response_json_schema": {
+      "description": "Response model for the replay endpoint.",
+      "type": "object",
+      "$defs": {
+        "MediaType": {
+          "description": "Type of media item.",
+          "type": "string",
+          "enum": [
+            "ALBUM",
+            "AUDIO_BOOK",
+            "EPISODE",
+            "MOVIE",
+            "MUSIC_STATION",
+            "NEWS",
+            "OTHER",
+            "PLAYLIST",
+            "PODCAST_EPISODE",
+            "PODCAST_SERIES",
+            "RADIO_STATION",
+            "TRACK",
+            "TV_CHANNEL",
+            "TV_SHOW_EPISODE",
+            "VIDEO",
+            "YOUTUBE_CHANNEL"
+          ],
+          "title": "MediaType"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "result": {
+          "description": "Result of the action.",
+          "type": "string",
+          "title": "Result"
+        },
+        "title": {
+          "description": "Title of the media item.",
+          "type": "string",
+          "title": "Title"
+        },
+        "app_name": {
+          "description": "App playing the media",
+          "type": "string",
+          "title": "App Name"
+        },
+        "media_type": {
+          "$ref": "#/$defs/MediaType",
+          "description": "Type of the media item."
+        }
+      },
+      "required": [
+        "result",
+        "title",
+        "app_name",
+        "media_type"
+      ],
+      "title": "ReplayResponse"
+    }
+  },
+  {
+    "name": "resume",
+    "description": "Resume playback of the currently paused or stopped media.\n\nThis function continues playback of media that was previously paused, maintaining\nthe exact position where playback was stopped. If the media is stopped, it will\nstart playback from the beginning. If the media is already playing, this function\nwill return a success response without changing the playback state (no-op behavior).",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "response_json_schema": {
+      "description": "Response model for the resume endpoint.",
+      "type": "object",
+      "$defs": {
+        "MediaType": {
+          "description": "Type of media item.",
+          "type": "string",
+          "enum": [
+            "ALBUM",
+            "AUDIO_BOOK",
+            "EPISODE",
+            "MOVIE",
+            "MUSIC_STATION",
+            "NEWS",
+            "OTHER",
+            "PLAYLIST",
+            "PODCAST_EPISODE",
+            "PODCAST_SERIES",
+            "RADIO_STATION",
+            "TRACK",
+            "TV_CHANNEL",
+            "TV_SHOW_EPISODE",
+            "VIDEO",
+            "YOUTUBE_CHANNEL"
+          ],
+          "title": "MediaType"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "result": {
+          "description": "Result of the action.",
+          "type": "string",
+          "title": "Result"
+        },
+        "title": {
+          "description": "Title of the media item.",
+          "type": "string",
+          "title": "Title"
+        },
+        "app_name": {
+          "description": "App playing the media",
+          "type": "string",
+          "title": "App Name"
+        },
+        "media_type": {
+          "$ref": "#/$defs/MediaType",
+          "description": "Type of the media item."
+        }
+      },
+      "required": [
+        "result",
+        "title",
+        "app_name",
+        "media_type"
+      ],
+      "title": "ResumeResponse"
+    }
+  },
+  {
+    "name": "seek_absolute",
+    "description": "Jumps to a specific position in the media, then resumes playing.",
+    "parameters_json_schema": {
+      "description": "Input model for the seek absolute endpoint.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "position": {
+          "description": "Position in seconds to seek to",
+          "type": "integer",
+          "title": "Position"
+        }
+      },
+      "required": [
+        "position"
+      ],
+      "title": "SeekAbsoluteInput"
+    },
+    "response_json_schema": {
+      "description": "Output model for the seek absolute endpoint.",
+      "type": "object",
+      "$defs": {
+        "MediaType": {
+          "description": "Type of media item.",
+          "type": "string",
+          "enum": [
+            "ALBUM",
+            "AUDIO_BOOK",
+            "EPISODE",
+            "MOVIE",
+            "MUSIC_STATION",
+            "NEWS",
+            "OTHER",
+            "PLAYLIST",
+            "PODCAST_EPISODE",
+            "PODCAST_SERIES",
+            "RADIO_STATION",
+            "TRACK",
+            "TV_CHANNEL",
+            "TV_SHOW_EPISODE",
+            "VIDEO",
+            "YOUTUBE_CHANNEL"
+          ],
+          "title": "MediaType"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "result": {
+          "description": "Result of the action.",
+          "type": "string",
+          "title": "Result"
+        },
+        "title": {
+          "description": "Title of the media item.",
+          "type": "string",
+          "title": "Title"
+        },
+        "app_name": {
+          "description": "App playing the media",
+          "type": "string",
+          "title": "App Name"
+        },
+        "media_type": {
+          "$ref": "#/$defs/MediaType",
+          "description": "Type of the media item."
+        }
+      },
+      "required": [
+        "result",
+        "title",
+        "app_name",
+        "media_type"
+      ],
+      "title": "SeekAbsoluteOutput"
+    }
+  },
+  {
+    "name": "seek_relative",
+    "description": "Adjusts media playback by a specified duration relative to the current position, then resumes playing.",
+    "parameters_json_schema": {
+      "description": "Input model for the seek relative endpoint.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "offset": {
+          "description": "Offset in seconds to seek relative to the current position",
+          "type": "integer",
+          "title": "Offset"
+        }
+      },
+      "required": [
+        "offset"
+      ],
+      "title": "SeekRelativeInput"
+    },
+    "response_json_schema": {
+      "description": "Output model for the seek relative endpoint.",
+      "type": "object",
+      "$defs": {
+        "MediaType": {
+          "description": "Type of media item.",
+          "type": "string",
+          "enum": [
+            "ALBUM",
+            "AUDIO_BOOK",
+            "EPISODE",
+            "MOVIE",
+            "MUSIC_STATION",
+            "NEWS",
+            "OTHER",
+            "PLAYLIST",
+            "PODCAST_EPISODE",
+            "PODCAST_SERIES",
+            "RADIO_STATION",
+            "TRACK",
+            "TV_CHANNEL",
+            "TV_SHOW_EPISODE",
+            "VIDEO",
+            "YOUTUBE_CHANNEL"
+          ],
+          "title": "MediaType"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "result": {
+          "description": "Result of the action.",
+          "type": "string",
+          "title": "Result"
+        },
+        "title": {
+          "description": "Title of the media item.",
+          "type": "string",
+          "title": "Title"
+        },
+        "app_name": {
+          "description": "App playing the media",
+          "type": "string",
+          "title": "App Name"
+        },
+        "media_type": {
+          "$ref": "#/$defs/MediaType",
+          "description": "Type of the media item."
+        }
+      },
+      "required": [
+        "result",
+        "title",
+        "app_name",
+        "media_type"
+      ],
+      "title": "SeekRelativeOutput"
+    }
+  },
+  {
+    "name": "stop",
+    "description": "Stop the currently playing media.\n\nThis function stops media playback and resets the position to 0. If the media is already stopped,\nthis function will return a success response without changing the playback state (no-op for playback state),\nbut the position may be reset to 0 for consistency. If no media item is currently loaded, the function\nwill set the playback state to stopped and return a success response.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "response_json_schema": {
+      "description": "Response model for the stop endpoint.",
+      "type": "object",
+      "$defs": {
+        "MediaType": {
+          "description": "Type of media item.",
+          "type": "string",
+          "enum": [
+            "ALBUM",
+            "AUDIO_BOOK",
+            "EPISODE",
+            "MOVIE",
+            "MUSIC_STATION",
+            "NEWS",
+            "OTHER",
+            "PLAYLIST",
+            "PODCAST_EPISODE",
+            "PODCAST_SERIES",
+            "RADIO_STATION",
+            "TRACK",
+            "TV_CHANNEL",
+            "TV_SHOW_EPISODE",
+            "VIDEO",
+            "YOUTUBE_CHANNEL"
+          ],
+          "title": "MediaType"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "result": {
+          "description": "Result of the action.",
+          "type": "string",
+          "title": "Result"
+        },
+        "title": {
+          "description": "Title of the media item.",
+          "type": "string",
+          "title": "Title"
+        },
+        "app_name": {
+          "description": "App playing the media",
+          "type": "string",
+          "title": "App Name"
+        },
+        "media_type": {
+          "$ref": "#/$defs/MediaType",
+          "description": "Type of the media item."
+        }
+      },
+      "required": [
+        "result",
+        "title",
+        "app_name",
+        "media_type"
+      ],
+      "title": "StopResponse"
+    }
+  }
+]

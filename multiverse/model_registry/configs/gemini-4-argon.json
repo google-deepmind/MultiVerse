@@ -1,0 +1,30 @@
+{
+  "alias": "gemini_4_argon",
+  "name": "gemini-4-argon",
+  "provider": "google",
+  "whole_toolset_discovery": true,
+  "capabilities": {
+    "context_window": 1048576,
+    "max_output_tokens": 65536,
+    "supports_sampling": false,
+    "input_modalities": [
+      "text",
+      "image",
+      "video",
+      "audio",
+      "pdf"
+    ],
+    "attachment": true
+  },
+  "pricing": {
+    "input": 2,
+    "output": 10,
+    "cache_read": 0.1,
+    "cache_write": 0
+  },
+  "metadata": {
+    "display_name": "Gemini 4 Argon",
+    "family": "gemini",
+    "release_date": "2026-10-13"
+  }
+}

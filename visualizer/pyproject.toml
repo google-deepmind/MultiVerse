@@ -1,0 +1,19 @@
+[project]
+name = "multiverse-task-visualizer"
+version = "0.1.0"
+description = "Web visualizer for multiverse task samples: gold trajectory, DB states, playground"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    "pydantic>=2.6",
+]
+
+# The env worker and GUI subprocesses additionally need:
+#  - the multiverse `apis` extra (API packages import these at DB-init time)
+#  - starlette + time-machine for the playground GUI server
+# Point VIZ_WORKER_PYTHON / VIZ_GUI_PYTHON at an interpreter that has them
+# (e.g. multiverse's .venv), or install those extras into this project's venv.
+
+[tool.setuptools]
+packages = ["backend", "backend.multiverse"]

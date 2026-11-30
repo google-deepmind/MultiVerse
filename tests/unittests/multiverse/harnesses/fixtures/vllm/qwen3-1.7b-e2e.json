@@ -1,0 +1,31 @@
+{
+  "alias": "vllm_qwen3_1_7b_e2e",
+  "name": "qwen3-1.7b-e2e",
+  "provider": "vllm",
+  "capabilities": {
+    "context_window": 65536,
+    "max_output_tokens": 1024,
+    "supports_thinking": false,
+    "supports_sampling": true
+  },
+  "generation": {
+    "default_temperature": 0.0
+  },
+  "deployment": {
+    "profile_id": "qwen3-1.7b-e2e",
+    "repository": "Qwen/Qwen3-1.7B",
+    "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "tensor_parallel_size": 1,
+    "max_model_len": 65536,
+    "gpu_memory_utilization": 0.9,
+    "max_num_seqs": 1,
+    "max_num_batched_tokens": 16384,
+    "dtype": "auto",
+    "disable_custom_all_reduce": true,
+    "enable_prefix_caching": true,
+    "stream_interval": 1,
+    "language_model_only": true,
+    "enable_auto_tool_choice": true,
+    "tool_call_parser": "hermes"
+  }
+}

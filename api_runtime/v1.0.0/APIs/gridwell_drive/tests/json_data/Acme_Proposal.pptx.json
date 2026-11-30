@@ -1,0 +1,795 @@
+{
+  "id": "pres_0923c170852bab81d481db7e870d6bee",
+  "driveId": "",
+  "name": "Acme Proposal",
+  "mimeType": "application/vnd.gridwell-apps.presentation",
+  "createdTime": "2025-07-02T20:35:04Z",
+  "modifiedTime": "2025-07-02T20:35:04Z",
+  "trashed": false,
+  "starred": false,
+  "parents": [],
+  "owners": [
+    "john.doe@gridwellmail.com"
+  ],
+  "size": "590340",
+  "permissions": [
+    {
+      "id": "permission_pres_0923c170852bab81d481db7e870d6bee",
+      "role": "owner",
+      "type": "user",
+      "emailAddress": "john.doe@gridwellmail.com"
+    }
+  ],
+  "revisions": [],
+  "presentationId": "pres_0923c170852bab81d481db7e870d6bee",
+  "title": "Acme Proposal",
+  "pageSize": {
+    "width": {
+      "magnitude": 9144000.0,
+      "unit": "EMU"
+    },
+    "height": {
+      "magnitude": 5143500.0,
+      "unit": "EMU"
+    }
+  },
+  "slides": [
+    {
+      "objectId": "slide1_page1",
+      "pageType": "SLIDE",
+      "pageProperties": {
+        "backgroundColor": {
+          "opaqueColor": {
+            "rgbColor": {
+              "red": 1.0,
+              "green": 1.0,
+              "blue": 1.0
+            }
+          }
+        }
+      },
+      "slideProperties": {
+        "masterObjectId": "master1",
+        "layoutObjectId": "layout1"
+      },
+      "pageElements": [
+        {
+          "objectId": "element1_slide1",
+          "size": {
+            "width": {
+              "magnitude": 8520600.0,
+              "unit": "PT"
+            },
+            "height": {
+              "magnitude": 2690400.0,
+              "unit": "PT"
+            }
+          },
+          "transform": {
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "translateX": 311700.0,
+            "translateY": 392150.0,
+            "unit": "PT"
+          },
+          "shape": {
+            "shapeType": "TEXT_BOX",
+            "text": {
+              "textElements": [
+                {
+                  "textRun": {
+                    "content": "Widget Manufacturing Proposal",
+                    "style": {
+                      "fontFamily": "Calibri",
+                      "fontSize": {
+                        "magnitude": 12,
+                        "unit": "PT"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "objectId": "element2_slide1",
+          "size": {
+            "width": {
+              "magnitude": 8520600.0,
+              "unit": "PT"
+            },
+            "height": {
+              "magnitude": 1156200.0,
+              "unit": "PT"
+            }
+          },
+          "transform": {
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "translateX": 311700.0,
+            "translateY": 3890400.0,
+            "unit": "PT"
+          },
+          "shape": {
+            "shapeType": "TEXT_BOX",
+            "text": {
+              "textElements": [
+                {
+                  "textRun": {
+                    "content": "Acme White Label Manufacturing\n\nProposal to Widget Corporation of America",
+                    "style": {
+                      "fontFamily": "Calibri",
+                      "fontSize": {
+                        "magnitude": 12,
+                        "unit": "PT"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "revisionId": "rev_slide1"
+    },
+    {
+      "objectId": "slide2_page2",
+      "pageType": "SLIDE",
+      "pageProperties": {
+        "backgroundColor": {
+          "opaqueColor": {
+            "rgbColor": {
+              "red": 1.0,
+              "green": 1.0,
+              "blue": 1.0
+            }
+          }
+        }
+      },
+      "slideProperties": {
+        "masterObjectId": "master1",
+        "layoutObjectId": "layout1"
+      },
+      "pageElements": [
+        {
+          "objectId": "element1_slide2",
+          "size": {
+            "width": {
+              "magnitude": 8520600.0,
+              "unit": "PT"
+            },
+            "height": {
+              "magnitude": 801000.0,
+              "unit": "PT"
+            }
+          },
+          "transform": {
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "translateX": 311700.0,
+            "translateY": 292850.0,
+            "unit": "PT"
+          },
+          "shape": {
+            "shapeType": "TEXT_BOX",
+            "text": {
+              "textElements": [
+                {
+                  "textRun": {
+                    "content": "The Acme Way",
+                    "style": {
+                      "fontFamily": "Calibri",
+                      "fontSize": {
+                        "magnitude": 12,
+                        "unit": "PT"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "objectId": "element2_slide2",
+          "size": {
+            "width": {
+              "magnitude": 8520600.0,
+              "unit": "PT"
+            },
+            "height": {
+              "magnitude": 3340200.0,
+              "unit": "PT"
+            }
+          },
+          "transform": {
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "translateX": 311700.0,
+            "translateY": 1228675.0,
+            "unit": "PT"
+          },
+          "shape": {
+            "shapeType": "TEXT_BOX",
+            "text": {
+              "textElements": [
+                {
+                  "textRun": {
+                    "content": "Wile E. Coyote - President and Chief Marketing Officer\n20 years as product testing division lead\n\nAcme will drive your competition off a cliff",
+                    "style": {
+                      "fontFamily": "Calibri",
+                      "fontSize": {
+                        "magnitude": 12,
+                        "unit": "PT"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "objectId": "element3_slide2",
+          "size": {
+            "width": {
+              "magnitude": 1313700.0,
+              "unit": "PT"
+            },
+            "height": {
+              "magnitude": 2110075.0,
+              "unit": "PT"
+            }
+          },
+          "transform": {
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "translateX": 274325.0,
+            "translateY": 2945545.0,
+            "unit": "PT"
+          },
+          "shape": {
+            "shapeType": "TEXT_BOX",
+            "text": {
+              "textElements": []
+            }
+          }
+        }
+      ],
+      "revisionId": "rev_slide2"
+    },
+    {
+      "objectId": "slide3_page3",
+      "pageType": "SLIDE",
+      "pageProperties": {
+        "backgroundColor": {
+          "opaqueColor": {
+            "rgbColor": {
+              "red": 1.0,
+              "green": 1.0,
+              "blue": 1.0
+            }
+          }
+        }
+      },
+      "slideProperties": {
+        "masterObjectId": "master1",
+        "layoutObjectId": "layout1"
+      },
+      "pageElements": [
+        {
+          "objectId": "element1_slide3",
+          "size": {
+            "width": {
+              "magnitude": 8520600.0,
+              "unit": "PT"
+            },
+            "height": {
+              "magnitude": 801000.0,
+              "unit": "PT"
+            }
+          },
+          "transform": {
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "translateX": 311700.0,
+            "translateY": 292850.0,
+            "unit": "PT"
+          },
+          "shape": {
+            "shapeType": "TEXT_BOX",
+            "text": {
+              "textElements": [
+                {
+                  "textRun": {
+                    "content": "Acme Widget Manufacturing Capabilities",
+                    "style": {
+                      "fontFamily": "Calibri",
+                      "fontSize": {
+                        "magnitude": 12,
+                        "unit": "PT"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "objectId": "element2_slide3",
+          "size": {
+            "width": {
+              "magnitude": 8520600.0,
+              "unit": "PT"
+            },
+            "height": {
+              "magnitude": 3340200.0,
+              "unit": "PT"
+            }
+          },
+          "transform": {
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "translateX": 311700.0,
+            "translateY": 1228675.0,
+            "unit": "PT"
+          },
+          "shape": {
+            "shapeType": "TEXT_BOX",
+            "text": {
+              "textElements": [
+                {
+                  "textRun": {
+                    "content": "Started in 1986 - Celebrating our 40th year next year!\nWhite Label manufacturing\nQuality and Service\u000b\nFacilities located in Southwest US\nMinimizes logistics impact\u000b\nWidgets produced for several major corporations\nMajor discount retailer\nLarge food conglomerate\nSnoop Dogg - Seriously, we make Snoop Dogg’s widgets",
+                    "style": {
+                      "fontFamily": "Calibri",
+                      "fontSize": {
+                        "magnitude": 12,
+                        "unit": "PT"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "revisionId": "rev_slide3"
+    },
+    {
+      "objectId": "slide4_page4",
+      "pageType": "SLIDE",
+      "pageProperties": {
+        "backgroundColor": {
+          "opaqueColor": {
+            "rgbColor": {
+              "red": 1.0,
+              "green": 1.0,
+              "blue": 1.0
+            }
+          }
+        }
+      },
+      "slideProperties": {
+        "masterObjectId": "master1",
+        "layoutObjectId": "layout1"
+      },
+      "pageElements": [
+        {
+          "objectId": "element1_slide4",
+          "size": {
+            "width": {
+              "magnitude": 8520600.0,
+              "unit": "PT"
+            },
+            "height": {
+              "magnitude": 801000.0,
+              "unit": "PT"
+            }
+          },
+          "transform": {
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "translateX": 311700.0,
+            "translateY": 292850.0,
+            "unit": "PT"
+          },
+          "shape": {
+            "shapeType": "TEXT_BOX",
+            "text": {
+              "textElements": [
+                {
+                  "textRun": {
+                    "content": "Acme Widget Manufacturing Capabilites",
+                    "style": {
+                      "fontFamily": "Calibri",
+                      "fontSize": {
+                        "magnitude": 12,
+                        "unit": "PT"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "objectId": "element2_slide4",
+          "size": {
+            "width": {
+              "magnitude": 3883200.0,
+              "unit": "PT"
+            },
+            "height": {
+              "magnitude": 3340200.0,
+              "unit": "PT"
+            }
+          },
+          "transform": {
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "translateX": 4949125.0,
+            "translateY": 1228675.0,
+            "unit": "PT"
+          },
+          "shape": {
+            "shapeType": "TEXT_BOX",
+            "text": {
+              "textElements": [
+                {
+                  "textRun": {
+                    "content": "Widget specific capabilities in Lake Havasu, Arizona\nColor-specificity and flexibility\nRed, yellow, green, and blue standard colors\nSpecialty colors (Teal, mauve, crimson) available\nPay by the line hour, rather than unit",
+                    "style": {
+                      "fontFamily": "Calibri",
+                      "fontSize": {
+                        "magnitude": 12,
+                        "unit": "PT"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "objectId": "element3_slide4",
+          "size": {
+            "width": {
+              "magnitude": 4762500.0,
+              "unit": "PT"
+            },
+            "height": {
+              "magnitude": 2676525.0,
+              "unit": "PT"
+            }
+          },
+          "transform": {
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "translateX": 311700.0,
+            "translateY": 1233475.0,
+            "unit": "PT"
+          },
+          "shape": {
+            "shapeType": "TEXT_BOX",
+            "text": {
+              "textElements": []
+            }
+          }
+        }
+      ],
+      "revisionId": "rev_slide4"
+    },
+    {
+      "objectId": "slide5_page5",
+      "pageType": "SLIDE",
+      "pageProperties": {
+        "backgroundColor": {
+          "opaqueColor": {
+            "rgbColor": {
+              "red": 1.0,
+              "green": 1.0,
+              "blue": 1.0
+            }
+          }
+        }
+      },
+      "slideProperties": {
+        "masterObjectId": "master1",
+        "layoutObjectId": "layout1"
+      },
+      "pageElements": [
+        {
+          "objectId": "element1_slide5",
+          "size": {
+            "width": {
+              "magnitude": 8520600.0,
+              "unit": "PT"
+            },
+            "height": {
+              "magnitude": 801000.0,
+              "unit": "PT"
+            }
+          },
+          "transform": {
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "translateX": 311700.0,
+            "translateY": 292850.0,
+            "unit": "PT"
+          },
+          "shape": {
+            "shapeType": "TEXT_BOX",
+            "text": {
+              "textElements": [
+                {
+                  "textRun": {
+                    "content": "Payment Schedule",
+                    "style": {
+                      "fontFamily": "Calibri",
+                      "fontSize": {
+                        "magnitude": 12,
+                        "unit": "PT"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "objectId": "element2_slide5",
+          "size": {
+            "width": {
+              "magnitude": 8520600.0,
+              "unit": "PT"
+            },
+            "height": {
+              "magnitude": 3340200.0,
+              "unit": "PT"
+            }
+          },
+          "transform": {
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "translateX": 311700.0,
+            "translateY": 1228675.0,
+            "unit": "PT"
+          },
+          "shape": {
+            "shapeType": "TEXT_BOX",
+            "text": {
+              "textElements": [
+                {
+                  "textRun": {
+                    "content": "Payment is by line hour, $200 per line hour\nProduction capacity varies by widget color\nRed - 1000 units per hour\nYellow - 500 units per hour\nGreen - 2000 units per hour\nBlue - 100 units per hour\u000b\nSpecialty Colors - 100 units per hour",
+                    "style": {
+                      "fontFamily": "Calibri",
+                      "fontSize": {
+                        "magnitude": 12,
+                        "unit": "PT"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "revisionId": "rev_slide5"
+    },
+    {
+      "objectId": "slide6_page6",
+      "pageType": "SLIDE",
+      "pageProperties": {
+        "backgroundColor": {
+          "opaqueColor": {
+            "rgbColor": {
+              "red": 1.0,
+              "green": 1.0,
+              "blue": 1.0
+            }
+          }
+        }
+      },
+      "slideProperties": {
+        "masterObjectId": "master1",
+        "layoutObjectId": "layout1"
+      },
+      "pageElements": [
+        {
+          "objectId": "element1_slide6",
+          "size": {
+            "width": {
+              "magnitude": 8520600.0,
+              "unit": "PT"
+            },
+            "height": {
+              "magnitude": 801000.0,
+              "unit": "PT"
+            }
+          },
+          "transform": {
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "translateX": 311700.0,
+            "translateY": 292850.0,
+            "unit": "PT"
+          },
+          "shape": {
+            "shapeType": "TEXT_BOX",
+            "text": {
+              "textElements": [
+                {
+                  "textRun": {
+                    "content": "Advantages",
+                    "style": {
+                      "fontFamily": "Calibri",
+                      "fontSize": {
+                        "magnitude": 12,
+                        "unit": "PT"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "objectId": "element2_slide6",
+          "size": {
+            "width": {
+              "magnitude": 8520600.0,
+              "unit": "PT"
+            },
+            "height": {
+              "magnitude": 3340200.0,
+              "unit": "PT"
+            }
+          },
+          "transform": {
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "translateX": 311700.0,
+            "translateY": 1228675.0,
+            "unit": "PT"
+          },
+          "shape": {
+            "shapeType": "TEXT_BOX",
+            "text": {
+              "textElements": [
+                {
+                  "textRun": {
+                    "content": "Costs based on time on the line\nReduced transportation costs to distribution with no shipping costs.\nDelivery costs to distribution centers at $100 per 1,000 units. \nFlat delivery costs, without concern for color",
+                    "style": {
+                      "fontFamily": "Calibri",
+                      "fontSize": {
+                        "magnitude": 12,
+                        "unit": "PT"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "revisionId": "rev_slide6"
+    },
+    {
+      "objectId": "slide7_page7",
+      "pageType": "SLIDE",
+      "pageProperties": {
+        "backgroundColor": {
+          "opaqueColor": {
+            "rgbColor": {
+              "red": 1.0,
+              "green": 1.0,
+              "blue": 1.0
+            }
+          }
+        }
+      },
+      "slideProperties": {
+        "masterObjectId": "master1",
+        "layoutObjectId": "layout1"
+      },
+      "pageElements": [
+        {
+          "objectId": "element1_slide7",
+          "size": {
+            "width": {
+              "magnitude": 8520600.0,
+              "unit": "PT"
+            },
+            "height": {
+              "magnitude": 801000.0,
+              "unit": "PT"
+            }
+          },
+          "transform": {
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "translateX": 311700.0,
+            "translateY": 292850.0,
+            "unit": "PT"
+          },
+          "shape": {
+            "shapeType": "TEXT_BOX",
+            "text": {
+              "textElements": [
+                {
+                  "textRun": {
+                    "content": "The Acme Way",
+                    "style": {
+                      "fontFamily": "Calibri",
+                      "fontSize": {
+                        "magnitude": 12,
+                        "unit": "PT"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "objectId": "element2_slide7",
+          "size": {
+            "width": {
+              "magnitude": 8520600.0,
+              "unit": "PT"
+            },
+            "height": {
+              "magnitude": 3340200.0,
+              "unit": "PT"
+            }
+          },
+          "transform": {
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "translateX": 311700.0,
+            "translateY": 1228675.0,
+            "unit": "PT"
+          },
+          "shape": {
+            "shapeType": "TEXT_BOX",
+            "text": {
+              "textElements": [
+                {
+                  "textRun": {
+                    "content": "Happy employees\nSelf-generated rocket launches\nFree roadrunner lunch on Thursdays\nColorfast widgets\nPatented color-retention technology with your brand label on it\nOutstanding customer service\nWe ship our products at cartoonish speeds",
+                    "style": {
+                      "fontFamily": "Calibri",
+                      "fontSize": {
+                        "magnitude": 12,
+                        "unit": "PT"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "revisionId": "rev_slide7"
+    }
+  ],
+  "masters": [],
+  "layouts": [],
+  "notesMaster": null,
+  "locale": "en-US",
+  "revisionId": "rev_pres_0923c170852bab81d481db7e870d6bee"
+}

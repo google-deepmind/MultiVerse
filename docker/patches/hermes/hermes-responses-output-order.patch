@@ -1,0 +1,202 @@
+diff --git a/agent/chat_completion_helpers.py b/agent/chat_completion_helpers.py
+index cc7427950..3f4192edc 100644
+--- a/agent/chat_completion_helpers.py
++++ b/agent/chat_completion_helpers.py
+@@ -975,6 +975,11 @@ def build_assistant_message(agent, assistant_message, finish_reason: str) -> dic
+                     "arguments": tool_call.function.arguments
+                 },
+             }
++            response_output_index = getattr(
++                tool_call, "response_output_index", None
++            )
++            if isinstance(response_output_index, int):
++                tc_dict["_response_output_index"] = response_output_index
+             # Defence-in-depth: redact credentials from tool call arguments
+             # before they enter conversation history. Tool execution uses the
+             # raw API response object, not this dict, so redacting the
+diff --git a/agent/codex_responses_adapter.py b/agent/codex_responses_adapter.py
+index 943131f55..89a959387 100644
+--- a/agent/codex_responses_adapter.py
++++ b/agent/codex_responses_adapter.py
+@@ -345,6 +345,10 @@ def _chat_messages_to_responses_input(
+                 # This applies to every Responses transport including
+                 # xAI — see _chat_messages_to_responses_input docstring
+                 # for the May 2026 reversal of the earlier xAI gate.
++                ordered_output_items: List[
++                    tuple[Optional[int], Dict[str, Any]]
++                ] = []
++
+                 codex_reasoning = (
+                     msg.get("codex_reasoning_items")
+                     if replay_encrypted_reasoning
+@@ -387,11 +391,17 @@ def _chat_messages_to_responses_input(
+                             # Also strip the internal "_issuer_kind" stamp;
+                             # it is a Hermes-side metadata key and not part
+                             # of the Responses API schema.
++                            output_index = ri.get("_output_index")
+                             replay_item = {
+-                                k: v for k, v in ri.items()
+-                                if k not in ("id", "_issuer_kind")
++                                k: v
++                                for k, v in ri.items()
++                                if k
++                                not in ("id", "_issuer_kind", "_output_index")
+                             }
+-                            items.append(replay_item)
++                            ordered_output_items.append((
++                                output_index if isinstance(output_index, int) else None,
++                                replay_item,
++                            ))
+                             if item_id:
+                                 seen_item_ids.add(item_id)
+                             has_codex_reasoning = True
+@@ -441,22 +451,35 @@ def _chat_messages_to_responses_input(
+                         phase = raw_item.get("phase")
+                         if isinstance(phase, str) and phase.strip():
+                             replay_item["phase"] = phase.strip()
+-                        items.append(replay_item)
++                        output_index = raw_item.get("_output_index")
++                        ordered_output_items.append((
++                            output_index if isinstance(output_index, int) else None,
++                            replay_item,
++                        ))
+                         replayed_message_items += 1
+ 
+                 if replayed_message_items > 0:
+                     pass
+                 elif content_parts:
+-                    items.append({"role": "assistant", "content": content_parts})
++                    ordered_output_items.append((
++                        None,
++                        {"role": "assistant", "content": content_parts},
++                    ))
+                 elif content_text.strip():
+-                    items.append({"role": "assistant", "content": content_text})
++                    ordered_output_items.append((
++                        None,
++                        {"role": "assistant", "content": content_text},
++                    ))
+                 elif has_codex_reasoning:
+                     # The Responses API requires a following item after each
+                     # reasoning item (otherwise: missing_following_item error).
+                     # When the assistant produced only reasoning with no visible
+                     # content, emit an empty assistant message as the required
+                     # following item.
+-                    items.append({"role": "assistant", "content": ""})
++                    ordered_output_items.append((
++                        None,
++                        {"role": "assistant", "content": ""},
++                    ))
+ 
+                 tool_calls = msg.get("tool_calls")
+                 if isinstance(tool_calls, list):
+@@ -493,12 +516,22 @@ def _chat_messages_to_responses_input(
+                             arguments = str(arguments)
+                         arguments = arguments.strip() or "{}"
+ 
+-                        items.append({
+-                            "type": "function_call",
+-                            "call_id": call_id,
+-                            "name": fn_name,
+-                            "arguments": arguments,
+-                        })
++                        output_index = tc.get("_response_output_index")
++                        ordered_output_items.append((
++                            output_index if isinstance(output_index, int) else None,
++                            {
++                                "type": "function_call",
++                                "call_id": call_id,
++                                "name": fn_name,
++                                "arguments": arguments,
++                            },
++                        ))
++
++                if ordered_output_items and all(
++                    index is not None for index, _ in ordered_output_items
++                ):
++                    ordered_output_items.sort(key=lambda entry: entry[0])
++                items.extend(item for _, item in ordered_output_items)
+                 continue
+ 
+             # Non-assistant (user) role: emit multimodal parts when present,
+@@ -1078,7 +1111,7 @@ def _normalize_codex_response(
+     saw_final_answer_phase = False
+     saw_reasoning_item = False
+ 
+-    for item in output:
++    for output_index, item in enumerate(output):
+         item_type = getattr(item, "type", None)
+         item_status = getattr(item, "status", None)
+         if isinstance(item_status, str):
+@@ -1106,6 +1139,7 @@ def _normalize_codex_response(
+                     "role": "assistant",
+                     "status": _normalize_responses_message_status(item_status),
+                     "content": [{"type": "output_text", "text": message_text}],
++                    "_output_index": output_index,
+                 }
+                 item_id = getattr(item, "id", None)
+                 if isinstance(item_id, str) and item_id:
+@@ -1123,7 +1157,11 @@ def _normalize_codex_response(
+             # subsequent turns to maintain coherent reasoning chains.
+             encrypted = getattr(item, "encrypted_content", None)
+             if isinstance(encrypted, str) and encrypted:
+-                raw_item = {"type": "reasoning", "encrypted_content": encrypted}
++                raw_item = {
++                    "type": "reasoning",
++                    "encrypted_content": encrypted,
++                    "_output_index": output_index,
++                }
+                 # Stamp the issuer so future turns can detect when a
+                 # model swap moved the conversation to an endpoint that
+                 # cannot decrypt this blob — see _chat_messages_to_responses_input
+@@ -1169,6 +1207,7 @@ def _normalize_codex_response(
+                 id=call_id,
+                 call_id=call_id,
+                 response_item_id=response_item_id,
++                response_output_index=output_index,
+                 type="function",
+                 function=SimpleNamespace(name=fn_name, arguments=arguments),
+             ))
+@@ -1190,6 +1229,7 @@ def _normalize_codex_response(
+                 id=call_id,
+                 call_id=call_id,
+                 response_item_id=response_item_id,
++                response_output_index=output_index,
+                 type="function",
+                 function=SimpleNamespace(name=fn_name, arguments=arguments),
+             ))
+diff --git a/agent/transports/codex.py b/agent/transports/codex.py
+index ab82f6202..28a77883e 100644
+--- a/agent/transports/codex.py
++++ b/agent/transports/codex.py
+@@ -289,6 +289,13 @@ class ResponsesApiTransport(ProviderTransport):
+                     provider_data["call_id"] = tc.call_id
+                 if hasattr(tc, "response_item_id") and tc.response_item_id:
+                     provider_data["response_item_id"] = tc.response_item_id
++                if (
++                    hasattr(tc, "response_output_index")
++                    and tc.response_output_index is not None
++                ):
++                    provider_data["response_output_index"] = (
++                        tc.response_output_index
++                    )
+                 tool_calls.append(ToolCall(
+                     id=tc.id if hasattr(tc, "id") else (tc.function.name if hasattr(tc, "function") else None),
+                     name=tc.function.name if hasattr(tc, "function") else getattr(tc, "name", ""),
+diff --git a/agent/transports/types.py b/agent/transports/types.py
+index 2deb15753..9f4269fa4 100644
+--- a/agent/transports/types.py
++++ b/agent/transports/types.py
+@@ -61,6 +61,12 @@ class ToolCall:
+         """Codex response_item_id from provider_data."""
+         return (self.provider_data or {}).get("response_item_id")
+ 
++    @property
++    def response_output_index(self) -> int | None:
++        """Original position of this call in a Responses output list."""
++        value = (self.provider_data or {}).get("response_output_index")
++        return value if isinstance(value, int) else None
++
+     @property
+     def extra_content(self) -> dict[str, Any] | None:
+         """Gemini extra_content (thought_signature) from provider_data.

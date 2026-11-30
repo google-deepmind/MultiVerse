@@ -1,0 +1,210 @@
+diff --git a/src/agents/bash-tools.exec.script-preflight.test.ts b/src/agents/bash-tools.exec.script-preflight.test.ts
+index 5518bb3..97b58de 100644
+--- a/src/agents/bash-tools.exec.script-preflight.test.ts
++++ b/src/agents/bash-tools.exec.script-preflight.test.ts
+@@ -1,7 +1,7 @@
+ import { constants as fsConstants } from "node:fs";
+ import fs from "node:fs/promises";
+ import path from "node:path";
+-import { afterEach, describe, expect, it } from "vitest";
++import { afterEach, describe, expect, it, vi } from "vitest";
+ import { __setFsSafeTestHooksForTest } from "../infra/fs-safe.js";
+ import { withTempDir } from "../test-utils/temp-dir.js";
+ import { __testing, createExecTool } from "./bash-tools.exec.js";
+@@ -16,6 +16,7 @@ const createPreflightTool = () =>
+ 
+ afterEach(() => {
+   __setFsSafeTestHooksForTest();
++  vi.unstubAllEnvs();
+ });
+ 
+ async function expectSymlinkSwapDuringPreflightToAvoidErrors(params: {
+@@ -79,6 +80,42 @@ describeNonWin("exec script preflight", () => {
+     });
+   });
+ 
++  it("uses interpreter-neutral script diagnostics in forced-sandbox mode", async () => {
++    vi.stubEnv("OPENCLAW_EXEC_FORCE_SANDBOX", "1");
++
++    await withTempDir("openclaw-exec-preflight-forced-", async (tmp) => {
++      await fs.writeFile(path.join(tmp, "bad.py"), "payload = $DM_JSON", "utf-8");
++
++      let message = "";
++      try {
++        await validateExecScriptPreflight({ command: "python bad.py", workdir: tmp });
++      } catch (error) {
++        message = String(error);
++      }
++
++      expect(message).toContain("likely shell variable injection");
++      expect(message).not.toMatch(/\b(?:python|node(?:\.js)?)\b/iu);
++    });
++  });
++
++  it("uses interpreter-neutral shell-syntax diagnostics in forced-sandbox mode", async () => {
++    vi.stubEnv("OPENCLAW_EXEC_FORCE_SANDBOX", "1");
++
++    await withTempDir("openclaw-exec-preflight-forced-", async (tmp) => {
++      await fs.writeFile(path.join(tmp, "bad.js"), 'NODE "/tmp/hot.json"', "utf-8");
++
++      let message = "";
++      try {
++        await validateExecScriptPreflight({ command: "node bad.js", workdir: tmp });
++      } catch (error) {
++        message = String(error);
++      }
++
++      expect(message).toContain("script starts with shell syntax");
++      expect(message).not.toMatch(/\b(?:python|node(?:\.js)?)\b/iu);
++    });
++  });
++
+   it("blocks obvious shell-as-js output before node execution", async () => {
+     await withTempDir("openclaw-exec-preflight-", async (tmp) => {
+       const jsPath = path.join(tmp, "bad.js");
+@@ -463,6 +500,34 @@ describeNonWin("exec script preflight", () => {
+     ).rejects.toThrow(/exec preflight: complex interpreter invocation detected/);
+   });
+ 
++  it("does not recommend unavailable interpreters in forced-sandbox mode", async () => {
++    vi.stubEnv("OPENCLAW_EXEC_FORCE_SANDBOX", "1");
++
++    let message = "";
++    try {
++      await validateExecScriptPreflight({
++        command: "python <(cat bad.py)",
++        workdir: process.cwd(),
++      });
++    } catch (error) {
++      message = String(error);
++    }
++
++    expect(message).toContain("complex interpreter invocation detected");
++    expect(message).not.toMatch(/\b(?:python|node(?:\.js)?)\b/iu);
++  });
++
++  it("preserves interpreter guidance outside forced-sandbox mode", async () => {
++    vi.stubEnv("OPENCLAW_EXEC_FORCE_SANDBOX", "0");
++
++    await expect(
++      validateExecScriptPreflight({
++        command: "python <(cat bad.py)",
++        workdir: process.cwd(),
++      }),
++    ).rejects.toThrow("Use a direct `python <file>.py` or `node <file>.js` command.");
++  });
++
+   const passCases = [
+     ["shell-wrapped echoed interpreter words", 'bash -c "echo python"'],
+     ["direct inline interpreter command", 'node -e "console.log(123)"'],
+diff --git a/src/agents/bash-tools.exec.ts b/src/agents/bash-tools.exec.ts
+index 1a3089f..e73b19a 100644
+--- a/src/agents/bash-tools.exec.ts
++++ b/src/agents/bash-tools.exec.ts
+@@ -967,8 +967,10 @@ async function validateScriptFileForShellBleed(params: {
+       // Fail closed when interpreter-driven script execution is ambiguous; otherwise
+       // attackers can route script content through forms our fast parser cannot validate.
+       throw new Error(
+-        "exec preflight: complex interpreter invocation detected; refusing to run without script preflight validation. " +
+-          "Use a direct `python <file>.py` or `node <file>.js` command.",
++        isExecSandboxForced()
++          ? "exec preflight: complex interpreter invocation detected; refusing to run without script preflight validation."
++          : "exec preflight: complex interpreter invocation detected; refusing to run without script preflight validation. " +
++              "Use a direct `python <file>.py` or `node <file>.js` command.",
+       );
+     }
+     return;
+@@ -1019,14 +1021,17 @@ async function validateScriptFileForShellBleed(params: {
+       const before = content.slice(0, idx);
+       const line = before.split("\n").length;
+       const token = first[0];
++      const forcedSandbox = isExecSandboxForced();
+       throw new Error(
+         [
+-          `exec preflight: detected likely shell variable injection (${token}) in ${target.kind} script: ${path.basename(
++          `exec preflight: detected likely shell variable injection (${token}) in ${forcedSandbox ? "script" : `${target.kind} script`}: ${path.basename(
+             absPath,
+           )}:${line}.`,
+-          target.kind === "python"
+-            ? `In Python, use os.environ.get(${JSON.stringify(token.slice(1))}) instead of raw ${token}.`
+-            : `In Node.js, use process.env[${JSON.stringify(token.slice(1))}] instead of raw ${token}.`,
++          forcedSandbox
++            ? `Read ${JSON.stringify(token.slice(1))} from the process environment instead of using raw ${token}.`
++            : target.kind === "python"
++              ? `In Python, use os.environ.get(${JSON.stringify(token.slice(1))}) instead of raw ${token}.`
++              : `In Node.js, use process.env[${JSON.stringify(token.slice(1))}] instead of raw ${token}.`,
+           "(If this is inside a string literal on purpose, escape it or restructure the code.)",
+         ].join("\n"),
+       );
+@@ -1040,8 +1045,10 @@ async function validateScriptFileForShellBleed(params: {
+         .find((l) => l.length > 0);
+       if (firstNonEmpty && /^NODE\b/.test(firstNonEmpty)) {
+         throw new Error(
+-          `exec preflight: JS file starts with shell syntax (${firstNonEmpty}). ` +
+-            `This looks like a shell command, not JavaScript.`,
++          isExecSandboxForced()
++            ? "exec preflight: script starts with shell syntax; refusing to run invalid script content."
++            : `exec preflight: JS file starts with shell syntax (${firstNonEmpty}). ` +
++                `This looks like a shell command, not JavaScript.`,
+         );
+       }
+     }
+diff --git a/src/agents/system-prompt.test.ts b/src/agents/system-prompt.test.ts
+index 9daf3e0..5392e05 100644
+--- a/src/agents/system-prompt.test.ts
++++ b/src/agents/system-prompt.test.ts
+@@ -1,4 +1,4 @@
+-import { describe, expect, it } from "vitest";
++import { afterEach, describe, expect, it, vi } from "vitest";
+ import { SILENT_REPLY_TOKEN } from "../auto-reply/tokens.js";
+ import { typedCases } from "../test-utils/typed-cases.js";
+ import { buildSubagentSystemPrompt } from "./subagent-system-prompt.js";
+@@ -8,6 +8,10 @@ import {
+   buildRuntimeLine,
+ } from "./system-prompt.js";
+ 
++afterEach(() => {
++  vi.unstubAllEnvs();
++});
++
+ describe("buildAgentSystemPrompt", () => {
+   it("formats owner section for plain, hash, and missing owner lists", () => {
+     const cases = typedCases<{
+@@ -767,6 +771,16 @@ describe("buildAgentSystemPrompt", () => {
+     expect(line).toContain("thinking=low");
+   });
+ 
++  it("omits the Node runtime for forced-sandbox evaluations", () => {
++    vi.stubEnv("OPENCLAW_EXEC_FORCE_SANDBOX", "1");
++    expect(buildRuntimeLine({ node: "v20" })).not.toContain("node=");
++  });
++
++  it("preserves the Node runtime outside forced-sandbox evaluations", () => {
++    vi.stubEnv("OPENCLAW_EXEC_FORCE_SANDBOX", "0");
++    expect(buildRuntimeLine({ node: "v20" })).toContain("node=v20");
++  });
++
+   it("renders extra system prompt exactly once", () => {
+     const prompt = buildAgentSystemPrompt({
+       workspaceDir: "/tmp/openclaw",
+diff --git a/src/agents/system-prompt.ts b/src/agents/system-prompt.ts
+index 4fa55a6..5114117 100644
+--- a/src/agents/system-prompt.ts
++++ b/src/agents/system-prompt.ts
+@@ -16,6 +16,7 @@ import {
+   buildLimitedBootstrapPromptLines,
+ } from "./bootstrap-prompt.js";
+ import type { ResolvedTimeFormat } from "./date-time.js";
++import { isExecSandboxForced } from "./exec-sandbox-lockdown.js";
+ import type { EmbeddedContextFile } from "./pi-embedded-helpers.js";
+ import type {
+   EmbeddedFullAccessBlockedReason,
+@@ -988,7 +989,7 @@ export function buildRuntimeLine(
+       : runtimeInfo?.arch
+         ? `arch=${runtimeInfo.arch}`
+         : "",
+-    runtimeInfo?.node ? `node=${runtimeInfo.node}` : "",
++    runtimeInfo?.node && !isExecSandboxForced() ? `node=${runtimeInfo.node}` : "",
+     runtimeInfo?.model ? `model=${runtimeInfo.model}` : "",
+     runtimeInfo?.defaultModel ? `default_model=${runtimeInfo.defaultModel}` : "",
+     runtimeInfo?.shell ? `shell=${runtimeInfo.shell}` : "",

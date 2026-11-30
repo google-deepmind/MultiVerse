@@ -1,0 +1,711 @@
+{
+  "claude": {
+    "attachment": true,
+    "cost": {
+      "cache_read": 0.5,
+      "cache_write": 6.25,
+      "input": 5,
+      "output": 25
+    },
+    "experimental": {
+      "modes": {
+        "fast": {
+          "cost": {
+            "cache_read": 3,
+            "cache_write": 37.5,
+            "input": 30,
+            "output": 150
+          },
+          "provider": {
+            "body": {
+              "speed": "fast"
+            },
+            "headers": {
+              "anthropic-beta": "fast-mode-2026-02-01"
+            }
+          }
+        }
+      }
+    },
+    "family": "claude-opus",
+    "id": "claude-opus-4-6",
+    "limit": {
+      "context": 1000000,
+      "output": 128000
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "name": "Claude Opus 4.6",
+    "reasoning": true,
+    "release_date": "2026-02-05",
+    "temperature": true,
+    "tool_call": true
+  },
+  "claude_fable_5": {
+    "attachment": true,
+    "cost": {
+      "cache_read": 1,
+      "cache_write": 12.5,
+      "input": 10,
+      "output": 50
+    },
+    "family": "claude-fable",
+    "id": "claude-fable-5",
+    "limit": {
+      "context": 1000000,
+      "output": 128000
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "name": "Claude Fable 5",
+    "reasoning": true,
+    "release_date": "2026-06-07",
+    "temperature": false,
+    "tool_call": true
+  },
+  "claude_haiku_4_5": {
+    "attachment": true,
+    "cost": {
+      "cache_read": 0.1,
+      "cache_write": 1.25,
+      "input": 1,
+      "output": 5
+    },
+    "family": "claude-haiku",
+    "id": "claude-haiku-4-5-20251001",
+    "limit": {
+      "context": 200000,
+      "output": 64000
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "name": "Claude Haiku 4.5",
+    "reasoning": true,
+    "release_date": "2025-10-15",
+    "temperature": true,
+    "tool_call": true
+  },
+  "claude_opus_4_6": {
+    "attachment": true,
+    "cost": {
+      "cache_read": 0.5,
+      "cache_write": 6.25,
+      "input": 5,
+      "output": 25
+    },
+    "experimental": {
+      "modes": {
+        "fast": {
+          "cost": {
+            "cache_read": 3,
+            "cache_write": 37.5,
+            "input": 30,
+            "output": 150
+          },
+          "provider": {
+            "body": {
+              "speed": "fast"
+            },
+            "headers": {
+              "anthropic-beta": "fast-mode-2026-02-01"
+            }
+          }
+        }
+      }
+    },
+    "family": "claude-opus",
+    "id": "claude-opus-4-6",
+    "limit": {
+      "context": 1000000,
+      "output": 128000
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "name": "Claude Opus 4.6",
+    "reasoning": true,
+    "release_date": "2026-02-05",
+    "temperature": true,
+    "tool_call": true
+  },
+  "claude_opus_5_5": {
+    "attachment": true,
+    "cost": {
+      "cache_read": 0.2,
+      "cache_write": 5,
+      "input": 4,
+      "output": 20
+    },
+    "family": "claude-opus",
+    "id": "claude-opus-5-5",
+    "limit": {
+      "context": 1000000,
+      "output": 128000
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "name": "Claude Opus 5.5",
+    "reasoning": true,
+    "release_date": "2026-09-22",
+    "temperature": false,
+    "tool_call": true
+  },
+  "claude_sonnet_5": {
+    "attachment": true,
+    "cost": {
+      "cache_read": 0.2,
+      "cache_write": 2.5,
+      "input": 2,
+      "output": 10
+    },
+    "family": "claude-sonnet",
+    "id": "claude-sonnet-5",
+    "limit": {
+      "context": 1000000,
+      "output": 128000
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "name": "Claude Sonnet 5",
+    "reasoning": true,
+    "release_date": "2026-06-29",
+    "temperature": false,
+    "tool_call": true
+  },
+  "deepseek_v4_flash": {
+    "attachment": false,
+    "cost": {
+      "cache_read": 0.028,
+      "input": 0.14,
+      "output": 0.28
+    },
+    "family": "deepseek-flash",
+    "id": "deepseek/deepseek-v4-flash",
+    "interleaved": {
+      "field": "reasoning_content"
+    },
+    "limit": {
+      "context": 1000000,
+      "output": 65536
+    },
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "name": "DeepSeek V4 Flash",
+    "reasoning": true,
+    "release_date": "2026-04-24",
+    "temperature": true,
+    "tool_call": true
+  },
+  "gemini_3_1_pro_high": {
+    "attachment": true,
+    "cost": {
+      "cache_read": 0.2,
+      "cache_write": 0,
+      "context_over_200k": {
+        "cache_read": 0.4,
+        "input": 4,
+        "output": 18
+      },
+      "input": 2,
+      "output": 12
+    },
+    "family": "gemini-pro",
+    "id": "gemini-3.1-pro-preview",
+    "limit": {
+      "context": 1048576,
+      "output": 65536
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "video",
+        "audio",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "name": "Gemini 3.1 Pro Preview",
+    "reasoning": true,
+    "release_date": "2026-02-19",
+    "temperature": true,
+    "tool_call": true
+  },
+  "gemini_3_1_pro_low": {
+    "attachment": true,
+    "cost": {
+      "cache_read": 0.2,
+      "cache_write": 0,
+      "context_over_200k": {
+        "cache_read": 0.4,
+        "input": 4,
+        "output": 18
+      },
+      "input": 2,
+      "output": 12
+    },
+    "family": "gemini-pro",
+    "id": "gemini-3.1-pro-preview",
+    "limit": {
+      "context": 1048576,
+      "output": 65536
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "video",
+        "audio",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "name": "Gemini 3.1 Pro Preview",
+    "reasoning": true,
+    "release_date": "2026-02-19",
+    "temperature": true,
+    "tool_call": true
+  },
+  "gemini_3_5_flash": {
+    "attachment": true,
+    "cost": {
+      "cache_read": 0.15,
+      "cache_write": 0,
+      "input": 1.5,
+      "output": 9
+    },
+    "family": "gemini-flash",
+    "id": "gemini-3.5-flash",
+    "limit": {
+      "context": 1048576,
+      "output": 65536
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "video",
+        "audio",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "name": "Gemini 3.5 Flash",
+    "reasoning": true,
+    "release_date": "2026-05-19",
+    "temperature": true,
+    "tool_call": true
+  },
+  "gemini_3_8_flash": {
+    "attachment": true,
+    "cost": {
+      "cache_read": 0.075,
+      "cache_write": 0,
+      "input": 0.75,
+      "output": 3.75
+    },
+    "family": "gemini-flash",
+    "id": "gemini-3.8-flash",
+    "limit": {
+      "context": 1048576,
+      "output": 65536
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "video",
+        "audio",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "name": "Gemini 3.8 Flash",
+    "reasoning": true,
+    "release_date": "2026-09-02",
+    "temperature": false,
+    "tool_call": true
+  },
+  "gemini_3_flash": {
+    "attachment": true,
+    "cost": {
+      "cache_read": 0.05,
+      "cache_write": 0,
+      "context_over_200k": {
+        "cache_read": 0.05,
+        "input": 0.5,
+        "output": 3
+      },
+      "input": 0.5,
+      "output": 3
+    },
+    "family": "gemini-flash",
+    "id": "gemini-3-flash-preview",
+    "limit": {
+      "context": 1048576,
+      "output": 65536
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "video",
+        "audio",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "name": "Gemini 3 Flash Preview",
+    "reasoning": true,
+    "release_date": "2025-12-17",
+    "temperature": true,
+    "tool_call": true
+  },
+  "glm_5_2": {
+    "attachment": false,
+    "cost": {
+      "cache_read": 0.462,
+      "input": 2.31,
+      "output": 7.26
+    },
+    "family": "glm",
+    "id": "z-ai/glm-5.2",
+    "interleaved": {
+      "field": "reasoning_content"
+    },
+    "limit": {
+      "context": 1000000,
+      "output": 131072
+    },
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "name": "GLM-5.2",
+    "reasoning": true,
+    "release_date": "2026-06-13",
+    "temperature": true,
+    "tool_call": true
+  },
+  "gpt_5_4": {
+    "attachment": true,
+    "cost": {
+      "cache_read": 0.25,
+      "cache_write": 0,
+      "context_over_200k": {
+        "cache_read": 0.5,
+        "input": 5,
+        "output": 22.5
+      },
+      "input": 2.5,
+      "output": 15
+    },
+    "experimental": {
+      "modes": {
+        "fast": {
+          "cost": {
+            "cache_read": 0.5,
+            "input": 5,
+            "output": 30
+          },
+          "provider": {
+            "body": {
+              "service_tier": "priority"
+            }
+          }
+        }
+      }
+    },
+    "family": "gpt",
+    "id": "gpt-5.4",
+    "limit": {
+      "context": 1050000,
+      "output": 128000
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "name": "GPT-5.4",
+    "reasoning": true,
+    "release_date": "2026-03-05",
+    "temperature": false,
+    "tool_call": true
+  },
+  "gpt_5_6_sol": {
+    "attachment": true,
+    "cost": {
+      "cache_read": 0.5,
+      "cache_write": 6.25,
+      "context_over_200k": {
+        "cache_read": 1,
+        "cache_write": 12.5,
+        "input": 10,
+        "output": 45
+      },
+      "input": 5,
+      "output": 30
+    },
+    "experimental": {
+      "modes": {
+        "fast": {
+          "cost": {
+            "cache_read": 1,
+            "cache_write": 12.5,
+            "input": 10,
+            "output": 60
+          },
+          "provider": {
+            "body": {
+              "service_tier": "priority"
+            }
+          }
+        },
+        "pro": {
+          "provider": {
+            "body": {
+              "reasoning": {
+                "mode": "pro"
+              }
+            }
+          }
+        }
+      }
+    },
+    "family": "gpt-sol",
+    "id": "gpt-5.6-sol",
+    "limit": {
+      "context": 1050000,
+      "input": 922000,
+      "output": 128000
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "name": "GPT-5.6 Sol",
+    "reasoning": true,
+    "release_date": "2026-07-09",
+    "temperature": false,
+    "tool_call": true
+  },
+  "gpt_6_astra": {
+    "attachment": true,
+    "cost": {
+      "cache_read": 1,
+      "cache_write": 12.5,
+      "input": 10,
+      "output": 50
+    },
+    "family": "gpt-astra",
+    "id": "gpt-6-astra",
+    "limit": {
+      "context": 1050000,
+      "input": 922000,
+      "output": 128000
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "name": "GPT 6 Astra",
+    "reasoning": true,
+    "release_date": "2026-09-03",
+    "temperature": false,
+    "tool_call": true
+  },
+  "gpt_oss_120b": {
+    "attachment": false,
+    "cost": {
+      "input": 0.072,
+      "output": 0.28
+    },
+    "family": "gpt-oss",
+    "id": "openai/gpt-oss-120b",
+    "limit": {
+      "context": 131072,
+      "output": 16384
+    },
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "name": "GPT OSS 120B",
+    "reasoning": true,
+    "release_date": "2025-08-05",
+    "temperature": true,
+    "tool_call": true
+  },
+  "kimi_k3": {
+    "attachment": true,
+    "cost": {
+      "cache_read": 0.3,
+      "input": 3,
+      "output": 15
+    },
+    "family": "kimi-k3",
+    "id": "moonshotai/kimi-k3",
+    "limit": {
+      "context": 1048576,
+      "output": 65535
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "video"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "name": "Kimi K3",
+    "reasoning": true,
+    "release_date": "2026-07-16",
+    "temperature": true,
+    "tool_call": true
+  },
+  "nemotron_3_super": {
+    "attachment": false,
+    "cost": {
+      "input": 0.1,
+      "output": 0.5
+    },
+    "family": "nemotron",
+    "id": "nvidia/nemotron-3-super-120b-a12b",
+    "limit": {
+      "context": 262144,
+      "output": 16384
+    },
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "name": "Nemotron 3 Super",
+    "reasoning": true,
+    "release_date": "2026-03-11",
+    "temperature": true,
+    "tool_call": true
+  },
+  "qwen_3_6_35b": {
+    "attachment": true,
+    "cost": {
+      "cache_read": 0.05,
+      "input": 0.15,
+      "output": 1
+    },
+    "family": "qwen",
+    "id": "qwen/qwen3.6-35b-a3b",
+    "limit": {
+      "context": 256000,
+      "output": 65536
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "video"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "name": "Qwen3.6 35B-A3B",
+    "reasoning": true,
+    "release_date": "2026-04-17",
+    "temperature": true,
+    "tool_call": true
+  }
+}

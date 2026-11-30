@@ -1,0 +1,969 @@
+{
+  "authenticated_user": {
+    "email": "john.doe@gridwellmail.com",
+    "displayName": "John Doe"
+  },
+  "_per_viewer": {},
+  "_event_overlay": {},
+  "acl_rules": {
+    "rule-auto-cal-1000-calid": {
+      "ruleId": "rule-auto-cal-1000-calid",
+      "calendarId": "cal-1000",
+      "scope": {"type": "user", "value": "cal-1000"},
+      "role": "owner",
+      "_system": true
+    },
+    "rule-auto-cal-1000-owner": {
+      "ruleId": "rule-auto-cal-1000-owner",
+      "calendarId": "cal-1000",
+      "scope": {"type": "user", "value": "john.doe@gridwellmail.com"},
+      "role": "owner",
+      "_system": true
+    },
+    "rule-auto-cal-2000-calid": {
+      "ruleId": "rule-auto-cal-2000-calid",
+      "calendarId": "cal-2000",
+      "scope": {"type": "user", "value": "cal-2000"},
+      "role": "owner",
+      "_system": true
+    },
+    "rule-auto-cal-2000-owner": {
+      "ruleId": "rule-auto-cal-2000-owner",
+      "calendarId": "cal-2000",
+      "scope": {"type": "user", "value": "john.doe@gridwellmail.com"},
+      "role": "owner",
+      "_system": true
+    },
+    "rule-auto-cal-3000-calid": {
+      "ruleId": "rule-auto-cal-3000-calid",
+      "calendarId": "cal-3000",
+      "scope": {"type": "user", "value": "cal-3000"},
+      "role": "owner",
+      "_system": true
+    },
+    "rule-auto-cal-3000-owner": {
+      "ruleId": "rule-auto-cal-3000-owner",
+      "calendarId": "cal-3000",
+      "scope": {"type": "user", "value": "john.doe@gridwellmail.com"},
+      "role": "owner",
+      "_system": true
+    },
+    "rule-auto-cal-4000-calid": {
+      "ruleId": "rule-auto-cal-4000-calid",
+      "calendarId": "cal-4000",
+      "scope": {"type": "user", "value": "cal-4000"},
+      "role": "owner",
+      "_system": true
+    },
+    "rule-auto-cal-4000-owner": {
+      "ruleId": "rule-auto-cal-4000-owner",
+      "calendarId": "cal-4000",
+      "scope": {"type": "user", "value": "john.doe@gridwellmail.com"},
+      "role": "owner",
+      "_system": true
+    },
+    "rule-1111": {
+      "ruleId": "rule-1111",
+      "calendarId": "cal-1000",
+      "scope": {
+        "type": "user",
+        "value": "alice@example.com"
+      },
+      "role": "owner"
+    },
+    "rule-2222": {
+      "ruleId": "rule-2222",
+      "calendarId": "cal-2000",
+      "scope": {
+        "type": "domain",
+        "value": "example.com"
+      },
+      "role": "reader"
+    },
+    "rule-3333": {
+      "ruleId": "rule-3333",
+      "calendarId": "cal-3000",
+      "scope": {
+        "type": "user",
+        "value": "bob@example.com"
+      },
+      "role": "writer"
+    },
+    "rule-4444": {
+      "ruleId": "rule-4444",
+      "calendarId": "cal-1000",
+      "scope": {
+        "type": "group",
+        "value": "team@example.com"
+      },
+      "role": "reader"
+    },
+    "rule-5555": {
+      "ruleId": "rule-5555",
+      "calendarId": "cal-1000",
+      "scope": {
+        "type": "user",
+        "value": "john.doe@gridwellmail.com"
+      },
+      "role": "writer"
+    },
+    "rule-6666": {
+      "ruleId": "rule-6666",
+      "calendarId": "cal-5000",
+      "scope": {
+        "type": "user",
+        "value": "john.doe@gridwellmail.com"
+      },
+      "role": "owner"
+    },
+    "rule-7001": {
+      "ruleId": "rule-7001",
+      "calendarId": "cal-4000",
+      "scope": {
+        "type": "default",
+        "value": ""
+      },
+      "role": "reader"
+    },
+    "rule-7002": {
+      "ruleId": "rule-7002",
+      "calendarId": "cal-2000",
+      "scope": {
+        "type": "user",
+        "value": "vendor@example.com"
+      },
+      "role": "freeBusyReader"
+    },
+    "rule-7003": {
+      "ruleId": "rule-7003",
+      "calendarId": "cal-3000",
+      "scope": {
+        "type": "user",
+        "value": "blocked.user@example.com"
+      },
+      "role": "none"
+    },
+    "rule-7004": {
+      "ruleId": "rule-7004",
+      "calendarId": "cal-1000",
+      "scope": {
+        "type": "user",
+        "value": "former.colleague@example.com"
+      },
+      "role": "writer",
+      "deleted": true
+    }
+  },
+  "calendar_list": {
+    "cal-1000": {
+      "id": "cal-1000",
+      "summary": "Work Calendar",
+      "description": "Company-wide meetings and deadlines",
+      "timeZone": "America/New_York",
+      "location": "",
+      "primary": true,
+      "owner": "me",
+      "etag": "",
+      "conferenceProperties": {"allowedConferenceSolutionTypes": []},
+      "summaryOverride": "Work (primary)",
+      "selected": true,
+      "colorId": "1",
+      "backgroundColor": "#ac725e",
+      "foregroundColor": "#1d1d1d",
+      "hidden": false,
+      "accessRole": "owner",
+      "notificationSettings": {
+        "notifications": [
+          {"type": "eventCreation", "method": "email"},
+          {"type": "eventChange", "method": "email"}
+        ]
+      },
+      "defaultReminders": [
+        {"method": "popup", "minutes": 10},
+        {"method": "email", "minutes": 60}
+      ]
+    },
+    "cal-2000": {
+      "id": "cal-2000",
+      "summary": "Personal Calendar",
+      "description": "My personal events and reminders",
+      "timeZone": "Pacific/Auckland",
+      "location": "",
+      "primary": false,
+      "owner": "me",
+      "etag": "",
+      "conferenceProperties": {"allowedConferenceSolutionTypes": []},
+      "summaryOverride": "Personal",
+      "selected": true,
+      "colorId": "2",
+      "backgroundColor": "#d06b64",
+      "foregroundColor": "#1d1d1d",
+      "hidden": false,
+      "accessRole": "owner",
+      "notificationSettings": {
+        "notifications": [{"type": "agenda", "method": "email"}]
+      },
+      "defaultReminders": [{"method": "popup", "minutes": 30}]
+    },
+    "cal-3000": {
+      "id": "cal-3000",
+      "summary": "Family Calendar",
+      "description": "Shared events with family members",
+      "timeZone": "America/Denver",
+      "location": "",
+      "primary": false,
+      "owner": "me",
+      "etag": "",
+      "conferenceProperties": {"allowedConferenceSolutionTypes": []},
+      "summaryOverride": "Family",
+      "selected": false,
+      "colorId": "3",
+      "backgroundColor": "#f83a22",
+      "foregroundColor": "#1d1d1d",
+      "hidden": true,
+      "accessRole": "reader",
+      "notificationSettings": {
+        "notifications": [{"type": "eventCancellation", "method": "email"}]
+      },
+      "defaultReminders": [{"method": "email", "minutes": 1440}]
+    },
+    "cal-4000": {
+      "id": "cal-4000",
+      "summary": "Project Calendar",
+      "description": "",
+      "timeZone": "Asia/Tokyo",
+      "location": "",
+      "primary": false,
+      "owner": "me",
+      "etag": "",
+      "conferenceProperties": {"allowedConferenceSolutionTypes": []},
+      "summaryOverride": "Project (read-only availability)",
+      "selected": true,
+      "colorId": "2",
+      "backgroundColor": "#d06b64",
+      "foregroundColor": "#1d1d1d",
+      "hidden": false,
+      "accessRole": "freeBusyReader",
+      "notificationSettings": {"notifications": []},
+      "defaultReminders": []
+    },
+    "cal-5000": {
+      "id": "cal-5000",
+      "summary": "Team Collaboration Calendar",
+      "description": "Shared calendar for team meetings and collaborative events",
+      "timeZone": "America/New_York",
+      "location": "",
+      "primary": false,
+      "owner": "john.doe@gridwellmail.com",
+      "etag": "",
+      "conferenceProperties": {"allowedConferenceSolutionTypes": []},
+      "summaryOverride": "Team (shared)",
+      "selected": true,
+      "colorId": "1",
+      "backgroundColor": "#ac725e",
+      "foregroundColor": "#1d1d1d",
+      "hidden": false,
+      "accessRole": "writer",
+      "notificationSettings": {
+        "notifications": [{"type": "eventResponse", "method": "email"}]
+      },
+      "defaultReminders": [{"method": "popup", "minutes": 5}]
+    }
+  },
+  "calendars": {
+    "cal-1000": {
+      "id": "cal-1000",
+      "summary": "Work Calendar",
+      "description": "Company-wide meetings and deadlines",
+      "timeZone": "America/New_York",
+      "location": "",
+      "primary": true,
+      "owner": "me",
+      "etag": "",
+      "conferenceProperties": {"allowedConferenceSolutionTypes": []}
+    },
+    "cal-2000": {
+      "id": "cal-2000",
+      "summary": "Personal Calendar",
+      "description": "My personal events and reminders",
+      "timeZone": "Pacific/Auckland",
+      "location": "",
+      "primary": false,
+      "owner": "me",
+      "etag": "",
+      "conferenceProperties": {"allowedConferenceSolutionTypes": []}
+    },
+    "cal-3000": {
+      "id": "cal-3000",
+      "summary": "Family Calendar",
+      "description": "Shared events with family members",
+      "timeZone": "America/Denver",
+      "location": "",
+      "primary": false,
+      "owner": "me",
+      "etag": "",
+      "conferenceProperties": {"allowedConferenceSolutionTypes": []}
+    },
+    "cal-4000": {
+      "id": "cal-4000",
+      "summary": "Project Calendar",
+      "description": "",
+      "timeZone": "Asia/Tokyo",
+      "location": "",
+      "primary": false,
+      "owner": "me",
+      "etag": "",
+      "conferenceProperties": {"allowedConferenceSolutionTypes": []}
+    },
+    "cal-5000": {
+      "id": "cal-5000",
+      "summary": "Team Collaboration Calendar",
+      "description": "Shared calendar for team meetings and collaborative events",
+      "timeZone": "America/New_York",
+      "location": "",
+      "primary": false,
+      "owner": "john.doe@gridwellmail.com",
+      "etag": "",
+      "conferenceProperties": {"allowedConferenceSolutionTypes": []}
+    }
+  },
+  "channels": {
+    "chan-1": {
+      "id": "chan-1",
+      "kind": "api#channel",
+      "type": "web_hook",
+      "resource": "acl_rules",
+      "calendarId": "cal-1000",
+      "address": "https://hooks.example.com/calendar/acl/cal-1000",
+      "token": "verify_acl_cal1000_a7f3c2",
+      "params": {"ttl": "604800"},
+      "expiration": "1743465600000",
+      "resourceUri": "https://www.gridwellapis.com/calendar/v3/calendars/cal-1000/acl",
+      "resourceId": "acl_watch_cal1000_xK9mP2",
+      "payload": true
+    },
+    "chan-2": {
+      "id": "chan-2",
+      "kind": "api#channel",
+      "type": "web_hook",
+      "resource": "events",
+      "calendarId": "cal-2000",
+      "address": "https://hooks.example.com/calendar/events/cal-2000",
+      "token": "verify_events_cal2000_b4n8q1",
+      "params": {"ttl": "3600"},
+      "expiration": "1743552000000",
+      "resourceUri": "https://www.gridwellapis.com/calendar/v3/calendars/cal-2000/events",
+      "resourceId": "events_watch_cal2000_yL3nR7",
+      "payload": false
+    },
+    "chan-3": {
+      "id": "chan-3",
+      "kind": "api#channel",
+      "type": "web_hook",
+      "resource": "calendar_list",
+      "calendarId": "cal-5000",
+      "address": "https://hooks.example.com/calendar/list/cal-5000",
+      "token": "verify_list_cal5000_c9w2h5",
+      "params": {"ttl": "86400"},
+      "expiration": "1743638400000",
+      "resourceUri": "https://www.gridwellapis.com/calendar/v3/users/me/calendarList",
+      "resourceId": "calendarList_watch_cal5000_zM1pT4",
+      "payload": true
+    }
+  },
+  "colors": {
+    "calendar": {
+      "1": {"background": "#ac725e", "foreground": "#1d1d1d"},
+      "2": {"background": "#d06b64", "foreground": "#1d1d1d"},
+      "3": {"background": "#f83a22", "foreground": "#1d1d1d"},
+      "4": {"background": "#fa573c", "foreground": "#1d1d1d"},
+      "5": {"background": "#ff7537", "foreground": "#1d1d1d"},
+      "6": {"background": "#ffad46", "foreground": "#1d1d1d"},
+      "7": {"background": "#42d692", "foreground": "#1d1d1d"},
+      "8": {"background": "#16a765", "foreground": "#1d1d1d"},
+      "9": {"background": "#7bd148", "foreground": "#1d1d1d"},
+      "10": {"background": "#b3dc6c", "foreground": "#1d1d1d"},
+      "11": {"background": "#fbe983", "foreground": "#1d1d1d"},
+      "12": {"background": "#fad165", "foreground": "#1d1d1d"},
+      "13": {"background": "#92e1c0", "foreground": "#1d1d1d"},
+      "14": {"background": "#9fe1e7", "foreground": "#1d1d1d"},
+      "15": {"background": "#9fc6e7", "foreground": "#1d1d1d"},
+      "16": {"background": "#4986e7", "foreground": "#1d1d1d"},
+      "17": {"background": "#9a9cff", "foreground": "#1d1d1d"},
+      "18": {"background": "#b99aff", "foreground": "#1d1d1d"},
+      "19": {"background": "#c2c2c2", "foreground": "#1d1d1d"},
+      "20": {"background": "#cabdbf", "foreground": "#1d1d1d"},
+      "21": {"background": "#cca6ac", "foreground": "#1d1d1d"},
+      "22": {"background": "#f691b2", "foreground": "#1d1d1d"},
+      "23": {"background": "#cd74e6", "foreground": "#1d1d1d"},
+      "24": {"background": "#a47ae2", "foreground": "#1d1d1d"}
+    },
+    "event": {
+      "1": {"background": "#a4bdfc", "foreground": "#1d1d1d"},
+      "2": {"background": "#7ae7bf", "foreground": "#1d1d1d"},
+      "3": {"background": "#dbadff", "foreground": "#1d1d1d"},
+      "4": {"background": "#ff887c", "foreground": "#1d1d1d"},
+      "5": {"background": "#fbd75b", "foreground": "#1d1d1d"},
+      "6": {"background": "#ffb878", "foreground": "#1d1d1d"},
+      "7": {"background": "#46d6db", "foreground": "#1d1d1d"},
+      "8": {"background": "#e1e1e1", "foreground": "#1d1d1d"},
+      "9": {"background": "#5484ed", "foreground": "#1d1d1d"},
+      "10": {"background": "#51b749", "foreground": "#1d1d1d"},
+      "11": {"background": "#dc2127", "foreground": "#1d1d1d"}
+    }
+  },
+  "events": {
+    "cal-1000:event-100": {
+      "id": "event-100",
+      "summary": "Team Sync",
+      "description": "Weekly sync meeting with the team",
+      "start": {
+        "dateTime": "2025-03-10T09:00:00",
+        "offset": "-03:00",
+        "timeZone": "America/Sao_Paulo"
+      },
+      "end": {
+        "dateTime": "2025-03-10T09:30:00",
+        "offset": "-03:00",
+        "timeZone": "America/Sao_Paulo"
+      },
+      "attachments": [
+        {
+          "fileUrl": "https://www.rd.usda.gov/sites/default/files/pdf-sample_0.pdf",
+          "title": "Agenda.pdf",
+          "mimeType": "application/pdf",
+          "iconLink": "https://drive-thirdparty.gridwellusercontent.com/128/type/application/pdf",
+          "fileId": "1AgendaPdfDriveFileId9xK2mN7pQ"
+        }
+      ],
+      "location": "Conference Room A — Floor 2",
+      "organizer": {
+        "email": "john.doe@gridwellmail.com",
+        "displayName": "John Doe"
+      },
+      "creator": {
+        "email": "john.doe@gridwellmail.com",
+        "displayName": "John Doe"
+      },
+      "reminders": {
+        "useDefault": false,
+        "overrides": [
+          {"method": "popup", "minutes": 15},
+          {"method": "email", "minutes": 60}
+        ]
+      },
+      "status": "confirmed",
+      "updated": "2024-01-01T10:00:00Z"
+    },
+    "cal-1000:event-101": {
+      "id": "event-101",
+      "summary": "Project Kickoff",
+      "description": "Kickoff meeting for the new project",
+      "start": {
+        "dateTime": "2025-03-11T10:00:00",
+        "offset": "+00:00",
+        "timeZone": "America/New_York"
+      },
+      "end": {
+        "dateTime": "2025-03-11T11:00:00",
+        "offset": "+00:00",
+        "timeZone": "America/New_York"
+      },
+      "location": "HQ — Building 3, Room 7B",
+      "organizer": {
+        "email": "john.doe@gridwellmail.com",
+        "displayName": "John Doe"
+      },
+      "creator": {
+        "email": "alice@example.com",
+        "displayName": "Alice Smith"
+      },
+      "reminders": {
+        "useDefault": true,
+        "overrides": [{"method": "popup", "minutes": 30}]
+      },
+      "extendedProperties": {
+        "private": {"internalRef": "KICKOFF-2025-Q1"},
+        "shared": {"projectCode": "PHOENIX"}
+      },
+      "status": "cancelled",
+      "updated": "2024-01-01T10:00:00Z"
+    },
+    "cal-2000:event-200": {
+      "id": "event-200",
+      "summary": "Dentist Appointment",
+      "description": "Routine dental check-up",
+      "start": {
+        "dateTime": "2025-03-15T14:00:00",
+        "offset": "+14:00",
+        "timeZone": "Pacific/Kiritimati"
+      },
+      "end": {
+        "dateTime": "2025-03-15T14:45:00",
+        "offset": "+14:00",
+        "timeZone": "Pacific/Kiritimati"
+      },
+      "location": "Smile Dental — 200 Oak Ave, San Jose",
+      "organizer": {
+        "email": "me@example.com",
+        "displayName": "Calendar Owner"
+      },
+      "creator": {
+        "email": "me@example.com",
+        "displayName": "Calendar Owner"
+      },
+      "reminders": {
+        "useDefault": false,
+        "overrides": [
+          {"method": "popup", "minutes": 60},
+          {"method": "email", "minutes": 1440}
+        ]
+      },
+      "status": "confirmed",
+      "updated": "2024-01-01T10:00:00Z"
+    },
+    "cal-3000:event-300": {
+      "id": "event-300",
+      "summary": "Family Dinner",
+      "description": "Dinner with cousins",
+      "start": {
+        "dateTime": "2025-03-18T18:00:00",
+        "offset": "-03:00",
+        "timeZone": "America/Denver"
+      },
+      "end": {
+        "dateTime": "2025-03-18T20:00:00",
+        "offset": "-03:00",
+        "timeZone": "America/Denver"
+      },
+      "location": "Riverside Bistro",
+      "reminders": {"useDefault": true, "overrides": []},
+      "status": "confirmed",
+      "updated": "2024-01-01T10:00:00Z"
+    },
+    "cal-3000:event-301": {
+      "id": "event-301",
+      "summary": "Birthday Party",
+      "description": "Grandparent's birthday celebration",
+      "start": {
+        "dateTime": "2025-03-20T17:00:00",
+        "offset": "+00:00",
+        "timeZone": "Europe/London"
+      },
+      "end": {
+        "dateTime": "2025-03-20T20:00:00",
+        "offset": "+00:00",
+        "timeZone": "Europe/London"
+      },
+      "location": "42 Maple Street Community Hall",
+      "reminders": {
+        "useDefault": false,
+        "overrides": [{"method": "popup", "minutes": 120}]
+      },
+      "extendedProperties": {
+        "shared": {"theme": "surprise", "rsvpBy": "2025-03-15"}
+      },
+      "status": "tentative",
+      "updated": "2024-01-01T10:00:00Z"
+    },
+    "cal-1000:event-102": {
+      "id": "event-102",
+      "summary": "Project Review Meeting",
+      "description": "Quarterly project review with stakeholders",
+      "organizer": {
+        "email": "alice@example.com",
+        "displayName": "Alice Smith"
+      },
+      "creator": {
+        "email": "john.doe@gridwellmail.com",
+        "displayName": "John Doe"
+      },
+      "reminders": {
+        "useDefault": true,
+        "overrides": [
+          {"method": "email", "minutes": 30},
+          {"method": "popup", "minutes": 5}
+        ]
+      },
+      "start": {
+        "dateTime": "2025-03-25T13:00:00",
+        "offset": "+00:00",
+        "timeZone": "America/New_York"
+      },
+      "end": {
+        "dateTime": "2025-03-25T14:30:00",
+        "offset": "+00:00",
+        "timeZone": "America/New_York"
+      },
+      "attendees": [
+        {
+          "email": "alice@example.com",
+          "displayName": "Alice Smith",
+          "organizer": true,
+          "responseStatus": "accepted"
+        },
+        {
+          "email": "bob@example.com",
+          "displayName": "Bob Johnson",
+          "self": true,
+          "responseStatus": "needsAction"
+        },
+        {
+          "email": "charlie@example.com",
+          "displayName": "Charlie Brown",
+          "optional": true,
+          "responseStatus": "tentative"
+        },
+        {
+          "email": "dana.patel@example.com",
+          "displayName": "Dana Patel",
+          "responseStatus": "declined",
+          "comment": "Out of office that week — will catch up async from the recording."
+        },
+        {
+          "email": "conference-room-1@example.com",
+          "displayName": "Conference Room 1",
+          "resource": true,
+          "responseStatus": "accepted"
+        }
+      ],
+      "updated": "2024-01-01T10:00:00Z"
+    },
+    "cal-4000:event-400": {
+      "id": "event-400",
+      "summary": "Sprint Planning",
+      "description": "Bi-weekly sprint planning and backlog refinement",
+      "start": {
+        "dateTime": "2025-03-14T09:00:00",
+        "offset": "-11:00",
+        "timeZone": "Pacific/Niue"
+      },
+      "end": {
+        "dateTime": "2025-03-14T10:30:00",
+        "offset": "-11:00",
+        "timeZone": "Pacific/Niue"
+      },
+      "location": "https://meet.example.com/sprint-planning",
+      "organizer": {
+        "email": "me@example.com",
+        "displayName": "Project Lead"
+      },
+      "creator": {
+        "email": "me@example.com",
+        "displayName": "Project Lead"
+      },
+      "reminders": {
+        "useDefault": false,
+        "overrides": [{"method": "popup", "minutes": 10}]
+      },
+      "extendedProperties": {
+        "private": {"sprintId": "SP-14"},
+        "shared": {"boardUrl": "https://kanban.example.com/board/14"}
+      },
+      "status": "tentative",
+      "updated": "2024-01-01T10:00:00Z"
+    },
+    "cal-5000:event-103": {
+      "id": "event-103",
+      "summary": "Team Workshop",
+      "description": "Interactive workshop for team building and skill development",
+      "start": {
+        "dateTime": "2025-03-28T10:00:00",
+        "offset": "+00:00",
+        "timeZone": "America/New_York"
+      },
+      "end": {
+        "dateTime": "2025-03-28T16:00:00",
+        "offset": "+00:00",
+        "timeZone": "America/New_York"
+      },
+      "location": "Innovation Lab — 9th Floor",
+      "attachments": [
+        {
+          "fileUrl": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+          "title": "Workshop workbook.pdf",
+          "mimeType": "application/pdf",
+          "iconLink": "https://drive-thirdparty.gridwellusercontent.com/128/type/application/pdf",
+          "fileId": "1WorkbookPdfDriveFileId4vR8sT3wY"
+        }
+      ],
+      "reminders": {
+        "useDefault": true,
+        "overrides": [
+          {"method": "email", "minutes": 2880},
+          {"method": "popup", "minutes": 60}
+        ]
+      },
+      "organizer": {
+        "email": "john.doe@gridwellmail.com",
+        "displayName": "John Doe"
+      },
+      "creator": {
+        "email": "john.doe@gridwellmail.com",
+        "displayName": "John Doe"
+      },
+      "attendees": [
+        {
+          "email": "john.doe@gridwellmail.com",
+          "displayName": "John Doe",
+          "organizer": true,
+          "responseStatus": "accepted"
+        },
+        {
+          "email": "alice.johnson@gridwellmail.com",
+          "displayName": "Alice Johnson",
+          "self": false,
+          "responseStatus": "needsAction"
+        },
+        {
+          "email": "charlie.brown@yahoo.com",
+          "displayName": "Charlie Brown",
+          "optional": true,
+          "responseStatus": "tentative"
+        },
+        {
+          "email": "erin.martinez@example.com",
+          "displayName": "Erin Martinez",
+          "responseStatus": "accepted",
+          "additionalGuests": 2,
+          "comment": "Bringing two interns from the rotation program."
+        },
+        {
+          "email": "conference-room-1@example.com",
+          "displayName": "Conference Room 1",
+          "resource": true,
+          "responseStatus": "accepted"
+        }
+      ],
+      "updated": "2024-01-01T10:00:00Z"
+    },
+    "cal-1000:event-104": {
+      "id": "event-104",
+      "summary": "Company Holiday",
+      "description": "Organization-wide paid holiday; calendar closed.",
+      "start": {
+        "date": "2025-04-21"
+      },
+      "end": {
+        "date": "2025-04-22"
+      },
+      "status": "confirmed",
+      "reminders": {"useDefault": true, "overrides": []},
+      "updated": "2024-01-01T10:00:00Z"
+    },
+    "cal-2000:event-201": {
+      "id": "event-201",
+      "summary": "Spring Break",
+      "description": "Multi-day block; end.date is exclusive per Calendar API v3.",
+      "start": {
+        "date": "2025-04-14"
+      },
+      "end": {
+        "date": "2025-04-17"
+      },
+      "status": "confirmed",
+      "location": "Away — travel",
+      "reminders": {
+        "useDefault": false,
+        "overrides": [{"method": "email", "minutes": 10080}]
+      },
+      "updated": "2024-01-01T10:00:00Z"
+    },
+    "cal-3000:event-302": {
+      "id": "event-302",
+      "summary": "Family Reunion",
+      "description": "Single-day gathering on the family calendar.",
+      "location": "Lakeside Park Pavilion",
+      "start": {
+        "date": "2025-05-03"
+      },
+      "end": {
+        "date": "2025-05-04"
+      },
+      "status": "tentative",
+      "reminders": {"useDefault": true, "overrides": [{"method": "popup", "minutes": 480}]},
+      "extendedProperties": {
+        "shared": {"parkingInfo": "Lot B"}
+      },
+      "updated": "2024-01-01T10:00:00Z"
+    },
+    "cal-4000:event-401": {
+      "id": "event-401",
+      "summary": "Code Freeze - No Deploys",
+      "description": "Milestone: feature freeze before release on the project calendar. This window was later cancelled.",
+      "start": {
+        "date": "2025-04-28"
+      },
+      "end": {
+        "date": "2025-04-29"
+      },
+      "status": "cancelled",
+      "reminders": {"useDefault": false, "overrides": []},
+      "extendedProperties": {
+        "private": {"cancelReason": "release-timeline-change"}
+      },
+      "updated": "2024-01-01T10:00:00Z"
+    },
+    "cal-1000:event-105": {
+      "id": "event-105",
+      "summary": "Weekly Leadership Sync",
+      "description": "Recurring Monday review with leadership.",
+      "start": {
+        "dateTime": "2025-03-03T10:00:00",
+        "offset": "+00:00",
+        "timeZone": "Europe/London"
+      },
+      "end": {
+        "dateTime": "2025-03-03T11:00:00",
+        "offset": "+00:00",
+        "timeZone": "Europe/London"
+      },
+      "recurrence": ["RRULE:FREQ=WEEKLY;BYDAY=MO;COUNT=20"],
+      "location": "Executive Briefing Room",
+      "organizer": {
+        "email": "john.doe@gridwellmail.com",
+        "displayName": "John Doe"
+      },
+      "creator": {
+        "email": "john.doe@gridwellmail.com",
+        "displayName": "John Doe"
+      },
+      "reminders": {
+        "useDefault": false,
+        "overrides": [{"method": "popup", "minutes": 10}]
+      },
+      "updated": "2024-01-01T10:00:00Z"
+    },
+    "cal-2000:event-202": {
+      "id": "event-202",
+      "summary": "First-of-month checklist",
+      "description": "Checklist on the first of each month.",
+      "start": {
+        "dateTime": "2025-03-01T09:00:00",
+        "offset": "+13:00",
+        "timeZone": "Pacific/Auckland"
+      },
+      "end": {
+        "dateTime": "2025-03-01T09:30:00",
+        "offset": "+13:00",
+        "timeZone": "Pacific/Auckland"
+      },
+      "recurrence": ["RRULE:FREQ=MONTHLY;BYMONTHDAY=1"],
+      "reminders": {"useDefault": true, "overrides": [{"method": "email", "minutes": 720}]},
+      "extendedProperties": {
+        "private": {"templateId": "monthly-checklist-v2"}
+      },
+      "updated": "2024-01-01T10:00:00Z"
+    },
+    "cal-3000:event-303": {
+      "id": "event-303",
+      "summary": "Annual holiday dinner",
+      "description": "Same calendar date each year for the family gathering.",
+      "start": {
+        "dateTime": "2025-12-24T18:00:00",
+        "offset": "+00:00",
+        "timeZone": "America/Denver"
+      },
+      "end": {
+        "dateTime": "2025-12-24T21:00:00",
+        "offset": "+00:00",
+        "timeZone": "America/Denver"
+      },
+      "recurrence": ["RRULE:FREQ=YEARLY;BYMONTH=12;BYMONTHDAY=24"],
+      "location": "Grandparents' residence",
+      "reminders": {
+        "useDefault": false,
+        "overrides": [
+          {"method": "popup", "minutes": 1440},
+          {"method": "email", "minutes": 10080}
+        ]
+      },
+      "extendedProperties": {
+        "shared": {"tradition": "annual-dinner", "potluck": "yes"}
+      },
+      "updated": "2024-01-01T10:00:00Z"
+    },
+    "cal-4000:event-402": {
+      "id": "event-402",
+      "summary": "Biweekly architecture forum",
+      "description": "Every other Wednesday for architecture discussion.",
+      "start": {
+        "dateTime": "2025-03-12T14:00:00",
+        "offset": "+09:00",
+        "timeZone": "Asia/Tokyo"
+      },
+      "end": {
+        "dateTime": "2025-03-12T15:30:00",
+        "offset": "+09:00",
+        "timeZone": "Asia/Tokyo"
+      },
+      "recurrence": ["RRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=WE"],
+      "organizer": {
+        "email": "me@example.com",
+        "displayName": "Architecture Guild"
+      },
+      "creator": {
+        "email": "me@example.com",
+        "displayName": "Architecture Guild"
+      },
+      "reminders": {"useDefault": true, "overrides": []},
+      "updated": "2024-01-01T10:00:00Z"
+    },
+    "cal-5000:event-501": {
+      "id": "event-501",
+      "summary": "Cross-team office hours",
+      "description": "Weekly series with one excluded instance.",
+      "start": {
+        "dateTime": "2025-03-05T11:00:00",
+        "offset": "+00:00",
+        "timeZone": "America/New_York"
+      },
+      "end": {
+        "dateTime": "2025-03-05T12:00:00",
+        "offset": "+00:00",
+        "timeZone": "America/New_York"
+      },
+      "recurrence": [
+        "RRULE:FREQ=WEEKLY;BYDAY=WE;COUNT=8",
+        "EXDATE:20250409T100000Z"
+      ],
+      "location": "Open collaboration space — East wing",
+      "organizer": {
+        "email": "john.doe@gridwellmail.com",
+        "displayName": "John Doe"
+      },
+      "creator": {
+        "email": "john.doe@gridwellmail.com",
+        "displayName": "John Doe"
+      },
+      "reminders": {
+        "useDefault": false,
+        "overrides": [{"method": "popup", "minutes": 5}]
+      },
+      "updated": "2024-01-01T10:00:00Z"
+    }
+  },
+  "recurring_exceptions": {
+    "event-105_20250317T100000Z": {
+      "calendarId": "cal-1000",
+      "parentId": "event-105",
+      "instanceId": "event-105_20250317T100000Z",
+      "status": "cancelled",
+      "timestamp": "20250317T100000Z"
+    },
+    "event-402_20250326T140000Z": {
+      "calendarId": "cal-4000",
+      "parentId": "event-402",
+      "instanceId": "event-402_20250326T140000Z",
+      "status": "cancelled",
+      "timestamp": "20250326T140000Z"
+    },
+    "event-202_20250401T090000Z": {
+      "calendarId": "cal-2000",
+      "parentId": "event-202",
+      "instanceId": "event-202_20250401T090000Z",
+      "status": "cancelled",
+      "timestamp": "20250401T090000Z"
+    }
+  }
+}

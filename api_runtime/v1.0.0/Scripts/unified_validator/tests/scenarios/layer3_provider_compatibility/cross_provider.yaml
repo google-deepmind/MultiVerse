@@ -1,0 +1,190 @@
+# =============================================================================
+# Layer 3: Provider Compatibility - Cross-Provider Scenarios
+# =============================================================================
+#
+# Scenarios that test compatibility across all providers.
+# =============================================================================
+
+scenarios:
+
+- id: l3_cross_provider_basic_schema
+  layer: 3
+  layer_name: provider_compatibility
+  provider: all
+  test_type: positive
+  is_included: true
+  confidence: 95
+  description: |
+    Basic schema structure that works across all providers.
+    This is the safest, most portable format.
+  focus: |
+    Uses only features supported by Google, OpenAI, and Anthropic.
+    No provider-specific extensions.
+  schema:
+    name: send_message
+    description: Send a message to a recipient
+    parameters:
+      type: object
+      properties:
+        recipient:
+          type: string
+          description: Recipient identifier
+        message:
+          type: string
+          description: Message content
+        priority:
+          type: string
+          description: Message priority level
+          enum:
+            - low
+            - normal
+            - high
+      required:
+        - recipient
+        - message
+  expected_result: pass
+  expected_errors: []
+
+- id: l3_cross_provider_no_advanced_constraints
+  layer: 3
+  layer_name: provider_compatibility
+  provider: all
+  test_type: informational
+  is_included: true
+  confidence: 80
+  description: |
+    Advanced constraints like pattern, minLength, etc. have
+    varying support across providers.
+  focus: |
+    While these may pass schema validation, runtime behavior
+    may differ between providers.
+  schema:
+    name: validate_input
+    description: Validate input with constraints
+    parameters:
+      type: object
+      properties:
+        username:
+          type: string
+          description: Username
+          minLength: 3
+          maxLength: 20
+          pattern: "^[a-zA-Z0-9_]+$"
+        age:
+          type: integer
+          description: User age
+          minimum: 18
+          maximum: 120
+      required:
+        - username
+  expected_result: pass
+  notes: |
+    Constraint enforcement varies by provider:
+    - Google: Validates most constraints
+    - OpenAI: Limited constraint validation
+    - Anthropic: Basic type validation only
+    
+    Don't rely on provider-side constraint enforcement.
+    Validate in your application code.
+
+- id: l3_deep_nesting_warning
+  layer: 3
+  layer_name: provider_compatibility
+  provider: all
+  test_type: informational
+  is_included: true
+  confidence: 75
+  description: |
+    Deeply nested schemas may have issues with some providers.
+    Keep nesting to 3-4 levels maximum for best compatibility.
+  focus: |
+    Deep nesting can cause:
+    - Parsing issues
+    - Token limit problems
+    - Decreased LLM understanding
+  schema:
+    name: deep_nested_function
+    description: Function with deep nesting
+    parameters:
+      type: object
+      properties:
+        level1:
+          type: object
+          description: First level
+          properties:
+            level2:
+              type: object
+              description: Second level
+              properties:
+                level3:
+                  type: object
+                  description: Third level
+                  properties:
+                    level4:
+                      type: object
+                      description: Fourth level
+                      properties:
+                        value:
+                          type: string
+                          description: Deep value
+                      required: []
+                  required: []
+              required: []
+          required: []
+      required: []
+  expected_result: pass
+  notes: |
+    While this passes validation, deep nesting:
+    - Reduces LLM accuracy
+    - Increases token usage
+    - May hit provider limits
+    
+    Flatten structures where possible.
+
+- id: l3_large_enum_warning
+  layer: 3
+  layer_name: provider_compatibility
+  provider: all
+  test_type: informational
+  is_included: true
+  confidence: 70
+  description: |
+    Large enums may affect LLM performance and token limits.
+  focus: |
+    Enums with many values consume tokens and reduce accuracy.
+    Consider using description hints instead for large sets.
+  schema:
+    name: select_country
+    description: Select a country
+    parameters:
+      type: object
+      properties:
+        country:
+          type: string
+          description: ISO country code
+          enum:
+            - US
+            - CA
+            - GB
+            - DE
+            - FR
+            - IT
+            - ES
+            - JP
+            - CN
+            - KR
+            - AU
+            - BR
+            - MX
+            - IN
+            - RU
+      required:
+        - country
+  expected_result: pass
+  notes: |
+    For very large enum sets (50+ values):
+    - Use description: "ISO 3166-1 alpha-2 country code"
+    - Let LLM use general knowledge
+    - Validate in application code
+
+

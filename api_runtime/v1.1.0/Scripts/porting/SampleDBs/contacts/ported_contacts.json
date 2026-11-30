@@ -1,0 +1,170 @@
+{
+  "myContacts": {
+    "people/8e1635bf-5731-5e01-9e66-8b8acdec768c": {
+      "resourceName": "people/8e1635bf-5731-5e01-9e66-8b8acdec768c",
+      "etag": "6470b144-c6b2-5643-9d81-966f8adcbb8e",
+      "names": [
+        {
+          "givenName": "Julie",
+          "familyName": "Smith"
+        }
+      ],
+      "emailAddresses": [
+        {
+          "value": "julie.smith@gridwellmail.com",
+          "type": "personal",
+          "primary": true
+        }
+      ],
+      "phoneNumbers": [
+        {
+          "value": "+447581562215",
+          "type": "mobile",
+          "primary": true
+        },
+        {
+          "value": "442079460958",
+          "type": "home",
+          "primary": null
+        }
+      ],
+      "organizations": []
+    },
+    "people/fdf40518-29c6-542d-9a42-e323db8bc0ff": {
+      "resourceName": "people/fdf40518-29c6-542d-9a42-e323db8bc0ff",
+      "etag": "9e0d6525-983b-5aae-b4ce-f88425e86908",
+      "names": [
+        {
+          "givenName": "Poppy",
+          "familyName": "Smith"
+        }
+      ],
+      "emailAddresses": [
+        {
+          "value": "poppy.smith@gridwellmail.com",
+          "type": "personal",
+          "primary": true
+        }
+      ],
+      "phoneNumbers": [
+        {
+          "value": "07489951753",
+          "type": "mobile",
+          "primary": true
+        },
+        {
+          "value": "+12025550176",
+          "type": "work",
+          "primary": null
+        }
+      ],
+      "organizations": []
+    },
+    "people/e0de4244-fbac-5449-a349-41b6fb04410c": {
+      "resourceName": "people/e0de4244-fbac-5449-a349-41b6fb04410c",
+      "etag": "af43445f-e5a4-5ee6-822e-0620fae8bc43",
+      "names": [
+        {
+          "givenName": "Cooper Tyres",
+          "familyName": null
+        }
+      ],
+      "emailAddresses": [],
+      "phoneNumbers": [
+        {
+          "value": "+919876543210",
+          "type": "mobile",
+          "primary": true
+        },
+        {
+          "value": "914426521234",
+          "type": "work",
+          "primary": null
+        }
+      ],
+      "organizations": []
+    },
+    "people/277e10fd-5f01-5c31-8ef1-e946d97078a4": {
+      "resourceName": "people/277e10fd-5f01-5c31-8ef1-e946d97078a4",
+      "etag": "3eb34912-d507-5d96-b4fe-4c0fe5783acc",
+      "names": [
+        {
+          "givenName": "Dance school",
+          "familyName": null
+        }
+      ],
+      "emailAddresses": [
+        {
+          "value": "office@danceschool.com",
+          "type": "work",
+          "primary": true
+        }
+      ],
+      "phoneNumbers": [
+        {
+          "value": "+61293744000",
+          "type": "work",
+          "primary": true
+        }
+      ],
+      "organizations": []
+    },
+    "people/c953303f-9530-52b5-b9b8-4db42f6ff377": {
+      "resourceName": "people/c953303f-9530-52b5-b9b8-4db42f6ff377",
+      "etag": "c3bea957-eed1-5f77-8500-ffe62cfe653a",
+      "names": [
+        {
+          "givenName": "Drama school",
+          "familyName": null
+        }
+      ],
+      "emailAddresses": [
+        {
+          "value": "office@dramaschool.com",
+          "type": "work",
+          "primary": true
+        }
+      ],
+      "phoneNumbers": [
+        {
+          "value": "4930901820",
+          "type": "work",
+          "primary": null
+        }
+      ],
+      "organizations": []
+    },
+    "people/982faea9-7109-5a76-a34e-73216704f7f1": {
+      "resourceName": "people/982faea9-7109-5a76-a34e-73216704f7f1",
+      "etag": "73d02734-8172-5884-ad21-9757299a5a04",
+      "names": [
+        {
+          "givenName": "Jimmy",
+          "familyName": "Russel"
+        }
+      ],
+      "emailAddresses": [
+        {
+          "value": "jimmy.russel@gridwellmail.com",
+          "type": "personal",
+          "primary": true
+        }
+      ],
+      "phoneNumbers": [
+        {
+          "value": "+33123456789",
+          "type": "mobile",
+          "primary": null
+        },
+        {
+          "value": "33476123456",
+          "type": "home",
+          "primary": null
+        }
+      ],
+      "organizations": []
+    }
+  },
+  "otherContacts": {},
+  "directory": {}
+}

@@ -1,0 +1,34 @@
+{
+  "media_players": {
+    "Streamify": {
+      "app_name": "Streamify",
+      "current_media": {
+        "id": "streamify:track:4cOdK2wGLETOMsV3g9B1rA",
+        "title": "Bohemian Rhapsody",
+        "artist": "Queen",
+        "album": "A Night at the Opera",
+        "duration_seconds": 355,
+        "current_position_seconds": 120,
+        "media_type": "TRACK",
+        "rating": null,
+        "app_name": "Streamify"
+      },
+      "playback_state": "PLAYING",
+      "playlist": [
+        {
+          "id": "streamify:track:4cOdK2wGLETOMsV3g9B1rA",
+          "title": "Bohemian Rhapsody",
+          "artist": "Queen",
+          "album": "A Night at the Opera",
+          "duration_seconds": 355,
+          "current_position_seconds": 120,
+          "media_type": "TRACK",
+          "rating": null,
+          "app_name": "Streamify"
+        }
+      ],
+      "current_playlist_index": 0
+    }
+  },
+  "active_media_player": "Streamify"
+}

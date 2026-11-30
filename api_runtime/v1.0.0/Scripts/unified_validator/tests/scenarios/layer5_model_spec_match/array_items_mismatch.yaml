@@ -1,0 +1,609 @@
+# =============================================================================
+# Layer 5: Model-Spec Match - ARRAY_ITEMS_MISMATCH Scenarios
+# =============================================================================
+#
+# Tests for mismatches in array item schemas between model and spec.
+#
+# Impact:
+# - Item type mismatch: Each array element has wrong type
+# - Item structure mismatch: Array element objects differ
+# - Nested array differences: Multi-dimensional array issues
+#
+# Common causes:
+# - List[str] vs List[int] confusion
+# - List[SomeModel] vs List[DifferentModel]
+# - Missing nested object fields in array items
+# =============================================================================
+
+scenarios:
+
+# =============================================================================
+# TEST FILE MATCHING SCENARIOS
+# =============================================================================
+
+- id: l5_array_items_mismatch_primitive_type
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: ARRAY_ITEMS_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: Array item primitive types differ.
+  service: test_service
+  function_name: process
+  model_type: input
+  model_definition: |
+    class ProcessInput(BaseModel):
+        ids: List[int]
+  spec_schema:
+    name: process
+    parameters:
+      type: object
+      properties:
+        ids:
+          type: array
+          items:
+            type: string
+      required:
+        - ids
+  expected_result: fail
+  expected_issues:
+    - issue_type: ARRAY_ITEMS_MISMATCH
+      property_path: ids
+
+- id: l5_array_items_mismatch_object_structure
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: ARRAY_ITEMS_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: Array item object structures differ.
+  service: test_service
+  function_name: create_order
+  model_type: input
+  model_definition: |
+    class ItemModel(BaseModel):
+        id: str
+        name: str
+    
+    class ListInput(BaseModel):
+        items: List[ItemModel]
+  spec_schema:
+    name: create_order
+    parameters:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              name:
+                type: string
+              price:
+                type: number
+            required:
+              - id
+              - name
+              - price
+      required:
+        - items
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: items[].price
+
+- id: l5_array_items_mismatch_nested_array
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: ARRAY_ITEMS_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: Nested array items differ.
+  service: test_service
+  function_name: process_matrix
+  model_type: input
+  model_definition: |
+    class MatrixInput(BaseModel):
+        data: List[List[int]]
+  spec_schema:
+    name: process_matrix
+    parameters:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            type: array
+            items:
+              type: number
+      required:
+        - data
+  expected_result: pass
+  expected_issues: []
+  notes: int is compatible with number
+
+- id: l5_array_items_mismatch_object_vs_primitive
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: ARRAY_ITEMS_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: Model has array of objects but spec has array of primitives.
+  service: test_service
+  function_name: create_item
+  model_type: input
+  model_definition: |
+    class TagModel(BaseModel):
+        name: str
+        color: str
+    
+    class ItemInput(BaseModel):
+        tags: List[TagModel]
+  spec_schema:
+    name: create_item
+    parameters:
+      type: object
+      properties:
+        tags:
+          type: array
+          items:
+            type: string
+      required:
+        - tags
+  expected_result: fail
+  expected_issues:
+    - issue_type: ARRAY_ITEMS_MISMATCH
+      property_path: tags
+
+- id: l5_array_items_mismatch_spec_has_no_items_schema
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: null
+  severity: null
+  test_type: positive
+  is_included: true
+  confidence: 80
+  description: Spec's array has no items schema defined.
+  service: test_service
+  function_name: process
+  model_type: input
+  model_definition: |
+    class ProcessInput(BaseModel):
+        values: List[str]
+  spec_schema:
+    name: process
+    parameters:
+      type: object
+      properties:
+        values:
+          type: array
+      required:
+        - values
+  expected_result: pass
+  expected_issues: []
+  notes: Model is stricter but spec allows any
+
+# =============================================================================
+# ARRAY ITEM TYPE MISMATCH
+# =============================================================================
+
+- id: l5_array_items_type_str_vs_int
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: ARRAY_ITEMS_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    Array item type is string in model but integer in spec.
+  focus: |
+    Pattern: Primitive item type mismatch
+    
+    Model: List[str] - array of strings
+    Spec: array of integers
+    Every element will have type conflict.
+  service: test_service
+  function_name: process_ids
+  model_type: input
+  model_definition: |
+    class ProcessIdsInput(BaseModel):
+        ids: List[str]  # String items
+  spec_schema:
+    name: process_ids
+    description: Process IDs
+    parameters:
+      type: object
+      properties:
+        ids:
+          type: array
+          description: List of numeric IDs
+          items:
+            type: integer  # Integer items
+      required:
+        - ids
+  expected_result: fail
+  expected_issues:
+    - issue_type: ARRAY_ITEMS_MISMATCH
+      property_path: ids
+      model_value: "List[str]"
+      spec_value: "array of integer"
+      message_contains: array item type mismatch
+
+- id: l5_array_items_type_int_vs_object
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: ARRAY_ITEMS_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    Array items are primitives in model but objects in spec.
+  focus: |
+    Pattern: Primitive vs object items
+    
+    Model: List[int] - just IDs
+    Spec: array of {id, name} objects
+    Complete structural mismatch.
+  service: test_service
+  function_name: get_items
+  model_type: output
+  model_definition: |
+    class GetItemsOutput(BaseModel):
+        items: List[int]  # Just IDs
+  spec_schema:
+    name: get_items
+    description: Get items
+    response:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object  # Objects, not primitives
+            properties:
+              id:
+                type: integer
+              name:
+                type: string
+            required:
+              - id
+      required:
+        - items
+  expected_result: fail
+  expected_issues:
+    - issue_type: ARRAY_ITEMS_MISMATCH
+      property_path: items
+      model_value: "List[int]"
+      spec_value: "array of object"
+
+- id: l5_array_items_type_object_vs_str
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: ARRAY_ITEMS_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    Array items are objects in model but strings in spec.
+  focus: |
+    Pattern: Object vs primitive items
+    
+    Model expects complex objects but API returns simple strings.
+  service: test_service
+  function_name: list_tags
+  model_type: output
+  model_definition: |
+    class TagModel(BaseModel):
+        id: str
+        name: str
+        color: str
+    
+    class ListTagsOutput(BaseModel):
+        tags: List[TagModel]  # Complex objects
+  spec_schema:
+    name: list_tags
+    description: List tags
+    response:
+      type: object
+      properties:
+        tags:
+          type: array
+          items:
+            type: string  # Just tag names!
+      required:
+        - tags
+  expected_result: fail
+  expected_issues:
+    - issue_type: ARRAY_ITEMS_MISMATCH
+      property_path: tags
+      model_value: "List[TagModel]"
+      spec_value: "array of string"
+
+# =============================================================================
+# ARRAY ITEM OBJECT STRUCTURE MISMATCH
+# =============================================================================
+
+- id: l5_array_items_missing_field
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: ARRAY_ITEMS_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Array item objects in model have extra fields not in spec.
+  focus: |
+    Pattern: Array item model has extra properties
+    
+    Each item in model has 'priority' but spec items don't.
+  service: test_service
+  function_name: create_tasks
+  model_type: input
+  model_definition: |
+    class TaskItemModel(BaseModel):
+        title: str
+        description: str
+        priority: int = 0  # Extra field
+    
+    class CreateTasksInput(BaseModel):
+        tasks: List[TaskItemModel]
+  spec_schema:
+    name: create_tasks
+    description: Create tasks
+    parameters:
+      type: object
+      properties:
+        tasks:
+          type: array
+          items:
+            type: object
+            properties:
+              title:
+                type: string
+              description:
+                type: string
+              # No priority!
+            required:
+              - title
+      required:
+        - tasks
+  expected_result: fail
+  expected_issues:
+    - issue_type: ARRAY_ITEMS_MISMATCH
+      property_path: tasks[]
+      message_contains: item model has extra field
+
+- id: l5_array_items_extra_field_in_spec
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: ARRAY_ITEMS_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Array item objects in spec have fields missing from model.
+  focus: |
+    Pattern: Array item model missing properties
+    
+    Each item in spec has 'created_at' but model doesn't capture it.
+  service: test_service
+  function_name: list_messages
+  model_type: output
+  model_definition: |
+    class MessageModel(BaseModel):
+        id: str
+        content: str
+        # Missing: created_at, sender
+    
+    class ListMessagesOutput(BaseModel):
+        messages: List[MessageModel]
+  spec_schema:
+    name: list_messages
+    description: List messages
+    response:
+      type: object
+      properties:
+        messages:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              content:
+                type: string
+              created_at:
+                type: string
+              sender:
+                type: string
+            required:
+              - id
+              - content
+      required:
+        - messages
+  expected_result: fail
+  expected_issues:
+    - issue_type: ARRAY_ITEMS_MISMATCH
+      property_path: messages[]
+      message_contains: spec item has extra field
+
+- id: l5_array_items_nested_type_mismatch
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: ARRAY_ITEMS_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Array item has nested field with type mismatch.
+  focus: |
+    Pattern: Deep type mismatch in array items
+    
+    Each item's 'metadata.count' is int in model but string in spec.
+  service: test_service
+  function_name: get_results
+  model_type: output
+  model_definition: |
+    class MetadataModel(BaseModel):
+        count: int  # Integer
+    
+    class ResultModel(BaseModel):
+        id: str
+        metadata: MetadataModel
+    
+    class GetResultsOutput(BaseModel):
+        results: List[ResultModel]
+  spec_schema:
+    name: get_results
+    description: Get results
+    response:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              metadata:
+                type: object
+                properties:
+                  count:
+                    type: string  # String!
+                required: []
+            required:
+              - id
+      required:
+        - results
+  expected_result: fail
+  expected_issues:
+    - issue_type: ARRAY_ITEMS_MISMATCH
+      property_path: results[].metadata.count
+      message_contains: type mismatch in array item
+
+# =============================================================================
+# NESTED ARRAY MISMATCHES
+# =============================================================================
+
+- id: l5_array_items_nested_array_type
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: ARRAY_ITEMS_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Nested array (array of arrays) has item type mismatch.
+  focus: |
+    Pattern: Multi-dimensional array item mismatch
+    
+    Model: List[List[str]] - string items
+    Spec: array of array of integers
+  service: test_service
+  function_name: process_matrix
+  model_type: input
+  model_definition: |
+    class ProcessMatrixInput(BaseModel):
+        matrix: List[List[str]]  # String inner items
+  spec_schema:
+    name: process_matrix
+    description: Process matrix
+    parameters:
+      type: object
+      properties:
+        matrix:
+          type: array
+          items:
+            type: array
+            items:
+              type: integer  # Integer inner items
+      required:
+        - matrix
+  expected_result: fail
+  expected_issues:
+    - issue_type: ARRAY_ITEMS_MISMATCH
+      property_path: matrix[][]
+      message_contains: nested array item type mismatch
+
+# =============================================================================
+# ARRAY IN NESTED OBJECT
+# =============================================================================
+
+- id: l5_array_items_in_nested_object
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: ARRAY_ITEMS_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Array inside nested object has item type mismatch.
+  focus: |
+    Pattern: Array in nested context
+    
+    config.features array has item mismatch.
+    Model: List[str], Spec: array of objects.
+  service: test_service
+  function_name: create_project
+  model_type: input
+  model_definition: |
+    class ConfigModel(BaseModel):
+        name: str
+        features: List[str]  # Just feature names
+    
+    class CreateProjectInput(BaseModel):
+        title: str
+        config: ConfigModel
+  spec_schema:
+    name: create_project
+    description: Create project
+    parameters:
+      type: object
+      properties:
+        title:
+          type: string
+        config:
+          type: object
+          properties:
+            name:
+              type: string
+            features:
+              type: array
+              items:
+                type: object  # Feature objects
+                properties:
+                  name:
+                    type: string
+                  enabled:
+                    type: boolean
+                required:
+                  - name
+          required:
+            - name
+      required:
+        - title
+  expected_result: fail
+  expected_issues:
+    - issue_type: ARRAY_ITEMS_MISMATCH
+      property_path: config.features
+      message_contains: array item type mismatch
+

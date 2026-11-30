@@ -1,0 +1,188 @@
+{
+    "zira.IssueApi.create_issue": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Zira service encountered an unexpected error while creating issue"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Zira service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The issue creation request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of issue creations allowed. Please try again later."
+        }
+    ],
+    "zira.IssueApi.get_issue": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Zira service encountered an unexpected error while retrieving issue"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Zira service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The issue retrieval request timed out. Please try again."
+        }
+    ],
+    "zira.IssueApi.update_issue": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Zira service encountered an unexpected error while updating issue"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Zira service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The issue update request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 409: Conflict - The issue has been modified by another user. Please refresh and try again."
+        }
+    ],
+    "zira.ProjectApi.create_project": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Zira service encountered an unexpected error while creating project"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Zira service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 403: Project limit exceeded - You have reached the maximum number of projects allowed for your license."
+        }
+    ],
+    "zira.SearchApi.search_issues": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Zira service encountered an unexpected error while searching issues"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Zira service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The search request timed out. Please try again with a more specific query."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of search requests allowed. Please try again later."
+        }
+    ],
+    "zira.UserApi.create_user": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Zira service encountered an unexpected error while creating user"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Zira service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 403: User limit exceeded - You have reached the maximum number of users allowed for your license."
+        }
+    ],
+    "zira.WebhookApi.create_webhooks": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Zira service encountered an unexpected error while managing webhooks"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Zira service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 403: Webhook limit exceeded - You have reached the maximum number of webhooks allowed for your instance."
+        }
+    ],
+    "zira.ReindexApi.start_reindex": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Zira service encountered an unexpected error while starting reindex"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Zira service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 409: Reindex in progress - Another reindex operation is currently running. Please wait for it to complete."
+        }
+    ],
+    "zira.AvatarApi.upload_avatar": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Zira service encountered an unexpected error while uploading avatar"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Zira service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The avatar upload request timed out. Please try again with a smaller file."
+        }
+    ],
+    "zira.DashboardApi.get_dashboards": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Zira service encountered an unexpected error while retrieving dashboards"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Zira service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The dashboard retrieval request timed out. Please try again."
+        }
+    ],
+    "zira.ServerInfoApi.get_server_info": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Zira service encountered an unexpected error while retrieving server information"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Zira service is temporarily unavailable. Please try again later."
+        }
+    ],
+    "zira.LicenseValidatorApi.validate_license": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Zira service encountered an unexpected error while validating license"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Zira service is temporarily unavailable. Please try again later."
+        }
+    ],
+    "zira.WorkflowApi.get_workflows": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Zira service encountered an unexpected error while retrieving workflows"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Zira service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The workflow retrieval request timed out. Please try again."
+        }
+    ]
+} 

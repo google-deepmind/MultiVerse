@@ -1,0 +1,562 @@
+{
+  "users": {
+    "me": {
+      "profile": {
+        "emailAddress": "dean.marlow@gridwellmail.com",
+        "messagesTotal": 6,
+        "threadsTotal": 2,
+        "historyId": "1",
+        "displayName": null
+      },
+      "drafts": {},
+      "messages": {
+        "msg-1": {
+          "id": "msg-1",
+          "threadId": "thread-1",
+          "raw": "Subject: Computer\n\nHi Dean, I'm interested in getting a computer built for my son. Could you give me some information on how to proceed? Thanks, Harley",
+          "sender": "harley.green@gridwellmail.com",
+          "recipient": "dean.marlow@gridwellmail.com",
+          "cc": "",
+          "bcc": "",
+          "subject": "Computer",
+          "body": "Hi Dean, I'm interested in getting a computer built for my son. Could you give me some information on how to proceed? Thanks, Harley",
+          "date": "2024-11-28T11:18:00Z",
+          "internalDate": "1732792680000",
+          "isRead": true,
+          "labelIds": [
+            "BUILD REQUESTS",
+            "INBOX"
+          ],
+          "payload": {
+            "mimeType": "text/plain",
+            "parts": [
+              {
+                "mimeType": "text/plain",
+                "filename": null,
+                "body": {
+                  "data": "Hi Dean, I'm interested in getting a computer built for my son. Could you give me some information on how to proceed? Thanks, Harley",
+                  "attachmentId": null,
+                  "size": null
+                }
+              }
+            ],
+            "headers": [
+              {
+                "name": "From",
+                "value": "harley.green@gridwellmail.com"
+              },
+              {
+                "name": "To",
+                "value": "dean.marlow@gridwellmail.com"
+              },
+              {
+                "name": "Subject",
+                "value": "Computer"
+              },
+              {
+                "name": "Date",
+                "value": "2024-11-28T11:18:00Z"
+              }
+            ],
+            "body": null
+          },
+          "headers": null,
+          "snippet": null,
+          "historyId": null,
+          "sizeEstimate": null
+        },
+        "msg-2": {
+          "id": "msg-2",
+          "threadId": "thread-1",
+          "raw": "Subject: Re: Computer\n\nHi Harley, Thanks for getting in touch. I can certainly help with that. Are you looking for a custom build, or would you like to choose one of the standard systems from my website? Best, Dean",
+          "sender": "dean.marlow@gridwellmail.com",
+          "recipient": "harley.green@gridwellmail.com",
+          "cc": "",
+          "bcc": "",
+          "subject": "Re: Computer",
+          "body": "Hi Harley, Thanks for getting in touch. I can certainly help with that. Are you looking for a custom build, or would you like to choose one of the standard systems from my website? Best, Dean",
+          "date": "2024-11-28T11:25:00Z",
+          "internalDate": "1732793100000",
+          "isRead": false,
+          "labelIds": [
+            "BUILD REQUESTS",
+            "SENT",
+            "UNREAD"
+          ],
+          "payload": {
+            "mimeType": "text/plain",
+            "parts": [
+              {
+                "mimeType": "text/plain",
+                "filename": null,
+                "body": {
+                  "data": "Hi Harley, Thanks for getting in touch. I can certainly help with that. Are you looking for a custom build, or would you like to choose one of the standard systems from my website? Best, Dean",
+                  "attachmentId": null,
+                  "size": null
+                }
+              }
+            ],
+            "headers": [
+              {
+                "name": "From",
+                "value": "dean.marlow@gridwellmail.com"
+              },
+              {
+                "name": "To",
+                "value": "harley.green@gridwellmail.com"
+              },
+              {
+                "name": "Subject",
+                "value": "Re: Computer"
+              },
+              {
+                "name": "Date",
+                "value": "2024-11-28T11:25:00Z"
+              }
+            ],
+            "body": null
+          },
+          "headers": null,
+          "snippet": null,
+          "historyId": null,
+          "sizeEstimate": null
+        },
+        "msg-3": {
+          "id": "msg-3",
+          "threadId": "thread-1",
+          "raw": "Subject: Re: Computer\n\nHi Dean, Gaming Build B looks perfect. Thanks, Harley",
+          "sender": "harley.green@gridwellmail.com",
+          "recipient": "dean.marlow@gridwellmail.com",
+          "cc": "",
+          "bcc": "",
+          "subject": "Re: Computer",
+          "body": "Hi Dean, Gaming Build B looks perfect. Thanks, Harley",
+          "date": "2024-11-28T11:40:00Z",
+          "internalDate": "1732794000000",
+          "isRead": true,
+          "labelIds": [
+            "BUILD REQUESTS",
+            "INBOX"
+          ],
+          "payload": {
+            "mimeType": "text/plain",
+            "parts": [
+              {
+                "mimeType": "text/plain",
+                "filename": null,
+                "body": {
+                  "data": "Hi Dean, Gaming Build B looks perfect. Thanks, Harley",
+                  "attachmentId": null,
+                  "size": null
+                }
+              }
+            ],
+            "headers": [
+              {
+                "name": "From",
+                "value": "harley.green@gridwellmail.com"
+              },
+              {
+                "name": "To",
+                "value": "dean.marlow@gridwellmail.com"
+              },
+              {
+                "name": "Subject",
+                "value": "Re: Computer"
+              },
+              {
+                "name": "Date",
+                "value": "2024-11-28T11:40:00Z"
+              }
+            ],
+            "body": null
+          },
+          "headers": null,
+          "snippet": null,
+          "historyId": null,
+          "sizeEstimate": null
+        },
+        "msg-4": {
+          "id": "msg-4",
+          "threadId": "thread-1",
+          "raw": "Subject: Re: Computer\n\nGreat choice, Harley. Please find the order form and specification details. Here is the payment link for the 25% deposit, with the balance due on completion. Let me know if you have any questions. Best, Dean",
+          "sender": "dean.marlow@gridwellmail.com",
+          "recipient": "harley.green@gridwellmail.com",
+          "cc": "",
+          "bcc": "",
+          "subject": "Re: Computer",
+          "body": "Great choice, Harley. Please find the order form and specification details. Here is the payment link for the 25% deposit, with the balance due on completion. Let me know if you have any questions. Best, Dean",
+          "date": "2024-11-28T11:55:00Z",
+          "internalDate": "1732794900000",
+          "isRead": false,
+          "labelIds": [
+            "BUILD REQUESTS",
+            "SENT",
+            "UNREAD"
+          ],
+          "payload": {
+            "mimeType": "text/plain",
+            "parts": [
+              {
+                "mimeType": "text/plain",
+                "filename": null,
+                "body": {
+                  "data": "Great choice, Harley. Please find the order form and specification details. Here is the payment link for the 25% deposit, with the balance due on completion. Let me know if you have any questions. Best, Dean",
+                  "attachmentId": null,
+                  "size": null
+                }
+              }
+            ],
+            "headers": [
+              {
+                "name": "From",
+                "value": "dean.marlow@gridwellmail.com"
+              },
+              {
+                "name": "To",
+                "value": "harley.green@gridwellmail.com"
+              },
+              {
+                "name": "Subject",
+                "value": "Re: Computer"
+              },
+              {
+                "name": "Date",
+                "value": "2024-11-28T11:55:00Z"
+              }
+            ],
+            "body": null
+          },
+          "headers": null,
+          "snippet": null,
+          "historyId": null,
+          "sizeEstimate": null
+        },
+        "msg-5": {
+          "id": "msg-5",
+          "threadId": "thread-2",
+          "raw": "Subject: Homework PC\n\nHi Dean, I'd like to order the Homework Build D PC for my daughter. Can you let me know the next steps? Thanks, Skyler",
+          "sender": "skyler.lewis@gridwellmail.com",
+          "recipient": "dean.marlow@gridwellmail.com",
+          "cc": "",
+          "bcc": "",
+          "subject": "Homework PC",
+          "body": "Hi Dean, I'd like to order the Homework Build D PC for my daughter. Can you let me know the next steps? Thanks, Skyler",
+          "date": "2024-11-29T11:52:00Z",
+          "internalDate": "1732881120000",
+          "isRead": false,
+          "labelIds": [
+            "BUILD REQUESTS",
+            "INBOX",
+            "UNREAD"
+          ],
+          "payload": {
+            "mimeType": "text/plain",
+            "parts": [
+              {
+                "mimeType": "text/plain",
+                "filename": null,
+                "body": {
+                  "data": "Hi Dean, I'd like to order the Homework Build D PC for my daughter. Can you let me know the next steps? Thanks, Skyler",
+                  "attachmentId": null,
+                  "size": null
+                }
+              }
+            ],
+            "headers": [
+              {
+                "name": "From",
+                "value": "skyler.lewis@gridwellmail.com"
+              },
+              {
+                "name": "To",
+                "value": "dean.marlow@gridwellmail.com"
+              },
+              {
+                "name": "Subject",
+                "value": "Homework PC"
+              },
+              {
+                "name": "Date",
+                "value": "2024-11-29T11:52:00Z"
+              }
+            ],
+            "body": null
+          },
+          "headers": null,
+          "snippet": null,
+          "historyId": null,
+          "sizeEstimate": null
+        },
+        "msg-6": {
+          "id": "msg-6",
+          "threadId": "thread-2",
+          "raw": "Subject: Re: Homework PC\n\nHi Skyler, Absolutely. Please find the order form and specification details for the Homework Build D. Here is the payment link for the 25% deposit, with the balance due on completion. Best, Dean",
+          "sender": "dean.marlow@gridwellmail.com",
+          "recipient": "skyler.lewis@gridwellmail.com",
+          "cc": "",
+          "bcc": "",
+          "subject": "Re: Homework PC",
+          "body": "Hi Skyler, Absolutely. Please find the order form and specification details for the Homework Build D. Here is the payment link for the 25% deposit, with the balance due on completion. Best, Dean",
+          "date": "2024-11-29T12:05:00Z",
+          "internalDate": "1732881900000",
+          "isRead": false,
+          "labelIds": [
+            "BUILD REQUESTS",
+            "SENT",
+            "UNREAD"
+          ],
+          "payload": {
+            "mimeType": "text/plain",
+            "parts": [
+              {
+                "mimeType": "text/plain",
+                "filename": null,
+                "body": {
+                  "data": "Hi Skyler, Absolutely. Please find the order form and specification details for the Homework Build D. Here is the payment link for the 25% deposit, with the balance due on completion. Best, Dean",
+                  "attachmentId": null,
+                  "size": null
+                }
+              }
+            ],
+            "headers": [
+              {
+                "name": "From",
+                "value": "dean.marlow@gridwellmail.com"
+              },
+              {
+                "name": "To",
+                "value": "skyler.lewis@gridwellmail.com"
+              },
+              {
+                "name": "Subject",
+                "value": "Re: Homework PC"
+              },
+              {
+                "name": "Date",
+                "value": "2024-11-29T12:05:00Z"
+              }
+            ],
+            "body": null
+          },
+          "headers": null,
+          "snippet": null,
+          "historyId": null,
+          "sizeEstimate": null
+        }
+      },
+      "threads": {
+        "thread-1": {
+          "id": "thread-1",
+          "messageIds": [
+            "msg-1",
+            "msg-2",
+            "msg-3",
+            "msg-4"
+          ]
+        },
+        "thread-2": {
+          "id": "thread-2",
+          "messageIds": [
+            "msg-5",
+            "msg-6"
+          ]
+        }
+      },
+      "labels": {
+        "INBOX": {
+          "id": "INBOX",
+          "name": "Inbox",
+          "type": "system",
+          "labelListVisibility": "labelShow",
+          "messageListVisibility": "show",
+          "color": null,
+          "messagesTotal": null,
+          "messagesUnread": null,
+          "threadsTotal": null,
+          "threadsUnread": null
+        },
+        "UNREAD": {
+          "id": "UNREAD",
+          "name": "Unread",
+          "type": "system",
+          "labelListVisibility": "labelShow",
+          "messageListVisibility": "show",
+          "color": null,
+          "messagesTotal": null,
+          "messagesUnread": null,
+          "threadsTotal": null,
+          "threadsUnread": null
+        },
+        "IMPORTANT": {
+          "id": "IMPORTANT",
+          "name": "Important",
+          "type": "system",
+          "labelListVisibility": "labelShow",
+          "messageListVisibility": "show",
+          "color": null,
+          "messagesTotal": null,
+          "messagesUnread": null,
+          "threadsTotal": null,
+          "threadsUnread": null
+        },
+        "SENT": {
+          "id": "SENT",
+          "name": "Sent",
+          "type": "system",
+          "labelListVisibility": "labelHide",
+          "messageListVisibility": "hide",
+          "color": null,
+          "messagesTotal": null,
+          "messagesUnread": null,
+          "threadsTotal": null,
+          "threadsUnread": null
+        },
+        "DRAFT": {
+          "id": "DRAFT",
+          "name": "Draft",
+          "type": "system",
+          "labelListVisibility": "labelHide",
+          "messageListVisibility": "hide",
+          "color": null,
+          "messagesTotal": null,
+          "messagesUnread": null,
+          "threadsTotal": null,
+          "threadsUnread": null
+        },
+        "TRASH": {
+          "id": "TRASH",
+          "name": "Trash",
+          "type": "system",
+          "labelListVisibility": "labelHide",
+          "messageListVisibility": "hide",
+          "color": null,
+          "messagesTotal": null,
+          "messagesUnread": null,
+          "threadsTotal": null,
+          "threadsUnread": null
+        },
+        "SPAM": {
+          "id": "SPAM",
+          "name": "Spam",
+          "type": "system",
+          "labelListVisibility": "labelHide",
+          "messageListVisibility": "hide",
+          "color": null,
+          "messagesTotal": null,
+          "messagesUnread": null,
+          "threadsTotal": null,
+          "threadsUnread": null
+        },
+        "BUILD_REQUESTS": {
+          "id": "BUILD_REQUESTS",
+          "name": "Build requests",
+          "type": "user",
+          "labelListVisibility": "labelHide",
+          "messageListVisibility": "hide",
+          "color": null,
+          "messagesTotal": null,
+          "messagesUnread": null,
+          "threadsTotal": null,
+          "threadsUnread": null
+        },
+        "HOLIDAY": {
+          "id": "HOLIDAY",
+          "name": "Holiday",
+          "type": "user",
+          "labelListVisibility": "labelHide",
+          "messageListVisibility": "hide",
+          "color": null,
+          "messagesTotal": null,
+          "messagesUnread": null,
+          "threadsTotal": null,
+          "threadsUnread": null
+        },
+        "EVENTS": {
+          "id": "EVENTS",
+          "name": "Events",
+          "type": "user",
+          "labelListVisibility": "labelHide",
+          "messageListVisibility": "hide",
+          "color": null,
+          "messagesTotal": null,
+          "messagesUnread": null,
+          "threadsTotal": null,
+          "threadsUnread": null
+        }
+      },
+      "settings": {
+        "imap": {
+          "enabled": true,
+          "server": "imap.gridwellmail.com",
+          "port": 993,
+          "autoExpunge": null,
+          "expungeBehavior": null,
+          "maxFolderSize": null
+        },
+        "pop": {
+          "enabled": false,
+          "server": "pop.gridwellmail.com",
+          "port": 995,
+          "accessWindow": null,
+          "disposition": null
+        },
+        "vacation": {
+          "enableAutoReply": false,
+          "responseBodyPlainText": "",
+          "responseSubject": null,
+          "responseBodyHtml": null,
+          "restrictToContacts": null,
+          "restrictToDomain": null,
+          "startTime": null,
+          "endTime": null
+        },
+        "language": {
+          "displayLanguage": "en-US"
+        },
+        "autoForwarding": {
+          "enabled": false,
+          "emailAddress": null,
+          "disposition": null
+        },
+        "sendAs": {
+          "dean.marlow@gridwellmail.com": {
+            "sendAsEmail": "dean.marlow@gridwellmail.com",
+            "displayName": "Dean.Marlow",
+            "replyToAddress": "dean.marlow@gridwellmail.com",
+            "signature": "Regards,\nDean.Marlow",
+            "verificationStatus": "accepted",
+            "smimeInfo": {
+              "smime_1": {
+                "id": "smime_1",
+                "encryptedKey": "key_secure_12345",
+                "default": true
+              }
+            }
+          }
+        }
+      },
+      "history": [],
+      "watch": {
+        "labelFilterAction": null,
+        "labelIds": null
+      },
+      "contacts": {}
+    }
+  },
+  "attachments": {},
+  "counters": {
+    "message": 6,
+    "thread": 2,
+    "draft": 0,
+    "label": 10,
+    "history": 0,
+    "attachment": 0,
+    "smime": 1
+  },
+  "messages": null,
+  "threads": null,
+  "labels": null,
+  "history": null,
+  "drafts": null
+}

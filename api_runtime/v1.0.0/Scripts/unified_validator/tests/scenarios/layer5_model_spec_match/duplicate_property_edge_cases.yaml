@@ -1,0 +1,861 @@
+# =============================================================================
+# Layer 5: Model-Spec Match - DUPLICATE PROPERTY EDGE CASES
+# =============================================================================
+#
+# Edge cases involving duplicate or conflicting property definitions:
+#
+# 1. Same property name defined multiple times (spec or model)
+# 2. Same property name across Union branches with DIFFERENT definitions
+# 3. Inheritance chains where child redefines parent property differently
+# 4. Multiple model references with conflicting property definitions
+#
+# JSON keys must be unique - duplicates are errors. But:
+# - Programmatic spec generation might produce duplicates
+# - Union types may have same key with different types
+# - Model inheritance can shadow/redefine properties
+# =============================================================================
+
+scenarios:
+
+# =============================================================================
+# DUPLICATE PROPERTY IN UNION MODELS (CONFLICTING DEFINITIONS)
+# =============================================================================
+
+- id: l5_duplicate_same_property_different_types_in_union
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: DUPLICATE_PROPERTY_CONFLICT
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    CRITICAL: Same property name exists in multiple Union models but with
+    DIFFERENT types. This creates ambiguity - which type should spec expect?
+  focus: |
+    Edge case: Conflicting property definitions across Union branches
+    
+    Model: Union[UserById, UserByEmail]
+    - UserById.identifier: int (numeric ID)
+    - UserByEmail.identifier: str (email string)
+    
+    Both have 'identifier' but with different types!
+    
+    Spec has anyOf with same property 'identifier':
+    - One branch expects integer
+    - Other branch expects string
+    
+    Problem: If validator sees 'identifier' in Union, which type is "correct"?
+    The validator must flag this as a CONFLICT, not silently pick one.
+  service: test_service
+  function_name: get_user
+  model_type: input
+  model_definition: |
+    class UserById(BaseModel):
+        method: Literal["by_id"] = "by_id"
+        identifier: int  # Integer type
+    
+    class UserByEmail(BaseModel):
+        method: Literal["by_email"] = "by_email"
+        identifier: str  # String type - SAME NAME, DIFFERENT TYPE!
+    
+    class GetUserInput(BaseModel):
+        user: Union[UserById, UserByEmail]
+  spec_schema:
+    name: get_user
+    description: Get user by ID or email
+    parameters:
+      type: object
+      properties:
+        user:
+          anyOf:
+            - type: object
+              properties:
+                method:
+                  const: by_id
+                identifier:
+                  type: integer
+              required:
+                - method
+                - identifier
+            - type: object
+              properties:
+                method:
+                  const: by_email
+                identifier:
+                  type: string
+              required:
+                - method
+                - identifier
+          description: User lookup
+      required:
+        - user
+  expected_result: fail
+  expected_issues:
+    - issue_type: DUPLICATE_PROPERTY_CONFLICT
+      property_path: user.identifier
+      message_contains: same property name with different types across Union branches
+      details: |
+        Property 'identifier' appears in multiple Union branches:
+        - UserById.identifier: int
+        - UserByEmail.identifier: str
+        This creates type ambiguity.
+
+- id: l5_duplicate_same_property_different_required_in_union
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: DUPLICATE_PROPERTY_CONFLICT
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Same property exists in multiple Union branches but with different
+    required/optional status. Less severe than type conflict but still
+    creates inconsistency.
+  focus: |
+    Edge case: Same property, different required status
+    
+    Model: Union[BasicConfig, AdvancedConfig]
+    - BasicConfig.timeout: Optional[int] = 30
+    - AdvancedConfig.timeout: int (required, no default)
+    
+    Same property name but different optionality!
+  service: test_service
+  function_name: configure
+  model_type: input
+  model_definition: |
+    class BasicConfig(BaseModel):
+        mode: Literal["basic"] = "basic"
+        timeout: Optional[int] = 30  # Optional with default
+    
+    class AdvancedConfig(BaseModel):
+        mode: Literal["advanced"] = "advanced"
+        timeout: int  # Required, no default!
+        retries: int = 3
+    
+    class ConfigureInput(BaseModel):
+        config: Union[BasicConfig, AdvancedConfig]
+  spec_schema:
+    name: configure
+    description: Configure settings
+    parameters:
+      type: object
+      properties:
+        config:
+          anyOf:
+            - type: object
+              properties:
+                mode:
+                  const: basic
+                timeout:
+                  type: integer
+                  default: 30
+              required:
+                - mode
+            - type: object
+              properties:
+                mode:
+                  const: advanced
+                timeout:
+                  type: integer
+                retries:
+                  type: integer
+                  default: 3
+              required:
+                - mode
+                - timeout
+          description: Configuration
+      required:
+        - config
+  expected_result: fail
+  expected_issues:
+    - issue_type: DUPLICATE_PROPERTY_CONFLICT
+      property_path: config.timeout
+      message_contains: same property with different required status
+      details: |
+        Property 'timeout' has inconsistent optionality:
+        - BasicConfig.timeout: Optional (has default)
+        - AdvancedConfig.timeout: Required (no default)
+
+- id: l5_duplicate_same_property_different_defaults_in_union
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: DUPLICATE_PROPERTY_CONFLICT
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Same property exists in multiple Union branches with different
+    default values. Creates confusion about actual default.
+  focus: |
+    Edge case: Same property, different defaults
+    
+    Model: Union[FastMode, SlowMode]
+    - FastMode.batch_size: int = 100
+    - SlowMode.batch_size: int = 10
+    
+    Which default applies?
+  service: test_service
+  function_name: process
+  model_type: input
+  model_definition: |
+    class FastMode(BaseModel):
+        speed: Literal["fast"] = "fast"
+        batch_size: int = 100  # Default 100
+    
+    class SlowMode(BaseModel):
+        speed: Literal["slow"] = "slow"
+        batch_size: int = 10   # Default 10 - DIFFERENT!
+    
+    class ProcessInput(BaseModel):
+        settings: Union[FastMode, SlowMode]
+  spec_schema:
+    name: process
+    description: Process data
+    parameters:
+      type: object
+      properties:
+        settings:
+          anyOf:
+            - type: object
+              properties:
+                speed:
+                  const: fast
+                batch_size:
+                  type: integer
+                  default: 100
+              required:
+                - speed
+            - type: object
+              properties:
+                speed:
+                  const: slow
+                batch_size:
+                  type: integer
+                  default: 10
+              required:
+                - speed
+          description: Processing settings
+      required:
+        - settings
+  expected_result: fail
+  expected_issues:
+    - issue_type: DUPLICATE_PROPERTY_CONFLICT
+      property_path: settings.batch_size
+      message_contains: same property with different defaults
+      details: |
+        Property 'batch_size' has different defaults:
+        - FastMode.batch_size: default=100
+        - SlowMode.batch_size: default=10
+
+# =============================================================================
+# MODEL INHERITANCE WITH PROPERTY REDEFINITION
+# =============================================================================
+
+- id: l5_duplicate_inheritance_type_change
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: INHERITANCE_PROPERTY_CONFLICT
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Child model redefines parent property with different type.
+    This shadows the parent definition and may cause confusion.
+  focus: |
+    Edge case: Inheritance with type redefinition
+    
+    BaseModel.data: str
+    ExtendedModel(BaseModel).data: Dict[str, Any]
+    
+    Child redefines 'data' with completely different type!
+    Liskov Substitution Principle violation.
+  service: test_service
+  function_name: store_data
+  model_type: input
+  model_definition: |
+    class BaseDataModel(BaseModel):
+        name: str
+        data: str  # String in base
+    
+    class ExtendedDataModel(BaseDataModel):
+        data: Dict[str, Any]  # Dict in child - TYPE CHANGE!
+        metadata: Optional[str] = None
+    
+    class StoreDataInput(BaseModel):
+        payload: ExtendedDataModel
+  spec_schema:
+    name: store_data
+    description: Store data
+    parameters:
+      type: object
+      properties:
+        payload:
+          type: object
+          properties:
+            name:
+              type: string
+            data:
+              type: object  # Spec expects object (matches child)
+            metadata:
+              type: string
+              nullable: true
+          required:
+            - name
+            - data
+      required:
+        - payload
+  expected_result: fail
+  expected_issues:
+    - issue_type: INHERITANCE_PROPERTY_CONFLICT
+      property_path: payload.data
+      message_contains: child model redefines parent property with different type
+      details: |
+        Property 'data' is redefined in inheritance:
+        - BaseDataModel.data: str
+        - ExtendedDataModel.data: Dict[str, Any]
+        This violates type consistency.
+
+- id: l5_duplicate_inheritance_required_change
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: INHERITANCE_PROPERTY_CONFLICT
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Child model changes required status of inherited property.
+  focus: |
+    Edge case: Inheritance with optionality change
+    
+    BaseModel.description: Optional[str] = None
+    ChildModel.description: str (required, no default)
+    
+    Child makes optional parent field required.
+  service: test_service
+  function_name: create_item
+  model_type: input
+  model_definition: |
+    class BaseItemModel(BaseModel):
+        name: str
+        description: Optional[str] = None  # Optional in base
+    
+    class StrictItemModel(BaseItemModel):
+        description: str  # Required in child - no default!
+        category: str
+    
+    class CreateItemInput(BaseModel):
+        item: StrictItemModel
+  spec_schema:
+    name: create_item
+    description: Create item
+    parameters:
+      type: object
+      properties:
+        item:
+          type: object
+          properties:
+            name:
+              type: string
+            description:
+              type: string
+            category:
+              type: string
+          required:
+            - name
+            - description
+            - category
+      required:
+        - item
+  expected_result: fail
+  expected_issues:
+    - issue_type: INHERITANCE_PROPERTY_CONFLICT
+      property_path: item.description
+      message_contains: child changes required status of inherited property
+      details: |
+        Property 'description' optionality changed:
+        - BaseItemModel.description: Optional (default=None)
+        - StrictItemModel.description: Required (no default)
+
+# =============================================================================
+# MULTIPLE MODEL REFERENCES WITH SAME PROPERTY
+# =============================================================================
+
+- id: l5_duplicate_multiple_refs_same_nested_property
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: DUPLICATE_NESTED_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Same nested model is referenced multiple times, but the property
+    is defined differently in each reference context.
+    
+    This can happen when the same model class is used in different
+    places with different expectations.
+  focus: |
+    Edge case: Same model reused with conflicting expectations
+    
+    AddressModel is used for both:
+    - shipping_address (expects: street, city, postal_code)
+    - billing_address (expects: street, city, postal_code, country)
+    
+    Same model class but different required fields in each context!
+  service: test_service
+  function_name: create_order
+  model_type: input
+  model_definition: |
+    class AddressModel(BaseModel):
+        street: str
+        city: str
+        postal_code: Optional[str] = None  # Optional
+        country: Optional[str] = None       # Optional
+    
+    class CreateOrderInput(BaseModel):
+        # Same AddressModel used twice but with different spec requirements!
+        shipping_address: AddressModel
+        billing_address: AddressModel
+  spec_schema:
+    name: create_order
+    description: Create order
+    parameters:
+      type: object
+      properties:
+        shipping_address:
+          type: object
+          properties:
+            street:
+              type: string
+            city:
+              type: string
+            postal_code:
+              type: string
+          required:
+            - street
+            - city
+            # postal_code optional for shipping
+        billing_address:
+          type: object
+          properties:
+            street:
+              type: string
+            city:
+              type: string
+            postal_code:
+              type: string
+            country:
+              type: string
+          required:
+            - street
+            - city
+            - postal_code  # Required for billing!
+            - country      # Required for billing!
+      required:
+        - shipping_address
+        - billing_address
+  expected_result: fail
+  expected_issues:
+    - issue_type: REQUIRED_MISMATCH
+      property_path: billing_address.postal_code
+      message_contains: optional in model but required in spec
+    - issue_type: REQUIRED_MISMATCH
+      property_path: billing_address.country
+      message_contains: optional in model but required in spec
+    - issue_type: DUPLICATE_NESTED_PROPERTY
+      property_path: AddressModel
+      message_contains: same model used with different requirements
+
+# =============================================================================
+# DUPLICATE PROPERTY KEY IN SPEC (PROGRAMMATIC ERROR)
+# =============================================================================
+
+- id: l5_duplicate_spec_property_key
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: SPEC_DUPLICATE_KEY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    Spec has duplicate property key (which is invalid JSON but could
+    happen through programmatic spec generation that merges dicts).
+    
+    Note: Standard JSON parsers reject duplicates, but some generators
+    might produce this through dict merging or template errors.
+  focus: |
+    Edge case: Duplicate key in spec properties
+    
+    This scenario represents a spec that was generated with a bug
+    where the same property was defined twice (last one wins in Python).
+    
+    If validator receives spec dict directly (not parsed JSON), this
+    could slip through.
+  service: test_service
+  function_name: buggy_spec
+  model_type: input
+  model_definition: |
+    class BuggyInput(BaseModel):
+        name: str
+        value: int  # Which 'value' definition should match?
+  spec_schema:
+    name: buggy_spec
+    description: Spec with duplicate key (generated by buggy code)
+    parameters:
+      type: object
+      properties:
+        name:
+          type: string
+        value:
+          type: string    # First definition
+          description: String value
+        # DUPLICATE KEY (in real JSON this would be invalid)
+        # But programmatic generation might produce:
+        # properties = {**base_props, **extra_props}
+        # where both have 'value' with different types
+      required:
+        - name
+        - value
+  expected_result: fail
+  expected_issues:
+    - issue_type: SPEC_DUPLICATE_KEY
+      property_path: value
+      message_contains: duplicate property key in spec
+  notes: |
+    This tests the validator's ability to detect if a spec was
+    incorrectly generated with duplicate keys. While JSON parsing
+    would catch this, programmatic dict manipulation might not.
+
+# =============================================================================
+# DUPLICATE ACROSS NESTED LEVELS
+# =============================================================================
+
+- id: l5_duplicate_same_name_different_levels
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: SHADOWED_PROPERTY
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    Same property name appears at different nesting levels.
+    While technically valid, this creates confusion.
+  focus: |
+    Edge case: Property name shadowing at different levels
+    
+    Model has:
+    - data.id (string)
+    - data.nested.id (integer)
+    
+    Same name 'id' but at different paths with different types.
+    Not a duplicate per se, but confusing.
+  service: test_service
+  function_name: nested_ids
+  model_type: input
+  model_definition: |
+    class NestedModel(BaseModel):
+        id: int  # Integer id at nested level
+        value: str
+    
+    class DataModel(BaseModel):
+        id: str  # String id at top level
+        nested: NestedModel
+    
+    class NestedIdsInput(BaseModel):
+        data: DataModel
+  spec_schema:
+    name: nested_ids
+    description: Data with IDs at different levels
+    parameters:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            id:
+              type: string
+            nested:
+              type: object
+              properties:
+                id:
+                  type: integer
+                value:
+                  type: string
+              required:
+                - id
+                - value
+          required:
+            - id
+            - nested
+      required:
+        - data
+  expected_result: pass
+  expected_issues: []
+  notes: |
+    This is technically VALID - same property name at different paths
+    is allowed. However, it may warrant a WARNING for clarity.
+    
+    data.id: string
+    data.nested.id: integer
+    
+    These are different properties at different paths.
+
+# =============================================================================
+# POSITIVE CASES - NO DUPLICATES
+# =============================================================================
+
+- id: l5_duplicate_no_conflict_union_different_properties
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: NONE
+  test_type: positive
+  is_included: true
+  confidence: 100
+  description: |
+    Union models with completely different property names.
+    No duplicate/conflict issues.
+  service: test_service
+  function_name: process_input
+  model_type: input
+  model_definition: |
+    class TextInput(BaseModel):
+        input_type: Literal["text"] = "text"
+        content: str
+        max_length: int = 1000
+    
+    class FileInput(BaseModel):
+        input_type: Literal["file"] = "file"
+        file_path: str
+        mime_type: str
+    
+    class ProcessInputRequest(BaseModel):
+        input: Union[TextInput, FileInput]
+  spec_schema:
+    name: process_input
+    description: Process text or file input
+    parameters:
+      type: object
+      properties:
+        input:
+          anyOf:
+            - type: object
+              properties:
+                input_type:
+                  const: text
+                content:
+                  type: string
+                max_length:
+                  type: integer
+                  default: 1000
+              required:
+                - input_type
+                - content
+            - type: object
+              properties:
+                input_type:
+                  const: file
+                file_path:
+                  type: string
+                mime_type:
+                  type: string
+              required:
+                - input_type
+                - file_path
+                - mime_type
+          description: Input to process
+      required:
+        - input
+  expected_result: pass
+  expected_issues: []
+
+- id: l5_duplicate_no_conflict_union_same_property_same_type
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: NONE
+  test_type: positive
+  is_included: true
+  confidence: 100
+  description: |
+    Union models with same property name but SAME type definition.
+    This is acceptable - consistent across branches.
+  service: test_service
+  function_name: send_message
+  model_type: input
+  model_definition: |
+    class DirectMessage(BaseModel):
+        type: Literal["direct"] = "direct"
+        recipient: str  # Same type
+        content: str
+    
+    class GroupMessage(BaseModel):
+        type: Literal["group"] = "group"
+        recipient: str  # Same type - consistent!
+        content: str
+        group_id: str
+    
+    class SendMessageInput(BaseModel):
+        message: Union[DirectMessage, GroupMessage]
+  spec_schema:
+    name: send_message
+    description: Send direct or group message
+    parameters:
+      type: object
+      properties:
+        message:
+          anyOf:
+            - type: object
+              properties:
+                type:
+                  const: direct
+                recipient:
+                  type: string
+                content:
+                  type: string
+              required:
+                - type
+                - recipient
+                - content
+            - type: object
+              properties:
+                type:
+                  const: group
+                recipient:
+                  type: string
+                content:
+                  type: string
+                group_id:
+                  type: string
+              required:
+                - type
+                - recipient
+                - content
+                - group_id
+          description: Message to send
+      required:
+        - message
+  expected_result: pass
+  expected_issues: []
+  notes: |
+    Both DirectMessage and GroupMessage have 'recipient: str'.
+    This is FINE because the type is consistent across branches.
+    No conflict to report.
+
+# =============================================================================
+# ALLOF CONFLICTING REQUIRED
+# =============================================================================
+
+- id: l5_allof_conflicting_required
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: REQUIRED_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    allOf schemas have conflicting required arrays where the same property
+    is required in one subschema but not in another. The validator must
+    properly merge allOf requirements.
+  focus: |
+    Edge case: allOf with conflicting required arrays
+    
+    Spec uses allOf to combine:
+    - Base: requires 'id'
+    - Named: requires nothing (name is optional)
+    - Additional: requires 'name'
+    
+    Final merged requirement should be: id, name both required.
+  service: test_service
+  function_name: get_resource
+  model_type: output
+  model_definition: |
+    class ResourceOutput(BaseModel):
+        id: str
+        name: str
+  spec_schema:
+    name: get_resource
+    description: Get resource with allOf composition
+    definitions:
+      Base:
+        type: object
+        properties:
+          id:
+            type: string
+        required:
+          - id
+      Named:
+        type: object
+        properties:
+          name:
+            type: string
+        required: []
+    response:
+      allOf:
+        - $ref: "#/definitions/Base"
+        - $ref: "#/definitions/Named"
+        - type: object
+          required:
+            - name
+  expected_result: pass
+  expected_issues: []
+  notes: |
+    This tests allOf merging behavior. The model has both id and name
+    as required, which should satisfy the merged allOf requirements.
+
+# =============================================================================
+# SAME PROPERTY DIFFERENT CONSTRAINTS
+# =============================================================================
+
+- id: l5_same_property_different_constraints
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: CONSTRAINT_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Same property appears in model and spec but with different constraint
+    values. Model is stricter than spec.
+  focus: |
+    Edge case: Constraint value differences
+    
+    Model: quantity: int = Field(ge=1, le=100)  # 1-100
+    Spec: minimum: 0, maximum: 1000             # 0-1000
+    
+    Both have constraints but values differ significantly.
+  service: test_service
+  function_name: order_item
+  model_type: input
+  model_definition: |
+    class ItemInput(BaseModel):
+        quantity: int = Field(ge=1, le=100)  # Model: 1-100
+  spec_schema:
+    name: order_item
+    description: Order an item
+    parameters:
+      type: object
+      properties:
+        quantity:
+          type: integer
+          minimum: 0
+          maximum: 1000
+      required:
+        - quantity
+  expected_result: fail
+  expected_issues:
+    - issue_type: CONSTRAINT_MISMATCH
+      property_path: quantity
+      message_contains: constraint mismatch
+      details: |
+        Model constraints: ge=1, le=100 (range 1-100)
+        Spec constraints: minimum=0, maximum=1000 (range 0-1000)
+        Model is stricter than spec.
+

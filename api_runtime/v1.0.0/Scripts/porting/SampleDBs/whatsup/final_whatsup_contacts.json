@@ -1,0 +1,583 @@
+{
+  "current_user_jid": "3472578193@s.whatsup.net",
+  "contacts": {
+    "people/2124289008@s.whatsup.net": {
+      "resourceName": "people/2124289008@s.whatsup.net",
+      "etag": "etag_2124289008",
+      "names": [
+        {
+          "givenName": "Cassidy",
+          "familyName": "Cooke"
+        }
+      ],
+      "emailAddresses": [],
+      "phoneNumbers": [
+        {
+          "value": "+12124289008",
+          "type": "mobile",
+          "primary": true,
+          "canonicalForm": null
+        }
+      ],
+      "organizations": [],
+      "isWorkspaceUser": false,
+      "photos": null,
+      "whatsup": {
+        "jid": "2124289008@s.whatsup.net",
+        "name_in_address_book": "Cassidy Cooke",
+        "profile_name": "Cassidy Cooke",
+        "phone_number": "+12124289008",
+        "is_whatsup_user": true
+      },
+      "phone": null
+    },
+    "people/2432321832@s.whatsup.net": {
+      "resourceName": "people/2432321832@s.whatsup.net",
+      "etag": "etag_2432321832",
+      "names": [
+        {
+          "givenName": "Sarah",
+          "familyName": "Sarge"
+        }
+      ],
+      "emailAddresses": [],
+      "phoneNumbers": [
+        {
+          "value": "+12432321832",
+          "type": "mobile",
+          "primary": true,
+          "canonicalForm": null
+        }
+      ],
+      "organizations": [],
+      "isWorkspaceUser": false,
+      "photos": null,
+      "whatsup": {
+        "jid": "2432321832@s.whatsup.net",
+        "name_in_address_book": "Sarah Sarge",
+        "profile_name": "Sarah Sarge",
+        "phone_number": "+12432321832",
+        "is_whatsup_user": true
+      },
+      "phone": null
+    },
+    "people/2472321189@s.whatsup.net": {
+      "resourceName": "people/2472321189@s.whatsup.net",
+      "etag": "etag_2472321189",
+      "names": [
+        {
+          "givenName": "Lisa",
+          "familyName": "Locke"
+        }
+      ],
+      "emailAddresses": [],
+      "phoneNumbers": [
+        {
+          "value": "+12472321189",
+          "type": "mobile",
+          "primary": true,
+          "canonicalForm": null
+        }
+      ],
+      "organizations": [],
+      "isWorkspaceUser": false,
+      "photos": null,
+      "whatsup": {
+        "jid": "2472321189@s.whatsup.net",
+        "name_in_address_book": "Lisa Locke",
+        "profile_name": "Lisa Locke",
+        "phone_number": "+12472321189",
+        "is_whatsup_user": true
+      },
+      "phone": null
+    },
+    "people/2476230793@s.whatsup.net": {
+      "resourceName": "people/2476230793@s.whatsup.net",
+      "etag": "etag_2476230793",
+      "names": [
+        {
+          "givenName": "Whitney",
+          "familyName": "Holland"
+        }
+      ],
+      "emailAddresses": [],
+      "phoneNumbers": [
+        {
+          "value": "+12476230793",
+          "type": "mobile",
+          "primary": true,
+          "canonicalForm": null
+        }
+      ],
+      "organizations": [],
+      "isWorkspaceUser": false,
+      "photos": null,
+      "whatsup": {
+        "jid": "2476230793@s.whatsup.net",
+        "name_in_address_book": "Whitney Holland",
+        "profile_name": "Whitney Holland",
+        "phone_number": "+12476230793",
+        "is_whatsup_user": true
+      },
+      "phone": null
+    },
+    "people/3426437568@s.whatsup.net": {
+      "resourceName": "people/3426437568@s.whatsup.net",
+      "etag": "etag_3426437568",
+      "names": [
+        {
+          "givenName": "Nancy",
+          "familyName": "Newton"
+        }
+      ],
+      "emailAddresses": [],
+      "phoneNumbers": [
+        {
+          "value": "+13426437568",
+          "type": "mobile",
+          "primary": true,
+          "canonicalForm": null
+        }
+      ],
+      "organizations": [],
+      "isWorkspaceUser": false,
+      "photos": null,
+      "whatsup": {
+        "jid": "3426437568@s.whatsup.net",
+        "name_in_address_book": "Nancy Newton",
+        "profile_name": "Nancy Newton",
+        "phone_number": "+13426437568",
+        "is_whatsup_user": true
+      },
+      "phone": null
+    },
+    "people/3472235531@s.whatsup.net": {
+      "resourceName": "people/3472235531@s.whatsup.net",
+      "etag": "etag_3472235531",
+      "names": [
+        {
+          "givenName": "Dylan",
+          "familyName": "Holland"
+        }
+      ],
+      "emailAddresses": [],
+      "phoneNumbers": [
+        {
+          "value": "+13472235531",
+          "type": "mobile",
+          "primary": true,
+          "canonicalForm": null
+        }
+      ],
+      "organizations": [],
+      "isWorkspaceUser": false,
+      "photos": null,
+      "whatsup": {
+        "jid": "3472235531@s.whatsup.net",
+        "name_in_address_book": "Dylan Holland",
+        "profile_name": "Dylan Holland",
+        "phone_number": "+13472235531",
+        "is_whatsup_user": true
+      },
+      "phone": null
+    },
+    "people/3472985473@s.whatsup.net": {
+      "resourceName": "people/3472985473@s.whatsup.net",
+      "etag": "etag_3472985473",
+      "names": [
+        {
+          "givenName": "Brittany",
+          "familyName": "Brady"
+        }
+      ],
+      "emailAddresses": [],
+      "phoneNumbers": [
+        {
+          "value": "+13472985473",
+          "type": "mobile",
+          "primary": true,
+          "canonicalForm": null
+        }
+      ],
+      "organizations": [],
+      "isWorkspaceUser": false,
+      "photos": null,
+      "whatsup": {
+        "jid": "3472985473@s.whatsup.net",
+        "name_in_address_book": "Brittany Brady",
+        "profile_name": "Brittany Brady",
+        "phone_number": "+13472985473",
+        "is_whatsup_user": true
+      },
+      "phone": null
+    },
+    "people/7653892353@s.whatsup.net": {
+      "resourceName": "people/7653892353@s.whatsup.net",
+      "etag": "etag_7653892353",
+      "names": [
+        {
+          "givenName": "Luke",
+          "familyName": "Walsh"
+        }
+      ],
+      "emailAddresses": [],
+      "phoneNumbers": [
+        {
+          "value": "+17653892353",
+          "type": "mobile",
+          "primary": true,
+          "canonicalForm": null
+        }
+      ],
+      "organizations": [],
+      "isWorkspaceUser": false,
+      "photos": null,
+      "whatsup": {
+        "jid": "7653892353@s.whatsup.net",
+        "name_in_address_book": "Luke Walsh",
+        "profile_name": "Luke Walsh",
+        "phone_number": "+17653892353",
+        "is_whatsup_user": true
+      },
+      "phone": null
+    }
+  },
+  "chats": {
+    "1001@g.us": {
+      "chat_jid": "1001@g.us",
+      "name": "Bridesmaids",
+      "is_group": true,
+      "last_active_timestamp": null,
+      "unread_count": 0,
+      "is_archived": false,
+      "is_pinned": false,
+      "is_muted_until": null,
+      "group_metadata": {
+        "group_description": "All things bridesmaids!",
+        "creation_timestamp": "2025-07-01T04:30:00Z",
+        "owner_jid": "3472578193@s.whatsup.net",
+        "participants_count": 4,
+        "participants": [
+          {
+            "jid": "3472578193@s.whatsup.net",
+            "name_in_address_book": "",
+            "profile_name": "Me",
+            "is_admin": true
+          },
+          {
+            "jid": "3472985473@s.whatsup.net",
+            "name_in_address_book": "",
+            "profile_name": "Brittany Brady",
+            "is_admin": false
+          },
+          {
+            "jid": "2124289008@s.whatsup.net",
+            "name_in_address_book": "",
+            "profile_name": "Cassidy Cooke",
+            "is_admin": false
+          },
+          {
+            "jid": "3472235531@s.whatsup.net",
+            "name_in_address_book": "",
+            "profile_name": "Dylan Holland",
+            "is_admin": false
+          }
+        ]
+      },
+      "messages": []
+    },
+    "1002@g.us": {
+      "chat_jid": "1002@g.us",
+      "name": "Whitney's Wedding Squad",
+      "is_group": true,
+      "last_active_timestamp": "2025-08-06T03:45:00Z",
+      "unread_count": 0,
+      "is_archived": false,
+      "is_pinned": false,
+      "is_muted_until": null,
+      "group_metadata": {
+        "group_description": "Planning for Whitney's big day!",
+        "creation_timestamp": "2025-07-02T05:30:00Z",
+        "owner_jid": "3472578193@s.whatsup.net",
+        "participants_count": 7,
+        "participants": [
+          {
+            "jid": "3472578193@s.whatsup.net",
+            "name_in_address_book": "",
+            "profile_name": "Me",
+            "is_admin": true
+          },
+          {
+            "jid": "2476230793@s.whatsup.net",
+            "name_in_address_book": "",
+            "profile_name": "Whitney Holland",
+            "is_admin": false
+          },
+          {
+            "jid": "3472985473@s.whatsup.net",
+            "name_in_address_book": "",
+            "profile_name": "Brittany Brady",
+            "is_admin": false
+          },
+          {
+            "jid": "2124289008@s.whatsup.net",
+            "name_in_address_book": "",
+            "profile_name": "Cassidy Cooke",
+            "is_admin": false
+          },
+          {
+            "jid": "3472235531@s.whatsup.net",
+            "name_in_address_book": "",
+            "profile_name": "Dylan Holland",
+            "is_admin": false
+          },
+          {
+            "jid": "2432321832@s.whatsup.net",
+            "name_in_address_book": "",
+            "profile_name": "Sarah Sarge",
+            "is_admin": false
+          },
+          {
+            "jid": "2472321189@s.whatsup.net",
+            "name_in_address_book": "",
+            "profile_name": "Lisa Locke",
+            "is_admin": false
+          }
+        ]
+      },
+      "messages": [
+        {
+          "message_id": "msg-1",
+          "chat_jid": "1002@g.us",
+          "sender_jid": "2476230793@s.whatsup.net",
+          "sender_name": "Whitney Holland",
+          "timestamp": "2025-08-05T14:00:00Z",
+          "text_content": "what should I wear on Friday?",
+          "is_outgoing": false,
+          "media_info": null,
+          "quoted_message_info": null,
+          "reaction": null,
+          "status": null,
+          "forwarded": null,
+          "is_read": true
+        },
+        {
+          "message_id": "msg-2",
+          "chat_jid": "1002@g.us",
+          "sender_jid": "2124289008@s.whatsup.net",
+          "sender_name": "Cassidy Cooke",
+          "timestamp": "2025-08-06T03:45:00Z",
+          "text_content": "The theme is \\\"Pink Glitter\\\"",
+          "is_outgoing": false,
+          "media_info": null,
+          "quoted_message_info": {
+            "quoted_message_id": "msg-1",
+            "quoted_sender_jid": "2476230793@s.whatsup.net",
+            "quoted_text_preview": "what should I wear on Friday?"
+          },
+          "reaction": null,
+          "status": null,
+          "forwarded": null,
+          "is_read": true
+        }
+      ]
+    },
+    "1003@g.us": {
+      "chat_jid": "1003@g.us",
+      "name": "Hen Night",
+      "is_group": true,
+      "last_active_timestamp": "2025-08-04T07:10:00Z",
+      "unread_count": 0,
+      "is_archived": false,
+      "is_pinned": false,
+      "is_muted_until": null,
+      "group_metadata": {
+        "group_description": "Let's plan the best hen night!",
+        "creation_timestamp": "2025-07-03T06:30:00Z",
+        "owner_jid": "3472578193@s.whatsup.net",
+        "participants_count": 6,
+        "participants": [
+          {
+            "jid": "3472578193@s.whatsup.net",
+            "name_in_address_book": "",
+            "profile_name": "Me",
+            "is_admin": true
+          },
+          {
+            "jid": "3472985473@s.whatsup.net",
+            "name_in_address_book": "",
+            "profile_name": "Brittany Brady",
+            "is_admin": false
+          },
+          {
+            "jid": "2124289008@s.whatsup.net",
+            "name_in_address_book": "",
+            "profile_name": "Cassidy Cooke",
+            "is_admin": false
+          },
+          {
+            "jid": "3472235531@s.whatsup.net",
+            "name_in_address_book": "",
+            "profile_name": "Dylan Holland",
+            "is_admin": false
+          },
+          {
+            "jid": "2432321832@s.whatsup.net",
+            "name_in_address_book": "",
+            "profile_name": "Sarah Sarge",
+            "is_admin": false
+          },
+          {
+            "jid": "2472321189@s.whatsup.net",
+            "name_in_address_book": "",
+            "profile_name": "Lisa Locke",
+            "is_admin": false
+          }
+        ]
+      },
+      "messages": [
+        {
+          "message_id": "msg-1",
+          "chat_jid": "1003@g.us",
+          "sender_jid": "3472578193@s.whatsup.net",
+          "sender_name": "Me",
+          "timestamp": "2025-08-04T07:04:00Z",
+          "text_content": "Dylan, can you confirm you ordered the cake for dinner on Friday?",
+          "is_outgoing": true,
+          "media_info": null,
+          "quoted_message_info": null,
+          "reaction": null,
+          "status": null,
+          "forwarded": null,
+          "is_read": true
+        },
+        {
+          "message_id": "msg-2",
+          "chat_jid": "1003@g.us",
+          "sender_jid": "3472235531@s.whatsup.net",
+          "sender_name": "Dylan Holland",
+          "timestamp": "2025-08-04T07:10:00Z",
+          "text_content": "It's ordered for pick up on Thursday and I will bring it to the setup.",
+          "is_outgoing": false,
+          "media_info": null,
+          "quoted_message_info": {
+            "quoted_message_id": "msg-1",
+            "quoted_sender_jid": "3472578193@s.whatsup.net",
+            "quoted_text_preview": "Dylan, can you confirm you ordered..."
+          },
+          "reaction": null,
+          "status": null,
+          "forwarded": null,
+          "is_read": true
+        }
+      ]
+    },
+    "3426437568@s.whatsup.net": {
+      "chat_jid": "3426437568@s.whatsup.net",
+      "name": "Nancy Newton",
+      "is_group": false,
+      "last_active_timestamp": "2025-08-06T04:52:00Z",
+      "unread_count": 0,
+      "is_archived": false,
+      "is_pinned": false,
+      "is_muted_until": null,
+      "group_metadata": {
+        "group_description": "",
+        "creation_timestamp": "",
+        "owner_jid": "",
+        "participants_count": 0,
+        "participants": []
+      },
+      "messages": [
+        {
+          "message_id": "msg-1",
+          "chat_jid": "3426437568@s.whatsup.net",
+          "sender_jid": "3472578193@s.whatsup.net",
+          "sender_name": "Me",
+          "timestamp": "2025-08-06T04:47:00Z",
+          "text_content": "Just a reminder about our date tonight.",
+          "is_outgoing": true,
+          "media_info": null,
+          "quoted_message_info": null,
+          "reaction": null,
+          "status": null,
+          "forwarded": null,
+          "is_read": true
+        },
+        {
+          "message_id": "msg-2",
+          "chat_jid": "3426437568@s.whatsup.net",
+          "sender_jid": "3426437568@s.whatsup.net",
+          "sender_name": "Nancy Newton",
+          "timestamp": "2025-08-06T04:52:00Z",
+          "text_content": "I can't wait for our date tonight!",
+          "is_outgoing": false,
+          "media_info": null,
+          "quoted_message_info": {
+            "quoted_message_id": "msg-1",
+            "quoted_sender_jid": "3472578193@s.whatsup.net",
+            "quoted_text_preview": "Just a reminder about our date tonight."
+          },
+          "reaction": null,
+          "status": null,
+          "forwarded": null,
+          "is_read": true
+        }
+      ]
+    },
+    "7653892353@s.whatsup.net": {
+      "chat_jid": "7653892353@s.whatsup.net",
+      "name": "Luke Walsh",
+      "is_group": false,
+      "last_active_timestamp": "2025-08-03T09:30:00Z",
+      "unread_count": 0,
+      "is_archived": false,
+      "is_pinned": false,
+      "is_muted_until": null,
+      "group_metadata": {
+        "group_description": "",
+        "creation_timestamp": "",
+        "owner_jid": "",
+        "participants_count": 0,
+        "participants": []
+      },
+      "messages": [
+        {
+          "message_id": "msg-1",
+          "chat_jid": "7653892353@s.whatsup.net",
+          "sender_jid": "3472578193@s.whatsup.net",
+          "sender_name": "Me",
+          "timestamp": "2025-08-03T09:30:00Z",
+          "text_content": "Hey Luke! Here is the list of 10 questions titled \\\"How Well Do You Know the Bride\\\" for a party game on Friday.",
+          "is_outgoing": true,
+          "media_info": null,
+          "quoted_message_info": null,
+          "reaction": null,
+          "status": null,
+          "forwarded": null,
+          "is_read": true
+        }
+      ]
+    }
+  },
+  "call_history": {
+    "37553960-0386-476d-917d-21d5cb5a495d": {
+      "call_id": "37553960-0386-476d-917d-21d5cb5a495d",
+      "timestamp": 1751368467.6458926,
+      "phone_number": "+12125550111",
+      "recipient_name": "Alex Ray",
+      "recipient_photo_url": "https://example.com/photos/alex.jpg",
+      "on_speakerphone": false,
+      "status": "completed"
+    },
+    "6a3cac0f-4937-4d0f-8453-7a33fb40484e": {
+      "call_id": "6a3cac0f-4937-4d0f-8453-7a33fb40484e",
+      "timestamp": 1751368467.6462147,
+      "phone_number": "+14155552675",
+      "recipient_name": "John Doe",
+      "recipient_photo_url": null,
+      "on_speakerphone": true,
+      "status": "completed"
+    }
+  }
+}

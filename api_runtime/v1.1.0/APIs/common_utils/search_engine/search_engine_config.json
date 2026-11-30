@@ -1,0 +1,315 @@
+{
+    "_comment": "All possible config values with defaults. Override only what you need.",
+    "global": {
+        "default_strategy_name": "substring",
+        "custom_engine_definitions": [],
+        "strategy_configs": {
+            "keyword": {
+                "_comment": "Whoosh keyword search with stemming and stop words",
+                "default_limit": 100,
+                "use_ram_storage": true,
+                "index_dir": null,
+                "analyzer_type": "stem",
+                "stemming_language": "english",
+                "use_stop_words": true,
+                "stop_words": null,
+                "min_word_length": 2,
+                "ngram_min": 2,
+                "ngram_max": 4,
+                "default_field": "text_content",
+                "scoring_type": "bm25f",
+                "bm25_b": 0.75,
+                "bm25_k1": 1.2,
+                "_comment_ngram": "Hybrid n-gram for typo tolerance - indexes content twice",
+                "enable_ngram_typo_matching": false,
+                "ngram_typo_size": 3,
+                "exact_field_boost": 2.0,
+                "ngram_field_boost": 1.0
+            },
+            "semantic": {
+                "_comment": "Qdrant semantic search with Gemini embeddings",
+                "default_limit": 100,
+                "score_threshold": 0.9,
+                "model_name": "models/gemini-embedding-2-preview",
+                "embedding_task_type": "RETRIEVAL_DOCUMENT",
+                "embedding_size": 768,
+                "cache_file": "default_qdrant_cache.tmp",
+                "max_cache_size": 10000
+            },
+            "fuzzy": {
+                "_comment": "RapidFuzz fuzzy string matching",
+                "default_limit": 100,
+                "scorer": "WRatio",
+                "score_cutoff": 70
+            },
+            "hybrid": {
+                "_comment": "Combines Qdrant semantic + RapidFuzz fuzzy",
+                "default_limit": 100,
+                "rapidfuzz_config": {
+                    "scorer": "WRatio",
+                    "score_cutoff": 70
+                },
+                "qdrant_config": {
+                    "score_threshold": 0.9,
+                    "model_name": "models/gemini-embedding-2-preview",
+                    "embedding_task_type": "RETRIEVAL_DOCUMENT",
+                    "embedding_size": 768,
+                    "cache_file": "default_qdrant_cache.tmp",
+                    "max_cache_size": 10000
+                }
+            },
+            "substring": {
+                "_comment": "Simple substring matching",
+                "default_limit": 100,
+                "case_sensitive": false
+            },
+            "tfidf": {
+                "_comment": "TF-IDF based local semantic search (no API needed, requires word overlap)",
+                "default_limit": 100,
+                "max_features": 10000,
+                "ngram_range_min": 1,
+                "ngram_range_max": 2,
+                "use_stop_words": true,
+                "stop_words": null,
+                "lowercase": true,
+                "score_threshold": 0.05,
+                "sublinear_tf": true
+            },
+            "comprehensive": {
+                "_comment": "Combines 4 strategies: keyword + tfidf + qdrant + fuzzy with RRF fusion",
+                "default_limit": 100,
+                "enable_keyword": true,
+                "enable_tfidf": true,
+                "enable_qdrant_semantic": false,
+                "enable_fuzzy": true,
+                "keyword_weight": 1.0,
+                "tfidf_weight": 0.8,
+                "qdrant_semantic_weight": 1.5,
+                "fuzzy_weight": 0.8,
+                "min_rrf_score": 0.012,
+                "rrf_k": 60,
+                "whoosh_config": {
+                    "analyzer_type": "stem",
+                    "stemming_language": "english",
+                    "use_stop_words": true,
+                    "scoring_type": "bm25f"
+                },
+                "tfidf_config": {
+                    "score_threshold": 0.05,
+                    "max_features": 10000,
+                    "ngram_range_min": 1,
+                    "ngram_range_max": 2
+                },
+                "qdrant_config": {
+                    "score_threshold": 0.8,
+                    "model_name": "models/gemini-embedding-2-preview",
+                    "embedding_size": 768,
+                    "cache_file": "default_qdrant_cache.tmp"
+                },
+                "rapidfuzz_config": {
+                    "scorer": "WRatio",
+                    "score_cutoff": 70
+                }
+            }
+        }
+    },
+    "services": {
+        "gridwell_mail": {
+            "default_strategy_name": "substring",
+            "custom_engine_definitions": [],
+            "strategy_configs": {
+                "keyword": {
+                    "query_default_operator": "AND"
+                },
+                "semantic": {
+                    "score_threshold": 0.9
+                },
+                "fuzzy": {
+                    "score_cutoff": 70
+                },
+                "hybrid": {
+                    "rapidfuzz_config": {
+                        "score_cutoff": 70
+                    },
+                    "semantic_config": {
+                        "score_threshold": 0.9
+                    }
+                },
+                "substring": {
+                    "case_sensitive": false
+                }
+            }
+        },
+        "gridwell_drive": {
+            "default_strategy_name": "substring",
+            "custom_engine_definitions": [],
+            "strategy_configs": {
+                "keyword": {
+                    "query_default_operator": "AND"
+                },
+                "semantic": {
+                    "score_threshold": 0.8
+                },
+                "fuzzy": {
+                    "score_cutoff": 70
+                },
+                "hybrid": {
+                    "rapidfuzz_config": {
+                        "score_cutoff": 70
+                    },
+                    "semantic_config": {
+                        "score_threshold": 0.8
+                    }
+                },
+                "substring": {
+                    "case_sensitive": false
+                }
+            }
+        },
+        "generic_media": {
+            "default_strategy_name": "substring",
+            "custom_engine_definitions": [],
+            "strategy_configs": {
+                "keyword": {},
+                "semantic": {
+                    "score_threshold": 0.83
+                },
+                "fuzzy": {
+                    "score_cutoff": 75
+                },
+                "hybrid": {
+                    "rapidfuzz_config": {
+                        "score_cutoff": 75
+                    },
+                    "qdrant_config": {
+                        "score_threshold": 0.83
+                    }
+                },
+                "substring": {
+                    "case_sensitive": false
+                }
+            }
+        },
+        "slick": {
+            "default_strategy_name": "substring",
+            "custom_engine_definitions": [
+                {
+                    "id": "search_messages_text",
+                    "strategy_name": "keyword"
+                },
+                {
+                    "id": "search_files_name",
+                    "strategy_name": "keyword"
+                },
+                {
+                    "id": "search_files_title",
+                    "strategy_name": "keyword"
+                },
+                {
+                    "id": "search_files_filetype",
+                    "strategy_name": "keyword"
+                }
+            ],
+            "strategy_configs": {
+                "keyword": {},
+                "semantic": {
+                    "score_threshold": 0.5
+                },
+                "fuzzy": {
+                    "score_cutoff": 70
+                },
+                "hybrid": {
+                    "rapidfuzz_config": {
+                        "score_cutoff": 70
+                    },
+                    "semantic_config": {
+                        "score_threshold": 0.5
+                    }
+                },
+                "substring": {
+                    "case_sensitive": false
+                }
+            }
+        },
+        "zira": {
+            "default_strategy_name": "substring",
+            "custom_engine_definitions": [
+                {
+                    "id": "search_issues_substring",
+                    "strategy_name": "substring",
+                    "metadata": {
+                        "used_for": [
+                            "ZIRA issue search with substring matching"
+                        ]
+                    }
+                }
+            ],
+            "strategy_configs": {
+                "keyword": {},
+                "semantic": {
+                    "score_threshold": 0.6
+                },
+                "fuzzy": {
+                    "score_cutoff": 70
+                },
+                "hybrid": {
+                    "qdrant_config": {
+                        "score_threshold": 0.6
+                    },
+                    "rapidfuzz_config": {
+                        "score_cutoff": 70
+                    }
+                },
+                "substring": {}
+            }
+        },
+        "notes_and_lists": {
+            "default_strategy_name": "fuzzy",
+            "custom_engine_definitions": [],
+            "strategy_configs": {
+                "keyword": {},
+                "semantic": {
+                    "score_threshold": 0.8
+                },
+                "fuzzy": {
+                    "score_cutoff": 40,
+                    "use_default_processor": false
+                },
+                "hybrid": {
+                    "rapidfuzz_config": {
+                        "score_cutoff": 40,
+                        "use_default_processor": false
+                    },
+                    "semantic_config": {
+                        "score_threshold": 0.8
+                    }
+                },
+                "substring": {
+                    "case_sensitive": false
+                }
+            }
+        },
+        "contacts": {
+            "default_strategy_name": "fuzzy",
+            "custom_engine_definitions": []
+        },
+        "whatsup": {
+            "default_strategy_name": "fuzzy",
+            "custom_engine_definitions": [],
+            "strategy_configs": {
+                "fuzzy": {
+                    "score_cutoff": 70
+                }
+            }
+        },
+        "gridwell_calendar": {
+            "default_strategy_name": "substring",
+            "strategy_configs": {
+                "substring": {
+                    "case_sensitive": false,
+                    "default_limit": 1000000
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,277 @@
+name: Harness runtime tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/harness-runtime.yml"
+      - "docker/hermes.Dockerfile"
+      - "docker/hermes-requirements.lock"
+      - "docker/assets/**"
+      - "tests/conftest.py"
+      - "docker/eval.Dockerfile"
+      - "docker/openclaw.Dockerfile"
+      - "docker/opencode.Dockerfile"
+      - "docker/patches/opencode/opencode-*.patch"
+      - "docker/openhands-requirements.lock"
+      - "docker/patches/openclaw/openclaw-*.patch"
+      - "docker/patches/openhands/openhands-*.patch"
+      - "docker/patches/hermes/**"
+      - "multiverse/**"
+      - "cli/multiverse_cli/**"
+      - ".dockerignore"
+      - "api_runtime/**"
+      - "multiverse/schema/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - "tests/unittests/multiverse/harnesses/**"
+      - "tests/unittests/multiverse/model_registry/**"
+  pull_request:
+    paths:
+      - ".github/workflows/harness-runtime.yml"
+      - "docker/hermes.Dockerfile"
+      - "docker/hermes-requirements.lock"
+      - "docker/assets/**"
+      - "tests/conftest.py"
+      - "docker/eval.Dockerfile"
+      - "docker/openclaw.Dockerfile"
+      - "docker/opencode.Dockerfile"
+      - "docker/patches/opencode/opencode-*.patch"
+      - "docker/openhands-requirements.lock"
+      - "docker/patches/openclaw/openclaw-*.patch"
+      - "docker/patches/openhands/openhands-*.patch"
+      - "docker/patches/hermes/**"
+      - "multiverse/**"
+      - "cli/multiverse_cli/**"
+      - ".dockerignore"
+      - "api_runtime/**"
+      - "multiverse/schema/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - "tests/unittests/multiverse/harnesses/**"
+      - "tests/unittests/multiverse/model_registry/**"
+
+permissions:
+  contents: read
+
+jobs:
+  eval-image:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        api-version: [v1.0.0, v1.1.0]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the selected API archive
+        id: release
+        run: |
+          archive="$(PYTHONPATH=cli python3 -m multiverse_cli.api_archive build "${{ matrix.api-version }}")"
+          tar --list --file="$archive" > /dev/null
+          echo "content_tar=$archive" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build eval image and run its offline SDK probes
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/eval.Dockerfile
+          build-args: |
+            CONTENT_TAR=${{ steps.release.outputs.content_tar }}
+            API_VERSION=${{ matrix.api-version }}
+          cache-from: type=gha,scope=eval-runtime-tests-${{ matrix.api-version }}
+          cache-to: type=gha,mode=max,scope=eval-runtime-tests-${{ matrix.api-version }}
+
+  openhands-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install the pinned OpenHands runtime
+        run: |
+          uv sync --group dev
+          uv pip install \
+            --python .venv/bin/python \
+            --no-deps \
+            --requirement docker/openhands-requirements.lock
+
+      - name: Apply the pinned OpenHands runtime patch
+        run: |
+          patch=docker/patches/openhands/openhands-parallel-event-reconstruction.patch
+          git apply --check --unidiff-zero \
+            --directory=.venv/lib/python3.12/site-packages "$patch"
+          git apply --unidiff-zero \
+            --directory=.venv/lib/python3.12/site-packages "$patch"
+
+      - name: Run OpenHands runtime regressions without skips
+        env:
+          OPENHANDS_SUPPRESS_BANNER: "1"
+        run: |
+          .venv/bin/python -c \
+            "from openhands.sdk import Agent, Conversation, LLM"
+          .venv/bin/python -m pytest \
+            tests/unittests/multiverse/harnesses/test_openhands_compaction.py \
+            tests/unittests/multiverse/harnesses/test_openhands_default_tools.py \
+            tests/unittests/multiverse/harnesses/test_openhands_responses_replay.py \
+            tests/unittests/multiverse/harnesses/test_openhands_response_diagnostics.py \
+            --junitxml=openhands-runtime.xml \
+            -q
+          .venv/bin/python - <<'PY'
+          from pathlib import Path
+          from xml.etree import ElementTree
+
+          report = ElementTree.parse(Path("openhands-runtime.xml")).getroot()
+          skipped = sum(
+              int(suite.attrib.get("skipped", "0"))
+              for suite in report.iter("testsuite")
+          )
+          if skipped:
+            raise SystemExit(f"OpenHands runtime tests skipped {skipped} case(s)")
+          PY
+
+  hermes-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build the patched Hermes runtime
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/hermes.Dockerfile
+          load: true
+          tags: multiverse-hermes-runtime-tests:local
+          cache-from: type=gha,scope=hermes-runtime-tests
+          cache-to: type=gha,mode=max,scope=hermes-runtime-tests
+
+      - name: Check out the pinned unmodified Hermes source
+        uses: actions/checkout@v4
+        with:
+          repository: NousResearch/hermes-agent
+          ref: 023149f665bc2dc87dc200a6d3ce6fb091a2076b
+          path: hermes-upstream
+
+      - name: Run Hermes runtime regressions without skips
+        run: |
+          mkdir -p "$RUNNER_TEMP/hermes-runtime-results"
+          # Python's startup hooks need the policy before pip or pytest starts.
+          docker run --rm \
+            --entrypoint /bin/sh \
+            -e MULTIVERSE_HERMES_MODEL_POLICY="$(cat docker/assets/fixtures/hermes-policy.json)" \
+            -e HERMES_UPSTREAM_SOURCE=/upstream \
+            -v "$PWD:/repo:ro" \
+            -v "$PWD/hermes-upstream:/upstream:ro" \
+            -v "$RUNNER_TEMP/hermes-runtime-results:/results" \
+            multiverse-hermes-runtime-tests:local \
+            -c 'python -m pip install --no-cache-dir --no-deps pytest==8.3.5 iniconfig==2.1.0 packaging==25.0 pluggy==1.5.0 && cd /repo && python -m pytest tests/unittests/multiverse/harnesses/test_hermes_gemini_3_8.py tests/unittests/multiverse/harnesses/test_hermes_native_compaction.py tests/unittests/multiverse/harnesses/test_hermes_request_estimates.py --junitxml=/results/runtime.xml -q'
+          python3 - "$RUNNER_TEMP/hermes-runtime-results/runtime.xml" <<'PY'
+          import sys
+          from xml.etree import ElementTree
+
+          report = ElementTree.parse(sys.argv[1]).getroot()
+          skipped = sum(
+              int(suite.attrib.get("skipped", "0"))
+              for suite in report.iter("testsuite")
+          )
+          if skipped:
+            raise SystemExit(f"Hermes runtime tests skipped {skipped} case(s)")
+          PY
+
+  openclaw-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # The build stage applies every pinned patch and runs the selected
+      # upstream Vitest suites, including compaction-routing.test.ts.
+      - name: Build and test the patched OpenClaw runtime
+        uses: docker/build-push-action@v6
+        with:
+          context: ./docker
+          file: docker/openclaw.Dockerfile
+          target: build
+          push: false
+          cache-from: type=gha,scope=openclaw-runtime-tests
+          cache-to: type=gha,mode=max,scope=openclaw-runtime-tests
+
+  opencode-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build the patched OpenCode runtime
+        uses: docker/build-push-action@v6
+        with:
+          context: ./docker
+          file: docker/opencode.Dockerfile
+          load: true
+          tags: multiverse-opencode-runtime-tests:local
+          cache-from: type=gha,scope=opencode-runtime-tests
+          cache-to: type=gha,mode=max,scope=opencode-runtime-tests
+
+      # OpenCode swallows read errors on OPENCODE_MODELS_PATH and falls back to
+      # its bundled models.dev rows. /config/providers lists only providers with
+      # credentials, so both get placeholder keys and the check compares models.
+      - name: Check that the server loads a runtime catalog
+        run: |
+          docker run -d --rm --name multiverse-opencode-catalog-check \
+            --network host \
+            -v "$PWD/docker/assets/fixtures:/fixtures:ro" \
+            -e HOME=/tmp \
+            -e OPENCODE_DISABLE_MODELS_FETCH=true \
+            -e OPENCODE_MODELS_PATH=/fixtures/opencode-catalog.json \
+            -e OPENROUTER_API_KEY=ci-placeholder \
+            -e ANTHROPIC_API_KEY=ci-placeholder \
+            -e MULTIVERSE_MODEL_POLICY="$(cat docker/assets/fixtures/model-policy.json)" \
+            multiverse-opencode-runtime-tests:local \
+            serve --port 4096 --hostname 127.0.0.1
+          trap 'docker logs multiverse-opencode-catalog-check 2>&1 | tail -20; docker rm -f multiverse-opencode-catalog-check >/dev/null 2>&1 || true' EXIT
+          # A request that lands while the server is starting can stall; without
+          # a timeout it held the job until the 6h limit.
+          for _ in $(seq 1 60); do
+            curl -sf -m 2 http://127.0.0.1:4096/global/health >/dev/null && break
+            sleep 1
+          done
+          curl -sf -m 60 http://127.0.0.1:4096/config/providers \
+            > "$RUNNER_TEMP/opencode-providers.json"
+          python3 - "$RUNNER_TEMP/opencode-providers.json" docker/assets/fixtures/opencode-catalog.json <<'PY'
+          import json
+          import sys
+
+          with open(sys.argv[1], encoding="utf-8") as handle:
+            loaded = {
+                provider["id"]: sorted(provider.get("models") or {})
+                for provider in json.load(handle).get("providers", [])
+            }
+          with open(sys.argv[2], encoding="utf-8") as handle:
+            expected = {
+                provider: sorted(row["models"])
+                for provider, row in json.load(handle).items()
+            }
+          # OpenCode may add synthetic variants (e.g. "-fast"); every catalog
+          # row must still be listed.
+          missing = {
+              provider: sorted(set(models) - set(loaded.get(provider) or []))
+              for provider, models in expected.items()
+              if not set(models) <= set(loaded.get(provider) or [])
+          }
+          if missing:
+            raise SystemExit(
+                f"OpenCode ignored the runtime catalog; rows missing: {missing}"
+            )
+          print(f"OpenCode loaded the runtime catalog: {expected}")
+          PY

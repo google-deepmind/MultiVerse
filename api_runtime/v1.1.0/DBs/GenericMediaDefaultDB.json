@@ -1,0 +1,108 @@
+{
+    "providers": [
+        {
+            "name": "applemusic",
+            "base_url": "https://music.apple.com"
+        },
+        {
+            "name": "deezer",
+            "base_url": "https://www.deezer.com"
+        },
+        {
+            "name": "amazonmusic",
+            "base_url": "https://music.amazon.com"
+        },
+        {
+            "name": "soundcloud",
+            "base_url": "https://soundcloud.com"
+        },
+        {
+            "name": "streamify",
+            "base_url": "https://www.streamify.com"
+        }
+    ],
+    "tracks": [
+        {
+            "id": "track1",
+            "title": "Bohemian Rhapsody",
+            "artist_name": "Queen",
+            "album_id": "album1",
+            "rank": 1,
+            "release_timestamp": "1975-10-31T00:00:00Z",
+            "is_liked": true,
+            "provider": "applemusic",
+            "content_type": "TRACK"
+        },
+        {
+            "id": "track2",
+            "title": "Stairway to Heaven",
+            "artist_name": "Led Zeppelin",
+            "album_id": "album2",
+            "rank": 2,
+            "release_timestamp": "1971-11-08T00:00:00Z",
+            "is_liked": false,
+            "provider": "deezer",
+            "content_type": "TRACK"
+        }
+    ],
+    "albums": [
+        {
+            "id": "album1",
+            "title": "A Night at the Opera",
+            "artist_name": "Queen",
+            "track_ids": ["track1"],
+            "provider": "applemusic",
+            "content_type": "ALBUM"
+        },
+        {
+            "id": "album2",
+            "title": "Led Zeppelin IV",
+            "artist_name": "Led Zeppelin",
+            "track_ids": ["track2"],
+            "provider": "deezer",
+            "content_type": "ALBUM"
+        }
+    ],
+    "artists": [
+        {
+            "id": "artist1",
+            "name": "Queen",
+            "provider": "applemusic",
+            "content_type": "ARTIST"
+        },
+        {
+            "id": "artist2",
+            "name": "Led Zeppelin",
+            "provider": "deezer",
+            "content_type": "ARTIST"
+        }
+    ],
+    "playlists": [
+        {
+            "id": "playlist1",
+            "name": "My Rock Favorites",
+            "track_ids": ["track1", "track2"],
+            "is_personal": true,
+            "provider": "applemusic",
+            "content_type": "PLAYLIST"
+        }
+    ],
+    "podcasts": [
+        {
+            "id": "show1",
+            "title": "The Daily",
+            "episodes": [
+                {
+                    "id": "episode1",
+                    "title": "A Big Day for a Small Town",
+                    "show_id": "show1",
+                    "provider": "streamify",
+                    "content_type": "PODCAST_EPISODE"
+                }
+            ],
+            "provider": "streamify",
+            "content_type": "PODCAST_SHOW"
+        }
+    ],
+    "recently_played": []
+}

@@ -1,0 +1,225 @@
+{
+  "people": {
+    "1": {
+      "id": "1",
+      "firstName": {
+        "localized": { "en_US": "Alice" },
+        "preferredLocale": { "country": "US", "language": "en" }
+      },
+      "localizedFirstName": "Alice",
+      "lastName": {
+        "localized": { "en_US": "Smith" },
+        "preferredLocale": { "country": "US", "language": "en" }
+      },
+      "localizedLastName": "Smith",
+      "vanityName": "alice-smith"
+    },
+    "2": {
+      "id": "2",
+      "firstName": {
+        "localized": { "en_US": "Bob" },
+        "preferredLocale": { "country": "US", "language": "en" }
+      },
+      "localizedFirstName": "Bob",
+      "lastName": {
+        "localized": { "en_US": "Johnson" },
+        "preferredLocale": { "country": "US", "language": "en" }
+      },
+      "localizedLastName": "Johnson",
+      "vanityName": "bob-johnson"
+    },
+    "3": {
+      "id": "3",
+      "firstName": {
+        "localized": { "en_US": "Charlie" },
+        "preferredLocale": { "country": "US", "language": "en" }
+      },
+      "localizedFirstName": "Charlie",
+      "lastName": {
+        "localized": { "en_US": "Williams" },
+        "preferredLocale": { "country": "US", "language": "en" }
+      },
+      "localizedLastName": "Williams",
+      "vanityName": "charlie-williams"
+    },
+    "4": {
+      "id": "4",
+      "firstName": {
+        "localized": { "en_US": "Diana" },
+        "preferredLocale": { "country": "US", "language": "en" }
+      },
+      "localizedFirstName": "Diana",
+      "lastName": {
+        "localized": { "en_US": "Brown" },
+        "preferredLocale": { "country": "US", "language": "en" }
+      },
+      "localizedLastName": "Brown",
+      "vanityName": "diana-brown"
+    },
+    "5": {
+      "id": "5",
+      "firstName": {
+        "localized": { "en_US": "Edward" },
+        "preferredLocale": { "country": "US", "language": "en" }
+      },
+      "localizedFirstName": "Edward",
+      "lastName": {
+        "localized": { "en_US": "Davis" },
+        "preferredLocale": { "country": "US", "language": "en" }
+      },
+      "localizedLastName": "Davis",
+      "vanityName": "edward-davis"
+    }
+  },
+  "organizations": {
+    "1": {
+      "id": 1,
+      "vanityName": "global-tech",
+      "name": {
+        "localized": { "en_US": "Global Tech" },
+        "preferredLocale": { "country": "US", "language": "en" }
+      },
+      "primaryOrganizationType": "COMPANY"
+    },
+    "2": {
+      "id": 2,
+      "vanityName": "innovate-solutions",
+      "name": {
+        "localized": { "en_US": "Innovate Solutions" },
+        "preferredLocale": { "country": "US", "language": "en" }
+      },
+      "primaryOrganizationType": "COMPANY"
+    },
+    "3": {
+      "id": 3,
+      "vanityName": "edu-foundation",
+      "name": {
+        "localized": { "en_US": "Education Foundation" },
+        "preferredLocale": { "country": "US", "language": "en" }
+      },
+      "primaryOrganizationType": "COMPANY"
+    },
+    "4": {
+      "id": 4,
+      "vanityName": "health-care-inc",
+      "name": {
+        "localized": { "en_US": "Health Care Inc." },
+        "preferredLocale": { "country": "US", "language": "en" }
+      },
+      "primaryOrganizationType": "COMPANY"
+    },
+    "5": {
+      "id": 5,
+      "vanityName": "green-energy",
+      "name": {
+        "localized": { "en_US": "Green Energy" },
+        "preferredLocale": { "country": "US", "language": "en" }
+      },
+      "primaryOrganizationType": "COMPANY"
+    }
+  },
+  "organizationAcls": {
+    "1": {
+      "aclId": "1",
+      "role": "ADMINISTRATOR",
+      "organization": "urn:li:organization:1",
+      "roleAssignee": "urn:li:person:1",
+      "state": "ACTIVE"
+    },
+    "2": {
+      "aclId": "2",
+      "role": "EDITOR",
+      "organization": "urn:li:organization:2",
+      "roleAssignee": "urn:li:person:2",
+      "state": "ACTIVE"
+    },
+    "3": {
+      "aclId": "3",
+      "role": "VIEWER",
+      "organization": "urn:li:organization:3",
+      "roleAssignee": "urn:li:person:3",
+      "state": "REQUESTED"
+    },
+    "4": {
+      "aclId": "4",
+      "role": "ADMINISTRATOR",
+      "organization": "urn:li:organization:4",
+      "roleAssignee": "urn:li:person:4",
+      "state": "ACTIVE"
+    },
+    "5": {
+      "aclId": "5",
+      "role": "EDITOR",
+      "organization": "urn:li:organization:5",
+      "roleAssignee": "urn:li:person:5",
+      "state": "ACTIVE"
+    }
+  },
+  "posts": {
+    "1": {
+      "id": "1",
+      "author": "urn:li:person:1",
+      "commentary": "Excited to join the network!",
+      "visibility": "PUBLIC",
+      "createdAt": 1640000000000,
+      "lastModifiedAt": 1640000000000,
+      "distribution": {
+        "feedDistribution": "MAIN_FEED"
+      },
+      "lifecycleState": "PUBLISHED"
+    },
+    "2": {
+      "id": "2",
+      "author": "urn:li:organization:2",
+      "commentary": "Innovate Solutions launches a new product.",
+      "visibility": "PUBLIC",
+      "createdAt": 1640100000000,
+      "lastModifiedAt": 1640100000000,
+      "distribution": {
+        "feedDistribution": "MAIN_FEED"
+      },
+      "lifecycleState": "PUBLISHED"
+    },
+    "3": {
+      "id": "3",
+      "author": "urn:li:organization:3",
+      "commentary": "Education Foundation announces scholarship programs.",
+      "visibility": "PUBLIC",
+      "createdAt": 1640200000000,
+      "lastModifiedAt": 1640200000000,
+      "distribution": {
+        "feedDistribution": "MAIN_FEED"
+      },
+      "lifecycleState": "PUBLISHED"
+    },
+    "4": {
+      "id": "4",
+      "author": "urn:li:organization:4",
+      "commentary": "Health Care Inc. expands its services.",
+      "visibility": "PUBLIC",
+      "createdAt": 1640300000000,
+      "lastModifiedAt": 1640300000000,
+      "distribution": {
+        "feedDistribution": "MAIN_FEED"
+      },
+      "lifecycleState": "PUBLISHED"
+    },
+    "5": {
+      "id": "5",
+      "author": "urn:li:organization:5",
+      "commentary": "Green Energy commits to sustainable practices.",
+      "visibility": "PUBLIC",
+      "createdAt": 1640400000000,
+      "lastModifiedAt": 1640400000000,
+      "distribution": {
+        "feedDistribution": "MAIN_FEED"
+      },
+      "lifecycleState": "PUBLISHED"
+    }
+  },
+  "next_person_id": 6,
+  "next_org_id": 6,
+  "next_acl_id": 6,
+  "next_post_id": 6,
+  "current_person_id": "1"
+}

@@ -1,0 +1,918 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+"""Tests for the `multiverse submit` command."""
+
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+
+from click.testing import CliRunner
+from multiverse_cli import commands
+from multiverse_cli import release
+import pytest
+
+from multiverse.leaderboard import publish
+from multiverse.leaderboard import run_folders
+from multiverse.leaderboard import submission_format as fmt
+from multiverse.leaderboard import submit
+from multiverse.verification import scoring
+from tests.unittests.multiverse.leaderboard import builders
+
+REPO_ROOT = Path(__file__).resolve().parents[4]
+REFERENCE = builders.REFERENCE
+ENTRY_ID = builders.ENTRY_ID
+ENTRY_OPTIONS = [
+    "--model_name",
+    builders.MODEL_NAME,
+    "--model_developer",
+    "Trial Lab",
+    "--model_access",
+    "open",
+    "--model_url",
+    builders.MODEL_URL,
+    "--submitter",
+    "Trial Lab",
+]
+PULL_URL = f"https://github.com/{publish.LEADERBOARD_REPOSITORY}/pull/7"
+
+
+def run_main(folders, output, *options):
+  """Run the command on evaluation folders with `output` as its --output."""
+  arguments = [*folders, *ENTRY_OPTIONS, "--output", str(output), *options]
+  return submit.main(arguments)
+
+
+def submission_folder(output, entry_id=ENTRY_ID):
+  """The folder that a run with --output `output` writes its two files to."""
+  return Path(output) / "submissions" / entry_id
+
+
+def score_file(output):
+  path = submission_folder(output) / f"{ENTRY_ID}.json"
+  return json.loads(path.read_text(encoding="utf-8"))
+
+
+def archive_path(output):
+  return submission_folder(output) / f"{ENTRY_ID}.trajectories.tar.gz"
+
+
+@pytest.fixture(autouse=True)
+def nothing_leaves_this_machine(monkeypatch):
+  """Fail a test that reaches the network without replacing these itself."""
+
+  def unexpected(name):
+    def fail(*arguments, **options):
+      raise AssertionError(f"publish.{name} was called")
+
+    return fail
+
+  for name in ("github_token", "open_pull_request"):
+    monkeypatch.setattr(publish, name, unexpected(name))
+
+
+class Publishing:
+  """Replaces the network calls of `--publish` and records them."""
+
+  def __init__(self, monkeypatch, *, token="trial-token"):
+    self.pull_requests = []
+    monkeypatch.setattr(publish, "github_token", lambda: token)
+    monkeypatch.setattr(publish, "open_pull_request", self._open)
+
+  def _open(self, document, score_file_bytes, archive, repository, token):
+    sent = json.loads(json.dumps(document))
+    self.pull_requests.append(
+        (sent, score_file_bytes, archive, repository, token)
+    )
+    return PULL_URL
+
+
+# ---------------------------------------------------------------------------
+# Without --publish.
+# ---------------------------------------------------------------------------
+
+
+def test_without_publish_main_writes_both_files_and_returns_0(
+    evaluation_folders, tmp_path, capsys
+):
+  output = tmp_path / "submission"
+
+  status = run_main(evaluation_folders, output)
+
+  printed = capsys.readouterr().out
+  assert status == 0
+  assert sorted(os.listdir(submission_folder(output))) == [
+      f"{ENTRY_ID}.json",
+      f"{ENTRY_ID}.trajectories.tar.gz",
+  ]
+  document = score_file(output)
+  archive = archive_path(output).read_bytes()
+  # The two files are the submission: the score file names the archive by
+  # its sha256 and size, and nothing has to be added before they are sent.
+  assert fmt.check_submission(document, REFERENCE) == []
+  assert document["trajectories"] == {
+      "sha256": fmt.sha256_hex(archive),
+      "bytes": len(archive),
+  }
+  with open(archive_path(output), "rb") as handle:
+    assert fmt.check_archive(document, handle, REFERENCE) == []
+  assert (
+      "Checking 4 evaluations against the validation set of v1.1.0" in printed
+  )
+  assert f"All checks passed for {ENTRY_ID}." in printed
+  assert re.search(r"Average\s+100\.0%\s+\(400 of 400\)", printed)
+  assert re.search(r"MTIF\s+100\.0%\s+\(100 of 100\)", printed)
+  assert str(submission_folder(output) / f"{ENTRY_ID}.json") in printed
+  assert "Nothing was sent." in printed
+
+
+def test_the_score_file_on_disk_is_the_committed_byte_form(
+    evaluation_folders, tmp_path
+):
+  output = tmp_path / "submission"
+
+  assert run_main(evaluation_folders, output) == 0
+
+  raw = (submission_folder(output) / f"{ENTRY_ID}.json").read_bytes()
+  assert raw == submit.score_file_bytes(json.loads(raw))
+  assert raw.endswith(b"}\n")
+  assert len(raw) < fmt.MAX_SCORE_FILE_BYTES
+
+
+def test_two_runs_write_the_same_bytes(evaluation_folders, tmp_path):
+  first, second = tmp_path / "first", tmp_path / "second"
+
+  assert (
+      run_main(evaluation_folders, first, "--model_url", "https://a.example")
+      == 0
+  )
+  assert (
+      run_main(
+          reversed(evaluation_folders),
+          second,
+          "--model_url",
+          "https://a.example",
+      )
+      == 0
+  )
+
+  assert archive_path(first).read_bytes() == archive_path(second).read_bytes()
+  documents = [score_file(first), score_file(second)]
+  assert documents[0]["entry"]["model"]["url"] == "https://a.example"
+  for document in documents:
+    # The date of today, which may change between the two runs.
+    del document["entry"]["submitted_on"]
+  assert documents[0] == documents[1]
+
+
+def test_failed_cases_lower_the_printed_rates(tmp_path, capsys):
+  def fail_the_first_ten(record):
+    if int(record["sample_id"].split("_")[0]) <= 10:
+      record["final_assertion_verdict"] = False
+
+  folders = [
+      builders.write_evaluation(
+          tmp_path,
+          setting,
+          change=fail_the_first_ten if setting == "MT" else None,
+      )
+      for setting in fmt.SETTINGS
+  ]
+
+  status = run_main(folders, tmp_path / "submission")
+
+  printed = capsys.readouterr().out
+  assert status == 0
+  assert re.search(r"Average\s+97\.5%\s+\(390 of 400\)", printed)
+  assert re.search(r"MT\s+90\.0%\s+\(90 of 100\)", printed)
+  assert score_file(tmp_path / "submission")["summary"]["MT"] == {
+      "passed": 90,
+      "scored": 100,
+  }
+
+
+def test_uncommitted_changes_and_a_missing_commit_do_not_stop_a_submission(
+    tmp_path, capsys
+):
+  folders = builders.write_evaluations(tmp_path / "results")
+  for folder in folders:
+    builders.write_metadata(
+        folder, [builders.invocation(commit=None, dirty=True)]
+    )
+
+  status = run_main(folders, tmp_path / "submission")
+
+  assert status == 0, capsys.readouterr().out
+  assert "code" not in score_file(tmp_path / "submission")["run"]
+
+
+def test_message_parts_left_out_of_the_archive_are_mentioned(tmp_path, capsys):
+  def with_an_unknown_message(record):
+    record["trajectory"].insert(2, {"type": "harness_event", "data": {}})
+
+  folders = [
+      builders.write_evaluation(
+          tmp_path, setting, change=with_an_unknown_message
+      )
+      for setting in fmt.SETTINGS
+  ]
+
+  status = run_main(folders, tmp_path / "submission")
+
+  assert status == 0
+  assert (
+      "Note: left out of the archive: 400 x message of type 'harness_event'"
+      in capsys.readouterr().out
+  )
+
+
+def test_evaluations_by_name_and_the_default_output_folder(
+    evaluation_folders, tmp_path, monkeypatch
+):
+  results = Path(evaluation_folders[0]).parent
+  monkeypatch.setattr(submit.config, "RESULTS_DIR", results)
+  monkeypatch.setattr(submit.config, "OUTPUT_DIR", tmp_path / "output")
+  monkeypatch.chdir(tmp_path)
+  names = [Path(folder).name for folder in evaluation_folders]
+
+  status = submit.main([*names, *ENTRY_OPTIONS])
+
+  written = tmp_path / "output" / "submissions" / ENTRY_ID
+  assert status == 0
+  assert sorted(os.listdir(written)) == [
+      f"{ENTRY_ID}.json",
+      f"{ENTRY_ID}.trajectories.tar.gz",
+  ]
+
+
+# ---------------------------------------------------------------------------
+# The four evaluations in the folder of one name.
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture
+def group_of_evaluations(evaluation_folders, tmp_path, monkeypatch):
+  """The four evaluations as `my-model/<SETTING>` under a results directory.
+
+  Returns the results directory, which is the configured one.
+  """
+  results = tmp_path / "output" / "results"
+  for setting, folder in zip(fmt.SETTINGS, evaluation_folders):
+    shutil.copytree(folder, results / "my-model" / setting)
+  monkeypatch.setattr(submit.config, "RESULTS_DIR", results)
+  monkeypatch.setattr(submit.config, "OUTPUT_DIR", tmp_path / "output")
+  monkeypatch.chdir(tmp_path)
+  return results
+
+
+def test_the_name_of_a_group_stands_for_its_four_evaluations(
+    group_of_evaluations, evaluation_folders, tmp_path, capsys
+):
+  status = submit.main(["my-model", *ENTRY_OPTIONS])
+
+  printed = capsys.readouterr().out
+  written = tmp_path / "output" / "submissions" / ENTRY_ID
+  assert status == 0, printed
+  assert (
+      "Checking 4 evaluations against the validation set of v1.1.0" in printed
+  )
+  # The progress lines name each run with its group.
+  for setting in fmt.SETTINGS:
+    assert f"  my-model/{setting}: read 100 of 100 cases" in printed
+  assert f"All checks passed for {ENTRY_ID}." in printed
+  assert re.search(r"Average\s+100\.0%\s+\(400 of 400\)", printed)
+  # The folders do not reach the files: they are those of four evaluations
+  # in folders of their own.
+  run_main(evaluation_folders, tmp_path / "flat")
+  for name in (f"{ENTRY_ID}.json", f"{ENTRY_ID}.trajectories.tar.gz"):
+    assert (written / name).read_bytes() == (
+        submission_folder(tmp_path / "flat") / name
+    ).read_bytes()
+
+
+def test_output_selects_named_group_over_checkout_folder(
+    group_of_evaluations, tmp_path, monkeypatch
+):
+  monkeypatch.chdir(tmp_path)
+  (tmp_path / "my-model").mkdir()
+  assert run_main(["my-model"], group_of_evaluations.parent) == 0
+
+
+def test_a_group_is_given_by_the_path_of_its_folder(
+    group_of_evaluations, tmp_path, capsys
+):
+  for position, group in enumerate((
+      str(group_of_evaluations / "my-model"),
+      str(group_of_evaluations / "my-model") + os.sep,
+      os.path.join("output", "results", "my-model"),
+  )):
+    status = run_main([group], tmp_path / f"submission-{position}")
+
+    printed = capsys.readouterr().out
+    assert status == 0, printed
+    assert "Checking 4 evaluations against" in printed
+    assert "  my-model/MTIF: read 100 of 100 cases" in printed
+
+
+def test_the_settings_of_a_group_are_given_one_by_one(
+    group_of_evaluations, tmp_path, capsys
+):
+  # Names of two components, in any order, and one of them as a path.
+  names = [
+      "my-model/MTIF",
+      "my-model/ST",
+      str(group_of_evaluations / "my-model" / "MT"),
+      "my-model/IF",
+  ]
+
+  status = run_main(names, tmp_path / "output")
+
+  printed = capsys.readouterr().out
+  assert status == 0, printed
+  assert "Checking 4 evaluations against" in printed
+
+
+def test_a_group_without_one_of_its_settings_names_what_is_missing(
+    group_of_evaluations, tmp_path, capsys
+):
+  shutil.rmtree(group_of_evaluations / "my-model" / "MTIF")
+  # The folder of a setting that no run has written into is no evaluation.
+  shutil.rmtree(group_of_evaluations / "my-model" / "MT")
+  (group_of_evaluations / "my-model" / "MT").mkdir()
+  output = tmp_path / "output"
+
+  status = run_main(["my-model"], output)
+
+  printed = capsys.readouterr().out
+  assert status == 1
+  assert not (output / "submissions").exists()
+  assert "Checking 2 evaluations against" in printed
+  assert (
+      "  - no evaluation of MT, MTIF: a submission needs one finished"
+      " evaluation of each of ST, IF, MT, MTIF"
+      in printed
+  )
+
+
+def test_a_group_and_a_folder_of_one_of_its_settings_are_two_evaluations(
+    group_of_evaluations, evaluation_folders, tmp_path, capsys
+):
+  status = run_main(["my-model", evaluation_folders[0]], tmp_path / "output")
+
+  printed = capsys.readouterr().out
+  assert status == 1
+  assert "Checking 5 evaluations against" in printed
+  assert (
+      "  - trial-ST: a second evaluation of ST; give one evaluation per setting"
+      in printed
+  )
+
+
+def test_the_settings_of_two_groups_are_told_apart(
+    group_of_evaluations, tmp_path, capsys
+):
+  """A problem names the run with its group, also for a folder that is not
+  under the results directory."""
+  elsewhere = tmp_path / "copies" / "other-model"
+  shutil.copytree(group_of_evaluations / "my-model", elsewhere)
+  for group in (group_of_evaluations / "my-model", elsewhere):
+    skipped = builders.result_record(builders.task_ids_of("IF")[0], 1)
+    del skipped["final_assertion_verdict"]
+    skipped.update(skipped=True, skip_kind="transient_infra", skip_reason="429")
+    builders.write_result(group / "IF", skipped)
+
+  status = run_main(["my-model", str(elsewhere)], tmp_path / "output")
+
+  printed = capsys.readouterr().out
+  assert status == 1
+  assert "  - my-model/IF: 1 cases are not scored" in printed
+  assert "  - other-model/IF: 1 cases are not scored" in printed
+  assert (
+      "  - other-model/ST: a second evaluation of ST; give one evaluation per"
+      " setting"
+      in printed
+  )
+
+
+def test_a_folder_that_holds_no_evaluation_and_no_setting_says_so(
+    group_of_evaluations, tmp_path, capsys
+):
+  # Folders under the results directory that are neither a run nor a group:
+  # an empty one, and one whose setting folder holds no run.
+  (group_of_evaluations / "empty").mkdir()
+  (group_of_evaluations / "not-started" / "ST" / "model").mkdir(parents=True)
+  output = tmp_path / "output"
+
+  status = run_main(["my-model", "empty", "not-started"], output)
+
+  printed = capsys.readouterr().out
+  assert status == 1
+  assert not (output / "submissions").exists()
+  for name in ("empty", "not-started"):
+    assert (
+        f"  - {name}: no readable run_metadata.json, in the folder or in a"
+        " task setting folder (ST, IF, MT, MTIF) inside it; is this an"
+        " evaluation folder?"
+        in printed
+    )
+  # The four evaluations of the group were read and are not the problem.
+  assert "Checking 4 evaluations against" in printed
+  assert "my-model/" not in printed.split("cannot be submitted:")[1]
+
+
+def test_a_name_of_no_folder_is_reported_as_before(
+    group_of_evaluations, tmp_path, capsys
+):
+  status = run_main(["my-model-ST", "my-modle"], tmp_path / "output")
+
+  printed = capsys.readouterr().out
+  assert status == 1
+  # There is no expansion of a flat name into the settings of a group, and
+  # the message says where the name was looked for.
+  for name in ("my-model-ST", "my-modle"):
+    assert (
+        f"  - {name}: no evaluation folder at {group_of_evaluations / name}"
+        in printed
+    )
+
+
+# ---------------------------------------------------------------------------
+# Evaluations that cannot be submitted.
+# ---------------------------------------------------------------------------
+
+
+def test_with_unusable_folders_main_returns_1_and_writes_nothing(
+    tmp_path, capsys
+):
+  folders = builders.write_evaluations(tmp_path / "results", per_setting=3)
+  skipped = builders.result_record(builders.task_ids_of("IF")[0], 1)
+  del skipped["final_assertion_verdict"]
+  skipped.update(skipped=True, skip_kind="transient_infra", skip_reason="429")
+  builders.write_result(folders[1], skipped)
+  output = tmp_path / "submission"
+
+  status = run_main(folders, output)
+
+  printed = capsys.readouterr().out
+  assert status == 1
+  assert not (output / "submissions").exists()
+  assert "These evaluations cannot be submitted:" in printed
+  assert "  - trial-IF: 1 cases are not scored" in printed
+  assert "All checks passed" not in printed
+
+
+def test_at_most_ten_notes_of_the_evaluations_are_printed(
+    tmp_path, capsys, monkeypatch
+):
+  collected = run_folders.Collected(
+      warnings=[f"note {number}" for number in range(1, 13)],
+      errors=["trial-ST: a problem"],
+  )
+  monkeypatch.setattr(
+      submit, "build_submission", lambda *_, **options: (None, {}, collected)
+  )
+
+  status = run_main(["trial-ST"], tmp_path / "submission")
+
+  printed = capsys.readouterr().out
+  assert status == 1
+  assert "Note: note 1\n" in printed
+  assert "Note: note 10\n" in printed
+  assert "note 11" not in printed
+  assert "  - trial-ST: a problem" in printed
+
+
+def test_folders_that_are_not_evaluations(tmp_path, capsys):
+  (tmp_path / "empty").mkdir()
+  output = tmp_path / "submission"
+
+  status = run_main([str(tmp_path / "empty"), "no-such-evaluation"], output)
+
+  printed = capsys.readouterr().out
+  assert status == 1
+  assert not (output / "submissions").exists()
+  assert "  - empty: no readable run_metadata.json" in printed
+  # A folder that does not exist is named with the path it was looked for at.
+  missing = output.resolve() / "results" / "no-such-evaluation"
+  assert f"  - no-such-evaluation: no evaluation folder at {missing}" in printed
+  # A command that only reads the output folder creates none of it.
+  assert not output.exists()
+
+
+def test_incomplete_evaluations_do_not_pass_the_checks(tmp_path, capsys):
+  folders = builders.write_evaluations(tmp_path / "results", per_setting=3)
+
+  status = run_main(folders, tmp_path / "submission")
+
+  printed = capsys.readouterr().out
+  assert status == 1
+  assert "The submission does not pass the leaderboard's checks:" in printed
+  assert "  - 388 validation tasks have no result" in printed
+  assert "All checks passed" not in printed
+  assert "Nothing was sent" not in printed
+
+
+def test_a_submission_that_fails_the_checks_leaves_no_files(tmp_path):
+  folders = builders.write_evaluations(tmp_path / "results", per_setting=3)
+  output = tmp_path / "submission"
+
+  assert run_main(folders, output) == 1
+
+  # Nothing that looks like a finished submission stays behind.
+  assert not submission_folder(output).exists() or not os.listdir(
+      submission_folder(output)
+  )
+
+
+def test_a_run_with_settings_the_leaderboard_does_not_accept(tmp_path, capsys):
+  def other_verifier(record):
+    record["multiverse_scoring_identity"]["verifier_model"] = "gemini_3_flash"
+    record["verifier_model"] = "gemini_3_flash"
+
+  folders = [
+      builders.write_evaluation(
+          tmp_path / "results", setting, change=other_verifier
+      )
+      for setting in fmt.SETTINGS
+  ]
+
+  status = run_main(folders, tmp_path / "submission")
+
+  printed = capsys.readouterr().out
+  assert status == 1
+  # Found in the score file, and again in every trajectory of the archive.
+  assert (
+      "  - run.verifier_model is 'gemini_3_flash'; the leaderboard requires"
+      " 'gemini_3_1_pro_high'"
+      in printed
+  )
+  assert re.search(
+      r"  - [a-z0-9]{32}: verifier_model is 'gemini_3_flash'; the leaderboard",
+      printed,
+  )
+  assert "All checks passed" not in printed
+
+
+# ---------------------------------------------------------------------------
+# The options.
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        ["trial-ST"],
+        ["trial-ST", *ENTRY_OPTIONS[:-2]],
+        [*ENTRY_OPTIONS],
+        ["trial-ST", *ENTRY_OPTIONS[:5], "partly", *ENTRY_OPTIONS[6:]],
+        ["trial-ST", *ENTRY_OPTIONS, "--no_such_option"],
+        # The archive goes into the pull request: it has no address to give.
+        ["trial-ST", *ENTRY_OPTIONS, "--trajectories_url", "https://a.example"],
+        ["trial-ST", *ENTRY_OPTIONS, "--trajectories_repo", "trial-lab/runs"],
+    ],
+)
+def test_arguments_the_command_does_not_accept(arguments, capsys):
+  with pytest.raises(SystemExit) as stopped:
+    submit.main(arguments)
+
+  assert stopped.value.code == 2
+  assert "usage: multiverse submit" in capsys.readouterr().err
+
+
+def test_help_describes_the_command(capsys, monkeypatch):
+  monkeypatch.setenv("COLUMNS", "200")
+  with pytest.raises(SystemExit) as stopped:
+    submit.main(["--help"])
+
+  printed = capsys.readouterr().out
+  assert stopped.value.code == 0
+  for option in (
+      "--model_name",
+      "--model_developer",
+      "--model_access",
+      "--submitter",
+      "--output",
+      "--publish",
+      "--leaderboard_repo",
+  ):
+    assert option in printed
+  assert "--trajectories" not in printed
+  assert "Without --publish nothing leaves this machine" in printed
+
+
+def test_the_module_runs_as_a_command_and_exits_with_its_status():
+  # In a process of its own, as `multiverse submit` starts it. A folder that
+  # does not exist ends it with status 1, before anything is sent.
+  environment = {
+      **os.environ,
+      "PYTHONPATH": os.pathsep.join([str(REPO_ROOT / "cli"), str(REPO_ROOT)]),
+  }
+
+  completed = subprocess.run(
+      [
+          sys.executable,
+          "-m",
+          "multiverse.leaderboard.submit",
+          "no-such-evaluation",
+          *ENTRY_OPTIONS,
+          "--publish",
+      ],
+      env=environment,
+      capture_output=True,
+      text=True,
+      check=False,
+  )
+
+  assert completed.returncode == 1, completed.stderr
+  assert "These evaluations cannot be submitted:" in completed.stdout
+  assert "no-such-evaluation" in completed.stdout
+
+
+def test_multiverse_submit_hands_its_arguments_to_the_module(monkeypatch):
+  started = []
+
+  def run(command, **options):
+    started.append((command, options))
+    return subprocess.CompletedProcess(command, 2)
+
+  monkeypatch.setattr(commands.subprocess, "run", run)
+  arguments = [
+      "trial-ST",
+      "--model_name",
+      "Trial Model",
+      "--publish",
+      "--no_such_option",
+      "--help",
+  ]
+
+  result = CliRunner().invoke(commands.cli, ["submit", *arguments])
+
+  # The options, also --help and unknown ones, are left to the module.
+  assert started == [(
+      [sys.executable, "-m", "multiverse.leaderboard.submit", *arguments],
+      {"check": False},
+  )]
+  assert result.exit_code == 2
+
+
+# ---------------------------------------------------------------------------
+# With --publish.
+# ---------------------------------------------------------------------------
+
+
+def test_publish_opens_the_pull_request_with_both_files(
+    evaluation_folders, tmp_path, capsys, monkeypatch
+):
+  sent = Publishing(monkeypatch)
+  output = tmp_path / "submission"
+
+  status = run_main(evaluation_folders, output, "--publish")
+
+  printed = capsys.readouterr().out
+  assert status == 0
+  document = score_file(output)
+  ((sent_document, sent_bytes, archive, repository, token),) = (
+      sent.pull_requests
+  )
+  # What is sent is what was written: the score file byte for byte, and the
+  # archive it names.
+  assert sent_document == document
+  assert (
+      sent_bytes
+      == (submission_folder(output) / f"{ENTRY_ID}.json").read_bytes()
+  )
+  assert archive == str(archive_path(output))
+  assert fmt.sha256_hex(archive_path(output).read_bytes()) == (
+      document["trajectories"]["sha256"]
+  )
+  assert repository == publish.LEADERBOARD_REPOSITORY
+  assert token == "trial-token"
+  assert (
+      "Opening the pull request on"
+      f" https://github.com/{publish.LEADERBOARD_REPOSITORY} with the score"
+      " file and the trajectory archive"
+  ) in printed
+  assert f"Submitted. Pull request: {PULL_URL}" in printed
+  assert "Nothing was sent" not in printed
+
+
+def test_publish_sends_the_files_a_run_without_it_writes(
+    evaluation_folders, tmp_path, monkeypatch
+):
+  run_main(evaluation_folders, tmp_path / "checked")
+  Publishing(monkeypatch)
+
+  run_main(evaluation_folders, tmp_path / "sent", "--publish")
+
+  for name in (f"{ENTRY_ID}.json", f"{ENTRY_ID}.trajectories.tar.gz"):
+    assert (submission_folder(tmp_path / "sent") / name).read_bytes() == (
+        submission_folder(tmp_path / "checked") / name
+    ).read_bytes()
+
+
+def test_publish_goes_to_the_named_leaderboard_repository(
+    evaluation_folders, tmp_path, monkeypatch
+):
+  sent = Publishing(monkeypatch)
+
+  status = run_main(
+      evaluation_folders,
+      tmp_path / "submission",
+      "--publish",
+      "--leaderboard_repo",
+      "trial-lab/leaderboard-copy",
+  )
+
+  assert status == 0
+  assert sent.pull_requests[0][3] == "trial-lab/leaderboard-copy"
+
+
+def test_publish_without_a_github_token_says_how_to_add_the_files_by_hand(
+    evaluation_folders, tmp_path, capsys, monkeypatch
+):
+  sent = Publishing(monkeypatch, token=None)
+  output = tmp_path / "submission"
+
+  status = run_main(evaluation_folders, output, "--publish")
+
+  printed = capsys.readouterr().out
+  assert status == 1
+  assert sent.pull_requests == []
+  assert "The submission was not sent: No GitHub token" in printed
+  assert str(submission_folder(output) / f"{ENTRY_ID}.json") in printed
+  assert str(archive_path(output)) in printed
+  assert f"submissions/v1.1.0/{ENTRY_ID}.json" in printed
+  assert f"submissions/v1.1.0/{ENTRY_ID}.trajectories.tar.gz" in printed
+  assert f"https://github.com/{publish.LEADERBOARD_REPOSITORY}" in printed
+  # The two files to add by hand are complete.
+  assert fmt.check_submission(score_file(output), REFERENCE) == []
+  assert archive_path(output).exists()
+
+
+def test_publish_reports_a_pull_request_that_github_refuses(
+    evaluation_folders, tmp_path, capsys, monkeypatch
+):
+  Publishing(monkeypatch)
+
+  def refuse(document, score_file_bytes, archive, repository, token):
+    raise publish.PublishError("GitHub refused to open the pull request: 422")
+
+  monkeypatch.setattr(publish, "open_pull_request", refuse)
+
+  status = run_main(evaluation_folders, tmp_path / "submission", "--publish")
+
+  printed = capsys.readouterr().out
+  assert status == 1
+  assert "The submission was not sent: GitHub refused to open" in printed
+  assert "Submitted." not in printed
+
+
+def test_publish_does_nothing_for_evaluations_that_cannot_be_submitted(
+    tmp_path, monkeypatch
+):
+  sent = Publishing(monkeypatch)
+  folders = builders.write_evaluations(tmp_path / "results", per_setting=3)
+
+  status = run_main(folders, tmp_path / "submission", "--publish")
+
+  assert status == 1
+  assert sent.pull_requests == []
+
+
+# ---------------------------------------------------------------------------
+# The reference, and the two files.
+# ---------------------------------------------------------------------------
+
+
+def test_load_reference_describes_the_validation_set_of_the_release():
+  reference = submit.load_reference()
+
+  assert reference == REFERENCE
+  assert (reference["release"], reference["split"]) == ("v1.1.0", "validation")
+  assert (submit.RELEASE, submit.SPLIT) == ("v1.1.0", "validation")
+  assert len(reference["tasks"]) == 400
+  assert set(reference["datasets"]) == set(fmt.SETTINGS)
+  for setting in fmt.SETTINGS:
+    dataset = reference["datasets"][setting]
+    assert dataset["tasks"] == len(builders.task_ids_of(setting)) == 100
+    assert re.fullmatch(r"[0-9a-f]{64}", dataset["sha256"])
+  assert len({d["sha256"] for d in reference["datasets"].values()}) == 4
+  for task_id, task in reference["tasks"].items():
+    assert re.fullmatch(r"[a-z0-9]{32}", task_id)
+    assert task["setting"] in fmt.SETTINGS
+    # The required checks apply to every task, in the order of the format.
+    assert task["checks"][:2] == list(fmt.REQUIRED_CHECKS)
+    assert task["checks"] == [c for c in fmt.CHECKS if c in task["checks"]]
+  for field in (
+      "api_version",
+      "user_simulator_model",
+      "verifier_model",
+      "number_of_verifier_votes",
+      "max_model_calls_allowed",
+  ):
+    assert field in reference
+
+
+def test_the_reference_accepts_what_an_evaluation_runs_by_default():
+  assert REFERENCE["api_version"] == release.DEFAULT_API_VERSION
+  assert REFERENCE["user_simulator_model"] == (
+      release.DEFAULT_USER_SIMULATOR_MODEL
+  )
+  assert REFERENCE["verifier_model"] == release.DEFAULT_VERIFIER_MODEL
+  assert scoring.NUMBER_OF_VERIFIER_VOTES in REFERENCE["allowed_verifier_votes"]
+  assert tuple(REFERENCE["allowed_verifier_votes"]) == (
+      release.SUPPORTED_VERIFIER_VOTES
+  )
+  assert REFERENCE["max_model_calls_allowed"] == (
+      submit.config.MAX_MODEL_CALLS_ALLOWED
+  )
+
+
+def test_write_submission_writes_the_archive_and_describes_it(tmp_path):
+  document, members = builders.submission()
+  document["trajectories"] = {"url": None, "sha256": "", "bytes": 0}
+  output = tmp_path / "new" / "folder"
+
+  score_path, written_archive = submit.write_submission(
+      document, members, str(output)
+  )
+
+  assert score_path == str(output / f"{ENTRY_ID}.json")
+  assert written_archive == str(output / f"{ENTRY_ID}.trajectories.tar.gz")
+  archive = Path(written_archive).read_bytes()
+  assert document["trajectories"] == {
+      "url": None,
+      "sha256": fmt.sha256_hex(archive),
+      "bytes": len(archive),
+  }
+  assert json.loads(Path(score_path).read_text(encoding="utf-8")) == document
+  with open(written_archive, "rb") as handle:
+    assert dict(fmt.read_archive(handle, ENTRY_ID)) == members
+
+
+def test_score_file_bytes_keeps_text_as_it_is_and_ends_with_a_newline():
+  document = {"format": fmt.FORMAT, "entry": {"model": {"name": "Modèle 模型"}}}
+
+  data = submit.score_file_bytes(document)
+
+  assert data.decode("utf-8") == (
+      '{\n "format": "multiverse-leaderboard-submission",\n "entry": {\n'
+      '  "model": {\n   "name": "Modèle 模型"\n  }\n }\n}\n'
+  )
+
+
+def test_model_id_names_the_entry_and_its_files(evaluation_folders, tmp_path):
+  output = tmp_path / "submission"
+
+  assert run_main(evaluation_folders, output, "--model_id", "other_id") == 0
+
+  assert sorted(os.listdir(submission_folder(output, "other_id-bare"))) == [
+      "other_id-bare.json",
+      "other_id-bare.trajectories.tar.gz",
+  ]
+
+
+def test_main_prints_how_many_tasks_were_run_again(
+    evaluation_folders, tmp_path, capsys
+):
+  assert run_main(evaluation_folders, tmp_path / "submission") == 0
+
+  printed = capsys.readouterr().out
+  assert (
+      "Tasks run again after a scored result: 0; tasks retried after an"
+      " infrastructure failure: 0. The newest result of a task is the one"
+      " submitted."
+  ) in printed
+  tasks = score_file(tmp_path / "submission")["tasks"]
+  assert {json.dumps(task["attempts"]) for task in tasks.values()} == {
+      '{"scored": 1, "skipped": 0}'
+  }
+
+
+def test_the_command_needs_the_page_of_the_model(tmp_path, capsys):
+  arguments = [
+      argument
+      for argument in ENTRY_OPTIONS
+      if argument not in ("--model_url", builders.MODEL_URL)
+  ]
+
+  with pytest.raises(SystemExit) as stopped:
+    submit.main([str(tmp_path), *arguments])
+
+  assert stopped.value.code == 2
+  assert "--model_url" in capsys.readouterr().err

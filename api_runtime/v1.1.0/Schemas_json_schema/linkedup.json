@@ -1,0 +1,5523 @@
+[
+  {
+    "name": "create_my_profile",
+    "description": "Creates a new member profile and sets it as the current authenticated member.",
+    "parameters_json_schema": {
+      "$defs": {
+        "CreateMyProfileRequestPersonData": {
+          "description": "Request model for creating a member profile.\n\nInherits core person fields (firstName, lastName, localizedFirstName,\nlocalizedLastName, vanityName) and vanityName validation from BasePerson.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "firstName": {
+              "$ref": "#/$defs/CreateProfileLocalizedFirstName",
+              "description": "Localized first name with locale mappings and preferred locale. Required. Structure: {'localized': {'en_US': 'Alice', 'fr_FR': 'Alice'}, 'preferredLocale': {'country': 'US', 'language': 'en'}}"
+            },
+            "lastName": {
+              "$ref": "#/$defs/CreateProfileLocalizedLastName",
+              "description": "Localized last name with mappings for different locales. Allows the name to be displayed in the user's preferred language."
+            },
+            "localizedFirstName": {
+              "description": "Member's first name in the preferred locale (e.g., 'Alice', 'Jean'). Required. Must be non-empty (minimum 1 character).",
+              "type": "string",
+              "minLength": 1,
+              "title": "Localizedfirstname"
+            },
+            "localizedLastName": {
+              "description": "Member's last name in the preferred locale (e.g., 'Smith', 'Dupont'). Required. Must be non-empty (minimum 1 character).",
+              "type": "string",
+              "maxLength": 255,
+              "minLength": 1,
+              "title": "Localizedlastname"
+            },
+            "vanityName": {
+              "description": "URL-friendly version of the member's name used in profile URLs (e.g., 'alice-smith'). Required. Must be lowercase with hyphens, minimum 3 characters.",
+              "type": "string",
+              "maxLength": 100,
+              "minLength": 1,
+              "title": "Vanityname"
+            }
+          },
+          "required": [
+            "firstName",
+            "lastName",
+            "localizedFirstName",
+            "localizedLastName",
+            "vanityName"
+          ],
+          "title": "CreateMyProfileRequestPersonData"
+        },
+        "CreateProfileLocalizedFirstName": {
+          "additionalProperties": false,
+          "properties": {
+            "localized": {
+              "description": "Dictionary mapping locale codes to localized first names. Keys are locale codes in format '<language>_<COUNTRY>' (e.g., 'en_US', 'fr_FR', 'de_DE', 'ja_JP'). Values are the corresponding localized first names.",
+              "type": "object",
+              "additionalProperties": {
+                "description": "Localized first name for the given locale",
+                "type": "string"
+              },
+              "title": "Localized"
+            },
+            "preferredLocale": {
+              "$ref": "#/$defs/Locale",
+              "description": "Specifies which language and country version Linkedup considers the 'main' or 'default' for this content. This is the version that will be shown when no better match is available for a viewer's locale."
+            }
+          },
+          "required": [
+            "localized",
+            "preferredLocale"
+          ],
+          "title": "CreateProfileLocalizedFirstName",
+          "type": "object"
+        },
+        "CreateProfileLocalizedLastName": {
+          "additionalProperties": false,
+          "properties": {
+            "localized": {
+              "description": "Dictionary mapping locale codes to localized last names. Keys are locale codes in format '<language>_<COUNTRY>' (e.g., 'en_US', 'fr_FR', 'de_DE', 'ja_JP'). Values are the corresponding localized last names.",
+              "type": "object",
+              "additionalProperties": {
+                "description": "Localized last name for the given locale",
+                "type": "string"
+              },
+              "title": "Localized"
+            },
+            "preferredLocale": {
+              "$ref": "#/$defs/Locale",
+              "description": "Specifies which language and country version Linkedup considers the 'main' or 'default' for this content. This is the version that will be shown when no better match is available for a viewer's locale."
+            }
+          },
+          "required": [
+            "localized",
+            "preferredLocale"
+          ],
+          "title": "CreateProfileLocalizedLastName",
+          "type": "object"
+        },
+        "Locale": {
+          "description": "Represents a locale configuration with country and language codes.\n\nUsed throughout Linkedup's API to specify localization preferences following\nISO standards (ISO 3166-1 for countries, ISO 639-1 for languages).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "country": {
+              "description": "Country code (e.g., 'US'). Must be exactly 2 characters.",
+              "type": "string",
+              "maxLength": 2,
+              "minLength": 2,
+              "pattern": "^[A-Z]{2}$",
+              "title": "Country"
+            },
+            "language": {
+              "description": "Language code (e.g., 'en'). Must be exactly 2 characters.",
+              "type": "string",
+              "maxLength": 2,
+              "minLength": 2,
+              "pattern": "^[a-z]{2}$",
+              "title": "Language"
+            }
+          },
+          "required": [
+            "country",
+            "language"
+          ],
+          "title": "Locale"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "person_data": {
+          "$ref": "#/$defs/CreateMyProfileRequestPersonData",
+          "description": "Dictionary containing the new member's profile data"
+        }
+      },
+      "required": [
+        "person_data"
+      ],
+      "title": "CreateMyProfileRequest",
+      "type": "object"
+    },
+    "response_json_schema": {
+      "description": "Response model for create_my_profile function.",
+      "type": "object",
+      "$defs": {
+        "CreateMyProfileResponseData": {
+          "description": "Response data model that includes the server-generated id field.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "firstName": {
+              "$ref": "#/$defs/CreateProfileLocalizedFirstName",
+              "description": "Localized first name with locale mappings and preferred locale. Required. Structure: {'localized': {'en_US': 'Alice', 'fr_FR': 'Alice'}, 'preferredLocale': {'country': 'US', 'language': 'en'}}"
+            },
+            "lastName": {
+              "$ref": "#/$defs/CreateProfileLocalizedLastName",
+              "description": "Localized last name with mappings for different locales. Allows the name to be displayed in the user's preferred language."
+            },
+            "localizedFirstName": {
+              "description": "Member's first name in the preferred locale (e.g., 'Alice', 'Jean'). Required. Must be non-empty (minimum 1 character).",
+              "type": "string",
+              "minLength": 1,
+              "title": "Localizedfirstname"
+            },
+            "localizedLastName": {
+              "description": "Member's last name in the preferred locale (e.g., 'Smith', 'Dupont'). Required. Must be non-empty (minimum 1 character).",
+              "type": "string",
+              "maxLength": 255,
+              "minLength": 1,
+              "title": "Localizedlastname"
+            },
+            "vanityName": {
+              "description": "URL-friendly version of the member's name used in profile URLs (e.g., 'alice-smith'). Required. Must be lowercase with hyphens, minimum 3 characters.",
+              "type": "string",
+              "maxLength": 100,
+              "minLength": 1,
+              "title": "Vanityname"
+            },
+            "id": {
+              "description": "Newly assigned unique identifier for the member profile. Always present in response.",
+              "type": "string",
+              "title": "Id"
+            }
+          },
+          "required": [
+            "firstName",
+            "lastName",
+            "localizedFirstName",
+            "localizedLastName",
+            "vanityName",
+            "id"
+          ],
+          "title": "CreateMyProfileResponseData"
+        },
+        "CreateProfileLocalizedFirstName": {
+          "additionalProperties": false,
+          "properties": {
+            "localized": {
+              "description": "Dictionary mapping locale codes to localized first names. Keys are locale codes in format '<language>_<COUNTRY>' (e.g., 'en_US', 'fr_FR', 'de_DE', 'ja_JP'). Values are the corresponding localized first names.",
+              "type": "object",
+              "additionalProperties": {
+                "description": "Localized first name for the given locale",
+                "type": "string"
+              },
+              "title": "Localized"
+            },
+            "preferredLocale": {
+              "$ref": "#/$defs/Locale",
+              "description": "Specifies which language and country version Linkedup considers the 'main' or 'default' for this content. This is the version that will be shown when no better match is available for a viewer's locale."
+            }
+          },
+          "required": [
+            "localized",
+            "preferredLocale"
+          ],
+          "title": "CreateProfileLocalizedFirstName",
+          "type": "object"
+        },
+        "CreateProfileLocalizedLastName": {
+          "additionalProperties": false,
+          "properties": {
+            "localized": {
+              "description": "Dictionary mapping locale codes to localized last names. Keys are locale codes in format '<language>_<COUNTRY>' (e.g., 'en_US', 'fr_FR', 'de_DE', 'ja_JP'). Values are the corresponding localized last names.",
+              "type": "object",
+              "additionalProperties": {
+                "description": "Localized last name for the given locale",
+                "type": "string"
+              },
+              "title": "Localized"
+            },
+            "preferredLocale": {
+              "$ref": "#/$defs/Locale",
+              "description": "Specifies which language and country version Linkedup considers the 'main' or 'default' for this content. This is the version that will be shown when no better match is available for a viewer's locale."
+            }
+          },
+          "required": [
+            "localized",
+            "preferredLocale"
+          ],
+          "title": "CreateProfileLocalizedLastName",
+          "type": "object"
+        },
+        "Locale": {
+          "description": "Represents a locale configuration with country and language codes.\n\nUsed throughout Linkedup's API to specify localization preferences following\nISO standards (ISO 3166-1 for countries, ISO 639-1 for languages).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "country": {
+              "description": "Country code (e.g., 'US'). Must be exactly 2 characters.",
+              "type": "string",
+              "maxLength": 2,
+              "minLength": 2,
+              "pattern": "^[A-Z]{2}$",
+              "title": "Country"
+            },
+            "language": {
+              "description": "Language code (e.g., 'en'). Must be exactly 2 characters.",
+              "type": "string",
+              "maxLength": 2,
+              "minLength": 2,
+              "pattern": "^[a-z]{2}$",
+              "title": "Language"
+            }
+          },
+          "required": [
+            "country",
+            "language"
+          ],
+          "title": "Locale"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "$ref": "#/$defs/CreateMyProfileResponseData",
+          "description": "Dictionary containing the new member's profile data with all input fields plus a server-generated id."
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "title": "CreateMyProfileResponse"
+    }
+  },
+  {
+    "name": "create_organization",
+    "description": "Creates a new organization in the database. If a current_person_id is set, also creates an ACL entry granting that person administrator access to the new organization.",
+    "parameters_json_schema": {
+      "$defs": {
+        "CreateOrganizationRequestOrganizationData": {
+          "description": "Request model for creating a new organization.\n\nInherits vanityName, name (LocalizedField), primaryOrganizationType,\nand vanityName validation from BaseOrganizationInput.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "vanityName": {
+              "description": "Organization's vanity name (e.g., 'global-tech'). Must be lowercase, 3-100 characters, can contain letters, numbers, hyphens, and underscores.",
+              "type": "string",
+              "title": "Vanityname"
+            },
+            "name": {
+              "$ref": "#/$defs/LocalizedOrganizationName",
+              "description": "Localized organization name"
+            },
+            "primaryOrganizationType": {
+              "$ref": "#/$defs/OrganizationType",
+              "description": "Type of organization."
+            }
+          },
+          "required": [
+            "vanityName",
+            "name",
+            "primaryOrganizationType"
+          ],
+          "title": "CreateOrganizationRequestOrganizationData"
+        },
+        "Locale": {
+          "description": "Represents a locale configuration with country and language codes.\n\nUsed throughout Linkedup's API to specify localization preferences following\nISO standards (ISO 3166-1 for countries, ISO 639-1 for languages).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "country": {
+              "description": "Country code (e.g., 'US'). Must be exactly 2 characters.",
+              "type": "string",
+              "maxLength": 2,
+              "minLength": 2,
+              "pattern": "^[A-Z]{2}$",
+              "title": "Country"
+            },
+            "language": {
+              "description": "Language code (e.g., 'en'). Must be exactly 2 characters.",
+              "type": "string",
+              "maxLength": 2,
+              "minLength": 2,
+              "pattern": "^[a-z]{2}$",
+              "title": "Language"
+            }
+          },
+          "required": [
+            "country",
+            "language"
+          ],
+          "title": "Locale"
+        },
+        "LocalizedOrganizationName": {
+          "description": "LocalizedField subclass for organization names with per-value description.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "localized": {
+              "description": "Dictionary mapping locale codes to localized names. Keys are locale codes in format '<language>_<COUNTRY>' (e.g., 'en_US', 'fr_FR', 'de_DE', 'ja_JP'). Values are the corresponding localized names.",
+              "type": "object",
+              "additionalProperties": {
+                "description": "Localized organization name for the given locale",
+                "type": "string"
+              },
+              "title": "Localized"
+            },
+            "preferredLocale": {
+              "$ref": "#/$defs/Locale",
+              "description": "Dictionary specifying the default locale for this content"
+            }
+          },
+          "required": [
+            "localized",
+            "preferredLocale"
+          ],
+          "title": "LocalizedOrganizationName"
+        },
+        "OrganizationType": {
+          "description": "Valid organization types on Linkedup.\n\nOrganizations can be either companies or educational institutions.",
+          "type": "string",
+          "enum": [
+            "COMPANY",
+            "SCHOOL"
+          ],
+          "title": "OrganizationType"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "organization_data": {
+          "$ref": "#/$defs/CreateOrganizationRequestOrganizationData",
+          "description": "Dictionary required to create a new organization, including its public name, type, and localization settings:"
+        }
+      },
+      "required": [
+        "organization_data"
+      ],
+      "title": "CreateOrganizationRequest",
+      "type": "object"
+    },
+    "response_json_schema": {
+      "$defs": {
+        "CreateOrganizationResponseData": {
+          "description": "Response model for the organization data returned after creation.\n\nInherits all fields from BaseOrganization with consistent types.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "vanityName": {
+              "description": "Organization's vanity name (e.g., 'global-tech'). Must be lowercase, 3-100 characters, can contain letters, numbers, hyphens, and underscores.",
+              "type": "string",
+              "title": "Vanityname"
+            },
+            "name": {
+              "$ref": "#/$defs/LocalizedOrganizationName",
+              "description": "Localized organization name"
+            },
+            "primaryOrganizationType": {
+              "$ref": "#/$defs/OrganizationType",
+              "description": "Type of organization."
+            },
+            "id": {
+              "description": "Unique numeric identifier for the organization. Used in organization URNs (e.g., 'urn:li:organization:{id}').",
+              "type": "integer",
+              "title": "Id"
+            }
+          },
+          "required": [
+            "vanityName",
+            "name",
+            "primaryOrganizationType",
+            "id"
+          ],
+          "title": "CreateOrganizationResponseData"
+        },
+        "Locale": {
+          "description": "Represents a locale configuration with country and language codes.\n\nUsed throughout Linkedup's API to specify localization preferences following\nISO standards (ISO 3166-1 for countries, ISO 639-1 for languages).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "country": {
+              "description": "Country code (e.g., 'US'). Must be exactly 2 characters.",
+              "type": "string",
+              "maxLength": 2,
+              "minLength": 2,
+              "pattern": "^[A-Z]{2}$",
+              "title": "Country"
+            },
+            "language": {
+              "description": "Language code (e.g., 'en'). Must be exactly 2 characters.",
+              "type": "string",
+              "maxLength": 2,
+              "minLength": 2,
+              "pattern": "^[a-z]{2}$",
+              "title": "Language"
+            }
+          },
+          "required": [
+            "country",
+            "language"
+          ],
+          "title": "Locale"
+        },
+        "LocalizedOrganizationName": {
+          "description": "LocalizedField subclass for organization names with per-value description.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "localized": {
+              "description": "Dictionary mapping locale codes to localized names. Keys are locale codes in format '<language>_<COUNTRY>' (e.g., 'en_US', 'fr_FR', 'de_DE', 'ja_JP'). Values are the corresponding localized names.",
+              "type": "object",
+              "additionalProperties": {
+                "description": "Localized organization name for the given locale",
+                "type": "string"
+              },
+              "title": "Localized"
+            },
+            "preferredLocale": {
+              "$ref": "#/$defs/Locale",
+              "description": "Dictionary specifying the default locale for this content"
+            }
+          },
+          "required": [
+            "localized",
+            "preferredLocale"
+          ],
+          "title": "LocalizedOrganizationName"
+        },
+        "OrganizationType": {
+          "description": "Valid organization types on Linkedup.\n\nOrganizations can be either companies or educational institutions.",
+          "type": "string",
+          "enum": [
+            "COMPANY",
+            "SCHOOL"
+          ],
+          "title": "OrganizationType"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "$ref": "#/$defs/CreateOrganizationResponseData",
+          "description": "Dictionary of created organization."
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "title": "CreateOrganizationResponse",
+      "type": "object"
+    }
+  },
+  {
+    "name": "create_organization_acl",
+    "description": "Creates a new organization ACL record in the database.",
+    "parameters_json_schema": {
+      "description": "Request wrapper model for creating organization ACL.",
+      "type": "object",
+      "$defs": {
+        "CreateOrganizationAclRequestAclData": {
+          "description": "Request model for creating organization ACL records.\n\nInherits core ACL fields and validators from BaseOrganizationAclData.\nOverrides state to restrict to non-terminal states (ACTIVE, REQUESTED) with default ACTIVE.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "roleAssignee": {
+              "description": "URN of the person to assign the role to (e.g., 'urn:li:person:1'). Must match pattern: ^urn:li:person:\\d+$",
+              "type": "string",
+              "maxLength": 255,
+              "minLength": 1,
+              "title": "Roleassignee"
+            },
+            "role": {
+              "$ref": "#/$defs/OrganizationRole",
+              "description": "Role to assign to the person. Must be one of: 'ADMINISTRATOR', 'DIRECT_SPONSORED_CONTENT_POSTER', 'RECRUITING_POSTER', 'LEAD_CAPTURE_ADMINISTRATOR', 'LEAD_GEN_FORMS_MANAGER', 'ANALYST', 'CURATOR', 'CONTENT_ADMINISTRATOR', 'EDITOR', 'VIEWER'."
+            },
+            "organization": {
+              "description": "URN of the organization (e.g., 'urn:li:organization:1'). Must match pattern: ^urn:li:organization:\\d+$",
+              "type": "string",
+              "maxLength": 255,
+              "minLength": 1,
+              "title": "Organization"
+            },
+            "state": {
+              "description": "Initial state of the ACL. Must be one of: 'ACTIVE', 'REQUESTED'. Defaults to 'ACTIVE' if not provided. Terminal states ('REJECTED', 'REVOKED') are not allowed on creation; use update_organization_acl to set terminal states.",
+              "type": "string",
+              "default": "ACTIVE",
+              "enum": [
+                "ACTIVE",
+                "REQUESTED"
+              ],
+              "title": "State"
+            }
+          },
+          "required": [
+            "roleAssignee",
+            "role",
+            "organization"
+          ],
+          "title": "CreateOrganizationAclRequestAclData"
+        },
+        "OrganizationRole": {
+          "description": "Valid roles that can be assigned to members within organizations.\n\nThese roles determine what actions a member can perform on behalf of the organization,\nsuch as posting content, managing ads, recruiting, or administering the organization page.",
+          "type": "string",
+          "enum": [
+            "ADMINISTRATOR",
+            "DIRECT_SPONSORED_CONTENT_POSTER",
+            "RECRUITING_POSTER",
+            "LEAD_CAPTURE_ADMINISTRATOR",
+            "LEAD_GEN_FORMS_MANAGER",
+            "ANALYST",
+            "CURATOR",
+            "CONTENT_ADMINISTRATOR",
+            "EDITOR",
+            "VIEWER"
+          ],
+          "title": "OrganizationRole"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "acl_data": {
+          "$ref": "#/$defs/CreateOrganizationAclRequestAclData",
+          "description": "Dictionary for the new organization ACL record"
+        }
+      },
+      "required": [
+        "acl_data"
+      ],
+      "title": "CreateOrganizationAclRequest"
+    },
+    "response_json_schema": {
+      "description": "Response model for creating organization ACL.",
+      "type": "object",
+      "$defs": {
+        "AclState": {
+          "description": "Valid states for Access Control List (ACL) entries.\n\nThese states track the lifecycle of permission requests and assignments within organizations.",
+          "type": "string",
+          "enum": [
+            "ACTIVE",
+            "REQUESTED",
+            "REJECTED",
+            "REVOKED"
+          ],
+          "title": "AclState"
+        },
+        "CreateOrganizationAclResponseData": {
+          "description": "Response data model for created organization ACL record.\n\nInherits core ACL fields from BaseOrganizationAclData and adds the ACL identifier.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "roleAssignee": {
+              "description": "URN of the person assigned the role (e.g., 'urn:li:person:1'). Must match pattern: ^urn:li:person:\\d+$",
+              "type": "string",
+              "maxLength": 255,
+              "minLength": 1,
+              "title": "Roleassignee"
+            },
+            "role": {
+              "$ref": "#/$defs/OrganizationRole",
+              "description": "Role assigned to the person. Must be one of: 'ADMINISTRATOR', 'DIRECT_SPONSORED_CONTENT_POSTER', 'RECRUITING_POSTER', 'LEAD_CAPTURE_ADMINISTRATOR', 'LEAD_GEN_FORMS_MANAGER', 'ANALYST', 'CURATOR', 'CONTENT_ADMINISTRATOR', 'EDITOR', 'VIEWER'."
+            },
+            "organization": {
+              "description": "URN of the organization (e.g., 'urn:li:organization:1'). Must match pattern: ^urn:li:organization:\\d+$",
+              "type": "string",
+              "maxLength": 255,
+              "minLength": 1,
+              "title": "Organization"
+            },
+            "state": {
+              "$ref": "#/$defs/AclState",
+              "description": "Current state of this permission. ACTIVE means the permission is in effect."
+            },
+            "aclId": {
+              "description": "Newly assigned unique identifier for the ACL record.",
+              "type": "string",
+              "title": "Aclid"
+            }
+          },
+          "required": [
+            "roleAssignee",
+            "role",
+            "organization",
+            "state",
+            "aclId"
+          ],
+          "title": "CreateOrganizationAclResponseData"
+        },
+        "OrganizationRole": {
+          "description": "Valid roles that can be assigned to members within organizations.\n\nThese roles determine what actions a member can perform on behalf of the organization,\nsuch as posting content, managing ads, recruiting, or administering the organization page.",
+          "type": "string",
+          "enum": [
+            "ADMINISTRATOR",
+            "DIRECT_SPONSORED_CONTENT_POSTER",
+            "RECRUITING_POSTER",
+            "LEAD_CAPTURE_ADMINISTRATOR",
+            "LEAD_GEN_FORMS_MANAGER",
+            "ANALYST",
+            "CURATOR",
+            "CONTENT_ADMINISTRATOR",
+            "EDITOR",
+            "VIEWER"
+          ],
+          "title": "OrganizationRole"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "$ref": "#/$defs/CreateOrganizationAclResponseData",
+          "description": "Dictionary representing the newly created ACL record."
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "title": "CreateOrganizationAclResponse"
+    }
+  },
+  {
+    "name": "create_post",
+    "description": "Creates a Linkedup UGC (User Generated Content) Post. This endpoint allows you to publish new UGC posts containing commentary, media content, optional call-to-action labels, and visibility restrictions. It supports both organic and ad-related content.",
+    "parameters_json_schema": {
+      "$defs": {
+        "CreatePostRequestPostData": {
+          "description": "Request model for creating a post.\n\nInherits common post fields from BasePostData. Overrides commentary,\nlifecycleState, and visibility to be required. Adds request-specific\ndistribution and reshareContext types.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "author": {
+              "description": "URN of the post author. Must be either a person URN (e.g., 'urn:li:person:123') or organization URN (e.g., 'urn:li:organization:456').",
+              "type": "string",
+              "title": "Author"
+            },
+            "commentary": {
+              "description": "User-generated commentary text for the post.",
+              "type": "string",
+              "title": "Commentary"
+            },
+            "visibility": {
+              "$ref": "#/$defs/PostVisibility",
+              "description": "Member network visibility. One of: 'CONNECTIONS', 'PUBLIC', 'LOGGED_IN', 'CONTAINER'"
+            },
+            "content": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PostContent"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Media content details."
+            },
+            "lifecycleState": {
+              "description": "Content lifecycle state. Must be PUBLISHED for creation. One of: 'DRAFT', 'PUBLISHED', 'PUBLISH_REQUESTED', 'PUBLISH_FAILED'",
+              "type": "string",
+              "title": "Lifecyclestate"
+            },
+            "adContext": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PostAdContext"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Advertising metadata for ads or viral tracking"
+            },
+            "container": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Uniform Resource Name of the container entity holding the post",
+              "title": "Container"
+            },
+            "contentLandingPage": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "URL opened when the member clicks on the content. Required if adContext.objective is 'WEBSITE_VISIT'.",
+              "title": "Contentlandingpage"
+            },
+            "contentCallToActionLabel": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "APPLY",
+                    "ATTEND",
+                    "BUY_NOW",
+                    "DOWNLOAD",
+                    "JOIN",
+                    "LEARN_MORE",
+                    "REGISTER",
+                    "REQUEST_DEMO",
+                    "SEE_MORE",
+                    "SHOP_NOW",
+                    "SIGN_UP",
+                    "SUBSCRIBE",
+                    "VIEW_QUOTE"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Call-to-action label",
+              "title": "Contentcalltoactionlabel"
+            },
+            "isReshareDisabledByAuthor": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": false,
+              "description": "If True, disables resharing of the post. Default is False.",
+              "title": "Isresharedisabledbyauthor"
+            },
+            "lifecycleStateInfo": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PostLifecycleStateInfo"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Additional lifecycle context"
+            },
+            "publishedAt": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Epoch timestamp when the content was published",
+              "title": "Publishedat"
+            },
+            "distribution": {
+              "$ref": "#/$defs/PostDistribution",
+              "description": "Distribution settings, required."
+            },
+            "reshareContext": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PostReshareContextInput"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Context information for re-shares."
+            }
+          },
+          "required": [
+            "author",
+            "commentary",
+            "visibility",
+            "lifecycleState",
+            "distribution"
+          ],
+          "title": "CreatePostRequestPostData"
+        },
+        "PostAdContext": {
+          "description": "Advertising metadata for post requests and responses.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "dscAdAccount": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Sponsored Account URN for the Direct Sponsored Content (DSC) ad account. Required when isDsc is true; optional otherwise.",
+              "title": "Dscadaccount"
+            },
+            "dscAdType": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "CAROUSEL",
+                    "EVENT",
+                    "JOB_POSTING",
+                    "NATIVE_DOCUMENT",
+                    "STANDARD",
+                    "VIDEO"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Type of the DSC. Required when isDsc is true; optional otherwise. One of: 'VIDEO', 'STANDARD', 'CAROUSEL', 'JOB_POSTING', 'NATIVE_DOCUMENT', 'EVENT'",
+              "title": "Dscadtype"
+            },
+            "dscName": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Plain text name of the DSC post.",
+              "title": "Dscname"
+            },
+            "dscStatus": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "ACTIVE",
+                    "ARCHIVED"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Status of the DSC advertising content. Required when isDsc is true; optional otherwise. One of: 'ACTIVE', 'ARCHIVED'",
+              "title": "Dscstatus"
+            },
+            "isDsc": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Whether this post is Direct Sponsored Content (DSC), created for sponsorship.",
+              "title": "Isdsc"
+            },
+            "objective": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Campaign objective (e.g., 'WEBSITE_VISIT'). When set to 'WEBSITE_VISIT', contentLandingPage is required.",
+              "title": "Objective"
+            }
+          },
+          "title": "PostAdContext"
+        },
+        "PostContent": {
+          "description": "Content field that can contain various types of media.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "media": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PostContentMedia"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Embedded media"
+            },
+            "poll": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PostContentPoll"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Poll content"
+            },
+            "multiImage": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PostContentMultiImage"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Multi-image post"
+            },
+            "article": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PostContentArticle"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Article content"
+            },
+            "carousel": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PostContentCarousel"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Carousel content"
+            },
+            "celebration": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PostContentCelebration"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Celebration content"
+            },
+            "reference": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PostContentReference"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Reference content type (e.g., event, appreciation)."
+            }
+          },
+          "title": "PostContent"
+        },
+        "PostContentArticle": {
+          "description": "Article content within a post.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "description": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Description of the article",
+              "title": "Description"
+            },
+            "source": {
+              "description": "External article URL",
+              "type": "string",
+              "title": "Source"
+            },
+            "thumbnail": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "URN of the thumbnail image",
+              "title": "Thumbnail"
+            },
+            "thumbnailAltText": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Alt text for the custom thumbnail. If empty, there's none. The length must be less than 4,086 characters.",
+              "title": "Thumbnailalttext"
+            },
+            "title": {
+              "description": "Custom or saved title of the article",
+              "type": "string",
+              "title": "Title"
+            }
+          },
+          "required": [
+            "source",
+            "title"
+          ],
+          "title": "PostContentArticle"
+        },
+        "PostContentCarousel": {
+          "description": "Carousel content within a post.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "cards": {
+              "description": "Array of cards in the carousel",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/PostContentCarouselCard"
+              },
+              "title": "Cards"
+            }
+          },
+          "required": [
+            "cards"
+          ],
+          "title": "PostContentCarousel"
+        },
+        "PostContentCarouselCard": {
+          "description": "Card within carousel content.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "landingPage": {
+              "description": "URL to the landing page",
+              "type": "string",
+              "title": "Landingpage"
+            },
+            "media": {
+              "$ref": "#/$defs/PostContentMedia",
+              "description": "Media of the card"
+            }
+          },
+          "required": [
+            "landingPage",
+            "media"
+          ],
+          "title": "PostContentCarouselCard"
+        },
+        "PostContentCelebration": {
+          "description": "Celebration content within a post.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "recipient": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "List of recipient URNs (e.g., 'urn:li:person:1').",
+              "title": "Recipient"
+            },
+            "taggedEntities": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "List of URNs for entities tagged in the celebration.",
+              "title": "Taggedentities"
+            },
+            "type": {
+              "description": "The type of the celebration. One of: 'CELEBRATE_WELCOME', 'CELEBRATE_AWARD', 'CELEBRATE_ANNIVERSARY', 'CELEBRATE_EVENT', 'CELEBRATE_GRADUATION', 'CELEBRATE_JOB_CHANGE', 'CELEBRATE_KUDOS', 'CELEBRATE_LAUNCH', 'CELEBRATE_CAREER_BREAK', 'CELEBRATE_CERTIFICATE', 'CELEBRATE_EDUCATION', 'CELEBRATE_MILESTONE'",
+              "type": "string",
+              "title": "Type"
+            },
+            "text": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Text of the celebration",
+              "title": "Text"
+            },
+            "media": {
+              "$ref": "#/$defs/PostContentMedia",
+              "description": "Media of the celebration"
+            }
+          },
+          "required": [
+            "type",
+            "media"
+          ],
+          "title": "PostContentCelebration"
+        },
+        "PostContentMedia": {
+          "description": "Media content within a post.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "description": "URN of the media asset",
+              "type": "string",
+              "title": "Id"
+            },
+            "title": {
+              "description": "Title of the media",
+              "type": "string",
+              "title": "Title"
+            },
+            "altText": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Accessible text for the media",
+              "title": "Alttext"
+            }
+          },
+          "required": [
+            "id",
+            "title"
+          ],
+          "title": "PostContentMedia"
+        },
+        "PostContentMultiImage": {
+          "description": "Multi-image content within a post.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "images": {
+              "description": "Images of the multi-image post",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/PostContentMultiImageImage"
+              },
+              "title": "Images"
+            },
+            "altText": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Accessible text for the multi-image post",
+              "title": "Alttext"
+            }
+          },
+          "required": [
+            "images"
+          ],
+          "title": "PostContentMultiImage"
+        },
+        "PostContentMultiImageImage": {
+          "description": "Image within multi-image content.\n\nStructurally identical to PostContentMedia — inherits id, title, altText.\nKept as a named subclass for semantic clarity in multi-image contexts.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "description": "URN of the image asset",
+              "type": "string",
+              "title": "Id"
+            },
+            "title": {
+              "description": "Title of the image",
+              "type": "string",
+              "title": "Title"
+            },
+            "altText": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Accessible text for the image",
+              "title": "Alttext"
+            }
+          },
+          "required": [
+            "id",
+            "title"
+          ],
+          "title": "PostContentMultiImageImage"
+        },
+        "PostContentPoll": {
+          "description": "Poll content within a post.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "question": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Question of the poll",
+              "title": "Question"
+            },
+            "settings": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PostContentPollSettings"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Settings of the poll"
+            },
+            "options": {
+              "description": "Options of the poll",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/PostContentPollOption"
+              },
+              "title": "Options"
+            }
+          },
+          "required": [
+            "options"
+          ],
+          "title": "PostContentPoll"
+        },
+        "PostContentPollOption": {
+          "description": "Poll option within content.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "description": "Text of the option",
+              "type": "string",
+              "title": "Text"
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "title": "PostContentPollOption"
+        },
+        "PostContentPollSettings": {
+          "description": "Poll settings within content.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "voteSelectionType": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Type of vote selection",
+              "title": "Voteselectiontype"
+            },
+            "duration": {
+              "description": "Duration of the poll. One of: ONE_DAY, THREE_DAYS, SEVEN_DAYS, FOURTEEN_DAYS",
+              "type": "string",
+              "enum": [
+                "ONE_DAY",
+                "THREE_DAYS",
+                "SEVEN_DAYS",
+                "FOURTEEN_DAYS"
+              ],
+              "title": "Duration"
+            },
+            "isVoterVisibleToAuthor": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Whether the voter is visible to the author",
+              "title": "Isvotervisibletoauthor"
+            }
+          },
+          "required": [
+            "duration"
+          ],
+          "title": "PostContentPollSettings"
+        },
+        "PostContentReference": {
+          "description": "Reference content within a post.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "description": "URN of the reference, such as an event (e.g., 'urn:li:reference:123').",
+              "type": "string",
+              "title": "Id"
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "title": "PostContentReference"
+        },
+        "PostDistribution": {
+          "description": "Distribution settings for a Linkedup post.\n\nControls where and how a post is distributed across Linkedup's platform\nand third-party channels. Shared across DB and endpoint layers.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "feedDistribution": {
+              "description": "Where the post should be distributed. MAIN_FEED: user's main feed, NONE: no distribution",
+              "type": "string",
+              "enum": [
+                "MAIN_FEED",
+                "NONE"
+              ],
+              "title": "Feeddistribution"
+            },
+            "targetEntities": {
+              "anyOf": [
+                {
+                  "items": {
+                    "description": "Targeting entity in the format of {entityType: 'GEO_LOCATION' | 'INDUSTRY' | 'COMPANY' | 'PERSON', entityUrn: 'urn:li:geoLocation:1234567890' | 'urn:li:industry:1234567890' | 'urn:li:company:1234567890' | 'urn:li:person:1234567890'}",
+                    "type": "object",
+                    "additionalProperties": {
+                      "description": "Value of the targeting entity",
+                      "type": "array",
+                      "items": {
+                        "description": "Individual value in the targeting entity array",
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "List of targeting entities with dynamic keys mapping to arrays of URNs (e.g., [{'entity': ['urn:li:organization:123']}])",
+              "title": "Targetentities"
+            },
+            "thirdPartyDistributionChannels": {
+              "anyOf": [
+                {
+                  "items": {
+                    "description": "Third party distribution channel in the format of {channelType: 'FACEBOOK' | 'TWITTER' | 'PHOTOGRAM' | 'CLIPTOK' | 'YOUTUBE' | 'LINKEDUP', channelUrn: 'urn:li:thirdPartyDistributionChannel:1234567890'}",
+                    "type": "object",
+                    "additionalProperties": {
+                      "anyOf": [
+                        {
+                          "description": "Boolean value",
+                          "type": "boolean"
+                        },
+                        {
+                          "description": "Integer value",
+                          "type": "integer"
+                        },
+                        {
+                          "description": "String value",
+                          "type": "string"
+                        }
+                      ],
+                      "description": "Value of the third party distribution channel"
+                    }
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "List of third-party distribution channels with dynamic key-value pairs (e.g., [{'channelType': 'FACEBOOK', 'channelUrn': '...'}])",
+              "title": "Thirdpartydistributionchannels"
+            }
+          },
+          "required": [
+            "feedDistribution"
+          ],
+          "title": "PostDistribution"
+        },
+        "PostLifecycleStateInfo": {
+          "description": "Additional lifecycle context for post response.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "contentStatus": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Status of the content",
+              "title": "Contentstatus"
+            },
+            "isEditedByAuthor": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Whether the content was edited by the author",
+              "title": "Iseditedbyauthor"
+            },
+            "reviewStatus": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Review status of the post",
+              "title": "Reviewstatus"
+            }
+          },
+          "title": "PostLifecycleStateInfo"
+        },
+        "PostReshareContextInput": {
+          "description": "Context information for re-shares in requests (root is server-computed).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "parent": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Uniform Resource Name of the direct parent post.",
+              "title": "Parent"
+            }
+          },
+          "title": "PostReshareContextInput"
+        },
+        "PostVisibility": {
+          "description": "Valid visibility options for Linkedup posts.\n\nControls who can see the post on Linkedup's platform.",
+          "type": "string",
+          "enum": [
+            "PUBLIC",
+            "CONNECTIONS",
+            "LOGGED_IN",
+            "CONTAINER"
+          ],
+          "title": "PostVisibility"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "post_data": {
+          "$ref": "#/$defs/CreatePostRequestPostData",
+          "description": "Dictionary containing UGC (User Generated Content) post fields."
+        }
+      },
+      "required": [
+        "post_data"
+      ],
+      "title": "CreatePostRequest",
+      "type": "object"
+    },
+    "response_json_schema": {
+      "description": "Response model for create_post function.\n\nInherits 12 common post fields from BasePostData. Adds id, createdAt,\nlastModifiedAt, and response-specific distribution/reshareContext types.",
+      "type": "object",
+      "$defs": {
+        "PostAdContext": {
+          "description": "Advertising metadata for post requests and responses.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "dscAdAccount": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Sponsored Account URN for the Direct Sponsored Content (DSC) ad account. Required when isDsc is true; optional otherwise.",
+              "title": "Dscadaccount"
+            },
+            "dscAdType": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "CAROUSEL",
+                    "EVENT",
+                    "JOB_POSTING",
+                    "NATIVE_DOCUMENT",
+                    "STANDARD",
+                    "VIDEO"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Type of the DSC. Required when isDsc is true; optional otherwise. One of: 'VIDEO', 'STANDARD', 'CAROUSEL', 'JOB_POSTING', 'NATIVE_DOCUMENT', 'EVENT'",
+              "title": "Dscadtype"
+            },
+            "dscName": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Plain text name of the DSC post.",
+              "title": "Dscname"
+            },
+            "dscStatus": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "ACTIVE",
+                    "ARCHIVED"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Status of the DSC advertising content. Required when isDsc is true; optional otherwise. One of: 'ACTIVE', 'ARCHIVED'",
+              "title": "Dscstatus"
+            },
+            "isDsc": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Whether this post is Direct Sponsored Content (DSC), created for sponsorship.",
+              "title": "Isdsc"
+            },
+            "objective": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Campaign objective (e.g., 'WEBSITE_VISIT'). When set to 'WEBSITE_VISIT', contentLandingPage is required.",
+              "title": "Objective"
+            }
+          },
+          "title": "PostAdContext"
+        },
+        "PostContent": {
+          "description": "Content field that can contain various types of media.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "media": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PostContentMedia"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Embedded media"
+            },
+            "poll": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PostContentPoll"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Poll content"
+            },
+            "multiImage": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PostContentMultiImage"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Multi-image post"
+            },
+            "article": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PostContentArticle"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Article content"
+            },
+            "carousel": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PostContentCarousel"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Carousel content"
+            },
+            "celebration": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PostContentCelebration"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Celebration content"
+            },
+            "reference": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PostContentReference"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Reference content type (e.g., event, appreciation)."
+            }
+          },
+          "title": "PostContent"
+        },
+        "PostContentArticle": {
+          "description": "Article content within a post.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "description": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Description of the article",
+              "title": "Description"
+            },
+            "source": {
+              "description": "External article URL",
+              "type": "string",
+              "title": "Source"
+            },
+            "thumbnail": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "URN of the thumbnail image",
+              "title": "Thumbnail"
+            },
+            "thumbnailAltText": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Alt text for the custom thumbnail. If empty, there's none. The length must be less than 4,086 characters.",
+              "title": "Thumbnailalttext"
+            },
+            "title": {
+              "description": "Custom or saved title of the article",
+              "type": "string",
+              "title": "Title"
+            }
+          },
+          "required": [
+            "source",
+            "title"
+          ],
+          "title": "PostContentArticle"
+        },
+        "PostContentCarousel": {
+          "description": "Carousel content within a post.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "cards": {
+              "description": "Array of cards in the carousel",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/PostContentCarouselCard"
+              },
+              "title": "Cards"
+            }
+          },
+          "required": [
+            "cards"
+          ],
+          "title": "PostContentCarousel"
+        },
+        "PostContentCarouselCard": {
+          "description": "Card within carousel content.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "landingPage": {
+              "description": "URL to the landing page",
+              "type": "string",
+              "title": "Landingpage"
+            },
+            "media": {
+              "$ref": "#/$defs/PostContentMedia",
+              "description": "Media of the card"
+            }
+          },
+          "required": [
+            "landingPage",
+            "media"
+          ],
+          "title": "PostContentCarouselCard"
+        },
+        "PostContentCelebration": {
+          "description": "Celebration content within a post.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "recipient": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "List of recipient URNs (e.g., 'urn:li:person:1').",
+              "title": "Recipient"
+            },
+            "taggedEntities": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "List of URNs for entities tagged in the celebration.",
+              "title": "Taggedentities"
+            },
+            "type": {
+              "description": "The type of the celebration. One of: 'CELEBRATE_WELCOME', 'CELEBRATE_AWARD', 'CELEBRATE_ANNIVERSARY', 'CELEBRATE_EVENT', 'CELEBRATE_GRADUATION', 'CELEBRATE_JOB_CHANGE', 'CELEBRATE_KUDOS', 'CELEBRATE_LAUNCH', 'CELEBRATE_CAREER_BREAK', 'CELEBRATE_CERTIFICATE', 'CELEBRATE_EDUCATION', 'CELEBRATE_MILESTONE'",
+              "type": "string",
+              "title": "Type"
+            },
+            "text": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Text of the celebration",
+              "title": "Text"
+            },
+            "media": {
+              "$ref": "#/$defs/PostContentMedia",
+              "description": "Media of the celebration"
+            }
+          },
+          "required": [
+            "type",
+            "media"
+          ],
+          "title": "PostContentCelebration"
+        },
+        "PostContentMedia": {
+          "description": "Media content within a post.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "description": "URN of the media asset",
+              "type": "string",
+              "title": "Id"
+            },
+            "title": {
+              "description": "Title of the media",
+              "type": "string",
+              "title": "Title"
+            },
+            "altText": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Accessible text for the media",
+              "title": "Alttext"
+            }
+          },
+          "required": [
+            "id",
+            "title"
+          ],
+          "title": "PostContentMedia"
+        },
+        "PostContentMultiImage": {
+          "description": "Multi-image content within a post.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "images": {
+              "description": "Images of the multi-image post",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/PostContentMultiImageImage"
+              },
+              "title": "Images"
+            },
+            "altText": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Accessible text for the multi-image post",
+              "title": "Alttext"
+            }
+          },
+          "required": [
+            "images"
+          ],
+          "title": "PostContentMultiImage"
+        },
+        "PostContentMultiImageImage": {
+          "description": "Image within multi-image content.\n\nStructurally identical to PostContentMedia — inherits id, title, altText.\nKept as a named subclass for semantic clarity in multi-image contexts.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "description": "URN of the image asset",
+              "type": "string",
+              "title": "Id"
+            },
+            "title": {
+              "description": "Title of the image",
+              "type": "string",
+              "title": "Title"
+            },
+            "altText": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Accessible text for the image",
+              "title": "Alttext"
+            }
+          },
+          "required": [
+            "id",
+            "title"
+          ],
+          "title": "PostContentMultiImageImage"
+        },
+        "PostContentPoll": {
+          "description": "Poll content within a post.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "question": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Question of the poll",
+              "title": "Question"
+            },
+            "settings": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PostContentPollSettings"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Settings of the poll"
+            },
+            "options": {
+              "description": "Options of the poll",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/PostContentPollOption"
+              },
+              "title": "Options"
+            }
+          },
+          "required": [
+            "options"
+          ],
+          "title": "PostContentPoll"
+        },
+        "PostContentPollOption": {
+          "description": "Poll option within content.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "description": "Text of the option",
+              "type": "string",
+              "title": "Text"
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "title": "PostContentPollOption"
+        },
+        "PostContentPollSettings": {
+          "description": "Poll settings within content.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "voteSelectionType": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Type of vote selection",
+              "title": "Voteselectiontype"
+            },
+            "duration": {
+              "description": "Duration of the poll. One of: ONE_DAY, THREE_DAYS, SEVEN_DAYS, FOURTEEN_DAYS",
+              "type": "string",
+              "enum": [
+                "ONE_DAY",
+                "THREE_DAYS",
+                "SEVEN_DAYS",
+                "FOURTEEN_DAYS"
+              ],
+              "title": "Duration"
+            },
+            "isVoterVisibleToAuthor": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Whether the voter is visible to the author",
+              "title": "Isvotervisibletoauthor"
+            }
+          },
+          "required": [
+            "duration"
+          ],
+          "title": "PostContentPollSettings"
+        },
+        "PostContentReference": {
+          "description": "Reference content within a post.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "description": "URN of the reference, such as an event (e.g., 'urn:li:reference:123').",
+              "type": "string",
+              "title": "Id"
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "title": "PostContentReference"
+        },
+        "PostDistribution": {
+          "description": "Distribution settings for a Linkedup post.\n\nControls where and how a post is distributed across Linkedup's platform\nand third-party channels. Shared across DB and endpoint layers.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "feedDistribution": {
+              "description": "Where the post should be distributed. MAIN_FEED: user's main feed, NONE: no distribution",
+              "type": "string",
+              "enum": [
+                "MAIN_FEED",
+                "NONE"
+              ],
+              "title": "Feeddistribution"
+            },
+            "targetEntities": {
+              "anyOf": [
+                {
+                  "items": {
+                    "description": "Targeting entity in the format of {entityType: 'GEO_LOCATION' | 'INDUSTRY' | 'COMPANY' | 'PERSON', entityUrn: 'urn:li:geoLocation:1234567890' | 'urn:li:industry:1234567890' | 'urn:li:company:1234567890' | 'urn:li:person:1234567890'}",
+                    "type": "object",
+                    "additionalProperties": {
+                      "description": "Value of the targeting entity",
+                      "type": "array",
+                      "items": {
+                        "description": "Individual value in the targeting entity array",
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "List of targeting entities with dynamic keys mapping to arrays of URNs (e.g., [{'entity': ['urn:li:organization:123']}])",
+              "title": "Targetentities"
+            },
+            "thirdPartyDistributionChannels": {
+              "anyOf": [
+                {
+                  "items": {
+                    "description": "Third party distribution channel in the format of {channelType: 'FACEBOOK' | 'TWITTER' | 'PHOTOGRAM' | 'CLIPTOK' | 'YOUTUBE' | 'LINKEDUP', channelUrn: 'urn:li:thirdPartyDistributionChannel:1234567890'}",
+                    "type": "object",
+                    "additionalProperties": {
+                      "anyOf": [
+                        {
+                          "description": "Boolean value",
+                          "type": "boolean"
+                        },
+                        {
+                          "description": "Integer value",
+                          "type": "integer"
+                        },
+                        {
+                          "description": "String value",
+                          "type": "string"
+                        }
+                      ],
+                      "description": "Value of the third party distribution channel"
+                    }
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "List of third-party distribution channels with dynamic key-value pairs (e.g., [{'channelType': 'FACEBOOK', 'channelUrn': '...'}])",
+              "title": "Thirdpartydistributionchannels"
+            }
+          },
+          "required": [
+            "feedDistribution"
+          ],
+          "title": "PostDistribution"
+        },
+        "PostLifecycleStateInfo": {
+          "description": "Additional lifecycle context for post response.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "contentStatus": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Status of the content",
+              "title": "Contentstatus"
+            },
+            "isEditedByAuthor": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Whether the content was edited by the author",
+              "title": "Iseditedbyauthor"
+            },
+            "reviewStatus": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Review status of the post",
+              "title": "Reviewstatus"
+            }
+          },
+          "title": "PostLifecycleStateInfo"
+        },
+        "PostReshareContext": {
+          "description": "Context information for re-shares in responses.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "parent": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "URN of the direct parent post",
+              "title": "Parent"
+            },
+            "root": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "URN of the top-level ancestor post (read-only)",
+              "title": "Root"
+            }
+          },
+          "title": "PostReshareContext"
+        },
+        "PostVisibility": {
+          "description": "Valid visibility options for Linkedup posts.\n\nControls who can see the post on Linkedup's platform.",
+          "type": "string",
+          "enum": [
+            "PUBLIC",
+            "CONNECTIONS",
+            "LOGGED_IN",
+            "CONTAINER"
+          ],
+          "title": "PostVisibility"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "author": {
+          "description": "URN of the post author. Must be either a person URN (e.g., 'urn:li:person:123') or organization URN (e.g., 'urn:li:organization:456').",
+          "type": "string",
+          "title": "Author"
+        },
+        "commentary": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Post commentary text",
+          "title": "Commentary"
+        },
+        "visibility": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PostVisibility"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Visibility setting of the post"
+        },
+        "content": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PostContent"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Media content details."
+        },
+        "lifecycleState": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Current lifecycle state",
+          "title": "Lifecyclestate"
+        },
+        "adContext": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PostAdContext"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Advertising metadata for ads or viral tracking"
+        },
+        "container": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Uniform Resource Name of the container entity holding the post",
+          "title": "Container"
+        },
+        "contentLandingPage": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "URL opened when the member clicks on the content. Required if adContext.objective is 'WEBSITE_VISIT'.",
+          "title": "Contentlandingpage"
+        },
+        "contentCallToActionLabel": {
+          "anyOf": [
+            {
+              "enum": [
+                "APPLY",
+                "ATTEND",
+                "BUY_NOW",
+                "DOWNLOAD",
+                "JOIN",
+                "LEARN_MORE",
+                "REGISTER",
+                "REQUEST_DEMO",
+                "SEE_MORE",
+                "SHOP_NOW",
+                "SIGN_UP",
+                "SUBSCRIBE",
+                "VIEW_QUOTE"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Call-to-action label",
+          "title": "Contentcalltoactionlabel"
+        },
+        "isReshareDisabledByAuthor": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Whether resharing is disabled for this post",
+          "title": "Isresharedisabledbyauthor"
+        },
+        "lifecycleStateInfo": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PostLifecycleStateInfo"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Additional lifecycle context"
+        },
+        "publishedAt": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Epoch timestamp when the content was published",
+          "title": "Publishedat"
+        },
+        "id": {
+          "description": "UGC Post URN or share URN uniquely identifying this post (e.g., 'urn:li:share:789'). Use this ID for subsequent update/delete operations.",
+          "type": "string",
+          "title": "Id"
+        },
+        "createdAt": {
+          "description": "Epoch timestamp (milliseconds) of when this post was created in the system",
+          "type": "integer",
+          "title": "Createdat"
+        },
+        "lastModifiedAt": {
+          "description": "Epoch timestamp (milliseconds) of the last modification to this post",
+          "type": "integer",
+          "title": "Lastmodifiedat"
+        },
+        "distribution": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PostDistribution"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Distribution configuration for this post"
+        },
+        "reshareContext": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PostReshareContext"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Context information for re-shares"
+        }
+      },
+      "required": [
+        "author",
+        "id",
+        "createdAt",
+        "lastModifiedAt"
+      ],
+      "title": "CreatePostResponse"
+    }
+  },
+  {
+    "name": "delete_my_profile",
+    "description": "Deletes the authenticated member's profile from the database. Performs a cascade delete, also removing all posts and organization ACLs associated with the member.",
+    "parameters_json_schema": {
+      "description": "Request model for deleting the authenticated member's profile.\n\nThis endpoint takes no parameters, so this is an empty model used for validation\nto ensure no unexpected fields are passed.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {},
+      "title": "DeleteMyProfileRequest"
+    },
+    "response_json_schema": {
+      "description": "Response model for deleting the authenticated member's profile.\n\nContains the status message confirming successful deletion of the profile.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "description": "Success message confirming deletion of the authenticated member profile.",
+          "type": "string",
+          "title": "Status"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "DeleteMyProfileResponse"
+    }
+  },
+  {
+    "name": "delete_organization_acl",
+    "description": "Deletes an organization ACL record from the database. Requires the authenticated member to be either the role assignee on the ACL or an active ADMINISTRATOR on the same organization.",
+    "parameters_json_schema": {
+      "description": "Input model for deleting an organization ACL record.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "acl_id": {
+          "description": "Unique identifier of the ACL record to delete. Must be a non-empty string.",
+          "type": "string",
+          "minLength": 1,
+          "title": "Acl Id"
+        }
+      },
+      "required": [
+        "acl_id"
+      ],
+      "title": "DeleteOrganizationAclInput"
+    },
+    "response_json_schema": {
+      "description": "Output model for deleting an organization ACL record.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "description": "Success message confirming deletion of the ACL record.",
+          "type": "string",
+          "title": "Status"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "DeleteOrganizationAclOutput"
+    }
+  },
+  {
+    "name": "delete_organization_by_id",
+    "description": "Deletes an organization from the database by its ID. This performs a cascade delete, removing the organization, all posts authored by this organization, and all organization ACL entries associated with this organization.",
+    "parameters_json_schema": {
+      "description": "Request model for deleting an organization by its ID.\n\nValidates that the organization ID is a non-empty string.\nLeading and trailing whitespace will be automatically stripped.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "organization_id": {
+          "description": "Unique identifier of the organization to delete. Must be a non-empty string (whitespace-only strings are not allowed). Leading and trailing whitespace will be automatically stripped.",
+          "type": "string",
+          "minLength": 1,
+          "title": "Organization Id"
+        }
+      },
+      "required": [
+        "organization_id"
+      ],
+      "title": "DeleteOrganizationByIdRequest"
+    },
+    "response_json_schema": {
+      "description": "Response model for deleting an organization by its ID.\n\nReturns a status message confirming the deletion operation.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "description": "Success message confirming deletion of the organization.",
+          "type": "string",
+          "title": "Status"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "DeleteOrganizationByIdResponse"
+    }
+  },
+  {
+    "name": "delete_organization_by_vanity_name",
+    "description": "Deletes organization(s) from the database by vanity name. This performs a cascade delete, removing all organizations matching the vanity name along with all their associated posts and organization ACL entries.",
+    "parameters_json_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "query_field": {
+          "description": "Query parameter expected to be 'vanityName'.",
+          "type": "string",
+          "const": "vanityName",
+          "title": "Query Field"
+        },
+        "vanity_name": {
+          "description": "The organization's vanity name to delete. Must be a non-empty string (whitespace-only strings are not allowed).",
+          "type": "string",
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Vanity Name"
+        }
+      },
+      "required": [
+        "query_field",
+        "vanity_name"
+      ],
+      "title": "DeleteOrganizationByVanityNameRequest",
+      "type": "object"
+    },
+    "response_json_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "description": "Success message confirming deletion of organizations with the specified vanity name.",
+          "type": "string",
+          "title": "Status"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "DeleteOrganizationByVanityNameResponse",
+      "type": "object"
+    }
+  },
+  {
+    "name": "delete_post_by_id",
+    "description": "Deletes a post from the database. Also nullifies any reshareContext references to the deleted post in other posts. Requires the authenticated member to be the post's author (for person-authored posts) or an active ADMINISTRATOR on the owning organization (for organization-authored posts).",
+    "parameters_json_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "post_id": {
+          "description": "Unique identifier of the post to delete.",
+          "type": "string",
+          "title": "Post Id"
+        }
+      },
+      "required": [
+        "post_id"
+      ],
+      "title": "DeletePostByIdRequest",
+      "type": "object"
+    },
+    "response_json_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "description": "Success message confirming deletion of the post.",
+          "type": "string",
+          "title": "Status"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "DeletePostByIdResponse",
+      "type": "object"
+    }
+  },
+  {
+    "name": "find_posts_by_author",
+    "description": "Searches for and lists posts based on the provided author identifier. Use this to discover valid post IDs instead of guessing them. You can obtain your own author URN using get_my_profile.",
+    "parameters_json_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "author": {
+          "description": "The identifier of the author (e.g., \"urn:li:person:1\" or \"urn:li:organization:1\") used to filter posts.",
+          "type": "string",
+          "title": "Author"
+        },
+        "start": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 0,
+          "description": "Starting index for pagination. Must be a non-negative integer. Defaults to 0.",
+          "title": "Start"
+        },
+        "count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 10,
+          "description": "Maximum number of posts to return. Must be a non-negative integer. Defaults to 10.",
+          "title": "Count"
+        }
+      },
+      "required": [
+        "author"
+      ],
+      "title": "FindPostsByAuthorRequest",
+      "type": "object"
+    },
+    "response_json_schema": {
+      "$defs": {
+        "FindPostsByAuthorResponseDataItem": {
+          "description": "Response data item for posts found by author query.\n\nInherits author, commentary, visibility, and check_author_urn_format\nfrom BasePostInput. Adds the post identifier.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "author": {
+              "description": "URN of the post author. Must be either a person URN (e.g., 'urn:li:person:123') or organization URN (e.g., 'urn:li:organization:456').",
+              "type": "string",
+              "title": "Author"
+            },
+            "commentary": {
+              "description": "The text content of the post. This is what users will see as the post's message.",
+              "type": "string",
+              "title": "Commentary"
+            },
+            "visibility": {
+              "$ref": "#/$defs/PostVisibility",
+              "description": "Who can see this post. PUBLIC: anyone on Linkedup, CONNECTIONS: only your connections, LOGGED_IN: any logged-in Linkedup member, CONTAINER: restricted to a specific container entity."
+            },
+            "id": {
+              "description": "Post's unique identifier",
+              "type": "string",
+              "title": "Id"
+            }
+          },
+          "required": [
+            "author",
+            "commentary",
+            "visibility",
+            "id"
+          ],
+          "title": "FindPostsByAuthorResponseDataItem"
+        },
+        "PostVisibility": {
+          "description": "Valid visibility options for Linkedup posts.\n\nControls who can see the post on Linkedup's platform.",
+          "type": "string",
+          "enum": [
+            "PUBLIC",
+            "CONNECTIONS",
+            "LOGGED_IN",
+            "CONTAINER"
+          ],
+          "title": "PostVisibility"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "description": "List of posts authored by the specified author",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FindPostsByAuthorResponseDataItem"
+          },
+          "title": "Data"
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "title": "FindPostsByAuthorResponse",
+      "type": "object"
+    }
+  },
+  {
+    "name": "get_my_profile",
+    "description": "Retrieves the authenticated member's profile data from the database. Use this to discover your own person URN for self-assignment. Returns all profile fields by default, or a subset of fields when projection is specified.",
+    "parameters_json_schema": {
+      "description": "Request model for retrieving the authenticated member's profile.\n\nSupports optional field projection to control which fields are returned.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "projection": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Field projection syntax for controlling which fields to return. The projection string should consist of comma-separated field names and may optionally be enclosed in parentheses. Valid field names are: id, localizedFirstName, localizedLastName, vanityName, firstName, lastName. When not provided or empty, all fields are returned. Examples: 'id,localizedFirstName', '(id,vanityName)', 'firstName,lastName'.",
+          "title": "Projection"
+        }
+      },
+      "title": "GetMyProfileRequest"
+    },
+    "response_json_schema": {
+      "description": "Response model for get_my_profile.",
+      "type": "object",
+      "$defs": {
+        "GetMyProfileResponseData": {
+          "description": "Response data model for get_my_profile.\n\nInherits person fields from BasePerson but overrides all to Optional\nto support field projection. When no projection is specified, all fields\nare present.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "firstName": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/LocalizedFirstName"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Localized first name with mappings for different locales."
+            },
+            "lastName": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/LocalizedLastName"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Localized last name with mappings for different locales."
+            },
+            "localizedFirstName": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Member's first name in the preferred locale.",
+              "title": "Localizedfirstname"
+            },
+            "localizedLastName": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Member's last name in the preferred locale.",
+              "title": "Localizedlastname"
+            },
+            "vanityName": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "URL-friendly version of the member's name used in profile URLs.",
+              "title": "Vanityname"
+            },
+            "id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Unique identifier of the member. Used in person URNs (e.g., 'urn:li:person:{id}').",
+              "title": "Id"
+            }
+          },
+          "title": "GetMyProfileResponseData"
+        },
+        "Locale": {
+          "description": "Represents a locale configuration with country and language codes.\n\nUsed throughout Linkedup's API to specify localization preferences following\nISO standards (ISO 3166-1 for countries, ISO 639-1 for languages).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "country": {
+              "description": "Country code (e.g., 'US'). Must be exactly 2 characters.",
+              "type": "string",
+              "maxLength": 2,
+              "minLength": 2,
+              "pattern": "^[A-Z]{2}$",
+              "title": "Country"
+            },
+            "language": {
+              "description": "Language code (e.g., 'en'). Must be exactly 2 characters.",
+              "type": "string",
+              "maxLength": 2,
+              "minLength": 2,
+              "pattern": "^[a-z]{2}$",
+              "title": "Language"
+            }
+          },
+          "required": [
+            "country",
+            "language"
+          ],
+          "title": "Locale"
+        },
+        "LocalizedFirstName": {
+          "description": "LocalizedField subclass for person first names with per-value description.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "localized": {
+              "description": "Dictionary mapping locale codes to localized first names. Keys are locale codes in format '<language>_<COUNTRY>' (e.g., 'en_US', 'fr_FR', 'de_DE', 'ja_JP'). Values are the corresponding localized first names.",
+              "type": "object",
+              "additionalProperties": {
+                "description": "Localized first name for the given locale",
+                "type": "string"
+              },
+              "title": "Localized"
+            },
+            "preferredLocale": {
+              "$ref": "#/$defs/Locale",
+              "description": "Dictionary specifying the default locale for this content"
+            }
+          },
+          "required": [
+            "localized",
+            "preferredLocale"
+          ],
+          "title": "LocalizedFirstName"
+        },
+        "LocalizedLastName": {
+          "description": "LocalizedField subclass for person last names with per-value description.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "localized": {
+              "description": "Dictionary mapping locale codes to localized last names. Keys are locale codes in format '<language>_<COUNTRY>' (e.g., 'en_US', 'fr_FR', 'de_DE', 'ja_JP'). Values are the corresponding localized last names.",
+              "type": "object",
+              "additionalProperties": {
+                "description": "Localized last name for the given locale",
+                "type": "string"
+              },
+              "title": "Localized"
+            },
+            "preferredLocale": {
+              "$ref": "#/$defs/Locale",
+              "description": "Dictionary specifying the default locale for this content"
+            }
+          },
+          "required": [
+            "localized",
+            "preferredLocale"
+          ],
+          "title": "LocalizedLastName"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "$ref": "#/$defs/GetMyProfileResponseData",
+          "description": "Dictionary containing member profile data. Fields are included based on the projection parameter. All fields are optional to support field projection, but when no projection is specified, all fields (id, localizedFirstName, localizedLastName, vanityName, firstName, lastName) are present."
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "title": "GetMyProfileResponse"
+    }
+  },
+  {
+    "name": "get_organization_acls_by_role_assignee",
+    "description": "Retrieves ACL records by roleAssignee URN with optional field projection and pagination. Retrieve information about the roles and permissions that a specific Linkedup member (the \"role assignee\") has within one or more organizations on Linkedup",
+    "parameters_json_schema": {
+      "description": "Input model for retrieving organization ACL records by role assignee.\n\nInherits query_field, projection, start, count from BasePaginationInput.\nOverrides query_field to Literal['roleAssignee']. Adds role_assignee.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "query_field": {
+          "description": "Query parameter expected to be 'roleAssignee'.",
+          "type": "string",
+          "const": "roleAssignee",
+          "title": "Query Field"
+        },
+        "projection": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Field projection syntax for controlling which fields to return. Comma-separated field names, optionally enclosed in parentheses. Only these field names are accepted: aclId, organization, role, roleAssignee, state. Defaults to None (all fields returned).",
+          "title": "Projection"
+        },
+        "start": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 0,
+          "description": "Starting index for pagination. Defaults to 0.",
+          "title": "Start"
+        },
+        "count": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 10,
+          "description": "Number of items to return. Defaults to 10.",
+          "title": "Count"
+        },
+        "role_assignee": {
+          "description": "URN of the person whose ACL records are requested.",
+          "type": "string",
+          "title": "Role Assignee"
+        }
+      },
+      "required": [
+        "query_field",
+        "role_assignee"
+      ],
+      "title": "GetOrganizationAclsInput"
+    },
+    "response_json_schema": {
+      "description": "Output model for retrieving organization ACL records.",
+      "type": "object",
+      "$defs": {
+        "AclState": {
+          "description": "Valid states for Access Control List (ACL) entries.\n\nThese states track the lifecycle of permission requests and assignments within organizations.",
+          "type": "string",
+          "enum": [
+            "ACTIVE",
+            "REQUESTED",
+            "REJECTED",
+            "REVOKED"
+          ],
+          "title": "AclState"
+        },
+        "GetOrganizationAcl": {
+          "description": "Response model for organization ACL records.\n\nInherits core ACL fields from BaseOrganizationAclData but overrides all to\nOptional to support projection. Adds the aclId field.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "roleAssignee": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "URN of the person assigned the role (e.g., 'urn:li:person:123')",
+              "title": "Roleassignee"
+            },
+            "role": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/OrganizationRole"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "The role assigned to the person."
+            },
+            "organization": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "URN of the organization this permission applies to (e.g., 'urn:li:organization:456')",
+              "title": "Organization"
+            },
+            "state": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/AclState"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Current state of this permission."
+            },
+            "aclId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Unique identifier for this ACL record",
+              "title": "Aclid"
+            }
+          },
+          "title": "GetOrganizationAcl"
+        },
+        "OrganizationRole": {
+          "description": "Valid roles that can be assigned to members within organizations.\n\nThese roles determine what actions a member can perform on behalf of the organization,\nsuch as posting content, managing ads, recruiting, or administering the organization page.",
+          "type": "string",
+          "enum": [
+            "ADMINISTRATOR",
+            "DIRECT_SPONSORED_CONTENT_POSTER",
+            "RECRUITING_POSTER",
+            "LEAD_CAPTURE_ADMINISTRATOR",
+            "LEAD_GEN_FORMS_MANAGER",
+            "ANALYST",
+            "CURATOR",
+            "CONTENT_ADMINISTRATOR",
+            "EDITOR",
+            "VIEWER"
+          ],
+          "title": "OrganizationRole"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "description": "List of ACL record dictionaries with keys: aclId, roleAssignee, role, organization, state.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GetOrganizationAcl"
+          },
+          "title": "Data"
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "title": "GetOrganizationAclsOutput"
+    }
+  },
+  {
+    "name": "get_organizations_by_vanity_name",
+    "description": "Retrieves organization(s) by vanity name. Use this to discover organization URNs. Supports optional field projection and pagination.",
+    "parameters_json_schema": {
+      "description": "Request model for searching organizations by vanity name.\n\nInherits query_field, projection, start, count from BasePaginationInput.\nAdds vanity_name as the lookup value.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "query_field": {
+          "description": "Query parameter expected to be 'vanityName'.",
+          "type": "string",
+          "const": "vanityName",
+          "title": "Query Field"
+        },
+        "projection": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Field projection syntax for controlling which fields to return. Comma-separated field names, optionally enclosed in parentheses. Only these field names are accepted: id, name, primaryOrganizationType, vanityName. Defaults to None (all fields returned).",
+          "title": "Projection"
+        },
+        "start": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 0,
+          "description": "Starting index for pagination. Defaults to 0.",
+          "title": "Start"
+        },
+        "count": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 10,
+          "description": "Number of items to return. Defaults to 10. Max 100.",
+          "title": "Count"
+        },
+        "vanity_name": {
+          "description": "The organization's vanity name to search for.",
+          "type": "string",
+          "title": "Vanity Name"
+        }
+      },
+      "required": [
+        "query_field",
+        "vanity_name"
+      ],
+      "title": "GetOrganizationsByVanityNameRequest"
+    },
+    "response_json_schema": {
+      "$defs": {
+        "GetOrganizationsByVanityNameResponseDataItem": {
+          "description": "Response data item for organization lookup by vanity name.\n\nInherits organization fields from BaseOrganization but overrides all to Optional\nsince response data may contain partial results.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "vanityName": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Organization's vanity name (e.g., 'global-tech')",
+              "title": "Vanityname"
+            },
+            "name": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/LocalizedOrganizationName"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Localized organization name"
+            },
+            "primaryOrganizationType": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/OrganizationType"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Type of organization"
+            },
+            "id": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Organization's unique identifier",
+              "title": "Id"
+            }
+          },
+          "title": "GetOrganizationsByVanityNameResponseDataItem"
+        },
+        "Locale": {
+          "description": "Represents a locale configuration with country and language codes.\n\nUsed throughout Linkedup's API to specify localization preferences following\nISO standards (ISO 3166-1 for countries, ISO 639-1 for languages).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "country": {
+              "description": "Country code (e.g., 'US'). Must be exactly 2 characters.",
+              "type": "string",
+              "maxLength": 2,
+              "minLength": 2,
+              "pattern": "^[A-Z]{2}$",
+              "title": "Country"
+            },
+            "language": {
+              "description": "Language code (e.g., 'en'). Must be exactly 2 characters.",
+              "type": "string",
+              "maxLength": 2,
+              "minLength": 2,
+              "pattern": "^[a-z]{2}$",
+              "title": "Language"
+            }
+          },
+          "required": [
+            "country",
+            "language"
+          ],
+          "title": "Locale"
+        },
+        "LocalizedOrganizationName": {
+          "description": "LocalizedField subclass for organization names with per-value description.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "localized": {
+              "description": "Dictionary mapping locale codes to localized names. Keys are locale codes in format '<language>_<COUNTRY>' (e.g., 'en_US', 'fr_FR', 'de_DE', 'ja_JP'). Values are the corresponding localized names.",
+              "type": "object",
+              "additionalProperties": {
+                "description": "Localized organization name for the given locale",
+                "type": "string"
+              },
+              "title": "Localized"
+            },
+            "preferredLocale": {
+              "$ref": "#/$defs/Locale",
+              "description": "Dictionary specifying the default locale for this content"
+            }
+          },
+          "required": [
+            "localized",
+            "preferredLocale"
+          ],
+          "title": "LocalizedOrganizationName"
+        },
+        "OrganizationType": {
+          "description": "Valid organization types on Linkedup.\n\nOrganizations can be either companies or educational institutions.",
+          "type": "string",
+          "enum": [
+            "COMPANY",
+            "SCHOOL"
+          ],
+          "title": "OrganizationType"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "description": "List of organization data matching the search criteria",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GetOrganizationsByVanityNameResponseDataItem"
+          },
+          "title": "Data"
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "title": "GetOrganizationsByVanityNameResponse",
+      "type": "object"
+    }
+  },
+  {
+    "name": "get_post_by_id",
+    "description": "Retrieves a Linkedup UGC (User Generated Content) post by its identifier with optional field projection.",
+    "parameters_json_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "post_id": {
+          "description": "Unique identifier of the post to retrieve, as a numeric ID or UGC post URN.",
+          "type": "string",
+          "title": "Post Id"
+        },
+        "projection": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Field projection syntax to control which fields are returned. - Accepts a comma-separated list of fields (e.g., \"id,author,visibility\"). - Can optionally be enclosed in parentheses (e.g., \"(id,author)\"). - If omitted, all fields are returned. - Only these field names are accepted: 'id', 'author', 'commentary', 'visibility', 'createdAt', 'lastModifiedAt', 'likes', 'tags', 'meta'.",
+          "title": "Projection"
+        }
+      },
+      "required": [
+        "post_id"
+      ],
+      "title": "GetPostByIdRequest",
+      "type": "object"
+    },
+    "response_json_schema": {
+      "$defs": {
+        "GetPostByIdResponseData": {
+          "description": "Response data model for get_post_by_id with projection support.\n\nInherits author, commentary, visibility from BasePostInput but overrides\nall to Optional to support field projection. Adds response-specific fields\n(id, timestamps, likes, tags, meta).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "author": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "URN of the post author (e.g., 'urn:li:person:1').",
+              "title": "Author"
+            },
+            "commentary": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Post commentary text.",
+              "title": "Commentary"
+            },
+            "visibility": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PostVisibility"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "One of 'PUBLIC', 'CONNECTIONS', 'LOGGED_IN', 'CONTAINER'."
+            },
+            "id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Post's unique identifier.",
+              "title": "Id"
+            },
+            "createdAt": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Epoch timestamp of resource creation.",
+              "title": "Createdat"
+            },
+            "lastModifiedAt": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Epoch timestamp of last modification.",
+              "title": "Lastmodifiedat"
+            },
+            "likes": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Number of likes.",
+              "title": "Likes"
+            },
+            "tags": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "List of tags associated with the post.",
+              "title": "Tags"
+            },
+            "meta": {
+              "anyOf": [
+                {
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Metadata such as creation time.",
+              "title": "Meta"
+            }
+          },
+          "title": "GetPostByIdResponseData"
+        },
+        "PostVisibility": {
+          "description": "Valid visibility options for Linkedup posts.\n\nControls who can see the post on Linkedup's platform.",
+          "type": "string",
+          "enum": [
+            "PUBLIC",
+            "CONNECTIONS",
+            "LOGGED_IN",
+            "CONTAINER"
+          ],
+          "title": "PostVisibility"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "$ref": "#/$defs/GetPostByIdResponseData",
+          "description": "The retrieved post data."
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "title": "GetPostByIdResponse",
+      "type": "object"
+    }
+  },
+  {
+    "name": "update_my_profile",
+    "description": "Updates the authenticated member's profile data in the database.",
+    "parameters_json_schema": {
+      "description": "Request model for updating the authenticated member's profile data.\n\nContains all required fields for updating a member's basic profile information.",
+      "type": "object",
+      "$defs": {
+        "Locale": {
+          "description": "Represents a locale configuration with country and language codes.\n\nUsed throughout Linkedup's API to specify localization preferences following\nISO standards (ISO 3166-1 for countries, ISO 639-1 for languages).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "country": {
+              "description": "Country code (e.g., 'US'). Must be exactly 2 characters.",
+              "type": "string",
+              "maxLength": 2,
+              "minLength": 2,
+              "pattern": "^[A-Z]{2}$",
+              "title": "Country"
+            },
+            "language": {
+              "description": "Language code (e.g., 'en'). Must be exactly 2 characters.",
+              "type": "string",
+              "maxLength": 2,
+              "minLength": 2,
+              "pattern": "^[a-z]{2}$",
+              "title": "Language"
+            }
+          },
+          "required": [
+            "country",
+            "language"
+          ],
+          "title": "Locale"
+        },
+        "LocalizedFirstName": {
+          "description": "LocalizedField subclass for person first names with per-value description.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "localized": {
+              "description": "Dictionary mapping locale codes to localized first names. Keys are locale codes in format '<language>_<COUNTRY>' (e.g., 'en_US', 'fr_FR', 'de_DE', 'ja_JP'). Values are the corresponding localized first names.",
+              "type": "object",
+              "additionalProperties": {
+                "description": "Localized first name for the given locale",
+                "type": "string"
+              },
+              "title": "Localized"
+            },
+            "preferredLocale": {
+              "$ref": "#/$defs/Locale",
+              "description": "Dictionary specifying the default locale for this content"
+            }
+          },
+          "required": [
+            "localized",
+            "preferredLocale"
+          ],
+          "title": "LocalizedFirstName"
+        },
+        "LocalizedLastName": {
+          "description": "LocalizedField subclass for person last names with per-value description.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "localized": {
+              "description": "Dictionary mapping locale codes to localized last names. Keys are locale codes in format '<language>_<COUNTRY>' (e.g., 'en_US', 'fr_FR', 'de_DE', 'ja_JP'). Values are the corresponding localized last names.",
+              "type": "object",
+              "additionalProperties": {
+                "description": "Localized last name for the given locale",
+                "type": "string"
+              },
+              "title": "Localized"
+            },
+            "preferredLocale": {
+              "$ref": "#/$defs/Locale",
+              "description": "Dictionary specifying the default locale for this content"
+            }
+          },
+          "required": [
+            "localized",
+            "preferredLocale"
+          ],
+          "title": "LocalizedLastName"
+        },
+        "UpdatePersonData": {
+          "description": "Request model for updating a member profile.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "firstName": {
+              "$ref": "#/$defs/LocalizedFirstName",
+              "description": "Localized first name"
+            },
+            "lastName": {
+              "$ref": "#/$defs/LocalizedLastName",
+              "description": "Localized last name"
+            },
+            "localizedFirstName": {
+              "description": "Updated first name.",
+              "type": "string",
+              "minLength": 1,
+              "title": "Localizedfirstname"
+            },
+            "localizedLastName": {
+              "description": "Updated last name.",
+              "type": "string",
+              "maxLength": 255,
+              "minLength": 1,
+              "title": "Localizedlastname"
+            },
+            "vanityName": {
+              "description": "URL-friendly member name for profile URLs (e.g., 'alice-smith'). Lowercase letters, numbers, hyphens only; 3-100 chars.",
+              "type": "string",
+              "maxLength": 100,
+              "minLength": 1,
+              "title": "Vanityname"
+            }
+          },
+          "required": [
+            "firstName",
+            "lastName",
+            "localizedFirstName",
+            "localizedLastName",
+            "vanityName"
+          ],
+          "title": "UpdatePersonData"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "person_data": {
+          "$ref": "#/$defs/UpdatePersonData",
+          "description": "Dictionary containing updated member profile data to be applied."
+        }
+      },
+      "required": [
+        "person_data"
+      ],
+      "title": "UpdateMeInput"
+    },
+    "response_json_schema": {
+      "description": "Response model for updating the authenticated member's profile data.\n\nContains the updated member profile data including the member's unique identifier.",
+      "type": "object",
+      "$defs": {
+        "Locale": {
+          "description": "Represents a locale configuration with country and language codes.\n\nUsed throughout Linkedup's API to specify localization preferences following\nISO standards (ISO 3166-1 for countries, ISO 639-1 for languages).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "country": {
+              "description": "Country code (e.g., 'US'). Must be exactly 2 characters.",
+              "type": "string",
+              "maxLength": 2,
+              "minLength": 2,
+              "pattern": "^[A-Z]{2}$",
+              "title": "Country"
+            },
+            "language": {
+              "description": "Language code (e.g., 'en'). Must be exactly 2 characters.",
+              "type": "string",
+              "maxLength": 2,
+              "minLength": 2,
+              "pattern": "^[a-z]{2}$",
+              "title": "Language"
+            }
+          },
+          "required": [
+            "country",
+            "language"
+          ],
+          "title": "Locale"
+        },
+        "LocalizedFirstName": {
+          "description": "LocalizedField subclass for person first names with per-value description.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "localized": {
+              "description": "Dictionary mapping locale codes to localized first names. Keys are locale codes in format '<language>_<COUNTRY>' (e.g., 'en_US', 'fr_FR', 'de_DE', 'ja_JP'). Values are the corresponding localized first names.",
+              "type": "object",
+              "additionalProperties": {
+                "description": "Localized first name for the given locale",
+                "type": "string"
+              },
+              "title": "Localized"
+            },
+            "preferredLocale": {
+              "$ref": "#/$defs/Locale",
+              "description": "Dictionary specifying the default locale for this content"
+            }
+          },
+          "required": [
+            "localized",
+            "preferredLocale"
+          ],
+          "title": "LocalizedFirstName"
+        },
+        "LocalizedLastName": {
+          "description": "LocalizedField subclass for person last names with per-value description.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "localized": {
+              "description": "Dictionary mapping locale codes to localized last names. Keys are locale codes in format '<language>_<COUNTRY>' (e.g., 'en_US', 'fr_FR', 'de_DE', 'ja_JP'). Values are the corresponding localized last names.",
+              "type": "object",
+              "additionalProperties": {
+                "description": "Localized last name for the given locale",
+                "type": "string"
+              },
+              "title": "Localized"
+            },
+            "preferredLocale": {
+              "$ref": "#/$defs/Locale",
+              "description": "Dictionary specifying the default locale for this content"
+            }
+          },
+          "required": [
+            "localized",
+            "preferredLocale"
+          ],
+          "title": "LocalizedLastName"
+        },
+        "PersonDataWithId": {
+          "description": "Person data model with the unique identifier included.\n\nUsed in responses where the member's ID is included in the profile data.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "firstName": {
+              "$ref": "#/$defs/LocalizedFirstName",
+              "description": "Localized first name"
+            },
+            "lastName": {
+              "$ref": "#/$defs/LocalizedLastName",
+              "description": "Localized last name"
+            },
+            "localizedFirstName": {
+              "description": "Updated first name.",
+              "type": "string",
+              "minLength": 1,
+              "title": "Localizedfirstname"
+            },
+            "localizedLastName": {
+              "description": "Updated last name.",
+              "type": "string",
+              "maxLength": 255,
+              "minLength": 1,
+              "title": "Localizedlastname"
+            },
+            "vanityName": {
+              "description": "URL-friendly member name for profile URLs (e.g., 'alice-smith'). Lowercase letters, numbers, hyphens only; 3-100 chars.",
+              "type": "string",
+              "maxLength": 100,
+              "minLength": 1,
+              "title": "Vanityname"
+            },
+            "id": {
+              "description": "Member's unique identifier.",
+              "type": "string",
+              "title": "Id"
+            }
+          },
+          "required": [
+            "firstName",
+            "lastName",
+            "localizedFirstName",
+            "localizedLastName",
+            "vanityName",
+            "id"
+          ],
+          "title": "PersonDataWithId"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "$ref": "#/$defs/PersonDataWithId",
+          "description": "Dictionary containing the updated member's profile data with keys: id, localizedFirstName, localizedLastName, vanityName, firstName, lastName."
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "title": "UpdateMeOutput"
+    }
+  },
+  {
+    "name": "update_organization_acl",
+    "description": "Updates an existing organization ACL record in the database. All fields in acl_data are required and will replace the existing values.",
+    "parameters_json_schema": {
+      "description": "Request model for update_organization_acl function.\n\nReuses existing AclId validation via field validator and OrganizationAclData model.",
+      "type": "object",
+      "$defs": {
+        "AclState": {
+          "description": "Valid states for Access Control List (ACL) entries.\n\nThese states track the lifecycle of permission requests and assignments within organizations.",
+          "type": "string",
+          "enum": [
+            "ACTIVE",
+            "REQUESTED",
+            "REJECTED",
+            "REVOKED"
+          ],
+          "title": "AclState"
+        },
+        "OrganizationAclData": {
+          "description": "Request model for updating organization ACL records.\n\nInherits all core ACL fields and validators from BaseOrganizationAclData.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "roleAssignee": {
+              "description": "Updated URN of the person assigned the role. Must match pattern: ^urn:li:person:\\d+$ (e.g., 'urn:li:person:1').",
+              "type": "string",
+              "maxLength": 255,
+              "minLength": 1,
+              "title": "Roleassignee"
+            },
+            "role": {
+              "$ref": "#/$defs/OrganizationRole",
+              "description": "Updated role assigned to the person. Must be one of: 'ADMINISTRATOR', 'DIRECT_SPONSORED_CONTENT_POSTER', 'RECRUITING_POSTER', 'LEAD_CAPTURE_ADMINISTRATOR', 'LEAD_GEN_FORMS_MANAGER', 'ANALYST', 'CURATOR', 'CONTENT_ADMINISTRATOR', 'EDITOR', 'VIEWER'."
+            },
+            "organization": {
+              "description": "Updated URN of the organization. Must match pattern: ^urn:li:organization:\\d+$ (e.g., 'urn:li:organization:1').",
+              "type": "string",
+              "maxLength": 255,
+              "minLength": 1,
+              "title": "Organization"
+            },
+            "state": {
+              "$ref": "#/$defs/AclState",
+              "description": "Updated state of the ACL."
+            }
+          },
+          "required": [
+            "roleAssignee",
+            "role",
+            "organization",
+            "state"
+          ],
+          "title": "OrganizationAclData"
+        },
+        "OrganizationRole": {
+          "description": "Valid roles that can be assigned to members within organizations.\n\nThese roles determine what actions a member can perform on behalf of the organization,\nsuch as posting content, managing ads, recruiting, or administering the organization page.",
+          "type": "string",
+          "enum": [
+            "ADMINISTRATOR",
+            "DIRECT_SPONSORED_CONTENT_POSTER",
+            "RECRUITING_POSTER",
+            "LEAD_CAPTURE_ADMINISTRATOR",
+            "LEAD_GEN_FORMS_MANAGER",
+            "ANALYST",
+            "CURATOR",
+            "CONTENT_ADMINISTRATOR",
+            "EDITOR",
+            "VIEWER"
+          ],
+          "title": "OrganizationRole"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "acl_id": {
+          "description": "Unique identifier of the ACL record to update. Must be non-empty string.",
+          "type": "string",
+          "minLength": 1,
+          "title": "Acl Id"
+        },
+        "acl_data": {
+          "$ref": "#/$defs/OrganizationAclData",
+          "description": "Dictionary representing the updated ACL record. All fields are required."
+        }
+      },
+      "required": [
+        "acl_id",
+        "acl_data"
+      ],
+      "title": "UpdateOrganizationAclRequest"
+    },
+    "response_json_schema": {
+      "description": "Response model for update_organization_acl function.\n\nReuses OrganizationAcl model which already has all fields with proper types.",
+      "type": "object",
+      "$defs": {
+        "AclState": {
+          "description": "Valid states for Access Control List (ACL) entries.\n\nThese states track the lifecycle of permission requests and assignments within organizations.",
+          "type": "string",
+          "enum": [
+            "ACTIVE",
+            "REQUESTED",
+            "REJECTED",
+            "REVOKED"
+          ],
+          "title": "AclState"
+        },
+        "OrganizationAcl": {
+          "description": "Response model for organization ACL records.\n\nInherits core ACL fields from BaseOrganizationAclData and adds the ACL identifier.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "roleAssignee": {
+              "description": "URN of the person assigned the role (e.g., 'urn:li:person:1'). Must match pattern: ^urn:li:person:\\d+$",
+              "type": "string",
+              "maxLength": 255,
+              "minLength": 1,
+              "title": "Roleassignee"
+            },
+            "role": {
+              "$ref": "#/$defs/OrganizationRole",
+              "description": "Role assigned to the person. Must be one of: 'ADMINISTRATOR', 'DIRECT_SPONSORED_CONTENT_POSTER', 'RECRUITING_POSTER', 'LEAD_CAPTURE_ADMINISTRATOR', 'LEAD_GEN_FORMS_MANAGER', 'ANALYST', 'CURATOR', 'CONTENT_ADMINISTRATOR', 'EDITOR', 'VIEWER'."
+            },
+            "organization": {
+              "description": "URN of the organization (e.g., 'urn:li:organization:1'). Must match pattern: ^urn:li:organization:\\d+$",
+              "type": "string",
+              "maxLength": 255,
+              "minLength": 1,
+              "title": "Organization"
+            },
+            "state": {
+              "$ref": "#/$defs/AclState",
+              "description": "Current state of this permission. ACTIVE means the permission is in effect."
+            },
+            "aclId": {
+              "description": "Unique identifier for this ACL record",
+              "type": "string",
+              "title": "Aclid"
+            }
+          },
+          "required": [
+            "roleAssignee",
+            "role",
+            "organization",
+            "state",
+            "aclId"
+          ],
+          "title": "OrganizationAcl"
+        },
+        "OrganizationRole": {
+          "description": "Valid roles that can be assigned to members within organizations.\n\nThese roles determine what actions a member can perform on behalf of the organization,\nsuch as posting content, managing ads, recruiting, or administering the organization page.",
+          "type": "string",
+          "enum": [
+            "ADMINISTRATOR",
+            "DIRECT_SPONSORED_CONTENT_POSTER",
+            "RECRUITING_POSTER",
+            "LEAD_CAPTURE_ADMINISTRATOR",
+            "LEAD_GEN_FORMS_MANAGER",
+            "ANALYST",
+            "CURATOR",
+            "CONTENT_ADMINISTRATOR",
+            "EDITOR",
+            "VIEWER"
+          ],
+          "title": "OrganizationRole"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "$ref": "#/$defs/OrganizationAcl",
+          "description": "The updated ACL record with all fields"
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "title": "UpdateOrganizationAclResponse"
+    }
+  },
+  {
+    "name": "update_organization_by_id",
+    "description": "Updates an existing organization's data in the database.",
+    "parameters_json_schema": {
+      "description": "Request model for updating an organization by ID.\n\nIncludes both the organization ID and the data to update.",
+      "type": "object",
+      "$defs": {
+        "Locale": {
+          "description": "Represents a locale configuration with country and language codes.\n\nUsed throughout Linkedup's API to specify localization preferences following\nISO standards (ISO 3166-1 for countries, ISO 639-1 for languages).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "country": {
+              "description": "Country code (e.g., 'US'). Must be exactly 2 characters.",
+              "type": "string",
+              "maxLength": 2,
+              "minLength": 2,
+              "pattern": "^[A-Z]{2}$",
+              "title": "Country"
+            },
+            "language": {
+              "description": "Language code (e.g., 'en'). Must be exactly 2 characters.",
+              "type": "string",
+              "maxLength": 2,
+              "minLength": 2,
+              "pattern": "^[a-z]{2}$",
+              "title": "Language"
+            }
+          },
+          "required": [
+            "country",
+            "language"
+          ],
+          "title": "Locale"
+        },
+        "OrganizationType": {
+          "description": "Valid organization types on Linkedup.\n\nOrganizations can be either companies or educational institutions.",
+          "type": "string",
+          "enum": [
+            "COMPANY",
+            "SCHOOL"
+          ],
+          "title": "OrganizationType"
+        },
+        "UpdateOrganizationByIdRequestOrganizationData": {
+          "description": "Request model for updating an existing organization.\n\nInherits vanityName, name, primaryOrganizationType from BaseOrganizationInput\nbut overrides all to Optional for partial updates. The inherited validate_vanity_name\n(mode=before) handles None gracefully. The name field uses\nUpdateOrganizationByIdRequestOrganizationDataName (partial-update variant of\nLocalizedField) to allow updating localized or preferredLocale independently.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "vanityName": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Optional. Updated vanity name (e.g., 'global-tech'). Lowercase, 3-100 chars, letters/numbers/hyphens/underscores only. Omit to leave unchanged; explicit null is ignored.",
+              "title": "Vanityname"
+            },
+            "name": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/UpdateOrganizationByIdRequestOrganizationDataName"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Optional. Updated localized organization name"
+            },
+            "primaryOrganizationType": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/OrganizationType"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Optional. Updated type of organization."
+            }
+          },
+          "title": "UpdateOrganizationByIdRequestOrganizationData"
+        },
+        "UpdateOrganizationByIdRequestOrganizationDataName": {
+          "description": "Partial-update variant of LocalizedField for organization name updates.\n\nInherits from LocalizedField but overrides both fields to Optional to support\npartial updates (e.g., updating just the localized text without changing\npreferredLocale). Overrides validate_localized to accept None.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "localized": {
+              "anyOf": [
+                {
+                  "additionalProperties": {
+                    "description": "Localized organization name for the given locale",
+                    "type": "string"
+                  },
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Optional. Dictionary with locale codes as keys mapping to localized names. Keys are locale codes in format <language>_<COUNTRY> (e.g., 'en_US', 'fr_FR', 'de_DE'). Values are the corresponding localized names.",
+              "title": "Localized"
+            },
+            "preferredLocale": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Locale"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Optional. Default locale for this name."
+            }
+          },
+          "title": "UpdateOrganizationByIdRequestOrganizationDataName"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "organization_id": {
+          "description": "Unique identifier of the organization to update.",
+          "type": "string",
+          "minLength": 1,
+          "title": "Organization Id"
+        },
+        "organization_data": {
+          "$ref": "#/$defs/UpdateOrganizationByIdRequestOrganizationData",
+          "description": "Dictionary containing fields to update for an existing organization. All fields are optional - only provided fields will be updated. Supports partial updates including public name, type, and localization settings."
+        }
+      },
+      "required": [
+        "organization_id",
+        "organization_data"
+      ],
+      "title": "UpdateOrganizationByIdRequest"
+    },
+    "response_json_schema": {
+      "description": "Response model for updating an organization by ID.\n\nContains the updated organization data wrapped in a 'data' field.",
+      "type": "object",
+      "$defs": {
+        "Locale": {
+          "description": "Represents a locale configuration with country and language codes.\n\nUsed throughout Linkedup's API to specify localization preferences following\nISO standards (ISO 3166-1 for countries, ISO 639-1 for languages).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "country": {
+              "description": "Country code (e.g., 'US'). Must be exactly 2 characters.",
+              "type": "string",
+              "maxLength": 2,
+              "minLength": 2,
+              "pattern": "^[A-Z]{2}$",
+              "title": "Country"
+            },
+            "language": {
+              "description": "Language code (e.g., 'en'). Must be exactly 2 characters.",
+              "type": "string",
+              "maxLength": 2,
+              "minLength": 2,
+              "pattern": "^[a-z]{2}$",
+              "title": "Language"
+            }
+          },
+          "required": [
+            "country",
+            "language"
+          ],
+          "title": "Locale"
+        },
+        "LocalizedOrganizationName": {
+          "description": "LocalizedField subclass for organization names with per-value description.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "localized": {
+              "description": "Dictionary mapping locale codes to localized names. Keys are locale codes in format '<language>_<COUNTRY>' (e.g., 'en_US', 'fr_FR', 'de_DE', 'ja_JP'). Values are the corresponding localized names.",
+              "type": "object",
+              "additionalProperties": {
+                "description": "Localized organization name for the given locale",
+                "type": "string"
+              },
+              "title": "Localized"
+            },
+            "preferredLocale": {
+              "$ref": "#/$defs/Locale",
+              "description": "Dictionary specifying the default locale for this content"
+            }
+          },
+          "required": [
+            "localized",
+            "preferredLocale"
+          ],
+          "title": "LocalizedOrganizationName"
+        },
+        "OrganizationType": {
+          "description": "Valid organization types on Linkedup.\n\nOrganizations can be either companies or educational institutions.",
+          "type": "string",
+          "enum": [
+            "COMPANY",
+            "SCHOOL"
+          ],
+          "title": "OrganizationType"
+        },
+        "UpdateOrganizationByIdResponseData": {
+          "description": "Response model for the organization data returned after update.\n\nInherits core organization fields from BaseOrganization. Overrides id to str\nbecause the update endpoint converts the numeric ID to a string in the response.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "vanityName": {
+              "description": "Organization's vanity name (e.g., 'global-tech'). Must be lowercase, 3-100 characters, can contain letters, numbers, hyphens, and underscores.",
+              "type": "string",
+              "title": "Vanityname"
+            },
+            "name": {
+              "$ref": "#/$defs/LocalizedOrganizationName",
+              "description": "Localized organization name"
+            },
+            "primaryOrganizationType": {
+              "$ref": "#/$defs/OrganizationType",
+              "description": "Type of organization."
+            },
+            "id": {
+              "description": "The unique identifier of the organization (returned as string).",
+              "type": "string",
+              "title": "Id"
+            }
+          },
+          "required": [
+            "vanityName",
+            "name",
+            "primaryOrganizationType",
+            "id"
+          ],
+          "title": "UpdateOrganizationByIdResponseData"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "$ref": "#/$defs/UpdateOrganizationByIdResponseData",
+          "description": "Dictionary containing the updated organization with all fields."
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "title": "UpdateOrganizationByIdResponse"
+    }
+  },
+  {
+    "name": "update_post",
+    "description": "Updates an existing post in the database. Only provided fields will be updated (patch behavior); omit optional fields instead of passing null. The lastModifiedAt timestamp is automatically updated. Requires the authenticated member to be the post's author (for person-authored posts) or an active ADMINISTRATOR on the owning organization (for organization-authored posts). The 'author' field cannot be changed via update and is silently stripped from the payload.",
+    "parameters_json_schema": {
+      "$defs": {
+        "UpdatePostRequestPostData": {
+          "additionalProperties": false,
+          "properties": {
+            "commentary": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "User-generated commentary text for the post. Must be a non-empty string (minimum 1 character) when provided. Omit the field entirely to leave unchanged; do not pass null. Whitespace is automatically stripped.",
+              "title": "Commentary"
+            },
+            "lifecycleState": {
+              "anyOf": [
+                {
+                  "const": "PUBLISHED",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Content lifecycle state. Must be 'PUBLISHED' for updates. Only 'PUBLISHED' is allowed. Omit the field entirely to leave unchanged; do not pass null.",
+              "title": "Lifecyclestate"
+            },
+            "contentLandingPage": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "URL opened when the member clicks on the content. Must be a valid HTTP/HTTPS URL when provided. Omit the field entirely to leave unchanged; do not pass null. Required if the campaign creative has the 'WEBSITE_VISIT' objective.",
+              "title": "Contentlandingpage"
+            },
+            "adContext": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/UpdatePostRequestPostDataAdcontext"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "The advertising context representing the ads specific metadata (which is related to ads or viral tracking, rendering, etc.), associated with the post. Omit the field entirely to leave unchanged; do not pass null."
+            },
+            "contentCallToActionLabel": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "APPLY",
+                    "ATTEND",
+                    "BUY_NOW",
+                    "DOWNLOAD",
+                    "JOIN",
+                    "LEARN_MORE",
+                    "REGISTER",
+                    "REQUEST_DEMO",
+                    "SEE_MORE",
+                    "SHOP_NOW",
+                    "SIGN_UP",
+                    "SUBSCRIBE",
+                    "VIEW_QUOTE"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Call-to-action label displayed on the creative. Must be one of: 'APPLY', 'DOWNLOAD', 'VIEW_QUOTE', 'LEARN_MORE', 'SIGN_UP', 'SUBSCRIBE', 'REGISTER', 'JOIN', 'ATTEND', 'REQUEST_DEMO', 'SEE_MORE', 'BUY_NOW', 'SHOP_NOW' when provided. Omit the field entirely to leave unchanged; do not pass null. Note: 'BUY_NOW' and 'SHOP_NOW' are supported only in API versions 202504 and later.",
+              "title": "Contentcalltoactionlabel"
+            }
+          },
+          "title": "UpdatePostRequestPostData",
+          "type": "object"
+        },
+        "UpdatePostRequestPostDataAdcontext": {
+          "description": "The advertising context representing ads-specific metadata associated with the post.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "dscName": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Plain text name of the Direct Sponsored Content post. Omit to leave unchanged; null is not allowed.",
+              "title": "Dscname"
+            },
+            "dscStatus": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "ACTIVE",
+                    "ARCHIVED"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "The status of the advertising content, indicating whether it's usable as a Direct Sponsored Content. Omit to leave unchanged; null is not allowed.",
+              "title": "Dscstatus"
+            }
+          },
+          "title": "UpdatePostRequestPostDataAdcontext"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "post_id": {
+          "description": "Unique identifier of the post to update. Must be a non-empty string (minimum 1 character). Whitespace is automatically stripped.",
+          "type": "string",
+          "title": "Post Id"
+        },
+        "post_data": {
+          "$ref": "#/$defs/UpdatePostRequestPostData",
+          "description": "Dictionary containing updated UGC post fields. All fields are optional for patch behavior—omit a field to leave it unchanged. Do not pass null for a key you include; that is invalid."
+        }
+      },
+      "required": [
+        "post_id",
+        "post_data"
+      ],
+      "title": "UpdatePostRequest",
+      "type": "object"
+    },
+    "response_json_schema": {
+      "description": "Response model for update_post function.\n\nReturns a dictionary with a 'data' key containing the updated post object.",
+      "type": "object",
+      "$defs": {
+        "PostAdContext": {
+          "description": "Advertising metadata for post requests and responses.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "dscAdAccount": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Sponsored Account URN for the Direct Sponsored Content (DSC) ad account. Required when isDsc is true; optional otherwise.",
+              "title": "Dscadaccount"
+            },
+            "dscAdType": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "CAROUSEL",
+                    "EVENT",
+                    "JOB_POSTING",
+                    "NATIVE_DOCUMENT",
+                    "STANDARD",
+                    "VIDEO"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Type of the DSC. Required when isDsc is true; optional otherwise. One of: 'VIDEO', 'STANDARD', 'CAROUSEL', 'JOB_POSTING', 'NATIVE_DOCUMENT', 'EVENT'",
+              "title": "Dscadtype"
+            },
+            "dscName": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Plain text name of the DSC post.",
+              "title": "Dscname"
+            },
+            "dscStatus": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "ACTIVE",
+                    "ARCHIVED"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Status of the DSC advertising content. Required when isDsc is true; optional otherwise. One of: 'ACTIVE', 'ARCHIVED'",
+              "title": "Dscstatus"
+            },
+            "isDsc": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Whether this post is Direct Sponsored Content (DSC), created for sponsorship.",
+              "title": "Isdsc"
+            },
+            "objective": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Campaign objective (e.g., 'WEBSITE_VISIT'). When set to 'WEBSITE_VISIT', contentLandingPage is required.",
+              "title": "Objective"
+            }
+          },
+          "title": "PostAdContext"
+        },
+        "PostContent": {
+          "description": "Content field that can contain various types of media.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "media": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PostContentMedia"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Embedded media"
+            },
+            "poll": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PostContentPoll"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Poll content"
+            },
+            "multiImage": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PostContentMultiImage"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Multi-image post"
+            },
+            "article": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PostContentArticle"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Article content"
+            },
+            "carousel": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PostContentCarousel"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Carousel content"
+            },
+            "celebration": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PostContentCelebration"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Celebration content"
+            },
+            "reference": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PostContentReference"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Reference content type (e.g., event, appreciation)."
+            }
+          },
+          "title": "PostContent"
+        },
+        "PostContentArticle": {
+          "description": "Article content within a post.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "description": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Description of the article",
+              "title": "Description"
+            },
+            "source": {
+              "description": "External article URL",
+              "type": "string",
+              "title": "Source"
+            },
+            "thumbnail": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "URN of the thumbnail image",
+              "title": "Thumbnail"
+            },
+            "thumbnailAltText": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Alt text for the custom thumbnail. If empty, there's none. The length must be less than 4,086 characters.",
+              "title": "Thumbnailalttext"
+            },
+            "title": {
+              "description": "Custom or saved title of the article",
+              "type": "string",
+              "title": "Title"
+            }
+          },
+          "required": [
+            "source",
+            "title"
+          ],
+          "title": "PostContentArticle"
+        },
+        "PostContentCarousel": {
+          "description": "Carousel content within a post.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "cards": {
+              "description": "Array of cards in the carousel",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/PostContentCarouselCard"
+              },
+              "title": "Cards"
+            }
+          },
+          "required": [
+            "cards"
+          ],
+          "title": "PostContentCarousel"
+        },
+        "PostContentCarouselCard": {
+          "description": "Card within carousel content.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "landingPage": {
+              "description": "URL to the landing page",
+              "type": "string",
+              "title": "Landingpage"
+            },
+            "media": {
+              "$ref": "#/$defs/PostContentMedia",
+              "description": "Media of the card"
+            }
+          },
+          "required": [
+            "landingPage",
+            "media"
+          ],
+          "title": "PostContentCarouselCard"
+        },
+        "PostContentCelebration": {
+          "description": "Celebration content within a post.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "recipient": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "List of recipient URNs (e.g., 'urn:li:person:1').",
+              "title": "Recipient"
+            },
+            "taggedEntities": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "List of URNs for entities tagged in the celebration.",
+              "title": "Taggedentities"
+            },
+            "type": {
+              "description": "The type of the celebration. One of: 'CELEBRATE_WELCOME', 'CELEBRATE_AWARD', 'CELEBRATE_ANNIVERSARY', 'CELEBRATE_EVENT', 'CELEBRATE_GRADUATION', 'CELEBRATE_JOB_CHANGE', 'CELEBRATE_KUDOS', 'CELEBRATE_LAUNCH', 'CELEBRATE_CAREER_BREAK', 'CELEBRATE_CERTIFICATE', 'CELEBRATE_EDUCATION', 'CELEBRATE_MILESTONE'",
+              "type": "string",
+              "title": "Type"
+            },
+            "text": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Text of the celebration",
+              "title": "Text"
+            },
+            "media": {
+              "$ref": "#/$defs/PostContentMedia",
+              "description": "Media of the celebration"
+            }
+          },
+          "required": [
+            "type",
+            "media"
+          ],
+          "title": "PostContentCelebration"
+        },
+        "PostContentMedia": {
+          "description": "Media content within a post.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "description": "URN of the media asset",
+              "type": "string",
+              "title": "Id"
+            },
+            "title": {
+              "description": "Title of the media",
+              "type": "string",
+              "title": "Title"
+            },
+            "altText": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Accessible text for the media",
+              "title": "Alttext"
+            }
+          },
+          "required": [
+            "id",
+            "title"
+          ],
+          "title": "PostContentMedia"
+        },
+        "PostContentMultiImage": {
+          "description": "Multi-image content within a post.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "images": {
+              "description": "Images of the multi-image post",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/PostContentMultiImageImage"
+              },
+              "title": "Images"
+            },
+            "altText": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Accessible text for the multi-image post",
+              "title": "Alttext"
+            }
+          },
+          "required": [
+            "images"
+          ],
+          "title": "PostContentMultiImage"
+        },
+        "PostContentMultiImageImage": {
+          "description": "Image within multi-image content.\n\nStructurally identical to PostContentMedia — inherits id, title, altText.\nKept as a named subclass for semantic clarity in multi-image contexts.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "description": "URN of the image asset",
+              "type": "string",
+              "title": "Id"
+            },
+            "title": {
+              "description": "Title of the image",
+              "type": "string",
+              "title": "Title"
+            },
+            "altText": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Accessible text for the image",
+              "title": "Alttext"
+            }
+          },
+          "required": [
+            "id",
+            "title"
+          ],
+          "title": "PostContentMultiImageImage"
+        },
+        "PostContentPoll": {
+          "description": "Poll content within a post.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "question": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Question of the poll",
+              "title": "Question"
+            },
+            "settings": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PostContentPollSettings"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Settings of the poll"
+            },
+            "options": {
+              "description": "Options of the poll",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/PostContentPollOption"
+              },
+              "title": "Options"
+            }
+          },
+          "required": [
+            "options"
+          ],
+          "title": "PostContentPoll"
+        },
+        "PostContentPollOption": {
+          "description": "Poll option within content.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "description": "Text of the option",
+              "type": "string",
+              "title": "Text"
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "title": "PostContentPollOption"
+        },
+        "PostContentPollSettings": {
+          "description": "Poll settings within content.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "voteSelectionType": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Type of vote selection",
+              "title": "Voteselectiontype"
+            },
+            "duration": {
+              "description": "Duration of the poll. One of: ONE_DAY, THREE_DAYS, SEVEN_DAYS, FOURTEEN_DAYS",
+              "type": "string",
+              "enum": [
+                "ONE_DAY",
+                "THREE_DAYS",
+                "SEVEN_DAYS",
+                "FOURTEEN_DAYS"
+              ],
+              "title": "Duration"
+            },
+            "isVoterVisibleToAuthor": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Whether the voter is visible to the author",
+              "title": "Isvotervisibletoauthor"
+            }
+          },
+          "required": [
+            "duration"
+          ],
+          "title": "PostContentPollSettings"
+        },
+        "PostContentReference": {
+          "description": "Reference content within a post.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "description": "URN of the reference, such as an event (e.g., 'urn:li:reference:123').",
+              "type": "string",
+              "title": "Id"
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "title": "PostContentReference"
+        },
+        "PostDistributionOutput": {
+          "description": "Distribution settings in update responses (feedDistribution is optional/nullable).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "feedDistribution": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "MAIN_FEED",
+                    "NONE"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Where to distribute the post. 'MAIN_FEED' makes it visible in user feeds. 'NONE' means it won't appear in feeds.",
+              "title": "Feeddistribution"
+            },
+            "targetEntities": {
+              "anyOf": [
+                {
+                  "items": {
+                    "description": "Targeting entity in the format of {entityType: 'GEO_LOCATION' | 'INDUSTRY' | 'COMPANY' | 'PERSON', entityUrn: 'urn:li:geoLocation:1234567890' | 'urn:li:industry:1234567890' | 'urn:li:company:1234567890' | 'urn:li:person:1234567890'}",
+                    "type": "object",
+                    "additionalProperties": {
+                      "description": "Value of the targeting entity",
+                      "type": "array",
+                      "items": {
+                        "description": "Individual value in the targeting entity array",
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "List of targeting entities with dynamic keys mapping to arrays of URNs (e.g., [{'entity': ['urn:li:organization:123']}])",
+              "title": "Targetentities"
+            },
+            "thirdPartyDistributionChannels": {
+              "anyOf": [
+                {
+                  "items": {
+                    "description": "Third party distribution channel in the format of {channelType: 'FACEBOOK' | 'TWITTER' | 'PHOTOGRAM' | 'CLIPTOK' | 'YOUTUBE' | 'LINKEDUP', channelUrn: 'urn:li:thirdPartyDistributionChannel:1234567890'}",
+                    "type": "object",
+                    "additionalProperties": {
+                      "anyOf": [
+                        {
+                          "description": "Boolean value",
+                          "type": "boolean"
+                        },
+                        {
+                          "description": "Integer value",
+                          "type": "integer"
+                        },
+                        {
+                          "description": "String value",
+                          "type": "string"
+                        }
+                      ],
+                      "description": "Value of the third party distribution channel"
+                    }
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "List of third-party distribution channels with dynamic key-value pairs (e.g., [{'channelType': 'FACEBOOK', 'channelUrn': '...'}])",
+              "title": "Thirdpartydistributionchannels"
+            }
+          },
+          "title": "PostDistributionOutput"
+        },
+        "PostLifecycleStateInfo": {
+          "description": "Additional lifecycle context for post response.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "contentStatus": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Status of the content",
+              "title": "Contentstatus"
+            },
+            "isEditedByAuthor": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Whether the content was edited by the author",
+              "title": "Iseditedbyauthor"
+            },
+            "reviewStatus": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Review status of the post",
+              "title": "Reviewstatus"
+            }
+          },
+          "title": "PostLifecycleStateInfo"
+        },
+        "PostReshareContext": {
+          "description": "Context information for re-shares in responses.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "parent": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "URN of the direct parent post",
+              "title": "Parent"
+            },
+            "root": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "URN of the top-level ancestor post (read-only)",
+              "title": "Root"
+            }
+          },
+          "title": "PostReshareContext"
+        },
+        "PostVisibility": {
+          "description": "Valid visibility options for Linkedup posts.\n\nControls who can see the post on Linkedup's platform.",
+          "type": "string",
+          "enum": [
+            "PUBLIC",
+            "CONNECTIONS",
+            "LOGGED_IN",
+            "CONTAINER"
+          ],
+          "title": "PostVisibility"
+        },
+        "UpdatePostResponseData": {
+          "description": "Response data model for update_post function.\n\nInherits 12 common post fields from BasePostData. Adds id, lastModifiedAt,\ncreatedAt, and response-specific distribution/reshareContext types.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "author": {
+              "description": "URN of the post author. Must be either a person URN (e.g., 'urn:li:person:123') or organization URN (e.g., 'urn:li:organization:456').",
+              "type": "string",
+              "title": "Author"
+            },
+            "commentary": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Post commentary text",
+              "title": "Commentary"
+            },
+            "visibility": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PostVisibility"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Visibility setting of the post"
+            },
+            "content": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PostContent"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Media content details."
+            },
+            "lifecycleState": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Current lifecycle state",
+              "title": "Lifecyclestate"
+            },
+            "adContext": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PostAdContext"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Advertising metadata for ads or viral tracking"
+            },
+            "container": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Uniform Resource Name of the container entity holding the post",
+              "title": "Container"
+            },
+            "contentLandingPage": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "URL opened when the member clicks on the content. Required if adContext.objective is 'WEBSITE_VISIT'.",
+              "title": "Contentlandingpage"
+            },
+            "contentCallToActionLabel": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "APPLY",
+                    "ATTEND",
+                    "BUY_NOW",
+                    "DOWNLOAD",
+                    "JOIN",
+                    "LEARN_MORE",
+                    "REGISTER",
+                    "REQUEST_DEMO",
+                    "SEE_MORE",
+                    "SHOP_NOW",
+                    "SIGN_UP",
+                    "SUBSCRIBE",
+                    "VIEW_QUOTE"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Call-to-action label",
+              "title": "Contentcalltoactionlabel"
+            },
+            "isReshareDisabledByAuthor": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Whether resharing is disabled for this post",
+              "title": "Isresharedisabledbyauthor"
+            },
+            "lifecycleStateInfo": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PostLifecycleStateInfo"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Additional lifecycle context"
+            },
+            "publishedAt": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Epoch timestamp when the content was published",
+              "title": "Publishedat"
+            },
+            "id": {
+              "description": "Unique Uniform Resource Name for the post (ugcPostUrn or shareUrn)",
+              "type": "string",
+              "title": "Id"
+            },
+            "lastModifiedAt": {
+              "description": "Epoch timestamp of the last modification. Automatically updated on each update operation.",
+              "type": "integer",
+              "title": "Lastmodifiedat"
+            },
+            "createdAt": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Epoch timestamp of resource creation",
+              "title": "Createdat"
+            },
+            "distribution": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PostDistributionOutput"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Distribution settings. Contains feedDistribution, targetEntities, and thirdPartyDistributionChannels"
+            },
+            "reshareContext": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PostReshareContext"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Context information for re-shares. May contain parent and root (read-only)"
+            }
+          },
+          "required": [
+            "author",
+            "id",
+            "lastModifiedAt"
+          ],
+          "title": "UpdatePostResponseData"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "$ref": "#/$defs/UpdatePostResponseData",
+          "description": "The updated UGC post resource with all fields. Required fields: id, author, lastModifiedAt. All other fields are optional."
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "title": "UpdatePostResponse"
+    }
+  }
+]

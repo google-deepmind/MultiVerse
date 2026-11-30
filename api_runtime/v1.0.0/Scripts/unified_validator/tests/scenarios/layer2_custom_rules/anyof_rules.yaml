@@ -1,0 +1,166 @@
+# =============================================================================
+# Layer 2: Custom Rules - anyOf Rules (FC009-FC011)
+# =============================================================================
+
+scenarios:
+
+- id: l2_fc009_anyof_single_option
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC009
+  rule_name: anyof_structure
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC009: anyOf must have at least 2 options.
+    A single-option anyOf should be replaced with the direct type.
+  focus: |
+    Tests that anyOf with only one option is rejected.
+  schema:
+    name: set_value
+    description: Set a value
+    parameters:
+      type: object
+      properties:
+        value:
+          anyOf:
+            - type: string
+              description: String value
+          description: The value to set
+      required:
+        - value
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC009
+      message_contains: must have at least 2 options
+
+- id: l2_fc009_anyof_empty
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC009
+  rule_name: anyof_structure
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC009: anyOf cannot be empty.
+  schema:
+    name: set_value
+    description: Set a value
+    parameters:
+      type: object
+      properties:
+        value:
+          anyOf: []
+          description: Empty anyOf
+      required:
+        - value
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC009
+      message_contains: must have at least 2 options
+
+- id: l2_fc009_anyof_option_missing_description
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC009
+  rule_name: anyof_structure
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC009: Each anyOf option must have a description.
+    LLMs need to know when to use each option.
+  focus: |
+    Tests that anyOf options without descriptions are rejected.
+  schema:
+    name: set_value
+    description: Set a value
+    parameters:
+      type: object
+      properties:
+        value:
+          anyOf:
+            - type: string
+            - type: integer
+              description: Integer value
+          description: The value to set
+      required:
+        - value
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC009
+      message_contains: must have a non-empty description
+
+- id: l2_fc009_anyof_null_option_not_allowed
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC009
+  rule_name: anyof_structure
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC009: anyOf options cannot have type 'null'.
+    Use 'nullable: true' on the parent instead.
+  focus: |
+    Tests that anyOf with null type option is rejected.
+  schema:
+    name: get_optional
+    description: Get an optional value
+    parameters:
+      type: object
+      properties:
+        value:
+          anyOf:
+            - type: string
+              description: String value
+            - type: "null"
+              description: Null value
+          description: Optional value
+      required: []
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC009
+      message_contains: cannot have type 'null'
+
+- id: l2_fc010_anyof_at_parameters_root
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC010
+  rule_name: anyof_placement
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC010: anyOf cannot be used at the parameters root level.
+    It can only be used inside properties or items.
+  focus: |
+    Tests that anyOf at parameters root is rejected.
+  schema:
+    name: flexible_function
+    description: A function with flexible parameters
+    parameters:
+      anyOf:
+        - type: object
+          properties:
+            id:
+              type: string
+              description: ID
+          required:
+            - id
+        - type: object
+          properties:
+            name:
+              type: string
+              description: Name
+          required:
+            - name
+      description: Either ID or name based params
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC010
+      message_contains: anyOf is not allowed at parameters root
+
+

@@ -1,0 +1,1141 @@
+{
+  "id": "file_be5ace206a68ed26ff09b4166377f6d4",
+  "driveId": "",
+  "name": "Doe v. Smith Trial Prep Sheet.docx",
+  "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "createdTime": "2025-07-02T20:35:04Z",
+  "modifiedTime": "2025-07-02T20:35:04Z",
+  "trashed": false,
+  "starred": false,
+  "parents": [],
+  "owners": [
+    "john.doe@gridwellmail.com"
+  ],
+  "size": "6198633",
+  "permissions": [
+    {
+      "id": "permission_file_be5ace206a68ed26ff09b4166377f6d4",
+      "role": "owner",
+      "type": "user",
+      "emailAddress": "john.doe@gridwellmail.com"
+    }
+  ],
+  "content": [
+    {
+      "elementId": "p1",
+      "text": "Personal Injury Trial Preparation - Doe v. Smith"
+    },
+    {
+      "elementId": "p2",
+      "text": "Sheet 1: Case Information"
+    },
+    {
+      "elementId": "p3",
+      "text": "Purpose: High-level overview of the case."
+    },
+    {
+      "elementId": "p4",
+      "text": "Columns:"
+    },
+    {
+      "elementId": "p5",
+      "text": "Case Name: Jane Doe v. John Smith"
+    },
+    {
+      "elementId": "p6",
+      "text": "Case Number: 25-CVS-1234"
+    },
+    {
+      "elementId": "p7",
+      "text": "Court: Superior Court of New Hanover County"
+    },
+    {
+      "elementId": "p8",
+      "text": "Judge: Hon. Richard Davis"
+    },
+    {
+      "elementId": "p9",
+      "text": "Trial Date: 2025-10-27"
+    },
+    {
+      "elementId": "p10",
+      "text": "Plaintiff's Attorney: Miller & Associates, P.A."
+    },
+    {
+      "elementId": "p11",
+      "text": "Defendant's Attorney: Smith & Jones Law Firm"
+    },
+    {
+      "elementId": "p12",
+      "text": "Date of Incident: 2024-01-15"
+    },
+    {
+      "elementId": "p13",
+      "text": "Statute of Limitations Date: 2027-01-15"
+    },
+    {
+      "elementId": "p14",
+      "text": "Brief Case Summary: Plaintiff Jane Doe was rear-ended by Defendant John Smith at the intersection of College Rd and Oleander Dr in Wilmington, NC. Plaintiff claims neck and back injuries, medical expenses, lost wages, and pain and suffering due to Defendant's negligence. Defendant disputes the extent of injuries and damages."
+    },
+    {
+      "elementId": "p15",
+      "text": "Sheet 2: Parties & Key Contacts"
+    },
+    {
+      "elementId": "p16",
+      "text": "Purpose: Contact information for everyone involved."
+    },
+    {
+      "elementId": "p17",
+      "text": "Columns:"
+    },
+    {
+      "elementId": "p18",
+      "text": "Role: (e.g., Plaintiff, Defendant, Witness, Insurer, Attorney)"
+    },
+    {
+      "elementId": "p19",
+      "text": "Full Name:"
+    },
+    {
+      "elementId": "p20",
+      "text": "Address:"
+    },
+    {
+      "elementId": "p21",
+      "text": "Phone Number:"
+    },
+    {
+      "elementId": "p22",
+      "text": "Email Address:"
+    },
+    {
+      "elementId": "p23",
+      "text": "Relationship to Case: (e.g., Driver, Passenger, Treating Physician, Eyewitness)"
+    },
+    {
+      "elementId": "p24",
+      "text": "Attorney (if applicable):"
+    },
+    {
+      "elementId": "p25",
+      "text": "Insurance Adjuster (if applicable):"
+    },
+    {
+      "elementId": "p26",
+      "text": "Policy Number (if applicable):"
+    },
+    {
+      "elementId": "p27",
+      "text": "Notes:"
+    },
+    {
+      "elementId": "p28",
+      "text": "Sheet 3: Timeline of Events"
+    },
+    {
+      "elementId": "p29",
+      "text": "Purpose: Chronological record of key events."
+    },
+    {
+      "elementId": "p30",
+      "text": "Columns:"
+    },
+    {
+      "elementId": "p31",
+      "text": "Date:"
+    },
+    {
+      "elementId": "p32",
+      "text": "Time (if applicable):"
+    },
+    {
+      "elementId": "p33",
+      "text": "Event Description: (e.g., Incident Occurred, ER Visit, Police Report Filed, MRI Scan, IME, Deposition of Defendant, Mediation)"
+    },
+    {
+      "elementId": "p34",
+      "text": "Source Document/Evidence: (e.g., Police Report p.2, Medical Record Bates 0012, Deposition Transcript p. 55)"
+    },
+    {
+      "elementId": "p35",
+      "text": "Notes/Significance:"
+    },
+    {
+      "elementId": "p36",
+      "text": "Sheet 4: Medical Treatment & Bills"
+    },
+    {
+      "elementId": "p37",
+      "text": "Purpose: Track all medical care, costs, and record status."
+    },
+    {
+      "elementId": "p38",
+      "text": "Columns:"
+    },
+    {
+      "elementId": "p39",
+      "text": "Provider Name: (e.g., Novant Health New Hanover Regional Medical Center, Wilmington Ortho)"
+    },
+    {
+      "elementId": "p40",
+      "text": "Provider Type: (e.g., Hospital, Orthopedist, Physical Therapist, Chiropractor)"
+    },
+    {
+      "elementId": "p41",
+      "text": "Date(s) of Service: (Can be a range)"
+    },
+    {
+      "elementId": "p42",
+      "text": "Description of Treatment: (e.g., ER Visit, X-rays, Surgery, PT Session)"
+    },
+    {
+      "elementId": "p43",
+      "text": "Total Billed Amount ($):"
+    },
+    {
+      "elementId": "p44",
+      "text": "Amount Paid (By Whom): (e.g., Health Insurance, PIP, Plaintiff)"
+    },
+    {
+      "elementId": "p45",
+      "text": "Outstanding Balance ($):"
+    },
+    {
+      "elementId": "p46",
+      "text": "Medical Records Requested (Date):"
+    },
+    {
+      "elementId": "p47",
+      "text": "Medical Records Received (Date):"
+    },
+    {
+      "elementId": "p48",
+      "text": "Medical Bills Requested (Date):"
+    },
+    {
+      "elementId": "p49",
+      "text": "Medical Bills Received (Date):"
+    },
+    {
+      "elementId": "p50",
+      "text": "Bates Range (Records):"
+    },
+    {
+      "elementId": "p51",
+      "text": "Bates Range (Bills):"
+    },
+    {
+      "elementId": "p52",
+      "text": "Notes/Key Findings: (e.g., Diagnosis, Prognosis, Causation Opinion)"
+    },
+    {
+      "elementId": "p53",
+      "text": "Sheet 5: Damages Log"
+    },
+    {
+      "elementId": "p54",
+      "text": "Purpose: Itemize all claimed damages."
+    },
+    {
+      "elementId": "p55",
+      "text": "Columns:"
+    },
+    {
+      "elementId": "p56",
+      "text": "Damage Category: (e.g., Medical Bills, Lost Wages, Property Damage, Out-of-Pocket Expenses, Pain & Suffering)"
+    },
+    {
+      "elementId": "p57",
+      "text": "Item/Description: (e.g., Specific Medical Bill Provider/Date, Employer Name, Repair Estimate, Prescription Cost, General Description)"
+    },
+    {
+      "elementId": "p58",
+      "text": "Date Incurred/From-To:"
+    },
+    {
+      "elementId": "p59",
+      "text": "Amount ($):"
+    },
+    {
+      "elementId": "p60",
+      "text": "Supporting Document/Evidence: (e.g., Bill Bates 0050, Pay Stub, Repair Invoice, Receipt)"
+    },
+    {
+      "elementId": "p61",
+      "text": "Calculation Method (if applicable): (e.g., Hourly Rate x Hours Missed)"
+    },
+    {
+      "elementId": "p62",
+      "text": "Notes: (For Pain & Suffering, include references to testimony, medical records documenting pain, impact on life activities)"
+    },
+    {
+      "elementId": "p63",
+      "text": "Sheet 6: Evidence Log"
+    },
+    {
+      "elementId": "p64",
+      "text": "Purpose: Track all physical and documentary evidence."
+    },
+    {
+      "elementId": "p65",
+      "text": "Columns:"
+    },
+    {
+      "elementId": "p66",
+      "text": "Evidence ID/Bates Number:"
+    },
+    {
+      "elementId": "p67",
+      "text": "Type: (e.g., Photo, Video, Police Report, Medical Record, Contract, Email, Physical Object)"
+    },
+    {
+      "elementId": "p68",
+      "text": "Date Created/Obtained:"
+    },
+    {
+      "elementId": "p69",
+      "text": "Description: (Be specific)"
+    },
+    {
+      "elementId": "p70",
+      "text": "Source/Custodian: (e.g., Plaintiff's Phone, Police Dept, Dr. Smith, Defendant Production)"
+    },
+    {
+      "elementId": "p71",
+      "text": "Location Stored: (e.g., Digital Folder Link, Physical Evidence Box #3)"
+    },
+    {
+      "elementId": "p72",
+      "text": "Key Points/Relevance:"
+    },
+    {
+      "elementId": "p73",
+      "text": "Authenticating Witness:"
+    },
+    {
+      "elementId": "p74",
+      "text": "Notes:"
+    },
+    {
+      "elementId": "p75",
+      "text": "Sheet 7: Witness List"
+    },
+    {
+      "elementId": "p76",
+      "text": "Purpose: Manage potential trial witnesses."
+    },
+    {
+      "elementId": "p77",
+      "text": "Columns:"
+    },
+    {
+      "elementId": "p78",
+      "text": "Witness Name: Roger Phillips"
+    },
+    {
+      "elementId": "p79",
+      "text": "Role: Eyewitness, administered assistance to Plaintiff at the crash site"
+    },
+    {
+      "elementId": "p80",
+      "text": "Contact Information: Rphillips@gridwellmail.com"
+    },
+    {
+      "elementId": "p81",
+      "text": "Relationship to Case:"
+    },
+    {
+      "elementId": "p82",
+      "text": "Summary of Expected Testimony: (Key points they will cover)"
+    },
+    {
+      "elementId": "p83",
+      "text": "Deposition Taken (Y/N/Date):"
+    },
+    {
+      "elementId": "p84",
+      "text": "Key Deposition Points/Page Lines:"
+    },
+    {
+      "elementId": "p85",
+      "text": "Subpoena Needed (Y/N):"
+    },
+    {
+      "elementId": "p86",
+      "text": "Subpoena Served (Date):"
+    },
+    {
+      "elementId": "p87",
+      "text": "Availability for Trial:"
+    },
+    {
+      "elementId": "p88",
+      "text": "Potential Issues/Cross-Exam Areas:"
+    },
+    {
+      "elementId": "p89",
+      "text": "Notes:"
+    },
+    {
+      "elementId": "p90",
+      "text": "Sheet 8: Exhibit List"
+    },
+    {
+      "elementId": "p91",
+      "text": "Purpose: Formal list of exhibits intended for trial."
+    },
+    {
+      "elementId": "p92",
+      "text": "Columns:"
+    },
+    {
+      "elementId": "p93",
+      "text": "Exhibit Number (Plaintiff): (e.g., P-1, P-2)"
+    },
+    {
+      "elementId": "p94",
+      "text": "Exhibit Number (Defendant): (Leave blank initially, fill in if joint or pre-marked)"
+    },
+    {
+      "elementId": "p95",
+      "text": "Bates Range (if applicable):"
+    },
+    {
+      "elementId": "p96",
+      "text": "Description: (Concise description for court record)"
+    },
+    {
+      "elementId": "p97",
+      "text": "Evidence Log ID (Link): (Reference back to your Evidence Log sheet)"
+    },
+    {
+      "elementId": "p98",
+      "text": "Offered (Y/N):"
+    },
+    {
+      "elementId": "p99",
+      "text": "Admitted (Y/N):"
+    },
+    {
+      "elementId": "p100",
+      "text": "Basis for Admissibility: (e.g., Business Record, Party Admission, Stipulation)"
+    },
+    {
+      "elementId": "p101",
+      "text": "Potential Objections:"
+    },
+    {
+      "elementId": "p102",
+      "text": "Sponsoring Witness:"
+    },
+    {
+      "elementId": "p103",
+      "text": "Notes:"
+    },
+    {
+      "elementId": "p104",
+      "text": "Sheet 9: Motions & Filings Log"
+    },
+    {
+      "elementId": "p105",
+      "text": "Purpose: Track significant court filings."
+    },
+    {
+      "elementId": "p106",
+      "text": "Columns:"
+    },
+    {
+      "elementId": "p107",
+      "text": "Date Filed:"
+    },
+    {
+      "elementId": "p108",
+      "text": "Document Title: (e.g., Complaint, Answer, Motion in Limine, Deposition Notice)"
+    },
+    {
+      "elementId": "p109",
+      "text": "Filed By: (Plaintiff/Defendant)"
+    },
+    {
+      "elementId": "p110",
+      "text": "Docket Number (if applicable):"
+    },
+    {
+      "elementId": "p111",
+      "text": "Summary/Purpose:"
+    },
+    {
+      "elementId": "p112",
+      "text": "Response Due Date:"
+    },
+    {
+      "elementId": "p113",
+      "text": "Response Filed (Date):"
+    },
+    {
+      "elementId": "p114",
+      "text": "Hearing Date (if applicable):"
+    },
+    {
+      "elementId": "p115",
+      "text": "Ruling/Outcome:"
+    },
+    {
+      "elementId": "p116",
+      "text": "Notes:"
+    },
+    {
+      "elementId": "p117",
+      "text": "Sheet 10: Trial Strategy & Notes"
+    },
+    {
+      "elementId": "p118",
+      "text": "Purpose: Central place for brainstorming, outlining arguments, and trial notes."
+    },
+    {
+      "elementId": "p119",
+      "text": "Structure: This sheet might be less structured. Use rows for different topics."
+    },
+    {
+      "elementId": "p120",
+      "text": "Potential Sections/Rows:"
+    },
+    {
+      "elementId": "p121",
+      "text": "Theme of the Case:"
+    },
+    {
+      "elementId": "p122",
+      "text": "Key Strengths:"
+    },
+    {
+      "elementId": "p123",
+      "text": "Key Weaknesses/Challenges:"
+    },
+    {
+      "elementId": "p124",
+      "text": "Opening Statement Outline:"
+    },
+    {
+      "elementId": "p125",
+      "text": "Closing Argument Outline:"
+    },
+    {
+      "elementId": "p126",
+      "text": "Voir Dire Questions/Juror Profile Notes:"
+    },
+    {
+      "elementId": "p127",
+      "text": "Key Questions for Plaintiff:"
+    },
+    {
+      "elementId": "p128",
+      "text": "Key Questions for Defendant:"
+    },
+    {
+      "elementId": "p129",
+      "text": "Key Questions for Witness [Name]:"
+    },
+    {
+      "elementId": "p130",
+      "text": "Anticipated Defenses & Rebuttals:"
+    },
+    {
+      "elementId": "p131",
+      "text": "Jury Instructions Notes:"
+    },
+    {
+      "elementId": "p132",
+      "text": "Miscellaneous Notes:"
+    },
+    {
+      "elementId": "p133",
+      "text": "Tips for Using:"
+    },
+    {
+      "elementId": "p134",
+      "text": "Customize: Add or remove columns/sheets based on the specifics of your case."
+    },
+    {
+      "elementId": "p135",
+      "text": "Link Cells: Use formulas to link related information (e.g., link Medical Bill totals to the Damages Log)."
+    },
+    {
+      "elementId": "p136",
+      "text": "Formatting: Use color-coding, bolding, and freezing panes to make the sheet easier to read and navigate."
+    },
+    {
+      "elementId": "p137",
+      "text": "Collaboration: Share the sheet with your team for collaborative input."
+    },
+    {
+      "elementId": "p138",
+      "text": "Backup: Regularly back up your GridwellSheets."
+    }
+  ],
+  "revisions": [
+    {
+      "id": "rev-1",
+      "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "modifiedTime": "2025-07-02T20:35:04Z",
+      "keepForever": false,
+      "originalFilename": "Doe v. Smith Trial Prep Sheet.docx",
+      "size": "6198633",
+      "content": [
+        {
+          "elementId": "p1",
+          "text": "Personal Injury Trial Preparation - Doe v. Smith"
+        },
+        {
+          "elementId": "p2",
+          "text": "Sheet 1: Case Information"
+        },
+        {
+          "elementId": "p3",
+          "text": "Purpose: High-level overview of the case."
+        },
+        {
+          "elementId": "p4",
+          "text": "Columns:"
+        },
+        {
+          "elementId": "p5",
+          "text": "Case Name: Jane Doe v. John Smith"
+        },
+        {
+          "elementId": "p6",
+          "text": "Case Number: 25-CVS-1234"
+        },
+        {
+          "elementId": "p7",
+          "text": "Court: Superior Court of New Hanover County"
+        },
+        {
+          "elementId": "p8",
+          "text": "Judge: Hon. Richard Davis"
+        },
+        {
+          "elementId": "p9",
+          "text": "Trial Date: 2025-10-27"
+        },
+        {
+          "elementId": "p10",
+          "text": "Plaintiff's Attorney: Miller & Associates, P.A."
+        },
+        {
+          "elementId": "p11",
+          "text": "Defendant's Attorney: Smith & Jones Law Firm"
+        },
+        {
+          "elementId": "p12",
+          "text": "Date of Incident: 2024-01-15"
+        },
+        {
+          "elementId": "p13",
+          "text": "Statute of Limitations Date: 2027-01-15"
+        },
+        {
+          "elementId": "p14",
+          "text": "Brief Case Summary: Plaintiff Jane Doe was rear-ended by Defendant John Smith at the intersection of College Rd and Oleander Dr in Wilmington, NC. Plaintiff claims neck and back injuries, medical expenses, lost wages, and pain and suffering due to Defendant's negligence. Defendant disputes the extent of injuries and damages."
+        },
+        {
+          "elementId": "p15",
+          "text": "Sheet 2: Parties & Key Contacts"
+        },
+        {
+          "elementId": "p16",
+          "text": "Purpose: Contact information for everyone involved."
+        },
+        {
+          "elementId": "p17",
+          "text": "Columns:"
+        },
+        {
+          "elementId": "p18",
+          "text": "Role: (e.g., Plaintiff, Defendant, Witness, Insurer, Attorney)"
+        },
+        {
+          "elementId": "p19",
+          "text": "Full Name:"
+        },
+        {
+          "elementId": "p20",
+          "text": "Address:"
+        },
+        {
+          "elementId": "p21",
+          "text": "Phone Number:"
+        },
+        {
+          "elementId": "p22",
+          "text": "Email Address:"
+        },
+        {
+          "elementId": "p23",
+          "text": "Relationship to Case: (e.g., Driver, Passenger, Treating Physician, Eyewitness)"
+        },
+        {
+          "elementId": "p24",
+          "text": "Attorney (if applicable):"
+        },
+        {
+          "elementId": "p25",
+          "text": "Insurance Adjuster (if applicable):"
+        },
+        {
+          "elementId": "p26",
+          "text": "Policy Number (if applicable):"
+        },
+        {
+          "elementId": "p27",
+          "text": "Notes:"
+        },
+        {
+          "elementId": "p28",
+          "text": "Sheet 3: Timeline of Events"
+        },
+        {
+          "elementId": "p29",
+          "text": "Purpose: Chronological record of key events."
+        },
+        {
+          "elementId": "p30",
+          "text": "Columns:"
+        },
+        {
+          "elementId": "p31",
+          "text": "Date:"
+        },
+        {
+          "elementId": "p32",
+          "text": "Time (if applicable):"
+        },
+        {
+          "elementId": "p33",
+          "text": "Event Description: (e.g., Incident Occurred, ER Visit, Police Report Filed, MRI Scan, IME, Deposition of Defendant, Mediation)"
+        },
+        {
+          "elementId": "p34",
+          "text": "Source Document/Evidence: (e.g., Police Report p.2, Medical Record Bates 0012, Deposition Transcript p. 55)"
+        },
+        {
+          "elementId": "p35",
+          "text": "Notes/Significance:"
+        },
+        {
+          "elementId": "p36",
+          "text": "Sheet 4: Medical Treatment & Bills"
+        },
+        {
+          "elementId": "p37",
+          "text": "Purpose: Track all medical care, costs, and record status."
+        },
+        {
+          "elementId": "p38",
+          "text": "Columns:"
+        },
+        {
+          "elementId": "p39",
+          "text": "Provider Name: (e.g., Novant Health New Hanover Regional Medical Center, Wilmington Ortho)"
+        },
+        {
+          "elementId": "p40",
+          "text": "Provider Type: (e.g., Hospital, Orthopedist, Physical Therapist, Chiropractor)"
+        },
+        {
+          "elementId": "p41",
+          "text": "Date(s) of Service: (Can be a range)"
+        },
+        {
+          "elementId": "p42",
+          "text": "Description of Treatment: (e.g., ER Visit, X-rays, Surgery, PT Session)"
+        },
+        {
+          "elementId": "p43",
+          "text": "Total Billed Amount ($):"
+        },
+        {
+          "elementId": "p44",
+          "text": "Amount Paid (By Whom): (e.g., Health Insurance, PIP, Plaintiff)"
+        },
+        {
+          "elementId": "p45",
+          "text": "Outstanding Balance ($):"
+        },
+        {
+          "elementId": "p46",
+          "text": "Medical Records Requested (Date):"
+        },
+        {
+          "elementId": "p47",
+          "text": "Medical Records Received (Date):"
+        },
+        {
+          "elementId": "p48",
+          "text": "Medical Bills Requested (Date):"
+        },
+        {
+          "elementId": "p49",
+          "text": "Medical Bills Received (Date):"
+        },
+        {
+          "elementId": "p50",
+          "text": "Bates Range (Records):"
+        },
+        {
+          "elementId": "p51",
+          "text": "Bates Range (Bills):"
+        },
+        {
+          "elementId": "p52",
+          "text": "Notes/Key Findings: (e.g., Diagnosis, Prognosis, Causation Opinion)"
+        },
+        {
+          "elementId": "p53",
+          "text": "Sheet 5: Damages Log"
+        },
+        {
+          "elementId": "p54",
+          "text": "Purpose: Itemize all claimed damages."
+        },
+        {
+          "elementId": "p55",
+          "text": "Columns:"
+        },
+        {
+          "elementId": "p56",
+          "text": "Damage Category: (e.g., Medical Bills, Lost Wages, Property Damage, Out-of-Pocket Expenses, Pain & Suffering)"
+        },
+        {
+          "elementId": "p57",
+          "text": "Item/Description: (e.g., Specific Medical Bill Provider/Date, Employer Name, Repair Estimate, Prescription Cost, General Description)"
+        },
+        {
+          "elementId": "p58",
+          "text": "Date Incurred/From-To:"
+        },
+        {
+          "elementId": "p59",
+          "text": "Amount ($):"
+        },
+        {
+          "elementId": "p60",
+          "text": "Supporting Document/Evidence: (e.g., Bill Bates 0050, Pay Stub, Repair Invoice, Receipt)"
+        },
+        {
+          "elementId": "p61",
+          "text": "Calculation Method (if applicable): (e.g., Hourly Rate x Hours Missed)"
+        },
+        {
+          "elementId": "p62",
+          "text": "Notes: (For Pain & Suffering, include references to testimony, medical records documenting pain, impact on life activities)"
+        },
+        {
+          "elementId": "p63",
+          "text": "Sheet 6: Evidence Log"
+        },
+        {
+          "elementId": "p64",
+          "text": "Purpose: Track all physical and documentary evidence."
+        },
+        {
+          "elementId": "p65",
+          "text": "Columns:"
+        },
+        {
+          "elementId": "p66",
+          "text": "Evidence ID/Bates Number:"
+        },
+        {
+          "elementId": "p67",
+          "text": "Type: (e.g., Photo, Video, Police Report, Medical Record, Contract, Email, Physical Object)"
+        },
+        {
+          "elementId": "p68",
+          "text": "Date Created/Obtained:"
+        },
+        {
+          "elementId": "p69",
+          "text": "Description: (Be specific)"
+        },
+        {
+          "elementId": "p70",
+          "text": "Source/Custodian: (e.g., Plaintiff's Phone, Police Dept, Dr. Smith, Defendant Production)"
+        },
+        {
+          "elementId": "p71",
+          "text": "Location Stored: (e.g., Digital Folder Link, Physical Evidence Box #3)"
+        },
+        {
+          "elementId": "p72",
+          "text": "Key Points/Relevance:"
+        },
+        {
+          "elementId": "p73",
+          "text": "Authenticating Witness:"
+        },
+        {
+          "elementId": "p74",
+          "text": "Notes:"
+        },
+        {
+          "elementId": "p75",
+          "text": "Sheet 7: Witness List"
+        },
+        {
+          "elementId": "p76",
+          "text": "Purpose: Manage potential trial witnesses."
+        },
+        {
+          "elementId": "p77",
+          "text": "Columns:"
+        },
+        {
+          "elementId": "p78",
+          "text": "Witness Name: Roger Phillips"
+        },
+        {
+          "elementId": "p79",
+          "text": "Role: Eyewitness, administered assistance to Plaintiff at the crash site"
+        },
+        {
+          "elementId": "p80",
+          "text": "Contact Information: Rphillips@gridwellmail.com"
+        },
+        {
+          "elementId": "p81",
+          "text": "Relationship to Case:"
+        },
+        {
+          "elementId": "p82",
+          "text": "Summary of Expected Testimony: (Key points they will cover)"
+        },
+        {
+          "elementId": "p83",
+          "text": "Deposition Taken (Y/N/Date):"
+        },
+        {
+          "elementId": "p84",
+          "text": "Key Deposition Points/Page Lines:"
+        },
+        {
+          "elementId": "p85",
+          "text": "Subpoena Needed (Y/N):"
+        },
+        {
+          "elementId": "p86",
+          "text": "Subpoena Served (Date):"
+        },
+        {
+          "elementId": "p87",
+          "text": "Availability for Trial:"
+        },
+        {
+          "elementId": "p88",
+          "text": "Potential Issues/Cross-Exam Areas:"
+        },
+        {
+          "elementId": "p89",
+          "text": "Notes:"
+        },
+        {
+          "elementId": "p90",
+          "text": "Sheet 8: Exhibit List"
+        },
+        {
+          "elementId": "p91",
+          "text": "Purpose: Formal list of exhibits intended for trial."
+        },
+        {
+          "elementId": "p92",
+          "text": "Columns:"
+        },
+        {
+          "elementId": "p93",
+          "text": "Exhibit Number (Plaintiff): (e.g., P-1, P-2)"
+        },
+        {
+          "elementId": "p94",
+          "text": "Exhibit Number (Defendant): (Leave blank initially, fill in if joint or pre-marked)"
+        },
+        {
+          "elementId": "p95",
+          "text": "Bates Range (if applicable):"
+        },
+        {
+          "elementId": "p96",
+          "text": "Description: (Concise description for court record)"
+        },
+        {
+          "elementId": "p97",
+          "text": "Evidence Log ID (Link): (Reference back to your Evidence Log sheet)"
+        },
+        {
+          "elementId": "p98",
+          "text": "Offered (Y/N):"
+        },
+        {
+          "elementId": "p99",
+          "text": "Admitted (Y/N):"
+        },
+        {
+          "elementId": "p100",
+          "text": "Basis for Admissibility: (e.g., Business Record, Party Admission, Stipulation)"
+        },
+        {
+          "elementId": "p101",
+          "text": "Potential Objections:"
+        },
+        {
+          "elementId": "p102",
+          "text": "Sponsoring Witness:"
+        },
+        {
+          "elementId": "p103",
+          "text": "Notes:"
+        },
+        {
+          "elementId": "p104",
+          "text": "Sheet 9: Motions & Filings Log"
+        },
+        {
+          "elementId": "p105",
+          "text": "Purpose: Track significant court filings."
+        },
+        {
+          "elementId": "p106",
+          "text": "Columns:"
+        },
+        {
+          "elementId": "p107",
+          "text": "Date Filed:"
+        },
+        {
+          "elementId": "p108",
+          "text": "Document Title: (e.g., Complaint, Answer, Motion in Limine, Deposition Notice)"
+        },
+        {
+          "elementId": "p109",
+          "text": "Filed By: (Plaintiff/Defendant)"
+        },
+        {
+          "elementId": "p110",
+          "text": "Docket Number (if applicable):"
+        },
+        {
+          "elementId": "p111",
+          "text": "Summary/Purpose:"
+        },
+        {
+          "elementId": "p112",
+          "text": "Response Due Date:"
+        },
+        {
+          "elementId": "p113",
+          "text": "Response Filed (Date):"
+        },
+        {
+          "elementId": "p114",
+          "text": "Hearing Date (if applicable):"
+        },
+        {
+          "elementId": "p115",
+          "text": "Ruling/Outcome:"
+        },
+        {
+          "elementId": "p116",
+          "text": "Notes:"
+        },
+        {
+          "elementId": "p117",
+          "text": "Sheet 10: Trial Strategy & Notes"
+        },
+        {
+          "elementId": "p118",
+          "text": "Purpose: Central place for brainstorming, outlining arguments, and trial notes."
+        },
+        {
+          "elementId": "p119",
+          "text": "Structure: This sheet might be less structured. Use rows for different topics."
+        },
+        {
+          "elementId": "p120",
+          "text": "Potential Sections/Rows:"
+        },
+        {
+          "elementId": "p121",
+          "text": "Theme of the Case:"
+        },
+        {
+          "elementId": "p122",
+          "text": "Key Strengths:"
+        },
+        {
+          "elementId": "p123",
+          "text": "Key Weaknesses/Challenges:"
+        },
+        {
+          "elementId": "p124",
+          "text": "Opening Statement Outline:"
+        },
+        {
+          "elementId": "p125",
+          "text": "Closing Argument Outline:"
+        },
+        {
+          "elementId": "p126",
+          "text": "Voir Dire Questions/Juror Profile Notes:"
+        },
+        {
+          "elementId": "p127",
+          "text": "Key Questions for Plaintiff:"
+        },
+        {
+          "elementId": "p128",
+          "text": "Key Questions for Defendant:"
+        },
+        {
+          "elementId": "p129",
+          "text": "Key Questions for Witness [Name]:"
+        },
+        {
+          "elementId": "p130",
+          "text": "Anticipated Defenses & Rebuttals:"
+        },
+        {
+          "elementId": "p131",
+          "text": "Jury Instructions Notes:"
+        },
+        {
+          "elementId": "p132",
+          "text": "Miscellaneous Notes:"
+        },
+        {
+          "elementId": "p133",
+          "text": "Tips for Using:"
+        },
+        {
+          "elementId": "p134",
+          "text": "Customize: Add or remove columns/sheets based on the specifics of your case."
+        },
+        {
+          "elementId": "p135",
+          "text": "Link Cells: Use formulas to link related information (e.g., link Medical Bill totals to the Damages Log)."
+        },
+        {
+          "elementId": "p136",
+          "text": "Formatting: Use color-coding, bolding, and freezing panes to make the sheet easier to read and navigate."
+        },
+        {
+          "elementId": "p137",
+          "text": "Collaboration: Share the sheet with your team for collaborative input."
+        },
+        {
+          "elementId": "p138",
+          "text": "Backup: Regularly back up your GridwellSheets."
+        }
+      ]
+    }
+  ]
+}

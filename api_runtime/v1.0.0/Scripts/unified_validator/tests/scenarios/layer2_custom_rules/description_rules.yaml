@@ -1,0 +1,122 @@
+# =============================================================================
+# Layer 2: Custom Rules - Description Rules (FC008)
+# =============================================================================
+
+scenarios:
+
+- id: l2_fc008_missing_node_description
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC008
+  rule_name: node_description_required
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC008: Every node (property) must have a non-empty description.
+    LLMs need descriptions to understand what each field represents.
+  focus: |
+    Tests that properties without descriptions are rejected.
+  schema:
+    name: create_user
+    description: Create a new user
+    parameters:
+      type: object
+      properties:
+        username:
+          type: string
+        email:
+          type: string
+          description: User email address
+      required:
+        - username
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC008
+      message_contains: must have a 'description' field
+
+- id: l2_fc008_empty_node_description
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC008
+  rule_name: node_description_required
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC008: Empty descriptions are not acceptable.
+  schema:
+    name: set_value
+    description: Set a value
+    parameters:
+      type: object
+      properties:
+        value:
+          type: string
+          description: ""
+      required:
+        - value
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC008
+      message_contains: must have a non-empty description
+
+- id: l2_fc008_nested_missing_description
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC008
+  rule_name: node_description_required
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC008: Nested properties also require descriptions.
+  schema:
+    name: create_order
+    description: Create order
+    parameters:
+      type: object
+      properties:
+        order:
+          type: object
+          description: Order details
+          properties:
+            item_name:
+              type: string
+          required: []
+      required:
+        - order
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC008
+      message_contains: must have a 'description' field
+
+- id: l2_fc008_array_items_missing_description
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC008
+  rule_name: node_description_required
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC008: Array items must have descriptions.
+  schema:
+    name: process_items
+    description: Process items
+    parameters:
+      type: object
+      properties:
+        items:
+          type: array
+          description: List of items
+          items:
+            type: string
+      required:
+        - items
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC008
+      message_contains: must have a 'description' field
+
+

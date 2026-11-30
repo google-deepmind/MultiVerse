@@ -1,0 +1,474 @@
+{
+    "current_user": {
+        "id": "users/me",
+        "display_name": "Alex Kim",
+        "phone_number": "+14155550100",
+        "contact_id": null,
+        "photo_url": null
+    },
+    "messages": {
+        "msg_1": {
+            "id": "msg_1",
+            "recipient": {
+                "contact_id": "contact_1",
+                "contact_name": "John Doe",
+                "contact_endpoints": [
+                    {
+                        "endpoint_type": "PHONE_NUMBER",
+                        "endpoint_value": "+14155552675",
+                        "endpoint_label": "mobile"
+                    }
+                ],
+                "contact_photo_url": null
+            },
+            "sender": {
+                "contact_id": null,
+                "contact_name": "Alex Kim",
+                "contact_endpoints": [
+                    {
+                        "endpoint_type": "PHONE_NUMBER",
+                        "endpoint_value": "+14155550100",
+                        "endpoint_label": null
+                    }
+                ],
+                "contact_photo_url": null
+            },
+            "message_body": "Hello, this is a test message from the system.",
+            "media_attachments": [],
+            "timestamp": "2024-01-01T12:00:00Z",
+            "status": "sent",
+            "read": true,
+            "message_type": "sent",
+            "thread_id": "thread_14155552675",
+            "date_sent": "2024-01-01T12:00:00Z",
+            "subject": null,
+            "locked": false,
+            "error_code": null
+        },
+        "msg_2": {
+            "id": "msg_2",
+            "recipient": {
+                "contact_id": "contact_2",
+                "contact_name": "Jane Smith",
+                "contact_endpoints": [
+                    {
+                        "endpoint_type": "PHONE_NUMBER",
+                        "endpoint_value": "+14155552676",
+                        "endpoint_label": "work"
+                    }
+                ],
+                "contact_photo_url": "https://example.com/jane_photo.jpg"
+            },
+            "sender": {
+                "contact_id": null,
+                "contact_name": "Alex Kim",
+                "contact_endpoints": [
+                    {
+                        "endpoint_type": "PHONE_NUMBER",
+                        "endpoint_value": "+14155550100",
+                        "endpoint_label": null
+                    }
+                ],
+                "contact_photo_url": null
+            },
+            "message_body": "Your appointment is confirmed for tomorrow at 2 PM.",
+            "media_attachments": [
+                {
+                    "media_id": "img_001",
+                    "media_type": "IMAGE",
+                    "source": "IMAGE_UPLOAD"
+                }
+            ],
+            "timestamp": "2024-01-01T14:30:00Z",
+            "status": "sent",
+            "read": true,
+            "message_type": "sent",
+            "thread_id": "thread_14155552676",
+            "date_sent": "2024-01-01T14:30:00Z",
+            "subject": null,
+            "locked": false,
+            "error_code": null
+        },
+        "msg_3": {
+            "id": "msg_3",
+            "recipient": {
+                "contact_id": "contact_3",
+                "contact_name": "Robert Johnson",
+                "contact_endpoints": [
+                    {
+                        "endpoint_type": "PHONE_NUMBER",
+                        "endpoint_value": "+1555123456",
+                        "endpoint_label": "mobile"
+                    }
+                ],
+                "contact_photo_url": null
+            },
+            "sender": {
+                "contact_id": null,
+                "contact_name": "Alex Kim",
+                "contact_endpoints": [
+                    {
+                        "endpoint_type": "PHONE_NUMBER",
+                        "endpoint_value": "+14155550100",
+                        "endpoint_label": null
+                    }
+                ],
+                "contact_photo_url": null
+            },
+            "message_body": "Please remember to bring all the documents for our meeting scheduled next Monday at the office.",
+            "media_attachments": [],
+            "timestamp": "2024-01-02T09:15:00Z",
+            "status": "sent",
+            "read": true,
+            "message_type": "sent",
+            "thread_id": "thread_1555123456",
+            "date_sent": "2024-01-02T09:15:00Z",
+            "subject": null,
+            "locked": false,
+            "error_code": null
+        },
+        "msg_4": {
+            "id": "msg_4",
+            "recipient": {
+                "contact_id": null,
+                "contact_name": "Alex Kim",
+                "contact_endpoints": [
+                    {
+                        "endpoint_type": "PHONE_NUMBER",
+                        "endpoint_value": "+14155550100",
+                        "endpoint_label": null
+                    }
+                ],
+                "contact_photo_url": null
+            },
+            "sender": {
+                "contact_id": "contact_2",
+                "contact_name": "Jane Smith",
+                "contact_endpoints": [
+                    {
+                        "endpoint_type": "PHONE_NUMBER",
+                        "endpoint_value": "+14155552676",
+                        "endpoint_label": "work"
+                    }
+                ],
+                "contact_photo_url": "https://example.com/jane_photo.jpg"
+            },
+            "message_body": "Thanks for the confirmation! See you tomorrow at 2.",
+            "media_attachments": [],
+            "timestamp": "2024-01-01T14:35:00Z",
+            "status": "delivered",
+            "read": true,
+            "message_type": "inbox",
+            "thread_id": "thread_14155552676",
+            "date_sent": "2024-01-01T14:35:00Z",
+            "subject": null,
+            "locked": false,
+            "error_code": null
+        },
+        "msg_5": {
+            "id": "msg_5",
+            "recipient": {
+                "contact_id": "contact_2",
+                "contact_name": "Jane Smith",
+                "contact_endpoints": [
+                    {
+                        "endpoint_type": "PHONE_NUMBER",
+                        "endpoint_value": "+14155552676",
+                        "endpoint_label": "work"
+                    }
+                ],
+                "contact_photo_url": "https://example.com/jane_photo.jpg"
+            },
+            "sender": {
+                "contact_id": null,
+                "contact_name": "Alex Kim",
+                "contact_endpoints": [
+                    {
+                        "endpoint_type": "PHONE_NUMBER",
+                        "endpoint_value": "+14155550100",
+                        "endpoint_label": null
+                    }
+                ],
+                "contact_photo_url": null
+            },
+            "message_body": "Great, I'll bring the signed paperwork.",
+            "media_attachments": [],
+            "timestamp": "2024-01-01T14:37:00Z",
+            "status": "sent",
+            "read": true,
+            "message_type": "sent",
+            "thread_id": "thread_14155552676",
+            "date_sent": "2024-01-01T14:37:00Z",
+            "subject": null,
+            "locked": false,
+            "error_code": null
+        },
+        "msg_6": {
+            "id": "msg_6",
+            "recipient": {
+                "contact_id": null,
+                "contact_name": "Alex Kim",
+                "contact_endpoints": [
+                    {
+                        "endpoint_type": "PHONE_NUMBER",
+                        "endpoint_value": "+14155550100",
+                        "endpoint_label": null
+                    }
+                ],
+                "contact_photo_url": null
+            },
+            "sender": {
+                "contact_id": "contact_1",
+                "contact_name": "John Doe",
+                "contact_endpoints": [
+                    {
+                        "endpoint_type": "PHONE_NUMBER",
+                        "endpoint_value": "+14155552675",
+                        "endpoint_label": "mobile"
+                    }
+                ],
+                "contact_photo_url": null
+            },
+            "message_body": "Hey Alex, are we still on for lunch on Friday?",
+            "media_attachments": [],
+            "timestamp": "2024-01-03T08:12:00Z",
+            "status": "delivered",
+            "read": false,
+            "message_type": "inbox",
+            "thread_id": "thread_14155552675",
+            "date_sent": "2024-01-03T08:12:00Z",
+            "subject": null,
+            "locked": false,
+            "error_code": null
+        },
+        "msg_7": {
+            "id": "msg_7",
+            "recipient": {
+                "contact_id": "contact_4",
+                "contact_name": "Emily Davis",
+                "contact_endpoints": [
+                    {
+                        "endpoint_type": "PHONE_NUMBER",
+                        "endpoint_value": "+1444555666",
+                        "endpoint_label": "mobile"
+                    }
+                ],
+                "contact_photo_url": "https://example.com/emily_photo.jpg"
+            },
+            "sender": {
+                "contact_id": null,
+                "contact_name": "Alex Kim",
+                "contact_endpoints": [
+                    {
+                        "endpoint_type": "PHONE_NUMBER",
+                        "endpoint_value": "+14155550100",
+                        "endpoint_label": null
+                    }
+                ],
+                "contact_photo_url": null
+            },
+            "message_body": "Hi Emily, I'll send over the reference photos later today.",
+            "media_attachments": [],
+            "timestamp": "2024-01-03T09:00:00Z",
+            "status": "pending",
+            "read": true,
+            "message_type": "draft",
+            "thread_id": "thread_1444555666",
+            "date_sent": null,
+            "subject": null,
+            "locked": false,
+            "error_code": null
+        }
+    },
+    "recipients": {
+        "people/c1a2b3c4-d5e6-f7a8-b9c0-d1e2f3a4b5c6": {
+            "resourceName": "people/c1a2b3c4-d5e6-f7a8-b9c0-d1e2f3a4b5c6",
+            "etag": "aBcDeFgHiJkLmNoPqRsTuVwXyZ",
+            "names": [
+                {
+                    "givenName": "John",
+                    "familyName": "Doe"
+                }
+            ],
+            "emailAddresses": [],
+            "phoneNumbers": [
+                {
+                    "value": "+1234567890",
+                    "type": "mobile",
+                    "primary": true
+                }
+            ],
+            "organizations": [],
+            "phone": {
+                "contact_id": "contact_1",
+                "contact_name": "John Doe",
+                "contact_photo_url": null,
+                "contact_endpoints": [
+                    {
+                        "endpoint_type": "PHONE_NUMBER",
+                        "endpoint_value": "+1234567890",
+                        "endpoint_label": "mobile"
+                    }
+                ]
+            }
+        },
+        "people/c7d8e9f0-a1b2-c3d4-e5f6-a7b8c9d0e1f2": {
+            "resourceName": "people/c7d8e9f0-a1b2-c3d4-e5f6-a7b8c9d0e1f2",
+            "etag": "zYxWvUtSrQpOnMlKjIhGfEdCbA",
+            "names": [
+                {
+                    "givenName": "Jane",
+                    "familyName": "Smith"
+                }
+            ],
+            "emailAddresses": [],
+            "phoneNumbers": [
+                {
+                    "value": "+1987654321",
+                    "type": "work",
+                    "primary": true
+                }
+            ],
+            "organizations": [],
+            "phone": {
+                "contact_id": "contact_2",
+                "contact_name": "Jane Smith",
+                "contact_photo_url": "https://example.com/jane_photo.jpg",
+                "contact_endpoints": [
+                    {
+                        "endpoint_type": "PHONE_NUMBER",
+                        "endpoint_value": "+1987654321",
+                        "endpoint_label": "work"
+                    }
+                ]
+            }
+        },
+        "people/c3a4b5c6-d7e8-f9a0-b1c2-d3e4f5a6b7c8": {
+            "resourceName": "people/c3a4b5c6-d7e8-f9a0-b1c2-d3e4f5a6b7c8",
+            "etag": "pQrStUvWxYzAbCdEfGhIjKlMn",
+            "names": [
+                {
+                    "givenName": "Robert",
+                    "familyName": "Johnson"
+                }
+            ],
+            "emailAddresses": [],
+            "phoneNumbers": [
+                {
+                    "value": "+1555123456",
+                    "type": "mobile",
+                    "primary": true
+                },
+                {
+                    "value": "+1555987654",
+                    "type": "home"
+                }
+            ],
+            "organizations": [],
+            "phone": {
+                "contact_id": "contact_3",
+                "contact_name": "Robert Johnson",
+                "contact_photo_url": null,
+                "contact_endpoints": [
+                    {
+                        "endpoint_type": "PHONE_NUMBER",
+                        "endpoint_value": "+1555123456",
+                        "endpoint_label": "mobile"
+                    },
+                    {
+                        "endpoint_type": "PHONE_NUMBER",
+                        "endpoint_value": "+1555987654",
+                        "endpoint_label": "home"
+                    }
+                ]
+            }
+        },
+        "people/c9d0e1f2-a3b4-c5d6-e7f8-a9b0c1d2e3f4": {
+            "resourceName": "people/c9d0e1f2-a3b4-c5d6-e7f8-a9b0c1d2e3f4",
+            "etag": "mNoPqRsTuVwXyZaBcDeFgHiJk",
+            "names": [
+                {
+                    "givenName": "Emily",
+                    "familyName": "Davis"
+                }
+            ],
+            "emailAddresses": [],
+            "phoneNumbers": [
+                {
+                    "value": "+1444555666",
+                    "type": "mobile",
+                    "primary": true
+                }
+            ],
+            "organizations": [],
+            "phone": {
+                "contact_id": "contact_4",
+                "contact_name": "Emily Davis",
+                "contact_photo_url": "https://example.com/emily_photo.jpg",
+                "contact_endpoints": [
+                    {
+                        "endpoint_type": "PHONE_NUMBER",
+                        "endpoint_value": "+1444555666",
+                        "endpoint_label": "mobile"
+                    }
+                ]
+            }
+        }
+    },
+    "message_history": [
+        {
+            "id": "msg_1",
+            "action": "sent",
+            "timestamp": "2024-01-01T12:00:00Z",
+            "recipient_name": "John Doe",
+            "message_preview": "Hello, this is a test message from the system."
+        },
+        {
+            "id": "msg_2",
+            "action": "sent",
+            "timestamp": "2024-01-01T14:30:00Z",
+            "recipient_name": "Jane Smith",
+            "message_preview": "Your appointment is confirmed for tomorrow at 2 PM"
+        },
+        {
+            "id": "msg_3",
+            "action": "sent",
+            "timestamp": "2024-01-02T09:15:00Z",
+            "recipient_name": "Robert Johnson",
+            "message_preview": "Please remember to bring all the documents for our"
+        },
+        {
+            "id": "msg_4",
+            "action": "delivered",
+            "timestamp": "2024-01-01T14:35:00Z",
+            "recipient_name": "Jane Smith",
+            "message_preview": "Thanks for the confirmation! See you tomorrow at 2."
+        },
+        {
+            "id": "msg_5",
+            "action": "sent",
+            "timestamp": "2024-01-01T14:37:00Z",
+            "recipient_name": "Jane Smith",
+            "message_preview": "Great, I'll bring the signed paperwork."
+        },
+        {
+            "id": "msg_6",
+            "action": "delivered",
+            "timestamp": "2024-01-03T08:12:00Z",
+            "recipient_name": "John Doe",
+            "message_preview": "Hey Alex, are we still on for lunch on Friday?"
+        },
+        {
+            "id": "msg_7",
+            "action": "pending",
+            "timestamp": "2024-01-03T09:00:00Z",
+            "recipient_name": "Emily Davis",
+            "message_preview": "Hi Emily, I'll send over the reference photos later"
+        }
+    ],
+    "counters": {
+        "message": 7,
+        "recipient": 4,
+        "media_attachment": 1
+    }
+}

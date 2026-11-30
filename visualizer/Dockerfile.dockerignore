@@ -1,0 +1,45 @@
+# Context allowlist for visualizer/Dockerfile (BuildKit reads this because it
+# sits next to the Dockerfile). The multiverse repo root carries gigabytes of
+# tars/protos — without this the context transfer alone kills the build.
+*
+!pyproject.toml
+!uv.lock
+!cli
+cli/*
+!cli/pyproject.toml
+!cli/multiverse_cli
+cli/multiverse_cli/*
+!cli/multiverse_cli/__init__.py
+!cli/multiverse_cli/api_archive.py
+!cli/multiverse_cli/release.py
+!cli/multiverse_cli/runtime.py
+!multiverse
+multiverse/*
+!multiverse/__init__.py
+!multiverse/config.py
+!multiverse/schema
+multiverse/schema/*
+!multiverse/schema/__init__.py
+!multiverse/schema/task_schema.py
+!multiverse/benchmark
+multiverse/benchmark/*
+!multiverse/benchmark/__init__.py
+!multiverse/benchmark/tasks.py
+!multiverse/utils
+multiverse/utils/*
+!multiverse/utils/__init__.py
+!multiverse/utils/db_init_filter.py
+!visualizer
+# The image builds both pages itself; a build left on the host stays out.
+visualizer/frontend/node_modules
+visualizer/frontend/dist
+visualizer/desktop-gui/frontend/node_modules
+visualizer/desktop-gui/frontend/dist
+visualizer/gui-frontend/node_modules
+visualizer/.desktop-bundle
+visualizer/data
+!api_runtime
+api_runtime/.cache
+api_runtime/*/content.tar
+**/__pycache__
+**/.venv

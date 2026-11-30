@@ -1,0 +1,193 @@
+{
+  "users": {
+    "me": {
+      "about": {
+        "kind": "drive#about",
+        "user": {
+          "displayName": "John Doe",
+          "kind": "drive#user",
+          "me": true,
+          "permissionId": "user-1234",
+          "emailAddress": "john.doe@gridwellmail.com"
+        }
+      },
+      "files": {
+        "doc-1": {
+          "id": "doc-1",
+          "driveId": "",
+          "name": "Project Proposal",
+          "mimeType": "application/vnd.gridwell-apps.document",
+          "createdTime": "2025-03-01T09:00:00Z",
+          "modifiedTime": "2025-03-10T10:30:00Z",
+          "parents": [
+            "drive-1"
+          ],
+          "owners": [
+            "john.doe@gridwellmail.com"
+          ],
+          "suggestionsViewMode": "DEFAULT",
+          "includeTabsContent": false,
+          "content": [
+            {
+              "elementId": "p1",
+              "text": "Introduction: This document outlines the project proposal for MockZIRA."
+            },
+            {
+              "elementId": "p2",
+              "text": "Objectives: Improve user experience and system efficiency."
+            },
+            {
+              "elementId": "p3",
+              "text": "Timeline: Q2 2025 - Q4 2025."
+            }
+          ],
+          "tabs": [],
+          "permissions": [
+            {
+              "id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+              "role": "owner",
+              "type": "user",
+              "emailAddress": "john.doe@gridwellmail.com"
+            },
+            {
+              "id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+              "role": "writer",
+              "type": "user",
+              "emailAddress": "asmith2000@gridwellmail.com"
+            }
+          ]
+        },
+        "doc-2": {
+          "id": "doc-2",
+          "driveId": "",
+          "name": "Team Meeting Notes",
+          "mimeType": "application/vnd.gridwell-apps.document",
+          "createdTime": "2025-03-05T11:00:00Z",
+          "modifiedTime": "2025-03-06T14:45:00Z",
+          "parents": [
+            "drive-1"
+          ],
+          "owners": [
+            "asmith2000@gridwellmail.com"
+          ],
+          "suggestionsViewMode": "SUGGESTIONS_INLINE",
+          "includeTabsContent": false,
+          "content": [
+            {
+              "elementId": "p1",
+              "text": "Meeting held on 5th March 2025, discussing project milestones."
+            },
+            {
+              "elementId": "p2",
+              "text": "Action Items: Review current progress, finalize task assignments."
+            }
+          ],
+          "tabs": [],
+          "permissions": [
+            {
+              "id": "c3d4e5f6-a7b8-4c9d-0e1f-2a3b4c5d6e7f",
+              "role": "owner",
+              "type": "user",
+              "emailAddress": "asmith2000@gridwellmail.com"
+            },
+            {
+              "id": "d4e5f6a7-b8c9-4d0e-1f2a-3b4c5d6e7f8a",
+              "role": "reader",
+              "type": "user",
+              "emailAddress": "tester1@example.com"
+            }
+          ]
+        },
+        "doc-3": {
+          "id": "doc-3",
+          "driveId": "",
+          "name": "New Document",
+          "mimeType": "application/vnd.gridwell-apps.document",
+          "createdTime": "2025-03-11T09:00:00Z",
+          "modifiedTime": "2025-03-11T09:00:00Z",
+          "parents": [
+            "drive-1"
+          ],
+          "owners": [
+            "john.doe@gridwellmail.com"
+          ],
+          "suggestionsViewMode": "DEFAULT",
+          "includeTabsContent": false,
+          "content": [],
+          "tabs": [],
+          "permissions": [
+            {
+              "id": "e5f6a7b8-c9d0-4e1f-2a3b-4c5d6e7f8a9b",
+              "role": "owner",
+              "type": "user",
+              "emailAddress": "john.doe@gridwellmail.com"
+            }
+          ]
+        }
+      },
+      "drives": {
+        "drive-1": {
+          "id": "drive-1",
+          "name": "General Drive",
+          "kind": "drive#drive",
+          "createdTime": "2025-02-01T10:00:00Z"
+        }
+      },
+      "comments": {
+        "comment-1": {
+          "id": "comment-1",
+          "fileId": "doc-1",
+          "content": "Please clarify the timeline for phase two.",
+          "author": {
+            "displayName": "Alice Smith",
+            "emailAddress": "asmith2000@gridwellmail.com"
+          },
+          "createdTime": "2025-03-09T14:00:00Z"
+        }
+      },
+      "replies": {
+        "reply-1": {
+          "id": "reply-1",
+          "commentId": "comment-1",
+          "fileId": "doc-1", 
+          "content": "Phase two is scheduled for Q3 2025.",
+          "author": {
+            "displayName": "John Doe",
+            "emailAddress": "john.doe@gridwellmail.com"
+          },
+          "createdTime": "2025-03-10T11:00:00Z"
+        }
+      },
+      "labels": {
+        "label-1": {
+          "id": "label-1",
+          "kind": "drive#label",
+          "revisionId": "rev-1",
+          "fields": {}
+        }
+      },
+      "accessproposals": {
+        "proposal-1": {
+          "id": "proposal-1",
+          "fileId": "doc-1",
+          "role": "reader",
+          "state": "pending",
+          "requester": {
+            "displayName": "Michael Brown",
+            "emailAddress": "michael.brown@outlook.com"
+          },
+          "createdTime": "2025-03-11T09:00:00Z"
+        }
+      },
+      "counters": {
+        "file": 3,
+        "drive": 1,
+        "comment": 1,
+        "reply": 1,
+        "label": 1,
+        "accessproposal": 1,
+        "revision": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "blocked_fields": {
+    "create_message": {
+      "fields": [
+        "message_body.argumentText",
+        "message_body.attachedGifs",
+        "message_body.attachment.downloadUri",
+        "message_body.attachment.thumbnailUri",
+        "message_body.fallbackText",
+        "message_body.matchedUrl",
+        "message_body.privateMessageViewer.displayName",
+        "message_body.privateMessageViewer.domainId",
+        "message_body.privateMessageViewer.name",
+        "message_body.privateMessageViewer.type",
+        "message_body.slashCommand"
+      ]
+    },
+    "create_space": {
+      "fields": [
+        "space.adminInstalled",
+        "space.importModeExpireTime",
+        "space.predefinedPermissionSettings",
+        "space.spaceUri",
+        "space.type"
+      ]
+    },
+    "setup_space": {
+      "fields": [
+        "setup_body.space.adminInstalled",
+        "setup_body.space.importModeExpireTime",
+        "setup_body.space.predefinedPermissionSettings",
+        "setup_body.space.spaceUri",
+        "setup_body.space.type"
+      ]
+    },
+    "update_space_details": {
+      "fields": [
+        "space_updates.adminInstalled",
+        "space_updates.importModeExpireTime",
+        "space_updates.predefinedPermissionSettings",
+        "space_updates.spaceUri",
+        "space_updates.type"
+      ]
+    }
+  }
+}

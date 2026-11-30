@@ -1,0 +1,741 @@
+{
+
+    "shopster.customers.shopster_get_customer_by_id": [
+        {
+            "exception": "PermissionError", 
+            "message": "Error 403: Forbidden - You do not have permission to access this customer."
+        },
+        {
+            "exception": "RateLimitError", 
+            "message": "Error 429: Too many requests - Rate limit exceeded for customer lookup."
+        },
+        {
+            "exception": "RuntimeError", 
+            "message": "Error 500: Internal server error - Shopster API encountered an unexpected error while retrieving customer by ID."
+        },
+        {
+            "exception": "ConnectionError", 
+            "message": "Error 503: Service unavailable - Shopster Customers service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError", 
+            "message": "Error 408: Request timeout - The request to retrieve customer by ID timed out. Please try again."
+        }
+    ],
+    "shopster.customers.shopster_search_customers": [
+        {
+            "exception": "PermissionError", 
+            "message": "Error 403: Forbidden - You do not have permission to perform this customer search."
+        },
+        {
+            "exception": "RateLimitError", 
+            "message": "Error 429: Too many requests - Rate limit exceeded for customer search."
+        },
+        {
+            "exception": "RuntimeError", 
+            "message": "Error 500: Internal server error - Shopster API encountered an unexpected error while searching customers."
+        },
+        {
+            "exception": "ConnectionError", 
+            "message": "Error 503: Service unavailable - Shopster Customers service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError", 
+            "message": "Error 408: Request timeout - The customer search request timed out. Please try again."
+        }
+    ],
+    "shopster.customers.shopster_get_customers": [
+        {
+            "exception": "PermissionError", 
+            "message": "Error 403: Forbidden - You do not have permission to list customers."
+        },
+        {
+            "exception": "RateLimitError", 
+            "message": "Error 429: Too many requests - Rate limit exceeded for customer listing."
+        },
+        {
+            "exception": "RuntimeError", 
+            "message": "Error 500: Internal server error - Shopster API encountered an unexpected error while listing customers."
+        },
+        {
+            "exception": "ConnectionError", 
+            "message": "Error 503: Service unavailable - Shopster Customers service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError", 
+            "message": "Error 408: Request timeout - The request to list customers timed out. Please try again."
+        }
+    ],
+    "shopster.orders.shopster_get_customer_orders": [
+        {
+            "exception": "PermissionError", 
+            "message": "Error 403: Forbidden - You do not have permission to access this customer's orders."
+        },
+        {
+            "exception": "RateLimitError", 
+            "message": "Error 429: Too many requests - Rate limit exceeded for customer order lookup."
+        },
+        {
+            "exception": "RuntimeError", 
+            "message": "Error 500: Internal server error - Shopster API encountered an unexpected error while retrieving customer orders."
+        },
+        {
+            "exception": "ConnectionError", 
+            "message": "Error 503: Service unavailable - Shopster Orders service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError", 
+            "message": "Error 408: Request timeout - The request to retrieve customer orders timed out. Please try again."
+        }
+    ],
+    "shopster.products.shopster_get_products": [
+        {
+            "exception": "PermissionError", 
+            "message": "Error 403: Forbidden - You do not have permission to list products."
+        },
+        {
+            "exception": "RateLimitError", 
+            "message": "Error 429: Too many requests - Rate limit exceeded for product listing."
+        },
+        {
+            "exception": "RuntimeError", 
+            "message": "Error 500: Internal server error - Shopster API encountered an unexpected error while listing products."
+        },
+        {
+            "exception": "ConnectionError", 
+            "message": "Error 503: Service unavailable - Shopster Products service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError", 
+            "message": "Error 408: Request timeout - The request to list products timed out. Please try again."
+        }
+    ],
+    "shopster.orders.shopster_create_an_order": [
+        {
+            "exception": "NotFoundError", 
+            "message": "Error 404: Not found - Product not found for order creation."
+        },
+        {
+            "exception": "PermissionError", 
+            "message": "Error 403: Forbidden - You do not have permission to create an order."
+        },
+        {
+            "exception": "RateLimitError", 
+            "message": "Error 429: Too many requests - Rate limit exceeded for order creation."
+        },
+        {
+            "exception": "OrderProcessingError", 
+            "message": "Error 409: Conflict - Order with the same ID already exists."
+        },
+        {
+            "exception": "RuntimeError", 
+            "message": "Error 500: Internal server error - Shopster API encountered an unexpected error while creating an order."
+        },
+        {
+            "exception": "ConnectionError", 
+            "message": "Error 503: Service unavailable - Shopster Orders service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError", 
+            "message": "Error 408: Request timeout - The order creation request timed out. Please try again."
+        }
+    ],
+    "shopster.orders.shopster_reopen_an_order": [
+        {
+            "exception": "NotFoundError", 
+            "message": "Error 404: Not found - Order not found for reopening."
+        },
+        {
+            "exception": "PermissionError", 
+            "message": "Error 403: Forbidden - You do not have permission to reopen this order."
+        },
+        {
+            "exception": "RateLimitError", 
+            "message": "Error 429: Too many requests - Rate limit exceeded for order reopening."
+        },
+        {
+            "exception": "OrderProcessingError", 
+            "message": "Error 409: Conflict - Order with the same ID already exists."
+        },
+        {
+            "exception": "RuntimeError", 
+            "message": "Error 500: Internal server error - Shopster API encountered an unexpected error while reopening an order."
+        },
+        {
+            "exception": "ConnectionError", 
+            "message": "Error 503: Service unavailable - Shopster Orders service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError", 
+            "message": "Error 408: Request timeout - The order reopen request timed out. Please try again."
+        }
+    ],
+    "shopster.orders.shopster_get_orders_list": [
+        {
+            "exception": "PermissionError", 
+            "message": "Error 403: Forbidden - You do not have permission to list orders."
+        },
+        {
+            "exception": "RateLimitError", 
+            "message": "Error 429: Too many requests - Rate limit exceeded for order listing."
+        },
+        {
+            "exception": "RuntimeError", 
+            "message": "Error 500: Internal server error - Shopster API encountered an unexpected error while listing orders."
+        },
+        {
+            "exception": "ConnectionError", 
+            "message": "Error 503: Service unavailable - Shopster Orders service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError", 
+            "message": "Error 408: Request timeout - The request to list orders timed out. Please try again."
+        }
+    ],
+    "shopster.orders.shopster_get_orders_count": [
+        {
+            "exception": "PermissionError", 
+            "message": "Error 403: Forbidden - You do not have permission to count orders."
+        },
+        {
+            "exception": "RateLimitError", 
+            "message": "Error 429: Too many requests - Rate limit exceeded for order counting."
+        },
+        {
+            "exception": "RuntimeError", 
+            "message": "Error 500: Internal server error - Shopster API encountered an unexpected error while counting orders."
+        },
+        {
+            "exception": "ConnectionError", 
+            "message": "Error 503: Service unavailable - Shopster Orders service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError", 
+            "message": "Error 408: Request timeout - The request to count orders timed out. Please try again."
+        }
+    ],
+    "shopster.products.shopster_get_product_by_id": [
+        {
+            "exception": "PermissionError", 
+            "message": "Error 403: Forbidden - You do not have permission to access this product."
+        },
+        {
+            "exception": "RateLimitError", 
+            "message": "Error 429: Too many requests - Rate limit exceeded for product lookup."
+        },
+        {
+            "exception": "RuntimeError", 
+            "message": "Error 500: Internal server error - Shopster API encountered an unexpected error while retrieving product by ID."
+        },
+        {
+            "exception": "ConnectionError", 
+            "message": "Error 503: Service unavailable - Shopster Products service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError", 
+            "message": "Error 408: Request timeout - The request to retrieve product by ID timed out. Please try again."
+        }
+    ],
+    "shopster.transactions.shopster_create_an_order_transaction": [
+        {
+            "exception": "NotFoundError", 
+            "message": "Error 404: Not found - Order not found for transaction creation."
+        },
+        {
+            "exception": "PermissionError", 
+            "message": "Error 403: Forbidden - You do not have permission to create a transaction for this order."
+        },
+        {
+            "exception": "RateLimitError", 
+            "message": "Error 429: Too many requests - Rate limit exceeded for order transaction creation."
+        },
+        {
+            "exception": "OrderProcessingError", 
+            "message": "Error 409: Conflict - Order with the same ID already exists."
+        },
+        {
+            "exception": "RuntimeError", 
+            "message": "Error 500: Internal server error - Shopster API encountered an unexpected error while creating an order transaction."
+        },
+        {
+            "exception": "ConnectionError", 
+            "message": "Error 503: Service unavailable - Shopster Transactions service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError", 
+            "message": "Error 408: Request timeout - The order transaction creation request timed out. Please try again."
+        }
+    ],
+    "shopster.orders.shopster_get_order_by_id": [
+        {
+            "exception": "NotFoundError", 
+            "message": "Error 404: Not found - Order does not exist."
+        },
+        {
+            "exception": "PermissionError", 
+            "message": "Error 403: Forbidden - You do not have permission to access this order."
+        },
+        {
+            "exception": "RateLimitError", 
+            "message": "Error 429: Too many requests - Rate limit exceeded for order lookup."
+        },
+        {
+            "exception": "RuntimeError", 
+            "message": "Error 500: Internal server error - Shopster API encountered an unexpected error while retrieving order by ID."
+        },
+        {
+            "exception": "ConnectionError", 
+            "message": "Error 503: Service unavailable - Shopster Orders service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError", 
+            "message": "Error 408: Request timeout - The request to retrieve order by ID timed out. Please try again."
+        }
+    ],
+    "shopster.draft_orders.shopster_create_a_draft_order": [
+        {
+            "exception": "NotFoundError", 
+            "message": "Error 404: Not found - Product not found for draft order creation."
+        },
+        {
+            "exception": "PermissionError", 
+            "message": "Error 403: Forbidden - You do not have permission to create a draft order."
+        },
+        {
+            "exception": "RateLimitError", 
+            "message": "Error 429: Too many requests - Rate limit exceeded for draft order creation."
+        },
+        {
+            "exception": "OrderProcessingError", 
+            "message": "Error 409: Conflict - Order with the same ID already exists."
+        },
+        {
+            "exception": "RuntimeError", 
+            "message": "Error 500: Internal server error - Shopster API encountered an unexpected error while creating a draft order."
+        },
+        {
+            "exception": "ConnectionError", 
+            "message": "Error 503: Service unavailable - Shopster Draft Orders service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError", 
+            "message": "Error 408: Request timeout - The draft order creation request timed out. Please try again."
+        }
+    ],
+    "shopster.draft_orders.shopster_get_draft_orders_list": [
+        {
+            "exception": "PermissionError", 
+            "message": "Error 403: Forbidden - You do not have permission to list draft orders."
+        },
+        {
+            "exception": "RateLimitError", 
+            "message": "Error 429: Too many requests - Rate limit exceeded for draft order listing."
+        },
+        {
+            "exception": "RuntimeError", 
+            "message": "Error 500: Internal server error - Shopster API encountered an unexpected error while listing draft orders."
+        },
+        {
+            "exception": "ConnectionError", 
+            "message": "Error 503: Service unavailable - Shopster Draft Orders service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError", 
+            "message": "Error 408: Request timeout - The request to list draft orders timed out. Please try again."
+        }
+    ],
+    "shopster.customers.list_customer_addresses": [
+        {
+            "exception": "PermissionError", 
+            "message": "Error 403: Forbidden - You do not have permission to list customer addresses."
+        },
+        {
+            "exception": "RateLimitError", 
+            "message": "Error 429: Too many requests - Rate limit exceeded for customer address listing."
+        },
+        {
+            "exception": "RuntimeError", 
+            "message": "Error 500: Internal server error - Shopster API encountered an unexpected error while listing customer addresses."
+        },
+        {
+            "exception": "ConnectionError", 
+            "message": "Error 503: Service unavailable - Shopster Customers service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError", 
+            "message": "Error 408: Request timeout - The request to list customer addresses timed out. Please try again."
+        }
+    ],
+    "shopster.customers.get_customer_address_by_id": [
+        {
+            "exception": "PermissionError", 
+            "message": "Error 403: Forbidden - You do not have permission to access this customer address."
+        },
+        {
+            "exception": "RateLimitError", 
+            "message": "Error 429: Too many requests - Rate limit exceeded for customer address lookup."
+        },
+        {
+            "exception": "RuntimeError", 
+            "message": "Error 500: Internal server error - Shopster API encountered an unexpected error while retrieving customer address by ID."
+        },
+        {
+            "exception": "ConnectionError", 
+            "message": "Error 503: Service unavailable - Shopster Customers service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError", 
+            "message": "Error 408: Request timeout - The request to retrieve customer address by ID timed out. Please try again."
+        }
+    ],
+    "shopster.customers.create_a_customer_address": [
+        {
+            "exception": "NotFoundError", 
+            "message": "Error 404: Not found - Customer not found for address creation."
+        },
+        {
+            "exception": "PermissionError", 
+            "message": "Error 403: Forbidden - You do not have permission to create an address for this customer."
+        },
+        {
+            "exception": "RateLimitError", 
+            "message": "Error 429: Too many requests - Rate limit exceeded for customer address creation."
+        },
+        {
+            "exception": "OrderProcessingError", 
+            "message": "Error 409: Conflict - Address with the same ID already exists."
+        },
+        {
+            "exception": "RuntimeError", 
+            "message": "Error 500: Internal server error - Shopster API encountered an unexpected error while creating a customer address."
+        },
+        {
+            "exception": "ConnectionError", 
+            "message": "Error 503: Service unavailable - Shopster Customers service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError", 
+            "message": "Error 408: Request timeout - The customer address creation request timed out. Please try again."
+        }
+    ],
+    "shopster.customers.update_a_customer_address": [
+        {
+            "exception": "NotFoundError", 
+            "message": "Error 404: Not found - Customer address does not exist."
+        },
+        {
+            "exception": "PermissionError", 
+            "message": "Error 403: Forbidden - You do not have permission to update this customer address."
+        },
+        {
+            "exception": "RateLimitError", 
+            "message": "Error 429: Too many requests - Rate limit exceeded for customer address update."
+        },
+        {
+            "exception": "OrderProcessingError", 
+            "message": "Error 409: Conflict - Address with the same ID already exists."
+        },
+        {
+            "exception": "RuntimeError", 
+            "message": "Error 500: Internal server error - Shopster API encountered an unexpected error while updating a customer address."
+        },
+        {
+            "exception": "ConnectionError", 
+            "message": "Error 503: Service unavailable - Shopster Customers service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError", 
+            "message": "Error 408: Request timeout - The customer address update request timed out. Please try again."
+        }
+    ],
+    "shopster.orders.shopster_close_an_order": [
+        {
+            "exception": "NotFoundError", 
+            "message": "Error 404: Not found - Order not found for closing."
+        },
+        {
+            "exception": "PermissionError", 
+            "message": "Error 403: Forbidden - You do not have permission to close this order."
+        },
+        {
+            "exception": "RateLimitError", 
+            "message": "Error 429: Too many requests - Rate limit exceeded for order closing."
+        },
+        {
+            "exception": "OrderProcessingError", 
+            "message": "Error 409: Conflict - Order with the same ID already exists."
+        },
+        {
+            "exception": "RuntimeError", 
+            "message": "Error 500: Internal server error - Shopster API encountered an unexpected error while closing an order."
+        },
+        {
+            "exception": "ConnectionError", 
+            "message": "Error 503: Service unavailable - Shopster Orders service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError", 
+            "message": "Error 408: Request timeout - The order close request timed out. Please try again."
+        }
+    ],
+    "shopster.draft_orders.shopster_get_draft_order_by_id": [
+        {
+            "exception": "NotFoundError", 
+            "message": "Error 404: Not found - Draft order does not exist."
+        },
+        {
+            "exception": "PermissionError", 
+            "message": "Error 403: Forbidden - You do not have permission to access this draft order."
+        },
+        {
+            "exception": "RateLimitError", 
+            "message": "Error 429: Too many requests - Rate limit exceeded for draft order lookup."
+        },
+        {
+            "exception": "RuntimeError", 
+            "message": "Error 500: Internal server error - Shopster API encountered an unexpected error while retrieving draft order by ID."
+        },
+        {
+            "exception": "ConnectionError", 
+            "message": "Error 503: Service unavailable - Shopster Draft Orders service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError", 
+            "message": "Error 408: Request timeout - The request to retrieve draft order by ID timed out. Please try again."
+        }
+    ],
+    "shopster.returns.shopster_create_a_return": [
+        {
+            "exception": "NotFoundError", 
+            "message": "Error 404: Not found - Order not found for return creation."
+        },
+        {
+            "exception": "PermissionError", 
+            "message": "Error 403: Forbidden - You do not have permission to create a return."
+        },
+        {
+            "exception": "RateLimitError", 
+            "message": "Error 429: Too many requests - Rate limit exceeded for return creation."
+        },
+        {
+            "exception": "OrderProcessingError", 
+            "message": "Error 409: Conflict - Return with the same ID already exists."
+        },
+        {
+            "exception": "RuntimeError", 
+            "message": "Error 500: Internal server error - Shopster API encountered an unexpected error while creating a return."
+        },
+        {
+            "exception": "ConnectionError", 
+            "message": "Error 503: Service unavailable - Shopster Returns service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError", 
+            "message": "Error 408: Request timeout - The return creation request timed out. Please try again."
+        }
+    ],
+    "shopster.orders.shopster_cancel_an_order": [
+        {
+            "exception": "NotFoundError", 
+            "message": "Error 404: Not found - Order not found for cancellation."
+        },
+        {
+            "exception": "PermissionError", 
+            "message": "Error 403: Forbidden - You do not have permission to cancel this order."
+        },
+        {
+            "exception": "RateLimitError", 
+            "message": "Error 429: Too many requests - Rate limit exceeded for order cancellation."
+        },
+        {
+            "exception": "OrderProcessingError", 
+            "message": "Error 409: Conflict - Order with the same ID already exists."
+        },
+        {
+            "exception": "RuntimeError", 
+            "message": "Error 500: Internal server error - Shopster API encountered an unexpected error while canceling an order."
+        },
+        {
+            "exception": "ConnectionError", 
+            "message": "Error 503: Service unavailable - Shopster Orders service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError", 
+            "message": "Error 408: Request timeout - The order cancel request timed out. Please try again."
+        }
+    ],
+    "shopster.draft_orders.shopster_update_a_draft_order": [
+        {
+            "exception": "NotFoundError", 
+            "message": "Error 404: Not found - Draft order does not exist."
+        },
+        {
+            "exception": "PermissionError", 
+            "message": "Error 403: Forbidden - You do not have permission to update this draft order."
+        },
+        {
+            "exception": "RateLimitError", 
+            "message": "Error 429: Too many requests - Rate limit exceeded for draft order update."
+        },
+        {
+            "exception": "OrderProcessingError", 
+            "message": "Error 409: Conflict - Draft order with the same ID already exists."
+        },
+        {
+            "exception": "RuntimeError", 
+            "message": "Error 500: Internal server error - Shopster API encountered an unexpected error while updating a draft order."
+        },
+        {
+            "exception": "ConnectionError", 
+            "message": "Error 503: Service unavailable - Shopster Draft Orders service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError", 
+            "message": "Error 408: Request timeout - The draft order update request timed out. Please try again."
+        }
+    ],
+    "shopster.exchanges.shopster_create_an_exchange": [
+        {
+            "exception": "NotFoundError", 
+            "message": "Error 404: Not found - Order not found for exchange creation."
+        },
+        {
+            "exception": "PermissionError", 
+            "message": "Error 403: Forbidden - You do not have permission to create an exchange."
+        },
+        {
+            "exception": "RateLimitError", 
+            "message": "Error 429: Too many requests - Rate limit exceeded for exchange creation."
+        },
+        {
+            "exception": "OrderProcessingError", 
+            "message": "Error 409: Conflict - Exchange with the same ID already exists."
+        },
+        {
+            "exception": "RuntimeError", 
+            "message": "Error 500: Internal server error - Shopster API encountered an unexpected error while creating an exchange."
+        },
+        {
+            "exception": "ConnectionError", 
+            "message": "Error 503: Service unavailable - Shopster Exchanges service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError", 
+            "message": "Error 408: Request timeout - The exchange creation request timed out. Please try again."
+        }
+    ],
+    "shopster.products.shopster_search_products": [
+        {
+            "exception": "PermissionError", 
+            "message": "Error 403: Forbidden - You do not have permission to perform this product search."
+        },
+        {
+            "exception": "RateLimitError", 
+            "message": "Error 429: Too many requests - Rate limit exceeded for product search."
+        },
+        {
+            "exception": "RuntimeError", 
+            "message": "Error 500: Internal server error - Shopster API encountered an unexpected error while searching products."
+        },
+        {
+            "exception": "ConnectionError", 
+            "message": "Error 503: Service unavailable - Shopster Products service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError", 
+            "message": "Error 408: Request timeout - The product search request timed out. Please try again."
+        }
+    ],
+    "shopster.orders.shopster_modify_pending_order_payment": [
+        {
+            "exception": "NotFoundError", 
+            "message": "Error 404: Not found - Order not found for payment modification."
+        },
+        {
+            "exception": "PermissionError", 
+            "message": "Error 403: Forbidden - You do not have permission to modify the payment for this order."
+        },
+        {
+            "exception": "RateLimitError", 
+            "message": "Error 429: Too many requests - Rate limit exceeded for pending order payment modification."
+        },
+        {
+            "exception": "OrderProcessingError", 
+            "message": "Error 409: Conflict - Order with the same ID already exists."
+        },
+        {
+            "exception": "RuntimeError", 
+            "message": "Error 500: Internal server error - Shopster API encountered an unexpected error while modifying pending order payment."
+        },
+        {
+            "exception": "ConnectionError", 
+            "message": "Error 503: Service unavailable - Shopster Orders service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError", 
+            "message": "Error 408: Request timeout - The pending order payment modification request timed out. Please try again."
+        }
+    ],
+    "shopster.orders.shopster_modify_pending_order_items": [
+        {
+            "exception": "NotFoundError", 
+            "message": "Error 404: Not found - Order not found for items modification."
+        },
+        {
+            "exception": "PermissionError", 
+            "message": "Error 403: Forbidden - You do not have permission to modify the items for this order."
+        },
+        {
+            "exception": "RateLimitError", 
+            "message": "Error 429: Too many requests - Rate limit exceeded for pending order items modification."
+        },
+        {
+            "exception": "OrderProcessingError", 
+            "message": "Error 409: Conflict - Order with the same ID already exists."
+        },
+        {
+            "exception": "RuntimeError", 
+            "message": "Error 500: Internal server error - Shopster API encountered an unexpected error while modifying pending order items."
+        },
+        {
+            "exception": "ConnectionError", 
+            "message": "Error 503: Service unavailable - Shopster Orders service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError", 
+            "message": "Error 408: Request timeout - The pending order items modification request timed out. Please try again."
+        }
+    ],
+    "shopster.orders.shopster_modify_pending_order_address": [
+        {
+            "exception": "NotFoundError", 
+            "message": "Error 404: Not found - Order not found for address modification."
+        },
+        {
+            "exception": "PermissionError", 
+            "message": "Error 403: Forbidden - You do not have permission to modify the address for this order."
+        },
+        {
+            "exception": "RateLimitError", 
+            "message": "Error 429: Too many requests - Rate limit exceeded for pending order address modification."
+        },
+        {
+            "exception": "OrderProcessingError", 
+            "message": "Error 409: Conflict - Order with the same ID already exists."
+        },
+        {
+            "exception": "RuntimeError", 
+            "message": "Error 500: Internal server error - Shopster API encountered an unexpected error while modifying pending order address."
+        },
+        {
+            "exception": "ConnectionError", 
+            "message": "Error 503: Service unavailable - Shopster Orders service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError", 
+            "message": "Error 408: Request timeout - The pending order address modification request timed out. Please try again."
+        }
+    ]
+
+
+} 

@@ -1,0 +1,55 @@
+# =============================================================================
+# Layer 3: Provider Compatibility - Index Configuration
+# =============================================================================
+#
+# Validates schemas against multiple LLM providers:
+# - Google (Vertex AI / Gemini)
+# - OpenAI (GPT-4, GPT-3.5)
+# - Anthropic (Claude)
+#
+# Note: This layer is disabled by default (requires API keys).
+# Enable with: enable_layer3_providers=True
+# =============================================================================
+
+layer_config:
+  layer: 3
+  layer_name: provider_compatibility
+  description: |
+    Validates schemas work across multiple LLM providers.
+    Each provider has slightly different requirements and capabilities.
+  
+  # Providers supported
+  providers:
+    google:
+      description: Google Vertex AI / Gemini
+      supports:
+        - anyOf
+        - nullable
+        - enum
+      does_not_support:
+        - oneOf
+        - allOf
+        - patternProperties
+    
+    openai:
+      description: OpenAI GPT-4, GPT-3.5
+      supports:
+        - standard JSON Schema
+        - strict mode
+      notes: Strict mode rejects unknown fields
+    
+    anthropic:
+      description: Anthropic Claude
+      supports:
+        - standard tool format
+        - arrays with items
+        - nested objects
+
+  # Files in this layer
+  scenario_files:
+    - google_provider.yaml       # Google Vertex AI scenarios
+    - openai_provider.yaml       # OpenAI scenarios
+    - anthropic_provider.yaml    # Anthropic Claude scenarios
+    - cross_provider.yaml        # Scenarios for all providers
+
+

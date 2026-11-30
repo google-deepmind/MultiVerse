@@ -1,0 +1,198 @@
+{
+  "acl_rules": {
+    "rule-1": {
+      "ruleId": "rule-1",
+      "calendarId": "cal-1",
+      "scope": {
+        "type": "user",
+        "value": "c.sinclair@gridwellmail.com"
+      },
+      "role": "owner"
+    },
+    "rule-2": {
+      "ruleId": "rule-2",
+      "calendarId": "cal-2",
+      "scope": {
+        "type": "user",
+        "value": "c.sinclair@gridwellmail.com"
+      },
+      "role": "owner"
+    },
+    "rule-3": {
+      "ruleId": "rule-3",
+      "calendarId": "cal-1",
+      "scope": {
+        "type": "user",
+        "value": "patricia.huff@tech.com"
+      },
+      "role": "writer"
+    }
+  },
+  "calendar_list": {
+    "cal-1": {
+      "id": "cal-1",
+      "summary": "Work",
+      "description": "Work-related events and meetings.",
+      "timeZone": "America/Chicago",
+      "primary": true
+    },
+    "cal-2": {
+      "id": "cal-2",
+      "summary": "Personal",
+      "description": "Personal events and reminders.",
+      "timeZone": "America/Chicago",
+      "primary": false
+    }
+  },
+  "calendars": {
+    "cal-1": {
+      "id": "cal-1",
+      "summary": "Work",
+      "description": "Work-related events and meetings.",
+      "timeZone": "America/Chicago",
+      "primary": true
+    },
+    "cal-2": {
+      "id": "cal-2",
+      "summary": "Personal",
+      "description": "Personal events and reminders.",
+      "timeZone": "America/Chicago",
+      "primary": false
+    }
+  },
+  "channels": {},
+  "colors": {
+    "calendar": {},
+    "event": {}
+  },
+  "events": {
+    "cal-2:event-1": {
+      "id": "event-1",
+      "summary": "Move-In",
+      "description": "Moving into the new house.",
+      "start": {
+        "dateTime": "2024-03-30T05:00:00",
+        "offset": "-05:00",
+        "timeZone": "America/Chicago"
+      },
+      "end": {
+        "dateTime": "2024-03-31T04:59:59",
+        "offset": "-05:00",
+        "timeZone": "America/Chicago"
+      },
+      "attendees": [
+        {
+          "email": "c.sinclair@gridwellmail.com",
+          "displayName": "Charlie Sinclair",
+          "organizer": true,
+          "self": true,
+          "resource": null,
+          "optional": null,
+          "responseStatus": "accepted",
+          "comment": null,
+          "additionalGuests": null
+        },
+        {
+          "email": "marcushwellman@gridwellmail.com",
+          "displayName": "Marcus Wellman",
+          "organizer": null,
+          "self": null,
+          "resource": null,
+          "optional": null,
+          "responseStatus": "accepted",
+          "comment": null,
+          "additionalGuests": null
+        }
+      ],
+      "attachments": null,
+      "location": null,
+      "recurrence": null,
+      "reminders": null
+    },
+    "cal-2:event-2": {
+      "id": "event-2",
+      "summary": "Work",
+      "description": null,
+      "start": {
+        "dateTime": "2024-04-01T14:00:00",
+        "offset": "-05:00",
+        "timeZone": "America/Chicago"
+      },
+      "end": {
+        "dateTime": "2024-04-01T22:00:00",
+        "offset": "-05:00",
+        "timeZone": "America/Chicago"
+      },
+      "attendees": null,
+      "attachments": null,
+      "location": null,
+      "recurrence": [
+        "RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR"
+      ],
+      "reminders": null
+    },
+    "cal-1:event-3": {
+      "id": "event-3",
+      "summary": "All Team Meeting",
+      "description": null,
+      "start": {
+        "dateTime": "2024-04-12T14:30:00",
+        "offset": "-05:00",
+        "timeZone": "America/Chicago"
+      },
+      "end": {
+        "dateTime": "2024-04-12T15:30:00",
+        "offset": "-05:00",
+        "timeZone": "America/Chicago"
+      },
+      "attendees": [
+        {
+          "email": "c.sinclair@gridwellmail.com",
+          "displayName": "Charlie Sinclair",
+          "organizer": true,
+          "self": true,
+          "resource": null,
+          "optional": null,
+          "responseStatus": "accepted",
+          "comment": null,
+          "additionalGuests": null
+        },
+        {
+          "email": "patricia.huff@tech.com",
+          "displayName": "Patricia Huff",
+          "organizer": null,
+          "self": null,
+          "resource": null,
+          "optional": null,
+          "responseStatus": "needsAction",
+          "comment": null,
+          "additionalGuests": null
+        }
+      ],
+      "attachments": null,
+      "location": null,
+      "recurrence": null,
+      "reminders": null
+    },
+    "cal-2:event-4": {
+      "id": "event-4",
+      "summary": "Pay Bills",
+      "description": null,
+      "start": {
+        "dateTime": "2024-05-01T05:00:00",
+        "offset": "-05:00",
+        "timeZone": "America/Chicago"
+      },
+      "end": {
+        "dateTime": "2024-05-02T04:59:59",
+        "offset": "-05:00",
+        "timeZone": "America/Chicago"
+      },
+      "attendees": null,
+      "attachments": null,
+      "location": null,
+      "recurrence": null,
+      "reminders": null
+    }
+  }
+}

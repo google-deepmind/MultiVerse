@@ -1,0 +1,848 @@
+{
+  "mutation_name": "m01",
+  "functions": [
+    {
+      "original_name": "get_authenticated_user",
+      "new_name": "fetch_current_user_profile",
+      "args": []
+    },
+    {
+      "original_name": "get_issue_content",
+      "new_name": "retrieve_issue_details",
+      "args": [
+        {
+          "original_name": "owner",
+          "new_name": "repository_owner_login"
+        },
+        {
+          "original_name": "repo",
+          "new_name": "repository_name_str"
+        },
+        {
+          "original_name": "issue_number",
+          "new_name": "issue_identifier_num"
+        }
+      ]
+    },
+    {
+      "original_name": "get_issue_comments",
+      "new_name": "fetch_all_issue_comments",
+      "args": [
+        {
+          "original_name": "owner",
+          "new_name": "repo_account_holder"
+        },
+        {
+          "original_name": "repo",
+          "new_name": "target_repository_name"
+        },
+        {
+          "original_name": "issue_number",
+          "new_name": "specific_issue_id"
+        }
+      ]
+    },
+    {
+      "original_name": "create_issue",
+      "new_name": "open_new_githut_issue",
+      "args": [
+        {
+          "original_name": "owner",
+          "new_name": "organization_or_user_name"
+        },
+        {
+          "original_name": "repo",
+          "new_name": "project_repository_name"
+        },
+        {
+          "original_name": "title",
+          "new_name": "new_issue_title"
+        },
+        {
+          "original_name": "body",
+          "new_name": "issue_description_text"
+        },
+        {
+          "original_name": "assignees",
+          "new_name": "assigned_user_logins"
+        },
+        {
+          "original_name": "labels",
+          "new_name": "issue_category_labels"
+        }
+      ]
+    },
+    {
+      "original_name": "add_issue_comment",
+      "new_name": "post_comment_to_issue",
+      "args": [
+        {
+          "original_name": "owner",
+          "new_name": "repository_owner_username"
+        },
+        {
+          "original_name": "repo",
+          "new_name": "affected_repository"
+        },
+        {
+          "original_name": "issue_number",
+          "new_name": "target_issue_number"
+        },
+        {
+          "original_name": "body",
+          "new_name": "comment_content_markdown"
+        }
+      ]
+    },
+    {
+      "original_name": "list_repository_issues",
+      "new_name": "find_repository_issues_by_filter",
+      "args": [
+        {
+          "original_name": "owner",
+          "new_name": "repo_container_owner"
+        },
+        {
+          "original_name": "repo",
+          "new_name": "repo_identifier_name"
+        },
+        {
+          "original_name": "state",
+          "new_name": "issue_status_filter"
+        },
+        {
+          "original_name": "labels",
+          "new_name": "filter_by_label_names"
+        },
+        {
+          "original_name": "sort",
+          "new_name": "issue_sort_criterion"
+        },
+        {
+          "original_name": "direction",
+          "new_name": "sorting_order_direction"
+        },
+        {
+          "original_name": "since",
+          "new_name": "updated_after_timestamp"
+        },
+        {
+          "original_name": "page",
+          "new_name": "pagination_page_number"
+        },
+        {
+          "original_name": "per_page",
+          "new_name": "items_per_page_count"
+        }
+      ]
+    },
+    {
+      "original_name": "update_issue",
+      "new_name": "modify_existing_issue",
+      "args": [
+        {
+          "original_name": "owner",
+          "new_name": "repository_account_owner"
+        },
+        {
+          "original_name": "repo",
+          "new_name": "repository_to_update_in"
+        },
+        {
+          "original_name": "issue_number",
+          "new_name": "issue_to_modify_id"
+        },
+        {
+          "original_name": "title",
+          "new_name": "updated_issue_title"
+        },
+        {
+          "original_name": "body",
+          "new_name": "revised_issue_body"
+        },
+        {
+          "original_name": "state",
+          "new_name": "new_issue_state"
+        },
+        {
+          "original_name": "labels",
+          "new_name": "replacement_label_list"
+        },
+        {
+          "original_name": "assignees",
+          "new_name": "new_assignee_logins"
+        },
+        {
+          "original_name": "milestone",
+          "new_name": "target_milestone_number"
+        }
+      ]
+    },
+    {
+      "original_name": "get_pull_request_details",
+      "new_name": "fetch_pull_request_data",
+      "args": [
+        {
+          "original_name": "owner",
+          "new_name": "pr_repository_owner"
+        },
+        {
+          "original_name": "repo",
+          "new_name": "pr_repository_name"
+        },
+        {
+          "original_name": "pull_number",
+          "new_name": "pull_request_id_number"
+        }
+      ]
+    },
+    {
+      "original_name": "list_repository_pull_requests",
+      "new_name": "query_repository_pull_requests",
+      "args": [
+        {
+          "original_name": "owner",
+          "new_name": "target_owner_login"
+        },
+        {
+          "original_name": "repo",
+          "new_name": "source_repository_identifier"
+        },
+        {
+          "original_name": "state",
+          "new_name": "pull_request_state_filter"
+        },
+        {
+          "original_name": "sort",
+          "new_name": "pull_request_sort_key"
+        },
+        {
+          "original_name": "direction",
+          "new_name": "sort_flow_direction"
+        },
+        {
+          "original_name": "per_page",
+          "new_name": "page_result_limit"
+        },
+        {
+          "original_name": "page",
+          "new_name": "page_index_to_fetch"
+        }
+      ]
+    },
+    {
+      "original_name": "merge_pull_request",
+      "new_name": "execute_pull_request_merge",
+      "args": [
+        {
+          "original_name": "owner",
+          "new_name": "repo_owner_for_merge"
+        },
+        {
+          "original_name": "repo",
+          "new_name": "repo_name_for_merge"
+        },
+        {
+          "original_name": "pull_number",
+          "new_name": "pr_number_to_merge"
+        },
+        {
+          "original_name": "commit_title",
+          "new_name": "merge_commit_subject"
+        },
+        {
+          "original_name": "commit_message",
+          "new_name": "merge_commit_description"
+        },
+        {
+          "original_name": "merge_method",
+          "new_name": "merge_strategy_type"
+        }
+      ]
+    },
+    {
+      "original_name": "get_pull_request_files",
+      "new_name": "list_changed_files_in_pr",
+      "args": [
+        {
+          "original_name": "owner",
+          "new_name": "pull_request_repo_owner"
+        },
+        {
+          "original_name": "repo",
+          "new_name": "pull_request_repo_name"
+        },
+        {
+          "original_name": "pull_number",
+          "new_name": "target_pull_request_num"
+        }
+      ]
+    },
+    {
+      "original_name": "get_pull_request_status",
+      "new_name": "check_pr_combined_status",
+      "args": [
+        {
+          "original_name": "owner",
+          "new_name": "repository_holder_login"
+        },
+        {
+          "original_name": "repo",
+          "new_name": "repository_context_name"
+        },
+        {
+          "original_name": "pull_number",
+          "new_name": "pull_request_identifier"
+        }
+      ]
+    },
+    {
+      "original_name": "update_pull_request_branch",
+      "new_name": "sync_pr_branch_with_base",
+      "args": [
+        {
+          "original_name": "owner",
+          "new_name": "repo_owner_for_sync"
+        },
+        {
+          "original_name": "repo",
+          "new_name": "repo_name_for_sync"
+        },
+        {
+          "original_name": "pull_number",
+          "new_name": "pr_number_to_update"
+        },
+        {
+          "original_name": "expected_head_sha",
+          "new_name": "current_head_commit_sha"
+        }
+      ]
+    },
+    {
+      "original_name": "get_pull_request_review_comments",
+      "new_name": "fetch_pr_review_discussions",
+      "args": [
+        {
+          "original_name": "owner",
+          "new_name": "review_repo_owner_id"
+        },
+        {
+          "original_name": "repo",
+          "new_name": "review_repo_name_id"
+        },
+        {
+          "original_name": "pull_number",
+          "new_name": "pull_req_number_for_comments"
+        }
+      ]
+    },
+    {
+      "original_name": "get_pull_request_reviews",
+      "new_name": "retrieve_all_pr_reviews",
+      "args": [
+        {
+          "original_name": "owner",
+          "new_name": "account_owner_name"
+        },
+        {
+          "original_name": "repo",
+          "new_name": "repository_name_context"
+        },
+        {
+          "original_name": "pull_number",
+          "new_name": "pull_request_number_id"
+        }
+      ]
+    },
+    {
+      "original_name": "create_pull_request_review",
+      "new_name": "submit_pull_request_feedback",
+      "args": [
+        {
+          "original_name": "owner",
+          "new_name": "pr_review_repo_owner"
+        },
+        {
+          "original_name": "repo",
+          "new_name": "pr_review_repo_name"
+        },
+        {
+          "original_name": "pull_number",
+          "new_name": "subject_pull_request_id"
+        },
+        {
+          "original_name": "commit_id",
+          "new_name": "target_commit_hash"
+        },
+        {
+          "original_name": "body",
+          "new_name": "review_summary_text"
+        },
+        {
+          "original_name": "event",
+          "new_name": "review_action_type"
+        },
+        {
+          "original_name": "comments",
+          "new_name": "inline_review_remarks"
+        }
+      ]
+    },
+    {
+      "original_name": "create_pull_request",
+      "new_name": "initiate_pull_request",
+      "args": [
+        {
+          "original_name": "owner",
+          "new_name": "target_repo_owner"
+        },
+        {
+          "original_name": "repo",
+          "new_name": "target_repo_name"
+        },
+        {
+          "original_name": "title",
+          "new_name": "pull_request_subject"
+        },
+        {
+          "original_name": "head",
+          "new_name": "source_branch_name"
+        },
+        {
+          "original_name": "base",
+          "new_name": "destination_branch_name"
+        },
+        {
+          "original_name": "body",
+          "new_name": "pull_request_description"
+        },
+        {
+          "original_name": "draft",
+          "new_name": "is_draft_pr"
+        },
+        {
+          "original_name": "maintainer_can_modify",
+          "new_name": "allow_maintainer_edits"
+        }
+      ]
+    },
+    {
+      "original_name": "add_pull_request_review_comment",
+      "new_name": "post_pr_line_comment",
+      "args": [
+        {
+          "original_name": "owner",
+          "new_name": "repository_account_login"
+        },
+        {
+          "original_name": "repo",
+          "new_name": "repository_slug"
+        },
+        {
+          "original_name": "pull_number",
+          "new_name": "pull_request_index"
+        },
+        {
+          "original_name": "body",
+          "new_name": "comment_text_content"
+        },
+        {
+          "original_name": "commit_id",
+          "new_name": "comment_commit_sha"
+        },
+        {
+          "original_name": "path",
+          "new_name": "file_path_for_comment"
+        },
+        {
+          "original_name": "line",
+          "new_name": "diff_line_number"
+        },
+        {
+          "original_name": "side",
+          "new_name": "diff_side_to_comment"
+        },
+        {
+          "original_name": "start_line",
+          "new_name": "multi_line_comment_start"
+        },
+        {
+          "original_name": "start_side",
+          "new_name": "multi_line_start_side"
+        },
+        {
+          "original_name": "subject_type",
+          "new_name": "comment_target_type"
+        },
+        {
+          "original_name": "in_reply_to",
+          "new_name": "parent_comment_id"
+        }
+      ]
+    },
+    {
+      "original_name": "update_pull_request",
+      "new_name": "modify_pull_request_attributes",
+      "args": [
+        {
+          "original_name": "owner",
+          "new_name": "repo_owner_to_update"
+        },
+        {
+          "original_name": "repo",
+          "new_name": "repo_name_to_update"
+        },
+        {
+          "original_name": "pull_number",
+          "new_name": "pr_id_to_modify"
+        },
+        {
+          "original_name": "title",
+          "new_name": "new_pull_request_title"
+        },
+        {
+          "original_name": "body",
+          "new_name": "updated_pull_request_body"
+        },
+        {
+          "original_name": "state",
+          "new_name": "new_pull_request_status"
+        },
+        {
+          "original_name": "base",
+          "new_name": "new_base_branch_name"
+        },
+        {
+          "original_name": "maintainer_can_modify",
+          "new_name": "can_maintainer_edit_flag"
+        }
+      ]
+    },
+    {
+      "original_name": "create_or_update_repository_file",
+      "new_name": "commit_file_change",
+      "args": [
+        {
+          "original_name": "owner",
+          "new_name": "repo_owner_login"
+        },
+        {
+          "original_name": "repo",
+          "new_name": "repository_to_modify"
+        },
+        {
+          "original_name": "path",
+          "new_name": "target_file_path"
+        },
+        {
+          "original_name": "message",
+          "new_name": "commit_summary_message"
+        },
+        {
+          "original_name": "content",
+          "new_name": "file_content_base64"
+        },
+        {
+          "original_name": "branch",
+          "new_name": "target_branch_for_commit"
+        },
+        {
+          "original_name": "sha",
+          "new_name": "previous_file_blob_sha"
+        }
+      ]
+    },
+    {
+      "original_name": "list_repository_branches",
+      "new_name": "enumerate_repo_branches",
+      "args": [
+        {
+          "original_name": "owner",
+          "new_name": "repository_owner_id"
+        },
+        {
+          "original_name": "repo",
+          "new_name": "repository_name_for_branches"
+        },
+        {
+          "original_name": "page",
+          "new_name": "results_page_index"
+        },
+        {
+          "original_name": "per_page",
+          "new_name": "results_per_page_limit"
+        }
+      ]
+    },
+    {
+      "original_name": "push_repository_files",
+      "new_name": "commit_multiple_files",
+      "args": [
+        {
+          "original_name": "owner",
+          "new_name": "repo_owner_for_push"
+        },
+        {
+          "original_name": "repo",
+          "new_name": "repo_name_for_push"
+        },
+        {
+          "original_name": "branch",
+          "new_name": "destination_branch_for_push"
+        },
+        {
+          "original_name": "files",
+          "new_name": "file_changes_list"
+        },
+        {
+          "original_name": "message",
+          "new_name": "batch_commit_message"
+        }
+      ]
+    },
+    {
+      "original_name": "create_repository",
+      "new_name": "initialize_new_repository",
+      "args": [
+        {
+          "original_name": "name",
+          "new_name": "new_repository_name"
+        },
+        {
+          "original_name": "description",
+          "new_name": "repository_summary_text"
+        },
+        {
+          "original_name": "private",
+          "new_name": "is_private_repository"
+        },
+        {
+          "original_name": "auto_init",
+          "new_name": "should_auto_initialize"
+        }
+      ]
+    },
+    {
+      "original_name": "get_repository_file_contents",
+      "new_name": "fetch_repository_path_content",
+      "args": [
+        {
+          "original_name": "owner",
+          "new_name": "repository_owner_handle"
+        },
+        {
+          "original_name": "repo",
+          "new_name": "target_repo_slug"
+        },
+        {
+          "original_name": "path",
+          "new_name": "content_path_in_repo"
+        },
+        {
+          "original_name": "ref",
+          "new_name": "git_reference_pointer"
+        }
+      ]
+    },
+    {
+      "original_name": "fork_repository",
+      "new_name": "create_repository_fork",
+      "args": [
+        {
+          "original_name": "owner",
+          "new_name": "source_repository_owner"
+        },
+        {
+          "original_name": "repo",
+          "new_name": "source_repository_name"
+        },
+        {
+          "original_name": "organization",
+          "new_name": "target_organization_name"
+        }
+      ]
+    },
+    {
+      "original_name": "create_repository_branch",
+      "new_name": "establish_new_branch",
+      "args": [
+        {
+          "original_name": "owner",
+          "new_name": "repo_owner_for_branching"
+        },
+        {
+          "original_name": "repo",
+          "new_name": "repo_name_for_branching"
+        },
+        {
+          "original_name": "branch",
+          "new_name": "new_branch_name_to_create"
+        },
+        {
+          "original_name": "sha",
+          "new_name": "source_commit_sha_for_branch"
+        }
+      ]
+    },
+    {
+      "original_name": "list_repository_commits",
+      "new_name": "get_commit_history",
+      "args": [
+        {
+          "original_name": "owner",
+          "new_name": "repo_owner_for_commits"
+        },
+        {
+          "original_name": "repo",
+          "new_name": "repo_name_for_commits"
+        },
+        {
+          "original_name": "sha",
+          "new_name": "branch_or_commit_ref"
+        },
+        {
+          "original_name": "path",
+          "new_name": "filter_commits_by_path"
+        },
+        {
+          "original_name": "page",
+          "new_name": "commit_list_page"
+        },
+        {
+          "original_name": "per_page",
+          "new_name": "commits_per_page"
+        }
+      ]
+    },
+    {
+      "original_name": "get_repository_commit_details",
+      "new_name": "retrieve_single_commit_data",
+      "args": [
+        {
+          "original_name": "owner",
+          "new_name": "commit_repo_owner"
+        },
+        {
+          "original_name": "repo",
+          "new_name": "commit_repo_name"
+        },
+        {
+          "original_name": "sha",
+          "new_name": "commit_hash_to_fetch"
+        },
+        {
+          "original_name": "page",
+          "new_name": "file_list_page_number"
+        },
+        {
+          "original_name": "per_page",
+          "new_name": "files_per_page_limit"
+        }
+      ]
+    },
+    {
+      "original_name": "search_repository_code",
+      "new_name": "find_code_in_repositories",
+      "args": [
+        {
+          "original_name": "query",
+          "new_name": "code_search_expression"
+        },
+        {
+          "original_name": "sort",
+          "new_name": "code_search_sort_field"
+        },
+        {
+          "original_name": "order",
+          "new_name": "code_search_sort_order"
+        },
+        {
+          "original_name": "page",
+          "new_name": "search_results_page"
+        },
+        {
+          "original_name": "per_page",
+          "new_name": "search_results_per_page"
+        }
+      ]
+    },
+    {
+      "original_name": "search_repositories",
+      "new_name": "discover_repositories_by_query",
+      "args": [
+        {
+          "original_name": "query",
+          "new_name": "repository_search_term"
+        },
+        {
+          "original_name": "sort",
+          "new_name": "repo_search_sort_key"
+        },
+        {
+          "original_name": "order",
+          "new_name": "repo_search_sort_direction"
+        },
+        {
+          "original_name": "page",
+          "new_name": "repository_page_number"
+        },
+        {
+          "original_name": "per_page",
+          "new_name": "repositories_per_page"
+        }
+      ]
+    },
+    {
+      "original_name": "search_users",
+      "new_name": "find_githut_users",
+      "args": [
+        {
+          "original_name": "q",
+          "new_name": "user_search_query"
+        },
+        {
+          "original_name": "sort",
+          "new_name": "user_sort_criteria"
+        },
+        {
+          "original_name": "order",
+          "new_name": "user_sort_order"
+        },
+        {
+          "original_name": "page",
+          "new_name": "user_results_page_num"
+        },
+        {
+          "original_name": "per_page",
+          "new_name": "users_per_result_page"
+        }
+      ]
+    },
+    {
+      "original_name": "search_issues_and_pull_requests",
+      "new_name": "find_issues_and_prs",
+      "args": [
+        {
+          "original_name": "query",
+          "new_name": "search_query_string"
+        },
+        {
+          "original_name": "sort",
+          "new_name": "results_sort_field"
+        },
+        {
+          "original_name": "order",
+          "new_name": "results_sort_direction"
+        },
+        {
+          "original_name": "page",
+          "new_name": "current_page_of_results"
+        },
+        {
+          "original_name": "per_page",
+          "new_name": "page_size_limit"
+        }
+      ]
+    }
+  ]
+}

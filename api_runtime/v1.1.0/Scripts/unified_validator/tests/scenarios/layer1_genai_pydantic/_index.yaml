@@ -1,0 +1,41 @@
+# =============================================================================
+# Layer 1: GenAI Pydantic Validation - Index Configuration
+# =============================================================================
+#
+# Layer 1 validates schemas against Google GenAI's Pydantic models for API
+# compatibility. These are fundamental structural requirements.
+# =============================================================================
+
+layer_config:
+  layer: 1
+  layer_name: genai_pydantic
+  description: |
+    Validates schemas against Google GenAI's Pydantic models for API compatibility.
+    These are fundamental structural requirements that must pass for the schema
+    to be accepted by Google's API.
+  
+  # Error codes
+  error_codes:
+    GENAI001:
+      severity: error
+      description: Extra inputs not permitted (GenAI uses extra='forbid')
+      impact: Schema rejected by Google API
+    
+    GENAI002:
+      severity: error
+      description: Field required but missing
+      impact: Schema incomplete for GenAI
+    
+    GENAI003:
+      severity: error
+      description: Validation error in schema structure
+      impact: Schema malformed for GenAI
+
+  # Files in this layer
+  scenario_files:
+    - valid_schemas.yaml          # Schemas that should pass
+    - invalid_extra_fields.yaml   # Extra fields at various levels
+    - invalid_unsupported.yaml    # Unsupported JSON Schema features
+    - invalid_structure.yaml      # Structural errors (missing fields, wrong types)
+
+

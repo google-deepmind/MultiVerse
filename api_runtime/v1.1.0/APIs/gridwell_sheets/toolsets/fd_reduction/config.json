@@ -1,0 +1,21 @@
+{
+  "blocked_tools": [],
+  "blocked_fields": {
+    "create_spreadsheet": {
+      "fields": [
+        "spreadsheet.properties.defaultFormat",
+        "spreadsheet.sheets.conditionalFormats",
+        "spreadsheet.sheets.filterViews",
+        "spreadsheet.sheets.protectedRanges",
+        "spreadsheet.sheets.basicFilter",
+        "spreadsheet.sheets.charts",
+        "spreadsheet.sheets.properties.dataSourceSheetProperties",
+        "spreadsheet.sheets.developerMetadata.visibility",
+        "spreadsheet.sheets.developerMetadata.location.locationType",
+        "spreadsheet.sheets.developerMetadata.location.spreadsheet",
+        "spreadsheet.sheets.developerMetadata.location.sheetId"
+      ]
+    }
+  },
+  "field_descriptions": {}
+}

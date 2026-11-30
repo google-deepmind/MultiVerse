@@ -1,0 +1,348 @@
+diff --git a/extensions/anthropic/register.runtime.ts b/extensions/anthropic/register.runtime.ts
+index 7bbea0f0ca..77e176589d 100644
+--- a/extensions/anthropic/register.runtime.ts
++++ b/extensions/anthropic/register.runtime.ts
+@@ -26,6 +26,7 @@ import { fetchClaudeUsage } from "openclaw/plugin-sdk/provider-usage";
+ import { normalizeLowercaseStringOrEmpty } from "openclaw/plugin-sdk/text-runtime";
+ import {
+   applyMultiverseModelLimits,
++  multiverseDeclaresThinkingEffort,
+   multiverseModelPolicy,
+   multiverseModelPolicyEntries,
+ } from "openclaw/plugin-sdk/provider-stream-shared";
+@@ -576,10 +577,14 @@ export function buildAnthropicProvider(): ProviderPlugin {
+     isModernModelRef: ({ modelId }) => matchesAnthropicModernModel(modelId),
+     resolveReasoningOutputMode: () => "native",
+     supportsXHighThinking: ({ modelId }) =>
+-      isAnthropicOpus47Model(modelId) || isAnthropicClaude5EffortModel(modelId),
++      isAnthropicOpus47Model(modelId) ||
++      isAnthropicClaude5EffortModel(modelId) ||
++      multiverseDeclaresThinkingEffort(PROVIDER_ID, modelId, "xhigh"),
+     supportsAdaptiveThinking: ({ modelId }) => supportsAnthropicAdaptiveThinking(modelId),
+     supportsMaxThinking: ({ modelId }) =>
+-      isAnthropicOpus47Model(modelId) || isAnthropicClaude5EffortModel(modelId),
++      isAnthropicOpus47Model(modelId) ||
++      isAnthropicClaude5EffortModel(modelId) ||
++      multiverseDeclaresThinkingEffort(PROVIDER_ID, modelId, "max"),
+     wrapStreamFn: wrapAnthropicProviderStream,
+     resolveDefaultThinkingLevel: ({ modelId }) =>
+       isAnthropicOpus47Model(modelId)
+diff --git a/patches/@mariozechner__pi-coding-agent@0.67.68.patch b/patches/@mariozechner__pi-coding-agent@0.67.68.patch
+index 46ff7100c2..21a99c0d2c 100644
+--- a/patches/@mariozechner__pi-coding-agent@0.67.68.patch
++++ b/patches/@mariozechner__pi-coding-agent@0.67.68.patch
+@@ -42,10 +42,10 @@ diff --git a/dist/core/settings-manager.js b/dist/core/settings-manager.js
+      }
+      getHideThinkingBlock() {
+ diff --git a/dist/core/compaction/compaction.js b/dist/core/compaction/compaction.js
+-index 9b6848122e93dc2ee2ac4d7ca30a8fefadead4b0..b107893ff33367a3a37f7a294413b95d26eacc7c 100644
++index 9b6848122e93dc2ee2ac4d7ca30a8fefadead4b0..300706c8859571f4b877484aab5dfadc10036899 100644
+ --- a/dist/core/compaction/compaction.js
+ +++ b/dist/core/compaction/compaction.js
+-@@ -8,6 +8,12 @@ import { completeSimple } from "@mariozechner/pi-ai";
++@@ -8,6 +8,61 @@ import { completeSimple } from "@mariozechner/pi-ai";
+  import { convertToLlm, createBranchSummaryMessage, createCompactionSummaryMessage, createCustomMessage, } from "../messages.js";
+  import { buildSessionContext } from "../session-manager.js";
+  import { computeFileLists, createFileOps, extractFileOpsFromMessage, formatFileOperations, SUMMARIZATION_SYSTEM_PROMPT, serializeConversation, } from "./utils.js";
+@@ -54,26 +54,77 @@ index 9b6848122e93dc2ee2ac4d7ca30a8fefadead4b0..b107893ff33367a3a37f7a294413b95d
+ +    const hook = globalThis[MULTIVERSE_COMPACTION_MODEL_CALL_HOOK];
+ +    if (typeof hook === "function")
+ +        hook();
+++}
+++// MultiVerse: a summary is a request to the selected model and follows its
+++// registration like a turn does. The launcher writes the configured facts into
+++// the generated policy (MULTIVERSE_MODEL_POLICY): `thinkingLevel` (the
+++// configured level; there is no default -- a reasoning model without one is
+++// refused) and `requestTemperature` (only when the model accepts sampling).
+++// OpenClaw's request policy (exact declared effort, sampling suppression,
+++// no sampling alongside Anthropic thinking) is applied to the final payload
+++// through its global hook, because this call bypasses every stream wrapper.
+++// This bundle is vendored compiled JS and cannot import the plugin SDK.
+++const MULTIVERSE_REQUEST_POLICY_HOOK = Symbol.for("io.multiverse.openclaw.request-policy");
+++function multiversePolicyEntry(model) {
+++    let policy;
+++    try {
+++        policy = JSON.parse(process.env.MULTIVERSE_MODEL_POLICY || "{}");
+++    }
+++    catch (_mvError) {
+++        policy = {};
+++    }
+++    return policy && policy.models
+++        ? policy.models[String(model.id || "").toLowerCase().split("/").pop()]
+++        : undefined;
+++}
+++function compactionCompletionOptions(model, maxTokens, signal, apiKey, headers) {
+++    const options = { maxTokens, signal, apiKey, headers };
+++    const entry = multiversePolicyEntry(model);
+++    const level = entry && typeof entry.thinkingLevel === "string" ? entry.thinkingLevel : undefined;
+++    if (model.reasoning) {
+++        if (level === undefined) {
+++            throw new Error(`MultiVerse: no configured thinking level for ${model.provider}/${model.id}; summaries never assume one`);
+++        }
+++        if (level !== "off") {
+++            // pi's ThinkingLevel has no "max"; the request policy restores it.
+++            options.reasoning = level === "max" ? "xhigh" : level;
+++        }
+++    }
+++    if (entry && typeof entry.requestTemperature === "number") {
+++        options.temperature = entry.requestTemperature;
+++    }
+++    const applyPolicy = globalThis[MULTIVERSE_REQUEST_POLICY_HOOK];
+++    if (typeof applyPolicy === "function") {
+++        options.onPayload = (payload) => {
+++            if (payload && typeof payload === "object") {
+++                applyPolicy(payload, { provider: model.provider, modelId: model.id, thinkingLevel: level });
+++            }
+++            return undefined;
+++        };
+++    }
+++    return options;
+ +}
+  /**
+   * Extract file operations from messages and previous compaction entries.
+   */
+-@@ -456,6 +462,7 @@ export async function generateSummary(currentMessages, model, reserveTokens, api
+-     const completionOptions = model.reasoning
+-         ? { maxTokens, signal, apiKey, headers, reasoning: "high" }
+-         : { maxTokens, signal, apiKey, headers };
++@@ -453,9 +508,8 @@ export async function generateSummary(currentMessages, model, reserveTokens, api
++             timestamp: Date.now(),
++         },
++     ];
++-    const completionOptions = model.reasoning
++-        ? { maxTokens, signal, apiKey, headers, reasoning: "high" }
++-        : { maxTokens, signal, apiKey, headers };
+++    const completionOptions = compactionCompletionOptions(model, maxTokens, signal, apiKey, headers);
+ +    recordCompactionModelCall();
+      const response = await completeSimple(model, { systemPrompt: SUMMARIZATION_SYSTEM_PROMPT, messages: summarizationMessages }, completionOptions);
+      if (response.stopReason === "error") {
+          throw new Error(`Summarization failed: ${response.errorMessage || "Unknown error"}`);
+-@@ -601,7 +608,11 @@ async function generateTurnPrefixSummary(messages, model, reserveTokens, apiKey,
++@@ -601,7 +655,9 @@ async function generateTurnPrefixSummary(messages, model, reserveTokens, apiKey,
+              timestamp: Date.now(),
+          },
+      ];
+ -    const response = await completeSimple(model, { systemPrompt: SUMMARIZATION_SYSTEM_PROMPT, messages: summarizationMessages }, { maxTokens, signal, apiKey, headers });
+-+    const completionOptions = model.reasoning
+-+        ? { maxTokens, signal, apiKey, headers, reasoning: "high" }
+-+        : { maxTokens, signal, apiKey, headers };
+++    const completionOptions = compactionCompletionOptions(model, maxTokens, signal, apiKey, headers);
+ +    recordCompactionModelCall();
+ +    const response = await completeSimple(model, { systemPrompt: SUMMARIZATION_SYSTEM_PROMPT, messages: summarizationMessages }, completionOptions);
+      if (response.stopReason === "error") {
+diff --git a/pnpm-lock.yaml b/pnpm-lock.yaml
+index cfb4db9743..edbb11c793 100644
+--- a/pnpm-lock.yaml
++++ b/pnpm-lock.yaml
+@@ -34,7 +34,7 @@ patchedDependencies:
+     hash: 7117f54f5370aa557ddc391090a11c1f8a2a555d8186bb2b8ddf9229dae9562e
+     path: patches/@mariozechner__pi-ai@0.67.68.patch
+   '@mariozechner/pi-coding-agent@0.67.68':
+-    hash: 7635641e87748c01284107d78603156b1399df9a016d93cd2ec1eea72d9a5d53
++    hash: ea91e9ecbceae59859672fcdaab155b78792262d11fcdfaa04dbef40cfbb7cf4
+     path: patches/@mariozechner__pi-coding-agent@0.67.68.patch
+   '@whiskeysockets/baileys@7.0.0-rc.9':
+     hash: 23ec8efe1484afa57c51b96955ba331d1467521a8e676a18c2690da7e70a6201
+@@ -67,7 +67,7 @@ importers:
+         version: 0.67.68(patch_hash=7117f54f5370aa557ddc391090a11c1f8a2a555d8186bb2b8ddf9229dae9562e)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+       '@mariozechner/pi-coding-agent':
+         specifier: 0.67.68
+-        version: 0.67.68(patch_hash=7635641e87748c01284107d78603156b1399df9a016d93cd2ec1eea72d9a5d53)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++        version: 0.67.68(patch_hash=ea91e9ecbceae59859672fcdaab155b78792262d11fcdfaa04dbef40cfbb7cf4)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+       '@mariozechner/pi-tui':
+         specifier: 0.67.68
+         version: 0.67.68
+@@ -383,7 +383,7 @@ importers:
+     dependencies:
+       '@mariozechner/pi-coding-agent':
+         specifier: 0.67.68
+-        version: 0.67.68(patch_hash=7635641e87748c01284107d78603156b1399df9a016d93cd2ec1eea72d9a5d53)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
++        version: 0.67.68(patch_hash=ea91e9ecbceae59859672fcdaab155b78792262d11fcdfaa04dbef40cfbb7cf4)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+       ws:
+         specifier: ^8.20.0
+         version: 8.20.0
+@@ -9684,7 +9684,7 @@ snapshots:
+       - ws
+       - zod
+ 
+-  '@mariozechner/pi-coding-agent@0.67.68(patch_hash=7635641e87748c01284107d78603156b1399df9a016d93cd2ec1eea72d9a5d53)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)':
++  '@mariozechner/pi-coding-agent@0.67.68(patch_hash=ea91e9ecbceae59859672fcdaab155b78792262d11fcdfaa04dbef40cfbb7cf4)(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)':
+     dependencies:
+       '@mariozechner/jiti': 2.6.5
+       '@mariozechner/pi-agent-core': 0.67.68(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(ws@8.20.0)(zod@4.3.6)
+diff --git a/src/agents/pi-embedded-runner/compaction-reasoning.test.ts b/src/agents/pi-embedded-runner/compaction-reasoning.test.ts
+index 7eac83a203..5836166f88 100644
+--- a/src/agents/pi-embedded-runner/compaction-reasoning.test.ts
++++ b/src/agents/pi-embedded-runner/compaction-reasoning.test.ts
+@@ -58,8 +58,25 @@ function makeModel(reasoning: boolean): Model<"openai-completions"> {
+   };
+ }
+ 
++// The launcher's per-run policy: the summarizer reads the configured level and
++// temperature from it, never a default.
++const summaryPolicy = JSON.stringify({
++  version: 1,
++  models: {
++    "gpt-oss-120b": {
++      provider: "openrouter",
++      wireId: "openai/gpt-oss-120b",
++      thinkingLevel: "medium",
++      requestTemperature: 0.4,
++    },
++  },
++});
++
+ describe("pinned compaction reasoning contract", () => {
++  let launcherPolicy: string | undefined;
+   beforeEach(() => {
++    launcherPolicy = process.env.MULTIVERSE_MODEL_POLICY;
++    process.env.MULTIVERSE_MODEL_POLICY = summaryPolicy;
+     fetchMock.mockReset();
+     fetchMock.mockImplementation(async () => {
+       const chunks = [
+@@ -95,9 +112,10 @@ describe("pinned compaction reasoning contract", () => {
+ 
+   afterEach(() => {
+     vi.unstubAllGlobals();
++    process.env.MULTIVERSE_MODEL_POLICY = launcherPolicy;
+   });
+ 
+-  it("enables reasoning for both history and split-turn summaries", async () => {
++  it("runs both summaries at the configured level and temperature", async () => {
+     const calls = await compactionCallDelta(makePreparation());
+ 
+     expect(fetchMock).toHaveBeenCalledTimes(2);
+@@ -106,9 +124,18 @@ describe("pinned compaction reasoning contract", () => {
+       JSON.parse(String((call[1] as RequestInit).body)),
+     );
+     expect(payloads.map((payload) => payload.reasoning)).toEqual([
+-      { effort: "high" },
+-      { effort: "high" },
++      { effort: "medium" },
++      { effort: "medium" },
+     ]);
++    expect(payloads.map((payload) => payload.temperature)).toEqual([0.4, 0.4]);
++  });
++
++  it("refuses a reasoning model without a configured level", async () => {
++    process.env.MULTIVERSE_MODEL_POLICY = JSON.stringify({ version: 1, models: {} });
++    await expect(compact(makePreparation(), makeModel(true), "test-key")).rejects.toThrow(
++      /no configured thinking level/,
++    );
++    expect(fetchMock).not.toHaveBeenCalled();
+   });
+ 
+   it("does not enable reasoning for a non-reasoning model", async () => {
+diff --git a/src/agents/pi-embedded-runner/compaction-routing.test.ts b/src/agents/pi-embedded-runner/compaction-routing.test.ts
+index e5c224f57a..9915555344 100644
+--- a/src/agents/pi-embedded-runner/compaction-routing.test.ts
++++ b/src/agents/pi-embedded-runner/compaction-routing.test.ts
+@@ -72,7 +72,20 @@ function requestBodies() {
+   return fetchMock.mock.calls.map((call) => JSON.parse(String((call[1] as RequestInit).body)));
+ }
+ 
++// The launcher's per-run policy declares each summarized model's configured
++// level; the summarizer assumes none.
++const summaryPolicy = JSON.stringify({
++  version: 1,
++  models: {
++    "glm-5.2": { provider: "openrouter", wireId: "z-ai/glm-5.2", thinkingLevel: "high" },
++    "selected-model": { provider: "openrouter", thinkingLevel: "high" },
++  },
++});
++let launcherPolicy: string | undefined;
++
+ beforeEach(() => {
++  launcherPolicy = process.env.MULTIVERSE_MODEL_POLICY;
++  process.env.MULTIVERSE_MODEL_POLICY = summaryPolicy;
+   fetchMock.mockReset();
+   fetchMock.mockImplementation(async () => completion("Project cobalt orchard; 731 units."));
+   vi.stubGlobal("fetch", fetchMock);
+@@ -83,6 +96,7 @@ beforeEach(() => {
+ afterEach(() => {
+   vi.unstubAllGlobals();
+   __testing.resetProviderRuntimeDepsForTest();
++  process.env.MULTIVERSE_MODEL_POLICY = launcherPolicy;
+ });
+ 
+ it("routes both native history and split-turn summaries without changing other request fields", async () => {
+diff --git a/src/plugin-sdk/provider-stream-shared.ts b/src/plugin-sdk/provider-stream-shared.ts
+index 8bffbbba10..d10748e438 100644
+--- a/src/plugin-sdk/provider-stream-shared.ts
++++ b/src/plugin-sdk/provider-stream-shared.ts
+@@ -179,6 +179,11 @@ export type MultiverseModelPolicy = {
+   reasoning?: boolean;
+   cost?: { input: number; output: number; cacheRead: number; cacheWrite: number };
+   preserveThinking?: boolean;
++  thinkingLevel?: string;
++  requestTemperature?: number;
++  thinkingBudgetTokens?: number;
++  requestMaxTokens?: number;
++  effortWithBudget?: boolean;
+ };
+ 
+ // Plugins catch ordinary import errors and continue loading. A missing policy
+@@ -239,7 +244,11 @@ export function multiverseModelPolicyEntries(): Array<[string, MultiverseModelPo
+   return Object.entries(MV_MODEL_POLICY);
+ }
+ 
+-/** Whether the registration for `provider/modelId` declares `effort` in its ladder. */
++/**
++ * Whether the registration for `provider/modelId` declares `effort`: on its
++ * ladder, or as its configured level (validated against the declared or
++ * provider-default ladder at launch).
++ */
+ export function multiverseDeclaresThinkingEffort(
+   provider: string | undefined,
+   modelId: string | undefined,
+@@ -249,7 +258,7 @@ export function multiverseDeclaresThinkingEffort(
+   return Boolean(
+     effort &&
+       policy?.provider === normalizeLowercaseStringOrEmpty(provider) &&
+-      policy.thinkingEfforts?.includes(effort),
++      (policy.thinkingEfforts?.includes(effort) || policy.thinkingLevel === effort),
+   );
+ }
+ 
+@@ -287,6 +296,28 @@ export function applyMultiverseRequestPolicy(
+     }
+   }
+   const policy = multiverseModelPolicy(params.modelId);
++  // A manual-budget Claude registration declares its thinking budget (and
++  // output cap) instead of a level; the runtime's level-to-budget table must
++  // not replace it. An effort accompanies the budget only when declared.
++  const manual = payload.thinking as Record<string, unknown> | undefined;
++  if (
++    policy?.provider === normalizeLowercaseStringOrEmpty(params.provider) &&
++    typeof policy.thinkingBudgetTokens === "number" &&
++    manual &&
++    typeof manual === "object" &&
++    manual.type === "enabled"
++  ) {
++    manual.budget_tokens = policy.thinkingBudgetTokens;
++    if (typeof policy.requestMaxTokens === "number") {
++      payload.max_tokens = policy.requestMaxTokens;
++    }
++    if (policy.effortWithBudget && level) {
++      payload.output_config = {
++        ...(payload.output_config as Record<string, unknown> | undefined),
++        effort: level,
++      };
++    }
++  }
+   const noSampling =
+     policy?.provider === normalizeLowercaseStringOrEmpty(params.provider) &&
+     policy.supportsSampling === false;
+@@ -306,6 +337,12 @@ export function applyMultiverseRequestPolicy(
+   }
+ }
+ 
++// The vendored summarizer (pi-coding-agent compaction.js) calls the model
++// outside every stream wrapper; it applies this same request policy through
++// the hook (onPayload), so summaries follow the registration like turns do.
++(globalThis as Record<symbol, unknown>)[Symbol.for("io.multiverse.openclaw.request-policy")] =
++  applyMultiverseRequestPolicy;
++
+ export function createMultiverseRequestPolicyWrapper(
+   baseStreamFn: StreamFn | undefined,
+   params: { provider: string; modelId: string; thinkingLevel?: string },

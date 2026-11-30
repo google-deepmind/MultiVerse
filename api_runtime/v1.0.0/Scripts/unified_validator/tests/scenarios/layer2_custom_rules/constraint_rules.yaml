@@ -1,0 +1,364 @@
+# =============================================================================
+# Layer 2: Custom Rules - Constraint Rules (FC022-FC027, FC038, FC040-FC041)
+# =============================================================================
+
+scenarios:
+
+- id: l2_fc022_min_greater_than_max
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC022
+  rule_name: numeric_constraint_logic
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC022: Numeric constraints must be logically consistent.
+    minimum cannot be greater than maximum.
+  focus: |
+    Tests that min > max constraint is rejected.
+  schema:
+    name: set_age
+    description: Set user age
+    parameters:
+      type: object
+      properties:
+        age:
+          type: integer
+          description: User age in years
+          minimum: 100
+          maximum: 18
+      required:
+        - age
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC022
+      message_contains: minimum
+
+- id: l2_fc022_exclusive_min_greater_than_max
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC022
+  rule_name: numeric_constraint_logic
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC022: exclusiveMinimum cannot be >= maximum.
+  schema:
+    name: set_score
+    description: Set score
+    parameters:
+      type: object
+      properties:
+        score:
+          type: number
+          description: Score value
+          exclusiveMinimum: 100
+          maximum: 100
+      required:
+        - score
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC022
+      message_contains: exclusive
+
+- id: l2_fc023_minlength_greater_than_maxlength
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC023
+  rule_name: string_constraint_logic
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC023: String constraints must be logically consistent.
+    minLength cannot be greater than maxLength.
+  focus: |
+    Tests that minLength > maxLength constraint is rejected.
+  schema:
+    name: set_name
+    description: Set name
+    parameters:
+      type: object
+      properties:
+        name:
+          type: string
+          description: User name
+          minLength: 100
+          maxLength: 10
+      required:
+        - name
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC023
+      message_contains: minLength
+
+- id: l2_fc023_negative_minlength
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC023
+  rule_name: string_constraint_logic
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC023: minLength cannot be negative.
+  schema:
+    name: set_value
+    description: Set value
+    parameters:
+      type: object
+      properties:
+        value:
+          type: string
+          description: Value
+          minLength: -1
+      required:
+        - value
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC023
+      message_contains: negative
+
+- id: l2_fc024_minitems_greater_than_maxitems
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC024
+  rule_name: array_constraint_logic
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC024: Array constraints must be logically consistent.
+    minItems cannot be greater than maxItems.
+  focus: |
+    Tests that minItems > maxItems constraint is rejected.
+  schema:
+    name: add_tags
+    description: Add tags to item
+    parameters:
+      type: object
+      properties:
+        tags:
+          type: array
+          description: List of tags
+          minItems: 10
+          maxItems: 3
+          items:
+            type: string
+            description: Tag name
+      required:
+        - tags
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC024
+      message_contains: minItems
+
+- id: l2_fc025_string_constraint_on_integer
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC025
+  rule_name: constraint_applicability
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC025: Constraints must be appropriate for the field type.
+    String constraints like minLength cannot be applied to integers.
+  focus: |
+    Tests that string constraint on integer type is rejected.
+  schema:
+    name: set_count
+    description: Set count
+    parameters:
+      type: object
+      properties:
+        count:
+          type: integer
+          description: Item count
+          minLength: 1
+      required:
+        - count
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC025
+      message_contains: String constraint
+
+- id: l2_fc025_numeric_constraint_on_string
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC025
+  rule_name: constraint_applicability
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC025: Numeric constraints cannot be applied to strings.
+  schema:
+    name: set_name
+    description: Set name
+    parameters:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Name value
+          minimum: 1
+      required:
+        - name
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC025
+      message_contains: Numeric constraint
+
+- id: l2_fc026_default_type_mismatch
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC026
+  rule_name: default_value_type
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC026: Default value must match declared type.
+    String default cannot be used for integer field.
+  focus: |
+    Tests that default type not matching field type is rejected.
+  schema:
+    name: set_count
+    description: Set count with default
+    parameters:
+      type: object
+      properties:
+        count:
+          type: integer
+          description: Item count
+          default: "ten"
+      required: []
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC026
+      message_contains: doesn't match type
+
+- id: l2_fc026_boolean_default_mismatch
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC026
+  rule_name: default_value_type
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC026: Boolean default must be true/false.
+  schema:
+    name: set_flag
+    description: Set flag
+    parameters:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+          description: Flag value
+          default: "yes"
+      required: []
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC026
+      message_contains: doesn't match type
+
+- id: l2_fc027_invalid_regex_pattern
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC027
+  rule_name: valid_pattern_regex
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC027: Pattern field must be a valid regular expression.
+    Invalid regex syntax is not allowed.
+  focus: |
+    Tests that invalid regex pattern is rejected.
+  schema:
+    name: validate_id
+    description: Validate ID format
+    parameters:
+      type: object
+      properties:
+        id:
+          type: string
+          description: ID to validate
+          pattern: "[invalid(regex"
+      required:
+        - id
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC027
+      message_contains: Invalid regex pattern
+
+- id: l2_fc040_required_with_non_null_default
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC040
+  rule_name: required_with_default
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC040: Required fields cannot have non-null default values.
+    If a field has a default, it shouldn't be required.
+  focus: |
+    Tests that required field with default value is rejected.
+  schema:
+    name: create_user
+    description: Create user
+    parameters:
+      type: object
+      properties:
+        name:
+          type: string
+          description: User name
+        status:
+          type: string
+          description: User status
+          default: active
+      required:
+        - name
+        - status
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC040
+      message_contains: has non-null default value
+
+- id: l2_fc041_required_with_null_default
+  layer: 2
+  layer_name: custom_rules
+  rule_id: FC041
+  rule_name: required_cannot_default_null
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    FC041: Required fields cannot have default value of null.
+    Required fields should not default to nothing.
+  focus: |
+    Tests that required field defaulting to null is rejected.
+  schema:
+    name: create_item
+    description: Create item
+    parameters:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Item name
+          default: null
+      required:
+        - name
+  expected_result: fail
+  expected_errors:
+    - rule_id: FC041
+      message_contains: has default value of null
+
+

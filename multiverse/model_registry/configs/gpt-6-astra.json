@@ -1,0 +1,55 @@
+{
+  "alias": "gpt_6_astra",
+  "name": "gpt-6-astra",
+  "provider": "openai",
+  "whole_toolset_discovery": true,
+  "capabilities": {
+    "context_window": 1050000,
+    "max_input_tokens": 922000,
+    "max_output_tokens": 128000,
+    "supports_sampling": false,
+    "input_modalities": [
+      "text",
+      "image"
+    ],
+    "attachment": true,
+    "thinking_efforts": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+    ]
+  },
+  "pricing": {
+    "input": 10,
+    "output": 50,
+    "cache_read": 1,
+    "cache_write": 12.5,
+    "context_tiers": {
+      "272000": {
+        "input": 20.0,
+        "output": 75.0,
+        "cache_read": 2.0,
+        "cache_write": 25.0
+      }
+    }
+  },
+  "metadata": {
+    "display_name": "GPT 6 Astra",
+    "family": "gpt-astra",
+    "release_date": "2026-09-03"
+  },
+  "advanced": {
+    "opencode": {
+      "auxiliary_options": {
+        "store": false,
+        "forceReasoning": true,
+        "reasoningEffort": "low"
+      }
+    },
+    "litellm": {
+      "register_costs": true
+    }
+  }
+}

@@ -1,0 +1,1332 @@
+{
+  "mutation_name": "m01",
+  "functions": [
+    {
+      "original_name": "get_message_reactions",
+      "new_name": "retrieve_message_reactions",
+      "args": [
+        {
+          "original_name": "channel_id",
+          "new_name": "conversation_identifier"
+        },
+        {
+          "original_name": "message_ts",
+          "new_name": "target_message_timestamp"
+        },
+        {
+          "original_name": "full",
+          "new_name": "include_user_details"
+        }
+      ]
+    },
+    {
+      "original_name": "add_reaction_to_message",
+      "new_name": "apply_emoji_to_message",
+      "args": [
+        {
+          "original_name": "user_id",
+          "new_name": "reacting_user_identifier"
+        },
+        {
+          "original_name": "channel_id",
+          "new_name": "target_channel_id"
+        },
+        {
+          "original_name": "name",
+          "new_name": "emoji_name_to_add"
+        },
+        {
+          "original_name": "message_ts",
+          "new_name": "message_identifier_timestamp"
+        }
+      ]
+    },
+    {
+      "original_name": "list_user_reactions",
+      "new_name": "query_user_emoji_responses",
+      "args": [
+        {
+          "original_name": "user_id",
+          "new_name": "filter_by_user_id"
+        },
+        {
+          "original_name": "full",
+          "new_name": "fetch_full_reaction_data"
+        },
+        {
+          "original_name": "cursor",
+          "new_name": "pagination_token"
+        },
+        {
+          "original_name": "limit",
+          "new_name": "max_items_per_page"
+        }
+      ]
+    },
+    {
+      "original_name": "remove_reaction_from_message",
+      "new_name": "retract_emoji_from_message",
+      "args": [
+        {
+          "original_name": "user_id",
+          "new_name": "unreacting_user_id"
+        },
+        {
+          "original_name": "name",
+          "new_name": "emoji_to_remove"
+        },
+        {
+          "original_name": "channel_id",
+          "new_name": "conversation_context_id"
+        },
+        {
+          "original_name": "message_ts",
+          "new_name": "subject_message_timestamp"
+        }
+      ]
+    },
+    {
+      "original_name": "get_file_info",
+      "new_name": "retrieve_file_details",
+      "args": [
+        {
+          "original_name": "file_id",
+          "new_name": "target_file_identifier"
+        },
+        {
+          "original_name": "cursor",
+          "new_name": "comments_pagination_cursor"
+        },
+        {
+          "original_name": "limit",
+          "new_name": "comment_retrieval_limit"
+        }
+      ]
+    },
+    {
+      "original_name": "share_file",
+      "new_name": "distribute_existing_file",
+      "args": [
+        {
+          "original_name": "file_id",
+          "new_name": "file_to_share_id"
+        },
+        {
+          "original_name": "channel_ids",
+          "new_name": "target_channel_identifiers_csv"
+        }
+      ]
+    },
+    {
+      "original_name": "add_remote_file",
+      "new_name": "register_external_file",
+      "args": [
+        {
+          "original_name": "external_id",
+          "new_name": "foreign_file_identifier"
+        },
+        {
+          "original_name": "external_url",
+          "new_name": "remote_file_access_url"
+        },
+        {
+          "original_name": "title",
+          "new_name": "file_display_title"
+        },
+        {
+          "original_name": "filetype",
+          "new_name": "file_extension_type"
+        },
+        {
+          "original_name": "indexable_file_contents",
+          "new_name": "searchable_text_content"
+        }
+      ]
+    },
+    {
+      "original_name": "delete_file",
+      "new_name": "permanently_remove_file",
+      "args": [
+        {
+          "original_name": "file_id",
+          "new_name": "file_identifier_for_deletion"
+        }
+      ]
+    },
+    {
+      "original_name": "upload_file",
+      "new_name": "transfer_file_to_workspace",
+      "args": [
+        {
+          "original_name": "channels",
+          "new_name": "destination_channel_ids"
+        },
+        {
+          "original_name": "content",
+          "new_name": "file_data_as_string"
+        },
+        {
+          "original_name": "file_path",
+          "new_name": "local_file_system_path"
+        },
+        {
+          "original_name": "filename",
+          "new_name": "uploaded_file_name"
+        },
+        {
+          "original_name": "filetype",
+          "new_name": "explicit_file_type"
+        },
+        {
+          "original_name": "initial_comment",
+          "new_name": "accompanying_message_text"
+        },
+        {
+          "original_name": "thread_ts",
+          "new_name": "reply_to_thread_timestamp"
+        },
+        {
+          "original_name": "title",
+          "new_name": "file_metadata_title"
+        }
+      ]
+    },
+    {
+      "original_name": "finish_external_file_upload",
+      "new_name": "complete_remote_file_upload",
+      "args": [
+        {
+          "original_name": "files",
+          "new_name": "file_update_objects"
+        },
+        {
+          "original_name": "channel_id",
+          "new_name": "sharing_channel_id"
+        },
+        {
+          "original_name": "initial_comment",
+          "new_name": "introductory_comment_text"
+        },
+        {
+          "original_name": "thread_ts",
+          "new_name": "thread_parent_message_ts"
+        }
+      ]
+    },
+    {
+      "original_name": "list_files",
+      "new_name": "enumerate_workspace_files",
+      "args": [
+        {
+          "original_name": "channel_id",
+          "new_name": "filter_by_channel_identifier"
+        },
+        {
+          "original_name": "user_id",
+          "new_name": "filter_by_uploader_id"
+        },
+        {
+          "original_name": "ts_from",
+          "new_name": "created_after_timestamp"
+        },
+        {
+          "original_name": "ts_to",
+          "new_name": "created_before_timestamp"
+        },
+        {
+          "original_name": "types",
+          "new_name": "file_type_filter_csv"
+        },
+        {
+          "original_name": "cursor",
+          "new_name": "results_page_cursor"
+        },
+        {
+          "original_name": "limit",
+          "new_name": "page_item_limit"
+        }
+      ]
+    },
+    {
+      "original_name": "remove_remote_file",
+      "new_name": "deregister_external_file",
+      "args": [
+        {
+          "original_name": "file_id",
+          "new_name": "slick_file_id_to_remove"
+        },
+        {
+          "original_name": "external_id",
+          "new_name": "external_system_file_id"
+        }
+      ]
+    },
+    {
+      "original_name": "get_external_upload_url",
+      "new_name": "request_external_upload_link",
+      "args": [
+        {
+          "original_name": "filename",
+          "new_name": "file_name_for_upload"
+        },
+        {
+          "original_name": "length",
+          "new_name": "file_size_in_bytes"
+        },
+        {
+          "original_name": "alt_txt",
+          "new_name": "accessibility_description_text"
+        },
+        {
+          "original_name": "snippet_type",
+          "new_name": "snippet_display_type"
+        }
+      ]
+    },
+    {
+      "original_name": "leave_conversation",
+      "new_name": "exit_channel_or_group",
+      "args": [
+        {
+          "original_name": "user_id",
+          "new_name": "departing_user_id"
+        },
+        {
+          "original_name": "channel",
+          "new_name": "conversation_id_to_leave"
+        }
+      ]
+    },
+    {
+      "original_name": "invite_to_conversation",
+      "new_name": "add_users_to_channel",
+      "args": [
+        {
+          "original_name": "channel",
+          "new_name": "target_conversation_id"
+        },
+        {
+          "original_name": "users",
+          "new_name": "user_ids_to_invite_csv"
+        },
+        {
+          "original_name": "force",
+          "new_name": "ignore_invalid_users"
+        }
+      ]
+    },
+    {
+      "original_name": "archive_conversation",
+      "new_name": "deactivate_and_close_channel",
+      "args": [
+        {
+          "original_name": "channel",
+          "new_name": "channel_identifier_to_archive"
+        }
+      ]
+    },
+    {
+      "original_name": "join_conversation",
+      "new_name": "enter_existing_channel",
+      "args": [
+        {
+          "original_name": "user_id",
+          "new_name": "joining_user_id"
+        },
+        {
+          "original_name": "channel",
+          "new_name": "channel_id_to_join"
+        }
+      ]
+    },
+    {
+      "original_name": "kick_from_conversation",
+      "new_name": "eject_user_from_channel",
+      "args": [
+        {
+          "original_name": "channel",
+          "new_name": "source_conversation_id"
+        },
+        {
+          "original_name": "user_id",
+          "new_name": "user_to_be_removed_id"
+        }
+      ]
+    },
+    {
+      "original_name": "mark_conversation_read",
+      "new_name": "update_channel_read_marker",
+      "args": [
+        {
+          "original_name": "channel",
+          "new_name": "conversation_to_mark_id"
+        },
+        {
+          "original_name": "ts",
+          "new_name": "read_cursor_timestamp"
+        }
+      ]
+    },
+    {
+      "original_name": "get_conversation_history",
+      "new_name": "retrieve_channel_messages",
+      "args": [
+        {
+          "original_name": "channel",
+          "new_name": "conversation_id"
+        },
+        {
+          "original_name": "cursor",
+          "new_name": "pagination_marker"
+        },
+        {
+          "original_name": "include_all_metadata",
+          "new_name": "fetch_complete_metadata"
+        },
+        {
+          "original_name": "inclusive",
+          "new_name": "include_boundary_messages"
+        },
+        {
+          "original_name": "latest",
+          "new_name": "end_timestamp_filter"
+        },
+        {
+          "original_name": "limit",
+          "new_name": "result_count_limit"
+        },
+        {
+          "original_name": "oldest",
+          "new_name": "start_timestamp_filter"
+        },
+        {
+          "original_name": "user_id",
+          "new_name": "filter_by_author_id"
+        }
+      ]
+    },
+    {
+      "original_name": "open_conversation",
+      "new_name": "start_or_resume_direct_message",
+      "args": [
+        {
+          "original_name": "channel",
+          "new_name": "resume_with_channel_id"
+        },
+        {
+          "original_name": "prevent_creation",
+          "new_name": "disallow_creation"
+        },
+        {
+          "original_name": "return_im",
+          "new_name": "fetch_full_channel_object"
+        },
+        {
+          "original_name": "users",
+          "new_name": "participants_user_ids_csv"
+        }
+      ]
+    },
+    {
+      "original_name": "list_channels",
+      "new_name": "enumerate_team_channels",
+      "args": [
+        {
+          "original_name": "cursor",
+          "new_name": "channel_list_cursor"
+        },
+        {
+          "original_name": "exclude_archived",
+          "new_name": "omit_archived_channels"
+        },
+        {
+          "original_name": "limit",
+          "new_name": "result_set_limit"
+        },
+        {
+          "original_name": "team_id",
+          "new_name": "filter_by_team_id"
+        },
+        {
+          "original_name": "types",
+          "new_name": "channel_type_filter"
+        }
+      ]
+    },
+    {
+      "original_name": "close_conversation",
+      "new_name": "hide_direct_message_conversation",
+      "args": [
+        {
+          "original_name": "channel",
+          "new_name": "direct_message_channel_id"
+        }
+      ]
+    },
+    {
+      "original_name": "rename_conversation",
+      "new_name": "change_channel_name",
+      "args": [
+        {
+          "original_name": "channel",
+          "new_name": "channel_id_to_rename"
+        },
+        {
+          "original_name": "name",
+          "new_name": "new_channel_name_value"
+        }
+      ]
+    },
+    {
+      "original_name": "get_conversation_members",
+      "new_name": "fetch_channel_participants",
+      "args": [
+        {
+          "original_name": "channel",
+          "new_name": "target_channel_for_members"
+        },
+        {
+          "original_name": "cursor",
+          "new_name": "member_list_pagination_cursor"
+        },
+        {
+          "original_name": "limit",
+          "new_name": "member_retrieval_limit"
+        }
+      ]
+    },
+    {
+      "original_name": "create_channel",
+      "new_name": "establish_new_conversation_channel",
+      "args": [
+        {
+          "original_name": "name",
+          "new_name": "new_channel_name"
+        },
+        {
+          "original_name": "is_private",
+          "new_name": "make_channel_private"
+        },
+        {
+          "original_name": "team_id",
+          "new_name": "associated_team_id"
+        }
+      ]
+    },
+    {
+      "original_name": "set_conversation_purpose",
+      "new_name": "define_channel_purpose",
+      "args": [
+        {
+          "original_name": "channel",
+          "new_name": "channel_identifier"
+        },
+        {
+          "original_name": "purpose",
+          "new_name": "channel_purpose_text"
+        }
+      ]
+    },
+    {
+      "original_name": "set_conversation_topic",
+      "new_name": "update_channel_topic",
+      "args": [
+        {
+          "original_name": "channel",
+          "new_name": "target_conversation_identifier"
+        },
+        {
+          "original_name": "topic",
+          "new_name": "new_topic_text"
+        }
+      ]
+    },
+    {
+      "original_name": "get_conversation_replies",
+      "new_name": "fetch_message_thread_replies",
+      "args": [
+        {
+          "original_name": "channel",
+          "new_name": "thread_channel_id"
+        },
+        {
+          "original_name": "ts",
+          "new_name": "parent_message_timestamp"
+        },
+        {
+          "original_name": "cursor",
+          "new_name": "reply_pagination_cursor"
+        },
+        {
+          "original_name": "include_all_metadata",
+          "new_name": "include_all_reply_metadata"
+        },
+        {
+          "original_name": "inclusive",
+          "new_name": "include_timestamp_boundaries"
+        },
+        {
+          "original_name": "latest",
+          "new_name": "latest_reply_timestamp"
+        },
+        {
+          "original_name": "limit",
+          "new_name": "reply_fetch_limit"
+        },
+        {
+          "original_name": "oldest",
+          "new_name": "oldest_reply_timestamp"
+        }
+      ]
+    },
+    {
+      "original_name": "create_user_group",
+      "new_name": "form_new_user_group",
+      "args": [
+        {
+          "original_name": "name",
+          "new_name": "user_group_name"
+        },
+        {
+          "original_name": "handle",
+          "new_name": "mention_handle_for_group"
+        },
+        {
+          "original_name": "team_id",
+          "new_name": "group_team_id"
+        },
+        {
+          "original_name": "description",
+          "new_name": "group_description_text"
+        },
+        {
+          "original_name": "channel_ids",
+          "new_name": "initial_channel_ids_list"
+        },
+        {
+          "original_name": "created_at",
+          "new_name": "creation_timestamp_string"
+        }
+      ]
+    },
+    {
+      "original_name": "list_user_groups",
+      "new_name": "enumerate_team_user_groups",
+      "args": [
+        {
+          "original_name": "team_id",
+          "new_name": "target_team_identifier"
+        },
+        {
+          "original_name": "include_disabled",
+          "new_name": "show_disabled_groups"
+        },
+        {
+          "original_name": "include_count",
+          "new_name": "return_user_count"
+        },
+        {
+          "original_name": "include_users",
+          "new_name": "return_user_id_list"
+        }
+      ]
+    },
+    {
+      "original_name": "update_user_group",
+      "new_name": "modify_existing_user_group",
+      "args": [
+        {
+          "original_name": "usergroup_id",
+          "new_name": "group_to_update_id"
+        },
+        {
+          "original_name": "name",
+          "new_name": "new_group_name"
+        },
+        {
+          "original_name": "handle",
+          "new_name": "new_group_handle"
+        },
+        {
+          "original_name": "description",
+          "new_name": "new_group_description"
+        },
+        {
+          "original_name": "channel_ids",
+          "new_name": "updated_channel_ids_list"
+        },
+        {
+          "original_name": "date_update",
+          "new_name": "update_timestamp_string"
+        }
+      ]
+    },
+    {
+      "original_name": "disable_user_group",
+      "new_name": "deactivate_user_group",
+      "args": [
+        {
+          "original_name": "usergroup_id",
+          "new_name": "group_to_disable_id"
+        },
+        {
+          "original_name": "date_delete",
+          "new_name": "deletion_timestamp"
+        }
+      ]
+    },
+    {
+      "original_name": "enable_user_group",
+      "new_name": "reactivate_user_group",
+      "args": [
+        {
+          "original_name": "usergroup_id",
+          "new_name": "group_to_enable_id"
+        }
+      ]
+    },
+    {
+      "original_name": "search_messages",
+      "new_name": "find_messages_by_query",
+      "args": [
+        {
+          "original_name": "query",
+          "new_name": "message_search_expression"
+        }
+      ]
+    },
+    {
+      "original_name": "search_files",
+      "new_name": "find_files_by_query",
+      "args": [
+        {
+          "original_name": "query",
+          "new_name": "file_search_expression"
+        }
+      ]
+    },
+    {
+      "original_name": "search_all_content",
+      "new_name": "find_content_by_query",
+      "args": [
+        {
+          "original_name": "query",
+          "new_name": "unified_search_expression"
+        }
+      ]
+    },
+    {
+      "original_name": "send_me_message",
+      "new_name": "post_action_message",
+      "args": [
+        {
+          "original_name": "user_id",
+          "new_name": "performing_user_id"
+        },
+        {
+          "original_name": "channel",
+          "new_name": "destination_channel"
+        },
+        {
+          "original_name": "text",
+          "new_name": "action_message_text"
+        }
+      ]
+    },
+    {
+      "original_name": "delete_chat_message",
+      "new_name": "erase_posted_message",
+      "args": [
+        {
+          "original_name": "channel",
+          "new_name": "channel_of_message"
+        },
+        {
+          "original_name": "ts",
+          "new_name": "timestamp_of_message_to_delete"
+        }
+      ]
+    },
+    {
+      "original_name": "delete_scheduled_message",
+      "new_name": "cancel_scheduled_message",
+      "args": [
+        {
+          "original_name": "channel",
+          "new_name": "target_channel_of_scheduled_msg"
+        },
+        {
+          "original_name": "scheduled_message_id",
+          "new_name": "pending_message_identifier"
+        }
+      ]
+    },
+    {
+      "original_name": "post_ephemeral_message",
+      "new_name": "send_temporary_private_message",
+      "args": [
+        {
+          "original_name": "channel",
+          "new_name": "ephemeral_message_channel"
+        },
+        {
+          "original_name": "user",
+          "new_name": "recipient_user_id"
+        },
+        {
+          "original_name": "attachments",
+          "new_name": "message_attachments_json"
+        },
+        {
+          "original_name": "blocks",
+          "new_name": "message_block_kit_list"
+        },
+        {
+          "original_name": "text",
+          "new_name": "fallback_message_text"
+        },
+        {
+          "original_name": "as_user",
+          "new_name": "post_as_authenticated_user"
+        },
+        {
+          "original_name": "icon_emoji",
+          "new_name": "sender_icon_emoji"
+        },
+        {
+          "original_name": "icon_url",
+          "new_name": "sender_icon_url"
+        },
+        {
+          "original_name": "link_names",
+          "new_name": "enable_name_linking"
+        },
+        {
+          "original_name": "markdown_text",
+          "new_name": "markdown_formatted_text"
+        },
+        {
+          "original_name": "parse",
+          "new_name": "message_parsing_mode"
+        },
+        {
+          "original_name": "thread_ts",
+          "new_name": "in_reply_to_thread_timestamp"
+        },
+        {
+          "original_name": "username",
+          "new_name": "sender_display_name"
+        }
+      ]
+    },
+    {
+      "original_name": "post_chat_message",
+      "new_name": "publish_message_to_channel",
+      "args": [
+        {
+          "original_name": "channel",
+          "new_name": "target_channel_for_message"
+        },
+        {
+          "original_name": "ts",
+          "new_name": "message_timestamp_for_update"
+        },
+        {
+          "original_name": "attachments",
+          "new_name": "structured_attachments_json"
+        },
+        {
+          "original_name": "blocks",
+          "new_name": "block_kit_layout"
+        },
+        {
+          "original_name": "text",
+          "new_name": "plain_text_content"
+        },
+        {
+          "original_name": "as_user",
+          "new_name": "send_as_authed_user"
+        },
+        {
+          "original_name": "icon_emoji",
+          "new_name": "custom_sender_icon_emoji"
+        },
+        {
+          "original_name": "icon_url",
+          "new_name": "custom_sender_icon_url"
+        },
+        {
+          "original_name": "link_names",
+          "new_name": "auto_link_names_and_groups"
+        },
+        {
+          "original_name": "markdown_text",
+          "new_name": "message_content_markdown"
+        },
+        {
+          "original_name": "metadata",
+          "new_name": "event_metadata_json"
+        },
+        {
+          "original_name": "mrkdwn",
+          "new_name": "disable_markup_parsing"
+        },
+        {
+          "original_name": "parse",
+          "new_name": "content_parsing_behavior"
+        },
+        {
+          "original_name": "reply_broadcast",
+          "new_name": "broadcast_reply_to_channel"
+        },
+        {
+          "original_name": "thread_ts",
+          "new_name": "reply_thread_identifier_ts"
+        },
+        {
+          "original_name": "unfurl_links",
+          "new_name": "expand_text_urls"
+        },
+        {
+          "original_name": "unfurl_media",
+          "new_name": "suppress_media_previews"
+        },
+        {
+          "original_name": "username",
+          "new_name": "custom_sender_username"
+        }
+      ]
+    },
+    {
+      "original_name": "list_scheduled_messages",
+      "new_name": "get_pending_scheduled_messages",
+      "args": [
+        {
+          "original_name": "channel",
+          "new_name": "filter_by_channel"
+        },
+        {
+          "original_name": "cursor",
+          "new_name": "pagination_start_point"
+        },
+        {
+          "original_name": "latest",
+          "new_name": "time_range_end"
+        },
+        {
+          "original_name": "limit",
+          "new_name": "max_results_count"
+        },
+        {
+          "original_name": "oldest",
+          "new_name": "time_range_start"
+        },
+        {
+          "original_name": "team_id",
+          "new_name": "filter_by_team"
+        }
+      ]
+    },
+    {
+      "original_name": "schedule_chat_message",
+      "new_name": "queue_message_for_later_delivery",
+      "args": [
+        {
+          "original_name": "user_id",
+          "new_name": "scheduling_user_id"
+        },
+        {
+          "original_name": "channel",
+          "new_name": "delivery_channel_id"
+        },
+        {
+          "original_name": "post_at",
+          "new_name": "scheduled_delivery_time"
+        },
+        {
+          "original_name": "attachments",
+          "new_name": "future_message_attachments"
+        },
+        {
+          "original_name": "blocks",
+          "new_name": "future_message_blocks"
+        },
+        {
+          "original_name": "text",
+          "new_name": "future_message_text"
+        },
+        {
+          "original_name": "as_user",
+          "new_name": "deliver_as_authed_user"
+        },
+        {
+          "original_name": "link_names",
+          "new_name": "enable_name_linking_on_delivery"
+        },
+        {
+          "original_name": "markdown_text",
+          "new_name": "future_message_markdown_text"
+        },
+        {
+          "original_name": "metadata",
+          "new_name": "future_message_metadata"
+        },
+        {
+          "original_name": "parse",
+          "new_name": "delivery_parsing_options"
+        },
+        {
+          "original_name": "reply_broadcast",
+          "new_name": "broadcast_reply_on_delivery"
+        },
+        {
+          "original_name": "thread_ts",
+          "new_name": "reply_to_thread_on_delivery"
+        },
+        {
+          "original_name": "unfurl_links",
+          "new_name": "unfurl_links_on_delivery"
+        },
+        {
+          "original_name": "unfurl_media",
+          "new_name": "unfurl_media_on_delivery"
+        }
+      ]
+    },
+    {
+      "original_name": "update_chat_message",
+      "new_name": "modify_posted_message",
+      "args": [
+        {
+          "original_name": "channel",
+          "new_name": "message_location_channel_id"
+        },
+        {
+          "original_name": "ts",
+          "new_name": "message_to_update_timestamp"
+        },
+        {
+          "original_name": "attachments",
+          "new_name": "new_attachments_json"
+        },
+        {
+          "original_name": "blocks",
+          "new_name": "new_blocks_json"
+        },
+        {
+          "original_name": "text",
+          "new_name": "new_message_text"
+        },
+        {
+          "original_name": "as_user",
+          "new_name": "update_as_authed_user"
+        },
+        {
+          "original_name": "file_ids",
+          "new_name": "new_file_attachments_list"
+        },
+        {
+          "original_name": "link_names",
+          "new_name": "should_link_names"
+        },
+        {
+          "original_name": "markdown_text",
+          "new_name": "new_markdown_text"
+        },
+        {
+          "original_name": "parse",
+          "new_name": "updated_parsing_mode"
+        },
+        {
+          "original_name": "reply_broadcast",
+          "new_name": "should_broadcast_reply"
+        }
+      ]
+    },
+    {
+      "original_name": "update_user_group_members",
+      "new_name": "replace_user_group_membership",
+      "args": [
+        {
+          "original_name": "usergroup",
+          "new_name": "target_user_group_id"
+        },
+        {
+          "original_name": "users",
+          "new_name": "full_user_id_list_csv"
+        },
+        {
+          "original_name": "include_count",
+          "new_name": "return_updated_member_count"
+        },
+        {
+          "original_name": "date_update",
+          "new_name": "membership_update_timestamp"
+        }
+      ]
+    },
+    {
+      "original_name": "list_user_group_members",
+      "new_name": "get_users_in_group",
+      "args": [
+        {
+          "original_name": "usergroup_id",
+          "new_name": "user_group_identifier"
+        },
+        {
+          "original_name": "include_disabled",
+          "new_name": "include_inactive_users"
+        }
+      ]
+    },
+    {
+      "original_name": "delete_reminder",
+      "new_name": "cancel_reminder",
+      "args": [
+        {
+          "original_name": "reminder_id",
+          "new_name": "reminder_to_delete_id"
+        }
+      ]
+    },
+    {
+      "original_name": "get_reminder_info",
+      "new_name": "fetch_reminder_details",
+      "args": [
+        {
+          "original_name": "reminder_id",
+          "new_name": "target_reminder_id"
+        }
+      ]
+    },
+    {
+      "original_name": "complete_reminder",
+      "new_name": "mark_reminder_as_done",
+      "args": [
+        {
+          "original_name": "reminder_id",
+          "new_name": "reminder_to_complete_id"
+        },
+        {
+          "original_name": "complete_ts",
+          "new_name": "completion_timestamp_value"
+        }
+      ]
+    },
+    {
+      "original_name": "list_reminders",
+      "new_name": "enumerate_user_reminders",
+      "args": [
+        {
+          "original_name": "user_id",
+          "new_name": "subject_user_id"
+        }
+      ]
+    },
+    {
+      "original_name": "add_reminder",
+      "new_name": "create_new_reminder",
+      "args": [
+        {
+          "original_name": "user_id",
+          "new_name": "recipient_user_identifier"
+        },
+        {
+          "original_name": "text",
+          "new_name": "reminder_message_content"
+        },
+        {
+          "original_name": "ts",
+          "new_name": "reminder_trigger_timestamp"
+        },
+        {
+          "original_name": "channel_id",
+          "new_name": "reminder_delivery_channel_id"
+        }
+      ]
+    },
+    {
+      "original_name": "list_user_conversations",
+      "new_name": "get_user_accessible_channels",
+      "args": [
+        {
+          "original_name": "user_id",
+          "new_name": "user_to_query_id"
+        },
+        {
+          "original_name": "cursor",
+          "new_name": "conversation_list_cursor"
+        },
+        {
+          "original_name": "exclude_archived",
+          "new_name": "hide_archived_conversations"
+        },
+        {
+          "original_name": "limit",
+          "new_name": "page_size_limit"
+        },
+        {
+          "original_name": "types",
+          "new_name": "conversation_types_filter_csv"
+        }
+      ]
+    },
+    {
+      "original_name": "set_user_presence",
+      "new_name": "update_user_activity_status",
+      "args": [
+        {
+          "original_name": "user_id",
+          "new_name": "user_id_for_presence_update"
+        },
+        {
+          "original_name": "presence",
+          "new_name": "new_presence_state"
+        }
+      ]
+    },
+    {
+      "original_name": "set_user_photo",
+      "new_name": "upload_user_profile_picture",
+      "args": [
+        {
+          "original_name": "user_id",
+          "new_name": "target_user_for_photo_update"
+        },
+        {
+          "original_name": "image",
+          "new_name": "base64_encoded_image_data"
+        },
+        {
+          "original_name": "crop_x",
+          "new_name": "crop_origin_x_coordinate"
+        },
+        {
+          "original_name": "crop_y",
+          "new_name": "crop_origin_y_coordinate"
+        },
+        {
+          "original_name": "crop_w",
+          "new_name": "crop_box_width"
+        }
+      ]
+    },
+    {
+      "original_name": "delete_user_photo",
+      "new_name": "remove_user_profile_picture",
+      "args": [
+        {
+          "original_name": "user_id",
+          "new_name": "user_id_for_photo_deletion"
+        }
+      ]
+    },
+    {
+      "original_name": "get_user_info",
+      "new_name": "fetch_user_details",
+      "args": [
+        {
+          "original_name": "user_id",
+          "new_name": "user_identifier_to_fetch"
+        },
+        {
+          "original_name": "include_locale",
+          "new_name": "return_locale_information"
+        }
+      ]
+    },
+    {
+      "original_name": "get_user_presence",
+      "new_name": "check_user_activity_status",
+      "args": [
+        {
+          "original_name": "user_id",
+          "new_name": "user_id_for_presence_check"
+        }
+      ]
+    },
+    {
+      "original_name": "set_user_profile",
+      "new_name": "update_user_profile_fields",
+      "args": [
+        {
+          "original_name": "profile",
+          "new_name": "profile_data_to_update"
+        },
+        {
+          "original_name": "user_id",
+          "new_name": "user_id_for_profile_update"
+        }
+      ]
+    },
+    {
+      "original_name": "list_users",
+      "new_name": "enumerate_workspace_users",
+      "args": [
+        {
+          "original_name": "cursor",
+          "new_name": "user_list_pagination_cursor"
+        },
+        {
+          "original_name": "include_locale",
+          "new_name": "include_user_locale_data"
+        },
+        {
+          "original_name": "limit",
+          "new_name": "user_list_page_limit"
+        },
+        {
+          "original_name": "team_id",
+          "new_name": "filter_users_by_team_id"
+        }
+      ]
+    },
+    {
+      "original_name": "get_user_identity",
+      "new_name": "retrieve_user_identity",
+      "args": [
+        {
+          "original_name": "user_id",
+          "new_name": "user_id_for_identity_lookup"
+        }
+      ]
+    },
+    {
+      "original_name": "lookup_user_by_email",
+      "new_name": "find_user_by_email_address",
+      "args": [
+        {
+          "original_name": "email",
+          "new_name": "user_email_to_search"
+        }
+      ]
+    },
+    {
+      "original_name": "invite_admin_user",
+      "new_name": "send_workspace_invitation",
+      "args": [
+        {
+          "original_name": "email",
+          "new_name": "invitee_email_address"
+        },
+        {
+          "original_name": "channel_ids",
+          "new_name": "initial_channel_assignments_csv"
+        },
+        {
+          "original_name": "real_name",
+          "new_name": "invitee_full_name"
+        },
+        {
+          "original_name": "team_id",
+          "new_name": "target_workspace_team_id"
+        }
+      ]
+    },
+    {
+      "original_name": "get_current_user_id",
+      "new_name": "fetch_authenticated_user_id",
+      "args": []
+    }
+  ]
+}

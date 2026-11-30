@@ -1,0 +1,286 @@
+{
+    "linkedup.Organizations.get_organizations_by_vanity_name": [
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Linkedup Organizations service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The organization lookup request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of organization lookups allowed. Please try again later."
+        },
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Linkedup Organizations service encountered an unexpected error while retrieving organization details."
+        }
+    ],
+    "linkedup.Organizations.create_organization": [
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Linkedup Organizations service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 403: Resource limit exceeded - You have reached the maximum number of organizations allowed for your account."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The organization creation request timed out. Please try again."
+        },
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Linkedup Organizations service encountered an unexpected error while creating the organization."
+        }
+    ],
+    "linkedup.Organizations.update_organization": [
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Linkedup Organizations service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The organization update request timed out. Please try again."
+        },
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Linkedup Organizations service encountered an unexpected error while updating the organization."
+        }
+    ],
+    "linkedup.Organizations.delete_organization": [
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Linkedup Organizations service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The organization deletion request timed out. Please try again."
+        },
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Linkedup Organizations service encountered an unexpected error while deleting the organization."
+        }
+    ],
+    "linkedup.Organizations.delete_organization_by_vanity_name": [
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Linkedup Organizations service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The organization deletion request timed out. Please try again."
+        },
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Linkedup Organizations service encountered an unexpected error while deleting the organization."
+        }
+    ],
+    "linkedup.OrganizationAcls.get_organization_acls_by_role_assignee": [
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Linkedup Organization ACLs service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The ACL lookup request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of ACL lookups allowed. Please try again later."
+        },
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Linkedup Organization ACLs service encountered an unexpected error while retrieving ACL information."
+        }
+    ],
+    "linkedup.OrganizationAcls.create_organization_acl": [
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Linkedup Organization ACLs service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 403: Resource limit exceeded - You have reached the maximum number of ACLs allowed for this organization."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The ACL creation request timed out. Please try again."
+        },
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Linkedup Organization ACLs service encountered an unexpected error while creating the ACL."
+        }
+    ],
+    "linkedup.OrganizationAcls.update_organization_acl": [
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Linkedup Organization ACLs service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The ACL update request timed out. Please try again."
+        },
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Linkedup Organization ACLs service encountered an unexpected error while updating the ACL."
+        }
+    ],
+    "linkedup.OrganizationAcls.delete_organization_acl": [
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Linkedup Organization ACLs service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The ACL deletion request timed out. Please try again."
+        },
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Linkedup Organization ACLs service encountered an unexpected error while deleting the ACL."
+        }
+    ],
+    "linkedup.Posts.create_post": [
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Linkedup Posts service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of posts allowed in this time period. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The post creation request timed out. Please try again."
+        },
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Linkedup Posts service encountered an unexpected error while creating the post."
+        }
+    ],
+    "linkedup.Posts.get_post": [
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Linkedup Posts service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The post retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of post retrievals allowed. Please try again later."
+        },
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Linkedup Posts service encountered an unexpected error while retrieving the post."
+        }
+    ],
+    "linkedup.Posts.find_posts_by_author": [
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Linkedup Posts service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The post search request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of post searches allowed. Please try again later."
+        },
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Linkedup Posts service encountered an unexpected error while searching for posts."
+        }
+    ],
+    "linkedup.Posts.update_post": [
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Linkedup Posts service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The post update request timed out. Please try again."
+        },
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Linkedup Posts service encountered an unexpected error while updating the post."
+        }
+    ],
+    "linkedup.Posts.delete_post": [
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Linkedup Posts service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The post deletion request timed out. Please try again."
+        },
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Linkedup Posts service encountered an unexpected error while deleting the post."
+        }
+    ],
+    "linkedup.Me.get_me": [
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Linkedup Profile service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The profile retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of profile retrievals allowed. Please try again later."
+        },
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Linkedup Profile service encountered an unexpected error while retrieving profile information."
+        }
+    ],
+    "linkedup.Me.create_me": [
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Linkedup Profile service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The profile creation request timed out. Please try again."
+        },
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Linkedup Profile service encountered an unexpected error while creating the profile."
+        }
+    ],
+    "linkedup.Me.update_me": [
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Linkedup Profile service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The profile update request timed out. Please try again."
+        },
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Linkedup Profile service encountered an unexpected error while updating the profile."
+        }
+    ],
+    "linkedup.Me.delete_me": [
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Linkedup Profile service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The profile deletion request timed out. Please try again."
+        },
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Linkedup Profile service encountered an unexpected error while deleting the profile."
+        }
+    ]
+} 

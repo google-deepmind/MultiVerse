@@ -1,0 +1,444 @@
+{
+  "blocked_tools": [
+    "watch_changes",
+    "unhide_shared_drive",
+    "empty_files_from_trash",
+    "generate_file_ids",
+    "get_app_details",
+    "get_comment_reply",
+    "hide_shared_drive",
+    "list_changes",
+    "list_file_labels"
+  ],
+  "blocked_fields": {
+    "copy_file": {
+      "fields": [
+        "ignoreDefaultVisibility",
+        "includeLabels",
+        "includePermissionsForView",
+        "keepRevisionForever",
+        "ocrLanguage",
+        "supportsTeamDrives"
+      ]
+    },
+    "create_file_comment": {
+      "fields": [
+        "anchor",
+        "author.photoLink"
+      ]
+    },
+    "create_file_or_folder": {
+      "fields": [
+        "enforceSingleParent",
+        "ignoreDefaultVisibility",
+        "includeLabels",
+        "includePermissionsForView",
+        "keepRevisionForever",
+        "media_body.imageMediaMetadata",
+        "media_body.imageMediaMetadata.aperture",
+        "media_body.imageMediaMetadata.cameraMake",
+        "media_body.imageMediaMetadata.cameraModel",
+        "media_body.imageMediaMetadata.colorSpace",
+        "media_body.imageMediaMetadata.exposureBias",
+        "media_body.imageMediaMetadata.exposureMode",
+        "media_body.imageMediaMetadata.exposureTime",
+        "media_body.imageMediaMetadata.flashUsed",
+        "media_body.imageMediaMetadata.focalLength",
+        "media_body.imageMediaMetadata.height",
+        "media_body.imageMediaMetadata.isoSpeed",
+        "media_body.imageMediaMetadata.lens",
+        "media_body.imageMediaMetadata.location",
+        "media_body.imageMediaMetadata.maxApertureValue",
+        "media_body.imageMediaMetadata.meteringMode",
+        "media_body.imageMediaMetadata.rotation",
+        "media_body.imageMediaMetadata.sensor",
+        "media_body.imageMediaMetadata.subjectDistance",
+        "media_body.imageMediaMetadata.time",
+        "media_body.imageMediaMetadata.whiteBalance",
+        "media_body.imageMediaMetadata.width",
+        "media_body.md5Checksum",
+        "media_body.sha1Checksum",
+        "media_body.sha256Checksum",
+        "media_body.videoMediaMetadata",
+        "media_body.videoMediaMetadata.durationMillis",
+        "ocrLanguage",
+        "supportsTeamDrives",
+        "useContentAsIndexableText"
+      ]
+    },
+    "create_shared_drive": {
+      "fields": [
+        "body.hidden"
+      ]
+    },
+    "delete_file_permanently": {
+      "fields": [
+        "enforceSingleParent",
+        "supportsTeamDrives"
+      ]
+    },
+    "delete_permission": {
+      "fields": [
+        "supportsTeamDrives"
+      ]
+    },
+    "empty_files_from_trash": {
+      "fields": [
+        "enforceSingleParent"
+      ]
+    },
+    "get_changes_start_page_token": {
+      "fields": [
+        "supportsAllDrives",
+        "supportsTeamDrives"
+      ]
+    },
+    "get_comment_reply": {
+      "fields": [
+        "fields"
+      ]
+    },
+    "get_permission": {
+      "fields": [
+        "supportsAllDrives",
+        "supportsTeamDrives"
+      ]
+    },
+    "list_changes": {
+      "fields": [
+        "includeLabels",
+        "includePermissionsForView",
+        "supportsAllDrives",
+        "supportsTeamDrives"
+      ]
+    },
+    "list_comment_replies": {
+      "fields": [
+        "fields"
+      ]
+    },
+    "list_permissions": {
+      "fields": [
+        "supportsTeamDrives"
+      ]
+    },
+    "subscribe_to_file_changes": {
+      "fields": [
+        "acknowledgeAbuse",
+        "ignoreDefaultVisibility",
+        "includeLabels",
+        "includePermissionsForView",
+        "supportsAllDrives",
+        "supportsTeamDrives"
+      ]
+    },
+    "update_comment_reply": {
+      "fields": [
+        "fields"
+      ]
+    },
+    "update_file_comment": {
+      "fields": [
+        "body.anchor",
+        "body.content"
+      ]
+    },
+    "update_file_metadata_or_content": {
+      "fields": [
+        "media_body.imageMediaMetadata",
+        "media_body.imageMediaMetadata.aperture",
+        "media_body.imageMediaMetadata.cameraMake",
+        "media_body.imageMediaMetadata.cameraModel",
+        "media_body.imageMediaMetadata.colorSpace",
+        "media_body.imageMediaMetadata.exposureBias",
+        "media_body.imageMediaMetadata.exposureMode",
+        "media_body.imageMediaMetadata.exposureTime",
+        "media_body.imageMediaMetadata.flashUsed",
+        "media_body.imageMediaMetadata.focalLength",
+        "media_body.imageMediaMetadata.height",
+        "media_body.imageMediaMetadata.isoSpeed",
+        "media_body.imageMediaMetadata.lens",
+        "media_body.imageMediaMetadata.location",
+        "media_body.imageMediaMetadata.maxApertureValue",
+        "media_body.imageMediaMetadata.meteringMode",
+        "media_body.imageMediaMetadata.rotation",
+        "media_body.imageMediaMetadata.sensor",
+        "media_body.imageMediaMetadata.subjectDistance",
+        "media_body.imageMediaMetadata.time",
+        "media_body.imageMediaMetadata.whiteBalance",
+        "media_body.imageMediaMetadata.width",
+        "media_body.md5Checksum",
+        "media_body.sha1Checksum",
+        "media_body.sha256Checksum",
+        "media_body.videoMediaMetadata",
+        "media_body.videoMediaMetadata.durationMillis"
+      ]
+    },
+    "update_shared_drive_metadata": {
+      "fields": [
+        "body.hidden"
+      ]
+    },
+    "watch_changes": {
+      "fields": [
+        "supportsAllDrives",
+        "supportsTeamDrives"
+      ]
+    }
+  },
+  "field_descriptions": {
+    "list_comments": {
+      "includeDeleted": "Whether to include deleted comments.",
+      "pageSize": "Maximum number of comments per page (1-100). Defaults to 20.",
+      "pageToken": "Page token (integer string) for continuing a previous list request.",
+      "startModifiedTime": "Only return comments modified on or after this RFC 3339 timestamp."
+    },
+    "list_file_labels": {
+      "maxResults": "Maximum number of labels per page (1-100). Defaults to 100.",
+      "pageToken": "Page token from nextPageToken in a previous response; empty for first page."
+    },
+    "list_file_revisions": {
+      "file_id": "The ID of the file to retrieve revisions from.",
+      "user_id": "The ID of the user retrieving the revisions."
+    },
+    "list_installed_apps": {
+      "appFilterExtensions": "Comma-separated list of file extensions to filter apps by (e.g., 'pdf,txt,docx').",
+      "appFilterMimeTypes": "Comma-separated list of MIME types to filter apps by (e.g., 'text/plain,application/pdf').",
+      "languageCode": "Language code for localized strings. Currently unused; accepted for API compatibility."
+    },
+    "list_permissions": {
+      "useDomainAdminAccess": "If True, allows domain administrators to access permissions for shared drives they manage (affects authorization, not response shape)."
+    },
+    "list_user_files": {
+      "corpora": "Single corpus to search (not comma-separated). Values: 'user' (files owned by or shared with user), 'drive' (shared drive, requires driveId), 'domain' (files shared in user's domain), 'allDrives' (all accessible drives).",
+      "driveId": "ID of the shared drive to search. Required if and only if corpora is 'drive'.",
+      "includeItemsFromAllDrives": "Whether to include items from shared drives in addition to the user's My Drive and directly shared files.",
+      "includeTeamDriveItems": "Deprecated. Use 'includeItemsFromAllDrives' instead.",
+      "orderBy": "Comma-separated sort fields with optional 'asc'/'desc' (default 'asc'). Valid fields: 'folder', 'modifiedTime', 'modifiedByMeTime', 'name', 'name_natural', 'quotaBytesUsed', 'recency', 'sharedWithMeTime', 'starred', 'viewedByMeTime', 'createdTime'. Example: 'modifiedTime desc,name'. Note: 'folder asc' lists folders first; 'folder desc' lists files first.",
+      "pageSize": "Maximum number of files to return per page (1-1000). Defaults to 10.",
+      "pageToken": "Token for the next page of results; empty for the first page.",
+      "q": "Query string for filtering files in format `field operator value`. Combine with `and`, `or`, `not` (`not` must precede its term, e.g., `not 'X' in parents`); parentheses supported.\n\nOperators: `=`, `!=`, `contains`, `<`, `<=`, `>`, `>=`, `in` (syntax: `'value' in fieldName`).\n\nValues: strings in single/double quotes; booleans as `True`/`False` (case-insensitive); timestamps in RFC 3339 (e.g., `'2024-01-01T00:00:00Z'`).\n\nFilterable fields and supported operators:\n- `name` (str): contains, =, !=\n- `fullText` (str): contains\n- `mimeType` (str): contains, =, !=\n- `modifiedTime` (str, RFC 3339): <=, <, =, !=, >, >=\n- `createdTime` (str, RFC 3339): <=, <, =, !=, >, >=\n- `trashed` (bool): =, !=\n- `starred` (bool): =, !=\n- `parents` (List[str]): in\n- `owners` (List[str]): in\n\nNote: `contains` is substring matching on `name`, but token matching on `fullText`; double-quoted operands on `fullText` match exact alphanumeric phrases.",
+      "spaces": "Comma-separated spaces to search. Valid values: 'drive', 'appDataFolder'.",
+      "teamDriveId": "Deprecated. Use 'driveId' instead."
+    },
+    "list_user_shared_drives": {
+      "pageSize": "Maximum number of shared drives per page (1-100). Defaults to 10.",
+      "pageToken": "Base64-encoded token for pagination; empty for the first page.",
+      "q": "Query string for filtering shared drives in format `field operator value`. Combine with `and`, `or`, `not` (`not` must precede its term); parentheses supported. String values must be quoted.\n\nOperators: `=`, `!=`, `<`, `<=`, `>`, `>=`, `contains`, `in`.\n\nFilterable fields and supported operators:\n- `id` (str): contains, =, !=, in\n- `name` (str): contains, =, !=, in\n- `themeId` (str): contains, =, !=, in\n- `createdTime` (str, RFC 3339): <=, <, =, !=, >, >=\n- `hidden` (bool): =, !=\n\nNote: `contains` does prefix matching on `name` (e.g., `name contains 'Hello'` matches 'HelloWorld' but `name contains 'World'` does not).",
+      "useDomainAdminAccess": "If True, returns all shared drives in the domain where the requester is an administrator."
+    },
+    "modify_file_labels": {
+      "labelModifications.fieldModifications.kind": "Resource type identifier.",
+      "labelModifications.kind": "Resource type identifier."
+    },
+    "stop_channel_watch": {
+      "resource": "Channel identification for the watch to stop.",
+      "resource.id": "The ID of the channel to stop.",
+      "resource.resourceId": "Server-assigned opaque ID of the resource being watched."
+    },
+    "subscribe_to_file_changes": {
+      "body": "Notification channel configuration.",
+      "body.address": "HTTPS URL that receives POST notifications for this channel.",
+      "body.expiration": "Channel expiration as a Unix timestamp in milliseconds.",
+      "body.id": "Unique channel identifier; used later to stop or manage the channel.",
+      "body.token": "Arbitrary string echoed back in every notification, used to verify authenticity.",
+      "body.type": "Delivery mechanism. Must be 'web_hook' or 'webhook'."
+    },
+    "unhide_shared_drive": {
+      "driveId": "The ID of the shared drive."
+    },
+    "update_comment_reply": {
+      "body": "Reply fields to update; only content is writable.",
+      "commentId": "The ID of the comment.",
+      "replyId": "The ID of the reply to update."
+    },
+    "update_file_comment": {
+      "body": "Comment fields to update.",
+      "body.quotedFileContent": "The quoted file content.",
+      "body.quotedFileContent.mimeType": "The MIME type of the quoted content.",
+      "body.quotedFileContent.value": "The quoted content.",
+      "body.resolved": "Whether the comment has been resolved.",
+      "commentId": "The ID of the comment to update."
+    },
+    "update_file_content": {
+      "file_id": "The ID of the file whose content is being replaced."
+    },
+    "update_file_metadata_or_content": {
+      "addParents": "Comma-separated list of parent IDs to add.",
+      "body": "File properties to update.",
+      "body.mimeType": "New MIME type of the file. If media_body.filePath is provided, media_body.mimeType takes precedence since it describes the new upload.",
+      "body.name": "New name of the file.",
+      "body.parents": "New list of parent folder IDs.",
+      "body.permissions.kind": "Resource kind identifier.",
+      "body.permissions.permissionDetails.permissionType": "Permission type for this user. Output-only field.",
+      "body.permissions.permissionDetails.role": "The primary role for this user. Output-only field.",
+      "body.permissions.role": "Permission role.",
+      "body.permissions.type": "The type of grantee.",
+      "body.trashed": "Whether the file is in trash; toggle to move to or restore from trash.",
+      "media_body": "Media content properties to update. Cannot be used to update Gridwell Workspace files (Docs, Sheets, Slides, Drawings, Forms) \u2014 these use structured content.",
+      "media_body.filePath": "Path to file for content upload (creates a new revision). Cannot be used for Gridwell Workspace files (Docs, Sheets, Slides, Drawings, Forms), which use structured content.",
+      "media_body.mimeType": "MIME type of the file content. When filePath is provided, takes precedence over body.mimeType since this describes the new upload.",
+      "media_body.size": "File size in bytes. Only used when filePath is provided; ignored otherwise (size is computed from the file content).",
+      "removeParents": "Comma-separated list of parent IDs to remove."
+    },
+    "update_permission": {
+      "body.role": "Role granted by this permission (case-insensitive). Required when transferOwnership=False; ignored when transferOwnership=True (role is forced to owner).",
+      "transferOwnership": "Whether to transfer ownership to the specified user, downgrading the current owner to writer."
+    },
+    "update_shared_drive_metadata": {
+      "body.restrictions.domainUsersOnly": "Whether access to this shared drive and its items is restricted to users in the drive's domain."
+    },
+    "watch_changes": {
+      "driveId": "Shared drive ID whose changes to watch.",
+      "includeCorpusRemovals": "Whether to notify on files removed from the corpus but still accessible to the user.",
+      "includeItemsFromAllDrives": "Whether to watch changes across all drives the user can access, not just My Drive.",
+      "includeRemoved": "Whether to notify when files are deleted or moved to trash. Defaults to True.",
+      "includeTeamDriveItems": "DEPRECATED - Use includeItemsFromAllDrives instead.",
+      "pageToken": "Token for the starting page of changes, obtained from getStartPageToken() or a previous changes.list. If omitted, getStartPageToken() is called automatically.",
+      "resource": "Notification channel configuration.",
+      "resource.address": "HTTPS URL that receives POST notifications when changes occur.",
+      "resource.expiration": "Channel expiration in RFC 3339 format (e.g., '2024-12-31T23:59:59.999Z'). Must be in the future, max 7 days. Defaults to 24 hours.",
+      "resource.id": "Unique channel identifier; used later to stop or manage the channel.",
+      "resource.params": "Custom key-value parameters passed to the notification endpoint.",
+      "resource.payload": "Whether notifications include full change details rather than a minimal payload. Defaults to True.",
+      "resource.resourceId": "IGNORED - Server-assigned; returned in the response.",
+      "resource.resourceUri": "URI of the resource being watched.",
+      "resource.token": "Arbitrary string echoed back in every notification, used to verify authenticity.",
+      "resource.type": "Delivery mechanism. Must be 'web_hook' or 'webhook'.",
+      "restrictToMyDrive": "Restrict notifications to changes within the user's My Drive only. Mutually exclusive with driveId and teamDriveId. Defaults to False.",
+      "spaces": "Comma-separated spaces to watch: drive (My Drive + shared drives), appDataFolder (app-specific data), or photos (Gridwell Photos). Defaults to drive.",
+      "teamDriveId": "DEPRECATED - Use driveId instead. The Team Drive ID to watch."
+    },
+    "copy_file": {
+      "body": "Optional metadata for the copied file. Inherits properties from the original file by default.",
+      "body.name": "Name of the copied file.",
+      "body.parents": "List of parent folder IDs where the copy should live."
+    },
+    "create_comment_reply": {
+      "body": "Reply resource body. Requires content and/or action.",
+      "body.action": "Action the reply performs on the parent comment. Values: 'resolve', 'reopen'. When set, content is optional."
+    },
+    "create_file_comment": {
+      "author": "Optional comment author. Defaults to authenticated user.",
+      "author.emailAddress": "Author email address (required when author is provided).",
+      "quotedFileContent": "Optional quoted file content. Requires value and mimeType",
+      "quotedFileContent.mimeType": "MIME type of the quoted content.",
+      "quotedFileContent.value": "Quoted content text."
+    },
+    "create_file_or_folder": {
+      "body": "File or folder properties.",
+      "body.mimeType": "File or folder MIME type.",
+      "body.modifiedTime": "Last modification time (RFC3339).",
+      "body.name": "Optional file name. Defaults to 'Untitled'",
+      "body.parents": "Parent folder IDs.",
+      "body.size": "File size in bytes (string).",
+      "media_body": "Optional media content properties. Ignored for folders and Gridwell Workspace documents.",
+      "media_body.filePath": "Path to file for content upload.",
+      "media_body.mimeType": "File content MIME type",
+      "media_body.size": "File size in bytes"
+    },
+    "create_file_revision": {
+      "file_id": "ID of the file to revise",
+      "user_id": "User ID for the revision. Defaults to the authenticated user."
+    },
+    "create_permission": {
+      "body": "Permission to create (grantee and access level).",
+      "body.emailAddress": "Email address of the user or group to grant access.",
+      "body.role": "Access role. Values: 'reader', 'writer', 'commenter', 'owner', 'organizer', 'fileOrganizer'.",
+      "body.type": "Grantee type. Values: 'user', 'group', 'domain', 'anyone'."
+    },
+    "create_shared_drive": {
+      "body": "Properties for the new shared drive.",
+      "body.name": "Name of the shared drive.",
+      "body.restrictions": "Shared drive restrictions.",
+      "body.restrictions.adminManagedRestrictions": "Require admin privileges to modify drive restrictions.",
+      "body.restrictions.copyRequiresWriterPermission": "Restrict copy, print, and download to writers and owners.",
+      "body.restrictions.domainUsersOnly": "Limit access to members of the drive's domain.",
+      "body.restrictions.downloadRestriction": "Download restrictions for the shared drive.",
+      "body.restrictions.downloadRestriction.restrictedForReaders": "Restrict downloads for readers.",
+      "body.restrictions.downloadRestriction.restrictedForWriters": "Restrict downloads for writers.",
+      "body.restrictions.driveMembersOnly": "Restrict item access to drive members.",
+      "body.restrictions.sharingFoldersRequiresOrganizerPermission": "Require organizer permission to share folders.",
+      "body.themeId": "Optional theme ID for visual customization.",
+      "requestId": "Optional drive ID for idempotent creation."
+    },
+    "delete_comment_reply": {
+      "commentId": "Comment ID"
+    },
+    "delete_file_comment": {
+      "commentId": "Comment ID"
+    },
+    "delete_permission": {
+      "permissionId": "Permission ID.",
+      "useDomainAdminAccess": "Domain admin access for cross-user permission operations."
+    },
+    "delete_shared_drive": {
+      "driveId": "Shared drive ID to delete."
+    },
+    "empty_files_from_trash": {
+      "driveId": "Shared drive whose trash to empty. Empty for My Drive."
+    },
+    "export_file_content": {
+      "file_id": "File ID to export.",
+      "target_mime": "Target MIME type.",
+      "user_id": "User ID exporting the file."
+    },
+    "export_gridwell_doc": {
+      "mimeType": "Export MIME type. One of: 'application/pdf', 'text/plain', 'text/html', 'application/rtf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'."
+    },
+    "generate_file_ids": {
+      "count": "Number of file IDs to generate. Defaults to 10.",
+      "space": "Space for generated IDs (drive or appDataFolder).",
+      "type": "Item type for generated IDs (files or shortcuts). Shortcuts only work in drive space."
+    },
+    "get_app_details": {
+      "appId": "App ID to retrieve."
+    },
+    "get_changes_start_page_token": {
+      "driveId": "Shared drive for the start page token. Empty for My Drive.",
+      "teamDriveId": "Deprecated; use driveId instead."
+    },
+    "get_comment_reply": {
+      "commentId": "Comment ID.",
+      "includeDeleted": "Include deleted reply.",
+      "replyId": "Reply ID."
+    },
+    "get_file_comment": {
+      "commentId": "Comment ID to retrieve (must be on the file).",
+      "includeDeleted": "Include deleted comments."
+    },
+    "get_file_content": {
+      "file_id": "File ID.",
+      "revision_id": "Optional revision ID.",
+      "user_id": "User ID (defaults to 'me')."
+    },
+    "get_permission": {
+      "permissionId": "Permission ID.",
+      "useDomainAdminAccess": "Domain admin access for cross-user permission lookup."
+    },
+    "get_shared_drive_metadata": {
+      "driveId": "Shared drive ID."
+    },
+    "hide_shared_drive": {
+      "driveId": "Shared drive ID."
+    },
+    "list_changes": {
+      "driveId": "Shared drive for changes; empty for My Drive.",
+      "includeCorpusRemovals": "Include removals while the file is still accessible.",
+      "includeItemsFromAllDrives": "Include My Drive and shared drive items.",
+      "includeRemoved": "Include changes for removed items. Defaults to True.",
+      "includeTeamDriveItems": "Deprecated; use includeItemsFromAllDrives instead.",
+      "pageSize": "Max changes per page (1-1000). Defaults to 100.",
+      "pageToken": "Pagination token; must match request filters. Empty to start.",
+      "restrictToMyDrive": "My Drive changes only. Cannot be used with driveId or teamDriveId.",
+      "spaces": "Comma-separated spaces to query (drive, appDataFolder, photos).",
+      "teamDriveId": "Deprecated; use driveId instead."
+    },
+    "list_comment_replies": {
+      "commentId": "Comment ID.",
+      "includeDeleted": "Include deleted replies.",
+      "pageSize": "Max replies per page (1-100). Defaults to 20.",
+      "pageToken": "Next page token."
+    }
+  }
+}

@@ -1,0 +1,729 @@
+{
+  "users": {
+    "me": {
+      "profile": {
+        "emailAddress": "john.doe@gridwellmail.com",
+        "messagesTotal": 4,
+        "threadsTotal": 4,
+        "historyId": "1001"
+      },
+      "drafts": {
+        "draft-1": {
+          "id": "draft-1",
+          "message": {
+            "id": "draft-1",
+            "threadId": "thread-1",
+            "raw": "Subject: Team Meeting\n\nPlease review the meeting agenda attached.",
+            "sender": "john.doe@gridwellmail.com",
+            "recipient": "alice.johnson@gridwellmail.com",
+            "subject": "Team Meeting",
+            "body": "Please review the meeting agenda attached.",
+            "date": "2025-04-01T09:00:00Z",
+            "internalDate": "1743498000000",
+            "isRead": true,
+            "labelIds": [
+              "DRAFT"
+            ],
+            "payload": {
+              "mimeType": "multipart/mixed",
+              "parts": [
+                {
+                  "mimeType": "text/plain",
+                  "body": {
+                    "data": "Please review the meeting agenda attached."
+                  }
+                },
+                {
+                  "mimeType": "application/pdf",
+                  "filename": "meeting_agenda.pdf",
+                  "body": {
+                    "attachmentId": "att_draft_001",
+                    "size": 2048
+                  }
+                }
+              ],
+              "headers": [
+                {
+                  "name": "From",
+                  "value": "john.doe@gridwellmail.com"
+                },
+                {
+                  "name": "To",
+                  "value": "alice.johnson@gridwellmail.com"
+                },
+                {
+                  "name": "Subject",
+                  "value": "Team Meeting"
+                },
+                {
+                  "name": "Date",
+                  "value": "2025-04-01T09:00:00Z"
+                }
+              ]
+            }
+          }
+        },
+        "draft-2": {
+          "id": "draft-2",
+          "message": {
+            "id": "draft-2",
+            "threadId": "thread-2",
+            "raw": "Subject: Project Update\n\nLatest project update attached.",
+            "sender": "john.doe@gridwellmail.com",
+            "recipient": "bob.smith@hotmail.com",
+            "subject": "Project Update",
+            "body": "Latest project update attached.",
+            "date": "2025-03-31T16:30:00Z",
+            "internalDate": "1743438600000",
+            "isRead": true,
+            "labelIds": [
+              "DRAFT",
+              "IMPORTANT"
+            ],
+            "payload": {
+              "mimeType": "multipart/mixed",
+              "parts": [
+                {
+                  "mimeType": "text/plain",
+                  "body": {
+                    "data": "Latest project update attached."
+                  }
+                },
+                {
+                  "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                  "filename": "project_update.docx",
+                  "body": {
+                    "attachmentId": "att_draft_002",
+                    "size": 15360
+                  }
+                }
+              ]
+            },
+            "headers": [
+              {
+                "name": "From",
+                "value": "john.doe@gridwellmail.com"
+              },
+              {
+                "name": "To",
+                "value": "bob.smith@hotmail.com"
+              },
+              {
+                "name": "Subject",
+                "value": "Project Update"
+              },
+              {
+                "name": "Date",
+                "value": "2025-03-31T16:30:00Z"
+              }
+            ]
+          }
+        }
+      },
+      "messages": {
+        "msg_1": {
+          "id": "msg_1",
+          "threadId": "thread-1",
+          "raw": "Subject: Re: Team Meeting\n\nI have reviewed the agenda and it looks good.",
+          "sender": "alice.johnson@gridwellmail.com",
+          "recipient": "john.doe@gridwellmail.com",
+          "subject": "Re: Team Meeting",
+          "body": "I have reviewed the agenda and it looks good.",
+          "date": "2025-04-01T10:00:00Z",
+          "internalDate": "1743501600000",
+          "isRead": false,
+          "labelIds": [
+            "INBOX",
+            "UNREAD"
+          ]
+        },
+        "msg_2": {
+          "id": "msg_2",
+          "threadId": "thread-2",
+          "raw": "Subject: Project Update\n\nPlease find the latest project updates attached.",
+          "sender": "john.doe@gridwellmail.com",
+          "recipient": "bob.smith@hotmail.com",
+          "subject": "Project Update",
+          "body": "Please find the latest project updates attached.",
+          "date": "2025-03-31T17:00:00Z",
+          "internalDate": "1743440400000",
+          "isRead": true,
+          "labelIds": [
+            "SENT"
+          ]
+        },
+        "msg_3": {
+          "id": "msg_3",
+          "threadId": "thread-3",
+          "raw": "Subject: Weekly Report\n\nThe weekly report is attached. Please review it.",
+          "sender": "charlie.brown@yahoo.com",
+          "recipient": "john.doe@gridwellmail.com",
+          "subject": "Weekly Report",
+          "body": "The weekly report is attached. Please review it.",
+          "date": "2025-03-31T14:00:00Z",
+          "internalDate": "1743429600000",
+          "isRead": true,
+          "labelIds": [
+            "INBOX"
+          ],
+          "payload": {
+            "mimeType": "multipart/mixed",
+            "parts": [
+              {
+                "mimeType": "text/plain",
+                "body": {
+                  "data": "I have reviewed the agenda and it looks good."
+                }
+              },
+              {
+                "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                "filename": "weekly_report.xlsx",
+                "body": {
+                  "attachmentId": "att_msg3_001",
+                  "size": 8192
+                }
+              }
+            ],
+            "headers": [
+              {
+                "name": "From",
+                "value": "charlie.brown@yahoo.com"
+              },
+              {
+                "name": "To",
+                "value": "john.doe@gridwellmail.com"
+              },
+              {
+                "name": "Subject",
+                "value": "Weekly Report"
+              },
+              {
+                "name": "Date",
+                "value": "2025-03-31T14:00:00Z"
+              }
+            ]
+          }
+        },
+        "msg_4": {
+          "id": "msg_4",
+          "threadId": "thread-4",
+          "raw": "Subject: Document Update Request\n\nCould you please update the document as discussed?",
+          "sender": "david.lee@outlook.com",
+          "recipient": "john.doe@gridwellmail.com",
+          "subject": "Document Update Request",
+          "body": "Could you please update the document as discussed?",
+          "date": "2025-03-30T08:30:00Z",
+          "internalDate": "1743323400000",
+          "isRead": false,
+          "labelIds": [
+            "INBOX",
+            "UNREAD"
+          ],
+          "payload": {
+            "mimeType": "multipart/mixed",
+            "parts": [
+              {
+                "mimeType": "text/plain",
+                "body": {
+                  "data": "Could you please update the document as discussed?"
+                }
+              },
+              {
+                "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                "filename": "requirements.docx",
+                "body": {
+                  "attachmentId": "att_msg4_001",
+                  "size": 25600
+                }
+              },
+              {
+                "mimeType": "image/png",
+                "filename": "sample_image.png",
+                "body": {
+                  "attachmentId": "att_msg4_002",
+                  "size": 4096
+                }
+              }
+            ],
+            "headers": [
+              {
+                "name": "From",
+                "value": "david.lee@outlook.com"
+              },
+              {
+                "name": "To",
+                "value": "john.doe@gridwellmail.com"
+              },
+              {
+                "name": "Subject",
+                "value": "Document Update Request"
+              },
+              {
+                "name": "Date",
+                "value": "2025-03-30T08:30:00Z"
+              }
+            ]
+          }
+        }
+      },
+      "threads": {
+        "thread-1": {
+          "id": "thread-1",
+          "messageIds": [
+            "draft-1",
+            "msg_1"
+          ]
+        },
+        "thread-2": {
+          "id": "thread-2",
+          "messageIds": [
+            "draft-2",
+            "msg_2"
+          ]
+        },
+        "thread-3": {
+          "id": "thread-3",
+          "messageIds": [
+            "msg_3"
+          ]
+        },
+        "thread-4": {
+          "id": "thread-4",
+          "messageIds": [
+            "msg_4"
+          ]
+        }
+      },
+      "labels": {
+        "INBOX": {
+          "id": "INBOX",
+          "name": "Inbox",
+          "type": "system",
+          "labelListVisibility": "labelShow",
+          "messageListVisibility": "show",
+          "messagesTotal": 3,
+          "messagesUnread": 2,
+          "threadsTotal": 3,
+          "threadsUnread": 2
+        },
+        "UNREAD": {
+          "id": "UNREAD",
+          "name": "Unread",
+          "type": "system",
+          "labelListVisibility": "labelShow",
+          "messageListVisibility": "show",
+          "messagesTotal": 2,
+          "messagesUnread": 2,
+          "threadsTotal": 2,
+          "threadsUnread": 2
+        },
+        "IMPORTANT": {
+          "id": "IMPORTANT",
+          "name": "Important",
+          "type": "system",
+          "labelListVisibility": "labelShow",
+          "messageListVisibility": "show",
+          "messagesTotal": 1,
+          "messagesUnread": 0,
+          "threadsTotal": 0,
+          "threadsUnread": 0
+        },
+        "SENT": {
+          "id": "SENT",
+          "name": "Sent",
+          "type": "system",
+          "labelListVisibility": "labelHide",
+          "messageListVisibility": "hide",
+          "messagesTotal": 1,
+          "messagesUnread": 0,
+          "threadsTotal": 1,
+          "threadsUnread": 0
+        },
+        "DRAFT": {
+          "id": "DRAFT",
+          "name": "Draft",
+          "type": "system",
+          "labelListVisibility": "labelHide",
+          "messageListVisibility": "hide",
+          "messagesTotal": 2,
+          "messagesUnread": 0,
+          "threadsTotal": 0,
+          "threadsUnread": 0
+        },
+        "TRASH": {
+          "id": "TRASH",
+          "name": "Trash",
+          "type": "system",
+          "labelListVisibility": "labelHide",
+          "messageListVisibility": "hide",
+          "messagesTotal": 0,
+          "messagesUnread": 0,
+          "threadsTotal": 0,
+          "threadsUnread": 0
+        },
+        "SPAM": {
+          "id": "SPAM",
+          "name": "Spam",
+          "type": "system",
+          "labelListVisibility": "labelHide",
+          "messageListVisibility": "hide",
+          "messagesTotal": 0,
+          "messagesUnread": 0,
+          "threadsTotal": 0,
+          "threadsUnread": 0
+        },
+        "STARRED": {
+          "id": "STARRED",
+          "name": "Starred",
+          "type": "system",
+          "labelListVisibility": "labelShow",
+          "messageListVisibility": "show",
+          "messagesTotal": 0,
+          "messagesUnread": 0,
+          "threadsTotal": 0,
+          "threadsUnread": 0
+        },
+        "CATEGORY_PROMOTIONS": {
+          "id": "CATEGORY_PROMOTIONS",
+          "name": "Promotions",
+          "type": "system",
+          "labelListVisibility": "labelHide",
+          "messageListVisibility": "hide",
+          "messagesTotal": 0,
+          "messagesUnread": 0,
+          "threadsTotal": 0,
+          "threadsUnread": 0
+        },
+        "CATEGORY_SOCIAL": {
+          "id": "CATEGORY_SOCIAL",
+          "name": "Social",
+          "type": "system",
+          "labelListVisibility": "labelHide",
+          "messageListVisibility": "hide",
+          "messagesTotal": 0,
+          "messagesUnread": 0,
+          "threadsTotal": 0,
+          "threadsUnread": 0
+        },
+        "CATEGORY_UPDATES": {
+          "id": "CATEGORY_UPDATES",
+          "name": "Updates",
+          "type": "system",
+          "labelListVisibility": "labelHide",
+          "messageListVisibility": "hide",
+          "messagesTotal": 0,
+          "messagesUnread": 0,
+          "threadsTotal": 0,
+          "threadsUnread": 0
+        },
+        "CATEGORY_FORUMS": {
+          "id": "CATEGORY_FORUMS",
+          "name": "Forums",
+          "type": "system",
+          "labelListVisibility": "labelHide",
+          "messageListVisibility": "hide",
+          "messagesTotal": 0,
+          "messagesUnread": 0,
+          "threadsTotal": 0,
+          "threadsUnread": 0
+        },
+        "CATEGORY_PERSONAL": {
+          "id": "CATEGORY_PERSONAL",
+          "name": "Personal",
+          "type": "system",
+          "labelListVisibility": "labelHide",
+          "messageListVisibility": "hide",
+          "messagesTotal": 0,
+          "messagesUnread": 0,
+          "threadsTotal": 0,
+          "threadsUnread": 0
+        }
+      },
+      "settings": {
+        "imap": {
+          "enabled": true,
+          "server": "imap.gridwellmail.com",
+          "port": 993
+        },
+        "pop": {
+          "accessWindow": "disabled",
+          "disposition": "leaveInInbox"
+        },
+        "vacation": {
+          "enableAutoReply": true,
+          "responseSubject": "Out of Office",
+          "responseBodyPlainText": "I'm currently out of office until April 10th. I will respond to your message when I return.",
+          "responseBodyHtml": null,
+          "restrictToContacts": false,
+          "restrictToDomain": false,
+          "startTime": "1743498000000",
+          "endTime": "1744189200000"
+        },
+        "language": {
+          "displayLanguage": "en-US"
+        },
+        "autoForwarding": {
+          "enabled": false
+        },
+        "sendAs": {
+          "john.alt@gridwellmail.com": {
+            "sendAsEmail": "john.alt@gridwellmail.com",
+            "displayName": "John Alt",
+            "replyToAddress": "john.alt@gridwellmail.com",
+            "signature": "Regards,\nJohn",
+            "verificationStatus": "accepted",
+            "smimeInfo": {
+              "smime_1": {
+                "id": "smime_1",
+                "encryptedKey": "key_secure_12345",
+                "isDefault": true
+              }
+            }
+          },
+          "john.work@gridwellmail.com": {
+            "sendAsEmail": "john.work@gridwellmail.com",
+            "displayName": "John Doe (Work)",
+            "replyToAddress": "john.work@gridwellmail.com",
+            "signature": "Best,\nJohn Doe",
+            "verificationStatus": "pending"
+          }
+        }
+      },
+      "history": [
+        {
+          "id": "hist_1",
+          "messages": [
+            "msg_1",
+            "msg_2"
+          ]
+        },
+        {
+          "id": "hist_2",
+          "labelsAdded": [
+            "INBOX"
+          ]
+        }
+      ],
+      "watch": {
+        "labelFilterAction": "include",
+        "labelIds": [
+          "INBOX"
+        ]
+      }
+    },
+    "alice": {
+      "profile": {
+        "emailAddress": "alice.johnson@gridwellmail.com",
+        "messagesTotal": 0,
+        "threadsTotal": 0,
+        "historyId": "1002"
+      },
+      "drafts": {},
+      "messages": {},
+      "threads": {},
+      "labels": {},
+      "settings": {
+        "imap": {
+          "enabled": true,
+          "server": "imap.gridwellmail.com",
+          "port": 993
+        },
+        "pop": {
+          "accessWindow": "disabled",
+          "disposition": "dispositionUnspecified"
+        },
+        "vacation": {
+          "enableAutoReply": false,
+          "responseSubject": null,
+          "responseBodyPlainText": null,
+          "responseBodyHtml": null,
+          "restrictToContacts": false,
+          "restrictToDomain": false,
+          "startTime": null,
+          "endTime": null
+        },
+        "language": {
+          "displayLanguage": "en-US"
+        },
+        "autoForwarding": {
+          "enabled": false
+        },
+        "sendAs": {}
+      },
+      "history": [],
+      "watch": {}
+    },
+    "bob": {
+      "profile": {
+        "emailAddress": "bob.smith@hotmail.com",
+        "messagesTotal": 0,
+        "threadsTotal": 0,
+        "historyId": "1003"
+      },
+      "drafts": {},
+      "messages": {},
+      "threads": {},
+      "labels": {},
+      "settings": {
+        "imap": {
+          "enabled": true,
+          "server": "imap.live.com",
+          "port": 993
+        },
+        "pop": {
+          "accessWindow": "disabled",
+          "disposition": "dispositionUnspecified"
+        },
+        "vacation": {
+          "enableAutoReply": false,
+          "responseSubject": null,
+          "responseBodyPlainText": null,
+          "responseBodyHtml": null,
+          "restrictToContacts": false,
+          "restrictToDomain": false,
+          "startTime": null,
+          "endTime": null
+        },
+        "language": {
+          "displayLanguage": "en-US"
+        },
+        "autoForwarding": {
+          "enabled": false
+        },
+        "sendAs": {}
+      },
+      "history": [],
+      "watch": {}
+    },
+    "charlie": {
+      "profile": {
+        "emailAddress": "charlie.brown@yahoo.com",
+        "messagesTotal": 0,
+        "threadsTotal": 0,
+        "historyId": "1004"
+      },
+      "drafts": {},
+      "messages": {},
+      "threads": {},
+      "labels": {},
+      "settings": {
+        "imap": {
+          "enabled": true,
+          "server": "imap.mail.yahoo.com",
+          "port": 993
+        },
+        "pop": {
+          "accessWindow": "disabled",
+          "disposition": "dispositionUnspecified"
+        },
+        "vacation": {
+          "enableAutoReply": false,
+          "responseSubject": null,
+          "responseBodyPlainText": null,
+          "responseBodyHtml": null,
+          "restrictToContacts": false,
+          "restrictToDomain": false,
+          "startTime": null,
+          "endTime": null
+        },
+        "language": {
+          "displayLanguage": "en-US"
+        },
+        "autoForwarding": {
+          "enabled": false
+        },
+        "sendAs": {}
+      },
+      "history": [],
+      "watch": {}
+    },
+    "david": {
+      "profile": {
+        "emailAddress": "david.lee@outlook.com",
+        "messagesTotal": 0,
+        "threadsTotal": 0,
+        "historyId": "1005"
+      },
+      "drafts": {},
+      "messages": {},
+      "threads": {},
+      "labels": {},
+      "settings": {
+        "imap": {
+          "enabled": true,
+          "server": "imap.outlook.com",
+          "port": 993
+        },
+        "pop": {
+          "accessWindow": "disabled",
+          "disposition": "dispositionUnspecified"
+        },
+        "vacation": {
+          "enableAutoReply": false,
+          "responseSubject": null,
+          "responseBodyPlainText": null,
+          "responseBodyHtml": null,
+          "restrictToContacts": false,
+          "restrictToDomain": false,
+          "startTime": null,
+          "endTime": null
+        },
+        "language": {
+          "displayLanguage": "en-US"
+        },
+        "autoForwarding": {
+          "enabled": false
+        },
+        "sendAs": {}
+      },
+      "history": [],
+      "watch": {}
+    }
+  },
+  "attachments": {
+    "att_draft_001": {
+      "attachmentId": "att_draft_001",
+      "filename": "meeting_agenda.pdf",
+      "size": 2048,
+      "mimeType": "application/pdf",
+      "data": "JVBERi0xLjQKJcOkw7zDssOgw64KMiAwIG9iago8PC9MZW5ndGggMyAwIFI+PgpzdHJlYW0KQlQKL0YxIDEyIFRmCjMwIDc4NCBUZAooSGVsbG8gV29ybGQhKSBUagpFVApzdHJlYW0KMyAwIG9iago5CmVuZG9iagp4cmVmCjAgNAowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMTAgMDAwMDAgbiAKMDAwMDAwMDA3OSAwMDAwMCBuIAowMDAwMDAwMTczIDAwMDAwIG4gCnRyYWlsZXIKPDwvU2l6ZSA0L1Jvb3QgMSAwIFI+PgpzdGFydHhyZWYKMTkyCiUlRU9G"
+    },
+    "att_draft_002": {
+      "attachmentId": "att_draft_002",
+      "filename": "project_update.docx",
+      "size": 15360,
+      "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "data": "UEsDBBQAAAAIAAsAAABUYXN0IERvY3VtZW50IGZvciB0ZXN0aW5nIGF0dGFjaG1lbnRzIGluIEdyaWR3ZWxsTWFpbCBBUEkuIFRoaXMgaXMgYSBzYW1wbGUgV29yZCBkb2N1bWVudCB3aXRoIHNvbWUgYmFzaWMgY29udGVudCBmb3IgZGVtb25zdHJhdGlvbiBwdXJwb3Nlcy4="
+    },
+    "att_msg3_001": {
+      "attachmentId": "att_msg3_001",
+      "filename": "weekly_report.xlsx",
+      "size": 8192,
+      "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "data": "UEsDBBQAAAAIABFtaVAAAAAAAAAAAAAAAAAYAAAAeGwvd29ya3NoZWV0cy9zaGVldDEueG1sRXhhbXBsZSBzcHJlYWRzaGVldCBkYXRhIGZvciB0ZXN0aW5nIGF0dGFjaG1lbnRzLiBDb250YWlucyBzYW1wbGUgZGF0YSBhbmQgY2hhcnRzIGZvciBkZW1vbnN0cmF0aW9uIHB1cnBvc2VzLg=="
+    },
+    "att_msg4_001": {
+      "attachmentId": "att_msg4_001",
+      "filename": "requirements.docx",
+      "size": 25600,
+      "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "data": "UEsDBBQAAAAIAAstbVBSZXF1aXJlbWVudHMgZG9jdW1lbnQgZm9yIHByb2plY3QgdXBkYXRlLiBDb250YWlucyBkZXRhaWxlZCBzcGVjaWZpY2F0aW9ucyBhbmQgcmVxdWlyZW1lbnRzIGZvciB0aGUgbmV3IGZlYXR1cmVzIGFuZCBmdW5jdGlvbmFsaXRpZXMuIFRoaXMgaXMgYSBzYW1wbGUgZG9jdW1lbnQgZm9yIHRlc3RpbmcgYXR0YWNobWVudCBmdW5jdGlvbmFsaXR5IGluIHRoZSBHcmlkd2VsbE1haWwgQVBJIGltcGxlbWVudGF0aW9uLg"
+    },
+    "att_msg4_002": {
+      "attachmentId": "att_msg4_002",
+      "filename": "sample_image.png",
+      "size": 4096,
+      "mimeType": "image/png",
+      "data": "iVBORw0KGgoAAAANSUHEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+    }
+  },
+  "counters": {
+    "message": 4,
+    "thread": 4,
+    "draft": 2,
+    "label": 13,
+    "history": 2,
+    "smime": 1,
+    "attachment": 5
+  }
+}

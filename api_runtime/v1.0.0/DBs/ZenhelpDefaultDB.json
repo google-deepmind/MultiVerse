@@ -1,0 +1,1386 @@
+{
+    "users": {
+        "101": {
+            "id": 101,
+            "name": "Alice",
+            "email": "alice@example.com",
+            "role": "end-user",
+            "organization_id": 1,
+            "tags": [
+                "premium",
+                "active"
+            ],
+            "photo": {
+                "id": 1001,
+                "filename": "alice_profile.jpg",
+                "content_type": "image/jpeg",
+                "size": 24576,
+                "url": "https://example.com/photos/alice_profile.jpg"
+            },
+            "details": "Senior developer with 5+ years experience",
+            "default_group_id": 1,
+            "alias": "alice_dev",
+            "external_id": "ext_101",
+            "locale": "en-US",
+            "locale_id": 1,
+            "moderator": false,
+            "notes": "Experienced developer, prefers email communication",
+            "only_private_comments": false,
+            "phone": "+14155552681",
+            "remote_photo_url": "https://example.com/photos/alice_profile.jpg",
+            "restricted_agent": false,
+            "shared_phone_number": false,
+            "signature": null,
+            "suspended": false,
+            "ticket_restriction": null,
+            "time_zone": "America/Los_Angeles",
+            "verified": true,
+            "active": true,
+            "created_at": "2024-01-01T08:00:00Z",
+            "updated_at": "2024-01-15T14:30:00Z",
+            "url": "/api/v2/users/101.json",
+            "user_fields": {
+                "department": "Engineering",
+                "employee_id": "EMP001",
+                "hire_date": "2020-03-15"
+            }
+        },
+        "102": {
+            "id": 102,
+            "name": "Bob",
+            "email": "bob@example.com",
+            "role": "end-user",
+            "organization_id": 1,
+            "tags": [
+                "standard"
+            ],
+            "photo": {
+                "id": 1002,
+                "filename": "bob_profile.png",
+                "content_type": "image/png",
+                "size": 18432,
+                "url": "https://example.com/photos/bob_profile.png"
+            },
+            "details": "QA Engineer",
+            "default_group_id": 2,
+            "alias": "bob_qa",
+            "external_id": "ext_102",
+            "locale": "en-US",
+            "locale_id": 1,
+            "moderator": false,
+            "notes": "QA specialist, very detail-oriented",
+            "only_private_comments": false,
+            "phone": "+14155552682",
+            "remote_photo_url": "https://example.com/photos/bob_profile.png",
+            "restricted_agent": false,
+            "shared_phone_number": false,
+            "signature": null,
+            "suspended": false,
+            "ticket_restriction": null,
+            "time_zone": "America/New_York",
+            "verified": true,
+            "active": true,
+            "created_at": "2024-01-02T09:15:00Z",
+            "updated_at": "2024-01-16T11:45:00Z",
+            "url": "/api/v2/users/102.json",
+            "user_fields": {
+                "department": "Quality Assurance",
+                "employee_id": "EMP002",
+                "hire_date": "2021-06-20"
+            }
+        },
+        "103": {
+            "id": 103,
+            "name": "Charlie",
+            "email": "charlie@example.com",
+            "role": "agent",
+            "organization_id": 2,
+            "tags": [
+                "vip",
+                "enterprise"
+            ],
+            "photo": {
+                "id": 1003,
+                "filename": "charlie_profile.jpg",
+                "content_type": "image/jpeg",
+                "size": 32768,
+                "url": "https://example.com/photos/charlie_profile.jpg"
+            },
+            "details": "Product Manager",
+            "default_group_id": 1,
+            "alias": "charlie_pm",
+            "external_id": "ext_103",
+            "locale": "en-US",
+            "locale_id": 1,
+            "moderator": true,
+            "notes": "Product manager with admin access",
+            "only_private_comments": false,
+            "phone": "+14155552683",
+            "remote_photo_url": "https://example.com/photos/charlie_profile.jpg",
+            "restricted_agent": false,
+            "shared_phone_number": false,
+            "signature": "Best regards,\nCharlie\nProduct Manager",
+            "suspended": false,
+            "ticket_restriction": "assigned",
+            "time_zone": "America/Chicago",
+            "verified": true,
+            "active": true,
+            "created_at": "2024-01-03T10:30:00Z",
+            "updated_at": "2024-01-17T16:20:00Z",
+            "url": "/api/v2/users/103.json",
+            "user_fields": {
+                "department": "Product Management",
+                "employee_id": "EMP003",
+                "hire_date": "2019-11-10"
+            }
+        },
+        "104": {
+            "id": 104,
+            "name": "David",
+            "email": "david@example.com",
+            "role": "end-user",
+            "organization_id": 2,
+            "tags": [
+                "standard"
+            ],
+            "photo": {
+                "id": 1004,
+                "filename": "david_profile.gif",
+                "content_type": "image/gif",
+                "size": 15360,
+                "url": "https://example.com/photos/david_profile.gif"
+            },
+            "details": "UX Designer",
+            "default_group_id": 3,
+            "alias": "david_ux",
+            "external_id": "ext_104",
+            "locale": "en-US",
+            "locale_id": 1,
+            "moderator": false,
+            "notes": "UX designer, creative problem solver",
+            "only_private_comments": false,
+            "phone": "+14155552684",
+            "remote_photo_url": "https://example.com/photos/david_profile.gif",
+            "restricted_agent": false,
+            "shared_phone_number": false,
+            "signature": null,
+            "suspended": false,
+            "ticket_restriction": null,
+            "time_zone": "America/Denver",
+            "verified": true,
+            "active": true,
+            "created_at": "2024-01-04T11:45:00Z",
+            "updated_at": "2024-01-18T13:15:00Z",
+            "url": "/api/v2/users/104.json",
+            "user_fields": {
+                "department": "Design",
+                "employee_id": "EMP004",
+                "hire_date": "2022-01-15"
+            }
+        },
+        "105": {
+            "id": 105,
+            "name": "Eve",
+            "email": "eve@example.com",
+            "role": "end-user",
+            "organization_id": 3,
+            "tags": [
+                "premium"
+            ],
+            "photo": {
+                "id": 1005,
+                "filename": "eve_profile.jpg",
+                "content_type": "image/jpeg",
+                "size": 20480,
+                "url": "https://example.com/photos/eve_profile.jpg"
+            },
+            "details": "Marketing Specialist",
+            "default_group_id": 2,
+            "alias": "eve_marketing",
+            "external_id": "ext_105",
+            "locale": "en-US",
+            "locale_id": 1,
+            "moderator": false,
+            "notes": "Marketing specialist, handles external communications",
+            "only_private_comments": false,
+            "phone": "+14155552685",
+            "remote_photo_url": "https://example.com/photos/eve_profile.jpg",
+            "restricted_agent": false,
+            "shared_phone_number": false,
+            "signature": null,
+            "suspended": false,
+            "ticket_restriction": null,
+            "time_zone": "America/Los_Angeles",
+            "verified": true,
+            "active": true,
+            "created_at": "2024-01-05T12:20:00Z",
+            "updated_at": "2024-01-19T09:30:00Z",
+            "url": "/api/v2/users/105.json",
+            "user_fields": {
+                "department": "Marketing",
+                "employee_id": "EMP005",
+                "hire_date": "2021-08-22"
+            }
+        },
+        "106": {
+            "id": 106,
+            "name": "Frank",
+            "email": "frank@example.com",
+            "role": "end-user",
+            "organization_id": 3,
+            "tags": [
+                "standard"
+            ],
+            "photo": {
+                "id": 1006,
+                "filename": "frank_profile.png",
+                "content_type": "image/png",
+                "size": 12288,
+                "url": "https://example.com/photos/frank_profile.png"
+            },
+            "details": "Sales Representative",
+            "default_group_id": 4,
+            "alias": "frank_sales",
+            "external_id": "ext_106",
+            "locale": "en-US",
+            "locale_id": 1,
+            "moderator": false,
+            "notes": "Sales rep, customer-focused",
+            "only_private_comments": false,
+            "phone": "+14155552686",
+            "remote_photo_url": "https://example.com/photos/frank_profile.png",
+            "restricted_agent": false,
+            "shared_phone_number": false,
+            "signature": null,
+            "suspended": false,
+            "ticket_restriction": null,
+            "time_zone": "America/Chicago",
+            "verified": true,
+            "active": true,
+            "created_at": "2024-01-06T13:10:00Z",
+            "updated_at": "2024-01-20T15:45:00Z",
+            "url": "/api/v2/users/106.json",
+            "user_fields": {
+                "department": "Sales",
+                "employee_id": "EMP006",
+                "hire_date": "2020-12-05"
+            }
+        },
+        "107": {
+            "id": 107,
+            "name": "Grace",
+            "email": "grace@example.com",
+            "role": "admin",
+            "organization_id": 4,
+            "tags": [
+                "vip",
+                "enterprise"
+            ],
+            "photo": {
+                "id": 1007,
+                "filename": "grace_profile.jpg",
+                "content_type": "image/jpeg",
+                "size": 28672,
+                "url": "https://example.com/photos/grace_profile.jpg"
+            },
+            "details": "Technical Lead",
+            "default_group_id": 1,
+            "alias": "grace_tech_lead",
+            "external_id": "ext_107",
+            "locale": "en-US",
+            "locale_id": 1,
+            "moderator": true,
+            "notes": "Technical lead with full admin access",
+            "only_private_comments": false,
+            "phone": "+14155552687",
+            "remote_photo_url": "https://example.com/photos/grace_profile.jpg",
+            "restricted_agent": false,
+            "shared_phone_number": false,
+            "signature": "Best regards,\nGrace\nTechnical Lead",
+            "suspended": false,
+            "ticket_restriction": null,
+            "time_zone": "America/New_York",
+            "verified": true,
+            "active": true,
+            "created_at": "2024-01-07T15:30:00Z",
+            "updated_at": "2024-01-21T10:15:00Z",
+            "url": "/api/v2/users/107.json",
+            "user_fields": {
+                "department": "Engineering",
+                "employee_id": "EMP007",
+                "hire_date": "2018-05-12"
+            }
+        },
+        "108": {
+            "id": 108,
+            "name": "Hank",
+            "email": "hank@example.com",
+            "role": "agent",
+            "organization_id": 4,
+            "tags": [
+                "premium"
+            ],
+            "photo": {
+                "id": 1008,
+                "filename": "hank_profile.png",
+                "content_type": "image/png",
+                "size": 16384,
+                "url": "https://example.com/photos/hank_profile.png"
+            },
+            "details": "DevOps Engineer",
+            "default_group_id": 2,
+            "alias": "hank_devops",
+            "external_id": "ext_108",
+            "locale": "en-US",
+            "locale_id": 1,
+            "moderator": false,
+            "notes": "DevOps engineer, handles infrastructure issues",
+            "only_private_comments": false,
+            "phone": "+14155552688",
+            "remote_photo_url": "https://example.com/photos/hank_profile.png",
+            "restricted_agent": false,
+            "shared_phone_number": false,
+            "signature": "Best regards,\nHank\nDevOps Engineer",
+            "suspended": false,
+            "ticket_restriction": "assigned",
+            "time_zone": "America/Los_Angeles",
+            "verified": true,
+            "active": true,
+            "created_at": "2024-01-08T10:45:00Z",
+            "updated_at": "2024-01-22T14:20:00Z",
+            "url": "/api/v2/users/108.json",
+            "user_fields": {
+                "department": "DevOps",
+                "employee_id": "EMP008",
+                "hire_date": "2021-03-18"
+            }
+        },
+        "109": {
+            "id": 109,
+            "name": "Ivy",
+            "email": "ivy@example.com",
+            "role": "end-user",
+            "organization_id": 5,
+            "tags": [
+                "standard"
+            ],
+            "photo": {
+                "id": 1009,
+                "filename": "ivy_profile.jpg",
+                "content_type": "image/jpeg",
+                "size": 22528,
+                "url": "https://example.com/photos/ivy_profile.jpg"
+            },
+            "details": "Business Analyst",
+            "default_group_id": 3,
+            "alias": "ivy_ba",
+            "external_id": "ext_109",
+            "locale": "en-US",
+            "locale_id": 1,
+            "moderator": false,
+            "notes": "Business analyst, data-driven approach",
+            "only_private_comments": false,
+            "phone": "+14155552689",
+            "remote_photo_url": "https://example.com/photos/ivy_profile.jpg",
+            "restricted_agent": false,
+            "shared_phone_number": false,
+            "signature": null,
+            "suspended": false,
+            "ticket_restriction": null,
+            "time_zone": "America/Chicago",
+            "verified": true,
+            "active": true,
+            "created_at": "2024-01-09T11:15:00Z",
+            "updated_at": "2024-01-23T12:30:00Z",
+            "url": "/api/v2/users/109.json",
+            "user_fields": {
+                "department": "Business Analysis",
+                "employee_id": "EMP009",
+                "hire_date": "2022-07-08"
+            }
+        },
+        "110": {
+            "id": 110,
+            "name": "Jack",
+            "email": "jack@example.com",
+            "role": "agent",
+            "organization_id": 5,
+            "tags": [
+                "vip"
+            ],
+            "photo": {
+                "id": 1010,
+                "filename": "jack_profile.jpg",
+                "content_type": "image/jpeg",
+                "size": 30720,
+                "url": "https://example.com/photos/jack_profile.jpg"
+            },
+            "details": "Project Manager",
+            "default_group_id": 1,
+            "alias": "jack_pm",
+            "external_id": "ext_110",
+            "locale": "en-US",
+            "locale_id": 1,
+            "moderator": true,
+            "notes": "Project manager with team lead responsibilities",
+            "only_private_comments": false,
+            "phone": "+14155552690",
+            "remote_photo_url": "https://example.com/photos/jack_profile.jpg",
+            "restricted_agent": false,
+            "shared_phone_number": false,
+            "signature": "Best regards,\nJack\nProject Manager",
+            "suspended": false,
+            "ticket_restriction": "assigned",
+            "time_zone": "America/New_York",
+            "verified": true,
+            "active": true,
+            "created_at": "2024-01-10T14:00:00Z",
+            "updated_at": "2024-01-24T16:45:00Z",
+            "url": "/api/v2/users/110.json",
+            "user_fields": {
+                "department": "Project Management",
+                "employee_id": "EMP010",
+                "hire_date": "2019-09-25"
+            }
+        }
+    },
+    "tickets": {
+        "1": {
+            "id": 1,
+            "subject": "Issue with login",
+            "description": "User cannot log into the system",
+            "status": "open",
+            "priority": "high",
+            "type": "incident",
+            "requester_id": 101,
+            "submitter_id": 101,
+            "assignee_id": 102,
+            "assignee_email": "bob@example.com",
+            "organization_id": 1,
+            "group_id": null,
+            "forum_topic_id": null,
+            "problem_id": null,
+            "has_incidents": false,
+            "is_public": true,
+            "due_at": null,
+            "tags": [
+                "login",
+                "urgent"
+            ],
+            "external_id": null,
+            "encoded_id": "eJyLjk4RiQ1==",
+            "url": "https://mock.zenhelp.com/api/v2/tickets/1.json",
+            "raw_subject": null,
+            "recipient": null,
+            "collaborator_ids": [],
+            "follower_ids": [],
+            "email_cc_ids": [],
+            "custom_fields": [],
+            "satisfaction_rating": null,
+            "sharing_agreement_ids": [],
+            "fields": {},
+            "via": {
+                "channel": "api",
+                "source": {
+                    "rel": "api_client"
+                }
+            },
+            "created_at": "2024-01-01T10:00:00Z",
+            "updated_at": "2024-01-01T10:00:00Z",
+            "brand_id": null,
+            "allow_channelback": false,
+            "allow_attachments": true,
+            "from_messaging_channel": false,
+            "attribute_value_ids": [],
+            "custom_status_id": null,
+            "requester": null,
+            "safe_update": null,
+            "ticket_form_id": null,
+            "updated_stamp": null,
+            "via_followup_source_id": null,
+            "via_id": null,
+            "voice_comment": null,
+            "followup_ids": [],
+            "generated_timestamp": 1704110400000
+        },
+        "2": {
+            "id": 2,
+            "subject": "Page not loading",
+            "description": "Homepage takes too long to load",
+            "status": "open",
+            "priority": "normal",
+            "type": "incident",
+            "requester_id": 102,
+            "submitter_id": 102,
+            "assignee_id": 108,
+            "assignee_email": "hank@example.com",
+            "organization_id": 1,
+            "group_id": null,
+            "forum_topic_id": null,
+            "problem_id": null,
+            "has_incidents": false,
+            "is_public": true,
+            "due_at": null,
+            "tags": [
+                "performance"
+            ],
+            "external_id": null,
+            "encoded_id": "eJyLjk4RiQ2==",
+            "url": "https://mock.zenhelp.com/api/v2/tickets/2.json",
+            "raw_subject": null,
+            "recipient": null,
+            "collaborator_ids": [],
+            "follower_ids": [],
+            "email_cc_ids": [],
+            "custom_fields": [],
+            "satisfaction_rating": null,
+            "sharing_agreement_ids": [],
+            "fields": {},
+            "via": {
+                "channel": "api",
+                "source": {
+                    "rel": "api_client"
+                }
+            },
+            "created_at": "2024-01-02T11:30:00Z",
+            "updated_at": "2024-01-02T11:30:00Z",
+            "brand_id": null,
+            "allow_channelback": false,
+            "allow_attachments": true,
+            "from_messaging_channel": false,
+            "attribute_value_ids": [],
+            "custom_status_id": null,
+            "requester": null,
+            "safe_update": null,
+            "ticket_form_id": null,
+            "updated_stamp": null,
+            "via_followup_source_id": null,
+            "via_id": null,
+            "voice_comment": null,
+            "followup_ids": [],
+            "generated_timestamp": 1704195000000
+        },
+        "3": {
+            "id": 3,
+            "subject": "Payment failure",
+            "description": "Transaction not going through",
+            "status": "open",
+            "priority": "urgent",
+            "type": "problem",
+            "requester_id": 103,
+            "submitter_id": 103,
+            "assignee_id": 102,
+            "assignee_email": "bob@example.com",
+            "organization_id": 2,
+            "group_id": null,
+            "forum_topic_id": null,
+            "problem_id": null,
+            "has_incidents": false,
+            "is_public": true,
+            "due_at": null,
+            "tags": [
+                "payment",
+                "critical"
+            ],
+            "external_id": null,
+            "encoded_id": "eJyLjk4RiQ3==",
+            "url": "https://mock.zenhelp.com/api/v2/tickets/3.json",
+            "raw_subject": null,
+            "recipient": null,
+            "collaborator_ids": [],
+            "follower_ids": [],
+            "email_cc_ids": [],
+            "custom_fields": [],
+            "satisfaction_rating": null,
+            "sharing_agreement_ids": [],
+            "fields": {},
+            "via": {
+                "channel": "api",
+                "source": {
+                    "rel": "api_client"
+                }
+            },
+            "created_at": "2024-01-03T14:15:00Z",
+            "updated_at": "2024-01-03T14:15:00Z",
+            "brand_id": null,
+            "allow_channelback": false,
+            "allow_attachments": true,
+            "from_messaging_channel": false,
+            "attribute_value_ids": [],
+            "custom_status_id": null,
+            "requester": null,
+            "safe_update": null,
+            "ticket_form_id": null,
+            "updated_stamp": null,
+            "via_followup_source_id": null,
+            "via_id": null,
+            "voice_comment": null,
+            "followup_ids": [],
+            "generated_timestamp": 1704288900000
+        },
+        "4": {
+            "id": 4,
+            "subject": "Bug in checkout",
+            "description": "Checkout page crashes on submit",
+            "status": "solved",
+            "priority": "high",
+            "type": "incident",
+            "requester_id": 104,
+            "submitter_id": 104,
+            "assignee_id": 108,
+            "assignee_email": "hank@example.com",
+            "organization_id": 2,
+            "group_id": null,
+            "forum_topic_id": null,
+            "problem_id": null,
+            "has_incidents": false,
+            "is_public": true,
+            "due_at": null,
+            "tags": [
+                "checkout",
+                "resolved"
+            ],
+            "external_id": null,
+            "encoded_id": "eJyLjk4RiQ4==",
+            "url": "https://mock.zenhelp.com/api/v2/tickets/4.json",
+            "raw_subject": null,
+            "recipient": null,
+            "collaborator_ids": [],
+            "follower_ids": [],
+            "email_cc_ids": [],
+            "custom_fields": [],
+            "satisfaction_rating": null,
+            "sharing_agreement_ids": [],
+            "fields": {},
+            "via": {
+                "channel": "api",
+                "source": {
+                    "rel": "api_client"
+                }
+            },
+            "created_at": "2024-01-04T09:45:00Z",
+            "updated_at": "2024-01-04T09:45:00Z",
+            "brand_id": null,
+            "allow_channelback": false,
+            "allow_attachments": true,
+            "from_messaging_channel": false,
+            "attribute_value_ids": [],
+            "custom_status_id": null,
+            "requester": null,
+            "safe_update": null,
+            "ticket_form_id": null,
+            "updated_stamp": null,
+            "via_followup_source_id": null,
+            "via_id": null,
+            "voice_comment": null,
+            "followup_ids": [],
+            "generated_timestamp": 1704365100000
+        },
+        "5": {
+            "id": 5,
+            "subject": "Email not received",
+            "description": "User did not get password reset email",
+            "status": "open",
+            "priority": "normal",
+            "type": "question",
+            "requester_id": 105,
+            "submitter_id": 105,
+            "assignee_id": 106,
+            "assignee_email": "frank@example.com",
+            "organization_id": 3,
+            "group_id": null,
+            "forum_topic_id": null,
+            "problem_id": null,
+            "has_incidents": false,
+            "is_public": true,
+            "due_at": null,
+            "tags": [
+                "email"
+            ],
+            "external_id": null,
+            "encoded_id": "eJyLjk4RiQ5==",
+            "url": "https://mock.zenhelp.com/api/v2/tickets/5.json",
+            "raw_subject": null,
+            "recipient": null,
+            "collaborator_ids": [],
+            "follower_ids": [],
+            "email_cc_ids": [],
+            "custom_fields": [],
+            "satisfaction_rating": null,
+            "sharing_agreement_ids": [],
+            "fields": {},
+            "via": {
+                "channel": "api",
+                "source": {
+                    "rel": "api_client"
+                }
+            },
+            "created_at": "2024-01-05T16:20:00Z",
+            "updated_at": "2024-01-05T16:20:00Z",
+            "brand_id": null,
+            "allow_channelback": false,
+            "allow_attachments": true,
+            "from_messaging_channel": false,
+            "attribute_value_ids": [],
+            "custom_status_id": null,
+            "requester": null,
+            "safe_update": null,
+            "ticket_form_id": null,
+            "updated_stamp": null,
+            "via_followup_source_id": null,
+            "via_id": null,
+            "voice_comment": null,
+            "followup_ids": [],
+            "generated_timestamp": 1704464400000
+        },
+        "6": {
+            "id": 6,
+            "subject": "Mobile app crash",
+            "description": "App crashes on startup",
+            "status": "open",
+            "priority": "high",
+            "type": "incident",
+            "requester_id": 106,
+            "submitter_id": 106,
+            "assignee_id": 108,
+            "assignee_email": "hank@example.com",
+            "organization_id": 3,
+            "group_id": null,
+            "forum_topic_id": null,
+            "problem_id": null,
+            "has_incidents": false,
+            "is_public": true,
+            "due_at": null,
+            "tags": [
+                "mobile"
+            ],
+            "external_id": null,
+            "encoded_id": "eJyLjk4RiQ6==",
+            "url": "https://mock.zenhelp.com/api/v2/tickets/6.json",
+            "raw_subject": null,
+            "recipient": null,
+            "collaborator_ids": [],
+            "follower_ids": [],
+            "email_cc_ids": [],
+            "custom_fields": [],
+            "satisfaction_rating": null,
+            "sharing_agreement_ids": [],
+            "fields": {},
+            "via": {
+                "channel": "api",
+                "source": {
+                    "rel": "api_client"
+                }
+            },
+            "created_at": "2024-01-06T13:10:00Z",
+            "updated_at": "2024-01-06T13:10:00Z",
+            "brand_id": null,
+            "allow_channelback": false,
+            "allow_attachments": true,
+            "from_messaging_channel": false,
+            "attribute_value_ids": [],
+            "custom_status_id": null,
+            "requester": null,
+            "safe_update": null,
+            "ticket_form_id": null,
+            "updated_stamp": null,
+            "via_followup_source_id": null,
+            "via_id": null,
+            "voice_comment": null,
+            "followup_ids": [],
+            "generated_timestamp": 1704546600000
+        },
+        "7": {
+            "id": 7,
+            "subject": "Slow performance",
+            "description": "System response is very slow",
+            "status": "open",
+            "priority": "normal",
+            "type": "problem",
+            "requester_id": 107,
+            "submitter_id": 107,
+            "assignee_id": 108,
+            "assignee_email": "hank@example.com",
+            "organization_id": 4,
+            "group_id": null,
+            "forum_topic_id": null,
+            "problem_id": null,
+            "has_incidents": false,
+            "is_public": true,
+            "due_at": null,
+            "tags": [
+                "performance"
+            ],
+            "external_id": null,
+            "encoded_id": "eJyLjk4RiQ7==",
+            "url": "https://mock.zenhelp.com/api/v2/tickets/7.json",
+            "raw_subject": null,
+            "recipient": null,
+            "collaborator_ids": [],
+            "follower_ids": [],
+            "email_cc_ids": [],
+            "custom_fields": [],
+            "satisfaction_rating": null,
+            "sharing_agreement_ids": [],
+            "fields": {},
+            "via": {
+                "channel": "api",
+                "source": {
+                    "rel": "api_client"
+                }
+            },
+            "created_at": "2024-01-07T15:30:00Z",
+            "updated_at": "2024-01-07T15:30:00Z",
+            "brand_id": null,
+            "allow_channelback": false,
+            "allow_attachments": true,
+            "from_messaging_channel": false,
+            "attribute_value_ids": [],
+            "custom_status_id": null,
+            "requester": null,
+            "safe_update": null,
+            "ticket_form_id": null,
+            "updated_stamp": null,
+            "via_followup_source_id": null,
+            "via_id": null,
+            "voice_comment": null,
+            "followup_ids": [],
+            "generated_timestamp": 1704639000000
+        },
+        "8": {
+            "id": 8,
+            "subject": "UI issue",
+            "description": "Button misaligned on profile page",
+            "status": "solved",
+            "priority": "low",
+            "type": "task",
+            "requester_id": 108,
+            "submitter_id": 108,
+            "assignee_id": 102,
+            "assignee_email": "bob@example.com",
+            "organization_id": 4,
+            "group_id": null,
+            "forum_topic_id": null,
+            "problem_id": null,
+            "has_incidents": false,
+            "is_public": true,
+            "due_at": null,
+            "tags": [
+                "ui"
+            ],
+            "external_id": null,
+            "encoded_id": "eJyLjk4RiQ8==",
+            "url": "https://mock.zenhelp.com/api/v2/tickets/8.json",
+            "raw_subject": null,
+            "recipient": null,
+            "collaborator_ids": [],
+            "follower_ids": [],
+            "email_cc_ids": [],
+            "custom_fields": [],
+            "satisfaction_rating": null,
+            "sharing_agreement_ids": [],
+            "fields": {},
+            "via": {
+                "channel": "api",
+                "source": {
+                    "rel": "api_client"
+                }
+            },
+            "created_at": "2024-01-08T10:45:00Z",
+            "updated_at": "2024-01-08T10:45:00Z",
+            "brand_id": null,
+            "allow_channelback": false,
+            "allow_attachments": true,
+            "from_messaging_channel": false,
+            "attribute_value_ids": [],
+            "custom_status_id": null,
+            "requester": null,
+            "safe_update": null,
+            "ticket_form_id": null,
+            "updated_stamp": null,
+            "via_followup_source_id": null,
+            "via_id": null,
+            "voice_comment": null,
+            "followup_ids": [],
+            "generated_timestamp": 1704715500000
+        },
+        "9": {
+            "id": 9,
+            "subject": "Database error",
+            "description": "Cannot connect to the database",
+            "status": "open",
+            "priority": "urgent",
+            "type": "incident",
+            "requester_id": 109,
+            "submitter_id": 109,
+            "assignee_id": 108,
+            "assignee_email": "hank@example.com",
+            "organization_id": 5,
+            "group_id": null,
+            "forum_topic_id": null,
+            "problem_id": null,
+            "has_incidents": false,
+            "is_public": true,
+            "due_at": null,
+            "tags": [
+                "database",
+                "critical"
+            ],
+            "external_id": null,
+            "encoded_id": "eJyLjk4RiQ9==",
+            "url": "https://mock.zenhelp.com/api/v2/tickets/9.json",
+            "raw_subject": null,
+            "recipient": null,
+            "collaborator_ids": [],
+            "follower_ids": [],
+            "email_cc_ids": [],
+            "custom_fields": [],
+            "satisfaction_rating": null,
+            "sharing_agreement_ids": [],
+            "fields": {},
+            "via": {
+                "channel": "api",
+                "source": {
+                    "rel": "api_client"
+                }
+            },
+            "created_at": "2024-01-09T11:15:00Z",
+            "updated_at": "2024-01-09T11:15:00Z",
+            "brand_id": null,
+            "allow_channelback": false,
+            "allow_attachments": true,
+            "from_messaging_channel": false,
+            "attribute_value_ids": [],
+            "custom_status_id": null,
+            "requester": null,
+            "safe_update": null,
+            "ticket_form_id": null,
+            "updated_stamp": null,
+            "via_followup_source_id": null,
+            "via_id": null,
+            "voice_comment": null,
+            "followup_ids": [],
+            "generated_timestamp": 1704801300000
+        },
+        "10": {
+            "id": 10,
+            "subject": "Security concern",
+            "description": "User session not expiring properly",
+            "status": "open",
+            "priority": "high",
+            "type": "incident",
+            "requester_id": 110,
+            "submitter_id": 110,
+            "assignee_id": 102,
+            "assignee_email": "bob@example.com",
+            "organization_id": 5,
+            "group_id": null,
+            "forum_topic_id": null,
+            "problem_id": null,
+            "has_incidents": false,
+            "is_public": true,
+            "due_at": null,
+            "tags": [
+                "security"
+            ],
+            "external_id": null,
+            "encoded_id": "eJyLjk4RiQ10==",
+            "url": "https://mock.zenhelp.com/api/v2/tickets/10.json",
+            "raw_subject": null,
+            "recipient": null,
+            "collaborator_ids": [],
+            "follower_ids": [],
+            "email_cc_ids": [],
+            "custom_fields": [],
+            "satisfaction_rating": null,
+            "sharing_agreement_ids": [],
+            "fields": {},
+            "via": {
+                "channel": "api",
+                "source": {
+                    "rel": "api_client"
+                }
+            },
+            "created_at": "2024-01-10T14:00:00Z",
+            "updated_at": "2024-01-10T14:00:00Z",
+            "brand_id": null,
+            "allow_channelback": false,
+            "allow_attachments": true,
+            "from_messaging_channel": false,
+            "attribute_value_ids": [],
+            "custom_status_id": null,
+            "requester": null,
+            "safe_update": null,
+            "ticket_form_id": null,
+            "updated_stamp": null,
+            "via_followup_source_id": null,
+            "via_id": null,
+            "voice_comment": null,
+            "followup_ids": [],
+            "generated_timestamp": 1704895200000
+        }
+    },
+    "organizations": {
+        "1": {
+            "id": 1,
+            "name": "Tech Corp",
+            "industry": "Software",
+            "location": "San Francisco",
+            "domain_names": [
+                "techcorp.com"
+            ],
+            "external_id": "ext-org-001",
+            "tags": [
+                "enterprise"
+            ],
+            "created_at": "2024-01-01T10:00:00Z",
+            "updated_at": "2024-01-01T10:00:00Z"
+        },
+        "2": {
+            "id": 2,
+            "name": "Health Solutions",
+            "industry": "Healthcare",
+            "location": "New York",
+            "domain_names": [
+                "healthsolutions.com"
+            ],
+            "external_id": null,
+            "tags": [
+                "healthcare"
+            ],
+            "created_at": "2024-01-01T10:00:00Z",
+            "updated_at": "2024-01-01T10:00:00Z"
+        },
+        "3": {
+            "id": 3,
+            "name": "EduLearn",
+            "industry": "Education",
+            "location": "Boston",
+            "domain_names": [
+                "edulearn.edu"
+            ],
+            "external_id": null,
+            "tags": [],
+            "created_at": "2024-01-01T10:00:00Z",
+            "updated_at": "2024-01-01T10:00:00Z"
+        },
+        "4": {
+            "id": 4,
+            "name": "Green Energy",
+            "industry": "Renewable Energy",
+            "location": "Austin",
+            "domain_names": [
+                "greenenergy.com"
+            ],
+            "external_id": null,
+            "tags": [],
+            "created_at": "2024-01-01T10:00:00Z",
+            "updated_at": "2024-01-01T10:00:00Z"
+        },
+        "5": {
+            "id": 5,
+            "name": "Retailify",
+            "industry": "E-commerce",
+            "location": "Seattle",
+            "domain_names": [
+                "retailify.com"
+            ],
+            "external_id": "ext-org-005",
+            "tags": [
+                "ecommerce"
+            ],
+            "created_at": "2024-01-01T10:00:00Z",
+            "updated_at": "2024-01-01T10:00:00Z"
+        }
+    },
+    "comments": {
+        "1": {
+            "id": 1,
+            "ticket_id": 1,
+            "author_id": 101,
+            "body": "I'm having trouble logging into my account. The login page shows an error message.",
+            "public": true,
+            "type": "Comment",
+            "audit_id": 1,
+            "attachments": [
+                1
+            ],
+            "created_at": "2024-01-01T10:00:00Z",
+            "updated_at": "2024-01-01T10:00:00Z"
+        },
+        "2": {
+            "id": 2,
+            "ticket_id": 1,
+            "author_id": 102,
+            "body": "Thank you for reporting this issue. I'm looking into the authentication system now.",
+            "public": true,
+            "type": "Comment",
+            "audit_id": 2,
+            "attachments": [],
+            "created_at": "2024-01-01T10:15:00Z",
+            "updated_at": "2024-01-01T10:15:00Z"
+        },
+        "3": {
+            "id": 3,
+            "ticket_id": 3,
+            "author_id": 103,
+            "body": "Payment is failing at checkout. Error code: PAY_001.",
+            "public": true,
+            "type": "Comment",
+            "audit_id": 3,
+            "attachments": [
+                2
+            ],
+            "created_at": "2024-01-03T14:15:00Z",
+            "updated_at": "2024-01-03T14:15:00Z"
+        }
+    },
+    "attachments": {
+        "1": {
+            "id": 1,
+            "file_name": "login_error_screenshot.png",
+            "content_type": "image/png",
+            "content_url": "https://mock.zenhelp.com/attachments/1/download",
+            "size": 156789,
+            "deleted": false,
+            "url": "https://mock.zenhelp.com/api/v2/attachments/1.json",
+            "upload_token": "token123abc",
+            "thumbnails": [],
+            "created_at": "2024-01-01T10:00:00Z",
+            "updated_at": "2024-01-01T10:00:00Z"
+        },
+        "2": {
+            "id": 2,
+            "file_name": "transaction_log.txt",
+            "content_type": "text/plain",
+            "content_url": "https://mock.zenhelp.com/attachments/2/download",
+            "size": 4567,
+            "deleted": false,
+            "url": "https://mock.zenhelp.com/api/v2/attachments/2.json",
+            "upload_token": "token456def",
+            "thumbnails": [],
+            "created_at": "2024-01-03T14:15:00Z",
+            "updated_at": "2024-01-03T14:15:00Z"
+        }
+    },
+    "upload_tokens": {
+        "token123abc": {
+            "token": "token123abc",
+            "attachment_ids": [
+                1
+            ],
+            "created_at": "2024-01-01T09:55:00Z",
+            "expires_at": "2024-01-01T10:55:00Z"
+        },
+        "token456def": {
+            "token": "token456def",
+            "attachment_ids": [
+                2
+            ],
+            "created_at": "2024-01-03T14:10:00Z",
+            "expires_at": "2024-01-03T15:10:00Z"
+        }
+    },
+    "ticket_audits": {
+        "1": {
+            "id": 1,
+            "ticket_id": 1,
+            "created_at": "2024-01-01T10:00:00Z",
+            "author_id": 101,
+            "events": [
+                {
+                    "id": 1,
+                    "type": "Create",
+                    "author_id": 101,
+                    "field_name": "status",
+                    "value": "new",
+                    "previous_value": null,
+                    "created_at": "2024-01-01T10:00:00Z"
+                }
+            ],
+            "metadata": {
+                "system": {
+                    "ip_address": "192.168.1.101"
+                },
+                "custom": {}
+            }
+        },
+        "2": {
+            "id": 2,
+            "ticket_id": 1,
+            "created_at": "2024-01-01T10:05:00Z",
+            "author_id": 102,
+            "events": [
+                {
+                    "id": 2,
+                    "type": "Change",
+                    "author_id": 102,
+                    "field_name": "status",
+                    "value": "open",
+                    "previous_value": "new",
+                    "created_at": "2024-01-01T10:05:00Z"
+                }
+            ],
+            "metadata": {
+                "system": {
+                    "ip_address": "192.168.1.102"
+                },
+                "custom": {}
+            }
+        },
+        "3": {
+            "id": 3,
+            "ticket_id": 3,
+            "created_at": "2024-01-03T14:15:00Z",
+            "author_id": 103,
+            "events": [
+                {
+                    "id": 3,
+                    "type": "Create",
+                    "author_id": 103,
+                    "field_name": "status",
+                    "value": "new",
+                    "previous_value": null,
+                    "created_at": "2024-01-03T14:15:00Z"
+                }
+            ],
+            "metadata": {
+                "system": {
+                    "ip_address": "192.168.1.103"
+                },
+                "custom": {}
+            }
+        }
+    },
+    "search_index": {
+        "tickets": {
+            "1": [
+                "issue",
+                "login",
+                "authentication"
+            ],
+            "2": [
+                "page",
+                "loading",
+                "performance"
+            ],
+            "3": [
+                "payment",
+                "failure",
+                "critical"
+            ],
+            "4": [
+                "checkout",
+                "bug",
+                "resolved"
+            ],
+            "5": [
+                "email",
+                "password",
+                "reset"
+            ],
+            "6": [
+                "mobile",
+                "app",
+                "crash"
+            ],
+            "7": [
+                "performance",
+                "slow",
+                "system"
+            ],
+            "8": [
+                "ui",
+                "button",
+                "interface"
+            ],
+            "9": [
+                "database",
+                "connection",
+                "critical"
+            ],
+            "10": [
+                "security",
+                "session",
+                "authentication"
+            ]
+        },
+        "users": {
+            "101": [
+                "alice",
+                "vip"
+            ],
+            "102": [
+                "bob",
+                "agent",
+                "support"
+            ],
+            "103": [
+                "charlie"
+            ],
+            "104": [
+                "david",
+                "developer"
+            ],
+            "105": [
+                "eve"
+            ],
+            "106": [
+                "frank",
+                "admin"
+            ],
+            "107": [
+                "grace"
+            ],
+            "108": [
+                "hank",
+                "agent",
+                "support"
+            ],
+            "109": [
+                "ivy"
+            ],
+            "110": [
+                "jack",
+                "security"
+            ]
+        },
+        "organizations": {
+            "1": [
+                "tech",
+                "corp",
+                "software",
+                "enterprise"
+            ],
+            "2": [
+                "health",
+                "solutions",
+                "healthcare"
+            ],
+            "3": [
+                "edulearn",
+                "education"
+            ],
+            "4": [
+                "green",
+                "energy",
+                "renewable"
+            ],
+            "5": [
+                "retailify",
+                "ecommerce"
+            ]
+        }
+    },
+    "groups": {},
+    "macros": {},
+    "custom_field_definitions": {},
+    "next_ticket_id": 11,
+    "next_user_id": 111,
+    "next_organization_id": 6,
+    "next_audit_id": 4,
+    "next_comment_id": 4,
+    "next_attachment_id": 3,
+    "next_upload_token_id": 3,
+    "next_event_id": 4
+}

@@ -1,0 +1,151 @@
+diff --git a/src/agents/exec-sandbox-lockdown.test.ts b/src/agents/exec-sandbox-lockdown.test.ts
+index 47a191a..805533f 100644
+--- a/src/agents/exec-sandbox-lockdown.test.ts
++++ b/src/agents/exec-sandbox-lockdown.test.ts
+@@ -111,4 +111,58 @@ describe("forced sandbox lease cleanup", () => {
+       "/_control/lease/cleanup-complete",
+     ]);
+   });
++
++  it("retries cleanup while the gate still counts a request", async () => {
++    let cleanupCalls = 0;
++    vi.stubGlobal(
++      "fetch",
++      vi.fn(async (input: URL | RequestInfo) => {
++        const path = new URL(String(input)).pathname;
++        let status = 200;
++        let body: Record<string, unknown>;
++        if (path.endsWith("/lease/open")) {
++          body = {
++            state: "open",
++            lease_id: LEASE_ID,
++            request_token: REQUEST_TOKEN,
++            gate_instance_id: GATE_INSTANCE_ID,
++          };
++        } else if (path.endsWith("/lease/close")) {
++          body = {
++            state: "cleanup_pending",
++            lease_id: LEASE_ID,
++            gate_instance_id: GATE_INSTANCE_ID,
++          };
++        } else if (path.endsWith("/lease/drain-status")) {
++          body = {
++            state: "cleanup_pending",
++            lease_id: LEASE_ID,
++            gate_instance_id: GATE_INSTANCE_ID,
++            drained: true,
++          };
++        } else if (path.endsWith("/processes/sweep")) {
++          body = { status: "clean", remaining_user_processes: 0 };
++        } else if (path.endsWith("/lease/cleanup-complete")) {
++          cleanupCalls += 1;
++          if (cleanupCalls === 1) {
++            status = 409;
++            body = { state: "cleanup_pending", gate_instance_id: GATE_INSTANCE_ID };
++          } else {
++            body = { state: "idle", gate_instance_id: GATE_INSTANCE_ID };
++          }
++        } else {
++          status = 404;
++          body = {};
++        }
++        return new Response(JSON.stringify(body), { status });
++      }),
++    );
++
++    const lease = await acquireForcedSandboxLease({
++      toolCallId: "call-1",
++      sessionId: "session-1",
++    });
++    await lease.closeAndCleanup();
++    expect(cleanupCalls).toBe(2);
++  });
+ });
+diff --git a/src/agents/exec-sandbox-lockdown.ts b/src/agents/exec-sandbox-lockdown.ts
+index fdb7a9f..956fe63 100644
+--- a/src/agents/exec-sandbox-lockdown.ts
++++ b/src/agents/exec-sandbox-lockdown.ts
+@@ -3,7 +3,13 @@ import { setTimeout as sleep } from "node:timers/promises";
+ 
+ export const EXEC_FORCE_SANDBOX_ENV = "OPENCLAW_EXEC_FORCE_SANDBOX";
+ export const EXEC_FORCE_SANDBOX_TIMEOUT_CAP_SEC = 120;
+-export const EXEC_GATE_DRAIN_DEADLINE_MS = 130_000;
++export const EXEC_GATE_DRAIN_DEADLINE_MS = 370_000;
++// Before the supervisor kills a timed-out command, give it a moment to write
++// the output of a tool call that finished during the drain.
++const EXEC_GATE_DRAINED_OUTPUT_GRACE_MS = 2_000;
++// The gate answers cleanup-complete with 409 while any request on the lease is
++// still counted, including a host control read it has not classified yet.
++const EXEC_GATE_CLEANUP_RETRY_MS = 5_000;
+ export const EXEC_GATE_CONTROL_URL_ENV = "OPENCLAW_EXEC_MULTIVERSE_GATE_CONTROL_URL";
+ export const EXEC_GATE_CONTROL_KEY_FILE_ENV = "OPENCLAW_EXEC_MULTIVERSE_GATE_CONTROL_KEY_FILE";
+ export const EXEC_SANDBOX_CLEANUP_URL_ENV = "OPENCLAW_EXEC_SANDBOX_CLEANUP_URL";
+@@ -207,10 +213,11 @@ async function waitForGateDrain(params: {
+   leaseId: string;
+   gateInstanceId: string;
+ }): Promise<void> {
+-  // MultiVerse admits requests with a 5s body-read timeout, a 120s upstream
+-  // timeout, and a 5s terminal grace period. Once a request is admitted, the
+-  // gateway must allow that same bounded window to drain instead of turning a
+-  // healthy slow call into a security-hardening regression at 10 seconds.
++  // MultiVerse admits requests with a 5s body-read timeout, a 360s upstream
++  // timeout (the shared tool-call timeout), and a 5s terminal grace period.
++  // Once a request is admitted, the gateway must allow that same bounded window
++  // to drain instead of turning a healthy slow call into a security-hardening
++  // regression at 10 seconds.
+   const deadline = Date.now() + EXEC_GATE_DRAIN_DEADLINE_MS;
+   while (true) {
+     const result = await postJson({
+@@ -243,13 +250,16 @@ async function completeGateCleanup(params: {
+   leaseId: string;
+   gateInstanceId: string;
+ }): Promise<void> {
+-  const result = await postJson({
+-    url: params.baseUrl,
+-    path: "/lease/cleanup-complete",
+-    headerName: CONTROL_SECRET_HEADER,
+-    secret: params.secret,
+-    body: { lease_id: params.leaseId },
+-  });
++  const deadline = Date.now() + EXEC_GATE_CLEANUP_RETRY_MS;
++  let result = await postCleanupComplete(params);
++  while (
++    result.status === 409 &&
++    result.body.state === "cleanup_pending" &&
++    Date.now() < deadline
++  ) {
++    await sleep(50);
++    result = await postCleanupComplete(params);
++  }
+   if (
+     result.status !== 200 ||
+     result.body.state !== "idle" ||
+@@ -261,6 +271,16 @@ async function completeGateCleanup(params: {
+   }
+ }
+ 
++function postCleanupComplete(params: { baseUrl: URL; secret: string; leaseId: string }) {
++  return postJson({
++    url: params.baseUrl,
++    path: "/lease/cleanup-complete",
++    headerName: CONTROL_SECRET_HEADER,
++    secret: params.secret,
++    body: { lease_id: params.leaseId },
++  });
++}
++
+ async function acquireLeaseMutex(): Promise<() => void> {
+   const previous = leaseQueueTail;
+   let release!: () => void;
+@@ -387,7 +407,10 @@ export async function acquireForcedSandboxLease(params: {
+         [LEASE_ID_ENV]: leaseId,
+         [LEASE_TOKEN_ENV]: requestToken,
+       },
+-      drainBeforeKill: revokeAndDrain,
++      drainBeforeKill: async () => {
++        await revokeAndDrain();
++        await sleep(EXEC_GATE_DRAINED_OUTPUT_GRACE_MS);
++      },
+       closeAndCleanup: async () => {
+         cleanupPromise ??= (async () => {
+           let drainError: unknown;

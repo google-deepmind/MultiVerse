@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Playground GUI · MultiVerse</title>
+<link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png?v=5">
+<link rel="icon" type="image/svg+xml" href="./assets/favicon.svg?v=5" sizes="any">
+<link rel="icon" type="image/x-icon" href="./assets/favicon.ico?v=5" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=4">
+<script>
+  // Same theme as the task visualizer (same origin, same key). Inside the
+  // visualizer it follows the visualizer's toggle; opened on its own, the
+  // header shows a toggle of its own.
+  const THEME_KEY='multiverse_theme';
+  const applyTheme=t=>{document.documentElement.dataset.theme=t==='light'?'light':'dark'};
+  try{applyTheme(localStorage.getItem(THEME_KEY))}catch(e){applyTheme(null)}
+  addEventListener('storage',e=>{if(e.key===THEME_KEY)applyTheme(e.newValue)});
+</script>
+<style>
+  :root{color-scheme:light;--bg:#f6f7f9;--panel:#fff;--line:#e4e7eb;--line-soft:#f0f2f4;--hover:#f0f4ff;--ink:#1f2933;--muted:#6b7280;--accent:#2563eb;--accent-ink:#2563eb}
+  :root[data-theme="dark"]{color-scheme:dark;--bg:#1c1d21;--panel:#25262b;--line:#3a3c43;--line-soft:#2f3036;--hover:#2d3240;--ink:#e6e7eb;--muted:#9a9fa8;--accent:#3b82f6;--accent-ink:#7aa7ff}
+  :root[data-theme="dark"] .logo-light,:root:not([data-theme="dark"]) .logo-dark{display:none}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+  header{display:flex;align-items:center;gap:16px;padding:10px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+  header h1{font-size:14px;margin:0;font-weight:700}
+  header .meta{font-size:12px;color:var(--muted)}
+  #theme-toggle{margin-left:auto}
+  .wrap{display:flex;height:calc(100vh - 49px)}
+  .sidebar{width:220px;border-right:1px solid var(--line);overflow:auto;background:var(--panel)}
+  .svc{padding:9px 16px;font-size:13px;cursor:pointer;border-bottom:1px solid var(--line-soft);display:flex;justify-content:space-between}
+  .svc:hover{background:var(--hover)}.svc.active{background:var(--accent);color:#fff}
+  .svc small{color:var(--muted)}.svc.active small{color:#dbe4ff}
+  .main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+  .tabs{display:flex;gap:4px;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--panel);align-items:center}
+  .tab{padding:5px 12px;font-size:13px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);cursor:pointer}
+  .tab.active{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+  .tab-right{margin-left:auto;display:flex;gap:8px}
+  button.act{font-size:12px;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);cursor:pointer}
+  button.act:hover{background:var(--hover)}
+  .content{flex:1;overflow:auto;padding:16px}
+  pre{margin:0;font-size:12px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+  .tool{border:1px solid var(--line);border-radius:8px;margin-bottom:10px;background:var(--panel)}
+  .tool>.head{padding:10px 12px;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+  .tool .name{font-weight:600;font-size:13px}
+  .tool .desc{font-size:12px;color:var(--muted);margin-top:3px;max-width:70ch}
+  .tool>.body{border-top:1px solid var(--line);padding:12px;display:none}
+  .tool.open>.body{display:block}
+  textarea{width:100%;min-height:80px;font-family:ui-monospace,Menlo,monospace;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:8px;background:var(--panel);color:var(--ink)}
+  .row{display:flex;gap:8px;align-items:center;margin-top:8px}
+  .result{margin-top:10px;border-radius:6px;padding:10px;font-size:12px;background:#0f172a;color:#e2e8f0;max-height:340px;overflow:auto}
+  .result.err{background:#450a0a;color:#fecaca}
+  .search{margin-bottom:10px;width:100%;padding:7px 10px;border:1px solid var(--line);border-radius:6px;font-size:13px;background:var(--panel);color:var(--ink)}
+  .empty{color:var(--muted);font-size:13px;padding:20px 4px}
+  .params{font-size:11px;color:var(--muted);margin:6px 0}
+  code.k{color:var(--accent-ink)}
+</style>
+</head>
+<body>
+<header>
+  <img class="logo-light" src="./assets/multiverse-service-orbit-mark.svg" alt="MultiVerse" width="28" height="28" />
+  <img class="logo-dark" src="./assets/multiverse-service-orbit-mark-inverse.svg" alt="MultiVerse" width="28" height="28" />
+  <h1>MultiVerse Playground</h1>
+  <span class="meta" id="read-only" hidden>Read-only</span>
+  <span class="meta" id="meta">loading…</span>
+  <button class="act" id="theme-toggle" hidden></button>
+</header>
+<div class="wrap">
+  <div class="sidebar" id="sidebar"></div>
+  <div class="main">
+    <div class="tabs" id="tabs" style="display:none">
+      <div class="tab active" data-tab="state" id="tab-state">State</div>
+      <div class="tab" data-tab="tools" id="tab-tools">Tools</div>
+      <span class="tab-right">
+        <button class="act" id="refresh">↻ Refresh</button>
+        <button class="act" id="reset">Reset state</button>
+      </span>
+    </div>
+    <div class="content" id="content"><div class="empty">Pick a service on the left.</div></div>
+  </div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+async function jget(u){const r=await fetch(u);if(!r.ok)throw new Error((await r.json()).error||r.status);return r.json()}
+async function jpost(u,b){const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})});const d=await r.json().catch(()=>({}));return{ok:r.ok,data:d}}
+// Remember the selection so a variant switch (which remounts this iframe)
+// restores the same service/tab instead of resetting to "Pick a service".
+const save=(k,v)=>{try{localStorage.setItem('pg_'+k,v)}catch(e){}};
+const load=k=>{try{return localStorage.getItem('pg_'+k)}catch(e){return null}};
+
+let current=null, tab=load('tab')||'state', servicesCache={}, readOnly=true;
+
+async function boot(){
+  try{
+    const [t,s,config]=await Promise.all([jget('api/time').catch(()=>({})), jget('api/services'), jget('api/config')]);
+    readOnly=config.read_only===true;
+    $('#read-only').hidden=!readOnly;
+    $('#reset').hidden=readOnly;
+    const time=t.current_time?`time frozen at ${t.current_time} (${t.timezone_offset||''})`:'time: live';
+    $('#meta').textContent=`${(s.services||[]).length} services · ${time}`;
+    const sb=$('#sidebar'); sb.innerHTML='';
+    const names=[];
+    (s.services||[]).forEach(svc=>{
+      names.push(svc.name);
+      const d=document.createElement('div'); d.className='svc'; d.dataset.svc=svc.name;
+      d.innerHTML=`<span>${svc.name}</span><small>${svc.tool_count} tools</small>`;
+      d.onclick=()=>selectService(svc.name);
+      sb.appendChild(d);
+    });
+    // restore previous selection across an iframe remount
+    const prev=load('service');
+    if(prev && names.includes(prev)) selectService(prev);
+  }catch(e){$('#meta').textContent='error: '+e.message}
+}
+
+function selectService(name){
+  current=name; save('service',name);
+  document.querySelectorAll('.svc').forEach(x=>x.classList.toggle('active',x.dataset.svc===name));
+  $('#tabs').style.display='flex';
+  setTab(tab,true);
+}
+function setTab(t,keep){tab=t;save('tab',t);$('#tab-state').classList.toggle('active',t==='state');$('#tab-tools').classList.toggle('active',t==='tools');if(!keep)render();else render()}
+$('#tab-state').onclick=()=>setTab('state');
+$('#tab-tools').onclick=()=>setTab('tools');
+$('#refresh').onclick=()=>render();
+$('#reset').onclick=async()=>{if(!current||readOnly)return;const {ok,data}=await jpost(`api/services/${current}/state/reset`,{});alert(ok?'State reset':'Reset failed: '+(data.error||''));if(tab==='state')render()};
+
+async function render(){
+  if(!current)return;
+  const c=$('#content'); c.innerHTML='<div class="empty">loading…</div>';
+  if(tab==='state'){
+    try{const s=await jget(`api/services/${current}/state`);
+      c.innerHTML='<pre></pre>'; c.querySelector('pre').textContent=JSON.stringify(s.state??s,null,2);
+    }catch(e){c.innerHTML=`<div class="empty">No state: ${e.message}</div>`}
+    return;
+  }
+  try{
+    let info=servicesCache[current];
+    if(!info){info=await jget(`api/services/${current}`); servicesCache[current]=info;}
+    const tools=info.tools||[];
+    c.innerHTML=`<input class="search" placeholder="Filter ${tools.length} tools…"/><div id="tools"></div>`;
+    const box=c.querySelector('#tools');
+    const draw=(filter='')=>{
+      box.innerHTML='';
+      tools.filter(t=>t.name.toLowerCase().includes(filter.toLowerCase())).forEach(t=>{
+        const el=document.createElement('div'); el.className='tool';
+        const params=t.parameters&&t.parameters.properties?Object.keys(t.parameters.properties):[];
+        el.innerHTML=`
+          <div class="head"><div>
+            <div class="name">${t.name}</div>
+            ${t.description?`<div class="desc">${t.description.slice(0,180)}</div>`:''}
+          </div><span>▸</span></div>
+          <div class="body">
+            <div class="params">params: ${params.length?params.map(p=>`<code class="k">${p}</code>`).join(', '):'(none)'}</div>
+            <details><summary class="params">Parameter schema</summary><pre>${escapeHtml(JSON.stringify(t.parameters||{},null,2))}</pre></details>
+            ${readOnly?'':`<textarea>{}</textarea>
+            <div class="row"><button class="act call">Call ${t.name}</button></div>
+            <div class="out"></div>`}
+          </div>`;
+        el.querySelector('.head').onclick=()=>el.classList.toggle('open');
+        if(!readOnly)el.querySelector('.call').onclick=async(ev)=>{
+          ev.stopPropagation();
+          const out=el.querySelector('.out'); const ta=el.querySelector('textarea');
+          let params;try{params=JSON.parse(ta.value||'{}')}catch(e){out.innerHTML=`<div class="result err">Bad JSON: ${e.message}</div>`;return}
+          out.innerHTML='<div class="result">calling…</div>';
+          const {ok,data}=await jpost(`api/services/${current}/tools/${t.name}`,{params});
+          out.innerHTML=`<div class="result ${ok?'':'err'}">${escapeHtml(JSON.stringify(ok?data.result:data.error??data,null,2))}</div>`;
+        };
+        box.appendChild(el);
+      });
+      if(!box.children.length)box.innerHTML='<div class="empty">no tools match</div>';
+    };
+    c.querySelector('.search').oninput=e=>draw(e.target.value);
+    draw();
+  }catch(e){c.innerHTML=`<div class="empty">error: ${e.message}</div>`}
+}
+function escapeHtml(s){return s.replace(/[&<>]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[ch]))}
+if(window.top===window.self){
+  const button=$('#theme-toggle');
+  const label=()=>{button.textContent=document.documentElement.dataset.theme==='dark'?'☀ Light':'☾ Dark'};
+  button.hidden=false;label();
+  button.onclick=()=>{
+    const next=document.documentElement.dataset.theme==='dark'?'light':'dark';
+    applyTheme(next);label();
+    try{localStorage.setItem(THEME_KEY,next)}catch(e){/* The toggle also works without browser storage. */}
+  };
+  addEventListener('storage',e=>{if(e.key===THEME_KEY)label()});
+}
+boot();
+</script>
+</body>
+</html>

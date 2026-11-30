@@ -1,0 +1,416 @@
+{
+    "strope.customer.create_customer": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Strope service encountered an unexpected error while creating customer"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Strope API is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The customer creation request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - Too many requests to the Strope API. Please try again in a few seconds."
+        }
+    ],
+    "strope.customer.list_customers": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Strope service encountered an unexpected error while retrieving customers"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Strope API is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The customer list request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - Too many requests to the Strope API. Please try again in a few seconds."
+        }
+    ],
+    "strope.product.create_product": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Strope service encountered an unexpected error while creating product"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Strope API is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The product creation request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - Too many requests to the Strope API. Please try again in a few seconds."
+        }
+    ],
+    "strope.product.list_products": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Strope service encountered an unexpected error while retrieving products"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Strope API is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The product list request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - Too many requests to the Strope API. Please try again in a few seconds."
+        }
+    ],
+    "strope.price.create_price": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Strope service encountered an unexpected error while creating price"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Strope API is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The price creation request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - Too many requests to the Strope API. Please try again in a few seconds."
+        }
+    ],
+    "strope.price.list_prices": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Strope service encountered an unexpected error while retrieving prices"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Strope API is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The price list request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - Too many requests to the Strope API. Please try again in a few seconds."
+        }
+    ],
+    "strope.payment.create_payment_link": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Strope service encountered an unexpected error while creating payment link"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Strope API is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The payment link creation request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - Too many requests to the Strope API. Please try again in a few seconds."
+        }
+    ],
+    "strope.invoice.create_invoice": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Strope service encountered an unexpected error while creating invoice"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Strope API is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The invoice creation request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - Too many requests to the Strope API. Please try again in a few seconds."
+        }
+    ],
+    "strope.invoice.create_invoice_item": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Strope service encountered an unexpected error while creating invoice item"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Strope API is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The invoice item creation request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - Too many requests to the Strope API. Please try again in a few seconds."
+        }
+    ],
+    "strope.invoice.finalize_invoice": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Strope service encountered an unexpected error while finalizing invoice"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Strope API is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The invoice finalization request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - Too many requests to the Strope API. Please try again in a few seconds."
+        }
+    ],
+    "strope.balance.retrieve_balance": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Strope service encountered an unexpected error while retrieving balance"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Strope API is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The balance retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - Too many requests to the Strope API. Please try again in a few seconds."
+        }
+    ],
+    "strope.refund.create_refund": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Strope service encountered an unexpected error while creating refund"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Strope API is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The refund creation request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - Too many requests to the Strope API. Please try again in a few seconds."
+        }
+    ],
+    "strope.payment.list_payment_intents": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Strope service encountered an unexpected error while retrieving payment intents"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Strope API is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The payment intent list request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - Too many requests to the Strope API. Please try again in a few seconds."
+        }
+    ],
+    "strope.subscription.list_subscriptions": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Strope service encountered an unexpected error while retrieving subscriptions"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Strope API is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The subscription list request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - Too many requests to the Strope API. Please try again in a few seconds."
+        }
+    ],
+    "strope.subscription.cancel_subscription": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Strope service encountered an unexpected error while canceling subscription"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Strope API is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The subscription cancellation request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - Too many requests to the Strope API. Please try again in a few seconds."
+        }
+    ],
+    "strope.subscription.update_subscription": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Strope service encountered an unexpected error while updating subscription"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Strope API is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The subscription update request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - Too many requests to the Strope API. Please try again in a few seconds."
+        }
+    ],
+    "strope.coupon.list_coupons": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Strope service encountered an unexpected error while retrieving coupons"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Strope API is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The coupon list request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - Too many requests to the Strope API. Please try again in a few seconds."
+        }
+    ],
+    "strope.coupon.create_coupon": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Strope service encountered an unexpected error while creating coupon"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Strope API is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The coupon creation request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - Too many requests to the Strope API. Please try again in a few seconds."
+        }
+    ],
+    "strope.dispute.update_dispute": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Strope service encountered an unexpected error while updating dispute"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Strope API is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The dispute update request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - Too many requests to the Strope API. Please try again in a few seconds."
+        }
+    ],
+    "strope.dispute.list_disputes": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Strope service encountered an unexpected error while retrieving disputes"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Strope API is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The dispute list request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - Too many requests to the Strope API. Please try again in a few seconds."
+        }
+    ],
+    "strope.payment.create_payment_intent": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Strope service encountered an unexpected error while creating payment intent"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Strope API is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The payment intent creation request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - Too many requests to the Strope API. Please try again in a few seconds."
+        }
+    ],
+    "strope.product.delete_product": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Strope service encountered an unexpected error while deleting product"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Strope API is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The product deletion request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - Too many requests to the Strope API. Please try again in a few seconds."
+        }
+    ],
+    "strope.invoice.list_invoices": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Strope service encountered an unexpected error while retrieving invoices"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Strope API is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The invoice list request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - Too many requests to the Strope API. Please try again in a few seconds."
+        }
+    ]
+}

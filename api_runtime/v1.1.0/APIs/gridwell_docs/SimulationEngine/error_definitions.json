@@ -1,0 +1,64 @@
+{
+    "gridwell_docs.Documents.get": [
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDocs service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The document retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDocs service encountered an unexpected error while retrieving the document."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of document retrievals allowed. Please try again later."
+        }
+    ],
+    "gridwell_docs.Documents.create": [
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDocs service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The document creation request timed out. Please try again."
+        },
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDocs service encountered an unexpected error while creating the document."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 403: Resource limit exceeded - You have reached the maximum number of documents allowed in your workspace. Please delete some documents or upgrade your plan."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of document creations allowed. Please try again later."
+        }
+    ],
+    "gridwell_docs.Documents.batchUpdate": [
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The GridwellDocs service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The batch update request timed out. Please try again."
+        },
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GridwellDocs service encountered an unexpected error while processing the batch update."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of batch updates allowed. Please try again later."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 403: Resource limit exceeded - The batch update operation exceeds the maximum allowed size. Please reduce the number of changes."
+        }
+    ]
+} 

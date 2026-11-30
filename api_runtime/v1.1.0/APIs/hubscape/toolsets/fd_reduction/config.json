@@ -1,0 +1,29 @@
+{
+  "blocked_fields": {
+    "create_form": {
+      "fields": [
+        "fieldGroups.fields.defaultValue",
+        "fieldGroups.fields.placeholder",
+        "legalConsentOptions.implicitConsentToProcess"
+      ]
+    },
+    "update_form": {
+      "fields": [
+        "fieldGroups.fields.placeholder",
+        "legalConsentOptions.implicitConsentToProcess",
+        "legalConsentOptions.legitimateInterest"
+      ]
+    },
+    "send_single_email_with_template": {
+      "fields": [
+        "message.replyTo.name"
+      ]
+    },
+    "send_transactional_email": {
+      "fields": [
+        "message.cc",
+        "message.replyTo"
+      ]
+    }
+  }
+}

@@ -1,0 +1,578 @@
+{
+    "gridwell_calendar.EventsResource.delete_event": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Calendar service encountered an unexpected error while deleting event"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Calendar service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The event deletion request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of event deletions allowed. Please try again later."
+        }
+    ],
+    "gridwell_calendar.EventsResource.get_event": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Calendar service encountered an unexpected error while retrieving event"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Calendar service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The event retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of event retrievals allowed. Please try again later."
+        }
+    ],
+    "gridwell_calendar.EventsResource.import_event": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Calendar service encountered an unexpected error while importing event"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Calendar service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The event import request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of event imports allowed. Please try again later."
+        }
+    ],
+    "gridwell_calendar.EventsResource.create_event": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Calendar service encountered an unexpected error while creating event"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Calendar service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The event creation request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of event creations allowed. Please try again later."
+        }
+    ],
+    "gridwell_calendar.EventsResource.list_event_instances": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Calendar service encountered an unexpected error while listing event instances"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Calendar service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The event instances listing request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of event instance listings allowed. Please try again later."
+        }
+    ],
+    "gridwell_calendar.EventsResource.list_events": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Calendar service encountered an unexpected error while listing events"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Calendar service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The events listing request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of event listings allowed. Please try again later."
+        }
+    ],
+    "gridwell_calendar.EventsResource.move_event": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Calendar service encountered an unexpected error while moving event"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Calendar service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The event move request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of event moves allowed. Please try again later."
+        }
+    ],
+    "gridwell_calendar.EventsResource.patch_event": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Calendar service encountered an unexpected error while patching event"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Calendar service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The event patch request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of event patches allowed. Please try again later."
+        }
+    ],
+    "gridwell_calendar.EventsResource.update_event": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Calendar service encountered an unexpected error while updating event"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Calendar service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The event update request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of event updates allowed. Please try again later."
+        }
+    ],
+    "gridwell_calendar.EventsResource.watch_events": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Calendar service encountered an unexpected error while setting up event watch"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Calendar service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The event watch setup request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of event watches allowed. Please try again later."
+        }
+    ],
+    "gridwell_calendar.CalendarsResource.clear_calendar": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Calendar service encountered an unexpected error while clearing calendar"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Calendar service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The calendar clear request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of calendar clears allowed. Please try again later."
+        }
+    ],
+    "gridwell_calendar.CalendarsResource.delete_calendar": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Calendar service encountered an unexpected error while deleting calendar"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Calendar service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The calendar deletion request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of calendar deletions allowed. Please try again later."
+        }
+    ],
+    "gridwell_calendar.CalendarsResource.get_calendar": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Calendar service encountered an unexpected error while retrieving calendar"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Calendar service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The calendar retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of calendar retrievals allowed. Please try again later."
+        }
+    ],
+    "gridwell_calendar.CalendarsResource.create_calendar": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Calendar service encountered an unexpected error while creating calendar"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Calendar service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The calendar creation request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of calendar creations allowed. Please try again later."
+        }
+    ],
+    "gridwell_calendar.CalendarsResource.patch_calendar": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Calendar service encountered an unexpected error while patching calendar"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Calendar service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The calendar patch request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of calendar patches allowed. Please try again later."
+        }
+    ],
+    "gridwell_calendar.CalendarsResource.update_calendar": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Calendar service encountered an unexpected error while updating calendar"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Calendar service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The calendar update request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of calendar updates allowed. Please try again later."
+        }
+    ],
+    "gridwell_calendar.ColorsResource.get_colors": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Calendar service encountered an unexpected error while retrieving colors"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Calendar service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The colors retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of color retrievals allowed. Please try again later."
+        }
+    ],
+    "gridwell_calendar.AclResource.delete_rule": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Calendar service encountered an unexpected error while deleting ACL rule"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Calendar service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The ACL rule deletion request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of ACL rule deletions allowed. Please try again later."
+        }
+    ],
+    "gridwell_calendar.AclResource.get_rule": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Calendar service encountered an unexpected error while retrieving ACL rule"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Calendar service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The ACL rule retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of ACL rule retrievals allowed. Please try again later."
+        }
+    ],
+    "gridwell_calendar.AclResource.create_rule": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Calendar service encountered an unexpected error while creating ACL rule"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Calendar service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The ACL rule creation request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of ACL rule creations allowed. Please try again later."
+        }
+    ],
+    "gridwell_calendar.AclResource.list_rules": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Calendar service encountered an unexpected error while listing ACL rules"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Calendar service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The ACL rules listing request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of ACL rule listings allowed. Please try again later."
+        }
+    ],
+    "gridwell_calendar.AclResource.patch_rule": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Calendar service encountered an unexpected error while patching ACL rule"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Calendar service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The ACL rule patch request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of ACL rule patches allowed. Please try again later."
+        }
+    ],
+    "gridwell_calendar.AclResource.update_rule": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Calendar service encountered an unexpected error while updating ACL rule"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Calendar service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The ACL rule update request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of ACL rule updates allowed. Please try again later."
+        }
+    ],
+    "gridwell_calendar.AclResource.watch_rules": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Calendar service encountered an unexpected error while setting up ACL rules watch"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Calendar service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The ACL rules watch setup request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of ACL rule watches allowed. Please try again later."
+        }
+    ],
+    "gridwell_calendar.CalendarListResource.delete_calendar_list": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Calendar service encountered an unexpected error while deleting calendar list"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Calendar service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The calendar list deletion request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of calendar list deletions allowed. Please try again later."
+        }
+    ],
+    "gridwell_calendar.CalendarListResource.get_calendar_list": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Calendar service encountered an unexpected error while retrieving calendar list"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Calendar service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The calendar list retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of calendar list retrievals allowed. Please try again later."
+        }
+    ],
+    "gridwell_calendar.CalendarListResource.create_calendar_list": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Calendar service encountered an unexpected error while creating calendar list"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Calendar service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The calendar list creation request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of calendar list creations allowed. Please try again later."
+        }
+    ],
+    "gridwell_calendar.CalendarListResource.list_calendar_lists": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Calendar service encountered an unexpected error while listing calendar lists"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Calendar service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The calendar lists listing request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of calendar list listings allowed. Please try again later."
+        }
+    ],
+    "gridwell_calendar.CalendarListResource.patch_calendar_list": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Calendar service encountered an unexpected error while patching calendar list"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Calendar service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The calendar list patch request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of calendar list patches allowed. Please try again later."
+        }
+    ],
+    "gridwell_calendar.CalendarListResource.update_calendar_list": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Calendar service encountered an unexpected error while updating calendar list"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Calendar service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The calendar list update request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of calendar list updates allowed. Please try again later."
+        }
+    ],
+    "gridwell_calendar.CalendarListResource.watch_calendar_lists": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Calendar service encountered an unexpected error while setting up calendar list watch"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Calendar service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The calendar list watch setup request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of calendar list watches allowed. Please try again later."
+        }
+    ],
+    "gridwell_calendar.ChannelsResource.stop_channel": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Calendar service encountered an unexpected error while stopping channel"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Calendar service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The channel stop request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of channel stops allowed. Please try again later."
+        }
+    ]
+}

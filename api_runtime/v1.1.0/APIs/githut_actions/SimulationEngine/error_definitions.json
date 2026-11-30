@@ -1,0 +1,164 @@
+{
+    "githut_actions.list_workflows_module.list_workflows": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GithutActions service encountered an unexpected error while retrieving workflow list"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - GithutActions service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The workflow list request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the GithutActions API rate limit. Please try again later"
+        }
+    ],
+    "githut_actions.get_workflow_module.get_workflow": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GithutActions service encountered an unexpected error while retrieving workflow details"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - GithutActions service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The workflow details request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the GithutActions API rate limit. Please try again later"
+        }
+    ],
+    "githut_actions.get_workflow_usage_module.get_workflow_usage": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GithutActions service encountered an unexpected error while retrieving workflow usage metrics"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - GithutActions service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The workflow usage request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the GithutActions API rate limit. Please try again later"
+        }
+    ],
+    "githut_actions.list_workflow_runs_module.list_workflow_runs": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GithutActions service encountered an unexpected error while retrieving workflow runs"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - GithutActions service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The workflow runs list request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the GithutActions API rate limit. Please try again later"
+        }
+    ],
+    "githut_actions.get_workflow_run_module.get_workflow_run": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GithutActions service encountered an unexpected error while retrieving workflow run details"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - GithutActions service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The workflow run details request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the GithutActions API rate limit. Please try again later"
+        }
+    ],
+    "githut_actions.get_workflow_run_jobs_module.get_workflow_run_jobs": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GithutActions service encountered an unexpected error while retrieving workflow run jobs"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - GithutActions service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The workflow run jobs request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the GithutActions API rate limit. Please try again later"
+        }
+    ],
+    "githut_actions.trigger_workflow_module.trigger_workflow": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GithutActions service encountered an unexpected error while triggering workflow"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - GithutActions service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The workflow trigger request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the GithutActions API rate limit. Please try again later"
+        }
+    ],
+    "githut_actions.cancel_workflow_run_module.cancel_workflow_run": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GithutActions service encountered an unexpected error while canceling workflow run"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - GithutActions service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The workflow cancellation request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the GithutActions API rate limit. Please try again later"
+        }
+    ],
+    "githut_actions.rerun_workflow_module.rerun_workflow": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - GithutActions service encountered an unexpected error while rerunning workflow"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - GithutActions service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The workflow rerun request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the GithutActions API rate limit. Please try again later"
+        }
+    ]
+} 

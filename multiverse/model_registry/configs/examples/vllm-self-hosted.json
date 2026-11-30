@@ -1,0 +1,14 @@
+{
+  "alias": "example_self_hosted_model",
+  "name": "example-self-hosted-model",
+  "provider": "vllm",
+  "capabilities": {
+    "max_output_tokens": 16384
+  },
+  "deployment": {
+    "repository": "Qwen/Qwen3.6-35B-A3B-FP8",
+    "max_model_len": 262144,
+    "tool_call_parser": "qwen3_coder",
+    "reasoning_parser": "qwen3"
+  }
+}

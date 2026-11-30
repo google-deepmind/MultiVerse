@@ -1,0 +1,1042 @@
+# =============================================================================
+# Layer 5: Model-Spec Match - UNION EDGE CASES
+# =============================================================================
+#
+# Edge cases involving Union types (Union[ModelA, ModelB]) where:
+# - A property exists in one Union branch but not another
+# - The spec requires a property from a specific branch
+# - Discriminated unions with field-based selection
+#
+# These are subtle issues that basic property existence checks miss.
+#
+# Key patterns:
+# 1. Property in wrong Union branch
+# 2. Discriminated union field mismatch
+# 3. anyOf spec with model Union mismatch
+# =============================================================================
+
+scenarios:
+
+# =============================================================================
+# TEST FILE MATCHING SCENARIOS
+# =============================================================================
+
+- id: l5_union_branch_missing_property
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: EXTRA_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  description: One Union branch is missing a property that spec's anyOf branch has.
+  service: test_service
+  function_name: process_payment
+  model_type: input
+  model_definition: |
+    class BasicPayment(BaseModel):
+        type: Literal["basic"] = "basic"
+        amount: float
+
+    class PremiumPayment(BaseModel):
+        type: Literal["premium"] = "premium"
+        amount: float
+        card_id: str
+        # MISSING: rewards_id
+
+    class PaymentInput(BaseModel):
+        payment: Union[BasicPayment, PremiumPayment]
+  spec_schema:
+    name: process_payment
+    parameters:
+      type: object
+      properties:
+        payment:
+          anyOf:
+            - type: object
+              properties:
+                type:
+                  const: basic
+                amount:
+                  type: number
+              required:
+                - type
+                - amount
+            - type: object
+              properties:
+                type:
+                  const: premium
+                amount:
+                  type: number
+                card_id:
+                  type: string
+                rewards_id:
+                  type: string
+              required:
+                - type
+                - amount
+                - card_id
+      required:
+        - payment
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: payment[PremiumPayment].rewards_id
+
+- id: l5_union_discriminator_mismatch
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: TYPE_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  description: Union discriminator field values don't match spec.
+  service: test_service
+  function_name: send_notification
+  model_type: input
+  model_definition: |
+    class EmailNotification(BaseModel):
+        channel: Literal["email"] = "email"
+        recipient: str
+
+    class SmsNotification(BaseModel):
+        channel: Literal["sms"] = "sms"
+        phone: str
+
+    class NotificationInput(BaseModel):
+        notification: Union[EmailNotification, SmsNotification]
+  spec_schema:
+    name: send_notification
+    parameters:
+      type: object
+      properties:
+        notification:
+          anyOf:
+            - type: object
+              properties:
+                channel:
+                  const: EMAIL
+                recipient:
+                  type: string
+            - type: object
+              properties:
+                channel:
+                  const: SMS
+                phone:
+                  type: string
+      required:
+        - notification
+  expected_result: fail
+  expected_issues:
+    - issue_type: TYPE_MISMATCH
+      property_path: notification[EmailNotification].channel
+
+- id: l5_union_extra_branch_in_spec
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: UNION_BRANCH_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  description: Spec has an anyOf branch that model doesn't have Union for.
+  service: test_service
+  function_name: process_payment
+  model_type: input
+  model_definition: |
+    class CardPayment(BaseModel):
+        method: Literal["card"] = "card"
+        card_number: str
+
+    class BankPayment(BaseModel):
+        method: Literal["bank"] = "bank"
+        account: str
+
+    class PaymentInput(BaseModel):
+        payment: Union[CardPayment, BankPayment]
+  spec_schema:
+    name: process_payment
+    parameters:
+      type: object
+      properties:
+        payment:
+          anyOf:
+            - type: object
+              properties:
+                method:
+                  const: card
+                card_number:
+                  type: string
+            - type: object
+              properties:
+                method:
+                  const: bank
+                account:
+                  type: string
+            - type: object
+              properties:
+                method:
+                  const: crypto
+                wallet_address:
+                  type: string
+      required:
+        - payment
+  expected_result: fail
+  expected_issues:
+    - issue_type: UNION_BRANCH_MISMATCH
+      property_path: payment
+      message_contains: missing crypto branch
+
+- id: l5_union_type_mismatch_in_branch
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: TYPE_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  description: Type mismatch within a specific Union branch.
+  service: test_service
+  function_name: upload
+  model_type: input
+  model_definition: |
+    class FileUpload(BaseModel):
+        type: Literal["file"] = "file"
+        size: int
+
+    class UrlUpload(BaseModel):
+        type: Literal["url"] = "url"
+        url: str
+
+    class UploadInput(BaseModel):
+        upload: Union[FileUpload, UrlUpload]
+  spec_schema:
+    name: upload
+    parameters:
+      type: object
+      properties:
+        upload:
+          anyOf:
+            - type: object
+              properties:
+                type:
+                  const: file
+                size:
+                  type: string
+            - type: object
+              properties:
+                type:
+                  const: url
+                url:
+                  type: string
+      required:
+        - upload
+  expected_result: fail
+  expected_issues:
+    - issue_type: TYPE_MISMATCH
+      property_path: upload[FileUpload].size
+
+- id: l5_union_nested_object_mismatch
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: EXTRA_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  description: Nested object inside Union branch has mismatch.
+  service: test_service
+  function_name: create_order
+  model_type: input
+  model_definition: |
+    class ShippingAddress(BaseModel):
+        street: str
+        city: str
+
+    class ShipOrder(BaseModel):
+        type: Literal["ship"] = "ship"
+        address: ShippingAddress
+
+    class PickupOrder(BaseModel):
+        type: Literal["pickup"] = "pickup"
+        store_id: str
+
+    class OrderInput(BaseModel):
+        delivery: Union[ShipOrder, PickupOrder]
+  spec_schema:
+    name: create_order
+    parameters:
+      type: object
+      properties:
+        delivery:
+          anyOf:
+            - type: object
+              properties:
+                type:
+                  const: ship
+                address:
+                  type: object
+                  properties:
+                    street:
+                      type: string
+                    city:
+                      type: string
+                    postal_code:
+                      type: string
+                  required:
+                    - street
+                    - city
+                    - postal_code
+            - type: object
+              properties:
+                type:
+                  const: pickup
+                store_id:
+                  type: string
+      required:
+        - delivery
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: delivery[ShipOrder].address.postal_code
+
+# =============================================================================
+# PROPERTY IN WRONG UNION BRANCH
+# =============================================================================
+
+- id: l5_union_property_in_wrong_branch
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: UNION_BRANCH_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Property exists in one Union model but not in the one spec expects.
+    
+    This is a critical edge case: naive validation might see that 'phone'
+    exists somewhere in Union[ContactByEmail, ContactByPhone] and pass,
+    but the spec's 'email' contact type branch doesn't have 'phone'.
+  focus: |
+    Edge case: Union branch property mismatch
+    
+    Model: Union[ContactByEmail, ContactByPhone]
+    - ContactByEmail has: email, name
+    - ContactByPhone has: phone, name
+    
+    Spec defines 'email_contact' type which should map to ContactByEmail.
+    Spec's email_contact expects 'email' but NOT 'phone'.
+    
+    If someone passes phone="+1234567890" when using email contact type,
+    it should fail. But if validator only checks "does property exist 
+    anywhere in the Union", it incorrectly passes.
+    
+    The validator SHOULD check each Union branch independently against
+    the corresponding spec branch (via anyOf or discriminator).
+  service: test_service
+  function_name: create_contact
+  model_type: input
+  model_definition: |
+    class ContactByEmail(BaseModel):
+        type: Literal["email"] = "email"
+        name: str
+        email: str
+        # Note: NO 'phone' field here
+    
+    class ContactByPhone(BaseModel):
+        type: Literal["phone"] = "phone"
+        name: str
+        phone: str
+        # Note: NO 'email' field here
+    
+    class CreateContactInput(BaseModel):
+        contact: Union[ContactByEmail, ContactByPhone]
+  spec_schema:
+    name: create_contact
+    description: Create a contact via email or phone
+    parameters:
+      type: object
+      properties:
+        contact:
+          anyOf:
+            - type: object
+              description: Contact by email
+              properties:
+                type:
+                  type: string
+                  const: email
+                name:
+                  type: string
+                email:
+                  type: string
+              required:
+                - type
+                - name
+                - email
+            - type: object
+              description: Contact by phone
+              properties:
+                type:
+                  type: string
+                  const: phone
+                name:
+                  type: string
+                phone:
+                  type: string
+              required:
+                - type
+                - name
+                - phone
+          description: Contact information
+      required:
+        - contact
+  expected_result: pass
+  expected_issues: []
+  notes: |
+    This scenario PASSES because Union branches match spec anyOf branches.
+    Each branch is validated independently.
+    
+    The next scenario shows what happens when branches DON'T match.
+
+- id: l5_union_property_missing_in_expected_branch
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: UNION_BRANCH_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    CRITICAL EDGE CASE: Property exists in Union but wrong branch!
+    
+    Model has Union[BasicUser, DetailedUser].
+    Spec expects 'department' for user creation.
+    'department' exists in DetailedUser but NOT in BasicUser.
+    
+    If the spec context indicates BasicUser should be used (e.g., 
+    for a "quick create" endpoint), the validator should flag that
+    'department' is missing from the BasicUser branch.
+  focus: |
+    Edge case: Expected branch missing required property
+    
+    Scenario:
+    - Spec is for "create_basic_user" endpoint
+    - Spec requires: name, email, role
+    - Model Union[BasicUser, DetailedUser] is used
+    - BasicUser has: name, email (MISSING role!)
+    - DetailedUser has: name, email, role, department
+    
+    Naive check: "role exists in Union" = True (in DetailedUser)
+    Correct check: "role exists in BasicUser" = False (MISSING!)
+    
+    The validator should detect that the EXPECTED branch (BasicUser,
+    matching the simple spec) is missing 'role'.
+  service: test_service
+  function_name: create_basic_user
+  model_type: input
+  model_definition: |
+    class BasicUser(BaseModel):
+        name: str
+        email: str
+        # MISSING: role (should be here for basic user spec)
+    
+    class DetailedUser(BaseModel):
+        name: str
+        email: str
+        role: str       # Has role
+        department: str
+        manager_id: Optional[str] = None
+    
+    class CreateBasicUserInput(BaseModel):
+        user: Union[BasicUser, DetailedUser]
+  spec_schema:
+    name: create_basic_user
+    description: Create a basic user (simple endpoint)
+    parameters:
+      type: object
+      properties:
+        user:
+          type: object
+          description: Basic user info
+          properties:
+            name:
+              type: string
+              description: User name
+            email:
+              type: string
+              description: User email
+            role:
+              type: string
+              description: User role
+          required:
+            - name
+            - email
+            - role
+      required:
+        - user
+  expected_result: fail
+  expected_issues:
+    - issue_type: MISSING_PROPERTY
+      property_path: user.role
+      message_contains: missing in expected Union branch
+      notes: |
+        'role' exists in DetailedUser but NOT in BasicUser.
+        Since spec matches BasicUser structure (no department), 
+        BasicUser is the expected branch, and 'role' is missing there.
+
+- id: l5_union_extra_property_in_matched_branch
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: UNION_BRANCH_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Union branch has extra property not in corresponding spec branch.
+  focus: |
+    Edge case: Matched branch has extra properties
+    
+    Model's PaymentByCard has 'cvv' field.
+    Spec's card payment doesn't include 'cvv' (maybe intentionally excluded).
+    
+    Even though another Union branch (PaymentByBank) exists, we should
+    validate PaymentByCard against spec's card_payment branch.
+  service: test_service
+  function_name: process_payment
+  model_type: input
+  model_definition: |
+    class PaymentByCard(BaseModel):
+        method: Literal["card"] = "card"
+        card_number: str
+        expiry: str
+        cvv: str  # Extra field not in spec!
+    
+    class PaymentByBank(BaseModel):
+        method: Literal["bank"] = "bank"
+        account_number: str
+        routing_number: str
+    
+    class ProcessPaymentInput(BaseModel):
+        payment: Union[PaymentByCard, PaymentByBank]
+  spec_schema:
+    name: process_payment
+    description: Process payment
+    parameters:
+      type: object
+      properties:
+        payment:
+          anyOf:
+            - type: object
+              description: Card payment
+              properties:
+                method:
+                  type: string
+                  const: card
+                card_number:
+                  type: string
+                expiry:
+                  type: string
+                # Note: NO cvv in spec!
+              required:
+                - method
+                - card_number
+                - expiry
+            - type: object
+              description: Bank payment
+              properties:
+                method:
+                  type: string
+                  const: bank
+                account_number:
+                  type: string
+                routing_number:
+                  type: string
+              required:
+                - method
+                - account_number
+                - routing_number
+          description: Payment information
+      required:
+        - payment
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: payment.cvv
+      message_contains: in model Union branch but not in spec
+      notes: |
+        PaymentByCard.cvv is not in spec's card payment branch.
+        Should be flagged even though other Union branches exist.
+
+# =============================================================================
+# DISCRIMINATED UNION FIELD MISMATCHES
+# =============================================================================
+
+- id: l5_union_discriminator_value_mismatch
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: DISCRIMINATOR_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Discriminator field values differ between model and spec.
+    This affects which Union branch is selected.
+  focus: |
+    Edge case: Discriminator value mismatch
+    
+    Model uses type="text_message" but spec uses type="text".
+    The discriminator values don't match, causing wrong branch selection.
+  service: test_service
+  function_name: send_message
+  model_type: input
+  model_definition: |
+    class TextMessage(BaseModel):
+        type: Literal["text_message"] = "text_message"  # Different!
+        content: str
+    
+    class ImageMessage(BaseModel):
+        type: Literal["image_message"] = "image_message"  # Different!
+        url: str
+        caption: Optional[str] = None
+    
+    class SendMessageInput(BaseModel):
+        message: Union[TextMessage, ImageMessage]
+  spec_schema:
+    name: send_message
+    description: Send a message
+    parameters:
+      type: object
+      properties:
+        message:
+          anyOf:
+            - type: object
+              properties:
+                type:
+                  type: string
+                  const: text  # Model uses "text_message"
+                content:
+                  type: string
+              required:
+                - type
+                - content
+            - type: object
+              properties:
+                type:
+                  type: string
+                  const: image  # Model uses "image_message"
+                url:
+                  type: string
+                caption:
+                  type: string
+                  nullable: true
+              required:
+                - type
+                - url
+          description: Message to send
+      required:
+        - message
+  expected_result: fail
+  expected_issues:
+    - issue_type: DISCRIMINATOR_MISMATCH
+      property_path: message.type
+      model_value: '"text_message"'
+      spec_value: '"text"'
+      message_contains: discriminator value mismatch
+    - issue_type: DISCRIMINATOR_MISMATCH
+      property_path: message.type
+      model_value: '"image_message"'
+      spec_value: '"image"'
+
+- id: l5_union_missing_discriminator_field
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: DISCRIMINATOR_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Model Union branch missing discriminator field that spec requires.
+  focus: |
+    Edge case: Missing discriminator
+    
+    Spec uses 'kind' field to discriminate anyOf options.
+    Model doesn't have 'kind' field in Union branches.
+  service: test_service
+  function_name: create_resource
+  model_type: input
+  model_definition: |
+    class FileResource(BaseModel):
+        # MISSING: kind field!
+        name: str
+        size: int
+        mime_type: str
+    
+    class FolderResource(BaseModel):
+        # MISSING: kind field!
+        name: str
+        item_count: int
+    
+    class CreateResourceInput(BaseModel):
+        resource: Union[FileResource, FolderResource]
+  spec_schema:
+    name: create_resource
+    description: Create a resource
+    parameters:
+      type: object
+      properties:
+        resource:
+          anyOf:
+            - type: object
+              properties:
+                kind:
+                  type: string
+                  const: file
+                name:
+                  type: string
+                size:
+                  type: integer
+                mime_type:
+                  type: string
+              required:
+                - kind
+                - name
+                - size
+            - type: object
+              properties:
+                kind:
+                  type: string
+                  const: folder
+                name:
+                  type: string
+                item_count:
+                  type: integer
+              required:
+                - kind
+                - name
+          description: Resource to create
+      required:
+        - resource
+  expected_result: fail
+  expected_issues:
+    - issue_type: MISSING_PROPERTY
+      property_path: resource.kind
+      message_contains: discriminator field missing from Union branches
+
+# =============================================================================
+# UNION BRANCH COUNT MISMATCH
+# =============================================================================
+
+- id: l5_union_fewer_branches_than_spec
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: UNION_STRUCTURE_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Model Union has fewer branches than spec anyOf options.
+    Some spec options have no corresponding model.
+  focus: |
+    Edge case: Missing Union branch
+    
+    Spec anyOf has 3 options: email, phone, address.
+    Model Union only has 2: email, phone.
+    Address contact type has no model representation.
+  service: test_service
+  function_name: add_contact_method
+  model_type: input
+  model_definition: |
+    class EmailContact(BaseModel):
+        type: Literal["email"] = "email"
+        email: str
+    
+    class PhoneContact(BaseModel):
+        type: Literal["phone"] = "phone"
+        phone: str
+    
+    # MISSING: AddressContact for spec's "address" option!
+    
+    class AddContactMethodInput(BaseModel):
+        contact: Union[EmailContact, PhoneContact]  # Only 2 options
+  spec_schema:
+    name: add_contact_method
+    description: Add contact method
+    parameters:
+      type: object
+      properties:
+        contact:
+          anyOf:
+            - type: object
+              description: Email contact
+              properties:
+                type:
+                  const: email
+                email:
+                  type: string
+              required:
+                - type
+                - email
+            - type: object
+              description: Phone contact
+              properties:
+                type:
+                  const: phone
+                phone:
+                  type: string
+              required:
+                - type
+                - phone
+            - type: object
+              description: Address contact
+              properties:
+                type:
+                  const: address
+                street:
+                  type: string
+                city:
+                  type: string
+              required:
+                - type
+                - street
+                - city
+          description: Contact method
+      required:
+        - contact
+  expected_result: fail
+  expected_issues:
+    - issue_type: UNION_STRUCTURE_MISMATCH
+      property_path: contact
+      message_contains: spec has 3 anyOf options but model Union has 2 branches
+      notes: |
+        Spec's "address" option has no corresponding model.
+        API accepts address contacts but model can't represent them.
+
+- id: l5_union_more_branches_than_spec
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: UNION_STRUCTURE_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    Model Union has more branches than spec anyOf options.
+    Model can represent types the API doesn't accept.
+  focus: |
+    Edge case: Extra Union branch
+    
+    Model has Union[TextMessage, ImageMessage, VideoMessage].
+    Spec only has text and image in anyOf.
+    Video message model has no spec representation.
+  service: test_service
+  function_name: send_media
+  model_type: input
+  model_definition: |
+    class TextMessage(BaseModel):
+        type: Literal["text"] = "text"
+        content: str
+    
+    class ImageMessage(BaseModel):
+        type: Literal["image"] = "image"
+        url: str
+    
+    class VideoMessage(BaseModel):
+        type: Literal["video"] = "video"  # Extra - not in spec!
+        url: str
+        duration: int
+    
+    class SendMediaInput(BaseModel):
+        message: Union[TextMessage, ImageMessage, VideoMessage]  # 3 options
+  spec_schema:
+    name: send_media
+    description: Send media
+    parameters:
+      type: object
+      properties:
+        message:
+          anyOf:
+            - type: object
+              properties:
+                type:
+                  const: text
+                content:
+                  type: string
+              required:
+                - type
+                - content
+            - type: object
+              properties:
+                type:
+                  const: image
+                url:
+                  type: string
+              required:
+                - type
+                - url
+            # No video option!
+          description: Message to send
+      required:
+        - message
+  expected_result: fail
+  expected_issues:
+    - issue_type: UNION_STRUCTURE_MISMATCH
+      property_path: message
+      message_contains: model Union has 3 branches but spec anyOf has 2 options
+      notes: |
+        VideoMessage has no corresponding spec anyOf option.
+        Model accepts video type but API will reject it.
+
+# =============================================================================
+# COMPLEX NESTED UNION SCENARIOS
+# =============================================================================
+
+- id: l5_union_nested_in_array
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: UNION_BRANCH_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Union type nested inside an array has branch mismatch.
+  focus: |
+    Edge case: Array of Union types
+    
+    Model: List[Union[TextBlock, ImageBlock]]
+    Spec: array of anyOf[text_block, image_block]
+    
+    ImageBlock has 'alt_text' but spec's image_block doesn't.
+  service: test_service
+  function_name: create_document
+  model_type: input
+  model_definition: |
+    class TextBlock(BaseModel):
+        type: Literal["text"] = "text"
+        content: str
+    
+    class ImageBlock(BaseModel):
+        type: Literal["image"] = "image"
+        url: str
+        alt_text: str  # Extra field not in spec!
+    
+    class CreateDocumentInput(BaseModel):
+        blocks: List[Union[TextBlock, ImageBlock]]
+  spec_schema:
+    name: create_document
+    description: Create document
+    parameters:
+      type: object
+      properties:
+        blocks:
+          type: array
+          items:
+            anyOf:
+              - type: object
+                properties:
+                  type:
+                    const: text
+                  content:
+                    type: string
+                required:
+                  - type
+                  - content
+              - type: object
+                properties:
+                  type:
+                    const: image
+                  url:
+                    type: string
+                  # No alt_text!
+                required:
+                  - type
+                  - url
+          description: Document blocks
+      required:
+        - blocks
+  expected_result: fail
+  expected_issues:
+    - issue_type: EXTRA_PROPERTY
+      property_path: blocks[].alt_text
+      message_contains: in ImageBlock but not in spec's image block
+
+# =============================================================================
+# POSITIVE UNION CASES
+# =============================================================================
+
+- id: l5_union_correct_branch_matching
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: NONE
+  test_type: positive
+  is_included: true
+  confidence: 100
+  description: |
+    Union branches correctly match spec anyOf options.
+    All discriminators and properties align.
+  service: test_service
+  function_name: process_event
+  model_type: input
+  model_definition: |
+    class ClickEvent(BaseModel):
+        event_type: Literal["click"] = "click"
+        element_id: str
+        x: int
+        y: int
+    
+    class ScrollEvent(BaseModel):
+        event_type: Literal["scroll"] = "scroll"
+        direction: Literal["up", "down"]
+        amount: int
+    
+    class ProcessEventInput(BaseModel):
+        event: Union[ClickEvent, ScrollEvent]
+  spec_schema:
+    name: process_event
+    description: Process UI event
+    parameters:
+      type: object
+      properties:
+        event:
+          anyOf:
+            - type: object
+              description: Click event
+              properties:
+                event_type:
+                  type: string
+                  const: click
+                element_id:
+                  type: string
+                x:
+                  type: integer
+                y:
+                  type: integer
+              required:
+                - event_type
+                - element_id
+                - x
+                - y
+            - type: object
+              description: Scroll event
+              properties:
+                event_type:
+                  type: string
+                  const: scroll
+                direction:
+                  type: string
+                  enum:
+                    - up
+                    - down
+                amount:
+                  type: integer
+              required:
+                - event_type
+                - direction
+                - amount
+          description: Event data
+      required:
+        - event
+  expected_result: pass
+  expected_issues: []
+

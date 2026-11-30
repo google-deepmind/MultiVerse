@@ -1,0 +1,704 @@
+{
+    "docfluence.ContentAPI.create_content": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Docfluence content service encountered an unexpected error while creating content"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Docfluence content service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The content creation request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of content creation requests allowed. Please try again later."
+        }
+    ],
+    "docfluence.ContentAPI.get_content": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Docfluence content service encountered an unexpected error while retrieving content"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Docfluence content service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The content retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of content retrieval requests allowed. Please try again later."
+        }
+    ],
+    "docfluence.ContentAPI.update_content": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Docfluence content service encountered an unexpected error while updating content"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Docfluence content service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The content update request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of content update requests allowed. Please try again later."
+        }
+    ],
+    "docfluence.ContentAPI.delete_content": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Docfluence content service encountered an unexpected error while deleting content"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Docfluence content service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The content deletion request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of content deletion requests allowed. Please try again later."
+        }
+    ],
+    "docfluence.ContentAPI.search_content": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Docfluence search service encountered an unexpected error while searching content"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Docfluence search service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The content search request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of search requests allowed. Please try again later."
+        }
+    ],
+    "docfluence.ContentAPI.get_content_list": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Docfluence content service encountered an unexpected error while listing content"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Docfluence content service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The content listing request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of content listing requests allowed. Please try again later."
+        }
+    ],
+    "docfluence.ContentAPI.get_content_history": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Docfluence content service encountered an unexpected error while retrieving content history"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Docfluence content service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The content history retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of content history retrieval requests allowed. Please try again later."
+        }
+    ],
+    "docfluence.ContentAPI.get_content_children": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Docfluence content service encountered an unexpected error while retrieving content children"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Docfluence content service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The content children retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of content children retrieval requests allowed. Please try again later."
+        }
+    ],
+    "docfluence.ContentAPI.get_content_children_of_type": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Docfluence content service encountered an unexpected error while retrieving content children of type"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Docfluence content service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The content children of type retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of content children of type retrieval requests allowed. Please try again later."
+        }
+    ],
+    "docfluence.ContentAPI.get_content_comments": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Docfluence content service encountered an unexpected error while retrieving content comments"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Docfluence content service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The content comments retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of content comments retrieval requests allowed. Please try again later."
+        }
+    ],
+    "docfluence.ContentAPI.get_content_attachments": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Docfluence content service encountered an unexpected error while retrieving content attachments"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Docfluence content service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The content attachments retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of content attachments retrieval requests allowed. Please try again later."
+        }
+    ],
+    "docfluence.ContentAPI.create_attachments": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Docfluence content service encountered an unexpected error while creating attachments"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Docfluence content service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The attachment creation request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of attachment creation requests allowed. Please try again later."
+        }
+    ],
+    "docfluence.ContentAPI.update_attachment": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Docfluence content service encountered an unexpected error while updating attachment"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Docfluence content service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The attachment update request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of attachment update requests allowed. Please try again later."
+        }
+    ],
+    "docfluence.ContentAPI.update_attachment_data": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Docfluence content service encountered an unexpected error while updating attachment data"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Docfluence content service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The attachment data update request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of attachment data update requests allowed. Please try again later."
+        }
+    ],
+    "docfluence.ContentAPI.get_content_descendants": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Docfluence content service encountered an unexpected error while retrieving content descendants"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Docfluence content service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The content descendants retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of content descendants retrieval requests allowed. Please try again later."
+        }
+    ],
+    "docfluence.ContentAPI.get_content_descendants_of_type": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Docfluence content service encountered an unexpected error while retrieving content descendants of type"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Docfluence content service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The content descendants of type retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of content descendants of type retrieval requests allowed. Please try again later."
+        }
+    ],
+    "docfluence.ContentAPI.get_content_labels": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Docfluence content service encountered an unexpected error while retrieving content labels"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Docfluence content service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The content labels retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of content labels retrieval requests allowed. Please try again later."
+        }
+    ],
+    "docfluence.ContentAPI.add_content_labels": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Docfluence content service encountered an unexpected error while adding content labels"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Docfluence content service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The content labels addition request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of content labels addition requests allowed. Please try again later."
+        }
+    ],
+    "docfluence.ContentAPI.delete_content_labels": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Docfluence content service encountered an unexpected error while deleting content labels"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Docfluence content service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The content labels deletion request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of content labels deletion requests allowed. Please try again later."
+        }
+    ],
+    "docfluence.ContentAPI.get_content_properties": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Docfluence content service encountered an unexpected error while retrieving content properties"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Docfluence content service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The content properties retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of content properties retrieval requests allowed. Please try again later."
+        }
+    ],
+    "docfluence.ContentAPI.create_content_property": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Docfluence content service encountered an unexpected error while creating content property"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Docfluence content service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The content property creation request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of content property creation requests allowed. Please try again later."
+        }
+    ],
+    "docfluence.ContentAPI.get_content_property": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Docfluence content service encountered an unexpected error while retrieving content property"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Docfluence content service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The content property retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of content property retrieval requests allowed. Please try again later."
+        }
+    ],
+    "docfluence.ContentAPI.update_content_property": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Docfluence content service encountered an unexpected error while updating content property"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Docfluence content service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The content property update request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of content property update requests allowed. Please try again later."
+        }
+    ],
+    "docfluence.ContentAPI.delete_content_property": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Docfluence content service encountered an unexpected error while deleting content property"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Docfluence content service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The content property deletion request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of content property deletion requests allowed. Please try again later."
+        }
+    ],
+    "docfluence.ContentAPI.create_content_property_for_key": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Docfluence content service encountered an unexpected error while creating content property for key"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Docfluence content service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The content property for key creation request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of content property for key creation requests allowed. Please try again later."
+        }
+    ],
+    "docfluence.ContentAPI.get_content_restrictions_by_operation": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Docfluence content service encountered an unexpected error while retrieving content restrictions by operation"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Docfluence content service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The content restrictions by operation retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of content restrictions by operation retrieval requests allowed. Please try again later."
+        }
+    ],
+    "docfluence.ContentAPI.get_content_restrictions_for_operation": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Docfluence content service encountered an unexpected error while retrieving content restrictions for operation"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Docfluence content service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The content restrictions for operation retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of content restrictions for operation retrieval requests allowed. Please try again later."
+        }
+    ],
+    "docfluence.ContentBodyAPI.convert_content_body": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Docfluence content body service encountered an unexpected error while converting content body"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Docfluence content body service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The content body conversion request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of content body conversion requests allowed. Please try again later."
+        }
+    ],
+    "docfluence.Search.search_content": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Docfluence search service encountered an unexpected error while searching content"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Docfluence search service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The content search request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of search requests allowed. Please try again later."
+        }
+    ],
+    "docfluence.SpaceAPI.get_spaces": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Docfluence space service encountered an unexpected error while retrieving spaces"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Docfluence space service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The space retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of space retrieval requests allowed. Please try again later."
+        }
+    ],
+    "docfluence.SpaceAPI.create_space": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Docfluence space service encountered an unexpected error while creating space"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Docfluence space service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The space creation request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of space creation requests allowed. Please try again later."
+        }
+    ],
+    "docfluence.SpaceAPI.create_private_space": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Docfluence space service encountered an unexpected error while creating private space"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Docfluence space service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The private space creation request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of private space creation requests allowed. Please try again later."
+        }
+    ],
+    "docfluence.SpaceAPI.update_space": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Docfluence space service encountered an unexpected error while updating space"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Docfluence space service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The space update request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of space update requests allowed. Please try again later."
+        }
+    ],
+    "docfluence.SpaceAPI.delete_space": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Docfluence space service encountered an unexpected error while deleting space"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Docfluence space service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The space deletion request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of space deletion requests allowed. Please try again later."
+        }
+    ],
+    "docfluence.SpaceAPI.get_space": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Docfluence space service encountered an unexpected error while retrieving space"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Docfluence space service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The space retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of space retrieval requests allowed. Please try again later."
+        }
+    ],
+    "docfluence.SpaceAPI.get_space_content": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Docfluence space service encountered an unexpected error while retrieving space content"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Docfluence space service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The space content retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of space content retrieval requests allowed. Please try again later."
+        }
+    ],
+    "docfluence.SpaceAPI.get_space_content_of_type": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Docfluence space service encountered an unexpected error while retrieving space content of type"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Docfluence space service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The space content of type retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of space content of type retrieval requests allowed. Please try again later."
+        }
+    ],
+    "docfluence.LongTaskAPI.get_long_tasks": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Docfluence long task service encountered an unexpected error while retrieving tasks"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Docfluence long task service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The long task retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of long task retrieval requests allowed. Please try again later."
+        }
+    ],
+    "docfluence.LongTaskAPI.get_long_task": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Docfluence long task service encountered an unexpected error while retrieving task"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Docfluence long task service is temporarily unavailable. Please try again later."
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The long task retrieval request timed out. Please try again."
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of long task retrieval requests allowed. Please try again later."
+        }
+    ]
+}

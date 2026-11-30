@@ -1,0 +1,436 @@
+# =============================================================================
+# Layer 5: Model-Spec Match - REQUIRED_MISMATCH Scenarios
+# =============================================================================
+#
+# Tests for mismatches in required/optional status between model and spec.
+#
+# Impact:
+# - Model required, Spec optional: Model rejects valid API inputs
+# - Model optional, Spec required: Model accepts invalid API inputs
+#
+# Common causes:
+# - Default value addition without required update
+# - API evolution (required → optional or vice versa)
+# - Incorrect Optional[] annotation
+# =============================================================================
+
+scenarios:
+
+# =============================================================================
+# MODEL OPTIONAL, SPEC REQUIRED
+# =============================================================================
+
+- id: l5_required_mismatch_model_optional_spec_required
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: REQUIRED_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    Model makes field Optional but spec requires it.
+    Model validation passes but API call fails.
+  focus: |
+    Pattern: Model too permissive
+    
+    Model allows email=None but API requires email.
+    Users can create invalid requests that fail at API level.
+  service: test_service
+  function_name: create_user
+  model_type: input
+  model_definition: |
+    class CreateUserInput(BaseModel):
+        name: str
+        email: Optional[str] = None  # Optional in model
+  spec_schema:
+    name: create_user
+    description: Create a user
+    parameters:
+      type: object
+      properties:
+        name:
+          type: string
+          description: User name
+        email:
+          type: string
+          description: User email
+      required:
+        - name
+        - email  # Required in spec!
+  expected_result: fail
+  expected_issues:
+    - issue_type: REQUIRED_MISMATCH
+      property_path: email
+      model_value: "Optional[str] = None"
+      spec_value: "required"
+      message_contains: optional in model but required in spec
+
+- id: l5_required_mismatch_model_default_spec_required
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: REQUIRED_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    Model has default value but spec requires the field.
+    Default makes it effectively optional.
+  focus: |
+    Pattern: Default value creates false optional
+    
+    Model has status="active" default but spec requires explicit value.
+    API doesn't accept default values, needs explicit input.
+  service: test_service
+  function_name: create_task
+  model_type: input
+  model_definition: |
+    class CreateTaskInput(BaseModel):
+        title: str
+        status: str = "pending"  # Has default
+  spec_schema:
+    name: create_task
+    description: Create a task
+    parameters:
+      type: object
+      properties:
+        title:
+          type: string
+          description: Task title
+        status:
+          type: string
+          description: Task status
+      required:
+        - title
+        - status  # Required, no default in spec
+  expected_result: fail
+  expected_issues:
+    - issue_type: REQUIRED_MISMATCH
+      property_path: status
+      message_contains: has default in model but required in spec
+
+- id: l5_required_mismatch_multiple_fields
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: REQUIRED_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    Multiple fields have required mismatch.
+  focus: |
+    Pattern: Systematic model-spec drift
+    
+    Several required spec fields are optional in model.
+    Model was likely based on outdated spec.
+  service: test_service
+  function_name: create_order
+  model_type: input
+  model_definition: |
+    class CreateOrderInput(BaseModel):
+        customer_id: str
+        items: Optional[List[str]] = None   # Should be required
+        shipping_address: Optional[str] = None  # Should be required
+        payment_method: str = "credit"  # Has default, should be required
+  spec_schema:
+    name: create_order
+    description: Create an order
+    parameters:
+      type: object
+      properties:
+        customer_id:
+          type: string
+          description: Customer ID
+        items:
+          type: array
+          items:
+            type: string
+          description: Item IDs
+        shipping_address:
+          type: string
+          description: Shipping address
+        payment_method:
+          type: string
+          description: Payment method
+      required:
+        - customer_id
+        - items
+        - shipping_address
+        - payment_method
+  expected_result: fail
+  expected_issues:
+    - issue_type: REQUIRED_MISMATCH
+      property_path: items
+    - issue_type: REQUIRED_MISMATCH
+      property_path: shipping_address
+    - issue_type: REQUIRED_MISMATCH
+      property_path: payment_method
+
+# =============================================================================
+# MODEL REQUIRED, SPEC OPTIONAL
+# =============================================================================
+
+- id: l5_required_mismatch_model_required_spec_optional
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: REQUIRED_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Model requires field but spec makes it optional.
+    Model is stricter than necessary.
+  focus: |
+    Pattern: Model too strict
+    
+    Model requires 'description' but spec says optional.
+    Valid API responses without description fail model validation.
+  service: test_service
+  function_name: get_item
+  model_type: output
+  model_definition: |
+    class GetItemOutput(BaseModel):
+        id: str
+        name: str
+        description: str  # Required in model (no Optional, no default)
+  spec_schema:
+    name: get_item
+    description: Get item details
+    response:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Item ID
+        name:
+          type: string
+          description: Item name
+        description:
+          type: string
+          description: Item description
+      required:
+        - id
+        - name
+        # Note: description NOT in required
+  expected_result: fail
+  expected_issues:
+    - issue_type: REQUIRED_MISMATCH
+      property_path: description
+      model_value: "required (str)"
+      spec_value: "optional"
+      message_contains: required in model but optional in spec
+
+- id: l5_required_mismatch_output_model_strict
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: REQUIRED_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Output model requires fields that API sometimes omits.
+    Response parsing may fail intermittently.
+  focus: |
+    Pattern: Strict output model with optional API fields
+    
+    API may or may not return timestamps.
+    Model requiring them will fail on some responses.
+  service: test_service
+  function_name: get_event
+  model_type: output
+  model_definition: |
+    class GetEventOutput(BaseModel):
+        id: str
+        title: str
+        start_time: str  # Required but API may not always return
+        end_time: str    # Required but API may not always return
+  spec_schema:
+    name: get_event
+    description: Get event details
+    response:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        start_time:
+          type: string
+          description: Event start time (may be null for all-day)
+        end_time:
+          type: string
+          description: Event end time (may be null for all-day)
+      required:
+        - id
+        - title
+        # start_time, end_time are optional (all-day events)
+  expected_result: fail
+  expected_issues:
+    - issue_type: REQUIRED_MISMATCH
+      property_path: start_time
+    - issue_type: REQUIRED_MISMATCH
+      property_path: end_time
+
+# =============================================================================
+# NESTED REQUIRED MISMATCHES
+# =============================================================================
+
+- id: l5_required_mismatch_nested_field
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: REQUIRED_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Nested object field has required mismatch.
+  focus: |
+    Pattern: Deep required mismatch
+    
+    Nested address.postal_code is optional in model but
+    required in spec.
+  service: test_service
+  function_name: create_shipping
+  model_type: input
+  model_definition: |
+    class AddressModel(BaseModel):
+        street: str
+        city: str
+        postal_code: Optional[str] = None  # Optional
+    
+    class CreateShippingInput(BaseModel):
+        recipient: str
+        address: AddressModel
+  spec_schema:
+    name: create_shipping
+    description: Create shipping order
+    parameters:
+      type: object
+      properties:
+        recipient:
+          type: string
+          description: Recipient name
+        address:
+          type: object
+          description: Shipping address
+          properties:
+            street:
+              type: string
+            city:
+              type: string
+            postal_code:
+              type: string
+          required:
+            - street
+            - city
+            - postal_code  # Required in spec
+      required:
+        - recipient
+        - address
+  expected_result: fail
+  expected_issues:
+    - issue_type: REQUIRED_MISMATCH
+      property_path: address.postal_code
+      message_contains: optional in model but required in spec
+
+# =============================================================================
+# REAL-WORLD EXAMPLES
+# =============================================================================
+
+- id: l5_required_mismatch_gridwell_mail_send
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: REQUIRED_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    GridwellMail-like example where model makes recipients optional.
+  focus: |
+    Real-world: Email without recipients makes no sense
+    
+    Model allows to=None but you can't send email nowhere.
+    API will reject this.
+  service: gridwell_mail
+  function_name: send_message
+  model_type: input
+  model_definition: |
+    class SendMessageInput(BaseModel):
+        to: Optional[List[str]] = None  # Bad: email needs recipients
+        subject: str
+        body: str
+  spec_schema:
+    name: send_message
+    description: Send an email message
+    parameters:
+      type: object
+      properties:
+        to:
+          type: array
+          items:
+            type: string
+          description: Recipient email addresses
+        subject:
+          type: string
+          description: Email subject
+        body:
+          type: string
+          description: Email body
+      required:
+        - to  # Can't send email without recipients!
+        - subject
+        - body
+  expected_result: fail
+  expected_issues:
+    - issue_type: REQUIRED_MISMATCH
+      property_path: to
+      message_contains: optional in model but required in spec
+
+- id: l5_required_mismatch_slick_channel
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: REQUIRED_MISMATCH
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Slick-like example where channel should be required.
+  focus: |
+    Real-world: Can't post message without destination
+    
+    Model allows channel=None but Slick needs a target.
+  service: slick
+  function_name: post_message
+  model_type: input
+  model_definition: |
+    class PostMessageInput(BaseModel):
+        channel: str = ""  # Empty default makes it "optional"
+        text: str
+  spec_schema:
+    name: post_message
+    description: Post a Slick message
+    parameters:
+      type: object
+      properties:
+        channel:
+          type: string
+          description: Channel ID
+        text:
+          type: string
+          description: Message text
+      required:
+        - channel
+        - text
+  expected_result: fail
+  expected_issues:
+    - issue_type: REQUIRED_MISMATCH
+      property_path: channel
+      message_contains: has default but required in spec
+

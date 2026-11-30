@@ -1,0 +1,574 @@
+# =============================================================================
+# Layer 5: Model-Spec Match - MISSING_PROPERTY Scenarios
+# =============================================================================
+#
+# Tests for properties that exist in the Pydantic model but NOT in the spec.
+# The model defines fields that the API doesn't know about.
+#
+# Impact:
+# - Input models: Model accepts data the API ignores
+# - Output models: Model expects data the API won't provide
+#
+# Common causes:
+# - Spec not updated after model changes
+# - Model has convenience fields not meant for API
+# - Copy-paste from other models
+# =============================================================================
+
+scenarios:
+
+# =============================================================================
+# BASIC MISSING PROPERTY - INPUT MODELS
+# =============================================================================
+
+- id: l5_missing_property_single_field_input
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: MISSING_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    Model has a single extra field not present in spec.
+    Basic case of model-spec drift.
+  focus: |
+    Pattern: Simple field addition to model without spec update
+    
+    Model added 'verbose' parameter but spec wasn't updated.
+    Calls with verbose=True will have the flag ignored by API.
+  service: test_service
+  function_name: fetch_data
+  model_type: input
+  model_definition: |
+    class FetchDataInput(BaseModel):
+        query: str
+        limit: int = 10
+        verbose: bool = False  # Extra field not in spec
+  spec_schema:
+    name: fetch_data
+    description: Fetch data by query
+    parameters:
+      type: object
+      properties:
+        query:
+          type: string
+          description: Search query
+        limit:
+          type: integer
+          description: Max results
+          default: 10
+      required:
+        - query
+  expected_result: fail
+  expected_issues:
+    - issue_type: MISSING_PROPERTY
+      property_path: verbose
+      model_value: "bool = False"
+      spec_value: null
+      message_contains: in model but not in spec
+
+- id: l5_missing_property_multiple_fields
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: MISSING_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    Model has multiple extra fields not present in spec.
+    Multiple drift points detected.
+  focus: |
+    Pattern: Multiple undocumented parameters
+    
+    Model added debug, cache, and timeout without spec updates.
+    All three will be silently ignored.
+  service: test_service
+  function_name: process_request
+  model_type: input
+  model_definition: |
+    class ProcessRequestInput(BaseModel):
+        request_id: str
+        data: str
+        debug: bool = False       # Extra
+        cache: bool = True        # Extra
+        timeout: int = 30         # Extra
+  spec_schema:
+    name: process_request
+    description: Process a request
+    parameters:
+      type: object
+      properties:
+        request_id:
+          type: string
+          description: Request ID
+        data:
+          type: string
+          description: Data to process
+      required:
+        - request_id
+        - data
+  expected_result: fail
+  expected_issues:
+    - issue_type: MISSING_PROPERTY
+      property_path: debug
+    - issue_type: MISSING_PROPERTY
+      property_path: cache
+    - issue_type: MISSING_PROPERTY
+      property_path: timeout
+
+# =============================================================================
+# MISSING PROPERTY - OUTPUT MODELS
+# =============================================================================
+
+- id: l5_missing_property_output_model
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: MISSING_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Output model expects a field the API won't return.
+    Model parsing may fail or have unexpected None values.
+  focus: |
+    Pattern: Output model expects more data than API provides
+    
+    Model expects 'created_at' but API doesn't return it.
+    Field will be None (if Optional) or cause validation error.
+  service: test_service
+  function_name: get_user
+  model_type: output
+  model_definition: |
+    class GetUserOutput(BaseModel):
+        id: str
+        name: str
+        email: str
+        created_at: Optional[datetime] = None  # API doesn't return this
+  spec_schema:
+    name: get_user
+    description: Get user details
+    response:
+      type: object
+      properties:
+        id:
+          type: string
+          description: User ID
+        name:
+          type: string
+          description: User name
+        email:
+          type: string
+          description: User email
+      required:
+        - id
+        - name
+        - email
+  expected_result: fail
+  expected_issues:
+    - issue_type: MISSING_PROPERTY
+      property_path: created_at
+      message_contains: in model but not in spec
+
+- id: l5_missing_property_output_required
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: MISSING_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 100
+  description: |
+    Output model has a REQUIRED field not in spec.
+    This will cause validation failure when parsing response.
+  focus: |
+    Pattern: Critical output mismatch
+    
+    Model requires 'status' but API never returns it.
+    Every API call will fail model validation.
+  service: test_service
+  function_name: get_order
+  model_type: output
+  model_definition: |
+    class GetOrderOutput(BaseModel):
+        order_id: str
+        total: float
+        status: str  # Required but not in spec!
+  spec_schema:
+    name: get_order
+    description: Get order details
+    response:
+      type: object
+      properties:
+        order_id:
+          type: string
+          description: Order ID
+        total:
+          type: number
+          description: Order total
+      required:
+        - order_id
+        - total
+  expected_result: fail
+  expected_issues:
+    - issue_type: MISSING_PROPERTY
+      property_path: status
+      message_contains: required field in model but not in spec
+
+# =============================================================================
+# NESTED MISSING PROPERTIES
+# =============================================================================
+
+- id: l5_missing_property_nested_field
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: MISSING_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Nested object in model has extra field not in spec.
+    Deep property mismatch.
+  focus: |
+    Pattern: Nested object drift
+    
+    Model's address object has 'country' but spec doesn't.
+    Address parsing will include unexpected field.
+  service: test_service
+  function_name: create_contact
+  model_type: input
+  model_definition: |
+    class AddressModel(BaseModel):
+        street: str
+        city: str
+        state: str
+        country: str  # Extra nested field
+    
+    class CreateContactInput(BaseModel):
+        name: str
+        address: AddressModel
+  spec_schema:
+    name: create_contact
+    description: Create a contact
+    parameters:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Contact name
+        address:
+          type: object
+          description: Contact address
+          properties:
+            street:
+              type: string
+              description: Street address
+            city:
+              type: string
+              description: City name
+            state:
+              type: string
+              description: State/Province
+          required:
+            - street
+            - city
+      required:
+        - name
+        - address
+  expected_result: fail
+  expected_issues:
+    - issue_type: MISSING_PROPERTY
+      property_path: address.country
+      message_contains: in model but not in spec
+
+- id: l5_missing_property_deeply_nested
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: MISSING_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Property missing at multiple nesting levels.
+    Tests deep property path reporting.
+  focus: |
+    Pattern: Multi-level nesting with missing properties
+    
+    Missing at: order.shipping.tracking.carrier
+    Deep paths should be correctly identified.
+  service: test_service
+  function_name: create_order
+  model_type: input
+  model_definition: |
+    class TrackingModel(BaseModel):
+        number: str
+        carrier: str  # Extra
+    
+    class ShippingModel(BaseModel):
+        method: str
+        tracking: TrackingModel
+    
+    class CreateOrderInput(BaseModel):
+        items: List[str]
+        shipping: ShippingModel
+  spec_schema:
+    name: create_order
+    description: Create order
+    parameters:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: string
+          description: Item IDs
+        shipping:
+          type: object
+          description: Shipping info
+          properties:
+            method:
+              type: string
+              description: Shipping method
+            tracking:
+              type: object
+              description: Tracking info
+              properties:
+                number:
+                  type: string
+                  description: Tracking number
+              required:
+                - number
+          required:
+            - method
+      required:
+        - items
+  expected_result: fail
+  expected_issues:
+    - issue_type: MISSING_PROPERTY
+      property_path: shipping.tracking.carrier
+
+# =============================================================================
+# ARRAY ITEM MISSING PROPERTIES
+# =============================================================================
+
+- id: l5_missing_property_array_item_field
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: MISSING_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Array item objects have extra fields not in spec.
+  focus: |
+    Pattern: Array item schema drift
+    
+    Each item in the array has 'priority' field not in spec.
+    All items will have this ignored field.
+  service: test_service
+  function_name: create_tasks
+  model_type: input
+  model_definition: |
+    class TaskModel(BaseModel):
+        title: str
+        description: str
+        priority: int = 0  # Extra field
+    
+    class CreateTasksInput(BaseModel):
+        tasks: List[TaskModel]
+  spec_schema:
+    name: create_tasks
+    description: Create multiple tasks
+    parameters:
+      type: object
+      properties:
+        tasks:
+          type: array
+          description: Tasks to create
+          items:
+            type: object
+            properties:
+              title:
+                type: string
+                description: Task title
+              description:
+                type: string
+                description: Task description
+            required:
+              - title
+      required:
+        - tasks
+  expected_result: fail
+  expected_issues:
+    - issue_type: MISSING_PROPERTY
+      property_path: tasks[].priority
+      message_contains: in model but not in spec
+
+# =============================================================================
+# CONVENIENCE FIELD PATTERNS
+# =============================================================================
+
+- id: l5_missing_property_computed_field
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: MISSING_PROPERTY
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 80
+  description: |
+    Model has a computed/convenience field not meant for API.
+    Common pattern but creates potential confusion.
+  focus: |
+    Pattern: Computed property in Pydantic model
+    
+    Model has 'full_name' computed from first+last but it's
+    not an API field. Should be @property or excluded.
+  service: test_service
+  function_name: create_user
+  model_type: input
+  model_definition: |
+    class CreateUserInput(BaseModel):
+        first_name: str
+        last_name: str
+        email: str
+        full_name: str = ""  # Computed, not for API
+        
+        def __init__(self, **data):
+            super().__init__(**data)
+            self.full_name = f"{self.first_name} {self.last_name}"
+  spec_schema:
+    name: create_user
+    description: Create a user
+    parameters:
+      type: object
+      properties:
+        first_name:
+          type: string
+          description: First name
+        last_name:
+          type: string
+          description: Last name
+        email:
+          type: string
+          description: Email address
+      required:
+        - first_name
+        - last_name
+        - email
+  expected_result: fail
+  expected_issues:
+    - issue_type: MISSING_PROPERTY
+      property_path: full_name
+      message_contains: in model but not in spec
+
+# =============================================================================
+# REAL-WORLD SERVICE EXAMPLES
+# =============================================================================
+
+- id: l5_missing_property_gridwell_mail_labels
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: MISSING_PROPERTY
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    GridwellMail-like example where model has extra label field.
+  focus: |
+    Real-world: Model evolution without spec update
+    
+    Model added 'label_ids' for convenience but spec
+    only has 'labelIds' (API uses camelCase).
+  service: gridwell_mail
+  function_name: modify_message
+  model_type: input
+  model_definition: |
+    class ModifyMessageInput(BaseModel):
+        message_id: str
+        add_label_ids: List[str] = []
+        remove_label_ids: List[str] = []
+        mark_read: bool = False  # Extra convenience field
+  spec_schema:
+    name: modify_message
+    description: Modify message labels
+    parameters:
+      type: object
+      properties:
+        message_id:
+          type: string
+          description: Message ID
+        add_label_ids:
+          type: array
+          items:
+            type: string
+          description: Labels to add
+        remove_label_ids:
+          type: array
+          items:
+            type: string
+          description: Labels to remove
+      required:
+        - message_id
+  expected_result: fail
+  expected_issues:
+    - issue_type: MISSING_PROPERTY
+      property_path: mark_read
+
+- id: l5_missing_property_slick_blocks
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: MISSING_PROPERTY
+  severity: error
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Slick-like example where model has extra message formatting.
+  focus: |
+    Real-world: Feature addition without spec sync
+    
+    Model added 'parse' option for message formatting
+    but spec doesn't include it yet.
+  service: slick
+  function_name: post_message
+  model_type: input
+  model_definition: |
+    class PostMessageInput(BaseModel):
+        channel: str
+        text: str
+        thread_ts: Optional[str] = None
+        parse: str = "full"  # Extra field
+        unfurl_links: bool = True  # Extra field
+  spec_schema:
+    name: post_message
+    description: Post a message to Slick
+    parameters:
+      type: object
+      properties:
+        channel:
+          type: string
+          description: Channel ID
+        text:
+          type: string
+          description: Message text
+        thread_ts:
+          type: string
+          nullable: true
+          description: Thread timestamp
+      required:
+        - channel
+        - text
+  expected_result: fail
+  expected_issues:
+    - issue_type: MISSING_PROPERTY
+      property_path: parse
+    - issue_type: MISSING_PROPERTY
+      property_path: unfurl_links
+

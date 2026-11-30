@@ -1,0 +1,72 @@
+{
+    "cliptok.Business.Get.get": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Cliptok Business API service encountered an unexpected error while retrieving business account information"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Cliptok Business API service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The business account information request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of business account information requests allowed. Please try again later"
+        },
+        {
+            "exception": "RuntimeError",
+            "message": "Error 502: Bad gateway - Cliptok Business API service is experiencing connectivity issues. Please try again later"
+        }
+    ],
+    "cliptok.Business.Publish.Status.get": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Cliptok Business API service encountered an unexpected error while retrieving publishing status"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Cliptok Business API publishing service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The publishing status check request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of publishing status checks allowed. Please try again later"
+        },
+        {
+            "exception": "RuntimeError",
+            "message": "Error 502: Bad gateway - Cliptok Business API publishing service is experiencing connectivity issues. Please try again later"
+        }
+    ],
+    "cliptok.Business.Video.Publish.post": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Cliptok Business API service encountered an unexpected error while publishing video"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Cliptok Business API video publishing service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The video publishing request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of video publishing requests allowed. Please try again later"
+        },
+        {
+            "exception": "RuntimeError",
+            "message": "Error 502: Bad gateway - Cliptok Business API video publishing service is experiencing connectivity issues. Please try again later"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 403: Resource limit exceeded - Your business account has reached the maximum number of videos allowed for publishing. Please upgrade your plan or contact support"
+        }
+    ]
+} 

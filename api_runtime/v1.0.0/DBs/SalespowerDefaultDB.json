@@ -1,0 +1,1955 @@
+{
+  "Account": {
+    "0015g00000xyzabCDE": {
+      "Id": "0015g00000xyzabCDE",
+      "Name": "Acme Corporation",
+      "CreatedDate": "2024-03-01T08:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-01T08:00:00Z",
+      "OwnerId": "0055g000001wxyzAAA",
+      "ParentId": null,
+      "Type": "Customer",
+      "Industry": "Technology",
+      "AccountNumber": "ACC-001",
+      "Phone": "+1-555-0100",
+      "Website": "https://www.acme.com"
+    },
+    "0015g00000hijklMNO": {
+      "Id": "0015g00000hijklMNO",
+      "Name": "Global Industries Inc",
+      "CreatedDate": "2024-03-02T09:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-02T09:00:00Z",
+      "OwnerId": "0055g000001wxyzAAA",
+      "ParentId": null,
+      "Type": "Partner",
+      "Industry": "Manufacturing",
+      "AccountNumber": "ACC-002",
+      "Phone": "+1-555-0200",
+      "Website": "https://www.globalindustries.com"
+    },
+    "0015g00000opqrsAAA": {
+      "Id": "0015g00000opqrsAAA",
+      "Name": "Tech Solutions Ltd",
+      "CreatedDate": "2024-03-03T10:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-03T10:00:00Z",
+      "OwnerId": "0055g000002uvwxAAA",
+      "ParentId": null,
+      "Type": "Customer",
+      "Industry": "Software",
+      "AccountNumber": null,
+      "Phone": "+1-555-0300",
+      "Website": null
+    },
+    "0015g00000klmnoAAA": {
+      "Id": "0015g00000klmnoAAA",
+      "Name": "Enterprise Systems Group",
+      "CreatedDate": "2024-03-04T11:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-04T11:00:00Z",
+      "OwnerId": "0055g000001wxyzAAA",
+      "ParentId": "0015g00000xyzabCDE",
+      "Type": "Customer",
+      "Industry": "Technology",
+      "AccountNumber": "ACC-003",
+      "Phone": "+1-555-0400",
+      "Website": "https://www.enterprisesystems.com"
+    },
+    "0015g00000vwxyzABC": {
+      "Id": "0015g00000vwxyzABC",
+      "Name": "Financial Services Corp",
+      "CreatedDate": "2024-03-05T12:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-05T12:00:00Z",
+      "OwnerId": "0055g000001wxyzAAA",
+      "ParentId": null,
+      "Type": "Customer",
+      "Industry": "Financial Services",
+      "AccountNumber": "ACC-004",
+      "Phone": "+1-555-0500",
+      "Website": "https://www.financialservices.com"
+    },
+    "0015g00000defghAAA": {
+      "Id": "0015g00000defghAAA",
+      "Name": "Healthcare Innovations",
+      "CreatedDate": "2024-03-06T13:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-06T13:00:00Z",
+      "OwnerId": "0055g000002uvwxAAA",
+      "ParentId": null,
+      "Type": "Customer",
+      "Industry": "Healthcare",
+      "AccountNumber": "ACC-005",
+      "Phone": "+1-555-0600",
+      "Website": "https://www.healthcareinnovations.com"
+    },
+    "0015g00000mnopqAAA": {
+      "Id": "0015g00000mnopqAAA",
+      "Name": "Retail Solutions Inc",
+      "CreatedDate": "2024-03-07T14:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-07T14:00:00Z",
+      "OwnerId": "0055g000001wxyzAAA",
+      "ParentId": null,
+      "Type": "Customer",
+      "Industry": "Retail",
+      "AccountNumber": "ACC-006",
+      "Phone": "+1-555-0700",
+      "Website": "https://www.retailsolutions.com"
+    },
+    "0015g00000rstuvAAA": {
+      "Id": "0015g00000rstuvAAA",
+      "Name": "Education Technology Partners",
+      "CreatedDate": "2024-03-08T15:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-08T15:00:00Z",
+      "OwnerId": "0055g000002uvwxAAA",
+      "ParentId": null,
+      "Type": "Partner",
+      "Industry": "Education",
+      "AccountNumber": "ACC-007",
+      "Phone": "+1-555-0800",
+      "Website": "https://www.edtechpartners.com"
+    },
+    "0015g00000abc12AAA": {
+      "Id": "0015g00000abc12AAA",
+      "Name": "Manufacturing Dynamics",
+      "CreatedDate": "2024-03-09T16:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-09T16:00:00Z",
+      "OwnerId": "0055g000001wxyzAAA",
+      "ParentId": null,
+      "Type": "Customer",
+      "Industry": "Manufacturing",
+      "AccountNumber": "ACC-008",
+      "Phone": "+1-555-0900",
+      "Website": null
+    }
+  },
+  "Contact": {
+    "0035g00000pqrstUVW": {
+      "Id": "0035g00000pqrstUVW",
+      "LastName": "Smith",
+      "FirstName": "John",
+      "CreatedDate": "2024-03-05T08:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-05T08:00:00Z",
+      "AccountId": "0015g00000xyzabCDE",
+      "OwnerId": "0055g000001wxyzAAA",
+      "Email": "john.smith@acme.com",
+      "Phone": "+1-555-1001",
+      "Title": "Sales Manager"
+    },
+    "0035g00000abcdeAAA": {
+      "Id": "0035g00000abcdeAAA",
+      "LastName": "Johnson",
+      "FirstName": "Sarah",
+      "CreatedDate": "2024-03-06T09:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-06T09:00:00Z",
+      "AccountId": "0015g00000hijklMNO",
+      "OwnerId": "0055g000001wxyzAAA",
+      "Email": "sarah.johnson@globalindustries.com",
+      "Phone": "+1-555-2001",
+      "Title": "VP of Sales"
+    },
+    "0035g00000stuvwxYZ": {
+      "Id": "0035g00000stuvwxYZ",
+      "LastName": "Williams",
+      "FirstName": "Michael",
+      "CreatedDate": "2024-03-07T10:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-07T10:00:00Z",
+      "AccountId": "0015g00000opqrsAAA",
+      "OwnerId": "0055g000001wxyzAAA",
+      "Email": "michael.williams@techsolutions.com",
+      "Phone": "+1-555-3001",
+      "Title": "CTO"
+    },
+    "0035g00000ijklmAAA": {
+      "Id": "0035g00000ijklmAAA",
+      "LastName": "Brown",
+      "FirstName": "Emily",
+      "CreatedDate": "2024-03-08T11:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-08T11:00:00Z",
+      "AccountId": "0015g00000klmnoAAA",
+      "OwnerId": "0055g000001wxyzAAA",
+      "Email": "emily.brown@enterprisesystems.com",
+      "Phone": "+1-555-4001",
+      "Title": "Director of Operations"
+    },
+    "0035g00000qrstuAAA": {
+      "Id": "0035g00000qrstuAAA",
+      "LastName": "Davis",
+      "FirstName": "Robert",
+      "CreatedDate": "2024-03-09T12:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-09T12:00:00Z",
+      "AccountId": "0015g00000vwxyzABC",
+      "OwnerId": "0055g000001wxyzAAA",
+      "Email": "robert.davis@financialservices.com",
+      "Phone": "+1-555-5001",
+      "Title": "CFO"
+    },
+    "0035g00000bcdefAAA": {
+      "Id": "0035g00000bcdefAAA",
+      "LastName": "Miller",
+      "FirstName": "Lisa",
+      "CreatedDate": "2024-03-10T13:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-10T13:00:00Z",
+      "AccountId": "0015g00000defghAAA",
+      "OwnerId": "0055g000002uvwxAAA",
+      "Email": "lisa.miller@healthcareinnovations.com",
+      "Phone": "+1-555-6001",
+      "Title": "VP of Technology"
+    },
+    "0035g00000nopqrAAA": {
+      "Id": "0035g00000nopqrAAA",
+      "LastName": "Wilson",
+      "FirstName": "David",
+      "CreatedDate": "2024-03-11T14:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-11T14:00:00Z",
+      "AccountId": "0015g00000mnopqAAA",
+      "OwnerId": "0055g000001wxyzAAA",
+      "Email": "david.wilson@retailsolutions.com",
+      "Phone": "+1-555-7001",
+      "Title": "Sales Director"
+    },
+    "0035g00000uvwxyAAA": {
+      "Id": "0035g00000uvwxyAAA",
+      "LastName": "Moore",
+      "FirstName": "Jennifer",
+      "CreatedDate": "2024-03-12T15:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-12T15:00:00Z",
+      "AccountId": "0015g00000rstuvAAA",
+      "OwnerId": "0055g000002uvwxAAA",
+      "Email": "jennifer.moore@edtechpartners.com",
+      "Phone": "+1-555-8001",
+      "Title": "Education Specialist"
+    },
+    "0035g00000xyz12AAA": {
+      "Id": "0035g00000xyz12AAA",
+      "LastName": "Taylor",
+      "FirstName": "James",
+      "CreatedDate": "2024-03-13T16:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-13T16:00:00Z",
+      "AccountId": "0015g00000abc12AAA",
+      "OwnerId": "0055g000001wxyzAAA",
+      "Email": "james.taylor@manufacturingdynamics.com",
+      "Phone": "+1-555-9001",
+      "Title": "Operations Manager"
+    },
+    "0035g00000def45AAA": {
+      "Id": "0035g00000def45AAA",
+      "LastName": "Anderson",
+      "FirstName": "Patricia",
+      "CreatedDate": "2024-03-14T17:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-14T17:00:00Z",
+      "AccountId": "0015g00000xyzabCDE",
+      "OwnerId": "0055g000001wxyzAAA",
+      "Email": "patricia.anderson@acme.com",
+      "Phone": "+1-555-1002",
+      "Title": "Product Manager"
+    }
+  },
+  "Lead": {
+    "00Q5g000002mnboEAA": {
+      "Id": "00Q5g000002mnboEAA",
+      "LastName": "Brown",
+      "Company": "New Ventures LLC",
+      "Status": "Open - Not Contacted",
+      "CreatedDate": "2024-03-08T08:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-08T08:00:00Z",
+      "OwnerId": "0055g000002uvwxAAA",
+      "Email": "brown@newventures.com",
+      "Phone": "+1-555-4001",
+      "Notes": "Interested in enterprise solutions",
+      "ConvertedAccountId": null,
+      "ConvertedOpportunityId": null
+    },
+    "00Q5g000003qrstEAA": {
+      "Id": "00Q5g000003qrstEAA",
+      "LastName": "Davis",
+      "Company": "Startup Innovations",
+      "Status": "Working - Contacted",
+      "CreatedDate": "2024-03-09T09:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-09T09:00:00Z",
+      "OwnerId": "0055g000001wxyzAAA",
+      "Email": "davis@startupinnovations.com",
+      "Phone": "+1-555-5001",
+      "Notes": "Follow up scheduled",
+      "ConvertedAccountId": null,
+      "ConvertedOpportunityId": null
+    },
+    "00Q5g000004wxyzEAA": {
+      "Id": "00Q5g000004wxyzEAA",
+      "LastName": "Garcia",
+      "Company": "Cloud Services Pro",
+      "Status": "Open - Not Contacted",
+      "CreatedDate": "2024-03-10T10:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-10T10:00:00Z",
+      "OwnerId": "0055g000002uvwxAAA",
+      "Email": "garcia@cloudservicespro.com",
+      "Phone": "+1-555-6001",
+      "Notes": "Interested in cloud migration services",
+      "ConvertedAccountId": null,
+      "ConvertedOpportunityId": null
+    },
+    "00Q5g000005fghiEAA": {
+      "Id": "00Q5g000005fghiEAA",
+      "LastName": "Martinez",
+      "Company": "Digital Marketing Agency",
+      "Status": "Working - Contacted",
+      "CreatedDate": "2024-03-11T11:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-11T11:00:00Z",
+      "OwnerId": "0055g000001wxyzAAA",
+      "Email": "martinez@digitalmarketing.com",
+      "Phone": "+1-555-7001",
+      "Notes": "Requested product demo",
+      "ConvertedAccountId": null,
+      "ConvertedOpportunityId": null
+    },
+    "00Q5g000006mnopEAA": {
+      "Id": "00Q5g000006mnopEAA",
+      "LastName": "Rodriguez",
+      "Company": "Security Solutions LLC",
+      "Status": "Qualified - To Buy",
+      "CreatedDate": "2024-03-12T12:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-12T12:00:00Z",
+      "OwnerId": "0055g000001wxyzAAA",
+      "Email": "rodriguez@securitysolutions.com",
+      "Phone": "+1-555-8001",
+      "Notes": "Budget approved, ready to purchase",
+      "ConvertedAccountId": null,
+      "ConvertedOpportunityId": null
+    },
+    "00Q5g000007rstuEAA": {
+      "Id": "00Q5g000007rstuEAA",
+      "LastName": "Lee",
+      "Company": "AI Research Labs",
+      "Status": "Open - Not Contacted",
+      "CreatedDate": "2024-03-13T13:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-13T13:00:00Z",
+      "OwnerId": "0055g000002uvwxAAA",
+      "Email": "lee@airesearchlabs.com",
+      "Phone": "+1-555-9001",
+      "Notes": "Cold lead from trade show",
+      "ConvertedAccountId": null,
+      "ConvertedOpportunityId": null
+    }
+  },
+  "Opportunity": {
+    "0065g000001abcdAAA": {
+      "Id": "0065g000001abcdAAA",
+      "Name": "Acme Corporation - Q1 Deal",
+      "StageName": "Prospecting",
+      "CloseDate": "2024-06-30",
+      "CreatedDate": "2024-03-10T08:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-10T08:00:00Z",
+      "AccountId": "0015g00000xyzabCDE",
+      "OwnerId": "0055g000001wxyzAAA",
+      "Amount": 50000.0,
+      "Probability": 20,
+      "Type": "New Business"
+    },
+    "0065g000002fghiAAA": {
+      "Id": "0065g000002fghiAAA",
+      "Name": "Global Industries - Expansion",
+      "StageName": "Qualification",
+      "CloseDate": "2024-07-15",
+      "CreatedDate": "2024-03-11T09:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-11T09:00:00Z",
+      "AccountId": "0015g00000hijklMNO",
+      "OwnerId": "0055g000001wxyzAAA",
+      "Amount": 75000.0,
+      "Probability": 40,
+      "Type": "Existing Customer"
+    },
+    "0065g000003ijklAAA": {
+      "Id": "0065g000003ijklAAA",
+      "Name": "Tech Solutions - Platform Upgrade",
+      "StageName": "Proposal/Price Quote",
+      "CloseDate": "2024-08-20",
+      "CreatedDate": "2024-03-12T10:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-12T10:00:00Z",
+      "AccountId": "0015g00000opqrsAAA",
+      "OwnerId": "0055g000002uvwxAAA",
+      "Amount": 100000.0,
+      "Probability": 60,
+      "Type": "Existing Customer"
+    },
+    "0065g000004qrstAAA": {
+      "Id": "0065g000004qrstAAA",
+      "Name": "Enterprise Systems - Enterprise License",
+      "StageName": "Negotiation/Review",
+      "CloseDate": "2024-09-10",
+      "CreatedDate": "2024-03-13T11:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-13T11:00:00Z",
+      "AccountId": "0015g00000klmnoAAA",
+      "OwnerId": "0055g000001wxyzAAA",
+      "Amount": 250000.0,
+      "Probability": 75,
+      "Type": "New Business"
+    },
+    "0065g000005bcdeAAA": {
+      "Id": "0065g000005bcdeAAA",
+      "Name": "Financial Services - Core System",
+      "StageName": "Closed Won",
+      "CloseDate": "2024-05-31",
+      "CreatedDate": "2024-03-14T12:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-14T12:00:00Z",
+      "AccountId": "0015g00000vwxyzABC",
+      "OwnerId": "0055g000001wxyzAAA",
+      "Amount": 500000.0,
+      "Probability": 100,
+      "Type": "New Business"
+    },
+    "0065g000006nopqAAA": {
+      "Id": "0065g000006nopqAAA",
+      "Name": "Healthcare Innovations - Implementation",
+      "StageName": "Closed Lost",
+      "CloseDate": "2024-06-15",
+      "CreatedDate": "2024-03-15T13:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-15T13:00:00Z",
+      "AccountId": "0015g00000defghAAA",
+      "OwnerId": "0055g000002uvwxAAA",
+      "Amount": 150000.0,
+      "Probability": 0,
+      "Type": "New Business"
+    },
+    "0065g000007uvwxAAA": {
+      "Id": "0065g000007uvwxAAA",
+      "Name": "Retail Solutions - Multi-Store Rollout",
+      "StageName": "Prospecting",
+      "CloseDate": "2024-10-30",
+      "CreatedDate": "2024-03-16T14:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-16T14:00:00Z",
+      "AccountId": "0015g00000mnopqAAA",
+      "OwnerId": "0055g000001wxyzAAA",
+      "Amount": 300000.0,
+      "Probability": 10,
+      "Type": "New Business"
+    }
+  },
+  "User": {
+    "0055g000001wxyzAAA": {
+      "Id": "0055g000001wxyzAAA",
+      "Username": "jsales@example.com",
+      "LastName": "Sales",
+      "Email": "jsales@example.com",
+      "CreatedDate": "2024-01-01T00:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-01-01T00:00:00Z",
+      "ProfileId": "00e000000000001AAA",
+      "TimeZoneSidKey": "America/New_York",
+      "LocaleSidKey": "en_US",
+      "EmailEncodingKey": "UTF-8",
+      "LanguageLocaleKey": "en_US",
+      "ManagerId": null,
+      "Alias": "JSALES",
+      "IsActive": true
+    },
+    "0055g000002uvwxAAA": {
+      "Id": "0055g000002uvwxAAA",
+      "Username": "mmanager@example.com",
+      "LastName": "Manager",
+      "Email": "mmanager@example.com",
+      "CreatedDate": "2024-01-02T00:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-01-02T00:00:00Z",
+      "ProfileId": "00e000000000001AAA",
+      "TimeZoneSidKey": "America/Los_Angeles",
+      "LocaleSidKey": "en_US",
+      "EmailEncodingKey": "UTF-8",
+      "LanguageLocaleKey": "en_US",
+      "ManagerId": "0055g000001wxyzAAA",
+      "Alias": "MMANAGER",
+      "IsActive": true
+    },
+    "0055g000003abcdAAA": {
+      "Id": "0055g000003abcdAAA",
+      "Username": "asmith@example.com",
+      "LastName": "Smith",
+      "Email": "asmith@example.com",
+      "CreatedDate": "2024-01-03T00:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-01-03T00:00:00Z",
+      "ProfileId": "00e000000000001AAA",
+      "TimeZoneSidKey": "America/Chicago",
+      "LocaleSidKey": "en_US",
+      "EmailEncodingKey": "UTF-8",
+      "LanguageLocaleKey": "en_US",
+      "ManagerId": "0055g000001wxyzAAA",
+      "Alias": "ASMITH",
+      "IsActive": true
+    },
+    "0055g000004fghiAAA": {
+      "Id": "0055g000004fghiAAA",
+      "Username": "bjones@example.com",
+      "LastName": "Jones",
+      "Email": "bjones@example.com",
+      "CreatedDate": "2024-01-04T00:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-01-04T00:00:00Z",
+      "ProfileId": "00e000000000001AAA",
+      "TimeZoneSidKey": "America/Denver",
+      "LocaleSidKey": "en_US",
+      "EmailEncodingKey": "UTF-8",
+      "LanguageLocaleKey": "en_US",
+      "ManagerId": "0055g000002uvwxAAA",
+      "Alias": "BJONES",
+      "IsActive": true
+    },
+    "0055g000005mnopAAA": {
+      "Id": "0055g000005mnopAAA",
+      "Username": "cwhite@example.com",
+      "LastName": "White",
+      "Email": "cwhite@example.com",
+      "CreatedDate": "2024-01-05T00:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-01-05T00:00:00Z",
+      "ProfileId": "00e000000000001AAA",
+      "TimeZoneSidKey": "America/New_York",
+      "LocaleSidKey": "en_US",
+      "EmailEncodingKey": "UTF-8",
+      "LanguageLocaleKey": "en_US",
+      "ManagerId": "0055g000001wxyzAAA",
+      "Alias": "CWHITE",
+      "IsActive": true
+    },
+    "0055g000006qrstAAA": {
+      "Id": "0055g000006qrstAAA",
+      "Username": "dblack@example.com",
+      "LastName": "Black",
+      "Email": "dblack@example.com",
+      "CreatedDate": "2024-01-06T00:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-01-06T00:00:00Z",
+      "ProfileId": "00e000000000001AAA",
+      "TimeZoneSidKey": "America/Los_Angeles",
+      "LocaleSidKey": "en_US",
+      "EmailEncodingKey": "UTF-8",
+      "LanguageLocaleKey": "en_US",
+      "ManagerId": null,
+      "Alias": "DBLACK",
+      "IsActive": false
+    }
+  },
+  "DeletedAccounts": {},
+  "DeletedContacts": {},
+  "DeletedLeads": {},
+  "DeletedOpportunities": {},
+  "DeletedUsers": {},
+  "Event": {
+    "00U1e8f9g0h1i2j3k4": {
+      "Id": "00U1e8f9g0h1i2j3k4",
+      "Name": "Meeting with Client A",
+      "Subject": "Meeting with Client A",
+      "Location": "Conference Room 1",
+      "StartDateTime": "2024-03-15T10:00:00Z",
+      "EndDateTime": "2024-03-15T12:00:00Z",
+      "Description": "Important client meeting to discuss project requirements",
+      "CreatedDate": "2024-03-10T08:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-15T12:00:00Z",
+      "IsAllDayEvent": false,
+      "OwnerId": "0055g000001wxyzAAA",
+      "WhoId": "0035g00000pqrstUVW",
+      "WhatId": "0015g00000xyzabCDE"
+    },
+    "00U2l5m6n7o8p9q0r1": {
+      "Id": "00U2l5m6n7o8p9q0r1",
+      "Name": "Product Demo",
+      "Subject": "Product Demo",
+      "Location": "Web Conference",
+      "StartDateTime": "2024-03-16T14:00:00Z",
+      "EndDateTime": "2024-03-16T15:00:00Z",
+      "Description": "Demonstration of new product features to potential clients",
+      "CreatedDate": "2024-03-11T09:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-16T15:00:00Z",
+      "IsAllDayEvent": false,
+      "OwnerId": "0055g000001wxyzAAA",
+      "WhoId": "0035g00000abcdeAAA",
+      "WhatId": "0015g00000hijklMNO"
+    },
+    "00U3s2t3u4v5w6x7y8": {
+      "Id": "00U3s2t3u4v5w6x7y8",
+      "Name": "Team Lunch",
+      "Subject": "Team Lunch",
+      "Location": "Office Cafeteria",
+      "StartDateTime": "2024-03-17T12:30:00Z",
+      "EndDateTime": "2024-03-17T13:30:00Z",
+      "Description": "Monthly team building lunch event",
+      "CreatedDate": "2024-03-12T10:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-17T13:30:00Z",
+      "IsAllDayEvent": false,
+      "OwnerId": "0055g000002uvwxAAA",
+      "WhoId": null,
+      "WhatId": null
+    },
+    "00U4z9a0b1c2d3e4f5": {
+      "Id": "00U4z9a0b1c2d3e4f5",
+      "Name": "Training Session",
+      "Subject": "Training Session",
+      "Location": "Training Room A",
+      "StartDateTime": "2024-03-18T09:00:00Z",
+      "EndDateTime": "2024-03-18T11:00:00Z",
+      "Description": "Employee training on new software tools and processes",
+      "CreatedDate": "2024-03-13T11:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-18T11:00:00Z",
+      "IsAllDayEvent": false,
+      "OwnerId": "0055g000001wxyzAAA",
+      "WhoId": "0035g00000stuvwxYZ",
+      "WhatId": "0015g00000opqrsAAA"
+    },
+    "00U5g6h7i8j9k0l1m2": {
+      "Id": "00U5g6h7i8j9k0l1m2",
+      "Name": "Project Kickoff",
+      "Subject": "Project Kickoff",
+      "Location": "Conference Room 2",
+      "StartDateTime": "2024-03-19T13:00:00Z",
+      "EndDateTime": "2024-03-19T14:00:00Z",
+      "Description": "Kickoff meeting for the new project initiative",
+      "CreatedDate": "2024-03-14T12:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-19T14:00:00Z",
+      "IsAllDayEvent": false,
+      "OwnerId": "0055g000002uvwxAAA",
+      "WhoId": "0035g00000pqrstUVW",
+      "WhatId": "0015g00000xyzabCDE"
+    }
+  },
+  "Task": {
+    "00T1a2b3c4d5e6f7g8": {
+      "Id": "00T1a2b3c4d5e6f7g8",
+      "Name": "Follow up with Client A",
+      "Subject": "Follow up with Client A",
+      "Priority": "High",
+      "Status": "In Progress",
+      "DueDate": "2024-03-20",
+      "ActivityDate": "2024-03-20",
+      "Description": "Follow up on meeting outcomes and next steps",
+      "CreatedDate": "2024-03-15T09:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-15T09:00:00Z",
+      "OwnerId": "0055g000001wxyzAAA",
+      "WhoId": "0035g00000pqrstUVW",
+      "WhatId": "0015g00000xyzabCDE",
+      "IsReminderSet": true,
+      "ReminderDateTime": "2024-03-20T09:00:00Z"
+    },
+    "00T2h3i4j5k6l7m8n9": {
+      "Id": "00T2h3i4j5k6l7m8n9",
+      "Name": "Prepare Product Demo Slides",
+      "Subject": "Prepare Product Demo Slides",
+      "Priority": "Normal",
+      "Status": "Not Started",
+      "DueDate": "2024-03-16",
+      "ActivityDate": "2024-03-16",
+      "Description": "Create presentation slides for the upcoming product demo",
+      "CreatedDate": "2024-03-14T10:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-14T10:00:00Z",
+      "OwnerId": "0055g000001wxyzAAA",
+      "WhoId": "0035g00000abcdeAAA",
+      "WhatId": "0015g00000hijklMNO",
+      "IsReminderSet": false,
+      "ReminderDateTime": null
+    },
+    "00T3o4p5q6r7s8t9u0": {
+      "Id": "00T3o4p5q6r7s8t9u0",
+      "Name": "Send Team Lunch Reminder",
+      "Subject": "Send Team Lunch Reminder",
+      "Priority": "Low",
+      "Status": "Completed",
+      "DueDate": "2024-03-17",
+      "ActivityDate": "2024-03-17",
+      "Description": "Send reminder email to all team members about the lunch event",
+      "CreatedDate": "2024-03-13T11:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-17T14:00:00Z",
+      "OwnerId": "0055g000002uvwxAAA",
+      "WhoId": null,
+      "WhatId": null,
+      "IsReminderSet": false,
+      "ReminderDateTime": null
+    },
+    "00T4v5w6x7y8z9a0b1": {
+      "Id": "00T4v5w6x7y8z9a0b1",
+      "Name": "Organize Training Materials",
+      "Subject": "Organize Training Materials",
+      "Priority": "High",
+      "Status": "Not Started",
+      "DueDate": "2024-03-18",
+      "ActivityDate": "2024-03-18",
+      "Description": "Prepare and organize all materials needed for the training session",
+      "CreatedDate": "2024-03-12T12:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-12T12:00:00Z",
+      "OwnerId": "0055g000001wxyzAAA",
+      "WhoId": "0035g00000stuvwxYZ",
+      "WhatId": "0015g00000opqrsAAA",
+      "IsReminderSet": true,
+      "ReminderDateTime": "2024-03-18T08:00:00Z"
+    },
+    "00T5c2d3e4f5g6h7i8": {
+      "Id": "00T5c2d3e4f5g6h7i8",
+      "Name": "Prepare Project Kickoff Agenda",
+      "Subject": "Prepare Project Kickoff Agenda",
+      "Priority": "Normal",
+      "Status": "In Progress",
+      "DueDate": "2024-03-19",
+      "ActivityDate": "2024-03-19",
+      "Description": "Create detailed agenda for the project kickoff meeting",
+      "CreatedDate": "2024-03-11T13:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-19T13:00:00Z",
+      "OwnerId": "0055g000002uvwxAAA",
+      "WhoId": "0035g00000pqrstUVW",
+      "WhatId": "0015g00000xyzabCDE",
+      "IsReminderSet": true,
+      "ReminderDateTime": "2024-03-19T08:30:00Z"
+    },
+    "00T6j7k8l9m0n1o2p3": {
+      "Id": "00T6j7k8l9m0n1o2p3",
+      "Name": "Contact VIP",
+      "Subject": "Contact VIP",
+      "Priority": "Normal",
+      "Status": "Open",
+      "DueDate": "2024-03-19",
+      "ActivityDate": "2024-03-19",
+      "Description": "Reach out to VIP client for important business discussion",
+      "CreatedDate": "2024-03-11T13:00:00Z",
+      "IsDeleted": false,
+      "SystemModstamp": "2024-03-19T13:00:00Z",
+      "OwnerId": "0055g000001wxyzAAA",
+      "WhoId": "0035g00000pqrstUVW",
+      "WhatId": "0015g00000xyzabCDE",
+      "IsReminderSet": false,
+      "ReminderDateTime": null
+    }
+  },
+  "DeletedTasks": {
+    "00T7q4r5s6t7u8v9w0": {
+      "Id": "00T7q4r5s6t7u8v9w0",
+      "Name": "Follow up with Previous Client",
+      "Priority": "High",
+      "Status": "Completed",
+      "DueDate": "2024-03-10",
+      "CreatedDate": "2024-03-05T09:00:00Z",
+      "IsDeleted": true,
+      "SystemModstamp": "2024-03-10T15:30:00Z",
+      "deletedDate": "2024-03-10T15:30:00Z"
+    },
+    "00T8x1y2z3a4b5c6d7": {
+      "Id": "00T8x1y2z3a4b5c6d7",
+      "Name": "Complete Monthly Report",
+      "Priority": "Normal",
+      "Status": "Completed",
+      "DueDate": "2024-03-08",
+      "CreatedDate": "2024-03-01T10:00:00Z",
+      "IsDeleted": true,
+      "SystemModstamp": "2024-03-08T17:45:00Z",
+      "deletedDate": "2024-03-08T17:45:00Z"
+    }
+  },
+  "TaskLayouts": [
+    {
+      "description": "Standard layout for Task object.",
+      "id": "00h000000000001AAA",
+      "name": "TaskLayout",
+      "label": "Task Layout",
+      "editLayoutSections": [
+        {
+          "heading": "Task Information",
+          "columns": 2,
+          "useFfPage": false,
+          "rows": [
+            {
+              "fields": [
+                {
+                  "behavior": "Required",
+                  "editable": true,
+                  "label": "Subject",
+                  "readable": true,
+                  "required": true,
+                  "field": "Subject",
+                  "type": "Field"
+                },
+                {
+                  "behavior": "Edit",
+                  "editable": true,
+                  "label": "Due Date",
+                  "readable": true,
+                  "required": false,
+                  "field": "ActivityDate",
+                  "type": "Field"
+                }
+              ]
+            },
+            {
+              "fields": [
+                {
+                  "behavior": "Edit",
+                  "editable": true,
+                  "label": "Status",
+                  "readable": true,
+                  "required": true,
+                  "field": "Status",
+                  "type": "Field"
+                },
+                {
+                  "behavior": "Edit",
+                  "editable": true,
+                  "label": "Priority",
+                  "readable": true,
+                  "required": true,
+                  "field": "Priority",
+                  "type": "Field"
+                }
+              ]
+            },
+            {
+              "fields": [
+                {
+                  "behavior": "Edit",
+                  "editable": true,
+                  "label": "Name",
+                  "readable": true,
+                  "required": false,
+                  "field": "WhoId",
+                  "type": "Field"
+                },
+                {
+                  "behavior": "Edit",
+                  "editable": true,
+                  "label": "Related To",
+                  "readable": true,
+                  "required": false,
+                  "field": "WhatId",
+                  "type": "Field"
+                }
+              ]
+            },
+            {
+              "fields": [
+                {
+                  "behavior": "Edit",
+                  "editable": true,
+                  "label": "Assigned To",
+                  "readable": true,
+                  "required": true,
+                  "field": "OwnerId",
+                  "type": "Field"
+                },
+                {
+                  "behavior": "EmptySpace",
+                  "type": "EmptySpace"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Additional Information",
+          "columns": 2,
+          "useFfPage": false,
+          "rows": []
+        },
+        {
+          "heading": "Description Information",
+          "columns": 1,
+          "useFfPage": false,
+          "rows": [
+            {
+              "fields": [
+                {
+                  "behavior": "Edit",
+                  "editable": true,
+                  "label": "Comments",
+                  "readable": true,
+                  "required": false,
+                  "field": "Description",
+                  "type": "Field"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "detailLayoutSections": [
+        {
+          "heading": "Task Information",
+          "columns": 2,
+          "useFfPage": false,
+          "rows": [
+            {
+              "fields": [
+                {
+                  "behavior": "Required",
+                  "editable": false,
+                  "label": "Subject",
+                  "readable": true,
+                  "required": true,
+                  "field": "Subject",
+                  "type": "Field"
+                },
+                {
+                  "behavior": "Readonly",
+                  "editable": false,
+                  "label": "Due Date",
+                  "readable": true,
+                  "required": false,
+                  "field": "ActivityDate",
+                  "type": "Field"
+                }
+              ]
+            },
+            {
+              "fields": [
+                {
+                  "behavior": "Readonly",
+                  "editable": false,
+                  "label": "Status",
+                  "readable": true,
+                  "required": true,
+                  "field": "Status",
+                  "type": "Field"
+                },
+                {
+                  "behavior": "Readonly",
+                  "editable": false,
+                  "label": "Priority",
+                  "readable": true,
+                  "required": true,
+                  "field": "Priority",
+                  "type": "Field"
+                }
+              ]
+            },
+            {
+              "fields": [
+                {
+                  "behavior": "Readonly",
+                  "editable": false,
+                  "label": "Name",
+                  "readable": true,
+                  "required": false,
+                  "field": "WhoId",
+                  "type": "Field"
+                },
+                {
+                  "behavior": "Readonly",
+                  "editable": false,
+                  "label": "Related To",
+                  "readable": true,
+                  "required": false,
+                  "field": "WhatId",
+                  "type": "Field"
+                }
+              ]
+            },
+            {
+              "fields": [
+                {
+                  "behavior": "Readonly",
+                  "editable": false,
+                  "label": "Assigned To",
+                  "readable": true,
+                  "required": true,
+                  "field": "OwnerId",
+                  "type": "Field"
+                },
+                {
+                  "behavior": "EmptySpace",
+                  "type": "EmptySpace"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Additional Information",
+          "columns": 2,
+          "useFfPage": false,
+          "rows": []
+        },
+        {
+          "heading": "Description Information",
+          "columns": 1,
+          "useFfPage": false,
+          "rows": [
+            {
+              "fields": [
+                {
+                  "behavior": "Readonly",
+                  "editable": false,
+                  "label": "Comments",
+                  "readable": true,
+                  "required": false,
+                  "field": "Description",
+                  "type": "Field"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "standardButtons": [
+        "Edit",
+        "Delete",
+        "View",
+        "MarkComplete",
+        "Clone"
+      ],
+      "layoutAssignments": [
+        {
+          "layoutId": "00h000000000001AAA",
+          "recordTypeId": null,
+          "profileId": null
+        },
+        {
+          "layoutId": "00h000000000001AAA",
+          "recordTypeId": "012000000000000BBB",
+          "profileId": "00e000000000000CCC"
+        }
+      ]
+    }
+  ],
+  "TaskSObject": {
+    "activateable": false,
+    "associateEntityType": null,
+    "associateParentEntity": null,
+    "actionOverrides": [
+      {
+        "formFactor": "Large",
+        "isAvailableInTouch": true,
+        "name": "New",
+        "pageId": "07p5g000001ABCD",
+        "url": "/apex/c__NewProjectOverride"
+      },
+      {
+        "formFactor": "Small",
+        "isAvailableInTouch": true,
+        "name": "Tab",
+        "pageId": "07p5g000001EFGH",
+        "url": null
+      }
+    ],
+    "childRelationships": [
+      {
+        "cascadeDelete": true,
+        "childSObject": "TaskWhoRelation",
+        "deprecatedAndHidden": false,
+        "field": "TaskId",
+        "junctionIdListNames": [],
+        "junctionReferenceTo": [],
+        "relationshipName": "TaskWhoRelations",
+        "restrictedDelete": false
+      },
+      {
+        "cascadeDelete": false,
+        "childSObject": "Attachment",
+        "deprecatedAndHidden": false,
+        "field": "ParentId",
+        "junctionIdListNames": [],
+        "junctionReferenceTo": [],
+        "relationshipName": "Attachments",
+        "restrictedDelete": false
+      },
+      {
+        "cascadeDelete": true,
+        "childSObject": "ContentDocumentLink",
+        "deprecatedAndHidden": false,
+        "field": "LinkedEntityId",
+        "junctionIdListNames": [],
+        "junctionReferenceTo": [],
+        "relationshipName": "ContentDocumentLinks",
+        "restrictedDelete": false
+      }
+    ],
+    "compactLayoutable": true,
+    "createable": true,
+    "custom": false,
+    "customSetting": false,
+    "dataTranslationEnabled": false,
+    "deepCloneable": false,
+    "defaultImplementation": null,
+    "deletable": true,
+    "deprecatedAndHidden": false,
+    "extendedBy": null,
+    "extendsInterfaces": null,
+    "feedEnabled": true,
+    "fields": [
+      {
+        "name": "Id",
+        "label": "Task ID",
+        "type": "id",
+        "soapType": "tns:ID",
+        "length": 18,
+        "byteLength": 18,
+        "nillable": false,
+        "permissionable": true,
+        "createable": false,
+        "updateable": false,
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "custom": false,
+        "calculated": false,
+        "idLookup": true,
+        "defaultedOnCreate": true,
+        "digits": 0,
+        "nameField": false,
+        "precision": 0,
+        "scale": 0,
+        "unique": false
+      },
+      {
+        "name": "Subject",
+        "label": "Subject",
+        "type": "string",
+        "soapType": "xsd:string",
+        "length": 255,
+        "byteLength": 765,
+        "nillable": true,
+        "permissionable": true,
+        "createable": true,
+        "updateable": true,
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "custom": false,
+        "calculated": false,
+        "idLookup": false,
+        "defaultedOnCreate": false,
+        "inlineHelpText": "A brief summary of the to-do item.",
+        "digits": 0,
+        "nameField": false,
+        "unique": false
+      },
+      {
+        "name": "ActivityDate",
+        "label": "Due Date",
+        "type": "date",
+        "soapType": "xsd:date",
+        "length": 0,
+        "byteLength": 0,
+        "nillable": true,
+        "permissionable": true,
+        "createable": true,
+        "updateable": true,
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "custom": false,
+        "calculated": false,
+        "idLookup": false,
+        "defaultedOnCreate": false,
+        "digits": 0,
+        "nameField": false,
+        "unique": false
+      },
+      {
+        "name": "Status",
+        "label": "Status",
+        "type": "picklist",
+        "soapType": "xsd:string",
+        "length": 255,
+        "byteLength": 765,
+        "nillable": false,
+        "permissionable": true,
+        "createable": true,
+        "updateable": true,
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "custom": false,
+        "calculated": false,
+        "idLookup": false,
+        "defaultedOnCreate": true,
+        "restrictedPicklist": false,
+        "dependentPicklist": false,
+        "digits": 0,
+        "nameField": false,
+        "unique": false,
+        "picklistValues": [
+          {
+            "active": true,
+            "defaultValue": true,
+            "label": "Not Started",
+            "value": "Not Started",
+            "validFor": null
+          },
+          {
+            "active": true,
+            "defaultValue": false,
+            "label": "In Progress",
+            "value": "In Progress",
+            "validFor": null
+          },
+          {
+            "active": true,
+            "defaultValue": false,
+            "label": "Completed",
+            "value": "Completed",
+            "validFor": null
+          },
+          {
+            "active": true,
+            "defaultValue": false,
+            "label": "Waiting",
+            "value": "Waiting",
+            "validFor": null
+          },
+          {
+            "active": true,
+            "defaultValue": false,
+            "label": "Deferred",
+            "value": "Deferred",
+            "validFor": null
+          },
+          {
+            "active": true,
+            "defaultValue": false,
+            "label": "Open",
+            "value": "Open",
+            "validFor": null
+          },
+          {
+            "active": true,
+            "defaultValue": false,
+            "label": "Closed",
+            "value": "Closed",
+            "validFor": null
+          }
+        ]
+      },
+      {
+        "name": "Priority",
+        "label": "Priority",
+        "type": "picklist",
+        "soapType": "xsd:string",
+        "length": 255,
+        "byteLength": 765,
+        "nillable": false,
+        "permissionable": true,
+        "createable": true,
+        "updateable": true,
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "custom": false,
+        "calculated": false,
+        "idLookup": false,
+        "defaultedOnCreate": true,
+        "restrictedPicklist": false,
+        "dependentPicklist": false,
+        "digits": 0,
+        "nameField": false,
+        "unique": false,
+        "picklistValues": [
+          {
+            "active": true,
+            "defaultValue": false,
+            "label": "High",
+            "value": "High",
+            "validFor": null
+          },
+          {
+            "active": true,
+            "defaultValue": true,
+            "label": "Normal",
+            "value": "Normal",
+            "validFor": null
+          },
+          {
+            "active": true,
+            "defaultValue": false,
+            "label": "Low",
+            "value": "Low",
+            "validFor": null
+          }
+        ]
+      },
+      {
+        "name": "IsClosed",
+        "label": "Closed",
+        "type": "boolean",
+        "soapType": "xsd:boolean",
+        "length": 0,
+        "byteLength": 0,
+        "nillable": false,
+        "permissionable": true,
+        "createable": false,
+        "updateable": false,
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "custom": false,
+        "calculated": true,
+        "idLookup": false,
+        "defaultedOnCreate": true,
+        "digits": 0,
+        "nameField": false,
+        "unique": false
+      },
+      {
+        "name": "WhoId",
+        "label": "Name ID",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "length": 18,
+        "byteLength": 18,
+        "nillable": true,
+        "permissionable": true,
+        "createable": true,
+        "updateable": true,
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "custom": false,
+        "calculated": false,
+        "idLookup": false,
+        "defaultedOnCreate": false,
+        "polymorphicForeignKey": true,
+        "referenceTo": [
+          "Contact",
+          "Lead"
+        ],
+        "relationshipName": "Who",
+        "precision": 0,
+        "scale": 0,
+        "unique": false
+      },
+      {
+        "name": "WhatId",
+        "label": "Related To ID",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "length": 18,
+        "byteLength": 18,
+        "nillable": true,
+        "permissionable": true,
+        "createable": true,
+        "updateable": true,
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "custom": false,
+        "calculated": false,
+        "idLookup": false,
+        "defaultedOnCreate": false,
+        "polymorphicForeignKey": true,
+        "referenceTo": [
+          "Account",
+          "Opportunity",
+          "Campaign",
+          "Case",
+          "Contract"
+        ],
+        "relationshipName": "What",
+        "precision": 0,
+        "scale": 0,
+        "unique": false
+      },
+      {
+        "name": "OwnerId",
+        "label": "Assigned To ID",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "length": 18,
+        "byteLength": 18,
+        "nillable": false,
+        "permissionable": true,
+        "createable": true,
+        "updateable": true,
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "custom": false,
+        "calculated": false,
+        "idLookup": false,
+        "defaultedOnCreate": true,
+        "referenceTo": [
+          "User",
+          "Group"
+        ],
+        "relationshipName": "Owner",
+        "precision": 0,
+        "scale": 0,
+        "unique": false
+      },
+      {
+        "name": "Description",
+        "label": "Comments",
+        "type": "textarea",
+        "soapType": "xsd:string",
+        "length": 32000,
+        "byteLength": 32000,
+        "nillable": true,
+        "permissionable": true,
+        "createable": true,
+        "updateable": true,
+        "filterable": false,
+        "groupable": false,
+        "sortable": false,
+        "custom": false,
+        "calculated": false,
+        "idLookup": false,
+        "defaultedOnCreate": false,
+        "precision": 0,
+        "scale": 0,
+        "unique": false
+      },
+      {
+        "name": "SystemModstamp",
+        "label": "System Modstamp",
+        "type": "datetime",
+        "soapType": "xsd:dateTime",
+        "length": 0,
+        "byteLength": 0,
+        "nillable": false,
+        "permissionable": true,
+        "createable": false,
+        "updateable": false,
+        "filterable": true,
+        "groupable": false,
+        "sortable": true,
+        "custom": false,
+        "calculated": true,
+        "idLookup": false,
+        "defaultedOnCreate": true,
+        "precision": 0,
+        "scale": 0,
+        "unique": false
+      }
+    ],
+    "implementedBy": null,
+    "implementsInterfaces": null,
+    "isInterface": false,
+    "keyPrefix": "00T",
+    "label": "Task",
+    "labelPlural": "Tasks",
+    "layoutable": true,
+    "mergeable": false,
+    "mruEnabled": true,
+    "name": "Task",
+    "namedLayoutInfos": [
+      {
+        "name": "Default"
+      }
+    ],
+    "networkScopeFieldName": null,
+    "queryable": true,
+    "recordTypeInfos": [
+      {
+        "available": true,
+        "defaultRecordTypeMapping": true,
+        "master": true,
+        "name": "Master",
+        "developerName": "Master",
+        "recordTypeId": "012000000000000AAA",
+        "urls": {
+          "layout": "/services/data/v58.0/sobjects/Task/describe/layouts/012000000000000AAA"
+        }
+      },
+      {
+        "available": true,
+        "defaultRecordTypeMapping": false,
+        "master": false,
+        "name": "Sales Follow-up",
+        "developerName": "Sales_Follow_up",
+        "recordTypeId": "0125g000001AbCdEfG",
+        "urls": {
+          "layout": "/services/data/v58.0/sobjects/Task/describe/layouts/0125g000001AbCdEfG"
+        }
+      }
+    ],
+    "replicateable": true,
+    "retrieveable": true,
+    "searchable": true,
+    "searchLayoutable": true,
+    "supportedScopes": [
+      {
+        "label": "My tasks",
+        "name": "mine"
+      },
+      {
+        "label": "My team's tasks",
+        "name": "team"
+      }
+    ],
+    "triggerable": true,
+    "undeletable": true,
+    "updateable": true,
+    "urlDetail": "https://yourInstance.salespower.com/{ID}",
+    "urlEdit": "https://yourInstance.salespower.com/{ID}/e",
+    "urlNew": "https://yourInstance.salespower.com/00T/e"
+  },
+  "EventSObject": {
+    "actionOverrides": [
+      {
+        "formFactor": "Large",
+        "isAvailableInTouch": true,
+        "name": "View",
+        "pageId": "000000000000000AAA",
+        "url": null
+      },
+      {
+        "formFactor": "Large",
+        "isAvailableInTouch": true,
+        "name": "Edit",
+        "pageId": "000000000000000BBB",
+        "url": null
+      },
+      {
+        "formFactor": "Small",
+        "isAvailableInTouch": true,
+        "name": "View",
+        "pageId": "000000000000000CCC",
+        "url": null
+      }
+    ],
+    "activateable": false,
+    "associateEntityType": null,
+    "associateParentEntity": null,
+    "childRelationships": [
+      {
+        "cascadeDelete": true,
+        "childSObject": "EventWhoRelation",
+        "deprecatedAndHidden": false,
+        "field": "EventId",
+        "junctionIdListNames": [],
+        "junctionReferenceTo": [],
+        "relationshipName": "EventWhoRelations",
+        "restrictedDelete": false
+      },
+      {
+        "cascadeDelete": false,
+        "childSObject": "Attachment",
+        "deprecatedAndHidden": false,
+        "field": "ParentId",
+        "junctionIdListNames": [],
+        "junctionReferenceTo": [],
+        "relationshipName": "Attachments",
+        "restrictedDelete": false
+      },
+      {
+        "cascadeDelete": true,
+        "childSObject": "ContentDocumentLink",
+        "deprecatedAndHidden": false,
+        "field": "LinkedEntityId",
+        "junctionIdListNames": [],
+        "junctionReferenceTo": [],
+        "relationshipName": "ContentDocumentLinks",
+        "restrictedDelete": false
+      }
+    ],
+    "compactLayoutable": true,
+    "createable": true,
+    "custom": false,
+    "customSetting": false,
+    "dataTranslationEnabled": false,
+    "deepCloneable": false,
+    "defaultImplementation": null,
+    "deletable": true,
+    "deprecatedAndHidden": false,
+    "extendedBy": null,
+    "extendsInterfaces": null,
+    "feedEnabled": true,
+    "fields": [
+      {
+        "name": "Id",
+        "label": "Event ID",
+        "type": "id",
+        "soapType": "tns:ID",
+        "length": 18,
+        "byteLength": 18,
+        "digits": 0,
+        "precision": 0,
+        "scale": 0,
+        "nillable": false,
+        "permissionable": true,
+        "createable": false,
+        "updateable": false,
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "custom": false,
+        "calculated": false,
+        "idLookup": true,
+        "unique": false,
+        "caseSensitive": true,
+        "defaultedOnCreate": true,
+        "restrictedPicklist": false,
+        "dependentPicklist": false
+      },
+      {
+        "name": "Subject",
+        "label": "Subject",
+        "type": "string",
+        "soapType": "xsd:string",
+        "length": 255,
+        "byteLength": 765,
+        "digits": 0,
+        "precision": 0,
+        "scale": 0,
+        "nillable": true,
+        "permissionable": true,
+        "createable": true,
+        "updateable": true,
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "custom": false,
+        "calculated": false,
+        "idLookup": false,
+        "unique": false,
+        "caseSensitive": false,
+        "defaultedOnCreate": false,
+        "restrictedPicklist": false,
+        "dependentPicklist": false,
+        "inlineHelpText": "A brief summary of the event."
+      },
+      {
+        "name": "StartDateTime",
+        "label": "Start",
+        "type": "datetime",
+        "soapType": "xsd:dateTime",
+        "length": 0,
+        "byteLength": 0,
+        "digits": 0,
+        "precision": 0,
+        "scale": 0,
+        "nillable": false,
+        "permissionable": true,
+        "createable": true,
+        "updateable": true,
+        "filterable": true,
+        "groupable": false,
+        "sortable": true,
+        "custom": false,
+        "calculated": false,
+        "idLookup": false,
+        "unique": false,
+        "caseSensitive": false,
+        "defaultedOnCreate": false,
+        "restrictedPicklist": false,
+        "dependentPicklist": false
+      },
+      {
+        "name": "EndDateTime",
+        "label": "End",
+        "type": "datetime",
+        "soapType": "xsd:dateTime",
+        "length": 0,
+        "byteLength": 0,
+        "digits": 0,
+        "precision": 0,
+        "scale": 0,
+        "nillable": false,
+        "permissionable": true,
+        "createable": true,
+        "updateable": true,
+        "filterable": true,
+        "groupable": false,
+        "sortable": true,
+        "custom": false,
+        "calculated": false,
+        "idLookup": false,
+        "unique": false,
+        "caseSensitive": false,
+        "defaultedOnCreate": false,
+        "restrictedPicklist": false,
+        "dependentPicklist": false
+      },
+      {
+        "name": "IsAllDayEvent",
+        "label": "All-Day Event",
+        "type": "boolean",
+        "soapType": "xsd:boolean",
+        "length": 0,
+        "byteLength": 0,
+        "digits": 0,
+        "precision": 0,
+        "scale": 0,
+        "nillable": false,
+        "permissionable": true,
+        "createable": true,
+        "updateable": true,
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "custom": false,
+        "calculated": false,
+        "idLookup": false,
+        "unique": false,
+        "caseSensitive": false,
+        "defaultedOnCreate": true,
+        "defaultValue": false,
+        "restrictedPicklist": false,
+        "dependentPicklist": false
+      },
+      {
+        "name": "WhoId",
+        "label": "Name ID",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "length": 18,
+        "byteLength": 18,
+        "digits": 0,
+        "precision": 0,
+        "scale": 0,
+        "nillable": true,
+        "permissionable": true,
+        "createable": true,
+        "updateable": true,
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "custom": false,
+        "calculated": false,
+        "idLookup": false,
+        "unique": false,
+        "caseSensitive": false,
+        "defaultedOnCreate": false,
+        "restrictedPicklist": false,
+        "dependentPicklist": false,
+        "polymorphicForeignKey": true,
+        "referenceTo": [
+          "Contact",
+          "Lead"
+        ],
+        "relationshipName": "Who"
+      },
+      {
+        "name": "WhatId",
+        "label": "Related To ID",
+        "type": "reference",
+        "soapType": "tns:ID",
+        "length": 18,
+        "byteLength": 18,
+        "digits": 0,
+        "precision": 0,
+        "scale": 0,
+        "nillable": true,
+        "permissionable": true,
+        "createable": true,
+        "updateable": true,
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "custom": false,
+        "calculated": false,
+        "idLookup": false,
+        "unique": false,
+        "caseSensitive": false,
+        "defaultedOnCreate": false,
+        "restrictedPicklist": false,
+        "dependentPicklist": false,
+        "polymorphicForeignKey": true,
+        "referenceTo": [
+          "Account",
+          "Opportunity",
+          "Campaign",
+          "Case",
+          "Contract"
+        ],
+        "relationshipName": "What"
+      },
+      {
+        "name": "Type",
+        "label": "Type",
+        "type": "picklist",
+        "soapType": "xsd:string",
+        "length": 40,
+        "byteLength": 120,
+        "digits": 0,
+        "precision": 0,
+        "scale": 0,
+        "nillable": true,
+        "permissionable": true,
+        "createable": true,
+        "updateable": true,
+        "filterable": true,
+        "groupable": true,
+        "sortable": true,
+        "custom": true,
+        "calculated": false,
+        "idLookup": false,
+        "unique": false,
+        "caseSensitive": false,
+        "defaultedOnCreate": false,
+        "restrictedPicklist": true,
+        "dependentPicklist": false,
+        "picklistValues": [
+          {
+            "active": true,
+            "defaultValue": false,
+            "label": "Meeting",
+            "value": "Meeting",
+            "validFor": null
+          },
+          {
+            "active": true,
+            "defaultValue": true,
+            "label": "Call",
+            "value": "Call",
+            "validFor": null
+          },
+          {
+            "active": true,
+            "defaultValue": false,
+            "label": "Email",
+            "value": "Email",
+            "validFor": null
+          },
+          {
+            "active": false,
+            "defaultValue": false,
+            "label": "Other (Legacy)",
+            "value": "Other",
+            "validFor": null
+          }
+        ]
+      },
+      {
+        "name": "SystemModstamp",
+        "label": "System Modstamp",
+        "type": "datetime",
+        "soapType": "xsd:dateTime",
+        "length": 0,
+        "byteLength": 0,
+        "digits": 0,
+        "precision": 0,
+        "scale": 0,
+        "nillable": false,
+        "permissionable": true,
+        "createable": false,
+        "updateable": false,
+        "filterable": true,
+        "groupable": false,
+        "sortable": true,
+        "custom": false,
+        "calculated": true,
+        "idLookup": false,
+        "unique": false,
+        "caseSensitive": false,
+        "defaultedOnCreate": true,
+        "restrictedPicklist": false,
+        "dependentPicklist": false
+      }
+    ],
+    "implementedBy": null,
+    "implementsInterfaces": null,
+    "isInterface": false,
+    "keyPrefix": "00U",
+    "label": "Event",
+    "labelPlural": "Events",
+    "layoutable": true,
+    "mergeable": false,
+    "mruEnabled": true,
+    "name": "Event",
+    "namedLayoutInfos": [],
+    "networkScopeFieldName": null,
+    "queryable": true,
+    "recordTypeInfos": [
+      {
+        "available": true,
+        "defaultRecordTypeMapping": true,
+        "master": true,
+        "name": "Master",
+        "developerName": "Master",
+        "recordTypeId": "012000000000000AAA",
+        "urls": {
+          "layout": "/services/data/v58.0/sobjects/Event/describe/layouts/012000000000000AAA"
+        }
+      },
+      {
+        "available": true,
+        "defaultRecordTypeMapping": false,
+        "master": false,
+        "name": "Client Meeting",
+        "developerName": "Client_Meeting",
+        "recordTypeId": "0125g000001AbCdEfG",
+        "urls": {
+          "layout": "/services/data/v58.0/sobjects/Event/describe/layouts/0125g000001AbCdEfG"
+        }
+      }
+    ],
+    "replicateable": true,
+    "retrieveable": true,
+    "searchable": true,
+    "searchLayoutable": true,
+    "supportedScopes": [
+      {
+        "label": "My events",
+        "name": "mine"
+      },
+      {
+        "label": "My team's events",
+        "name": "team"
+      }
+    ],
+    "triggerable": true,
+    "undeletable": true,
+    "updateable": true,
+    "urlDetail": "https://yourInstance.salespower.com/{ID}",
+    "urlEdit": "https://yourInstance.salespower.com/{ID}/e",
+    "urlNew": "https://yourInstance.salespower.com/00U/e"
+  },
+  "DeletedEvents": {
+    "00U7n3o4p5q6r7s8t9": {
+      "Id": "00U7n3o4p5q6r7s8t9",
+      "Name": "Cancelled Client Meeting",
+      "Subject": "Cancelled Client Meeting",
+      "Location": "Conference Room 3",
+      "StartDateTime": "2024-03-10T09:00:00Z",
+      "EndDateTime": "2024-03-10T10:00:00Z",
+      "Description": "Meeting that was cancelled and later deleted",
+      "CreatedDate": "2024-03-05T08:00:00Z",
+      "IsDeleted": true,
+      "SystemModstamp": "2024-03-10T10:30:00Z",
+      "IsAllDayEvent": false,
+      "deletedDate": "2024-03-10T10:30:00Z"
+    },
+    "00U8u0v1w2x3y4z5a6": {
+      "Id": "00U8u0v1w2x3y4z5a6",
+      "Name": "Old Team Standup",
+      "Subject": "Old Team Standup",
+      "Location": "Virtual",
+      "StartDateTime": "2024-03-08T09:00:00Z",
+      "EndDateTime": "2024-03-08T09:30:00Z",
+      "Description": "Standup meeting that was deleted",
+      "CreatedDate": "2024-03-01T08:00:00Z",
+      "IsDeleted": true,
+      "SystemModstamp": "2024-03-08T09:30:00Z",
+      "IsAllDayEvent": false,
+      "deletedDate": "2024-03-08T09:30:00Z"
+    }
+  }
+}

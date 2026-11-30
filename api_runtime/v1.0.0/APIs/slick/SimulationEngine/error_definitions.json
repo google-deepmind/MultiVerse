@@ -1,0 +1,1136 @@
+{
+    "slick.Reactions.get": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while retrieving reactions"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The reaction retrieval request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of reaction requests allowed. Please try again later"
+        }
+    ],
+    "slick.Reactions.add": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while adding reaction"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The reaction addition request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of reaction additions allowed. Please try again later"
+        }
+    ],
+    "slick.Files.upload_file": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while uploading file"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick file service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The file upload request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 403: Storage limit exceeded - Your workspace has exceeded its file storage limit. Please contact your workspace administrator"
+        }
+    ],
+    "slick.Files.get_file_info": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while retrieving file information"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick file service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The file information request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of file info requests allowed. Please try again later"
+        }
+    ],
+    "slick.Conversations.create_channel": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while creating channel"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick conversations service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The channel creation request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 403: Channel limit exceeded - Your workspace has reached its maximum number of channels. Please contact your workspace administrator"
+        }
+    ],
+    "slick.Chat.postMessage": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while posting message"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick chat service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The message posting request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of messages allowed. Please try again later"
+        }
+    ],
+    "slick.Users.list": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while retrieving user list"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick users service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The user list request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of user list requests allowed. Please try again later"
+        }
+    ],
+    "slick.Search.search_messages": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while searching messages"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick search service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The message search request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of search requests allowed. Please try again later"
+        }
+    ],
+    "slick.Reminders.add": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while creating reminder"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick reminders service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The reminder creation request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 403: Reminder limit exceeded - You have reached your maximum number of active reminders"
+        }
+    ],
+    "slick.Usergroups.create": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while creating usergroup"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick usergroups service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The usergroup creation request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 403: Usergroup limit exceeded - Your workspace has reached its maximum number of usergroups"
+        }
+    ],
+    "slick.Reactions.list": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while listing reactions"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The reaction listing request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of reaction list requests allowed. Please try again later"
+        }
+    ],
+    "slick.Reactions.remove": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while removing reaction"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The reaction removal request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of reaction removals allowed. Please try again later"
+        }
+    ],
+    "slick.Files.share_file": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while sharing file"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick file service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The file sharing request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of file sharing operations allowed. Please try again later"
+        }
+    ],
+    "slick.Files.add_remote_file": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while adding remote file"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick file service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The remote file addition request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 403: Remote file limit exceeded - Your workspace has reached its maximum number of remote files"
+        }
+    ],
+    "slick.Files.delete_file": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while deleting file"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick file service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The file deletion request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of file deletions allowed. Please try again later"
+        }
+    ],
+    "slick.Files.finish_external_upload": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while finalizing external upload"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick file service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The external upload finalization request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of external uploads allowed. Please try again later"
+        }
+    ],
+    "slick.Files.list_files": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while listing files"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick file service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The file listing request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of file list requests allowed. Please try again later"
+        }
+    ],
+    "slick.Files.remove_remote_file": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while removing remote file"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick file service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The remote file removal request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of remote file removals allowed. Please try again later"
+        }
+    ],
+    "slick.Files.get_external_upload_url": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while generating external upload URL"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick file service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The external upload URL request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of external upload URL requests allowed. Please try again later"
+        }
+    ],
+    "slick.Conversations.leave": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while leaving conversation"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick conversations service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The conversation leave request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of conversation operations allowed. Please try again later"
+        }
+    ],
+    "slick.Conversations.invite": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while inviting to conversation"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick conversations service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The conversation invite request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of conversation invites allowed. Please try again later"
+        }
+    ],
+    "slick.Conversations.archive": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while archiving conversation"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick conversations service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The conversation archive request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of conversation archives allowed. Please try again later"
+        }
+    ],
+    "slick.Conversations.join": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while joining conversation"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick conversations service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The conversation join request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of conversation joins allowed. Please try again later"
+        }
+    ],
+    "slick.Conversations.kick": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while removing user from conversation"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick conversations service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The conversation kick request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of conversation kicks allowed. Please try again later"
+        }
+    ],
+    "slick.Conversations.mark_read": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while marking conversation as read"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick conversations service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The conversation mark read request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of conversation read operations allowed. Please try again later"
+        }
+    ],
+    "slick.Conversations.history": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while retrieving conversation history"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick conversations service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The conversation history request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of conversation history requests allowed. Please try again later"
+        }
+    ],
+    "slick.Conversations.open_conversation": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while opening conversation"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick conversations service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The conversation open request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of conversation opens allowed. Please try again later"
+        }
+    ],
+    "slick.Conversations.list_channels": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while listing channels"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick conversations service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The channel listing request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of channel list requests allowed. Please try again later"
+        }
+    ],
+    "slick.Conversations.close": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while closing conversation"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick conversations service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The conversation close request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of conversation closes allowed. Please try again later"
+        }
+    ],
+    "slick.Conversations.rename": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while renaming conversation"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick conversations service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The conversation rename request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of conversation renames allowed. Please try again later"
+        }
+    ],
+    "slick.Conversations.members": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while retrieving conversation members"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick conversations service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The conversation members request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of conversation member requests allowed. Please try again later"
+        }
+    ],
+    "slick.Conversations.setPurpose": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while setting conversation purpose"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick conversations service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The conversation purpose setting request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of conversation purpose updates allowed. Please try again later"
+        }
+    ],
+    "slick.Conversations.setConversationTopic": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while setting conversation topic"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick conversations service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The conversation topic setting request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of conversation topic updates allowed. Please try again later"
+        }
+    ],
+    "slick.Conversations.replies": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while retrieving conversation replies"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick conversations service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The conversation replies request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of conversation reply requests allowed. Please try again later"
+        }
+    ],
+    "slick.Chat.meMessage": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while posting me message"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick chat service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The me message posting request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of me messages allowed. Please try again later"
+        }
+    ],
+    "slick.Chat.delete": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while deleting message"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick chat service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The message deletion request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of message deletions allowed. Please try again later"
+        }
+    ],
+    "slick.Chat.deleteScheduledMessage": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while deleting scheduled message"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick chat service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The scheduled message deletion request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of scheduled message deletions allowed. Please try again later"
+        }
+    ],
+    "slick.Chat.post_ephemeral_message": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while posting ephemeral message"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick chat service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The ephemeral message posting request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of ephemeral messages allowed. Please try again later"
+        }
+    ],
+    "slick.Chat.list_scheduled_Messages": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while listing scheduled messages"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick chat service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The scheduled message listing request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of scheduled message list requests allowed. Please try again later"
+        }
+    ],
+    "slick.Chat.scheduleMessage": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while scheduling message"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick chat service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The message scheduling request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of scheduled messages allowed. Please try again later"
+        }
+    ],
+    "slick.Chat.update": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while updating message"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick chat service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The message update request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of message updates allowed. Please try again later"
+        }
+    ],
+    "slick.Search.search_files": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while searching files"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick search service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The file search request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of file searches allowed. Please try again later"
+        }
+    ],
+    "slick.Search.search_all": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while performing global search"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick search service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The global search request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of global searches allowed. Please try again later"
+        }
+    ],
+    "slick.Users.conversations": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while retrieving user conversations"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick users service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The user conversations request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of user conversation requests allowed. Please try again later"
+        }
+    ],
+    "slick.Users.setPresence": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while setting user presence"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick users service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The presence setting request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of presence updates allowed. Please try again later"
+        }
+    ],
+    "slick.Users.setPhoto": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while setting user photo"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick users service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The photo setting request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of photo updates allowed. Please try again later"
+        }
+    ],
+    "slick.Users.deletePhoto": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while deleting user photo"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick users service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The photo deletion request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of photo deletions allowed. Please try again later"
+        }
+    ],
+    "slick.Users.info": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while retrieving user info"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick users service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The user info request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of user info requests allowed. Please try again later"
+        }
+    ],
+    "slick.Users.getPresence": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while retrieving user presence"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick users service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The presence retrieval request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of presence requests allowed. Please try again later"
+        }
+    ],
+    "slick.Users.set_user_profile": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while updating user profile"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick users service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The profile update request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of profile updates allowed. Please try again later"
+        }
+    ],
+    "slick.Users.identity": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while retrieving user identity"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick users service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The identity retrieval request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of identity requests allowed. Please try again later"
+        }
+    ],
+    "slick.Users.lookupByEmail": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while looking up user by email"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick users service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The email lookup request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of email lookups allowed. Please try again later"
+        }
+    ],
+    "slick.Usergroups.list": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while listing usergroups"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick usergroups service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The usergroup listing request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of usergroup list requests allowed. Please try again later"
+        }
+    ],
+    "slick.Usergroups.update": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while updating usergroup"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick usergroups service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The usergroup update request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of usergroup updates allowed. Please try again later"
+        }
+    ],
+    "slick.Usergroups.disable": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while disabling usergroup"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick usergroups service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The usergroup disable request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of usergroup operations allowed. Please try again later"
+        }
+    ],
+    "slick.Usergroups.enable": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while enabling usergroup"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick usergroups service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The usergroup enable request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of usergroup operations allowed. Please try again later"
+        }
+    ],
+    "slick.UsergroupUsers.update": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while updating usergroup users"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick usergroup users service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The usergroup users update request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of usergroup user updates allowed. Please try again later"
+        }
+    ],
+    "slick.UsergroupUsers.list": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while listing usergroup users"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick usergroup users service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The usergroup users list request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of usergroup user list requests allowed. Please try again later"
+        }
+    ],
+    "slick.Reminders.delete": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while deleting reminder"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick reminders service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The reminder deletion request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of reminder deletions allowed. Please try again later"
+        }
+    ],
+    "slick.Reminders.info": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while retrieving reminder info"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick reminders service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The reminder info request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of reminder info requests allowed. Please try again later"
+        }
+    ],
+    "slick.Reminders.complete": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while completing reminder"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick reminders service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The reminder completion request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of reminder completions allowed. Please try again later"
+        }
+    ],
+    "slick.Reminders.list_reminders": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while listing reminders"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick reminders service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The reminder listing request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of reminder list requests allowed. Please try again later"
+        }
+    ],
+    "slick.AdminUsers.invite": [
+        {
+            "exception": "RuntimeError",
+            "message": "Error 500: Internal server error - Slick service encountered an unexpected error while inviting admin user"
+        },
+        {
+            "exception": "ConnectionError",
+            "message": "Error 503: Service unavailable - The Slick admin users service is temporarily unavailable. Please try again later"
+        },
+        {
+            "exception": "TimeoutError",
+            "message": "Error 408: Request timeout - The admin user invite request timed out. Please try again"
+        },
+        {
+            "exception": "ResourceWarning",
+            "message": "Error 429: Rate limit exceeded - You have exceeded the maximum number of admin user invites allowed. Please try again later"
+        }
+    ]
+} 

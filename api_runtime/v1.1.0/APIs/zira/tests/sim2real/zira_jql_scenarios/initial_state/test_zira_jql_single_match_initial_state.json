@@ -1,0 +1,1869 @@
+{
+  "user_permissions": {
+    "712020:f420f903-a366-47ef-b6bf-5e36c058fa42": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:6cd21abf-01db-4ae7-bf4c-b2c6a74f058a": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:23249374-b527-4222-929f-3728ae126a6e": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:4f17a74b-a25a-4a8c-9c8b-6cb7d7603a42": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:3c0b60a3-d2b1-4eb8-9d81-ec5cb21ef59c": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:6f838e3f-80c9-4ffb-bfba-b427b48b9d0a": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:992f4edd-2d5c-4f71-9879-6e261e963c1e": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:8e9573da-e5c7-4eb9-80fa-c3902fa85a0a": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:1ce3f55d-826f-473a-96e1-a51e7954bc1f": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:556b0871-0f9a-4783-9de6-63de65285e1e": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:d65a9320-a3a8-4483-992a-517b80d0ae57": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:55f9b4ef-2d7d-4c6c-ae60-6bba5ba0212f": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:eda107f9-0c29-4fce-8c2e-b62973d86d74": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:ca304631-095f-4d51-83a0-5fe6607396a9": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:b4bf487e-e396-48f8-b97d-2b795664513c": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:ad07b9d8-7530-4c86-a907-91cccd9710ef": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:6e7442cf-68a9-46b9-9a31-6798c0d026e1": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:8772296a-9b89-49ec-91e3-a355d39d8310": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:e5533ec1-db3d-441e-b846-18d8c23075d8": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:0a6423d5-0cb8-4ea4-be06-8f7444b2a7ac": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:a64f7b69-3bd7-4044-9314-823f5bca8800": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:9aaac735-a093-4934-9f4f-8b2d11905019": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:6134a30d-0642-4318-a9df-8f377ddfd543": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:0bcc5d5a-028b-40c0-bc43-11773e7635e0": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:6d154f53-2076-4d19-bb01-f2bd610a6412": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:24e9cd1c-b8c5-438d-a36b-7b7c8e40ac2a": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:ddb5afdd-65df-4138-859e-379e2ee21191": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:c832269d-9aa6-4aa4-ac9a-5e67f4dbfbd2": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:9991576d-88c4-4b5d-ac77-44c9180812a7": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:8f621480-62d4-4309-a715-60154cac14d9": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:c0328c2a-7657-4a81-a84d-334012910d6f": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:8d939556-48e8-4186-a892-bd3d4cb77cf8": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:d2b9d47b-59d8-4e9d-8bdf-ffdf44b6bb39": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:b38b119e-6340-4474-8b02-eb6e413ddedf": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:2af26337-c7c4-4c90-a2f8-49e92397b603": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:f9a38831-d0aa-4656-940c-706456c8ef94": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:7fa94203-fa6c-470b-b331-aa2acc41560c": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:210b6534-ef4e-4ba7-aedd-314abe56105b": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:7e159d9f-363c-4045-981c-524ffbcb03e0": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:4d18d36c-7f7c-42c1-9fa1-df95c32d6063": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:27466ec6-173f-41b6-ab4b-abc9f246d4b5": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:9bc1c3db-df87-437b-a02c-092ac9f7911d": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:004501a5-bbe7-42e0-951a-4c4a55937118": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:9c882c4f-ff6e-4b92-a278-c448f92b7846": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:eae4c5b9-98a7-41cd-8b39-99a88c95c68d": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:20ac3569-178d-453f-866d-32360b2228ae": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:16f16d9f-6c1a-464e-8ede-6711b89eef3a": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:c450db65-f2be-4f73-af35-0f0683d44c4a": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:45322710-d4a0-4589-b81a-b90b4e765e26": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    },
+    "712020:1a4d12e7-5b4e-4732-a718-6a6eba2bf00e": {
+      "BROWSE_PROJECTS": true,
+      "CREATE_ISSUE": true,
+      "EDIT_ISSUE": true
+    }
+  },
+  "users": {
+    "712020:f420f903-a366-47ef-b6bf-5e36c058fa42": {
+      "name": "zara_sun",
+      "key": "712020:f420f903-a366-47ef-b6bf-5e36c058fa42",
+      "active": true,
+      "emailAddress": "zarasun@testmail.example",
+      "displayName": "Zara Sun",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:6cd21abf-01db-4ae7-bf4c-b2c6a74f058a": {
+      "name": "automation_for_change_management",
+      "key": "712020:6cd21abf-01db-4ae7-bf4c-b2c6a74f058a",
+      "active": true,
+      "emailAddress": "automation_for_change_management@example.com",
+      "displayName": "Automation for Change Management",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:23249374-b527-4222-929f-3728ae126a6e": {
+      "name": "automation_for_incident_management",
+      "key": "712020:23249374-b527-4222-929f-3728ae126a6e",
+      "active": true,
+      "emailAddress": "automation_for_incident_management@example.com",
+      "displayName": "Automation for Incident Management",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:4f17a74b-a25a-4a8c-9c8b-6cb7d7603a42": {
+      "name": "ai_learning_coach",
+      "key": "712020:4f17a74b-a25a-4a8c-9c8b-6cb7d7603a42",
+      "active": true,
+      "emailAddress": "ai_learning_coach@example.com",
+      "displayName": "AI Learning Coach",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:3c0b60a3-d2b1-4eb8-9d81-ec5cb21ef59c": {
+      "name": "code_documentation_writer",
+      "key": "712020:3c0b60a3-d2b1-4eb8-9d81-ec5cb21ef59c",
+      "active": true,
+      "emailAddress": "code_documentation_writer@example.com",
+      "displayName": "Code Documentation Writer",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:6f838e3f-80c9-4ffb-bfba-b427b48b9d0a": {
+      "name": "[template]_ascii_art_generator",
+      "key": "712020:6f838e3f-80c9-4ffb-bfba-b427b48b9d0a",
+      "active": true,
+      "emailAddress": "template_ascii_art_generator@example.com",
+      "displayName": "[TEMPLATE] ASCII art generator",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:992f4edd-2d5c-4f71-9879-6e261e963c1e": {
+      "name": "basic_coding_agent",
+      "key": "712020:992f4edd-2d5c-4f71-9879-6e261e963c1e",
+      "active": true,
+      "emailAddress": "basic_coding_agent@example.com",
+      "displayName": "Basic Coding Agent",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:8e9573da-e5c7-4eb9-80fa-c3902fa85a0a": {
+      "name": "code_standardizer",
+      "key": "712020:8e9573da-e5c7-4eb9-80fa-c3902fa85a0a",
+      "active": true,
+      "emailAddress": "code_standardizer@example.com",
+      "displayName": "Code Standardizer",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:1ce3f55d-826f-473a-96e1-a51e7954bc1f": {
+      "name": "unit_test_creator",
+      "key": "712020:1ce3f55d-826f-473a-96e1-a51e7954bc1f",
+      "active": true,
+      "emailAddress": "unit_test_creator@example.com",
+      "displayName": "Unit Test Creator",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:556b0871-0f9a-4783-9de6-63de65285e1e": {
+      "name": "feature_flag_cleaner",
+      "key": "712020:556b0871-0f9a-4783-9de6-63de65285e1e",
+      "active": true,
+      "emailAddress": "feature_flag_cleaner@example.com",
+      "displayName": "Feature Flag Cleaner",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:d65a9320-a3a8-4483-992a-517b80d0ae57": {
+      "name": "blocker_checker",
+      "key": "712020:d65a9320-a3a8-4483-992a-517b80d0ae57",
+      "active": true,
+      "emailAddress": "blocker_checker@example.com",
+      "displayName": "Blocker Checker",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:55f9b4ef-2d7d-4c6c-ae60-6bba5ba0212f": {
+      "name": "brand_voice_crafter",
+      "key": "712020:55f9b4ef-2d7d-4c6c-ae60-6bba5ba0212f",
+      "active": true,
+      "emailAddress": "brand_voice_crafter@example.com",
+      "displayName": "Brand Voice Crafter",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:eda107f9-0c29-4fce-8c2e-b62973d86d74": {
+      "name": "code_accessibility_checker",
+      "key": "712020:eda107f9-0c29-4fce-8c2e-b62973d86d74",
+      "active": true,
+      "emailAddress": "code_accessibility_checker@example.com",
+      "displayName": "Code Accessibility Checker",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:ca304631-095f-4d51-83a0-5fe6607396a9": {
+      "name": "bug_report_assistant",
+      "key": "712020:ca304631-095f-4d51-83a0-5fe6607396a9",
+      "active": true,
+      "emailAddress": "bug_report_assistant@example.com",
+      "displayName": "Bug Report Assistant",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:b4bf487e-e396-48f8-b97d-2b795664513c": {
+      "name": "code_observer",
+      "key": "712020:b4bf487e-e396-48f8-b97d-2b795664513c",
+      "active": true,
+      "emailAddress": "code_observer@example.com",
+      "displayName": "Code Observer",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:ad07b9d8-7530-4c86-a907-91cccd9710ef": {
+      "name": "chatgpt_wrapper_app",
+      "key": "712020:ad07b9d8-7530-4c86-a907-91cccd9710ef",
+      "active": true,
+      "emailAddress": "chatgpt_wrapper_app@example.com",
+      "displayName": "ChatGPT Wrapper App",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:6e7442cf-68a9-46b9-9a31-6798c0d026e1": {
+      "name": "comms_crafter",
+      "key": "712020:6e7442cf-68a9-46b9-9a31-6798c0d026e1",
+      "active": true,
+      "emailAddress": "comms_crafter@example.com",
+      "displayName": "Comms Crafter",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:8772296a-9b89-49ec-91e3-a355d39d8310": {
+      "name": "support_companion",
+      "key": "712020:8772296a-9b89-49ec-91e3-a355d39d8310",
+      "active": true,
+      "emailAddress": "support_companion@example.com",
+      "displayName": "Support Companion",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:e5533ec1-db3d-441e-b846-18d8c23075d8": {
+      "name": "migration_config_changer",
+      "key": "712020:e5533ec1-db3d-441e-b846-18d8c23075d8",
+      "active": true,
+      "emailAddress": "migration_config_changer@example.com",
+      "displayName": "Migration Config Changer",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:0a6423d5-0cb8-4ea4-be06-8f7444b2a7ac": {
+      "name": "customer_insights",
+      "key": "712020:0a6423d5-0cb8-4ea4-be06-8f7444b2a7ac",
+      "active": true,
+      "emailAddress": "customer_insights@example.com",
+      "displayName": "Customer Insights",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:a64f7b69-3bd7-4044-9314-823f5bca8800": {
+      "name": "dashboard_insights",
+      "key": "712020:a64f7b69-3bd7-4044-9314-823f5bca8800",
+      "active": true,
+      "emailAddress": "dashboard_insights@example.com",
+      "displayName": "Dashboard Insights",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:9aaac735-a093-4934-9f4f-8b2d11905019": {
+      "name": "vulnerable_dependency_updater",
+      "key": "712020:9aaac735-a093-4934-9f4f-8b2d11905019",
+      "active": true,
+      "emailAddress": "vulnerable_dependency_updater@example.com",
+      "displayName": "Vulnerable Dependency Updater",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:6134a30d-0642-4318-a9df-8f377ddfd543": {
+      "name": "decision_director",
+      "key": "712020:6134a30d-0642-4318-a9df-8f377ddfd543",
+      "active": true,
+      "emailAddress": "decision_director@example.com",
+      "displayName": "Decision director",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:0bcc5d5a-028b-40c0-bc43-11773e7635e0": {
+      "name": "apex_coach",
+      "key": "712020:0bcc5d5a-028b-40c0-bc43-11773e7635e0",
+      "active": true,
+      "emailAddress": "apex_coach@example.com",
+      "displayName": "APEX Coach",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:6d154f53-2076-4d19-bb01-f2bd610a6412": {
+      "name": "global_translator",
+      "key": "712020:6d154f53-2076-4d19-bb01-f2bd610a6412",
+      "active": true,
+      "emailAddress": "global_translator@example.com",
+      "displayName": "Global Translator",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:24e9cd1c-b8c5-438d-a36b-7b7c8e40ac2a": {
+      "name": "hm_onboarding_agent",
+      "key": "712020:24e9cd1c-b8c5-438d-a36b-7b7c8e40ac2a",
+      "active": true,
+      "emailAddress": "hm_onboarding_agent@example.com",
+      "displayName": "HM Onboarding Agent",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:ddb5afdd-65df-4138-859e-379e2ee21191": {
+      "name": "issue_organizer",
+      "key": "712020:ddb5afdd-65df-4138-859e-379e2ee21191",
+      "active": true,
+      "emailAddress": "issue_organizer@example.com",
+      "displayName": "Issue Organizer",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:c832269d-9aa6-4aa4-ac9a-5e67f4dbfbd2": {
+      "name": "root_cause_analyzer",
+      "key": "712020:c832269d-9aa6-4aa4-ac9a-5e67f4dbfbd2",
+      "active": true,
+      "emailAddress": "root_cause_analyzer@example.com",
+      "displayName": "Root Cause Analyzer",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:9991576d-88c4-4b5d-ac77-44c9180812a7": {
+      "name": "zira_plans_assistant",
+      "key": "712020:9991576d-88c4-4b5d-ac77-44c9180812a7",
+      "active": true,
+      "emailAddress": "zira_plans_assistant@example.com",
+      "displayName": "Zira Plans Assistant",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:8f621480-62d4-4309-a715-60154cac14d9": {
+      "name": "project_manager_agent",
+      "key": "712020:8f621480-62d4-4309-a715-60154cac14d9",
+      "active": true,
+      "emailAddress": "project_manager_agent@example.com",
+      "displayName": "Project Manager Agent",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:c0328c2a-7657-4a81-a84d-334012910d6f": {
+      "name": "zira_theme_analyzer",
+      "key": "712020:c0328c2a-7657-4a81-a84d-334012910d6f",
+      "active": true,
+      "emailAddress": "zira_theme_analyzer@example.com",
+      "displayName": "Zira Theme Analyzer",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:8d939556-48e8-4186-a892-bd3d4cb77cf8": {
+      "name": "zira_trial_guide",
+      "key": "712020:8d939556-48e8-4186-a892-bd3d4cb77cf8",
+      "active": true,
+      "emailAddress": "zira_trial_guide@example.com",
+      "displayName": "Zira Trial Guide",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:d2b9d47b-59d8-4e9d-8bdf-ffdf44b6bb39": {
+      "name": "workflow_builder",
+      "key": "712020:d2b9d47b-59d8-4e9d-8bdf-ffdf44b6bb39",
+      "active": true,
+      "emailAddress": "workflow_builder@example.com",
+      "displayName": "Workflow builder",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:b38b119e-6340-4474-8b02-eb6e413ddedf": {
+      "name": "zira_workflow_wizard",
+      "key": "712020:b38b119e-6340-4474-8b02-eb6e413ddedf",
+      "active": true,
+      "emailAddress": "zira_workflow_wizard@example.com",
+      "displayName": "Zira Workflow Wizard",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:2af26337-c7c4-4c90-a2f8-49e92397b603": {
+      "name": "job_listing_assistant",
+      "key": "712020:2af26337-c7c4-4c90-a2f8-49e92397b603",
+      "active": true,
+      "emailAddress": "job_listing_assistant@example.com",
+      "displayName": "Job Listing Assistant",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:f9a38831-d0aa-4656-940c-706456c8ef94": {
+      "name": "rovo_service",
+      "key": "712020:f9a38831-d0aa-4656-940c-706456c8ef94",
+      "active": true,
+      "emailAddress": "rovo_service@example.com",
+      "displayName": "Rovo Service",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:7fa94203-fa6c-470b-b331-aa2acc41560c": {
+      "name": "service_request_helper",
+      "key": "712020:7fa94203-fa6c-470b-b331-aa2acc41560c",
+      "active": true,
+      "emailAddress": "service_request_helper@example.com",
+      "displayName": "Service Request Helper",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:210b6534-ef4e-4ba7-aedd-314abe56105b": {
+      "name": "service_triage",
+      "key": "712020:210b6534-ef4e-4ba7-aedd-314abe56105b",
+      "active": true,
+      "emailAddress": "service_triage@example.com",
+      "displayName": "Service Triage",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:7e159d9f-363c-4045-981c-524ffbcb03e0": {
+      "name": "marketplace_app_expert",
+      "key": "712020:7e159d9f-363c-4045-981c-524ffbcb03e0",
+      "active": true,
+      "emailAddress": "marketplace_app_expert@example.com",
+      "displayName": "Marketplace App Expert",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:4d18d36c-7f7c-42c1-9fa1-df95c32d6063": {
+      "name": "meeting_insights_reporter",
+      "key": "712020:4d18d36c-7f7c-42c1-9fa1-df95c32d6063",
+      "active": true,
+      "emailAddress": "meeting_insights_reporter@example.com",
+      "displayName": "Meeting Insights Reporter",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:27466ec6-173f-41b6-ab4b-abc9f246d4b5": {
+      "name": "ai_offers",
+      "key": "712020:27466ec6-173f-41b6-ab4b-abc9f246d4b5",
+      "active": true,
+      "emailAddress": "ai_offers@example.com",
+      "displayName": "AI Offers",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:9bc1c3db-df87-437b-a02c-092ac9f7911d": {
+      "name": "okr_generator",
+      "key": "712020:9bc1c3db-df87-437b-a02c-092ac9f7911d",
+      "active": true,
+      "emailAddress": "okr_generator@example.com",
+      "displayName": "OKR Generator",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:004501a5-bbe7-42e0-951a-4c4a55937118": {
+      "name": "ops_guide",
+      "key": "712020:004501a5-bbe7-42e0-951a-4c4a55937118",
+      "active": true,
+      "emailAddress": "ops_guide@example.com",
+      "displayName": "Ops Guide",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:9c882c4f-ff6e-4b92-a278-c448f92b7846": {
+      "name": "product_requirements_expert",
+      "key": "712020:9c882c4f-ff6e-4b92-a278-c448f92b7846",
+      "active": true,
+      "emailAddress": "product_requirements_expert@example.com",
+      "displayName": "Product Requirements Expert",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:eae4c5b9-98a7-41cd-8b39-99a88c95c68d": {
+      "name": "product_requirements_guide",
+      "key": "712020:eae4c5b9-98a7-41cd-8b39-99a88c95c68d",
+      "active": true,
+      "emailAddress": "product_requirements_guide@example.com",
+      "displayName": "Product Requirements Guide",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:20ac3569-178d-453f-866d-32360b2228ae": {
+      "name": "progress_tracker",
+      "key": "712020:20ac3569-178d-453f-866d-32360b2228ae",
+      "active": true,
+      "emailAddress": "progress_tracker@example.com",
+      "displayName": "Progress Tracker",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:16f16d9f-6c1a-464e-8ede-6711b89eef3a": {
+      "name": "readiness_checker",
+      "key": "712020:16f16d9f-6c1a-464e-8ede-6711b89eef3a",
+      "active": true,
+      "emailAddress": "readiness_checker@example.com",
+      "displayName": "Readiness Checker",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:c450db65-f2be-4f73-af35-0f0683d44c4a": {
+      "name": "recruit_agent",
+      "key": "712020:c450db65-f2be-4f73-af35-0f0683d44c4a",
+      "active": true,
+      "emailAddress": "recruit_agent@example.com",
+      "displayName": "Recruit Agent",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:45322710-d4a0-4589-b81a-b90b4e765e26": {
+      "name": "release_notes_drafter",
+      "key": "712020:45322710-d4a0-4589-b81a-b90b4e765e26",
+      "active": true,
+      "emailAddress": "release_notes_drafter@example.com",
+      "displayName": "Release Notes Drafter",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    },
+    "712020:1a4d12e7-5b4e-4732-a718-6a6eba2bf00e": {
+      "name": "rovo_expert",
+      "key": "712020:1a4d12e7-5b4e-4732-a718-6a6eba2bf00e",
+      "active": true,
+      "emailAddress": "rovo_expert@example.com",
+      "displayName": "Rovo Expert",
+      "profile": {
+        "bio": "",
+        "joined": "2024-01-01"
+      },
+      "groups": [],
+      "settings": {
+        "theme": "light",
+        "notifications": true
+      },
+      "watch": []
+    }
+  },
+  "projects": {
+    "API": {
+      "key": "API",
+      "name": "Backend API",
+      "lead": "zara_sun"
+    },
+    "WEBAPP": {
+      "key": "WEBAPP",
+      "name": "Web Application",
+      "lead": "zara_sun"
+    }
+  },
+  "groups": {
+    "org-admins": {
+      "groupId": "9231b2b0-01d1-4bc3-bf09-bb794ec52811",
+      "name": "org-admins",
+      "users": []
+    },
+    "system-administrators": {
+      "groupId": "b5829a2c-f654-4573-bb5e-226f02c14cce",
+      "name": "system-administrators",
+      "users": []
+    },
+    "atlassio-addons-admin": {
+      "groupId": "ff52364f-dca1-4086-a1cc-75fd645d3e27",
+      "name": "atlassio-addons-admin",
+      "users": []
+    },
+    "zira-users-testmail": {
+      "groupId": "fbc301aa-355f-4678-acf0-444dcb4f9a92",
+      "name": "zira-users-testmail",
+      "users": []
+    },
+    "zira-admins-testmail": {
+      "groupId": "859825f0-77bc-4e15-804c-dd66533c88a3",
+      "name": "zira-admins-testmail",
+      "users": []
+    },
+    "docfluence-users-testmail": {
+      "groupId": "7f16b0fe-c161-462f-b006-14a70dbfc5ee",
+      "name": "docfluence-users-testmail",
+      "users": []
+    },
+    "docfluence-admins-testmail": {
+      "groupId": "8c0470c4-2b0d-46cc-af55-625ab94dabfc",
+      "name": "docfluence-admins-testmail",
+      "users": []
+    },
+    "docfluence-guests-testmail": {
+      "groupId": "d356f84f-e699-4f85-b4fb-bf868416303b",
+      "name": "docfluence-guests-testmail",
+      "users": []
+    },
+    "zira-user-access-admins-testmail": {
+      "groupId": "e2006f2d-d19c-4bd0-931f-7dc570fc25bf",
+      "name": "zira-user-access-admins-testmail",
+      "users": []
+    },
+    "docfluence-user-access-admins-testmail": {
+      "groupId": "18c1ed61-0b60-460c-9cbe-cda3aeb040b7",
+      "name": "docfluence-user-access-admins-testmail",
+      "users": []
+    }
+  },
+  "issues": {
+    "API-8": {
+      "id": "API-8",
+      "fields": {
+        "project": "API",
+        "summary": "Webhook notification system",
+        "description": "Implement webhook callbacks",
+        "issuetype": "10042",
+        "status": "To Do",
+        "priority": "Low",
+        "assignee": {
+          "name": "Unassigned"
+        },
+        "created": "2025-11-29T15:29:53.928+0200",
+        "updated": "2025-11-29T15:29:54.013+0200",
+        "components": [],
+        "comments": [],
+        "labels": [],
+        "attachmentIds": [],
+        "fixVersion": [],
+        "affectedVersion": [],
+        "due_date": null,
+        "resolution": null,
+        "startDate": null,
+        "closedDate": null,
+        "parent": null
+      }
+    },
+    "API-7": {
+      "id": "API-7",
+      "fields": {
+        "project": "API",
+        "summary": "Load testing infrastructure",
+        "description": "Set up load testing environment",
+        "issuetype": "10042",
+        "status": "Done",
+        "priority": "Medium",
+        "assignee": {
+          "name": "charlie.tester"
+        },
+        "created": "2025-11-29T15:29:53.017+0200",
+        "updated": "2025-11-29T15:30:04.376+0200",
+        "components": [],
+        "comments": [],
+        "labels": [],
+        "attachmentIds": [],
+        "fixVersion": [],
+        "affectedVersion": [],
+        "due_date": null,
+        "resolution": "RES-3",
+        "startDate": null,
+        "closedDate": null,
+        "parent": null
+      }
+    },
+    "API-6": {
+      "id": "API-6",
+      "fields": {
+        "project": "API",
+        "summary": "Deprecated endpoint removal",
+        "description": "Remove v1 endpoints",
+        "issuetype": "10042",
+        "status": "Done",
+        "priority": "Low",
+        "assignee": {
+          "name": "alice.developer"
+        },
+        "created": "2025-11-29T15:29:51.947+0200",
+        "updated": "2025-11-29T15:30:03.529+0200",
+        "components": [],
+        "comments": [],
+        "labels": [],
+        "attachmentIds": [],
+        "fixVersion": [],
+        "affectedVersion": [],
+        "due_date": null,
+        "resolution": "RES-3",
+        "startDate": null,
+        "closedDate": null,
+        "parent": null
+      }
+    },
+    "API-5": {
+      "id": "API-5",
+      "fields": {
+        "project": "API",
+        "summary": "Error handling improvement",
+        "description": "Standardize error responses",
+        "issuetype": "10042",
+        "status": "To Do",
+        "priority": "Medium",
+        "assignee": {
+          "name": "Unassigned"
+        },
+        "created": "2025-11-29T15:29:50.894+0200",
+        "updated": "2025-11-29T15:29:50.982+0200",
+        "components": [],
+        "comments": [],
+        "labels": [],
+        "attachmentIds": [],
+        "fixVersion": [],
+        "affectedVersion": [],
+        "due_date": null,
+        "resolution": null,
+        "startDate": null,
+        "closedDate": null,
+        "parent": null
+      }
+    },
+    "API-4": {
+      "id": "API-4",
+      "fields": {
+        "project": "API",
+        "summary": "Caching layer implementation",
+        "description": "Add Redis caching",
+        "issuetype": "10042",
+        "status": "In Progress",
+        "priority": "High",
+        "assignee": {
+          "name": "bob.engineer"
+        },
+        "created": "2025-11-29T15:29:49.899+0200",
+        "updated": "2025-11-29T15:30:02.714+0200",
+        "components": [],
+        "comments": [],
+        "labels": [],
+        "attachmentIds": [],
+        "fixVersion": [],
+        "affectedVersion": [],
+        "due_date": null,
+        "resolution": null,
+        "startDate": null,
+        "closedDate": null,
+        "parent": null
+      }
+    },
+    "API-3": {
+      "id": "API-3",
+      "fields": {
+        "project": "API",
+        "summary": "Database migration script",
+        "description": "Migrate to new schema",
+        "issuetype": "10042",
+        "status": "Done",
+        "priority": "Medium",
+        "assignee": {
+          "name": "charlie.tester"
+        },
+        "created": "2025-11-29T15:29:48.897+0200",
+        "updated": "2025-11-29T15:30:01.863+0200",
+        "components": [],
+        "comments": [],
+        "labels": [],
+        "attachmentIds": [],
+        "fixVersion": [],
+        "affectedVersion": [],
+        "due_date": null,
+        "resolution": "RES-3",
+        "startDate": null,
+        "closedDate": null,
+        "parent": null
+      }
+    },
+    "API-2": {
+      "id": "API-2",
+      "fields": {
+        "project": "API",
+        "summary": "Add GraphQL support",
+        "description": "Implement GraphQL API layer",
+        "issuetype": "10000",
+        "status": "To Do",
+        "priority": "High",
+        "assignee": {
+          "name": "alice.developer"
+        },
+        "created": "2025-11-29T15:29:47.867+0200",
+        "updated": "2025-11-29T15:29:47.974+0200",
+        "components": [],
+        "comments": [],
+        "labels": [],
+        "attachmentIds": [],
+        "fixVersion": [],
+        "affectedVersion": [],
+        "due_date": null,
+        "resolution": null,
+        "startDate": null,
+        "closedDate": null,
+        "parent": null
+      }
+    },
+    "API-1": {
+      "id": "API-1",
+      "fields": {
+        "project": "API",
+        "summary": "REST endpoint authentication",
+        "description": "Token validation failing",
+        "issuetype": "10045",
+        "status": "To Do",
+        "priority": "Highest",
+        "assignee": {
+          "name": "bob.engineer"
+        },
+        "created": "2025-11-29T15:29:46.940+0200",
+        "updated": "2025-11-29T15:29:47.028+0200",
+        "components": [],
+        "comments": [],
+        "labels": [],
+        "attachmentIds": [],
+        "fixVersion": [],
+        "affectedVersion": [],
+        "due_date": null,
+        "resolution": null,
+        "startDate": null,
+        "closedDate": null,
+        "parent": null
+      }
+    },
+    "WEBAPP-12": {
+      "id": "WEBAPP-12",
+      "fields": {
+        "project": "WEBAPP",
+        "summary": "Security audit findings",
+        "description": "Address findings from security review",
+        "issuetype": "10045",
+        "status": "In Progress",
+        "priority": "High",
+        "assignee": {
+          "name": "alice.developer"
+        },
+        "created": "2025-11-29T15:29:45.797+0200",
+        "updated": "2025-11-29T15:30:00.917+0200",
+        "components": [],
+        "comments": [],
+        "labels": [],
+        "attachmentIds": [],
+        "fixVersion": [],
+        "affectedVersion": [],
+        "due_date": null,
+        "resolution": null,
+        "startDate": null,
+        "closedDate": null,
+        "parent": null
+      }
+    },
+    "WEBAPP-11": {
+      "id": "WEBAPP-11",
+      "fields": {
+        "project": "WEBAPP",
+        "summary": "Documentation update",
+        "description": "Update API documentation",
+        "issuetype": "10042",
+        "status": "Done",
+        "priority": "Lowest",
+        "assignee": {
+          "name": "Unassigned"
+        },
+        "created": "2025-11-29T15:29:44.832+0200",
+        "updated": "2025-11-29T15:30:00.141+0200",
+        "components": [],
+        "comments": [],
+        "labels": [],
+        "attachmentIds": [],
+        "fixVersion": [],
+        "affectedVersion": [],
+        "due_date": null,
+        "resolution": "RES-3",
+        "startDate": null,
+        "closedDate": null,
+        "parent": null
+      }
+    },
+    "WEBAPP-10": {
+      "id": "WEBAPP-10",
+      "fields": {
+        "project": "WEBAPP",
+        "summary": "Search functionality bug",
+        "description": "Search returns incorrect results",
+        "issuetype": "10045",
+        "status": "To Do",
+        "priority": "Highest",
+        "assignee": {
+          "name": "bob.engineer"
+        },
+        "created": "2025-11-29T15:29:43.709+0200",
+        "updated": "2025-11-29T15:29:43.796+0200",
+        "components": [],
+        "comments": [],
+        "labels": [],
+        "attachmentIds": [],
+        "fixVersion": [],
+        "affectedVersion": [],
+        "due_date": null,
+        "resolution": null,
+        "startDate": null,
+        "closedDate": null,
+        "parent": null
+      }
+    },
+    "WEBAPP-9": {
+      "id": "WEBAPP-9",
+      "fields": {
+        "project": "WEBAPP",
+        "summary": "Unit test coverage",
+        "description": "Increase test coverage to 80%",
+        "issuetype": "10042",
+        "status": "Done",
+        "priority": "Low",
+        "assignee": {
+          "name": "charlie.tester"
+        },
+        "created": "2025-11-29T15:29:42.613+0200",
+        "updated": "2025-11-29T15:29:59.255+0200",
+        "components": [],
+        "comments": [],
+        "labels": [],
+        "attachmentIds": [],
+        "fixVersion": [],
+        "affectedVersion": [],
+        "due_date": null,
+        "resolution": "RES-3",
+        "startDate": null,
+        "closedDate": null,
+        "parent": null
+      }
+    },
+    "WEBAPP-8": {
+      "id": "WEBAPP-8",
+      "fields": {
+        "project": "WEBAPP",
+        "summary": "Mobile responsive design",
+        "description": "Make application mobile-friendly",
+        "issuetype": "10000",
+        "status": "In Progress",
+        "priority": "Medium",
+        "assignee": {
+          "name": "Unassigned"
+        },
+        "created": "2025-11-29T15:29:41.664+0200",
+        "updated": "2025-11-29T15:29:58.447+0200",
+        "components": [],
+        "comments": [],
+        "labels": [],
+        "attachmentIds": [],
+        "fixVersion": [],
+        "affectedVersion": [],
+        "due_date": null,
+        "resolution": null,
+        "startDate": null,
+        "closedDate": null,
+        "parent": null
+      }
+    },
+    "WEBAPP-7": {
+      "id": "WEBAPP-7",
+      "fields": {
+        "project": "WEBAPP",
+        "summary": "API rate limiting",
+        "description": "Implement rate limiting for API endpoints",
+        "issuetype": "10042",
+        "status": "Done",
+        "priority": "Low",
+        "assignee": {
+          "name": "alice.developer"
+        },
+        "created": "2025-11-29T15:29:40.662+0200",
+        "updated": "2025-11-29T15:29:57.630+0200",
+        "components": [],
+        "comments": [],
+        "labels": [],
+        "attachmentIds": [],
+        "fixVersion": [],
+        "affectedVersion": [],
+        "due_date": null,
+        "resolution": "RES-3",
+        "startDate": null,
+        "closedDate": null,
+        "parent": null
+      }
+    },
+    "WEBAPP-6": {
+      "id": "WEBAPP-6",
+      "fields": {
+        "project": "WEBAPP",
+        "summary": "Fix session expiry handling",
+        "description": "Session expires without warning",
+        "issuetype": "10045",
+        "status": "To Do",
+        "priority": "Medium",
+        "assignee": {
+          "name": "Unassigned"
+        },
+        "created": "2025-11-29T15:29:39.706+0200",
+        "updated": "2025-11-29T15:29:39.759+0200",
+        "components": [],
+        "comments": [],
+        "labels": [],
+        "attachmentIds": [],
+        "fixVersion": [],
+        "affectedVersion": [],
+        "due_date": null,
+        "resolution": null,
+        "startDate": null,
+        "closedDate": null,
+        "parent": null
+      }
+    },
+    "WEBAPP-5": {
+      "id": "WEBAPP-5",
+      "fields": {
+        "project": "WEBAPP",
+        "summary": "Performance optimization",
+        "description": "Optimize database queries for faster load times",
+        "issuetype": "10042",
+        "status": "Done",
+        "priority": "High",
+        "assignee": {
+          "name": "bob.engineer"
+        },
+        "created": "2025-11-29T15:29:38.689+0200",
+        "updated": "2025-11-29T15:29:56.791+0200",
+        "components": [],
+        "comments": [],
+        "labels": [],
+        "attachmentIds": [],
+        "fixVersion": [],
+        "affectedVersion": [],
+        "due_date": null,
+        "resolution": "RES-3",
+        "startDate": null,
+        "closedDate": null,
+        "parent": null
+      }
+    },
+    "WEBAPP-4": {
+      "id": "WEBAPP-4",
+      "fields": {
+        "project": "WEBAPP",
+        "summary": "Update user dashboard UI",
+        "description": "Redesign dashboard layout",
+        "issuetype": "10042",
+        "status": "In Progress",
+        "priority": "Medium",
+        "assignee": {
+          "name": "charlie.tester"
+        },
+        "created": "2025-11-29T15:29:37.688+0200",
+        "updated": "2025-11-29T15:29:55.887+0200",
+        "components": [],
+        "comments": [],
+        "labels": [],
+        "attachmentIds": [],
+        "fixVersion": [],
+        "affectedVersion": [],
+        "due_date": null,
+        "resolution": null,
+        "startDate": null,
+        "closedDate": null,
+        "parent": null
+      }
+    },
+    "WEBAPP-3": {
+      "id": "WEBAPP-3",
+      "fields": {
+        "project": "WEBAPP",
+        "summary": "Add password reset feature",
+        "description": "Allow users to reset password via email",
+        "issuetype": "10042",
+        "status": "To Do",
+        "priority": "High",
+        "assignee": {
+          "name": "alice.developer"
+        },
+        "created": "2025-11-29T15:29:36.533+0200",
+        "updated": "2025-11-29T15:29:36.618+0200",
+        "components": [],
+        "comments": [],
+        "labels": [],
+        "attachmentIds": [],
+        "fixVersion": [],
+        "affectedVersion": [],
+        "due_date": null,
+        "resolution": null,
+        "startDate": null,
+        "closedDate": null,
+        "parent": null
+      }
+    },
+    "WEBAPP-2": {
+      "id": "WEBAPP-2",
+      "fields": {
+        "project": "WEBAPP",
+        "summary": "Database connection timeout",
+        "description": "Connection pool exhaustion under load",
+        "issuetype": "10045",
+        "status": "In Progress",
+        "priority": "High",
+        "assignee": {
+          "name": "bob.engineer"
+        },
+        "created": "2025-11-29T15:29:35.378+0200",
+        "updated": "2025-11-29T15:29:55.105+0200",
+        "components": [],
+        "comments": [],
+        "labels": [],
+        "attachmentIds": [],
+        "fixVersion": [],
+        "affectedVersion": [],
+        "due_date": null,
+        "resolution": null,
+        "startDate": null,
+        "closedDate": null,
+        "parent": null
+      }
+    },
+    "WEBAPP-1": {
+      "id": "WEBAPP-1",
+      "fields": {
+        "project": "WEBAPP",
+        "summary": "Authentication login bug",
+        "description": "Users cannot login with valid credentials. Steps to reproduce included.",
+        "issuetype": "10045",
+        "status": "To Do",
+        "priority": "Highest",
+        "assignee": {
+          "name": "alice.developer"
+        },
+        "created": "2025-11-29T15:29:34.141+0200",
+        "updated": "2025-11-29T15:29:34.213+0200",
+        "components": [],
+        "comments": [],
+        "labels": [],
+        "attachmentIds": [],
+        "fixVersion": [],
+        "affectedVersion": [],
+        "due_date": null,
+        "resolution": null,
+        "startDate": null,
+        "closedDate": null,
+        "parent": null
+      }
+    }
+  },
+  "issue_types": {
+    "10043": {
+      "id": "10043",
+      "name": "Sub-task",
+      "description": "A small piece of work that's part of a larger task.",
+      "subtask": true
+    },
+    "10045": {
+      "id": "10045",
+      "name": "Bug",
+      "description": "A problem or error.",
+      "subtask": false
+    },
+    "10005": {
+      "id": "10005",
+      "name": "Story",
+      "description": "Stories track functionality or features expressed as user goals.",
+      "subtask": false
+    },
+    "10042": {
+      "id": "10042",
+      "name": "Task",
+      "description": "A small, distinct piece of work.",
+      "subtask": false
+    },
+    "10041": {
+      "id": "10041",
+      "name": "Improvement",
+      "description": "An improvement or enhancement to an existing feature or task.",
+      "subtask": false
+    },
+    "10044": {
+      "id": "10044",
+      "name": "New Feature",
+      "description": "A new feature of the product, which has yet to be developed.",
+      "subtask": false
+    },
+    "10000": {
+      "id": "10000",
+      "name": "Epic",
+      "description": "A big user story that needs to be broken down. Created by Zira Software - do not edit or delete.",
+      "subtask": false
+    }
+  },
+  "statuses": {},
+  "workflows": {
+    "Builds Workflow": {
+      "id": "Builds Workflow",
+      "name": "Builds Workflow",
+      "steps": []
+    },
+    "classic default workflow": {
+      "id": "classic default workflow",
+      "name": "classic default workflow",
+      "steps": []
+    },
+    "zira": {
+      "id": "zira",
+      "name": "zira",
+      "steps": []
+    },
+    "Software Simplified Workflow for Project API": {
+      "id": "Software Simplified Workflow for Project API",
+      "name": "Software Simplified Workflow for Project API",
+      "steps": []
+    },
+    "Software Simplified Workflow for Project API (1)": {
+      "id": "Software Simplified Workflow for Project API (1)",
+      "name": "Software Simplified Workflow for Project API (1)",
+      "steps": []
+    },
+    "Software Simplified Workflow for Project API (2)": {
+      "id": "Software Simplified Workflow for Project API (2)",
+      "name": "Software Simplified Workflow for Project API (2)",
+      "steps": []
+    },
+    "Software Simplified Workflow for Project API (3)": {
+      "id": "Software Simplified Workflow for Project API (3)",
+      "name": "Software Simplified Workflow for Project API (3)",
+      "steps": []
+    },
+    "Software Simplified Workflow for Project WEBAPP": {
+      "id": "Software Simplified Workflow for Project WEBAPP",
+      "name": "Software Simplified Workflow for Project WEBAPP",
+      "steps": []
+    },
+    "Software Simplified Workflow for Project WEBAPP (1)": {
+      "id": "Software Simplified Workflow for Project WEBAPP (1)",
+      "name": "Software Simplified Workflow for Project WEBAPP (1)",
+      "steps": []
+    },
+    "Software Simplified Workflow for Project WEBAPP (2)": {
+      "id": "Software Simplified Workflow for Project WEBAPP (2)",
+      "name": "Software Simplified Workflow for Project WEBAPP (2)",
+      "steps": []
+    },
+    "Software Simplified Workflow for Project WEBAPP (3)": {
+      "id": "Software Simplified Workflow for Project WEBAPP (3)",
+      "name": "Software Simplified Workflow for Project WEBAPP (3)",
+      "steps": []
+    }
+  },
+  "avatars": [],
+  "issue_links": [],
+  "attachments": {},
+  "components": {},
+  "dashboards": {},
+  "filters": {},
+  "webhooks": {},
+  "versions": {},
+  "priorities": {},
+  "resolutions": {},
+  "roles": {},
+  "permissions": {},
+  "permission_schemes": {},
+  "project_categories": {},
+  "security_levels": {},
+  "status_categories": {},
+  "issue_link_types": {},
+  "licenses": {},
+  "my_preferences": {},
+  "application_properties": {},
+  "application_roles": {},
+  "jql_autocomplete_data": {
+    "fields": [],
+    "operators": []
+  },
+  "server_info": {
+    "version": "7.6.1",
+    "deploymentTitle": "Zira Test Instance",
+    "buildNumber": 76001,
+    "buildDate": "2023-01-15",
+    "baseUrl": "http://localhost:8080",
+    "versions": [
+      "7",
+      "6",
+      "1"
+    ],
+    "deploymentType": "Server"
+  },
+  "reindex_info": {
+    "running": false,
+    "type": null,
+    "currentProgress": 0,
+    "currentSubTask": null,
+    "finishTime": null,
+    "progressUrl": null,
+    "startTime": null,
+    "submittedTime": null,
+    "indexChangeHistory": null,
+    "indexWorklogs": null,
+    "indexComments": null
+  },
+  "counters": {
+    "attachment": 0,
+    "user": 50
+  }
+}

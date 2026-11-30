@@ -1,0 +1,19 @@
+data/
+frontend/node_modules/
+frontend/dist/
+__pycache__/
+*.pyc
+metrics.log
+frontend/tsconfig.tsbuildinfo
+gui-frontend/node_modules/
+gui-frontend/dist/
+
+# The bundle SPAs (bundles/*/gui/frontend/dist) are built artifacts produced by
+# scripts/build_gui_bundle.sh and committed so a fresh checkout can run the
+# playground. The rules above (and root `dist/`) would drop them, so re-include:
+!bundles/**/gui/frontend/dist/
+!bundles/**/gui/frontend/dist/**
+
+# Generated optional desktop bundle (sources live in desktop-gui/).
+.desktop-bundle/
+desktop-gui/frontend/dist/

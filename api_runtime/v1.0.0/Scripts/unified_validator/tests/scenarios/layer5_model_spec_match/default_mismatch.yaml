@@ -1,0 +1,414 @@
+# =============================================================================
+# Layer 5: Model-Spec Match - DEFAULT_MISMATCH Scenarios
+# =============================================================================
+#
+# Tests for mismatches in default values between model and spec.
+#
+# Impact:
+# - Inconsistent behavior depending on whether model or spec default is used
+# - Confusion about actual default values
+# - Different results between direct API calls vs model-based calls
+#
+# Common causes:
+# - Spec updated but model not
+# - Different default conventions
+# - Copy-paste from other models
+# =============================================================================
+
+scenarios:
+
+# =============================================================================
+# DIFFERENT DEFAULT VALUES
+# =============================================================================
+
+- id: l5_default_mismatch_different_string_values
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: DEFAULT_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Model and spec have different string default values.
+  focus: |
+    Pattern: Default value drift
+    
+    Model defaults status to "active" but spec defaults to "pending".
+    New items may have unexpected initial status.
+  service: test_service
+  function_name: create_item
+  model_type: input
+  model_definition: |
+    class CreateItemInput(BaseModel):
+        name: str
+        status: str = "active"  # Model default
+  spec_schema:
+    name: create_item
+    description: Create an item
+    parameters:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Item name
+        status:
+          type: string
+          description: Item status
+          default: pending  # Spec default differs!
+      required:
+        - name
+  expected_result: fail
+  expected_issues:
+    - issue_type: DEFAULT_MISMATCH
+      property_path: status
+      model_value: "active"
+      spec_value: "pending"
+      message_contains: default value mismatch
+
+- id: l5_default_mismatch_different_integer_values
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: DEFAULT_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Model and spec have different integer default values.
+  focus: |
+    Pattern: Numeric default mismatch
+    
+    Model defaults limit to 10 but spec to 20.
+    Results will differ unexpectedly.
+  service: test_service
+  function_name: list_items
+  model_type: input
+  model_definition: |
+    class ListItemsInput(BaseModel):
+        query: str
+        limit: int = 10  # Model default
+  spec_schema:
+    name: list_items
+    description: List items
+    parameters:
+      type: object
+      properties:
+        query:
+          type: string
+          description: Search query
+        limit:
+          type: integer
+          description: Max results
+          default: 20  # Spec default differs!
+      required:
+        - query
+  expected_result: fail
+  expected_issues:
+    - issue_type: DEFAULT_MISMATCH
+      property_path: limit
+      model_value: "10"
+      spec_value: "20"
+
+- id: l5_default_mismatch_different_boolean_values
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: DEFAULT_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 95
+  description: |
+    Model and spec have different boolean default values.
+  focus: |
+    Pattern: Boolean default flip
+    
+    Model defaults include_metadata to True but spec to False.
+    Responses will include/exclude metadata unexpectedly.
+  service: test_service
+  function_name: get_document
+  model_type: input
+  model_definition: |
+    class GetDocumentInput(BaseModel):
+        doc_id: str
+        include_metadata: bool = True  # Model default
+  spec_schema:
+    name: get_document
+    description: Get document
+    parameters:
+      type: object
+      properties:
+        doc_id:
+          type: string
+          description: Document ID
+        include_metadata:
+          type: boolean
+          description: Include metadata
+          default: false  # Spec default differs!
+      required:
+        - doc_id
+  expected_result: fail
+  expected_issues:
+    - issue_type: DEFAULT_MISMATCH
+      property_path: include_metadata
+      model_value: "True"
+      spec_value: "false"
+
+# =============================================================================
+# MODEL HAS DEFAULT, SPEC DOESN'T
+# =============================================================================
+
+- id: l5_default_mismatch_model_has_spec_none
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: DEFAULT_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    Model provides default but spec doesn't define one.
+    Creates asymmetry in expected behavior.
+  focus: |
+    Pattern: Implicit vs explicit defaults
+    
+    Model sets timeout=30 but spec has no default.
+    Direct API calls have no timeout, model calls do.
+  service: test_service
+  function_name: fetch_data
+  model_type: input
+  model_definition: |
+    class FetchDataInput(BaseModel):
+        url: str
+        timeout: int = 30  # Model provides default
+  spec_schema:
+    name: fetch_data
+    description: Fetch data from URL
+    parameters:
+      type: object
+      properties:
+        url:
+          type: string
+          description: URL to fetch
+        timeout:
+          type: integer
+          description: Timeout in seconds
+          # No default defined!
+      required:
+        - url
+  expected_result: fail
+  expected_issues:
+    - issue_type: DEFAULT_MISMATCH
+      property_path: timeout
+      model_value: "30"
+      spec_value: null
+      message_contains: model has default but spec doesn't
+
+# =============================================================================
+# SPEC HAS DEFAULT, MODEL DOESN'T
+# =============================================================================
+
+- id: l5_default_mismatch_spec_has_model_none
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: DEFAULT_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    Spec defines default but model doesn't.
+    Model treats field as required-ish (no default).
+  focus: |
+    Pattern: Missing model default
+    
+    Spec defaults page_size to 25 but model requires explicit value.
+    Model is stricter than API expects.
+  service: test_service
+  function_name: search
+  model_type: input
+  model_definition: |
+    class SearchInput(BaseModel):
+        query: str
+        page_size: int  # No default in model (acts as required)
+  spec_schema:
+    name: search
+    description: Search items
+    parameters:
+      type: object
+      properties:
+        query:
+          type: string
+          description: Search query
+        page_size:
+          type: integer
+          description: Results per page
+          default: 25  # Spec has default
+      required:
+        - query
+  expected_result: fail
+  expected_issues:
+    - issue_type: DEFAULT_MISMATCH
+      property_path: page_size
+      model_value: null
+      spec_value: "25"
+      message_contains: spec has default but model doesn't
+
+# =============================================================================
+# ENUM DEFAULT MISMATCHES
+# =============================================================================
+
+- id: l5_default_mismatch_enum_values
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: DEFAULT_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Enum field has different default in model vs spec.
+  focus: |
+    Pattern: Enum default mismatch
+    
+    Model defaults priority to "normal" but spec to "low".
+    New items created with different priorities.
+  service: test_service
+  function_name: create_ticket
+  model_type: input
+  model_definition: |
+    class CreateTicketInput(BaseModel):
+        title: str
+        priority: str = "normal"  # Model default
+  spec_schema:
+    name: create_ticket
+    description: Create support ticket
+    parameters:
+      type: object
+      properties:
+        title:
+          type: string
+          description: Ticket title
+        priority:
+          type: string
+          description: Priority level
+          enum:
+            - low
+            - normal
+            - high
+            - critical
+          default: low  # Spec default
+      required:
+        - title
+  expected_result: fail
+  expected_issues:
+    - issue_type: DEFAULT_MISMATCH
+      property_path: priority
+      model_value: "normal"
+      spec_value: "low"
+
+# =============================================================================
+# NESTED DEFAULT MISMATCHES
+# =============================================================================
+
+- id: l5_default_mismatch_nested_field
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: DEFAULT_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 85
+  description: |
+    Nested field has default mismatch.
+  focus: |
+    Pattern: Deep default mismatch
+    
+    Nested config.retries has different defaults.
+  service: test_service
+  function_name: create_job
+  model_type: input
+  model_definition: |
+    class ConfigModel(BaseModel):
+        retries: int = 3
+        timeout: int = 60
+    
+    class CreateJobInput(BaseModel):
+        name: str
+        config: ConfigModel = ConfigModel()
+  spec_schema:
+    name: create_job
+    description: Create a job
+    parameters:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Job name
+        config:
+          type: object
+          description: Job config
+          properties:
+            retries:
+              type: integer
+              default: 5  # Different from model!
+            timeout:
+              type: integer
+              default: 60
+          required: []
+      required:
+        - name
+  expected_result: fail
+  expected_issues:
+    - issue_type: DEFAULT_MISMATCH
+      property_path: config.retries
+      model_value: "3"
+      spec_value: "5"
+
+# =============================================================================
+# REAL-WORLD EXAMPLES
+# =============================================================================
+
+- id: l5_default_mismatch_pagination
+  layer: 5
+  layer_name: model_spec_match
+  issue_type: DEFAULT_MISMATCH
+  severity: warning
+  test_type: negative
+  is_included: true
+  confidence: 90
+  description: |
+    Common pagination default mismatch.
+  focus: |
+    Real-world: Pagination defaults often drift
+    
+    Model and spec have different page size defaults.
+    Common issue in list/search endpoints.
+  service: test_service
+  function_name: list_users
+  model_type: input
+  model_definition: |
+    class ListUsersInput(BaseModel):
+        page: int = 1
+        per_page: int = 50  # Common model default
+  spec_schema:
+    name: list_users
+    description: List users
+    parameters:
+      type: object
+      properties:
+        page:
+          type: integer
+          default: 1
+        per_page:
+          type: integer
+          description: Items per page
+          default: 100  # API default is 100
+      required: []
+  expected_result: fail
+  expected_issues:
+    - issue_type: DEFAULT_MISMATCH
+      property_path: per_page
+      model_value: "50"
+      spec_value: "100"
+

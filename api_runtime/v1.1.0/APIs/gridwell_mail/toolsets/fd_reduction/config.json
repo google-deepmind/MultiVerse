@@ -1,0 +1,308 @@
+{
+  "blocked_tools": [
+  ],
+  "blocked_fields": {
+    "create_draft": {
+      "fields": [
+        "draft.id",
+        "draft.message.historyId",
+        "draft.message.payload.mimeType",
+        "draft.message.sizeEstimate",
+        "draft.message.snippet"
+      ]
+    },
+    "delete_label": {
+      "fields": [
+        "userId"
+      ]
+    },
+    "get_send_as_alias": {
+      "fields": [
+        "userId"
+      ]
+    },
+    "get_thread": {
+      "fields": [
+        "format",
+        "metadata_headers"
+      ]
+    },
+    "list_drafts": {
+      "fields": [
+        "page_token"
+      ]
+    },
+    "list_threads": {
+      "fields": [
+        "labelIds",
+        "page_token"
+      ]
+    },
+    "update_draft": {
+      "fields": [
+        "draft.message.bcc",
+        "draft.message.historyId",
+        "draft.message.internalDate",
+        "draft.message.isRead",
+        "draft.message.raw",
+        "draft.message.sizeEstimate",
+        "draft.message.snippet"
+      ]
+    },
+    "update_imap_settings": {
+      "fields": [
+        "imap_settings.autoExpunge",
+        "imap_settings.enabled",
+        "imap_settings.expungeBehavior",
+        "imap_settings.maxFolderSize",
+        "imap_settings.port",
+        "imap_settings.server"
+      ]
+    },
+    "update_pop_settings": {
+      "fields": [
+        "pop_settings.accessWindow",
+        "pop_settings.disposition",
+        "pop_settings.enabled",
+        "pop_settings.port",
+        "pop_settings.server"
+      ]
+    },
+    "update_send_as_alias": {
+      "fields": [
+        "send_as.displayName",
+        "send_as.replyToAddress",
+        "send_as.signature",
+        "send_as.verificationStatus"
+      ]
+    },
+    "update_vacation_settings": {
+      "fields": [
+        "vacation_settings.endTime",
+        "vacation_settings.responseBodyPlainText",
+        "vacation_settings.restrictToContacts",
+        "vacation_settings.restrictToDomain",
+        "vacation_settings.startTime"
+      ]
+    }
+  },
+  "field_descriptions": {
+    "batch_delete_messages": {
+      "userId": "User's email address. 'me' = authenticated user.",
+      "ids": "Message IDs to delete."
+    },
+    "batch_modify_message_labels": {
+      "userId": "User's email address. 'me' = authenticated user.",
+      "ids": "Message IDs to modify.",
+      "addLabelIds": "Label IDs to add. Handled case-insensitively, stored uppercase.",
+      "removeLabelIds": "Label IDs to remove. Handled case-insensitively, stored uppercase."
+    },
+    "check_user_exists": {
+      "userId": "User ID to check."
+    },
+    "create_draft": {
+      "userId": "User's email address. 'me' = authenticated user.",
+      "draft": "Draft resource containing a 'message' sub-object with email content and metadata fields.",
+      "draft.message.threadId": "Thread ID this message belongs to.",
+      "draft.message.raw": "Base64url-encoded RFC 2822 message (RFC 4648 Section 5). Also supports multipart MIME attachments.",
+      "draft.message.labelIds": "Label IDs applied to this message.",
+      "draft.message.internalDate": "Message creation timestamp (epoch milliseconds).",
+      "draft.message.payload": "Parsed email structure.",
+      "draft.message.sender": "Sender email address. Invalid values coerced to empty string.",
+      "draft.message.recipient": "Comma-separated TO recipient emails. Invalid types coerced to empty string.",
+      "draft.message.cc": "Comma-separated CC recipient emails. Invalid types coerced to empty string.",
+      "draft.message.bcc": "Comma-separated BCC recipient emails. Invalid types coerced to empty string.",
+      "draft.message.subject": "Message subject.",
+      "draft.message.body": "Message body text.",
+      "draft.message.date": "Message date."
+    },
+    "create_label": {
+      "userId": "User's email address. 'me' = authenticated user. Non-empty, no whitespace.",
+      "label": "Properties for the new label. If 'name' provided, must be non-empty and unique across user's labels.",
+      "label.name": "Display name of the label. Auto-generated if omitted. Must be non-empty if provided.",
+      "label.messageListVisibility": "Message list visibility. 'show' or 'hide'.",
+      "label.labelListVisibility": "Label list visibility. 'labelShow', 'labelShowIfUnread', or 'labelHide'.",
+      "label.type": "Owner type. Only 'user' allowed for custom labels.",
+      "label.color": "Color to assign to the label.",
+      "label.color.textColor": "Text color as hex #RRGGBB (e.g. #000000).",
+      "label.color.backgroundColor": "Background color as hex #RRGGBB (e.g. #ffffff)."
+    },
+    "create_send_as_alias": {
+      "userId": "User's email address. 'me' = authenticated user.",
+      "send_as": "Properties for the new send-as alias.",
+      "send_as.sendAsEmail": "Email address for the 'From:' header when using this alias.",
+      "send_as.displayName": "Name in 'From:' header for this alias. If empty, uses primary account name.",
+      "send_as.replyToAddress": "Reply-To address for this alias. If empty, no Reply-To header generated.",
+      "send_as.signature": "HTML signature for messages composed with this alias in GridwellMail web UI."
+    },
+    "create_user": {
+      "userId": "Unique identifier for the new user.",
+      "profile": "Initial profile with at least 'emailAddress'.",
+      "profile.emailAddress": "Primary email address. Required.",
+      "profile.displayName": "Display name.",
+      "profile.name": "Full name.",
+      "profile.historyId": "History ID.",
+      "profile.messagesTotal": "Total messages.",
+      "profile.threadsTotal": "Total threads."
+    },
+    "delete_draft": {
+      "userId": "User's email address. 'me' = authenticated user.",
+      "id": "ID of the draft to delete."
+    },
+    "delete_label": {
+      "id": "ID of label to delete. Required. Case-insensitive lookup for all labels."
+    },
+    "delete_message": {
+      "userId": "User's email address. 'me' = authenticated user.",
+      "id": "ID of the message to delete. Required."
+    },
+    "delete_thread": {
+      "userId": "User's email address. 'me' = authenticated user.",
+      "id": "ID of the thread to delete. Required."
+    },
+    "get_auto_forwarding_settings": {
+      "userId": "User's email address. 'me' = authenticated user."
+    },
+    "get_draft": {
+      "userId": "User's email address. 'me' = authenticated user.",
+      "id": "ID of the draft to retrieve.",
+      "format": "Response format: 'minimal', 'full', 'raw', or 'metadata'."
+    },
+    "get_imap_settings": {
+      "userId": "User's email address. 'me' = authenticated user."
+    },
+    "get_message": {
+      "userId": "User's email address. 'me' = authenticated user.",
+      "id": "ID of the message to retrieve. Required.",
+      "format": "Response format. 'minimal': ID+labels only. 'full': complete message with body. 'raw': full message as RFC 2822 (also supports multipart MIME attachments). 'metadata': ID+labels+headers.",
+      "metadata_headers": "Headers to include when format='metadata'. Supported: 'From', 'To', 'Subject', 'Date', 'CC', 'BCC'."
+    },
+    "get_message_attachment": {
+      "user_id": "User's email address. 'me' = authenticated user.",
+      "message_id": "ID of the message containing the attachment. Required.",
+      "id": "ID of the attachment to retrieve. Required."
+    },
+    "get_pop_settings": {
+      "userId": "User's email address. 'me' = authenticated user."
+    },
+    "get_send_as_alias": {
+      "send_as_email": "Email address of the 'Send as' alias to retrieve."
+    },
+    "get_thread": {
+      "userId": "User's email address. 'me' = authenticated user.",
+      "id": "ID of the thread to retrieve. Required."
+    },
+    "get_user_profile": {
+      "userId": "User's email address. 'me' = authenticated user."
+    },
+    "get_vacation_settings": {
+      "userId": "User's email address. 'me' = authenticated user."
+    },
+    "insert_message": {
+      "userId": "User's email address. 'me' = authenticated user.",
+      "msg": "Message resource to insert with content, metadata, and labels. All subfields optional; only provided keys used.",
+      "internal_date_source": "How internalDate is set when not in msg payload. 'receivedTime' or 'dateHeader'.",
+      "deleted": "Mark inserted message as deleted.",
+      "msg.raw": "Base64url-encoded RFC 2822 MIME message. Use create_mime_message_with_attachments() for attachments.",
+      "msg.sender": "Sender email.",
+      "msg.internalDate": "Internal date in milliseconds since Unix epoch.",
+      "msg.labelIds": "Label IDs to apply, in uppercase."
+    },
+    "list_drafts": {
+      "userId": "User's email address. 'me' = authenticated user.",
+      "max_results": "Max drafts to return (1-500).",
+      "q": "Query string for filtering drafts. Space-delimited tokens combined by implicit AND (each token filters the current result set); order irrelevant. Strings with spaces must be quoted. All text matching is case-insensitive. Basic: from:<email> exact sender, to:<email> exact recipient, subject:<text> substring in subject, label:<LABEL_ID> uppercase label ID, <keyword> substring in subject/body/sender/recipient, \"<phrase>\" exact phrase in subject/body, +<term> exact word. Time: after:<date> (YYYY/MM/DD, MM/DD/YYYY, ISO), before:<date>, older_than:<time> (1d, 2m, 1y), newer_than:<time>. Status: is:unread, is:read, is:starred, is:important, has:attachment, has:userlabels, has:nouserlabels, in:anywhere (include spam and trash messages). Size: size:<bytes> exact, larger:<size> (e.g. 10M, 1G), smaller:<size>, filename:<name> messages with attachment filename containing name. Categories: category:<type> messages in category (primary, social, promotions, etc.), list:<email> messages from mailing list, deliveredto:<email> messages delivered to address. Advanced: rfc822msgid:<id>, has:youtube/drive/document/spreadsheet/presentation/pdf/image/video/audio content type, has:yellow-star/red-bang and other star/marker types. Operators: -<term> exclude, OR or {} logical OR, () grouping. Examples: 'from:bob@example.com subject:report', '\"urgent fix\"', 'from:bob@example.com OR from:alice@example.com', '{from:bob@example.com from:alice@example.com}', 'after:2024/01/01 before:2024/01/08', 'larger:10M has:attachment', 'is:unread is:important'.",
+      "include_spam_trash": "Include drafts from SPAM and TRASH."
+    },
+    "list_labels": {
+      "userId": "User's email address. 'me' = authenticated user. Non-empty, no whitespace."
+    },
+    "list_messages": {
+      "userId": "User's email address. 'me' = authenticated user.",
+      "max_results": "Max messages to return. Must be 1-500.",
+      "q": "Query string for filtering messages. Space-delimited tokens combined by implicit AND (each token filters the current result set); order irrelevant. Strings with spaces must be enclosed in quotes. All text matching is case-insensitive. Basic: from:<email> exact sender, to:<email> exact recipient, subject:<text> substring in subject, label:<LABEL_ID> uppercase label ID, <keyword> substring in subject/body/sender/recipient, \"<phrase>\" exact phrase in subject/body, +<term> exact word. Time: after:<date> (YYYY/MM/DD, MM/DD/YYYY, ISO), before:<date>, older_than:<time> (1d, 2m, 1y), newer_than:<time>. Status: is:unread, is:read, is:starred, is:important, has:attachment, has:userlabels, has:nouserlabels, in:anywhere (include spam and trash messages). Size: size:<bytes> exact, larger:<size> (e.g. 10M, 1G), smaller:<size>, filename:<name> messages with attachment filename containing name. Categories: category:<type> messages in category (primary, social, promotions, etc.), list:<email> messages from mailing list, deliveredto:<email> messages delivered to address. Advanced: rfc822msgid:<id>, has:youtube/drive/document/spreadsheet/presentation/pdf/image/video/audio content type, has:yellow-star/red-bang and other star/marker types. Operators: -<term> exclude, OR or {} logical OR, () grouping. Examples: 'from:bob@example.com subject:report', '\"urgent fix\"', 'from:bob@example.com OR from:alice@example.com', '{from:bob@example.com from:alice@example.com}', 'after:2024/01/01 before:2024/01/08', 'larger:10M has:attachment', 'is:unread is:important'.",
+      "labelIds": "Label IDs to filter messages by.",
+      "include_spam_trash": "Include SPAM and TRASH messages.",
+      "page_token": "Page token for specific results page. Pagination not simulated; nextPageToken always None."
+    },
+    "list_send_as_aliases": {
+      "userId": "User's email address. 'me' = authenticated user."
+    },
+    "list_threads": {
+      "userId": "User's email address. 'me' = authenticated user.",
+      "max_results": "Max threads to return. Returns fewer if insufficient exist. Max: 500.",
+      "q": "Query string for filtering threads by their messages. Space-delimited tokens combined by implicit AND (each token filters the current result set); order irrelevant. Strings with spaces must be quoted. All text matching is case-insensitive. Basic: from:<email> exact sender, to:<email> exact recipient, subject:<text> substring in subject, label:<LABEL_ID> uppercase label ID, <keyword> substring in subject/body/sender/recipient, \"<phrase>\" exact phrase in subject/body, +<term> exact word. Time: after:<date> (YYYY/MM/DD, MM/DD/YYYY, ISO), before:<date>, older_than:<time> (1d, 2m, 1y), newer_than:<time>. Status: is:unread, is:read, is:starred, is:important, has:attachment, has:userlabels, has:nouserlabels, in:anywhere (include spam and trash messages). Size: size:<bytes> exact, larger:<size> (e.g. 10M, 1G), smaller:<size>, filename:<name> messages with attachment filename containing name. Categories: category:<type> messages in category (primary, social, promotions, etc.), list:<email> messages from mailing list, deliveredto:<email> messages delivered to address. Advanced: rfc822msgid:<id>, has:youtube/drive/document/spreadsheet/presentation/pdf/image/video/audio content type, has:yellow-star/red-bang and other star/marker types. Operators: -<term> exclude, OR or {} logical OR, () grouping. Examples: 'from:bob@example.com subject:report', '\"urgent fix\"', 'from:bob@example.com OR from:alice@example.com', '{from:bob@example.com from:alice@example.com}', 'after:2024/01/01 before:2024/01/08', 'larger:10M has:attachment', 'is:unread is:important'."
+    },
+    "modify_message_labels": {
+      "userId": "User's email address. 'me' = authenticated user.",
+      "id": "ID of the message to modify. Required.",
+      "addLabelIds": "Label IDs to add. Handled case-insensitively, stored uppercase.",
+      "removeLabelIds": "Label IDs to remove. Handled case-insensitively, stored uppercase."
+    },
+    "modify_thread_labels": {
+      "userId": "User's email address. 'me' = authenticated user.",
+      "id": "ID of the thread to modify. Required.",
+      "addLabelIds": "Label IDs to add to this thread. Max 100 per update.",
+      "removeLabelIds": "Label IDs to remove from this thread. Max 100 per update."
+    },
+    "send_draft": {
+      "userId": "User's email address. 'me' = authenticated user.",
+      "draft": "Draft object with id key. Draft is fetched by id and sent."
+    },
+    "send_message": {
+      "userId": "User's email address. 'me' = authenticated user.",
+      "msg": "Message resource to send. Can contain raw MIME message or be built from sender/recipient/subject fields. All subfields optional; only provided keys used.",
+      "msg.raw": "Base64url-encoded RFC 2822 message (RFC 4648 Section 5). Also supports multipart MIME attachments. If omitted, message is built from sender/recipient/subject/body fields. Use create_mime_message_with_attachments() for attachments.",
+      "msg.threadId": "Thread ID to assign. If omitted, a new thread is created.",
+      "msg.labelIds": "Label IDs to apply. 'SENT' is always added automatically.",
+      "msg.sender": "Sender email. Uses authenticated user if omitted.",
+      "msg.recipient": "Comma-separated TO recipient email addresses.",
+      "msg.cc": "Comma-separated CC recipient email addresses.",
+      "msg.bcc": "Comma-separated BCC recipient email addresses.",
+      "msg.internalDate": "Internal timestamp as milliseconds since epoch."
+    },
+    "trash_message": {
+      "userId": "User's email address. 'me' = authenticated user.",
+      "id": "ID of the message to trash."
+    },
+    "untrash_message": {
+      "userId": "User's email address. 'me' = authenticated user.",
+      "id": "ID of the message to untrash."
+    },
+    "update_auto_forwarding_settings": {
+      "userId": "User's email address. 'me' = authenticated user.",
+      "auto_forwarding_settings": "Forwarding settings to update. All fields optional; only provided non-null keys updated."
+    },
+    "update_draft": {
+      "userId": "User's email address. 'me' = authenticated user.",
+      "id": "ID of the draft to update.",
+      "draft": "Partial draft resource with updated message fields.",
+      "draft.message.threadId": "Thread ID this message belongs to.",
+      "draft.message.labelIds": "Label IDs applied to this message.",
+      "draft.message.payload": "Parsed email structure.",
+      "draft.message.sender": "Sender email address. Invalid values coerced to empty string.",
+      "draft.message.recipient": "Comma-separated TO recipient emails. Invalid types coerced to empty string.",
+      "draft.message.cc": "Comma-separated CC recipient emails. Invalid types coerced to empty string.",
+      "draft.message.subject": "Message subject.",
+      "draft.message.body": "Message body text.",
+      "draft.message.date": "Message date."
+    },
+    "update_imap_settings": {
+      "userId": "User's email address. 'me' = authenticated user.",
+      "imap_settings": "IMAP settings to update."
+    },
+    "update_pop_settings": {
+      "userId": "User's email address. 'me' = authenticated user.",
+      "pop_settings": "POP settings to update. All subfields optional; only provided keys updated."
+    },
+    "update_send_as_alias": {
+      "userId": "User's email address. 'me' = authenticated user.",
+      "send_as_email": "Email address of the 'Send as' alias to update.",
+      "send_as": "Alias resource to update. All subfields optional; only provided keys updated."
+    },
+    "update_vacation_settings": {
+      "userId": "User's email address. 'me' = authenticated user.",
+      "vacation_settings": "Vacation settings to update. All subfields optional; only provided keys updated."
+    }
+  }
+}

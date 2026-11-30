@@ -1,0 +1,130 @@
+diff --git a/src/convert-to-google-generative-ai-messages.ts b/src/convert-to-google-generative-ai-messages.ts
+index fb7731c..a84ed95 100644
+--- a/src/convert-to-google-generative-ai-messages.ts
++++ b/src/convert-to-google-generative-ai-messages.ts
+@@ -170,6 +170,7 @@ export function convertToGoogleGenerativeAIMessages(
+ ): GoogleGenerativeAIPrompt {
+   const systemInstructionParts: Array<{ text: string }> = [];
+   const contents: Array<GoogleGenerativeAIContent> = [];
++  const functionCallIds = new Map<string, string>();
+   let systemMessagesAllowed = true;
+   const isGemmaModel = options?.isGemmaModel ?? false;
+   const providerOptionsName = options?.providerOptionsName ?? 'google';
+@@ -290,6 +291,14 @@ export function convertToGoogleGenerativeAIMessages(
+                 }
+ 
+                 case 'tool-call': {
++                  // Keep the provider ID separate from the SDK's local call ID.
++                  const functionCallId =
++                    typeof providerOpts?.functionCallId === 'string'
++                      ? providerOpts.functionCallId
++                      : undefined;
++                  if (functionCallId) {
++                    functionCallIds.set(part.toolCallId, functionCallId);
++                  }
+                   const serverToolCallId =
+                     providerOpts?.serverToolCallId != null
+                       ? String(providerOpts.serverToolCallId)
+@@ -315,6 +324,7 @@ export function convertToGoogleGenerativeAIMessages(
+ 
+                   return {
+                     functionCall: {
++                      ...(functionCallId ? { id: functionCallId } : {}),
+                       name: part.toolName,
+                       args: part.input,
+                     },
+@@ -402,6 +412,7 @@ export function convertToGoogleGenerativeAIMessages(
+           }
+ 
+           const output = part.output;
++          const firstResultPart = parts.length;
+ 
+           if (output.type === 'content') {
+             if (supportsFunctionResponseParts) {
+@@ -423,6 +434,14 @@ export function convertToGoogleGenerativeAIMessages(
+               },
+             });
+           }
++          const functionCallId = functionCallIds.get(part.toolCallId);
++          if (functionCallId) {
++            for (const resultPart of parts.slice(firstResultPart)) {
++              if ('functionResponse' in resultPart) {
++                resultPart.functionResponse.id = functionCallId;
++              }
++            }
++          }
+         }
+ 
+         contents.push({
+diff --git a/src/google-generative-ai-language-model.ts b/src/google-generative-ai-language-model.ts
+index 3f6d200..95d33a2 100644
+--- a/src/google-generative-ai-language-model.ts
++++ b/src/google-generative-ai-language-model.ts
+@@ -352,10 +352,13 @@ export class GoogleGenerativeAILanguageModel implements LanguageModelV3 {
+           toolCallId: this.config.generateId(),
+           toolName: part.functionCall.name,
+           input: JSON.stringify(part.functionCall.args),
+-          providerMetadata: part.thoughtSignature
++          providerMetadata: part.thoughtSignature ||
++            part.functionCall.id
+             ? {
+                 [providerOptionsName]: {
+-                  thoughtSignature: part.thoughtSignature,
++                  ...(part.thoughtSignature ? { thoughtSignature: part.thoughtSignature } : {}),
++                  ...(part.functionCall.id
++                    ? { functionCallId: part.functionCall.id } : {}),
+                 },
+               }
+             : undefined,
+@@ -794,10 +797,13 @@ export class GoogleGenerativeAILanguageModel implements LanguageModelV3 {
+               for (const part of parts) {
+                 if (!('functionCall' in part)) continue;
+ 
+-                const providerMeta = part.thoughtSignature
++                const providerMeta = part.thoughtSignature ||
++                  part.functionCall.id
+                   ? {
+                       [providerOptionsName]: {
+-                        thoughtSignature: part.thoughtSignature,
++                        ...(part.thoughtSignature ? { thoughtSignature: part.thoughtSignature } : {}),
++                        ...(part.functionCall.id
++                          ? { functionCallId: part.functionCall.id } : {}),
+                       },
+                     }
+                   : undefined;
+@@ -1224,6 +1230,7 @@ const getContentSchema = () =>
+           // note: order matters since text can be fully empty
+           z.object({
+             functionCall: z.object({
++              id: z.string().nullish(),
+               name: z.string().nullish(),
+               args: z.unknown().nullish(),
+               partialArgs: z.array(partialArgSchema).nullish(),
+diff --git a/src/google-generative-ai-prompt.ts b/src/google-generative-ai-prompt.ts
+index e5dde1e..12a0cc8 100644
+--- a/src/google-generative-ai-prompt.ts
++++ b/src/google-generative-ai-prompt.ts
+@@ -23,9 +23,10 @@ export type GoogleGenerativeAIContent = {
+ export type GoogleGenerativeAIContentPart =
+   | { text: string; thought?: boolean; thoughtSignature?: string }
+   | { inlineData: { mimeType: string; data: string } }
+-  | { functionCall: { name: string; args: unknown }; thoughtSignature?: string }
++  | { functionCall: { id?: string; name: string; args: unknown }; thoughtSignature?: string }
+   | {
+       functionResponse: {
++        id?: string;
+         name: string;
+         response: unknown;
+         parts?: Array<GoogleGenerativeAIFunctionResponsePart>;
+diff --git a/src/google-provider.ts b/src/google-provider.ts
+index 1c8e3a1..eeea4ed 100644
+--- a/src/google-provider.ts
++++ b/src/google-provider.ts
+@@ -13,6 +13,7 @@ import {
+   withUserAgentSuffix,
+ } from '@ai-sdk/provider-utils';
+ import { VERSION } from './version';
++export { VERSION } from './version';
+ import { GoogleGenerativeAIEmbeddingModel } from './google-generative-ai-embedding-model';
+ import { GoogleGenerativeAIEmbeddingModelId } from './google-generative-ai-embedding-options';
+ import { GoogleGenerativeAILanguageModel } from './google-generative-ai-language-model';
