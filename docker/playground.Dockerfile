@@ -38,7 +38,7 @@ RUN apt-get update && apt-get install -y git cmake
 RUN apt-get install -y build-essential python3-dev && rm -rf /var/lib/apt/lists/*
 
 # Keep the package installer deterministic as well as the locked environment.
-RUN pip install 'uv==0.12.0'
+RUN pip install 'uv==0.13.4'
 
 # Copy dependency files for uv
 COPY pyproject.toml uv.lock ./

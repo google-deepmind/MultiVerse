@@ -13,7 +13,6 @@ on:
       - "docker/openclaw.Dockerfile"
       - "docker/opencode.Dockerfile"
       - "docker/patches/opencode/opencode-*.patch"
-      - "docker/openhands-requirements.lock"
       - "docker/patches/openclaw/openclaw-*.patch"
       - "docker/patches/openhands/openhands-*.patch"
       - "docker/patches/hermes/**"
@@ -37,7 +36,6 @@ on:
       - "docker/openclaw.Dockerfile"
       - "docker/opencode.Dockerfile"
       - "docker/patches/opencode/opencode-*.patch"
-      - "docker/openhands-requirements.lock"
       - "docker/patches/openclaw/openclaw-*.patch"
       - "docker/patches/openhands/openhands-*.patch"
       - "docker/patches/hermes/**"
@@ -94,11 +92,7 @@ jobs:
 
       - name: Install the pinned OpenHands runtime
         run: |
-          uv sync --group dev
-          uv pip install \
-            --python .venv/bin/python \
-            --no-deps \
-            --requirement docker/openhands-requirements.lock
+          uv sync --frozen --group dev --extra openhands
 
       - name: Apply the pinned OpenHands runtime patch
         run: |
@@ -171,7 +165,7 @@ jobs:
             -v "$PWD/hermes-upstream:/upstream:ro" \
             -v "$RUNNER_TEMP/hermes-runtime-results:/results" \
             multiverse-hermes-runtime-tests:local \
-            -c 'python -m pip install --no-cache-dir --no-deps pytest==8.3.5 iniconfig==2.1.0 packaging==25.0 pluggy==1.5.0 && cd /repo && python -m pytest tests/unittests/multiverse/harnesses/test_hermes_gemini_3_8.py tests/unittests/multiverse/harnesses/test_hermes_native_compaction.py tests/unittests/multiverse/harnesses/test_hermes_request_estimates.py --junitxml=/results/runtime.xml -q'
+            -c 'python -m pip install --no-cache-dir --no-deps pytest==9.0.3 iniconfig==2.1.0 packaging==25.0 pluggy==1.5.0 && cd /repo && python -m pytest tests/unittests/multiverse/harnesses/test_hermes_gemini_3_8.py tests/unittests/multiverse/harnesses/test_hermes_native_compaction.py tests/unittests/multiverse/harnesses/test_hermes_request_estimates.py --junitxml=/results/runtime.xml -q'
           python3 - "$RUNNER_TEMP/hermes-runtime-results/runtime.xml" <<'PY'
           import sys
           from xml.etree import ElementTree

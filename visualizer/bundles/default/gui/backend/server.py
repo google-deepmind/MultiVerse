@@ -34,6 +34,7 @@ import asyncio
 import importlib
 import inspect
 import logging
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Optional, Callable
@@ -904,7 +905,8 @@ def create_app(
         routes.append(Route("/{path:path}", serve_frontend, methods=["GET"]))
         logger.info(f"Frontend static files will be served from {FRONTEND_DIST}")
 
-    async def on_startup():
+    @asynccontextmanager
+    async def lifespan(app):
         """Load services on startup."""
         if services:
             for service_name in services:
@@ -947,10 +949,12 @@ def create_app(
         if current_time_env:
             _start_frozen_time(current_time_env)
 
+        yield
+
     app = Starlette(
         routes=routes,
         middleware=middleware,
-        on_startup=[on_startup]
+        lifespan=lifespan
     )
 
     return app

@@ -28,10 +28,18 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Install the complete dependency lock without resolving newer transitive
 # packages, so the source revision and dependency environment stay aligned.
 COPY docker/hermes-requirements.lock /tmp/hermes-requirements.lock
-RUN python -m pip install --no-cache-dir 'pip==24.2' \
+COPY docker/patches/hermes/hermes-pyjwt-pin.patch /tmp/hermes-pyjwt-pin.patch
+# Keep the scored Hermes source revision. Its original PyJWT pin predates the security fixes.
+RUN python -m pip install --no-cache-dir 'pip==26.2' \
+    && git init -q /tmp/hermes-source \
+    && git -C /tmp/hermes-source fetch --depth=1 https://github.com/NousResearch/hermes-agent.git 023149f665bc2dc87dc200a6d3ce6fb091a2076b \
+    && git -C /tmp/hermes-source checkout -q --detach FETCH_HEAD \
+    && test "$(git -C /tmp/hermes-source rev-parse HEAD)" = "023149f665bc2dc87dc200a6d3ce6fb091a2076b" \
+    && git -C /tmp/hermes-source apply /tmp/hermes-pyjwt-pin.patch \
     && python -m pip install --no-cache-dir --no-deps \
-      --requirement /tmp/hermes-requirements.lock \
-    && python -m pip check
+      --requirement /tmp/hermes-requirements.lock '/tmp/hermes-source[mcp,acp]' \
+    && python -m pip check \
+    && rm -rf /tmp/hermes-source /tmp/hermes-pyjwt-pin.patch
 
 # Hermes stores Responses reasoning, messages, and function calls in separate
 # compatibility fields. Preserve each item's original output position so a

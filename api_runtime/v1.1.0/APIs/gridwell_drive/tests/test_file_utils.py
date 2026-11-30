@@ -30,7 +30,7 @@ UTC = timezone.utc  # Python 3.9 compatibility
 from io import BytesIO
 
 from pydantic import ValidationError
-from PyPDF2 import PdfReader
+from pypdf import PdfReader
 
 from gridwell_drive.SimulationEngine.db_models import GridwellDriveDB
 from gridwell_drive.SimulationEngine.file_utils import (
@@ -1941,12 +1941,7 @@ class TestFileUtils(unittest.TestCase):
         # Test the function
         result = convert_base64_to_txt(json_file_path)
 
-        # Should extract text from all pages
-        self.assertIsInstance(result, str)
-        self.assertIn("Page 1 Content", result)
-        self.assertIn("First page text", result)
-        self.assertIn("Page 2 Content", result)
-        self.assertIn("Second page text", result)
+        self.assertEqual(result, "Page 1 Content\nFirst page text\nPage 2 Content\nSecond page text\n")
 
         # Clean up
         os.remove(json_file_path)

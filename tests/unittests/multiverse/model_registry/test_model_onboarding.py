@@ -1023,10 +1023,10 @@ def test_pinned_openhands_preserves_new_anthropic_contract_on_wire(tmp_path):
       "max_output_tokens": 64000,
       "supports_sampling": False,
   })
-  record["generation"].update({
+  record["generation"] = {
       "default_temperature": None,
       "thinking_level": "MEDIUM",
-  })
+  }
   path = tmp_path / "model.json"
   path.write_text(json.dumps(record))
   info = load(path)[0][1].to_model_info()

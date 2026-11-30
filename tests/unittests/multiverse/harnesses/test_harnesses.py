@@ -1895,8 +1895,7 @@ class TestOpenClawImageIdentity(unittest.TestCase):
   _PROVENANCE = {
       name: value
       for name, value in _REQUIRED_OPENCLAW_LABELS.items()
-      if name
-      not in {
+      if name not in {
           "io.multiverse.openclaw.exec-force-sandbox",
           "io.multiverse.openclaw.forced-sandbox-no-python-node",
           "io.multiverse.openclaw.exec-call-correlation",

@@ -1684,8 +1684,7 @@ class EndUserHarnessAgent(BaseAgent):
         typed_failure = EvaluationDisposition.from_mapping(raw_failure)
         if (
             typed_failure is None
-            or typed_failure.disposition
-            not in {
+            or typed_failure.disposition not in {
                 "setup_infra",
                 "transient_infra",
             }

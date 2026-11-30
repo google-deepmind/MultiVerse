@@ -1124,8 +1124,10 @@ class LeaseRegistry:
             terminal=True,
             outcome=(
                 "complete"
-                if self._evidence_status
-                in {"complete", "model_attempt_limit_exceeded"}
+                if self._evidence_status in {
+                    "complete",
+                    "model_attempt_limit_exceeded",
+                }
                 else "incomplete"
             ),
         )
@@ -1870,8 +1872,10 @@ class MultiVerseGateHandler(BaseHTTPRequestHandler):
       # reason to latch attempt_incomplete and 409 every later lease.
       client_aborted_semantic_delivery = (
           isinstance(error, (BrokenPipeError, ConnectionResetError))
-          and failure_stage
-          in ("downstream_response_headers", "downstream_response_body")
+          and failure_stage in (
+              "downstream_response_headers",
+              "downstream_response_body",
+          )
           and discovery_route_category is None
           and admission_recorded
       )

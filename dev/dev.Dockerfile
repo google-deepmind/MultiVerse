@@ -37,7 +37,7 @@ ADD ${CONTENT_TAR} /content
 RUN apt-get update && apt-get install -y git cmake build-essential python3-dev && rm -rf /var/lib/apt/lists/*
 
 # Keep the package installer deterministic as well as the locked environment.
-RUN pip install 'uv==0.12.0'
+RUN pip install 'uv==0.13.4'
 
 # Copy dependency files (cached layer - rarely changes)
 COPY pyproject.toml uv.lock ./

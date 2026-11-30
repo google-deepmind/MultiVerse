@@ -689,8 +689,7 @@ def preflight_selected_vllm(
   if (
       harness is not None
       and selected_action_route
-      and harness
-      not in {
+      and harness not in {
           "hermes",
           "opencode",
           "openclaw",

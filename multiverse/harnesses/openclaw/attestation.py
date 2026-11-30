@@ -244,8 +244,7 @@ def _required_trace_ledger_binding(
         or type(batch_count) is not int
         or batch_count <= 0
         or batch_index >= batch_count
-        or role
-        != (
+        or role != (
             "native_turn_start"
             if batch_index == 0
             else "native_turn_continuation"

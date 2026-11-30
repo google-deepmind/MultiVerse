@@ -205,8 +205,9 @@ def test_request_alone_does_not_grant_read_coverage(monkeypatch):
   assert result.result == PASS
   assert "read completely" in tool_outputs(seen[2]["messages"])[-1]["error"]
   assert (
-      "tool_results:lookup"
-      not in result.metadata["coverage"]["groups_complete"]
+      "tool_results:lookup" not in result.metadata["coverage"][
+          "groups_complete"
+      ]
   )
 
 
@@ -227,14 +228,16 @@ def test_initial_phase_rejects_undeclared_retrieval_tools(
   )
   assert result.result == PASS
   assert (
-      "unavailable in this phase"
-      in tool_outputs(seen[1]["messages"])[0]["error"]
+      "unavailable in this phase" in tool_outputs(seen[1]["messages"])[0][
+          "error"
+      ]
   )
   assert len(bindings) == 1
   assert result.metadata["evidence_requests"] == []
   assert (
-      "tool_results:lookup"
-      not in result.metadata["coverage"]["groups_complete"]
+      "tool_results:lookup" not in result.metadata["coverage"][
+          "groups_complete"
+      ]
   )
 
 
@@ -284,8 +287,9 @@ def test_batched_request_cannot_enable_reads_in_same_response(monkeypatch):
   assert result.metadata["evidence_requests"] == []
   assert len(bindings) == 1
   assert (
-      "tool_results:lookup"
-      not in result.metadata["coverage"]["groups_complete"]
+      "tool_results:lookup" not in result.metadata["coverage"][
+          "groups_complete"
+      ]
   )
 
 

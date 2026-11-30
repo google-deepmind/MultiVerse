@@ -232,8 +232,13 @@ def merge_variant_settings(
         and isinstance(merged.get(key), dict)
         and (
             within_section
-            or key
-            in {"capabilities", "generation", "pricing", "metadata", "advanced"}
+            or key in {
+                "capabilities",
+                "generation",
+                "pricing",
+                "metadata",
+                "advanced",
+            }
         )
     ):
       merged[key] = merge_variant_settings(

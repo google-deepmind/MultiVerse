@@ -55,31 +55,13 @@ RUN apt-get update && apt-get install -y git cmake build-essential python3-dev &
 
 # Keep the package installer deterministic as well as the project environment.
 # An unpinned installer can differ across otherwise identical image builds.
-RUN pip install 'uv==0.12.0'
+RUN pip install 'uv==0.13.4'
 
 # Copy dependency files for uv (these change rarely, so cache is preserved)
-COPY pyproject.toml uv.lock docker/openhands-requirements.lock ./
+COPY pyproject.toml uv.lock ./
 
-# Install dependencies using uv (with apis extra for Docker runtime)
-# --frozen ensures reproducible builds from lock file
-RUN uv sync --frozen --extra apis --no-dev
-
-# OpenHands SDK for harness mode (not in pyproject.toml — only needed in eval container).
-# PINNED at 1.40.1. This is the first release that gives a repeated
-# action/error loop one corrective nudge before declaring the agent stuck.
-# The overlay retains litellm 1.94.0, whose Anthropic adapter maps
-# reasoning_effort on adaptive-thinking models (cost-map flag
-# supports_adaptive_thinking — set for opus-4-6/sonnet-5/fable-5) to
-# `thinking: {type: adaptive}` + `output_config: {effort}` instead of
-# `thinking.enabled + budget_tokens`, which the provider deprecates (litellm
-# 1.80 caps thinking at 4096 tokens and gets HTTP 400 on adaptive-only
-# models). Agent.mcp_config is a strict `dict[str, MCPServer]` (OpenHands
-# 1.33 and later), so end_user_harness_agent.py builds the flat
-# `{"multiverse": {"url": ..., "transport": "sse"}}` shape; a
-# `{"mcpServers": {...}}` wrapper raises ValidationError on construction.
-# This is an exact snapshot of the complete OpenHands evaluation overlay.
-# --no-deps prevents a fresh resolver run from changing it.
-RUN uv pip install --no-deps --requirement openhands-requirements.lock
+# Install the API runtime and patched OpenHands SDK from the same locked graph.
+RUN uv sync --frozen --extra apis --extra openhands --no-dev
 
 # OpenHands 1.40.1 splits one parallel tool-call response when a rejected call
 # emits an error before its valid siblings finish, and retains only the last
@@ -198,7 +180,7 @@ RUN OPENHANDS_SUPPRESS_BANNER=1 LITELLM_LOCAL_MODEL_COST_MAP=True \
     .venv/bin/python -m pytest -q -p no:cacheprovider /tmp/test_openhands_responses_replay.py \
     && rm /tmp/test_openhands_responses_replay.py
 
-# Pin OpenHands 1.40.1/LiteLLM 1.94.0 and exercise a complete Gemini response
+# Exercise a complete Gemini response on the locked OpenHands/LiteLLM versions
 # through event persistence and the next native request. MultiVerse's durable
 # sidecar must preserve exact provider-part order/signatures without retaining
 # function arguments outside OpenHands' canonical tool-call records.
@@ -235,7 +217,6 @@ from multiverse.utils.model_utils import make_openhands_reasoning_config
 from multiverse.utils.model_utils import register_openhands_reasoning_replay_models
 
 assert version("openhands-sdk") == "1.40.1"
-assert version("litellm") == "1.94.0"
 message_source = inspect.getsource(Message.to_chat_dict)
 message_list_source = inspect.getsource(Message._list_serializer)
 message_from_source = inspect.getsource(Message.from_llm_chat_message)

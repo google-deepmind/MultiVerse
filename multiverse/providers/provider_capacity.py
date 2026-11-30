@@ -141,8 +141,7 @@ def is_capacity_policy_name(name: str) -> bool:
   redacted environment snapshot.
   """
   return (
-      name
-      in {
+      name in {
           "MULTIVERSE_HARNESS_STARTUP_WAIT_SECONDS",
           "MULTIVERSE_OPENCLAW_ACTIVE_WAIT_SECONDS",
           "MULTIVERSE_PROVIDER_CAPACITY_WAIT",

@@ -1510,8 +1510,10 @@ class OpenClawTurnRuntime:
           "projection_evidence_overflow"
           if projection_evidence_overflow
           else "projection_evidence_incomplete"
-          if final_ledger.evidence_status
-          not in {"complete", "model_attempt_limit_exceeded"}
+          if final_ledger.evidence_status not in {
+              "complete",
+              "model_attempt_limit_exceeded",
+          }
           else "validated_sealed"
           if final_ledger.evidence_status == "complete"
           else "validated_sealed_model_attempt_limit"

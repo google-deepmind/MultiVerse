@@ -181,8 +181,7 @@ def _read_result_summary(path):
       ) and event not in ('map_key', 'start_map', 'start_array'):
         log[prefix.rsplit('.', 1)[-1]] = value
       elif (
-          prefix
-          in (
+          prefix in (
               'trajectory.item.data.tool_calls.item.name',
               'trajectory.item.tool_calls.item.name',
           )
@@ -203,8 +202,7 @@ def _read_result_summary(path):
       ):
         log['tool_call_results'][-1]['name'] = value
       elif (
-          prefix
-          in (
+          prefix in (
               'trajectory.item.data.content',
               'trajectory.item.data.content.item',
               'trajectory.item.data.content.item.text',

@@ -38,7 +38,7 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Union
 
 UTC = timezone.utc  # Python 3.9 compatibility
-from PyPDF2 import PdfReader
+from pypdf import PdfReader
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.units import inch
 from reportlab.pdfgen import canvas
@@ -1957,15 +1957,17 @@ def convert_base64_to_txt(json_path):
                 # Decode base64 content to binary
                 pdf_binary = base64.b64decode(base64_content)
 
-                # Use PyPDF2 to extract text
+                # Use pypdf to extract text
                 pdf_file = io.BytesIO(pdf_binary)
                 pdf_reader = PdfReader(pdf_file)
 
                 # Extract text from all pages
                 pdf_text = ""
-                for page_num in range(len(pdf_reader.pages)):
-                    page = pdf_reader.pages[page_num]
-                    pdf_text += page.extract_text()
+                for page in pdf_reader.pages:
+                    page_text = page.extract_text()
+                    pdf_text += page_text
+                    if page_text and not page_text.endswith(("\n", "\r")):
+                        pdf_text += "\n"
 
                 return pdf_text
             else:

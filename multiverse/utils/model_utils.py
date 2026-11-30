@@ -558,8 +558,9 @@ def make_openhands_reasoning_config(model: str, *, model_info=None) -> dict:
             "supports_prompt_cache_retention": False,
             "supports_vision": (
                 info.provider_contract_version < 2
-                or "image"
-                in (info.capabilities.input_modalities or ("text", "image"))
+                or "image" in (
+                    info.capabilities.input_modalities or ("text", "image")
+                )
             ),
         },
     }

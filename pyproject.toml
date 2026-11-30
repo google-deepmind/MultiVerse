@@ -11,8 +11,8 @@ dependencies = [
     # Core eval framework
     "freezegun==1.5.2",
     "google-api-python-client==2.182.0",
-    "python-dotenv==1.1.0",
-    "litellm>=1.84.0",
+    "python-dotenv==1.2.2",
+    "litellm==1.100.4",
     "click",
     "Pillow==13.0.0",
     "google-cloud-bigquery==3.37.0",
@@ -21,31 +21,39 @@ dependencies = [
     "aiohttp==3.14.5",
     "ijson==3.5.1",
     "fastapi",
-    "Flask==3.1.2",
+    "Flask==3.1.3",
     "uvicorn",
     "pydantic",
     # Agent integrations
-    "google-adk==1.31.1",
+    "google-adk==2.15.1",
     "google-generativeai==0.8.5",
     "google-genai>=1.63.0",
 ]
 
 [project.optional-dependencies]
+openhands = [
+    "openhands-sdk==1.40.1",
+    "openhands-agent-server==1.40.1",
+    "openhands-workspace==1.40.1",
+    "lmnr==0.7.67",
+    # OpenHands 1.40.1 imports acp.helpers from the 0.11 protocol client.
+    "agent-client-protocol==0.11.1",
+]
 # API simulation dependencies for the approved API release.
 apis = [
-    "pytest==8.3.5",
-    "bleach==6.2.0",
+    "pytest==9.0.3",
+    "bleach==6.4.0",
     "coverage==7.8.0",
     "python-dateutil==2.9.0.post0",
     "pydantic[email]==2.13.3",
     "email_validator==2.2.0",
     "thefuzz==0.22.1",
     "python-Levenshtein==0.27.1",
-    "json-repair==0.44.1",
+    "json-repair==0.60.1",
     "beautifulsoup4==4.13.4",
     "readability-lxml==0.8.4.1",
-    "requests>=2.32.3",
-    "pymongo==4.13.0",
+    "requests>=2.33.0",
+    "pymongo==4.18.3",
     "mongomock==4.3.0",
     "pymongo-schema==0.4.1",
     "duckdb==1.3.0",
@@ -58,26 +66,26 @@ apis = [
     "tzlocal==5.3.1",
     "qdrant-client==1.14.3",
     "Whoosh==2.7.4",
-    "gdown==5.2.0",
+    "gdown==5.2.2",
     "openpyxl==3.1.2",
     "python-pptx==0.6.21",
-    "tqdm==4.66.1",
+    "tqdm==4.66.3",
     "libcst==1.8.2",
-    "PyPDF2==3.0.1",
+    "pypdf==7.2.0",
     "tabulate==0.9.0",
-    "starlette==0.49.3",
+    "starlette==1.3.1",
     "psutil==7.0.0",
     "mcp==1.30.0",
     "jsonpath_ng==1.7.0",
     "phonenumbers==9.0.12",
-    "langchain==0.3.27",
-    "langchain_openai==0.3.35",
-    "langchain_anthropic==0.3.19",
+    "langchain==1.3.9",
+    "langchain_openai==1.1.14",
+    "langchain_anthropic==1.4.6",
     "lark==1.2.2",
     "polyline==2.0.2",
     "time-machine==3.2.0",
-    "deepdiff==8.6.0",
-    "wcmatch==10.1",
+    "deepdiff==8.6.2",
+    "wcmatch==11.2",
     "rfc3339_validator==0.1.4",
     "reportlab==4.4.4",
     "openapi-schema-validator==0.6.3",
@@ -93,7 +101,7 @@ apis = [
 dev = [
     "pyink",
     "isort",
-    "pytest>=8.0.0",
+    "pytest>=9.0.3",
     "pytest-cov>=6.0.0",
     "pre-commit>=3.0.0",
     "multiverse-cli",
@@ -160,4 +168,6 @@ omit = ["api_runtime/*", "tests/*"]
 members = ["cli"]
 
 [tool.uv.sources]
+# Use upstream Pyink with its Black 26.10.1 fix until the next PyPI release.
+pyink = { git = "https://github.com/google/pyink.git", rev = "33b3bf5501f5ead4d732a2798318b96aa3298945" }
 multiverse-cli = { workspace = true, editable = true }

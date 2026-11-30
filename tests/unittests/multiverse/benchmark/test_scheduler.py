@@ -480,8 +480,9 @@ def test_resume_restores_only_the_exact_three_vote_parent(
   expected_file = parent_file if restore else latest_file
   assert task.source_result_path == str(expected_file)
   assert (
-      task.source_result_sha256
-      == hashlib.sha256(expected_file.read_bytes()).hexdigest()
+      task.source_result_sha256 == hashlib.sha256(
+          expected_file.read_bytes()
+      ).hexdigest()
   )
   assert schedule.cases[0]["reuse_verifier_votes"]
 

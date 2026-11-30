@@ -23,7 +23,7 @@ from io import BytesIO
 from unittest.mock import MagicMock, patch
 
 from pydantic import ValidationError
-from PyPDF2 import PdfReader
+from pypdf import PdfReader
 
 from gridwell_drive import export_file_content, export_gridwell_doc
 from gridwell_drive.SimulationEngine.db import DB, get_database

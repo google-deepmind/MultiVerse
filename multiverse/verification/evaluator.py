@@ -34,7 +34,6 @@ from multiverse.exceptions import ScoreableModelError
 from multiverse.exceptions import UnscoredExecutionError
 from multiverse.model_registry.model_config import get_provider_for_model_ref
 from multiverse.model_registry.model_config import Model
-# Import Model Factory and Model
 from multiverse.providers.model_factory import ModelFactory
 from multiverse.utils.deadline import deadline_after
 from multiverse.utils.deadline import monotonic_now

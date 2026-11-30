@@ -105,8 +105,12 @@ def _environment(**changes) -> dict:
   environment = {
       key: value
       for key, value in os.environ.items()
-      if key
-      not in ("NO_COLOR", "COLUMNS", "LINES", progress_pipe.PROGRESS_FD_ENV)
+      if key not in (
+          "NO_COLOR",
+          "COLUMNS",
+          "LINES",
+          progress_pipe.PROGRESS_FD_ENV,
+      )
   }
   environment.update(
       TERM="xterm-256color",

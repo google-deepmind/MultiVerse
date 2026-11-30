@@ -36,7 +36,6 @@ from multiverse_cli.release import validate_image_api_identity
 from multiverse.config import CONTENT_DIR
 from multiverse.config import LOG_LEVEL
 from multiverse.config import PROJECT_ROOT
-# Import get_model_name from model_config
 from multiverse.exceptions import DBInitializationError
 from multiverse.exceptions import EvaluationDisposition
 from multiverse.exceptions import EvaluationDispositionError

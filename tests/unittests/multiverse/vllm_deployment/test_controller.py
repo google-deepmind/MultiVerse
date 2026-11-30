@@ -578,8 +578,9 @@ def test_default_spec_resolves_snapshot_resources_and_every_profile_flag(
   assert spec.pytorch_cuda_alloc_conf is None
   assert spec.user == f"{os.geteuid()}:{os.getegid()}"
   assert (
-      spec.inference_token_sha256
-      == hashlib.sha256(INFERENCE_TOKEN.encode("ascii")).hexdigest()
+      spec.inference_token_sha256 == hashlib.sha256(
+          INFERENCE_TOKEN.encode("ascii")
+      ).hexdigest()
   )
   assert INFERENCE_TOKEN not in repr(spec)
 

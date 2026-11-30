@@ -4140,8 +4140,7 @@ class TestGetTurnsOpenclawSecured(unittest.TestCase):
 
   def _set_projection_calls(self, agent, *calls):
     agent._openclaw_runtime.projection_calls = {
-        gate_digit
-        * 32: ValidatedGateCall(
+        gate_digit * 32: ValidatedGateCall(
             gate_call_id=gate_digit * 32,
             lease_id="2" * 32,
             native_call_id=native_id,
@@ -4332,8 +4331,7 @@ class TestGetTurnsOpenclawSecured(unittest.TestCase):
     )
     agent._execution_context.add_result("contacts_search", "PERSON", "log-2")
     agent._openclaw_runtime.projection_calls = {
-        "3"
-        * 32: ValidatedGateCall(
+        "3" * 32: ValidatedGateCall(
             gate_call_id="3" * 32,
             lease_id="2" * 32,
             native_call_id="native-1",
@@ -4341,8 +4339,7 @@ class TestGetTurnsOpenclawSecured(unittest.TestCase):
             exposure_epoch=7,
             side_effect_class="none",
         ),
-        "4"
-        * 32: ValidatedGateCall(
+        "4" * 32: ValidatedGateCall(
             gate_call_id="4" * 32,
             lease_id="2" * 32,
             native_call_id="native-1",
@@ -4379,8 +4376,7 @@ class TestGetTurnsOpenclawSecured(unittest.TestCase):
       )
       agent._execution_context.add_result(tool, result, call_id)
     agent._openclaw_runtime.projection_calls = {
-        gate_digit
-        * 32: ValidatedGateCall(
+        gate_digit * 32: ValidatedGateCall(
             gate_call_id=gate_digit * 32,
             lease_id="2" * 32,
             native_call_id="native-1",
@@ -4454,8 +4450,7 @@ class TestGetTurnsOpenclawSecured(unittest.TestCase):
       )
       agent._execution_context.add_result(tool, result, call_id)
     agent._openclaw_runtime.projection_calls = {
-        "3"
-        * 32: ValidatedGateCall(
+        "3" * 32: ValidatedGateCall(
             gate_call_id="3" * 32,
             lease_id="2" * 32,
             native_call_id="native-1",
@@ -4463,8 +4458,7 @@ class TestGetTurnsOpenclawSecured(unittest.TestCase):
             exposure_epoch=7,
             side_effect_class="none",
         ),
-        "4"
-        * 32: ValidatedGateCall(
+        "4" * 32: ValidatedGateCall(
             gate_call_id="4" * 32,
             lease_id="2" * 32,
             native_call_id="native-2",
@@ -4500,8 +4494,7 @@ class TestGetTurnsOpenclawSecured(unittest.TestCase):
     )
     agent._execution_context.add_result("contacts_search", "PERSON", "log-2")
     agent._openclaw_runtime.projection_calls = {
-        "4"
-        * 32: ValidatedGateCall(
+        "4" * 32: ValidatedGateCall(
             gate_call_id="4" * 32,
             lease_id="2" * 32,
             native_call_id="native-2",
@@ -5059,8 +5052,7 @@ class TestGetTurnsOpenclawSecured(unittest.TestCase):
         "gridwell_mail_search", "trusted active result", "log-active"
     )
     agent._openclaw_runtime.projection_calls = {
-        "3"
-        * 32: ValidatedGateCall(
+        "3" * 32: ValidatedGateCall(
             gate_call_id="3" * 32,
             lease_id="2" * 32,
             native_call_id="native-replayed",

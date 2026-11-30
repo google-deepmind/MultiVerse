@@ -522,9 +522,7 @@ def run_docker_for_sample(
       f"{RUN_TS_ENV}={RUN_TIMESTAMP}",
       # When LiteLLM translates Anthropic
       # reasoning_effort=high itself, it uses the budgeted thinking form
-      # with a 4096 thinking-token cap (constants.py DEFAULT_REASONING_
-      # EFFORT_HIGH_THINKING_BUDGET is 4096 in the image's LiteLLM
-      # 1.94.0 and the repo venv's 1.95.0). MultiVerse's LiteLLM paths
+      # with a default 4096 thinking-token cap. MultiVerse's LiteLLM paths
       # (OpenHands, LiteLLMClient) send native Anthropic thinking
       # params instead, so this env-overridable constant is only a guard;
       # 32000 stays under Claude max_tokens (64k). Only LiteLLM reads it;

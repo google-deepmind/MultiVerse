@@ -638,7 +638,7 @@ def build_opencode_config(
   ):
     provider_block.setdefault(selected_info.provider, {}).setdefault(
         "options", {}
-    )["apiKey"] = ("{env:" + selected_info.api_key_env + "}")
+    )["apiKey"] = "{env:" + selected_info.api_key_env + "}"
   # A model that no configuration describes has no declared limits to write a
   # catalog row from; OpenCode then takes the model from its own catalog. Its
   # reasoning options below come from the default settings all the same.

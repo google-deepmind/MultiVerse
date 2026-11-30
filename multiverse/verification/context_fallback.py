@@ -1348,8 +1348,10 @@ def validate_fallback_metadata(metadata, *, dimension, model_name):
   accounting = metadata.get("request_byte_accounting")
   byte_cap = limits.get("max_history_bytes")
   if (
-      accounting
-      not in ("provider_sdk_payload", "normalized_messages_and_tools")
+      accounting not in (
+          "provider_sdk_payload",
+          "normalized_messages_and_tools",
+      )
       or metadata.get("prefill_byte_accounting")
       != "normalized_messages_and_tools"
       or type(byte_cap) is not int

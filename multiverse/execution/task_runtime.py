@@ -29,9 +29,7 @@ import pandas  # noqa: F401
 # Import configuration and constants
 from multiverse.config import CONTENT_DIR
 from multiverse.config import PROJECT_ROOT
-# Import environment configuration
 from multiverse.credentials.environment import EnvConfig
-# Import exceptions
 from multiverse.exceptions import DBInitializationError
 from multiverse.exceptions import OtherError
 from multiverse.execution.connector_registry import loaded_connector_modules
@@ -42,14 +40,10 @@ from multiverse.execution.prompts import USER_GOALS_USER_SIMULATOR_SYSTEM_PROMPT
 from multiverse.execution.schema_processing import SchemaProcessor
 from multiverse.execution.task_preparation import prepare_task
 from multiverse.model_registry.model_config import get_model_configuration
-# Import Model Factory
 from multiverse.providers.model_factory import ModelFactory
 from multiverse.schema.task_schema import normalize_task
 from multiverse.tool_server.simulation_time import configure_simulation_local_datetime
 from multiverse.utils.exception_log import log_exception
-
-# Import environment configuration
-
 
 # Load environment configuration
 env_path = PROJECT_ROOT / ".env"

@@ -138,14 +138,16 @@ def test_committed_bundle_and_launchers_match_current_apis(version):
 
   assert manifest["apis_version"] == version
   assert (
-      "MULTIVERSE_API_VERSION"
-      in (visualizer_root / "scripts" / "run.sh").read_text()
+      "MULTIVERSE_API_VERSION" in (
+          visualizer_root / "scripts" / "run.sh"
+      ).read_text()
   )
   dockerfile = (visualizer_root / "Dockerfile").read_text()
   assert "COPY api_runtime /app/api_runtime" in dockerfile
   assert (
-      "!api_runtime"
-      in (visualizer_root / "Dockerfile.dockerignore").read_text().splitlines()
+      "!api_runtime" in (
+          visualizer_root / "Dockerfile.dockerignore"
+      ).read_text().splitlines()
   )
 
 

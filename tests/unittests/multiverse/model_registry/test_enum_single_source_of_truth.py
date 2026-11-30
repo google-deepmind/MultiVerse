@@ -250,8 +250,9 @@ def test_new_enum_member_propagates_to_every_harness():
     # Hermes: the generated policy admits the new OpenRouter reasoning model.
     policy = build_hermes_policy()
     assert (
-        "zzz-labs/sst-9-testonly"
-        in policy["trusted_openrouter_reasoning_models"]
+        "zzz-labs/sst-9-testonly" in policy[
+            "trusted_openrouter_reasoning_models"
+        ]
     )
 
   get_wire_model_info.cache_clear()
@@ -531,8 +532,9 @@ def test_new_claude_family_reaches_the_openclaw_gateway_contract():
     }
     # The Hermes policy picks the same family up from the same registration.
     assert (
-        "claude-testonly"
-        in build_hermes_policy()["adaptive_only_claude_prefixes"]
+        "claude-testonly" in build_hermes_policy()[
+            "adaptive_only_claude_prefixes"
+        ]
     )
 
 

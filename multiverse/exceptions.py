@@ -707,8 +707,7 @@ def provider_infra_disposition_from_exception(
     )
     trusted_worker_type = (
         module == "multiverse.providers.gemini_client"
-        and low_name
-        in {
+        and low_name in {
             "geminiworkerconnectionerror",
             "geminiworkerdeadlineerror",
             "geminiworkerremoteconnectionerror",

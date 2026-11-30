@@ -191,8 +191,10 @@ def build_execution_trace(
             or not native_turn_id
             or type(native_turn_index) is not int
             or native_turn_index < 0
-            or projection_role
-            not in {"native_turn_start", "native_turn_continuation"}
+            or projection_role not in {
+                "native_turn_start",
+                "native_turn_continuation",
+            }
             or type(batch_count) is not int
             or batch_count < 0
             or (batch_count == 0 and batch_index is not None)
@@ -204,8 +206,11 @@ def build_execution_trace(
                     or not 0 <= batch_index < batch_count
                 )
             )
-            or continuation_kind
-            not in {None, "native_activity_result", "terminal_response"}
+            or continuation_kind not in {
+                None,
+                "native_activity_result",
+                "terminal_response",
+            }
         ):
           raise ValueError("native v2 execution trace metadata is invalid")
         if projection_role == "native_turn_start":

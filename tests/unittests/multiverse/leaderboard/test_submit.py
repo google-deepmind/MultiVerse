@@ -693,8 +693,9 @@ def test_publish_opens_the_pull_request_with_both_files(
   # archive it names.
   assert sent_document == document
   assert (
-      sent_bytes
-      == (submission_folder(output) / f"{ENTRY_ID}.json").read_bytes()
+      sent_bytes == (
+          submission_folder(output) / f"{ENTRY_ID}.json"
+      ).read_bytes()
   )
   assert archive == str(archive_path(output))
   assert fmt.sha256_hex(archive_path(output).read_bytes()) == (

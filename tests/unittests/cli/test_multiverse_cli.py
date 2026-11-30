@@ -1340,72 +1340,16 @@ class TestDockerImageIdentity(unittest.TestCase):
             f"{name} must not hide a content archive default",
         )
 
-  def test_eval_image_uses_exact_openhands_dependency_overlay(self):
+  def test_eval_image_and_runtime_ci_use_locked_openhands_extra(self):
     root = Path(multiverse_cli.__file__).resolve().parents[2]
     dockerfile = (root / "docker/eval.Dockerfile").read_text()
-    lock_path = root / "docker/openhands-requirements.lock"
-
-    self.assertIn("RUN pip install 'uv==0.12.0'", dockerfile)
+    workflow = (root / ".github/workflows/harness-runtime.yml").read_text()
+    self.assertIn("COPY pyproject.toml uv.lock ./", dockerfile)
     self.assertIn(
-        "COPY pyproject.toml uv.lock docker/openhands-requirements.lock ./",
+        "RUN uv sync --frozen --extra apis --extra openhands --no-dev",
         dockerfile,
     )
-    self.assertIn(
-        "RUN uv pip install --no-deps --requirement "
-        "openhands-requirements.lock",
-        dockerfile,
-    )
-    self.assertNotIn("uv pip install 'openhands-sdk", dockerfile)
-
-    requirements = [
-        line.strip()
-        for line in lock_path.read_text().splitlines()
-        if line.strip() and not line.lstrip().startswith("#")
-    ]
-    self.assertGreater(len(requirements), 100)
-    pins = {}
-    for requirement in requirements:
-      package_and_version = requirement.split(";", 1)[0].strip()
-      self.assertEqual(
-          package_and_version.count("=="),
-          1,
-          f"OpenHands overlay requirement is not exact: {requirement}",
-      )
-      package, version = package_and_version.split("==", 1)
-      self.assertTrue(package and version, requirement)
-      pins[package] = version
-
-    self.assertEqual(
-        {
-            package: pins.get(package)
-            for package in (
-                "agent-client-protocol",
-                "aiofile",
-                "blake3",
-                "caio",
-                "cyclopts",
-                "litellm",
-                "lmnr",
-                "openai",
-                "openhands-agent-server",
-                "openhands-sdk",
-                "openhands-workspace",
-            )
-        },
-        {
-            "agent-client-protocol": "0.11.1",
-            "aiofile": "3.11.1",
-            "blake3": "1.0.9",
-            "caio": "0.9.25",
-            "cyclopts": "4.22.3",
-            "litellm": "1.94.0",
-            "lmnr": "0.7.59",
-            "openai": "2.51.0",
-            "openhands-agent-server": "1.40.1",
-            "openhands-sdk": "1.40.1",
-            "openhands-workspace": "1.40.1",
-        },
-    )
+    self.assertIn("uv sync --frozen --group dev --extra openhands", workflow)
 
   def test_every_uv_sync_dockerfile_pins_the_installer(self):
     root = Path(multiverse_cli.__file__).resolve().parents[2]
@@ -1428,7 +1372,7 @@ class TestDockerImageIdentity(unittest.TestCase):
     for path in sync_dockerfiles:
       with self.subTest(dockerfile=path.name):
         dockerfile = path.read_text()
-        self.assertEqual(dockerfile.count("pip install 'uv==0.12.0'"), 1)
+        self.assertEqual(dockerfile.count("pip install 'uv==0.13.4'"), 1)
         self.assertNotIn("pip install uv", dockerfile)
 
   def test_hermes_image_uses_exact_dependency_closure(self):
@@ -1441,7 +1385,7 @@ class TestDockerImageIdentity(unittest.TestCase):
         dockerfile,
     )
     self.assertIn(
-        "python -m pip install --no-cache-dir 'pip==24.2'", dockerfile
+        "python -m pip install --no-cache-dir 'pip==26.2'", dockerfile
     )
     self.assertIn(
         "python -m pip install --no-cache-dir --no-deps \\\n"
@@ -1459,27 +1403,24 @@ class TestDockerImageIdentity(unittest.TestCase):
         for line in lock_path.read_text().splitlines()
         if line.strip() and not line.lstrip().startswith("#")
     ]
-    self.assertEqual(len(requirements), 66)
+    self.assertEqual(len(requirements), 65)
     self.assertEqual(len(requirements), len(set(requirements)))
     for requirement in requirements:
       self.assertFalse(requirement.startswith("-"), requirement)
       self.assertNotIn("${", requirement)
       self.assertNotIn("file:", requirement)
 
-    direct_requirements = [line for line in requirements if " @ " in line]
-    self.assertEqual(
-        direct_requirements,
-        [
-            "hermes-agent[mcp,acp] @ "
-            "git+https://github.com/NousResearch/hermes-agent.git@"
-            "023149f665bc2dc87dc200a6d3ce6fb091a2076b"
-        ],
+    self.assertIn(
+        "git -C /tmp/hermes-source fetch --depth=1 "
+        "https://github.com/NousResearch/hermes-agent.git "
+        "023149f665bc2dc87dc200a6d3ce6fb091a2076b",
+        dockerfile,
     )
+    self.assertIn("apply /tmp/hermes-pyjwt-pin.patch", dockerfile)
+    self.assertIn("'/tmp/hermes-source[mcp,acp]'", dockerfile)
 
     pins = {}
     for requirement in requirements:
-      if " @ " in requirement:
-        continue
       self.assertEqual(
           requirement.count("=="),
           1,
@@ -1503,7 +1444,7 @@ class TestDockerImageIdentity(unittest.TestCase):
         },
         {
             "cffi": "2.1.0",
-            "cryptography": "49.0.0",
+            "cryptography": "50.0.0",
             "fastapi": "0.140.13",
             "uvicorn": "0.52.0",
             "websockets": "16.1.1",

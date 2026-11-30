@@ -34,12 +34,10 @@ import os
 
 os.environ.setdefault("DEFER_PYDANTIC_BUILD", "false")
 
-# CRITICAL: Pre-import pandas before freezegun activates.
-# Prevents segfault from freezegun + pandas timestamp C extension conflict.
+# Load pandas and Pydantic (including v1) before freezegun patches datetime.
+# Late imports can crash the pandas timestamp extension or give ConstrainedDate
+# a metaclass conflict with freezegun's FakeDateMeta.
 import pandas  # noqa: F401
-# CRITICAL: Pre-import pydantic (including v1 compat layer) before freezegun.
-# freezegun patches date/datetime; if Pydantic v1's ConstrainedDate loads after
-# that, it hits a metaclass conflict (date's metaclass is now FakeDateMeta).
 import pydantic  # noqa: F401
 
 try:

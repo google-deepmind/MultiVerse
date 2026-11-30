@@ -14,7 +14,7 @@
 
 """Lossless Gemini response-part replay for pinned OpenHands/LiteLLM.
 
-LiteLLM 1.94 flattens a Gemini response before OpenHands persists it.  That
+LiteLLM flattens a Gemini response before OpenHands persists it.  That
 loses the positions of function calls and signed ordinary/empty text parts;
 ``thought_signatures`` retains only an unassociated list of signatures.  A
 later request can therefore replay different provider history.
@@ -157,11 +157,15 @@ def _json_arguments(arguments: object) -> dict[str, Any]:
 def _gemini_function_part(tool_call: object, *, model: str) -> dict[str, Any]:
   try:
     from litellm.litellm_core_utils.prompt_templates.factory import convert_to_gemini_tool_call_invoke
+    from litellm.llms.vertex_ai.gemini.vertex_and_google_ai_studio_gemini import VertexGeminiConfig
 
+    provider_model = model.rsplit("/", 1)[-1]
     parts = convert_to_gemini_tool_call_invoke(
         {"role": "assistant", "tool_calls": [_plain_tool_call(tool_call)]},
-        model=model.rsplit("/", 1)[-1],
-        custom_llm_provider="gemini",
+        model=provider_model,
+        forward_function_call_id=VertexGeminiConfig._forward_gemini_function_call_id(
+            provider_model
+        ),
     )
   except HarnessInternalError:
     raise
@@ -946,7 +950,10 @@ def install_gemini_reasoning_part_replay(
     try:
       from importlib.metadata import version
 
-      if version("litellm") != "1.94.0" or version("openhands-sdk") != "1.40.1":
+      if (
+          version("litellm") != "1.100.4"
+          or version("openhands-sdk") != "1.40.1"
+      ):
         raise _fail("gemini_reasoning_patch_version_drift")
       from litellm.llms.gemini.chat import transformation
       from litellm.llms.vertex_ai.gemini.vertex_and_google_ai_studio_gemini import VertexGeminiConfig
