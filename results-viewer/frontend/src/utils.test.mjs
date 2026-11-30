@@ -40,6 +40,17 @@ test('failures and errors of a dimension outside the four verifiers cannot overt
   }
 });
 
+test('a missing DB verdict is not a failure', () => {
+  // The final assertion is recorded at inference, before any verifier runs.
+  assert.equal(status({ final_assertion_verdict: true }), 'unscored');
+  assert.equal(status({ final_assertion_verdict: true, verifier_dblevel_error: 'timeout' }), 'unscored');
+  assert.equal(status({ verifier_dblevel_verdict: true }), 'unscored');
+  // A recorded failing verdict still fails, whatever else is missing.
+  assert.equal(status({ final_assertion_verdict: false }), 'fail');
+  assert.equal(status({ final_assertion_verdict: true, verifier_final_response_verdict: false }), 'fail');
+  assert.equal(status(passed), 'pass');
+});
+
 test('only LLM verifier disagreements count as split votes', () => {
   assert.equal(hasSplitVotes(withExtraDimension), false);
   assert.equal(getVoteTally(withExtraDimension, 'extra'), null);
@@ -110,6 +121,15 @@ test('every result of the listed samples is counted under one outcome', () => {
     rater: { a: { verifier_dblevel_error: 'timeout' } },
     lost: { a: passed },
   };
+  // As written at inference, before scoring: an assertion verdict and nothing else.
+  const scoring = { sample_id: 'scoring', runs: ['st'], models: { a: {} } };
+  const raterAfterInference = { sample_id: 'raterAfterInference', runs: ['st'], models: { a: {} } };
+  const atInference = {
+    scoring: { a: { final_assertion_verdict: true } },
+    raterAfterInference: { a: { final_assertion_verdict: true, verifier_dblevel_error: 'timeout' } },
+  };
+  assert.equal(getCellOutcome(scoring, 'a', atInference), 'unscored');
+  assert.equal(getCellOutcome(raterAfterInference, 'a', atInference), 'error');
   assert.equal(getCellOutcome(samples[0], 'a', csv), 'pass');
   assert.equal(getCellOutcome(samples[6], 'b', csv), 'not_finished');
   assert.deepEqual(countOutcomes(samples, visible, meta, csv),

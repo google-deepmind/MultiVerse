@@ -153,9 +153,13 @@ export function getSampleModelStatus(sample, model, csvData) {
   const finalResponsePassed = metrics['verifier_final_response_verdict'];
   const instructionPassed = metrics['verifier_instruction_verdict'];
 
-  const corePass = (db === true) && (as === true);
-  const optionalPass = (finalResponsePassed !== false) && (instructionPassed !== false);
-  return (corePass && optionalPass) ? 'pass' : 'fail';
+  // A recorded failing verdict is a failure even if another rater has not
+  // returned. Otherwise a missing required verdict (the DB verifier failed,
+  // or the case is not scored yet) is not a failure: summary.py and the
+  // analytics panel count such a case as unscored.
+  if ([as, db, finalResponsePassed, instructionPassed].includes(false)) return 'fail';
+  if (db !== true || as !== true) return 'unscored';
+  return 'pass';
 }
 
 // The outcome of one column for one task, as the sample cards and the counts
@@ -172,10 +176,9 @@ export function getCellOutcome(sample, model, csvData) {
   const metrics = (csvData[sample.sample_id] && csvData[sample.sample_id][model]) || {};
   const harnessError = metrics['setup_errors'] != null && metrics['setup_errors'] !== '';
   if (harnessError || metrics['skipped'] === true || info.skipped) return 'error';
-  if (!VERIFIERS.some(verifier => typeof metrics[verifier.metric] === 'boolean')) {
-    return VERIFIERS.some(verifier => verifier.errorMetric && metrics[verifier.errorMetric]) ? 'error' : 'unscored';
-  }
-  return getSampleModelStatus(sample, model, csvData);
+  const status = getSampleModelStatus(sample, model, csvData);
+  if (status !== 'unscored') return status;
+  return VERIFIERS.some(verifier => verifier.errorMetric && metrics[verifier.errorMetric]) ? 'error' : 'unscored';
 }
 
 // The outcomes of the listed tasks over the visible columns whose runs

@@ -96,6 +96,7 @@ export default function StatsBar({ evalName, evalNames, modelsMeta, evalsMeta, n
         let passCount = 0;
         let skippedCount = 0;
         let notRunCount = 0;
+        let unscoredCount = 0;
         let runStillGoing = true;
         let totalForModel = 0;
         const verifierPassCounts = Object.fromEntries(VERIFIERS.map(({ key }) => [key, 0]));
@@ -117,6 +118,12 @@ export default function StatsBar({ evalName, evalNames, modelsMeta, evalsMeta, n
             return;
           }
 
+          // Not scored yet, or a verifier failed: neither a pass nor a fail.
+          if (status === 'unscored') {
+            unscoredCount++;
+            return;
+          }
+
           const metrics = (csvData[s.sample_id] && csvData[s.sample_id][m]) || {};
           VERIFIERS.forEach(({ key, metric }) => {
             if (metrics[metric] === true) verifierPassCounts[key]++;
@@ -126,7 +133,7 @@ export default function StatsBar({ evalName, evalNames, modelsMeta, evalsMeta, n
         });
 
         const total = totalForModel;
-        const evaluated = total - skippedCount - notRunCount;
+        const evaluated = total - skippedCount - notRunCount - unscoredCount;
         const passPct = evaluated > 0 ? ((passCount / evaluated) * 100).toFixed(1) : '0.0';
 
         return (
