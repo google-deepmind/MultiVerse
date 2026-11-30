@@ -607,6 +607,26 @@ class TestLazyResultLoading(unittest.TestCase):
         json.dump({"dataset_sample_dir": "/new/reference/path"}, output)
       self.assertNotEqual(after_csv, v._combined_signature())
 
+  def test_live_viewer_refreshes_when_a_linked_csv_target_changes(self):
+    sample_id = "00001_first"
+    self.write_result(sample_id)
+    target = os.path.join(self.directory, "scores.csv")
+    os.symlink(target, os.path.join(self.eval_dir, "result_summary.csv"))
+    with (
+        mock.patch.object(v, "EVAL_DIRS", [self.eval_dir]),
+        mock.patch.dict(v._data_cache, {"key": None, "data": None}),
+    ):
+      client = v.app.test_client()
+      for verdict in (True, False):
+        with open(target, "w") as out:
+          out.write(
+              f"sample_id,model_final_assertion_verdict\n{sample_id},{verdict}\n"
+          )
+        response = client.get("/api/data")
+        self.assertEqual(response.status_code, 200)
+        metrics = response.get_json()["csv_summary"][sample_id]["model"]
+        self.assertIs(metrics["final_assertion_verdict"], verdict)
+
   def test_generated_csv_does_not_trigger_an_immediate_second_reload(self):
     def load():
       with open(

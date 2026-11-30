@@ -23,6 +23,7 @@ import io
 import json
 import os
 import shlex
+import stat
 import sys
 import tempfile
 import textwrap
@@ -258,8 +259,18 @@ def _read_result_summary(path, expected_sha256=None):
 
 
 def _file_signature(path):
-  info = os.stat(path, follow_symlinks=False)
-  return [info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns]
+  info = os.lstat(path)
+  signature = [info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns]
+  if stat.S_ISLNK(info.st_mode):
+    # Ordinary archives can read through a link. Track changes to either end.
+    try:
+      target = os.stat(path)
+    except FileNotFoundError:
+      return signature
+    signature.extend(
+        (target.st_ino, target.st_size, target.st_mtime_ns, target.st_ctime_ns)
+    )
+  return signature
 
 
 def _bound_inputs_unchanged(data):
