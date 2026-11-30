@@ -13,7 +13,7 @@
 // limitations under the License.
 
 import React, { useState } from 'react';
-import { getEvalColor, getVerifierDiagnostic, getVoteTally, hasVerifierError } from '../utils.js';
+import { getEvalColor, getVerifierDiagnostic, getVerifierIssue, getVoteTally } from '../utils.js';
 import { VERIFIERS, getTerminationDetails } from '../constants.js';
 import MetricPopup from './MetricPopup.jsx';
 
@@ -114,20 +114,20 @@ export default function ColumnHeader({ modelName, modelDisplayName, evalName, ev
     return entries.length > 0 ? entries : null;
   }
 
-  function handleMetricClick(e, label, val) {
+  function handleMetricClick(e, label, issueText) {
     const resultText = results[label];
     const hasResult = resultText && resultText !== 'None' && resultText.trim() !== '' && resultText !== '[]';
     const votes = votesForLabel(label);
     // DB State and Assertion always open the popup so their code/diff links
     // are reachable even when the rater produced no commentary (passing case).
-    if (!hasResult && !votes && label !== 'DB State' && !(label === 'Assertion' && hasAssertionCode)) return;
+    if (!issueText && !hasResult && !votes && label !== 'DB State' && !(label === 'Assertion' && hasAssertionCode)) return;
 
     const dim = VOTE_DIM_BY_LABEL[label];
     const representerVoterId = dim ? csvMetrics[`verifier_${dim}_majority_vote_verdict_representer`] : null;
     const rect = e.currentTarget.getBoundingClientRect();
     setPopup({
       title: label,
-      text: hasResult ? resultText : '(no verifier commentary)',
+      text: issueText || (hasResult ? resultText : '(no verifier commentary)'),
       position: { top: rect.bottom + 5, left: rect.left },
       sampleId: (label === 'Assertion' && hasAssertionCode) || label === 'DB State'
         ? sample.sample_id
@@ -144,30 +144,24 @@ export default function ColumnHeader({ modelName, modelDisplayName, evalName, ev
   function renderMetric(verifier) {
     const { label, metric } = verifier;
     const val = csvMetrics[metric];
-    if (hasVerifierError(csvMetrics, verifier)) {
-      const raterError = getVerifierDiagnostic(csvMetrics, verifier);
-      return (
-        <div
-          className="metric-item metric-item--rater-error"
-          key={label}
-          title={raterError ? 'Click for error details' : 'Verifier error'}
-          style={raterError ? { cursor: 'pointer' } : undefined}
-          onClick={raterError ? e => {
-            const rect = e.currentTarget.getBoundingClientRect();
-            setPopup({
-              title: `${label}: verifier error`,
-              text: raterError,
-              position: { top: rect.bottom + 5, left: rect.left },
-              sampleId: null,
-              model: modelName,
-              failingLine: null,
-            });
-          } : undefined}
-        >
-          <span>{label}</span>
-          <span style={{ fontSize: '1.1em' }} role="img" aria-label="Verifier error">⚠</span>
-        </div>
-      );
+    const issue = getVerifierIssue(csvMetrics, verifier);
+    if (issue) {
+      const diagnosed = issue === 'error';
+      const description = diagnosed ? 'Verifier error' : 'Unresolved after scoring error';
+      const text = diagnosed ? getVerifierDiagnostic(csvMetrics, verifier) : description;
+      const content = <>
+        <span>{label}</span>
+        <span role="img" aria-label={description}>{diagnosed ? '⚠' : '?'}</span>
+      </>;
+      if (diagnosed || label === 'DB State') {
+        return (
+          <button type="button" className={diagnosed ? 'metric-item metric-item--rater-error' : 'metric-item'} key={label}
+            title={`${description}. Click for details`} onClick={e => handleMetricClick(e, label, text)}>
+            {content}
+          </button>
+        );
+      }
+      return <div className="metric-item" key={label} title={description}>{content}</div>;
     }
 
     if (val === undefined || val === null) {
@@ -178,7 +172,7 @@ export default function ColumnHeader({ modelName, modelDisplayName, evalName, ev
         <div
           className="metric-item"
           key={label}
-          onClick={clickable ? e => handleMetricClick(e, label, val) : undefined}
+          onClick={clickable ? e => handleMetricClick(e, label) : undefined}
           style={clickable ? { cursor: 'pointer' } : undefined}
           title={clickable ? 'Click for details' : undefined}
         >
@@ -203,7 +197,7 @@ export default function ColumnHeader({ modelName, modelDisplayName, evalName, ev
       <div
         className={`metric-item${tally?.split ? ' metric-item--split' : ''}`}
         key={label}
-        onClick={clickable ? e => handleMetricClick(e, label, val) : undefined}
+        onClick={clickable ? e => handleMetricClick(e, label) : undefined}
         style={clickable ? { cursor: 'pointer' } : undefined}
         title={tally?.split ? `Split votes: ${tally.agree}/${tally.total} agree. Click for details` : clickable ? 'Click for details' : undefined}
       >

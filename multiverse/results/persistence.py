@@ -14,6 +14,7 @@
 
 """Atomic JSON persistence shared by inference, scoring, and run metadata."""
 
+import contextlib
 import json
 import os
 import stat
@@ -42,25 +43,20 @@ def with_result_schema_version(payload: dict) -> dict:
   }
 
 
+@contextlib.contextmanager
+def open_bound_artifact(path: str):
+  """Open an exact regular artifact without following a final symlink."""
+  descriptor = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+  with os.fdopen(descriptor, "rb") as source:
+    if not stat.S_ISREG(os.fstat(descriptor).st_mode):
+      raise RuntimeError("bound result artifact is not a regular file")
+    yield source
+
+
 def read_result_artifact(path: str) -> tuple[bytes, dict[str, Any]]:
   """Read one exact regular JSON artifact without following a symlink."""
-  flags = os.O_RDONLY
-  if hasattr(os, "O_NOFOLLOW"):
-    flags |= os.O_NOFOLLOW
-  descriptor = os.open(path, flags)
-  try:
-    metadata = os.fstat(descriptor)
-    if not stat.S_ISREG(metadata.st_mode):
-      raise RuntimeError("bound result artifact is not a regular file")
-    chunks = []
-    while True:
-      chunk = os.read(descriptor, 1024 * 1024)
-      if not chunk:
-        break
-      chunks.append(chunk)
-  finally:
-    os.close(descriptor)
-  raw = b"".join(chunks)
+  with open_bound_artifact(path) as source:
+    raw = source.read()
   try:
     payload = json.loads(raw.decode("utf-8"))
   except (UnicodeDecodeError, json.JSONDecodeError) as error:

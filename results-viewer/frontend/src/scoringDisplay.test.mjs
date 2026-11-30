@@ -37,7 +37,7 @@ const sample = (sample_id, model = {}) => ({ sample_id, models: { model }, runs:
 const assertionPassed = { final_assertion_verdict: true };
 const passed = { ...assertionPassed, verifier_dblevel_verdict: true };
 
-test('a partial score and a verifier error have the same outcome in the task row and inspector', () => {
+test('a pending or errored score has consistent row and detail labels', () => {
   const task = sample('case');
   for (const [rowLabel, metrics] of [
     ['Unscored', assertionPassed],
@@ -52,11 +52,45 @@ test('a partial score and a verifier error have the same outcome in the task row
     assert.match(detail, new RegExp(`class="model-column model-column-${rowLabel.toLowerCase()}"`));
     assert.match(detail, /model-metrics-display/);
     if (rowLabel === 'Error') {
-      assert.match(row, /title="DB State: Verifier error/);
-      assert.match(detail, /metric-item--rater-error/);
-      assert.equal(detail.includes('Click for error details'), metrics.verifier_dblevel_error === 'timed out');
+      const expected = metrics.verifier_dblevel_error ? 'Verifier error' : 'Unresolved after scoring error';
+      assert.match(row, new RegExp(`title="DB State: ${expected}`));
+      assert.match(detail, new RegExp(`<button[^>]*title="${expected}. Click for details"[^>]*><span>DB State</span>`));
     }
   }
+});
+
+test('one interrupted vote leaves several checks unresolved without implicating individual verifiers', () => {
+  const task = sample('case');
+  const metrics = {
+    final_assertion_verdict: true,
+    verifier_dblevel_status: 'error',
+    verifier_final_response_status: 'error',
+    verifier_instruction_status: 'not_applicable',
+    verifier_dblevel_error: 'timeout',
+    setup_errors: 'Setup diagnostic from the harness',
+  };
+  const props = { sample: task, visibleModels, modelsMeta, csvData: { case: { model: metrics } } };
+  const row = render(SampleRow, props);
+  assert.match(row, /title="Assertion: Pass"/);
+  assert.match(row, /title="DB State: Verifier error: timeout"/);
+  assert.match(row, /title="Response: Unresolved after scoring error"/);
+  assert.match(row, /title="Instruction: N\/A"/);
+  const detail = render(SampleDetail, props);
+  assert.match(detail, /aria-label="Verifier error"/);
+  assert.match(detail, /title="Unresolved after scoring error"><span>Response<\/span>/);
+});
+
+test('a completed score keeps its check verdicts and its setup diagnostic', () => {
+  const task = sample('case');
+  const metrics = { ...passed, setup_errors: 'Recorded setup diagnostic' };
+  const props = { sample: task, visibleModels, modelsMeta, csvData: { case: { model: metrics } } };
+  const row = render(SampleRow, props);
+  const detail = render(SampleDetail, props);
+  assert.match(row, /title="DB State: Pass"/);
+  assert.match(row, />Passed<\/span>/);
+  assert.match(detail, />PASS<\/div>/);
+  assert.match(detail, /model-metrics-display/);
+  assert.match(detail, /Recorded setup diagnostic/);
 });
 
 test('the run card reports exclusions and counts per-verifier passes among scored cases', () => {

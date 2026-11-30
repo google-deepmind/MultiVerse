@@ -159,10 +159,14 @@ function verifierStatus(metrics, verifier) {
   return value == null ? null : String(value).toLowerCase();
 }
 
-export function hasVerifierError(metrics, verifier) {
-  if (!verifier.voteDim) return false;
+// A failed vote leaves every applicable check without a verdict. Only a
+// diagnostic for this specific check identifies its verifier as the cause.
+export function getVerifierIssue(metrics, verifier) {
+  if (!verifier.voteDim) return null;
   const status = verifierStatus(metrics, verifier);
-  return status === null ? getVerifierDiagnostic(metrics, verifier) !== null : status === 'error';
+  if (status !== null && status !== 'error') return null;
+  if (getVerifierDiagnostic(metrics, verifier)) return 'error';
+  return status === 'error' ? 'unresolved' : null;
 }
 
 export function getSampleModelStatus(sample, model, csvData) {
@@ -172,7 +176,6 @@ export function getSampleModelStatus(sample, model, csvData) {
 
   const metrics = csvData[sample.sample_id]?.[model] || {};
   if (info.skipped || metrics.skipped === true) return 'skipped';
-  if (hasSetupError(metrics)) return 'error';
 
   // Match scored_model_cases in multiverse/results/summary.py. Modern results
   // record which raters applied. Legacy results only guarantee the core checks.
@@ -185,7 +188,8 @@ export function getSampleModelStatus(sample, model, csvData) {
   }) : typeof db === 'boolean';
 
   if (typeof assertion !== 'boolean' || !ratersComplete) {
-    return ratedVerifiers.some(v => hasVerifierError(metrics, v)) ? 'error' : 'unscored';
+    const scoringError = hasSetupError(metrics) || ratedVerifiers.some(v => getVerifierIssue(metrics, v));
+    return scoringError ? 'error' : 'unscored';
   }
   return db === true && assertion && !ratedVerifiers.some(v => metrics[v.metric] === false) ? 'pass' : 'fail';
 }

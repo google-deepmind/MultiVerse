@@ -128,8 +128,8 @@ export default function AnalyticsModal({ isOpen, onClose, visibleModels, allData
             </>}
           </Panel>
 
-          <Panel title="Which checks fail?" description="Each denominator excludes skipped attempts, setup errors, verifier errors, and checks without a pass/fail result. One attempt can fail multiple checks.">
-            <div className="check-breakdown">{data.checks.map(check => <div className="check-breakdown-row" key={check.key}><div><span>{check.label}</span><strong>{percent(check.applicable > 0 ? check.fail / check.applicable : null)}</strong></div><div className="check-track"><i style={{ width: `${check.applicable > 0 ? check.fail / check.applicable * 100 : 0}%` }} /></div><small>{check.applicable ? `${number(check.fail)} failed / ${number(check.applicable)} scored` : 'No scored checks'}{check.errors > 0 && ` · ${number(check.errors)} verifier errors`}</small></div>)}</div>
+          <Panel title="Which checks fail?" description="Each rate uses the recorded pass and fail verdicts for that check. A scoring error can leave several checks unresolved.">
+            <div className="check-breakdown">{data.checks.map(check => <div className="check-breakdown-row" key={check.key}><div><span>{check.label}</span><strong>{percent(check.applicable > 0 ? check.fail / check.applicable : null)}</strong></div><div className="check-track"><i style={{ width: `${check.applicable > 0 ? check.fail / check.applicable * 100 : 0}%` }} /></div><small>{check.applicable ? `${number(check.fail)} failed / ${number(check.applicable)} scored` : 'No scored checks'}{check.errors > 0 && ` · ${number(check.errors)} verifier ${check.errors === 1 ? 'error' : 'errors'}`}{check.unresolved > 0 && ` · ${number(check.unresolved)} unresolved`}</small></div>)}</div>
           </Panel>
 
           <Panel title="Execution effort" description="Medians exclude missing values; n is the number of included attempts.">

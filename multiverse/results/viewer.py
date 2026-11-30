@@ -45,12 +45,15 @@ from multiverse.config import sample_is_multiturn
 from multiverse.exceptions import EvaluationDisposition
 from multiverse.results.csv_report import AggregateBlockedError
 from multiverse.results.csv_report import build_unpublished_summary
+from multiverse.results.csv_report import certified_viewer_files
 from multiverse.results.csv_report import generate_csv
+from multiverse.results.csv_report import resolve_verifier_verdict
 from multiverse.results.paths import clean_sample_id
-from multiverse.results.paths import find_latest_result
 from multiverse.results.paths import latest_results_in_dir
 from multiverse.results.paths import result_versions_in_dir
 from multiverse.results.paths import split_result_filename
+from multiverse.results.persistence import open_bound_artifact
+from multiverse.results.persistence import read_result_artifact
 from multiverse.results.run_layout import group_settings
 from multiverse.results.run_layout import resolve_evaluation_dir
 from multiverse.results.run_layout import run_name
@@ -89,7 +92,7 @@ _data_cache_lock = threading.Lock()
 
 # Cache only small metadata on disk; trajectories and DB snapshots remain in
 # their original result files and are read only for a selected sample.
-_SUMMARY_CACHE_VERSION = 7
+_SUMMARY_CACHE_VERSION = 9
 # What a result file says about its task, shown above the trajectories: the
 # query, the expected approach, and the user goals of a multi-turn task with
 # the information only the simulated user knows, as one text.
@@ -102,6 +105,7 @@ _STATUS_FIELDS = tuple(f'verifier_{dim}_status' for dim in VERIFIER_DIMS)
 _VERIFIER_ERROR_FIELDS = tuple(f'verifier_{dim}_error' for dim in VERIFIER_DIMS)
 _SUMMARY_ROOT_FIELDS = frozenset({
     *_TASK_TEXT_FIELDS,
+    'sample_id',
     'model_name',
     'available_services',
     'environment_config',
@@ -129,14 +133,27 @@ _SUMMARY_ROOT_FIELDS = frozenset({
 })
 
 
-def _read_result_summary(path):
+_LEGACY_SUMMARY_FIELDS = _SUMMARY_ROOT_FIELDS.union(
+    f'verifier_{dim}_output_text' for dim in VERIFIER_DIMS
+)
+
+
+def _read_result_summary(path, expected_sha256=None):
   """Stream a result, retaining metadata and compact log statistics only."""
+  fields = _SUMMARY_ROOT_FIELDS if expected_sha256 else _LEGACY_SUMMARY_FIELDS
   content = {'trajectory': []}
   logs = content['trajectory']
   builder = None
   building = None
   log = None
-  with open(path, 'rb') as source:
+  with (
+      open_bound_artifact(path) if expected_sha256 else open(path, 'rb')
+  ) as source:
+    if expected_sha256:
+      before = os.fstat(source.fileno())
+      if hashlib.file_digest(source, 'sha256').hexdigest() != expected_sha256:
+        raise RuntimeError('outcome case binding does not match its result')
+      source.seek(0)
     events = iter(ijson.parse(source, use_float=True))
     for prefix, event, value in events:
       if builder is not None:
@@ -145,7 +162,7 @@ def _read_result_summary(path):
           content[building] = builder.value
           builder = None
         continue
-      if prefix in _SUMMARY_ROOT_FIELDS:
+      if prefix in fields:
         if event in ('start_map', 'start_array'):
           building = prefix
           builder = ObjectBuilder()
@@ -220,23 +237,55 @@ def _read_result_summary(path):
           and event == 'string'
       ):
         log['_chars'] += len(value)
+    if expected_sha256:
+      if os.fstat(source.fileno()).st_ctime_ns != before.st_ctime_ns:
+        raise RuntimeError('certified result changed while loading')
+      content['_result_sha256'] = expected_sha256
+      return content
+  # Retain the derived verdict for legacy CSVs, without keeping a second
+  # copy of the full rater text for every case in memory.
+  for dim in VERIFIER_DIMS:
+    field = f'verifier_{dim}_verdict'
+    verdict = resolve_verifier_verdict(
+        dim,
+        content.get(field),
+        content.get('verifier_votes'),
+        content.pop(f'verifier_{dim}_output_text', None),
+    )
+    if pd.notna(verdict):
+      content[field] = verdict
   return content
+
+
+def _file_signature(path):
+  info = os.stat(path, follow_symlinks=False)
+  return [info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns]
+
+
+def _bound_inputs_unchanged(data):
+  # Older layouts can bind results in model subdirectories, outside the
+  # ordinary top-level input signature.
+  try:
+    return all(
+        _file_signature(path) == signature
+        for path, signature in data.get('nested_inputs', {}).items()
+    )
+  except OSError:
+    return False
 
 
 def _summary_cache_info(base_dir):
   """Fingerprint all input files, including CSV score updates, without reading them."""
   entries = []
   for root, dirs, files in os.walk(base_dir, followlinks=True):
-    # The inputs are in the folder of the run itself; a subfolder holds none.
+    # Current runs are flat. The exact nested files bound by older
+    # certificates are fingerprinted separately in _bound_inputs_unchanged.
     dirs[:] = []
     for name in sorted(files):
       if not name.endswith('.json') and name != 'result_summary.csv':
         continue
       path = os.path.join(root, name)
-      stat = os.stat(path)
-      entries.append(
-          (os.path.relpath(path, base_dir), stat.st_size, stat.st_mtime_ns)
-      )
+      entries.append((os.path.relpath(path, base_dir), _file_signature(path)))
   signature = hashlib.sha256(json.dumps(sorted(entries)).encode()).hexdigest()
   cache_root = os.environ.get('MULTIVERSE_VIEWER_CACHE_DIR') or os.path.join(
       os.environ.get('XDG_CACHE_HOME', os.path.expanduser('~/.cache')),
@@ -254,8 +303,9 @@ def _read_cached_summary(path, signature):
     if (
         cached.get('version') == _SUMMARY_CACHE_VERSION
         and cached.get('signature') == signature
+        and _bound_inputs_unchanged(cached['data'])
     ):
-      return cached['data']
+      return {**cached['data'], 'source_signature': signature}
   except (OSError, ValueError, KeyError, TypeError):
     pass
   return None
@@ -965,43 +1015,44 @@ def _load_combined():
   not_started_runs = []  # eval names whose results folder has no content yet
   declared_ids = {}  # eval_name -> sample ids its metadata declares
   result_ids = {}  # eval_name -> sample ids it has results or cases for
+  nested_inputs = {}
+  input_signatures = []
 
   for base_dir in EVAL_DIRS:
     eval_name = _eval_name_of(base_dir)
     if not _run_started(base_dir):
       not_started_runs.append(eval_name)
+      input_signatures.append(_summary_cache_info(base_dir)[1])
       continue
     # base_dir may be an explicit directory outside config.RESULTS_DIR (the CLI
     # documents accepting one), so generate_csv must read/write there
     # directly rather than reconstructing a path from eval_name alone.
     summary_path = os.path.join(base_dir, 'result_summary.csv')
-    # A fresh existing summary needs no regeneration or duplicate CSV read.
-    blocked = None
-    if (
-        REGENERATE_CSV
-        or not os.path.isfile(summary_path)
-        or os.path.getmtime(summary_path) < _input_signature(base_dir)[1]
-    ):
-      try:
-        generate_csv(eval_name, force=REGENERATE_CSV, eval_dir=base_dir)
-      except AggregateBlockedError as error:
-        # Some case of the run is not scored, so the run has no certified
-        # summary and none may be written. The run is still worth reading,
-        # above all for its errors: show the result files that exist from a
-        # summary kept in memory.
-        blocked = error
-    if blocked is None:
-      data = load_eval_data(base_dir)
-    else:
+    try:
+      refresh_csv = (
+          REGENERATE_CSV
+          or not os.path.isfile(summary_path)
+          or os.path.getmtime(summary_path) < _input_signature(base_dir)[1]
+      )
+      data = load_eval_data(base_dir, refresh_csv=refresh_csv)
+    except AggregateBlockedError as blocked:
+      # Read a blocked run from its current results, even if an older
+      # result_summary.csv still exists and has a fresh timestamp.
       data = load_eval_data(
           base_dir, summary_frame=build_unpublished_summary(base_dir)
       )
       incomplete_runs[eval_name] = _incomplete_run_notice(
           base_dir, blocked, data
       )
+    nested_inputs.update(data.get('nested_inputs', {}))
+    input_signatures.append(data['source_signature'])
     evals_meta[eval_name] = _read_run_metadata(base_dir)
-    declared_ids[eval_name] = _declared_sample_ids(evals_meta[eval_name])
     result_ids[eval_name] = {s['sample_id'] for s in data['samples']}
+    declared_ids[eval_name] = (
+        result_ids[eval_name]
+        if data['certified']
+        else _declared_sample_ids(evals_meta[eval_name])
+    )
 
     # Authoritative turn-type / instruction-following from the sample defs;
     # falls back to the per-sample run-output heuristic when unavailable.
@@ -1079,6 +1130,8 @@ def _load_combined():
       'evals_meta': evals_meta,
       'incomplete_runs': incomplete_runs,
       'not_started_runs': not_started_runs,
+      'nested_inputs': nested_inputs,
+      'source_signatures': tuple(input_signatures),
   }
 
 
@@ -1098,6 +1151,7 @@ def get_fresh_data():
         _data_cache['key'] == cache_key
         and _data_cache['data'] is not None
         and _data_cache['signature'] == current_sig
+        and _bound_inputs_unchanged(_data_cache['data'])
     ):
       return _data_cache['data']
 
@@ -1110,8 +1164,9 @@ def get_fresh_data():
     print(f'[cache] reloaded eval data in {time.monotonic() - t0:.2f}s')
 
     _data_cache['key'] = cache_key
-    # CSV generation may have changed the fingerprint during this load.
-    _data_cache['signature'] = _combined_signature()
+    # Use the versions actually loaded, including any CSV we regenerated.
+    # A runner may have published another gate since this snapshot was read.
+    _data_cache['signature'] = data.pop('source_signatures')
     _data_cache['data'] = data
     return data
 
@@ -1192,6 +1247,18 @@ def get_data():
     return jsonify({'error': str(e)}), 500
 
 
+def _read_selected_result(metadata):
+  path = metadata['_result_path']
+  expected = metadata.get('_result_sha256')
+  if expected:
+    raw, result = read_result_artifact(path)
+    if hashlib.sha256(raw).hexdigest() != expected:
+      raise RuntimeError('outcome case binding does not match its result')
+    return result
+  with open(path) as source:
+    return json.load(source)
+
+
 @app.route('/api/sample/<sample_id>')
 def get_sample_detail(sample_id):
   """Returns full details for a single sample."""
@@ -1213,10 +1280,8 @@ def get_sample_detail(sample_id):
       model_detail.update({
           field: metrics[field] for field in _STATUS_FIELDS if field in metrics
       })
-      path = metadata.get('_result_path')
-      if path:
-        with open(path) as source:
-          result = json.load(source)
+      if metadata.get('_result_path'):
+        result = _read_selected_result(metadata)
         model_detail.update({
             'logs': result.get('trajectory', []),
             'initial_db': result.get('initial_db_state'),
@@ -1313,7 +1378,6 @@ def get_tool_success_analytics():
         for sid, models in csv_summary.items()
         for model, metrics in models.items()
         if not metrics.get('skipped')
-        and str(metrics.get('setup_errors') or '').strip() in ('', 'None')
     }
     frame = pd.DataFrame.from_dict(case_rows, orient='index')
     _, scored = scored_model_cases(frame)
@@ -1800,18 +1864,16 @@ def db_diff_view(sample_id):
   if not model:
     return 'Missing required ?model= parameter.', 400
 
-  # `model` is the combined-dataset column key; resolve it to the folder of
-  # its run via the authoritative column registry.
-  meta = get_fresh_data().get('models_meta', {}).get(model)
+  data = get_fresh_data()
+  meta = data['models_meta'].get(model)
   if not meta:
     return f'Unknown model column: {model}', 404
-  # Published results are named <sample_id>.<run_ts>.json; read the newest.
-  json_path = find_latest_result(meta['dir'], sample_id)
-  if not json_path:
+  sample = data['sample_index'].get(sample_id, {})
+  selected = sample.get('models', {}).get(model, {})
+  if not selected.get('_result_path'):
     return f'No result file found for {sample_id} in {meta["dir"]}', 404
   try:
-    with open(json_path, 'r') as f:
-      content = json.load(f)
+    content = _read_selected_result(selected)
   except Exception as e:
     return f'Failed to read result file: {e}', 500
 
@@ -1849,31 +1911,24 @@ def assertion_code_view(sample_id):
   csv_summary = full_data.get('csv_summary', {})
   sample_metrics = csv_summary.get(sample_id, {})
 
-  # Find assertion_code from any model (it's the same across all models)
+  # A model-specific link belongs to the selected run. Without a model,
+  # the first available assertion is the default.
+  candidates = (
+      (sample_metrics.get(model, {}),) if model else sample_metrics.values()
+  )
   assertion_code = None
   failing_line = line
-  if model and model in sample_metrics:
-    assertion_code = sample_metrics[model].get('assertion_code')
-    if not failing_line:
-      fl = sample_metrics[model].get('assertion_failing_line')
-      if fl and fl != 'None':
-        try:
-          failing_line = int(float(fl))
-        except (ValueError, TypeError):
-          pass
-  if not assertion_code:
-    for m_data in sample_metrics.values():
-      code = m_data.get('assertion_code')
-      if code and code != 'None' and code.strip():
-        assertion_code = code
-        if not failing_line:
-          fl = m_data.get('assertion_failing_line')
-          if fl and fl != 'None':
-            try:
-              failing_line = int(float(fl))
-            except (ValueError, TypeError):
-              pass
-        break
+  for metrics in candidates:
+    code = metrics.get('assertion_code')
+    if not code or not code.strip() or code == 'None':
+      continue
+    assertion_code = code
+    if not failing_line and metrics.get('assertion_failing_line'):
+      try:
+        failing_line = int(float(metrics['assertion_failing_line']))
+      except (ValueError, TypeError):
+        pass
+    break
 
   if not assertion_code:
     return 'No verification code found for this sample.', 404
@@ -1933,7 +1988,7 @@ def _termination_display_fields(content, *, source='result_json'):
   return {'termination_category': None, 'termination_source': None}
 
 
-def load_eval_data(base_dir, summary_frame=None):
+def load_eval_data(base_dir, summary_frame=None, *, refresh_csv=False):
   """Reads the folder of one run:
 
   base_dir/
@@ -1949,10 +2004,28 @@ def load_eval_data(base_dir, summary_frame=None):
   and the loaded data is not cached.
   """
   cache_path, signature = _summary_cache_info(base_dir)
+  certified = None
+  nested_inputs = {}
   if summary_frame is None:
-    cached = _read_cached_summary(cache_path, signature)
-    if cached is not None:
-      return cached
+    if not refresh_csv:
+      cached = _read_cached_summary(cache_path, signature)
+      if cached is not None:
+        return cached
+    certified = certified_viewer_files(base_dir)
+    if refresh_csv and (certified is None or REGENERATE_CSV):
+      generate_csv(
+          _eval_name_of(base_dir), force=REGENERATE_CSV, eval_dir=base_dir
+      )
+      cache_path, signature = _summary_cache_info(base_dir)
+      # A runner may have finished while an unbound summary was regenerating.
+      if certified is None:
+        certified = certified_viewer_files(base_dir)
+    if certified is not None:
+      nested_inputs = {
+          path: _file_signature(path)
+          for _, _, path, _ in certified
+          if os.path.dirname(os.path.abspath(path)) != os.path.abspath(base_dir)
+      }
   samples_map = {}  # sample_id -> { sample_id, query, models: {} }
 
   # 1. Load CSV Summary first (for metrics)
@@ -2081,25 +2154,41 @@ def load_eval_data(base_dir, summary_frame=None):
 
           csv_summary[sid][m] = metrics
     except Exception as e:
+      if certified is not None:
+        raise
       print(f'Error loading CSV: {e}')
 
   # 2. Read the result files of the run
   if not os.path.isdir(base_dir):
     raise ValueError(f'Directory not found: {base_dir}')
-  # Newest result per sample (latest-run-wins): results are stamped per run
-  # as <sample>.<run_ts>.json, so the folder can hold several runs of the same
-  # sample. Show only the most recent one.
+  # A certified summary binds exact artifact versions. In an unbound
+  # archive or a live run, latest_results_in_dir selects the newest attempt.
+  result_files = (
+      certified
+      if certified is not None
+      else (
+          (sid, None, path, None)
+          for sid, path in latest_results_in_dir(base_dir).items()
+      )
+  )
   summaries = []
-  for view_sample_id, fpath in sorted(latest_results_in_dir(base_dir).items()):
+  for view_sample_id, bound_model, fpath, digest in sorted(result_files):
     try:
-      content = _read_result_summary(fpath)
+      content = _read_result_summary(fpath, digest)
+      if certified is not None and (
+          content.get('sample_id') != view_sample_id
+          or content.get('model_name') != bound_model
+      ):
+        raise RuntimeError('declared result artifact identity does not match')
       summaries.append((view_sample_id, fpath, content, None))
     except Exception as e:
+      if certified is not None:
+        raise
       print(f'ERROR: Corrupted JSON in file: {fpath} - {e}')
       summaries.append((view_sample_id, fpath, None, e))
   # The column of the run: the model that its result files name. A file that
   # cannot be read is a result of the same model.
-  model_name = next(
+  default_model_name = next(
       (
           content['model_name']
           for _, _, content, _ in summaries
@@ -2109,6 +2198,7 @@ def load_eval_data(base_dir, summary_frame=None):
   )
 
   for view_sample_id, fpath, content, read_error in summaries:
+    model_name = (content or {}).get('model_name') or default_model_name
     try:
       if content is None:
         sample_id = view_sample_id
@@ -2272,6 +2362,8 @@ def load_eval_data(base_dir, summary_frame=None):
           'available_services': service_names,
       }
 
+      if certified is not None:
+        model_entry['_result_sha256'] = content['_result_sha256']
       model_entry.update(_termination_display_fields(content))
 
       samples_map[sample_id]['models'][model_name] = model_entry
@@ -2286,17 +2378,18 @@ def load_eval_data(base_dir, summary_frame=None):
       ):
         per_model[model_name] = per_model.pop(model_name.replace('/', '_'))
       slot = per_model.setdefault(model_name, {})
-      for field in _VERDICT_FIELDS:
-        if slot.get(field) is None and content.get(field) is not None:
-          slot[field] = str(content[field]).lower() == 'true'
+      if certified is None:
+        for field in _VERDICT_FIELDS:
+          if slot.get(field) is None and content.get(field) is not None:
+            slot[field] = str(content[field]).lower() == 'true'
+        plan = content.get(VERIFIER_DIMENSION_STATUS)
+        if isinstance(plan, dict):
+          for dim in VERIFIER_DIMS:
+            if plan.get(dim) is not None:
+              slot.setdefault(f'verifier_{dim}_status', str(plan[dim]).lower())
       for field in ('setup_errors', *_VERIFIER_ERROR_FIELDS):
         if slot.get(field) is None and content.get(field) is not None:
           slot[field] = str(content[field])
-      plan = content.get(VERIFIER_DIMENSION_STATUS)
-      if isinstance(plan, dict):
-        for dim in VERIFIER_DIMS:
-          if plan.get(dim) is not None:
-            slot.setdefault(f'verifier_{dim}_status', str(plan[dim]).lower())
 
       # Attach the structured `developer_instructions` list (chunks with
       # their rubrics) onto csv_summary, bypassing the CSV's repr-encoding
@@ -2323,6 +2416,8 @@ def load_eval_data(base_dir, summary_frame=None):
             )
 
     except Exception as e:
+      if certified is not None:
+        raise
       print(f'Failed to process {fpath}: {e}')
 
   # Convert tool_apis sets to sorted lists for JSON serialization
@@ -2332,9 +2427,17 @@ def load_eval_data(base_dir, summary_frame=None):
   data = {
       'samples': sorted(samples_map.values(), key=lambda s: s['sample_id']),
       'csv_summary': csv_summary,
+      'certified': certified is not None,
+      'nested_inputs': nested_inputs,
   }
+  if certified is not None and (
+      _summary_cache_info(base_dir)[1] != signature
+      or not _bound_inputs_unchanged(data)
+  ):
+    raise RuntimeError('certified snapshot changed while loading')
   if summary_frame is None:
     _write_cached_summary(cache_path, signature, data)
+  data['source_signature'] = signature
   return data
 
 

@@ -226,6 +226,7 @@ main.has-detail .list-panel { flex-basis: clamp(300px, 28%, 400px); padding: 16p
 .detail-pane .comparison-grid { padding: 16px; gap: 14px; }
 .detail-pane .model-column { min-width: 340px; border-radius: 9px; }
 .model-column { background: var(--surface); }
+.setup-diagnostic { margin: 0; padding: 8px 16px; color: var(--text-muted); white-space: pre-wrap; overflow-wrap: anywhere; }
 .model-column-error { border-left: 4px solid var(--danger); }
 .column-header { background: var(--surface-raised); padding: 14px; border-radius: 8px 8px 0 0; color: var(--text); }
 .model-name-title, .model-run-stat-value { color: var(--text); }

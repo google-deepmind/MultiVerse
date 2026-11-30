@@ -25,7 +25,7 @@ export default function ModelColumn({ modelName, modelDisplayName, evalName, eva
 
   // A case the run has not finished has no result file and is not an error.
   const notRun = getNotRunState(modelData);
-  const isSkipped = !notRun && (hasSetupError(csvMetrics) || csvMetrics.skipped === true || modelData.skipped);
+  const isSkipped = !notRun && (csvMetrics.skipped === true || modelData.skipped);
   const outcome = getCellOutcome(sample, modelName, csvData);
 
   const termination = getTerminationDetails(modelData, csvMetrics);
@@ -62,6 +62,11 @@ export default function ModelColumn({ modelName, modelDisplayName, evalName, eva
             {failureReason}
           </div>
         </div>
+      )}
+      {!notRun && !isSkipped && hasSetupError(csvMetrics) && (
+        <p className="setup-diagnostic">
+          <strong>Setup diagnostic</strong>{' '}{csvMetrics.setup_errors}
+        </p>
       )}
       <div className="column-tabs">
         <button

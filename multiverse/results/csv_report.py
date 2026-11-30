@@ -26,6 +26,7 @@ import pandas as pd
 from multiverse import config
 from multiverse.exceptions import DISPOSITION_RECORD_FIELDS
 from multiverse.results.accounting import OUTCOME_SCHEMA_VERSION
+from multiverse.results.accounting import published_snapshot_files
 from multiverse.results.accounting import validate_outcome_bindings
 from multiverse.results.paths import latest_results_in_dir
 from multiverse.results.paths import run_timestamp_sort_key
@@ -52,18 +53,11 @@ class AggregateBlockedError(RuntimeError):
     self.report = report
 
 
-def _tri_state(parse):
-  """Wrap a verdict parser for DataFrame.apply: NaN for missing text AND for
-  text with no recognizable verdict (excluded from denominators), True/False
-  only for an actual verdict."""
-
-  def apply_fn(x):
-    if pd.isna(x):
-      return np.nan
-    verdict = parse(x)
-    return np.nan if verdict is None else verdict
-
-  return apply_fn
+_VERDICT_PARSERS = {
+    "dblevel": dblevel_verdict_from_output_text,
+    "final_response": final_response_verifier_verdict_from_output_text,
+    "instruction": instruction_verifier_verdict_from_output_text,
+}
 
 
 def list_json_files(directory_path) -> list[str]:
@@ -131,13 +125,7 @@ def _latest_outcome_report(
   return latest, report
 
 
-def _validate_outcome_report(
-    directory_path: str,
-    latest: Path,
-    report: dict,
-    *,
-    require_aggregate_artifacts: bool,
-) -> list[str]:
+def _validate_declared_cases(latest: Path, report: dict) -> None:
   attempted = report.get("attempted")
   scored = report.get("scored")
   declared_attempted = report.get("declared_attempted")
@@ -180,11 +168,6 @@ def _validate_outcome_report(
     raise RuntimeError(
         f"latest outcome report has invalid declared cases: {latest.name}"
     )
-  return validate_outcome_bindings(
-      directory_path,
-      report,
-      require_aggregate_artifacts=require_aggregate_artifacts,
-  )
 
 
 def _bound_paths_for_gate(
@@ -211,14 +194,8 @@ def _bound_paths_for_gate(
   )
 
 
-def require_latest_outcome_gate(directory_path: str) -> Path | None:
-  """Reject incomplete aggregation and return its latest gate dependency.
-
-  A result tree without an outcome report remains readable. Once an eval has
-  an outcome report, every entry point (runner, direct CSV generation, and
-  viewer regeneration) must honor the newest gate rather than silently
-  rebuilding an aggregate from the surviving JSON files.
-  """
+def _final_outcome_report(directory_path: str) -> tuple[Path, dict] | None:
+  """Read the newest final report and check the declared population."""
   loaded = _latest_outcome_report(directory_path)
   if loaded is None:
     return None
@@ -238,11 +215,28 @@ def require_latest_outcome_gate(directory_path: str) -> Path | None:
     )
   if report.get("publication_gate_state") != "final":
     raise RuntimeError(f"latest outcome report is not final: {latest.name}")
-  _validate_outcome_report(
-      directory_path,
-      latest,
-      report,
-      require_aggregate_artifacts=True,
+  _validate_declared_cases(latest, report)
+  return latest, report
+
+
+def certified_viewer_files(
+    directory_path: str,
+) -> list[tuple[str, str, str, str]] | None:
+  """Verify a final report's original bytes for read-only inspection."""
+  loaded = _final_outcome_report(directory_path)
+  if loaded is None:
+    return None
+  return published_snapshot_files(directory_path, loaded[1])
+
+
+def require_latest_outcome_gate(directory_path: str) -> Path | None:
+  """Reject incomplete aggregation and return its latest gate dependency."""
+  loaded = _final_outcome_report(directory_path)
+  if loaded is None:
+    return None
+  latest, report = loaded
+  validate_outcome_bindings(
+      directory_path, report, require_aggregate_artifacts=True
   )
   return latest
 
@@ -264,11 +258,9 @@ def require_summary_pending_outcome_gate(
       or report.get("publication_gate_state") != "summary_pending"
   ):
     raise RuntimeError("summary publication requires a closed pending gate")
-  _validate_outcome_report(
-      directory_path,
-      latest,
-      report,
-      require_aggregate_artifacts=False,
+  _validate_declared_cases(latest, report)
+  validate_outcome_bindings(
+      directory_path, report, require_aggregate_artifacts=False
   )
   return latest
 
@@ -325,6 +317,17 @@ def _majority_verdict_from_votes(votes, dimension):
   if true_count * 2 == len(verdicts):
     return np.nan
   return true_count * 2 > len(verdicts)
+
+
+def resolve_verifier_verdict(dim, stored_verdict, votes, output_text):
+  """Use the stored aggregate, then the majority vote, then the rater text."""
+  if pd.notna(stored_verdict):
+    return stored_verdict
+  voted = _majority_verdict_from_votes(votes, dim)
+  if pd.notna(voted):
+    return voted
+  parsed = _VERDICT_PARSERS[dim](output_text)
+  return np.nan if parsed is None else parsed
 
 
 def _python_bool(value):
@@ -563,43 +566,20 @@ def wide_summary_of_results(
   row for each sample with the columns of each model.
   """
 
-  # Active verdict columns are derived with the SAME verdict parsers the
-  # scorer uses (multiverse.verification.verdicts) — tri-state semantics throughout: a
-  # recognized verdict maps to True/False; missing OR unparseable rater text
-  # stays NaN so summarize_results excludes the row from that dimension's
-  # denominator instead of counting it as a failure.
-  #
-  # The stored verdict (written at scoring time) wins for every dimension:
-  # under majority voting the stored value is the aggregated verdict while
-  # the stored result text is one representative pass's rationale, so
-  # re-parsing the text must never override it. A row without a stored
-  # verdict is recomputed from its votes and then from the rater text.
-  # Final response and instruction verifier fields will not exist when the sample has no golden
-  # answer / no developer instructions.
-  def _stored_verdict_wins(dim, parser):
-    result_col = f"verifier_{dim}_output_text"
+  # Both the CSV and the viewer use the same precedence for legacy records.
+  missing = pd.Series(None, index=df.index, dtype=object)
+  votes = df.get("verifier_votes", missing)
+  for dim in VERIFIER_DIMS:
     verdict_col = f"verifier_{dim}_verdict"
-    if result_col in df.columns:
-      recomputed = df[result_col].apply(_tri_state(parser))
-    else:
-      recomputed = pd.Series(np.nan, index=df.index)
-    if "verifier_votes" in df.columns:
-      from_votes = df["verifier_votes"].apply(
-          lambda votes: _majority_verdict_from_votes(votes, dim)
-      )
-      recomputed = from_votes.fillna(recomputed)
-    if verdict_col in df.columns:
-      df[verdict_col] = df[verdict_col].fillna(recomputed)
-    else:
-      df[verdict_col] = recomputed
-
-  _stored_verdict_wins("dblevel", dblevel_verdict_from_output_text)
-  _stored_verdict_wins(
-      "final_response", final_response_verifier_verdict_from_output_text
-  )
-  _stored_verdict_wins(
-      "instruction", instruction_verifier_verdict_from_output_text
-  )
+    df[verdict_col] = [
+        resolve_verifier_verdict(dim, stored, ballots, text)
+        for stored, ballots, text in zip(
+            df.get(verdict_col, missing),
+            votes,
+            df.get(f"verifier_{dim}_output_text", missing),
+            strict=True,
+        )
+    ]
 
   # Vote tallies: "<votes agreeing with the majority>/<total parseable
   # votes>" per dimension (e.g. "2/3" = a split verdict worth inspecting),

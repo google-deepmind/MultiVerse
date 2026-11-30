@@ -15,7 +15,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { VERIFIERS, VERIFIER_METRIC_MAP, TERMINATION_BADGE, getTerminationDetails, getTerminationReason, getNotRunState } from './constants.js';
-import { getSampleModelStatus, getVoteTally, hasSplitVotes, runCoversTask, columnsOfTask, getCellOutcome, countOutcomes } from './utils.js';
+import { getSampleModelStatus, getVerifierIssue, getVoteTally, hasSplitVotes, runCoversTask, columnsOfTask, getCellOutcome, countOutcomes } from './utils.js';
 
 const sample = { sample_id: 'task', models: { run: {} } };
 const passed = { final_assertion_verdict: true, verifier_dblevel_verdict: true };
@@ -75,6 +75,25 @@ test('legacy error diagnostics retain the evaluator denominator and ignore empty
   }
   assert.equal(status({ ...completed, verifier_instruction_error: 'old error' }), 'pass');
   assert.equal(status({ ...completed, verifier_instruction_status: 'pending', verifier_instruction_error: 'old error' }), 'unscored');
+});
+
+test('a setup diagnostic leaves a completed verdict intact and identifies an incomplete attempt', () => {
+  const diagnostic = { setup_errors: 'Environment reported a setup error' };
+  for (const metrics of [passed, completed]) {
+    assert.equal(status({ ...metrics, ...diagnostic }), 'pass');
+    assert.equal(status({ ...metrics, ...diagnostic, final_assertion_verdict: false }), 'fail');
+    assert.equal(status({ ...metrics, ...diagnostic, skipped: true }), 'skipped');
+  }
+  assert.equal(status({ final_assertion_verdict: false, ...diagnostic }), 'error');
+});
+
+test('dimension status records unresolved checks and diagnostics identify a particular verifier', () => {
+  const response = VERIFIERS.find(v => v.key === 'final_response');
+  assert.equal(getVerifierIssue({ verifier_final_response_status: 'error' }, response), 'unresolved');
+  assert.equal(getVerifierIssue({ verifier_final_response_error: 'timed out' }, response), 'error');
+  assert.equal(getVerifierIssue({ verifier_final_response_status: 'error', verifier_final_response_error: 'timed out' }, response), 'error');
+  assert.equal(getVerifierIssue({ verifier_final_response_status: 'scored', verifier_final_response_error: 'old timeout' }, response), null);
+  assert.equal(getVerifierIssue({}, response), null);
 });
 
 test('only LLM verifier disagreements count as split votes', () => {
@@ -143,7 +162,7 @@ test('every result of the listed samples is counted under one outcome', () => {
   const csv = {
     passed: { a: passed },
     failed: { a: { ...passed, verifier_dblevel_verdict: false } },
-    setup: { a: { ...passed, setup_errors: 'Environment unavailable' } },
+    setup: { a: { final_assertion_verdict: true, setup_errors: 'Environment unavailable' } },
     rater: { a: { verifier_dblevel_error: 'timeout' } },
     lost: { a: passed },
   };

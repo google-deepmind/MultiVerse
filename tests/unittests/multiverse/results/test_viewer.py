@@ -493,6 +493,47 @@ class TestLazyResultLoading(unittest.TestCase):
     with open(path) as source:
       self.assertEqual(source.read(), raw_failure)
 
+  def test_legacy_scores_fill_from_votes_and_rater_text(self):
+    votes_id = "00001_votes"
+    text_id = "00002_text"
+    for sid, extra in (
+        (votes_id, {"verifier_votes": [{"instruction": {"verdict": False}}]}),
+        (
+            text_id,
+            {
+                "verifier_instruction_output_text": (
+                    "Evaluation: FAILS_TO_SATISFY_AT_LEAST_ONE_EXPECTATION"
+                )
+            },
+        ),
+    ):
+      self.write_result(
+          sid,
+          final_assertion_verdict=True,
+          verifier_dblevel_verdict=True,
+          **extra,
+      )
+    csv_path = os.path.join(self.eval_dir, "result_summary.csv")
+    direct = v.load_eval_data(self.eval_dir)
+    with open(csv_path, "w") as out:
+      out.write("sample_id,model_final_assertion_verdict\n")
+      for sid in (votes_id, text_id):
+        out.write(f"{sid},True\n")
+    for data in (direct, v.load_eval_data(self.eval_dir)):
+      for sid in (votes_id, text_id):
+        self.assertIs(
+            data["csv_summary"][sid]["model"]["verifier_instruction_verdict"],
+            False,
+        )
+      with mock.patch.object(v, "get_fresh_data", return_value=data):
+        rates = (
+            v.app.test_client().get("/api/analytics/tool_success").get_json()
+        )
+      self.assertEqual(
+          rates["per_tool"]["mail"]["mail_read"]["model"],
+          {"pass": 0, "total": 2},
+      )
+
   def test_csv_dimension_statuses_and_legacy_errors_in_tool_success(self):
     response_error = {
         "verifier_dblevel_status": "scored",
@@ -530,7 +571,7 @@ class TestLazyResultLoading(unittest.TestCase):
           v.app.test_client().get("/api/analytics/tool_success").get_json()
       )
     self.assertEqual(
-        summary["per_api"], {"mail": {"model": {"pass": 1, "total": 1}}}
+        summary["per_api"], {"mail": {"model": {"pass": 2, "total": 2}}}
     )
 
   def test_previous_summary_schema_is_ignored_with_matching_signature(self):
@@ -574,7 +615,11 @@ class TestLazyResultLoading(unittest.TestCase):
         output.write(
             "sample_id,model_final_assertion_verdict\n00001_first,True\n"
         )
-      return {"samples": [], "csv_summary": {}}
+      return {
+          "samples": [],
+          "csv_summary": {},
+          "source_signatures": v._combined_signature(),
+      }
 
     with (
         mock.patch.object(v, "EVAL_DIRS", [self.eval_dir]),
@@ -1094,16 +1139,18 @@ class TestDbDiffView(unittest.TestCase):
     for name, marker in files.items():
       with open(os.path.join(eval_dir, name), "w") as f:
         json.dump({"db_diff": marker}, f)
-    meta = {"col": {"dir": eval_dir, "model_name": "model-x"}}
+    data = v.load_eval_data(eval_dir)
+    model = data["samples"][0]["models"].keys()
+    key = next(iter(model))
+    data["models_meta"] = {key: {"dir": eval_dir}}
+    data["sample_index"] = {s["sample_id"]: s for s in data["samples"]}
     with (
-        mock.patch.object(
-            v, "get_fresh_data", return_value={"models_meta": meta}
-        ),
+        mock.patch.object(v, "get_fresh_data", return_value=data),
         mock.patch.object(
             v, "_build_three_way_rows", return_value=[]
         ) as build_rows,
     ):
-      response = v.app.test_client().get("/db-diff/00001_abc?model=col")
+      response = v.app.test_client().get(f"/db-diff/00001_abc?model={key}")
     return response, build_rows
 
   def test_reads_newest_timestamped_result(self):

@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { getSampleModelStatus, hasSetupError, hasVerifierError, runCoversTask } from '../../utils.js';
+import { getSampleModelStatus, getVerifierIssue, runCoversTask } from '../../utils.js';
 import { VERIFIERS } from '../../constants.js';
 
 export const SETTINGS = [
@@ -97,7 +97,7 @@ function finishExecution(values) {
 }
 
 function emptyCheck(key) {
-  return { key, pass: 0, fail: 0, applicable: 0, errors: 0, rate: null };
+  return { key, pass: 0, fail: 0, applicable: 0, errors: 0, unresolved: 0, rate: null };
 }
 
 /** Summarize only supplied samples and columns. Rates are fractions, not %.
@@ -141,13 +141,17 @@ export function summarize(samples, csvData = {}, visibleModels = new Set(), mode
       addExecution(execution, info);
       addExecution(columns[columnIndex].execution, info);
 
-      // Rater failures get their own count and are excluded from the known
-      // verdict denominator. Never treat non-applicable/null as a pass.
-      if (outcome !== 'skipped' && outcome !== 'missing' && !hasSetupError(metrics)) {
+      // Non-skipped attempts can carry individual verdicts and diagnostics
+      // even when other checks could not finish.
+      if (outcome !== 'skipped' && outcome !== 'missing') {
         checks.forEach(check => {
           const perColumn = check.columns[columnIndex];
-          if (hasVerifierError(metrics, check)) {
-            check.errors++; perColumn.errors++;
+          const issue = getVerifierIssue(metrics, check);
+          if (issue) {
+            // A failed vote leaves every applicable verdict unresolved, even
+            // for a rater that never ran. Only a diagnostic identifies that rater.
+            const count = issue === 'error' ? 'errors' : 'unresolved';
+            check[count]++; perColumn[count]++;
           } else if (isVerdict(metrics[check.metric])) {
             const verdict = metrics[check.metric] ? 'pass' : 'fail';
             check[verdict]++; perColumn[verdict]++;
