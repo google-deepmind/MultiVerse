@@ -14,7 +14,7 @@
 
 import React, { useState } from 'react';
 import { getTerminationDetails, getNotRunState } from '../constants.js';
-import { getSampleModelStatus } from '../utils.js';
+import { getCellOutcome, hasSetupError } from '../utils.js';
 import ColumnHeader from './ColumnHeader.jsx';
 import ChatView from './ChatView.jsx';
 import DiffView from './DiffView.jsx';
@@ -25,19 +25,15 @@ export default function ModelColumn({ modelName, modelDisplayName, evalName, eva
 
   // A case the run has not finished has no result file and is not an error.
   const notRun = getNotRunState(modelData);
-  const isHarness = !notRun && csvMetrics['setup_errors'] != null && csvMetrics['setup_errors'] !== '';
-  const isSkipped = !notRun && (isHarness || csvMetrics['skipped'] === true || modelData.skipped);
+  const isSkipped = !notRun && (hasSetupError(csvMetrics) || csvMetrics.skipped === true || modelData.skipped);
+  const outcome = getCellOutcome(sample, modelName, csvData);
 
   const termination = getTerminationDetails(modelData, csvMetrics);
   const failureReason = modelData.termination_error || modelData.skip_reason
     || csvMetrics.termination_error || csvMetrics.skip_reason || csvMetrics.setup_errors || 'No diagnostic was recorded.';
 
-  const successClass = getSampleModelStatus(sample, modelName, csvData) === 'pass'
-    ? 'model-column-pass'
-    : 'model-column-fail';
-
   return (
-    <div className={`model-column ${successClass}`} style={isSkipped ? { borderLeft: '4px solid var(--danger)' } : undefined}>
+    <div className={`model-column model-column-${outcome}`}>
       <ColumnHeader
         modelName={modelName}
         modelDisplayName={modelDisplayName}
@@ -45,7 +41,7 @@ export default function ModelColumn({ modelName, modelDisplayName, evalName, eva
         evalNames={evalNames}
         csvMetrics={csvMetrics}
         sample={sample}
-        csvData={csvData}
+        outcome={outcome}
         isSkipped={Boolean(isSkipped)}
         notRun={notRun}
         hasMixedEvaluators={hasMixedEvaluators}

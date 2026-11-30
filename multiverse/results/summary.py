@@ -136,6 +136,107 @@ def summarize_results_from_csv(csv_path: str):
   print(f"\n{BOLD}{CYAN}{'='*60}{RESET}\n")
 
 
+def scored_model_cases(
+    evaluated_df: pd.DataFrame, model: str | None = None
+) -> tuple[pd.DataFrame, pd.Series]:
+  """Return the fully scored rows and their pass verdicts for one model.
+
+  With a model, the columns use its prefix in result_summary.csv. Without a
+  model, they are bare metric names. Callers exclude skipped attempts first.
+  """
+  prefix = f"{model}_" if model is not None else ""
+  # A row is fully scored only when every applicable dimension has an
+  # outcome. Result files distinguish applicable dimensions from
+  # ``not_applicable`` explicitly through the status columns.
+  # Missing/unknown/error status is unresolved, never neutral. For a row
+  # without any status value, final assertion + DB are required while
+  # absent optional outcomes are treated as not applicable.
+  unscored_mask = pd.Series(False, index=evaluated_df.index)
+
+  final_assertion_col = f"{prefix}final_assertion_verdict"
+  if final_assertion_col in evaluated_df.columns:
+    unscored_mask |= evaluated_df[final_assertion_col].isna()
+  else:
+    unscored_mask |= True
+
+  status_cols = {
+      dim: f"{prefix}verifier_{dim}_status"
+      for dim in ("dblevel", "final_response", "instruction")
+  }
+  has_explicit_status = pd.Series(False, index=evaluated_df.index)
+  for col in status_cols.values():
+    if col in evaluated_df.columns:
+      has_explicit_status |= evaluated_df[col].notna()
+
+  # DB is mandatory for rows without a status value.
+  dblevel_col = f"{prefix}verifier_dblevel_verdict"
+  statusless_rows = ~has_explicit_status
+  if dblevel_col in evaluated_df.columns:
+    unscored_mask |= statusless_rows & evaluated_df[dblevel_col].isna()
+  else:
+    unscored_mask |= statusless_rows
+
+  # A status-bearing row must resolve all four dimensions. ``scored``
+  # requires a Boolean outcome; ``not_applicable`` requires none.
+  for dim, status_col in status_cols.items():
+    outcome_col = f"{prefix}verifier_{dim}_verdict"
+    if status_col not in evaluated_df.columns:
+      unscored_mask |= has_explicit_status
+      continue
+    status = evaluated_df[status_col].astype("string").str.lower()
+    resolved = status.isin(("scored", "not_applicable"))
+    unscored_mask |= has_explicit_status & ~resolved.fillna(False)
+    if outcome_col in evaluated_df.columns:
+      unscored_mask |= (
+          has_explicit_status
+          & status.eq("scored").fillna(False)
+          & evaluated_df[outcome_col].isna()
+      )
+    else:
+      unscored_mask |= has_explicit_status & status.eq("scored").fillna(False)
+
+  scored_df = evaluated_df[~unscored_mask]
+
+  # Calculate Overall Pass Rate
+  # strict_metrics: MUST be present and True
+  strict_metrics = [
+      "final_assertion_verdict",
+      "verifier_dblevel_verdict",
+  ]
+
+  # optional_metrics: If present and NOT NaN, must be True.
+  optional_metrics = [
+      "verifier_final_response_verdict",
+      "verifier_instruction_verdict",
+  ]
+
+  # Overall runs over SCORED samples only (see unscored_mask above).
+  pass_mask = pd.Series(True, index=scored_df.index)
+
+  # 1. Check Strict Metrics
+  for suffix in strict_metrics:
+    col = f"{prefix}{suffix}"
+    if col in scored_df.columns:
+      # Must be explicitly "true"
+      pass_mask &= scored_df[col].astype(str).str.lower() == "true"
+    else:
+      # Missing core metric = Fail
+      pass_mask = pd.Series(False, index=scored_df.index)
+
+  # 2. Check Optional Metrics
+  for suffix in optional_metrics:
+    col = f"{prefix}{suffix}"
+    if col in scored_df.columns:
+      val_series = scored_df[col]
+      # Fail if: NOT NaN AND NOT True (i.e. Explicit False)
+      is_explicit_fail = val_series.notna() & (
+          val_series.astype(str).str.lower() != "true"
+      )
+      pass_mask &= ~is_explicit_fail
+
+  return scored_df, pass_mask
+
+
 def model_statistics(df: pd.DataFrame) -> dict[str, dict]:
   """Returns the counts of the summary for each model of a results table.
 
@@ -201,58 +302,7 @@ def model_statistics(df: pd.DataFrame) -> dict[str, dict]:
     skipped_count = skipped_mask.sum()
     evaluated_df = attempted_df[~skipped_mask]
 
-    # A row is fully scored only when every applicable dimension has an
-    # outcome. Result files distinguish applicable dimensions from
-    # ``not_applicable`` explicitly through the status columns.
-    # Missing/unknown/error status is unresolved, never neutral. For a row
-    # without any status value, final assertion + DB are required while
-    # absent optional outcomes are treated as not applicable.
-    unscored_mask = pd.Series(False, index=evaluated_df.index)
-
-    final_assertion_col = f"{model}_final_assertion_verdict"
-    if final_assertion_col in evaluated_df.columns:
-      unscored_mask |= evaluated_df[final_assertion_col].isna()
-    else:
-      unscored_mask |= True
-
-    status_cols = {
-        dim: f"{model}_verifier_{dim}_status"
-        for dim in ("dblevel", "final_response", "instruction")
-    }
-    has_explicit_status = pd.Series(False, index=evaluated_df.index)
-    for col in status_cols.values():
-      if col in evaluated_df.columns:
-        has_explicit_status |= evaluated_df[col].notna()
-
-    # DB is mandatory for rows without a status value.
-    dblevel_col = f"{model}_verifier_dblevel_verdict"
-    statusless_rows = ~has_explicit_status
-    if dblevel_col in evaluated_df.columns:
-      unscored_mask |= statusless_rows & evaluated_df[dblevel_col].isna()
-    else:
-      unscored_mask |= statusless_rows
-
-    # A status-bearing row must resolve all four dimensions. ``scored``
-    # requires a Boolean outcome; ``not_applicable`` requires none.
-    for dim, status_col in status_cols.items():
-      outcome_col = f"{model}_verifier_{dim}_verdict"
-      if status_col not in evaluated_df.columns:
-        unscored_mask |= has_explicit_status
-        continue
-      status = evaluated_df[status_col].astype("string").str.lower()
-      resolved = status.isin(("scored", "not_applicable"))
-      unscored_mask |= has_explicit_status & ~resolved.fillna(False)
-      if outcome_col in evaluated_df.columns:
-        unscored_mask |= (
-            has_explicit_status
-            & status.eq("scored").fillna(False)
-            & evaluated_df[outcome_col].isna()
-        )
-      else:
-        unscored_mask |= has_explicit_status & status.eq("scored").fillna(False)
-
-    unscored_count = unscored_mask.sum()
-    scored_df = evaluated_df[~unscored_mask]
+    scored_df, pass_mask = scored_model_cases(evaluated_df, model)
 
     stats = {
         "total": len(scored_df),
@@ -262,7 +312,7 @@ def model_statistics(df: pd.DataFrame) -> dict[str, dict]:
         # scoped to its scored subset.
         "planned": len(attempted_df),
         "skipped": skipped_count,
-        "unscored": unscored_count,
+        "unscored": len(evaluated_df) - len(scored_df),
         "total_with_skipped": len(attempted_df),
     }
 
@@ -277,43 +327,6 @@ def model_statistics(df: pd.DataFrame) -> dict[str, dict]:
         valid = scored_df[scored_df[col].notna()]
         is_true = valid[col].astype(str).str.lower() == "true"
         stats[key] = {"count": is_true.sum(), "total": len(valid)}
-
-    # Calculate Overall Pass Rate
-    # strict_metrics: MUST be present and True
-    strict_metrics = [
-        "final_assertion_verdict",
-        "verifier_dblevel_verdict",
-    ]
-
-    # optional_metrics: If present and NOT NaN, must be True.
-    optional_metrics = [
-        "verifier_final_response_verdict",
-        "verifier_instruction_verdict",
-    ]
-
-    # Overall runs over SCORED samples only (see unscored_mask above).
-    pass_mask = pd.Series(True, index=scored_df.index)
-
-    # 1. Check Strict Metrics
-    for suffix in strict_metrics:
-      col = f"{model}_{suffix}"
-      if col in scored_df.columns:
-        # Must be explicitly "true"
-        pass_mask &= scored_df[col].astype(str).str.lower() == "true"
-      else:
-        # Missing core metric = Fail
-        pass_mask = pd.Series(False, index=scored_df.index)
-
-    # 2. Check Optional Metrics
-    for suffix in optional_metrics:
-      col = f"{model}_{suffix}"
-      if col in scored_df.columns:
-        val_series = scored_df[col]
-        # Fail if: NOT NaN AND NOT True (i.e. Explicit False)
-        is_explicit_fail = val_series.notna() & (
-            val_series.astype(str).str.lower() != "true"
-        )
-        pass_mask &= ~is_explicit_fail
 
     stats["overall_pass"] = pass_mask.sum()
     statistics[model] = stats

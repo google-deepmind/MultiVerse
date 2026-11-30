@@ -13,7 +13,7 @@
 // limitations under the License.
 
 import React, { useState } from 'react';
-import { getSampleModelStatus, escapeHtml, getEvalColor, getVoteTally } from '../utils.js';
+import { getEvalColor, getVerifierDiagnostic, getVoteTally, hasVerifierError } from '../utils.js';
 import { VERIFIERS, getTerminationDetails } from '../constants.js';
 import MetricPopup from './MetricPopup.jsx';
 
@@ -38,7 +38,7 @@ function extractApplicableInstructionRubrics(developerInstructions) {
   return groups.length ? groups : null;
 }
 
-export default function ColumnHeader({ modelName, modelDisplayName, evalName, evalNames, csvMetrics, sample, csvData, isSkipped, notRun, hasMixedEvaluators }) {
+export default function ColumnHeader({ modelName, modelDisplayName, evalName, evalNames, csvMetrics, sample, outcome, isSkipped, notRun, hasMixedEvaluators }) {
   const [popup, setPopup] = useState(null);
   const termination = getTerminationDetails(sample.models?.[modelName], csvMetrics);
   const terminationBadge = termination && termination.category !== 'completed' ? (
@@ -83,7 +83,7 @@ export default function ColumnHeader({ modelName, modelDisplayName, evalName, ev
           <div className="header-top-row">
             <h5 className="model-name-title">{displayName}{evalBadge}</h5>
             {terminationBadge}
-            <div className="overall-status" style={{ background: '#c62828' }}>ERROR</div>
+            <div className="overall-status sample-outcome--error">ERROR</div>
           </div>
         </div>
         {metricPopup}
@@ -98,17 +98,9 @@ export default function ColumnHeader({ modelName, modelDisplayName, evalName, ev
     'Instruction': csvMetrics['verifier_instruction_output_text'],
   };
 
-  const raterErrors = Object.fromEntries(
-    VERIFIERS.filter(({ errorMetric }) => errorMetric).map(({ label, errorMetric }) => [label, csvMetrics[errorMetric]])
-  );
-
   const verificationCode = csvMetrics['assertion_code'];
   const hasAssertionCode = verificationCode && verificationCode !== 'None' && verificationCode.trim() !== '';
   const assertionFailingLine = csvMetrics['assertion_failing_line'];
-
-  const isPass = getSampleModelStatus(sample, modelName, csvData) === 'pass';
-  const overallColor = isPass ? '#2e7d32' : '#c62828';
-  const overallText = isPass ? 'PASS' : 'FAIL';
 
   // Per-pass votes for one metric, as self-contained {voter_id, output_text, verdict}
   // entries for the popup. null when the result predates majority voting.
@@ -149,18 +141,18 @@ export default function ColumnHeader({ modelName, modelDisplayName, evalName, ev
     });
   }
 
-  function renderMetric(val, label) {
-    const raterError = raterErrors[label];
-    const hasRaterError = raterError && raterError !== 'None' && raterError.trim() !== '';
-
-    if (hasRaterError) {
+  function renderMetric(verifier) {
+    const { label, metric } = verifier;
+    const val = csvMetrics[metric];
+    if (hasVerifierError(csvMetrics, verifier)) {
+      const raterError = getVerifierDiagnostic(csvMetrics, verifier);
       return (
         <div
           className="metric-item metric-item--rater-error"
           key={label}
-          title="Click for error details"
-          style={{ cursor: 'pointer' }}
-          onClick={e => {
+          title={raterError ? 'Click for error details' : 'Verifier error'}
+          style={raterError ? { cursor: 'pointer' } : undefined}
+          onClick={raterError ? e => {
             const rect = e.currentTarget.getBoundingClientRect();
             setPopup({
               title: `${label}: verifier error`,
@@ -170,10 +162,10 @@ export default function ColumnHeader({ modelName, modelDisplayName, evalName, ev
               model: modelName,
               failingLine: null,
             });
-          }}
+          } : undefined}
         >
           <span>{label}</span>
-          <span style={{ fontSize: '1.1em' }}>⚠</span>
+          <span style={{ fontSize: '1.1em' }} role="img" aria-label="Verifier error">⚠</span>
         </div>
       );
     }
@@ -237,7 +229,7 @@ export default function ColumnHeader({ modelName, modelDisplayName, evalName, ev
         <div className="header-top-row">
           <h5 className="model-name-title">{displayName}{evalBadge}</h5>
           {terminationBadge}
-          <div className="overall-status" style={{ background: overallColor }}>{overallText}</div>
+          <div className={`overall-status sample-outcome--${outcome}`}>{outcome.toUpperCase()}</div>
         </div>
         {hasMixedEvaluators && csvMetrics['verifier_model'] && (
           <div className="evaluator-model-label">Verifier model: {csvMetrics['verifier_model']}</div>
@@ -263,7 +255,7 @@ export default function ColumnHeader({ modelName, modelDisplayName, evalName, ev
           );
         })()}
         <div className="model-metrics-display">
-          {VERIFIERS.map(({ metric, label }) => renderMetric(csvMetrics[metric], label))}
+          {VERIFIERS.map(renderMetric)}
         </div>
       </div>
       {metricPopup}

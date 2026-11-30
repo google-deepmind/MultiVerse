@@ -14,7 +14,7 @@
 
 import React from 'react';
 import { VERIFIERS, TERMINATION_BADGE, getTerminationReason, getNotRunState } from '../constants.js';
-import { getCellOutcome, getVoteTally, columnsOfTask } from '../utils.js';
+import { columnsOfTask, getCellOutcome, getVerifierDiagnostic, getVoteTally, hasSetupError, hasVerifierError } from '../utils.js';
 import { TASK_SETTINGS, getTaskSetting } from '../hooks/useFilters.js';
 import '../cards.css';
 
@@ -43,7 +43,7 @@ export default function SampleRow({ sample, visibleModels, csvData, modelsMeta, 
     // A case the run has not finished has no result file and is not an error.
     const notRun = getNotRunState(info);
     if (notRun) return { m, metrics, notRun, harnessError: false, skipped: false, termination: null };
-    const harnessError = metrics['setup_errors'] != null && metrics['setup_errors'] !== '';
+    const harnessError = hasSetupError(metrics);
     const skipped = metrics['skipped'] === true || info.skipped;
     const termination = getTerminationReason(info, metrics);
     return { m, metrics, harnessError, skipped, termination };
@@ -106,8 +106,10 @@ export default function SampleRow({ sample, visibleModels, csvData, modelsMeta, 
       if (notRun)       return { ar, pipClass: 'pip-null', resultText: notRun.label };
       if (harnessError) return { ar, pipClass: 'pip-harness', resultText: 'Harness error' };
       if (skipped)      return { ar, pipClass: 'pip-skipped', resultText: 'Skipped' };
-      const errVal = ar.errorMetric && metrics[ar.errorMetric];
-      if (errVal)        return { ar, pipClass: 'pip-error', resultText: `Verifier error: ${errVal}` };
+      if (hasVerifierError(metrics, ar)) {
+        const diagnostic = getVerifierDiagnostic(metrics, ar);
+        return { ar, pipClass: 'pip-error', resultText: diagnostic ? `Verifier error: ${diagnostic}` : 'Verifier error' };
+      }
       const val = metrics[ar.metric];
       // Verifier votes that were not unanimous show their tally, such as
       // 2/3, beside the name: visible, but not marked as a problem.

@@ -40,15 +40,41 @@ test('failures and errors of a dimension outside the four verifiers cannot overt
   }
 });
 
-test('a missing DB verdict is not a failure', () => {
-  // The final assertion is recorded at inference, before any verifier runs.
-  assert.equal(status({ final_assertion_verdict: true }), 'unscored');
-  assert.equal(status({ final_assertion_verdict: true, verifier_dblevel_error: 'timeout' }), 'unscored');
-  assert.equal(status({ verifier_dblevel_verdict: true }), 'unscored');
-  // A recorded failing verdict still fails, whatever else is missing.
-  assert.equal(status({ final_assertion_verdict: false }), 'fail');
-  assert.equal(status({ final_assertion_verdict: true, verifier_final_response_verdict: false }), 'fail');
+const completed = {
+  ...passed,
+  verifier_dblevel_status: 'scored',
+  verifier_final_response_status: 'not_applicable',
+  verifier_instruction_status: 'not_applicable',
+};
+
+test('a partial result cannot establish overall failure or success', () => {
+  for (const verdict of [true, false]) {
+    assert.equal(status({ final_assertion_verdict: verdict }), 'unscored');
+    assert.equal(status({ verifier_dblevel_verdict: verdict }), 'unscored');
+  }
+  assert.equal(status({ final_assertion_verdict: true, verifier_final_response_verdict: false }), 'unscored');
+  assert.equal(status({ final_assertion_verdict: false, verifier_dblevel_error: 'timeout' }), 'error');
   assert.equal(status(passed), 'pass');
+});
+
+test('explicit verifier statuses require every rater to be resolved', () => {
+  assert.equal(status(completed), 'pass');
+  assert.equal(status({ ...completed, verifier_instruction_status: 'SCORED', verifier_instruction_verdict: false }), 'fail');
+  assert.equal(status({ ...completed, final_assertion_verdict: false, verifier_instruction_status: 'error' }), 'error');
+  for (const incomplete of [null, 'pending', 'scored']) {
+    assert.equal(status({ ...completed, final_assertion_verdict: false, verifier_instruction_status: incomplete }), 'unscored');
+  }
+  assert.equal(status({ ...completed, verifier_dblevel_status: 'not_applicable', verifier_dblevel_verdict: null }), 'fail');
+});
+
+test('legacy error diagnostics retain the evaluator denominator and ignore empty placeholders', () => {
+  assert.equal(status({ ...passed, verifier_instruction_error: 'timed out' }), 'pass');
+  for (const empty of ['', ' ', 'None', ' None ', false, null]) {
+    assert.equal(status({ final_assertion_verdict: false, verifier_dblevel_error: empty }), 'unscored');
+    assert.equal(status({ ...passed, setup_errors: empty }), 'pass');
+  }
+  assert.equal(status({ ...completed, verifier_instruction_error: 'old error' }), 'pass');
+  assert.equal(status({ ...completed, verifier_instruction_status: 'pending', verifier_instruction_error: 'old error' }), 'unscored');
 });
 
 test('only LLM verifier disagreements count as split votes', () => {

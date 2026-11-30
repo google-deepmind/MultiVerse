@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { getSampleModelStatus, runCoversTask } from '../../utils.js';
+import { getSampleModelStatus, hasSetupError, hasVerifierError, runCoversTask } from '../../utils.js';
 import { VERIFIERS } from '../../constants.js';
 
 export const SETTINGS = [
@@ -24,36 +24,14 @@ export const SETTINGS = [
 
 // The four verification dimensions only; any other field of a saved result
 // stays out of the analytics denominators.
-export const CHECKS = VERIFIERS.map(({ key, label, metric, errorMetric }) => ({
-  key,
-  label,
-  field: metric,
-  errorField: errorMetric,
-}));
+export const CHECKS = VERIFIERS;
 
 export function settingFor(sample) {
   return sample.is_multiturn ? (sample.has_instructions ? 'MTIF' : 'MT') : (sample.has_instructions ? 'IF' : 'ST');
 }
 
 const isVerdict = value => typeof value === 'boolean';
-const isError = value => value != null && value !== '' && value !== false && value !== 'None';
 const rate = (numerator, denominator) => denominator > 0 ? numerator / denominator : null;
-
-function cellOutcome(sample, key, metrics, csvData) {
-  const info = sample.models?.[key];
-  if (!info) return 'missing';
-  // A case the run has not finished has no result, like a case that the
-  // column does not contain.
-  if (info.not_run) return 'missing';
-  if (info.skipped || metrics.skipped === true) return 'skipped';
-  if (isError(metrics.setup_errors)) return 'error';
-  // A recorded failed requirement establishes failure even if another rater
-  // did not return. Missing scores by themselves do not establish failure.
-  if (CHECKS.some(check => metrics[check.field] === false)) return 'fail';
-  if (CHECKS.some(check => check.errorField && isError(metrics[check.errorField]))) return 'unscored';
-  if (!isVerdict(metrics.verifier_dblevel_verdict) || !isVerdict(metrics.final_assertion_verdict)) return 'unscored';
-  return getSampleModelStatus(sample, key, csvData);
-}
 
 function emptyCounts(key) {
   return { key, total: 0, pass: 0, fail: 0, skipped: 0, errors: 0, missing: 0, unscored: 0, evaluated: 0, rate: null };
@@ -123,7 +101,7 @@ function emptyCheck(key) {
 }
 
 /** Summarize only supplied samples and columns. Rates are fractions, not %.
- * `errors` includes skipped/setup-error cells; `skipped` is its subcount.
+ * `errors` includes skips, setup errors, and verifier errors; `skipped` is its subcount.
  * `total = pass + fail + errors + missing + unscored` always holds.
  * Check `rate` is failure/applicable; outcome/service rates are pass/evaluated.
  * A service rate describes whole-task success when that service was used.
@@ -153,7 +131,8 @@ export function summarize(samples, csvData = {}, visibleModels = new Set(), mode
       // The run of this column does not include the task: not a missing result.
       if (!info && !runCoversTask(sample, modelsMeta[key]?.eval_name)) return;
       const metrics = csvData[sample.sample_id]?.[key] || {};
-      const outcome = cellOutcome(sample, key, metrics, csvData);
+      const status = getSampleModelStatus(sample, key, csvData);
+      const outcome = status === null || status === 'not_run' ? 'missing' : status;
       outcomes.push(outcome);
       countOutcome(overview, outcome);
       countOutcome(columns[columnIndex], outcome);
@@ -164,13 +143,13 @@ export function summarize(samples, csvData = {}, visibleModels = new Set(), mode
 
       // Rater failures get their own count and are excluded from the known
       // verdict denominator. Never treat non-applicable/null as a pass.
-      if (outcome !== 'skipped' && outcome !== 'error') {
+      if (outcome !== 'skipped' && outcome !== 'missing' && !hasSetupError(metrics)) {
         checks.forEach(check => {
           const perColumn = check.columns[columnIndex];
-          if (check.errorField && isError(metrics[check.errorField])) {
+          if (hasVerifierError(metrics, check)) {
             check.errors++; perColumn.errors++;
-          } else if (isVerdict(metrics[check.field])) {
-            const verdict = metrics[check.field] ? 'pass' : 'fail';
+          } else if (isVerdict(metrics[check.metric])) {
+            const verdict = metrics[check.metric] ? 'pass' : 'fail';
             check[verdict]++; perColumn[verdict]++;
             check.applicable++; perColumn.applicable++;
             if (verdict === 'fail' && !check._failedIds.has(sample.sample_id)) {

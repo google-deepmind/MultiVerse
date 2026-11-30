@@ -13,7 +13,7 @@
 // limitations under the License.
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { getSampleModelStatus, getEvalColor, orderModelKeys } from '../utils.js';
+import { getCellOutcome, getEvalColor, orderModelKeys, runCoversTask } from '../utils.js';
 import { VERIFIERS } from '../constants.js';
 import RunParamsPopup from './RunParamsPopup.jsx';
 
@@ -93,48 +93,27 @@ export default function StatsBar({ evalName, evalNames, modelsMeta, evalsMeta, n
         const evName = meta.eval_name;
         const evColor = evName ? getEvalColor(evName, evals) : null;
 
-        let passCount = 0;
-        let skippedCount = 0;
-        let notRunCount = 0;
-        let unscoredCount = 0;
+        const counts = { pass: 0, fail: 0, error: 0, unscored: 0, not_finished: 0, missing: 0 };
         let runStillGoing = true;
-        let totalForModel = 0;
+        let total = 0;
         const verifierPassCounts = Object.fromEntries(VERIFIERS.map(({ key }) => [key, 0]));
 
         allData.forEach(s => {
-          const status = getSampleModelStatus(s, m, csvData);
-          if (status === null) return;
-          totalForModel++;
-
-          // A case the run has not finished is neither scored nor an error.
-          if (status === 'not_run') {
-            notRunCount++;
-            if (s.models[m].not_run !== 'evaluation_in_progress') runStillGoing = false;
-            return;
-          }
-
-          if (status === 'skipped') {
-            skippedCount++;
-            return;
-          }
-
-          // Not scored yet, or a verifier failed: neither a pass nor a fail.
-          if (status === 'unscored') {
-            unscoredCount++;
-            return;
-          }
+          if (!s.models[m] && !runCoversTask(s, evName)) return;
+          const outcome = getCellOutcome(s, m, csvData);
+          total++;
+          counts[outcome]++;
+          if (outcome === 'not_finished' && s.models[m].not_run !== 'evaluation_in_progress') runStillGoing = false;
+          if (outcome !== 'pass' && outcome !== 'fail') return;
 
           const metrics = (csvData[s.sample_id] && csvData[s.sample_id][m]) || {};
           VERIFIERS.forEach(({ key, metric }) => {
             if (metrics[metric] === true) verifierPassCounts[key]++;
           });
-
-          if (status === 'pass') passCount++;
         });
 
-        const total = totalForModel;
-        const evaluated = total - skippedCount - notRunCount - unscoredCount;
-        const passPct = evaluated > 0 ? ((passCount / evaluated) * 100).toFixed(1) : '0.0';
+        const evaluated = counts.pass + counts.fail;
+        const passPct = evaluated > 0 ? ((counts.pass / evaluated) * 100).toFixed(1) : '0.0';
 
         return (
           <div key={m} className="stats-model-card-wrap">
@@ -144,7 +123,7 @@ export default function StatsBar({ evalName, evalNames, modelsMeta, evalsMeta, n
             onClick={() => toggleModel(m)}
             title={isVisible ? `Hide ${displayName}` : `Show ${displayName}`}
             aria-pressed={isVisible}
-            aria-label={`${displayName}: ${passCount} of ${evaluated} passed. ${isVisible ? 'Hide' : 'Show'} results`}
+            aria-label={`${displayName}: ${counts.pass} of ${evaluated} scored cases passed. ${isVisible ? 'Hide' : 'Show'} results`}
           >
             {/* The card is the one place that names the evaluation run. */}
             {evName && (
@@ -157,27 +136,30 @@ export default function StatsBar({ evalName, evalNames, modelsMeta, evalsMeta, n
             <div className="stats-model-name">{displayName}</div>
             <div className="stats-model-pass">
               <span className="stats-rate">{evaluated > 0 ? passPct : '—'}{evaluated > 0 && <span>%</span>}</span>
-              <span className="stats-fraction">{passCount} / {evaluated} passed</span>
+              <span className="stats-fraction">{counts.pass} / {evaluated} passed</span>
             </div>
             <div className="stats-progress" aria-hidden="true"><span style={{ width: `${passPct}%` }} /></div>
-            {skippedCount > 0 && (
+            {counts.error > 0 && (
               <div className="stats-model-skipped">
-                Errors: {skippedCount}/{total}
+                Errors: {counts.error}/{total}
               </div>
             )}
-            {notRunCount > 0 && (
+            {counts.unscored > 0 && <div className="stats-model-not-run">Unscored: {counts.unscored}/{total}</div>}
+            {counts.missing > 0 && <div className="stats-model-not-run">Missing: {counts.missing}/{total}</div>}
+            {counts.not_finished > 0 && (
               <div
                 className="stats-model-not-run"
                 title={runStillGoing
                   ? 'Cases the run has not finished: its outcome report lists them as in progress, and they have no result file yet.'
                   : 'Cases without a result file: the run was interrupted before it finished them.'}
               >
-                Not finished: {notRunCount}/{total}
+                Not finished: {counts.not_finished}/{total}
               </div>
             )}
             <div className="stats-model-details">
+              <span className="stats-verifier-scope">Passes on scored cases</span>
               {VERIFIERS.map(({ key, label }) => (
-                <span key={key} title={`${label} passes`}>{label} <b>{verifierPassCounts[key]}</b></span>
+                <span key={key} title={`${label} passes on scored cases`}>{label} <b>{verifierPassCounts[key]}</b></span>
               ))}
             </div>
           </button>

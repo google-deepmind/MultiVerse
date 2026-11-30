@@ -56,9 +56,11 @@ from multiverse.results.run_layout import resolve_evaluation_dir
 from multiverse.results.run_layout import run_name
 from multiverse.results.run_layout import TASK_SETTINGS
 from multiverse.results.state import _SCOREABLE_TERMINATION_REASONS
+from multiverse.results.summary import scored_model_cases
 from multiverse.schema.task_schema import gold_tool_call_count
 from multiverse.schema.task_schema import normalize_task
 from multiverse.utils.gold_messages import gold_message_groups
+from multiverse.verification.score_outputs import VERIFIER_DIMENSION_STATUS
 from multiverse.verification.score_outputs import VERIFIER_DIMS
 
 # --- Backend App ---
@@ -87,11 +89,17 @@ _data_cache_lock = threading.Lock()
 
 # Cache only small metadata on disk; trajectories and DB snapshots remain in
 # their original result files and are read only for a selected sample.
-_SUMMARY_CACHE_VERSION = 6
+_SUMMARY_CACHE_VERSION = 7
 # What a result file says about its task, shown above the trajectories: the
 # query, the expected approach, and the user goals of a multi-turn task with
 # the information only the simulated user knows, as one text.
 _TASK_TEXT_FIELDS = ('query', 'case_description', 'multiturn_info')
+_VERDICT_FIELDS = (
+    'final_assertion_verdict',
+    *(f'verifier_{dim}_verdict' for dim in VERIFIER_DIMS),
+)
+_STATUS_FIELDS = tuple(f'verifier_{dim}_status' for dim in VERIFIER_DIMS)
+_VERIFIER_ERROR_FIELDS = tuple(f'verifier_{dim}_error' for dim in VERIFIER_DIMS)
 _SUMMARY_ROOT_FIELDS = frozenset({
     *_TASK_TEXT_FIELDS,
     'model_name',
@@ -110,7 +118,9 @@ _SUMMARY_ROOT_FIELDS = frozenset({
     'termination_error',
     'termination_reason',
     'setup_errors',
-    'final_assertion_verdict',
+    *_VERDICT_FIELDS,
+    *_VERIFIER_ERROR_FIELDS,
+    VERIFIER_DIMENSION_STATUS,
     'verifier_votes',
     *(
         f'verifier_{dim}_majority_vote_verdict_representer'
@@ -1192,12 +1202,17 @@ def get_sample_detail(sample_id):
       return jsonify({'error': 'Sample not found'}), 404
     # Keep the global cache small even after many different samples are opened.
     detail = {**sample, 'models': {}}
+    sample_metrics = full_data.get('csv_summary', {}).get(sample_id, {})
     for model, metadata in sample['models'].items():
       model_detail = {
           key: value
           for key, value in metadata.items()
           if not key.startswith('_')
       }
+      metrics = sample_metrics.get(model, {})
+      model_detail.update({
+          field: metrics[field] for field in _STATUS_FIELDS if field in metrics
+      })
       path = metadata.get('_result_path')
       if path:
         with open(path) as source:
@@ -1287,6 +1302,22 @@ def get_tool_success_analytics():
   try:
     full_data = get_fresh_data()
     csv_summary = full_data.get('csv_summary', {})
+    # Classify each attempt once, using the same population and verdicts as
+    # the evaluator's model statistics. A case can use more than one tool.
+    case_rows = {
+        (sid, model): {
+            field: metrics[field]
+            for field in (*_VERDICT_FIELDS, *_STATUS_FIELDS)
+            if field in metrics
+        }
+        for sid, models in csv_summary.items()
+        for model, metrics in models.items()
+        if not metrics.get('skipped')
+        and str(metrics.get('setup_errors') or '').strip() in ('', 'None')
+    }
+    frame = pd.DataFrame.from_dict(case_rows, orient='index')
+    _, scored = scored_model_cases(frame)
+    outcomes = scored.to_dict()
     all_service_names = set()
 
     for sample in full_data['samples']:
@@ -1299,22 +1330,11 @@ def get_tool_success_analytics():
     for sample in full_data['samples']:
       sample_id = sample['sample_id']
       for model_name, model_data in sample['models'].items():
-        if model_data.get('skipped'):
+        if model_data.get('skipped') or model_data.get('not_run'):
           continue
-        metrics = (csv_summary.get(sample_id) or {}).get(model_name) or {}
-        if metrics.get('skipped'):
+        passed = outcomes.get((sample_id, model_name))
+        if passed is None:
           continue
-
-        # Determine pass/fail using the current scoring dimensions.
-        db = metrics.get('verifier_dblevel_verdict')
-        assertion = metrics.get('final_assertion_verdict')
-        final_response_passed = metrics.get('verifier_final_response_verdict')
-        instruction_passed = metrics.get('verifier_instruction_verdict')
-        core_pass = (db is True) and (assertion is True)
-        optional_pass = (final_response_passed is not False) and (
-            instruction_passed is not False
-        )
-        passed = core_pass and optional_pass
 
         # Find which tools were called
         tools_used = set()
@@ -1954,10 +1974,11 @@ def load_eval_data(base_dir, summary_frame=None):
       # Identify models from columns
       model_names_map = {}  # csv_model_name -> sanitized_model_name
       for col in df.columns:
-        if '_final_assertion_verdict' in col:
-          raw_name = col.replace('_final_assertion_verdict', '')
-          sanitized_name = raw_name.replace('/', '_')
-          model_names_map[raw_name] = sanitized_name
+        for field in (*_VERDICT_FIELDS, *_STATUS_FIELDS):
+          if col.endswith(f'_{field}'):
+            raw_name = col.removesuffix(f'_{field}')
+            model_names_map[raw_name] = raw_name.replace('/', '_')
+            break
 
       for _, row in df.iterrows():
         sid = row['sample_id']
@@ -1997,10 +2018,7 @@ def load_eval_data(base_dir, summary_frame=None):
           else:
             metrics['termination_reason'] = None
 
-          for metric_suffix in [
-              'final_assertion_verdict',
-              *(f'verifier_{dim}_verdict' for dim in VERIFIER_DIMS),
-          ]:
+          for metric_suffix in _VERDICT_FIELDS:
             col = f'{raw_m}_{metric_suffix}'
             if col in df.columns:
               # Convert to JS-friendly bool or null
@@ -2010,6 +2028,11 @@ def load_eval_data(base_dir, summary_frame=None):
               else:
                 val = str(val).lower() == 'true'
               metrics[metric_suffix] = val
+
+          for field in _STATUS_FIELDS:
+            val = row.get(f'{raw_m}_{field}')
+            if pd.notna(val):
+              metrics[field] = str(val).lower()
 
           # Extract result strings
           for result_suffix in [
@@ -2253,14 +2276,34 @@ def load_eval_data(base_dir, summary_frame=None):
 
       samples_map[sample_id]['models'][model_name] = model_entry
 
+      # A direct result load or an older CSV may lack the score columns.
+      # Read only values the result actually contains: legacy records have
+      # no dimension plan, and pending records have no verifier verdicts.
+      per_model = csv_summary.setdefault(sample_id, {})
+      if (
+          model_name not in per_model
+          and model_name.replace('/', '_') in per_model
+      ):
+        per_model[model_name] = per_model.pop(model_name.replace('/', '_'))
+      slot = per_model.setdefault(model_name, {})
+      for field in _VERDICT_FIELDS:
+        if slot.get(field) is None and content.get(field) is not None:
+          slot[field] = str(content[field]).lower() == 'true'
+      for field in ('setup_errors', *_VERIFIER_ERROR_FIELDS):
+        if slot.get(field) is None and content.get(field) is not None:
+          slot[field] = str(content[field])
+      plan = content.get(VERIFIER_DIMENSION_STATUS)
+      if isinstance(plan, dict):
+        for dim in VERIFIER_DIMS:
+          if plan.get(dim) is not None:
+            slot.setdefault(f'verifier_{dim}_status', str(plan[dim]).lower())
+
       # Attach the structured `developer_instructions` list (chunks with
       # their rubrics) onto csv_summary, bypassing the CSV's repr-encoding
-      # so the React popup can render it natively. Initialize the slot if
-      # the CSV pass didn't already cover this (sample_id, model_name).
+      # so the React popup can render it natively.
       di = content.get('developer_instructions')
       if di:
-        csv_summary.setdefault(sample_id, {}).setdefault(model_name, {})
-        csv_summary[sample_id][model_name]['developer_instructions'] = di
+        slot['developer_instructions'] = di
 
       # Attach the structured per-pass verifier votes (majority-voting
       # scoring) natively as well — the CSV only carries the flat "2/3"
@@ -2269,7 +2312,6 @@ def load_eval_data(base_dir, summary_frame=None):
       # rationale.
       votes = content.get('verifier_votes')
       if isinstance(votes, list) and votes:
-        slot = csv_summary.setdefault(sample_id, {}).setdefault(model_name, {})
         slot['verifier_votes'] = votes
         for dim in VERIFIER_DIMS:
           representer = content.get(

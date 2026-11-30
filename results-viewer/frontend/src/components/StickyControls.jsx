@@ -154,9 +154,9 @@ export default function StickyControls({
   const stats = filteredStats || {};
   const outcomeCounts = [
     { key: 'pass', pip: 'pip-pass', label: 'pass', always: true, title: 'Results that pass every verifier' },
-    { key: 'fail', pip: 'pip-fail', label: 'fail', always: true, title: 'Results that a verifier failed' },
+    { key: 'fail', pip: 'pip-fail', label: 'fail', always: true, title: 'Fully scored results with a failed check' },
     { key: 'error', pip: 'pip-error', label: 'error', always: true, title: 'Cases where the run or a verifier failed, so there is no verdict' },
-    { key: 'unscored', pip: 'pip-null', label: 'unscored', title: 'Results without verifier verdicts' },
+    { key: 'unscored', pip: 'pip-null', label: 'unscored', title: 'Results with incomplete verifier verdicts' },
     { key: 'not_finished', pip: 'pip-null', label: 'not finished', title: 'Cases the run has not finished: they have no result file' },
     { key: 'missing', pip: 'pip-null', label: 'missing', title: 'Cases of a run that have no result and are not in its outcome report' },
   ].map(item => ({ ...item, count: stats[item.key] || 0 }))
