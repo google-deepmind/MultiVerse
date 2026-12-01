@@ -137,6 +137,142 @@ def _resumed_final_gate(tmp_path, run_ts="run"):
   return eval_dir, result_path, Path(final["path"])
 
 
+def test_viewer_reads_only_the_results_bound_to_a_certified_summary(
+    tmp_path, monkeypatch
+):
+  from multiverse.results import viewer
+
+  directory, source, gate = _resumed_final_gate(tmp_path)
+  sample_id = "00001_sample"
+  # Both files are valid result filenames. Neither belongs to the certificate.
+  replacement = _stamped_scored_result()
+  replacement.update({
+      "query": "wrong attempt",
+      "verifier_final_response_verdict": False,
+      "db_diff": "wrong diff",
+      "assertion_code": "wrong assertion",
+  })
+  sibling = directory / result_filename(sample_id, "20991231_235959")
+  sibling.write_text(json.dumps(replacement))
+  extra = "00002_undeclared"
+  (directory / result_filename(extra, "20250101_000000")).write_text(
+      json.dumps({**replacement, "sample_id": extra})
+  )
+  # Exercise the normal fresh-CSV load path as well as a cold disk cache.
+  (directory / "result_summary.csv").touch()
+  monkeypatch.setenv("MULTIVERSE_VIEWER_CACHE_DIR", str(tmp_path / "cache"))
+  monkeypatch.setattr(viewer, "EVAL_DIRS", [str(directory)])
+  monkeypatch.setattr(viewer, "_data_cache", {"key": None, "data": None})
+  client = viewer.app.test_client()
+  assert generate_csv_module.require_latest_outcome_gate(str(directory)) == gate
+  for _ in range(2):
+    # The second load uses the persisted compact summary.
+    viewer._data_cache["data"] = None
+    data = client.get("/api/data").get_json()
+    assert [s["sample_id"] for s in data["samples"]] == [sample_id]
+    metrics = data["csv_summary"][sample_id]["gemini"]
+    assert metrics["verifier_dblevel_verdict"] is True
+    assert metrics.get("verifier_final_response_verdict") is None
+    assert data["samples"][0]["query"] == "q"
+    detail = client.get(f"/api/sample/{sample_id}").get_json()
+    assert (
+        detail["models"]["gemini"]["logs"]
+        == json.loads(source.read_text())["trajectory"]
+    )
+    assert client.get(f"/api/sample/{extra}").status_code == 404
+    assert client.get(f"/db-diff/{extra}?model=gemini").status_code == 404
+    assert (
+        client.get(f"/assertion-code/{sample_id}?model=gemini").status_code
+        == 404
+    )
+
+  seen = []
+  monkeypatch.setattr(
+      viewer, "_build_three_way_rows", lambda *args: seen.append(args) or []
+  )
+  assert client.get(f"/db-diff/{sample_id}?model=gemini").status_code == 200
+  assert seen[0][3] == "[]"
+
+
+def test_read_only_historical_snapshot_verifies_original_bytes(
+    tmp_path, monkeypatch
+):
+  from hashlib import sha256
+
+  from multiverse.harnesses.openclaw.projection import canonical_json_digest
+  from multiverse.results import viewer
+
+  directory, source, gate = _resumed_final_gate(tmp_path)
+  report = json.loads(gate.read_text())
+  binding = report["declared_cases"][0]
+  # Historic runners used a model subdirectory, an earlier scoring identity,
+  # and different column names. A current publication may not certify these.
+  historical = json.loads(source.read_text())
+  scoring_identity = historical["multiverse_scoring_identity"]
+  del scoring_identity["scoring_semantics"]["number_of_verifier_votes"]
+  nested = directory / "gemini" / source.name
+  nested.parent.mkdir()
+  source.unlink()
+  nested.write_text(json.dumps(historical))
+  binding["result_artifact"] = {
+      "identifier": str(nested.relative_to(directory)),
+      "sha256": sha256(nested.read_bytes()).hexdigest(),
+  }
+  binding["scoring_identity_sha256"] = canonical_json_digest(scoring_identity)
+  summary = directory / "result_summary.csv"
+  summary.write_text(
+      "sample_id,gemini_final_assertion_outcome\n00001_sample,True\n"
+  )
+  for artifact in report["aggregate_artifacts"]:
+    artifact["sha256"] = sha256(
+        (directory / artifact["identifier"]).read_bytes()
+    ).hexdigest()
+  gate.write_text(json.dumps(report))
+  monkeypatch.setenv("MULTIVERSE_VIEWER_CACHE_DIR", str(tmp_path / "cache"))
+  monkeypatch.setattr(viewer, "EVAL_DIRS", [str(directory)])
+  monkeypatch.setattr(viewer, "_data_cache", {"key": None, "data": None})
+  # An unbound file with a newer mtime must not force regrading.
+  sibling = directory / "00001_sample.20991231_235959.json"
+  sibling.write_text(json.dumps({**historical, "query": "unbound"}))
+  client = viewer.app.test_client()
+  data = client.get("/api/data").get_json()
+  assert [s["query"] for s in data["samples"]] == ["q"]
+  assert (
+      "final_assertion_verdict" not in data["csv_summary"]["00001_sample"][
+          "gemini"
+      ]
+  )
+  summary.touch()
+  assert client.get("/api/sample/00001_sample").status_code == 200
+  with pytest.raises(RuntimeError, match="not fully scored"):
+    generate_csv_module.require_latest_outcome_gate(str(directory))
+  with monkeypatch.context() as forced:
+    forced.setattr(viewer, "REGENERATE_CSV", True)
+    with pytest.raises(RuntimeError, match="not fully scored"):
+      viewer._load_combined()
+  # A mutation inside a legacy model subdirectory invalidates both caches.
+  snapshot = viewer.get_fresh_data()
+  nested.write_text(nested.read_text().replace('"query": "q"', '"query": "x"'))
+  # Model a replacement immediately after an HTTP request acquires its snapshot.
+  with monkeypatch.context() as race:
+    race.setattr(viewer, "get_fresh_data", lambda: snapshot)
+    for endpoint in (
+        "/api/sample/00001_sample",
+        "/db-diff/00001_sample?model=gemini",
+    ):
+      response = client.get(endpoint)
+      assert response.status_code == 500
+      assert "binding does not match" in response.get_data(as_text=True)
+  with pytest.raises(RuntimeError, match="binding does not match"):
+    viewer.get_fresh_data()
+  with pytest.raises(RuntimeError, match="binding does not match"):
+    viewer.load_eval_data(str(directory))
+  nested.write_text(json.dumps(historical))
+  summary.write_text(summary.read_text() + "\n")
+  with pytest.raises(RuntimeError, match="aggregate artifact binding changed"):
+    viewer.load_eval_data(str(directory))
+
+
 def test_csv_preserves_structured_failure_fields(tmp_path, monkeypatch):
   eval_dir = tmp_path / "exp"
   eval_dir.mkdir(parents=True)

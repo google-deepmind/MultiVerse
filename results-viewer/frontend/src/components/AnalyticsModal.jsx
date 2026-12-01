@@ -107,10 +107,10 @@ export default function AnalyticsModal({ isOpen, onClose, visibleModels, allData
           <div className="insight-fact"><span>Task success</span><strong>{percent(overview.rate)}</strong><small>{number(overview.pass)} of {number(overview.evaluated)} scored attempts</small></div>
           <div className="insight-fact"><span>Passed in every column</span><strong>{data.columns.length > 1 ? number(consistency.allPass.length) : '—'}</strong><small>{data.columns.length > 1 ? `of ${number(consistency.eligible)} comparable tasks` : 'Compare two or more columns'}</small></div>
           <div className="insight-fact"><span>Mixed outcomes</span><strong>{data.columns.length > 1 ? number(consistency.mixed.length) : '—'}</strong><small>{data.columns.length > 1 ? 'Tasks with both a pass and a fail' : 'Compare two or more columns'}</small></div>
-          <div className="insight-fact"><span>Scoring coverage</span><strong>{number(overview.evaluated)}<em> / {number(overview.total)}</em></strong><small>{number(overview.errors)} skipped or setup errors · {number(overview.unscored)} unscored · {number(overview.missing)} without a result</small></div>
+          <div className="insight-fact"><span>Scoring coverage</span><strong>{number(overview.evaluated)}<em> / {number(overview.total)}</em></strong><small>{number(overview.errors)} errors or skips · {number(overview.unscored)} unscored · {number(overview.missing)} without a result</small></div>
         </div>
 
-        <Panel title="Success by task setting" description="Missing or unscored results, skipped attempts, and setup errors are excluded from both the numerator and denominator." className="insight-full">
+        <Panel title="Success by task setting" description="Success is the share of fully scored attempts that passed." className="insight-full">
           <div className="insight-table-scroll"><table className="insight-table setting-table"><thead><tr><th scope="col">Result column</th>{data.settings.map(setting => <th scope="col" key={setting.key} title={setting.label}>{setting.key}<small>{number(setting.tasks)} tasks</small></th>)}<th scope="col">Overall</th></tr></thead><tbody>
             {data.columns.map(column => <tr key={column.key}><th scope="row" title={column.evalName}><strong>{columnName(column)}</strong><small>{sameModel ? modelsMeta?.[column.key]?.model_name || column.label : column.evalName}</small></th>{data.settings.map(setting => { const value = setting.columns.find(item => item.key === column.key); return <td key={setting.key}><Rate passed={value?.pass || 0} total={value?.evaluated || 0} /></td>; })}<td><Rate passed={column.pass} total={column.evaluated} large /></td></tr>)}
           </tbody></table></div>
@@ -128,8 +128,8 @@ export default function AnalyticsModal({ isOpen, onClose, visibleModels, allData
             </>}
           </Panel>
 
-          <Panel title="Which checks fail?" description="Each denominator excludes skipped attempts, setup errors, verifier errors, and checks without a pass/fail result. One attempt can fail multiple checks.">
-            <div className="check-breakdown">{data.checks.map(check => <div className="check-breakdown-row" key={check.key}><div><span>{check.label}</span><strong>{percent(check.applicable > 0 ? check.fail / check.applicable : null)}</strong></div><div className="check-track"><i style={{ width: `${check.applicable > 0 ? check.fail / check.applicable * 100 : 0}%` }} /></div><small>{check.applicable ? `${number(check.fail)} failed / ${number(check.applicable)} scored` : 'No scored checks'}{check.errors > 0 && ` · ${number(check.errors)} verifier errors`}</small></div>)}</div>
+          <Panel title="Which checks fail?" description="Each rate uses the recorded pass and fail verdicts for that check. A scoring error can leave several checks unresolved.">
+            <div className="check-breakdown">{data.checks.map(check => <div className="check-breakdown-row" key={check.key}><div><span>{check.label}</span><strong>{percent(check.applicable > 0 ? check.fail / check.applicable : null)}</strong></div><div className="check-track"><i style={{ width: `${check.applicable > 0 ? check.fail / check.applicable * 100 : 0}%` }} /></div><small>{check.applicable ? `${number(check.fail)} failed / ${number(check.applicable)} scored` : 'No scored checks'}{check.errors > 0 && ` · ${number(check.errors)} verifier ${check.errors === 1 ? 'error' : 'errors'}`}{check.unresolved > 0 && ` · ${number(check.unresolved)} unresolved`}</small></div>)}</div>
           </Panel>
 
           <Panel title="Execution effort" description="Medians exclude missing values; n is the number of included attempts.">

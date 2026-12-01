@@ -71,26 +71,55 @@ test('a run on another task set is not missing the task, and agreement needs two
   assert.equal(result.consistency.excluded, 3);
 });
 
-test('unknown evidence and rater exceptions do not become successes or failures; null checks are not applicable', () => {
-  const samples = [sample('none'), sample('partial'), sample('rater-error'), sample('known-fail'), sample('setup')];
+test('a diagnosed verifier error and an unresolved verdict count separately', () => {
+  const samples = [sample('none'), sample('partial'), sample('rater-error'), sample('known-fail'), sample('setup'), sample('setup-and-scored')];
+  const raterError = {
+    verifier_dblevel_status: 'scored',
+    verifier_final_response_status: 'error',
+    verifier_instruction_status: 'not_applicable',
+  };
   const csv = {
     none: { a: {} },
     partial: { a: { verifier_dblevel_verdict: true } },
-    'rater-error': { a: { ...passed, verifier_final_response_error: 'timeout' } },
-    'known-fail': { a: { ...failed, verifier_final_response_error: 'timeout' } },
-    setup: { a: { ...passed, setup_errors: 'Environment unavailable' } },
+    'rater-error': { a: { ...passed, ...raterError } },
+    'known-fail': { a: { ...failed, ...raterError, verifier_final_response_error: 'timeout' } },
+    setup: { a: { final_assertion_verdict: true, verifier_instruction_status: 'error', setup_errors: 'Environment unavailable' } },
+    'setup-and-scored': { a: { ...passed, setup_errors: 'Recorded setup diagnostic' } },
   };
   const result = summarize(samples, csv, new Set(['a']));
-  assert.equal(result.overview.unscored, 3);
-  assert.equal(result.overview.fail, 1);
-  assert.equal(result.overview.errors, 1);
+  assert.equal(result.overview.unscored, 2);
+  assert.equal(result.overview.fail, 0);
+  assert.equal(result.overview.errors, 3);
   assert.equal(result.overview.evaluated, 1);
+  assert.equal(result.overview.pass, 1);
   const finalResponseCheck = result.checks.find(c => c.key === 'final_response');
-  assert.equal(finalResponseCheck.errors, 2);
+  assert.equal(finalResponseCheck.errors, 1);
+  assert.equal(finalResponseCheck.unresolved, 1);
+  assert.equal(finalResponseCheck.columns[0].errors, 1);
+  assert.equal(finalResponseCheck.columns[0].unresolved, 1);
   assert.equal(finalResponseCheck.applicable, 0);
   assert.equal(finalResponseCheck.rate, null);
-  assert.equal(result.checks.find(c => c.key === 'dblevel').applicable, 3);
+  assert.equal(result.checks.find(c => c.key === 'dblevel').applicable, 4);
+  assert.equal(result.checks.find(c => c.key === 'assertion').applicable, 4);
+  assert.equal(result.checks.find(c => c.key === 'instruction').unresolved, 1);
   assert.equal(result.consistency.eligible, 0);
+});
+
+test('pending and errored cases contribute known checks but do not change task success', () => {
+  const csv = {
+    done: { a: passed },
+    pendingPass: { a: { final_assertion_verdict: true } },
+    pendingFail: { a: { final_assertion_verdict: false } },
+    error: { a: { final_assertion_verdict: false, verifier_dblevel_status: 'error' } },
+  };
+  const result = summarize(Object.keys(csv).map(id => sample(id)), csv, new Set(['a']));
+  assert.equal(result.overview.pass, 1);
+  assert.equal(result.overview.evaluated, 1);
+  assert.equal(result.overview.unscored, 2);
+  assert.equal(result.overview.errors, 1);
+  assert.equal(result.checks.find(c => c.key === 'assertion').applicable, 4);
+  assert.equal(result.checks.find(c => c.key === 'dblevel').unresolved, 1);
+  assert.equal(result.checks.find(c => c.key === 'dblevel').errors, 0);
 });
 
 test('outcomes, errors, and split votes of a dimension outside the four verifiers have no effect on analytics', () => {

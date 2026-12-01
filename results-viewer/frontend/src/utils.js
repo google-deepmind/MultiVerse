@@ -100,7 +100,8 @@ export function extractTextContent(content) {
 // verdict}, ...}, ...] and the scalar outcome fields hold the majority
 // verdict. For a result without a votes list, getVoteTally returns null and
 // hasSplitVotes returns false.
-export const VOTE_DIMS = VERIFIERS.map(verifier => verifier.voteDim).filter(Boolean);
+const ratedVerifiers = VERIFIERS.filter(verifier => verifier.voteDim);
+export const VOTE_DIMS = ratedVerifiers.map(verifier => verifier.voteDim);
 
 // Tally for one dimension: { agree, total, split } where `agree` counts the
 // votes matching the majority verdict (e.g. 2/3 = a split worth inspecting).
@@ -139,43 +140,67 @@ export function columnsOfTask(sample, visibleModels, modelsMeta) {
   );
 }
 
-export function getSampleModelStatus(sample, model, csvData) {
-  const info = sample.models[model];
-  if (!info) return null;
-  // The run has not finished this case: neither a verdict nor an error.
-  if (info.not_run) return 'not_run';
-
-  const metrics = (csvData[sample.sample_id] && csvData[sample.sample_id][model]) || {};
-  if (metrics['skipped'] === true || info.skipped) return 'skipped';
-
-  const db = metrics['verifier_dblevel_verdict'];
-  const as = metrics['final_assertion_verdict'];
-  const finalResponsePassed = metrics['verifier_final_response_verdict'];
-  const instructionPassed = metrics['verifier_instruction_verdict'];
-
-  const corePass = (db === true) && (as === true);
-  const optionalPass = (finalResponsePassed !== false) && (instructionPassed !== false);
-  return (corePass && optionalPass) ? 'pass' : 'fail';
+function diagnostic(value) {
+  if (typeof value !== 'string') return null;
+  const message = value.trim();
+  return message && message !== 'None' ? message : null;
 }
 
-// The outcome of one column for one task, as the sample cards and the counts
-// above the list name it:
-//   pass, fail     the verifiers gave a verdict
-//   error          the run or a verifier failed
-//   unscored       a result without verdicts
-//   not_finished   the run has not finished the case
-//   missing        the column has no entry for the task
-export function getCellOutcome(sample, model, csvData) {
-  const info = sample.models[model];
-  if (!info) return 'missing';
-  if (info.not_run) return 'not_finished';
-  const metrics = (csvData[sample.sample_id] && csvData[sample.sample_id][model]) || {};
-  const harnessError = metrics['setup_errors'] != null && metrics['setup_errors'] !== '';
-  if (harnessError || metrics['skipped'] === true || info.skipped) return 'error';
-  if (!VERIFIERS.some(verifier => typeof metrics[verifier.metric] === 'boolean')) {
-    return VERIFIERS.some(verifier => verifier.errorMetric && metrics[verifier.errorMetric]) ? 'error' : 'unscored';
+export function hasSetupError(metrics) {
+  return diagnostic(metrics.setup_errors) !== null;
+}
+
+export function getVerifierDiagnostic(metrics, verifier) {
+  return diagnostic(metrics[verifier.errorMetric]);
+}
+
+function verifierStatus(metrics, verifier) {
+  const value = metrics[`verifier_${verifier.voteDim}_status`];
+  return value == null ? null : String(value).toLowerCase();
+}
+
+// A failed vote leaves every applicable check without a verdict. Only a
+// diagnostic for this specific check identifies its verifier as the cause.
+export function getVerifierIssue(metrics, verifier) {
+  if (!verifier.voteDim) return null;
+  const status = verifierStatus(metrics, verifier);
+  if (status !== null && status !== 'error') return null;
+  if (getVerifierDiagnostic(metrics, verifier)) return 'error';
+  return status === 'error' ? 'unresolved' : null;
+}
+
+export function getSampleModelStatus(sample, model, csvData) {
+  const info = sample.models?.[model];
+  if (!info) return null;
+  if (info.not_run) return 'not_run';
+
+  const metrics = csvData[sample.sample_id]?.[model] || {};
+  if (info.skipped || metrics.skipped === true) return 'skipped';
+
+  // Match scored_model_cases in multiverse/results/summary.py. Modern results
+  // record which raters applied. Legacy results only guarantee the core checks.
+  const assertion = metrics.final_assertion_verdict;
+  const db = metrics.verifier_dblevel_verdict;
+  const hasStatuses = ratedVerifiers.some(v => verifierStatus(metrics, v) !== null);
+  const ratersComplete = hasStatuses ? ratedVerifiers.every(v => {
+    const status = verifierStatus(metrics, v);
+    return status === 'not_applicable' || (status === 'scored' && typeof metrics[v.metric] === 'boolean');
+  }) : typeof db === 'boolean';
+
+  if (typeof assertion !== 'boolean' || !ratersComplete) {
+    const scoringError = hasSetupError(metrics) || ratedVerifiers.some(v => getVerifierIssue(metrics, v));
+    return scoringError ? 'error' : 'unscored';
   }
-  return getSampleModelStatus(sample, model, csvData);
+  return db === true && assertion && !ratedVerifiers.some(v => metrics[v.metric] === false) ? 'pass' : 'fail';
+}
+
+// The list groups skips with errors and distinguishes unfinished runs from
+// tasks that have no entry in the column.
+export function getCellOutcome(sample, model, csvData) {
+  const status = getSampleModelStatus(sample, model, csvData);
+  if (status === null) return 'missing';
+  if (status === 'not_run') return 'not_finished';
+  return status === 'skipped' ? 'error' : status;
 }
 
 // The outcomes of the listed tasks over the visible columns whose runs

@@ -35,7 +35,9 @@ sys.path.insert(
 )
 
 from multiverse import config as multiverse_config
+from multiverse.results import csv_report
 from multiverse.results import viewer as v
+from multiverse.verification import scoring
 
 
 class TestVerifierDimensions(unittest.TestCase):
@@ -417,9 +419,166 @@ class TestLazyResultLoading(unittest.TestCase):
         },
     )
 
+  def test_verifier_failure_reaches_the_loader_and_combined_viewer_routes(self):
+    sample_id = "00001_example"
+    model = "org/model"
+    path, original = self.write_result(
+        sample_id,
+        model_name=model,
+        reference_response="Answer",
+        final_assertion_verdict=True,
+    )
+    original["sample_id"] = sample_id
+    with open(path, "w") as out:
+      json.dump(original, out)
+    other_dir = os.path.join(self.directory, "other")
+    os.mkdir(other_dir)
+    legacy = {**original, "verifier_dblevel_verdict": True}
+    with open(os.path.join(other_dir, sample_id + ".json"), "w") as out:
+      json.dump(legacy, out)
+
+    # Only replace the rater call. The scorer decides which fields survive
+    # an incomplete vote and writes its real result back to disk.
+    with mock.patch.object(
+        scoring, "_run_verifiers_inplace", return_value=False
+    ):
+      self.assertFalse(
+          scoring.run_verifiers(path, verifier_model="test", votes=1)
+      )
+    with open(path) as source:
+      raw_failure = source.read()
+    result = json.loads(raw_failure)
+    expected = {
+        "verifier_dblevel_status": "error",
+        "verifier_final_response_status": "error",
+        "verifier_instruction_status": "not_applicable",
+    }
+    self.assertNotIn("verifier_dblevel_error", result)
+    self.assertEqual(result["verifier_dimension_status"]["dblevel"], "error")
+
+    frame = csv_report.build_unpublished_summary(self.eval_dir)
+    for data in (
+        v.load_eval_data(self.eval_dir),
+        v.load_eval_data(self.eval_dir, summary_frame=frame),
+        v.load_eval_data(
+            self.eval_dir,
+            summary_frame=frame.drop(
+                columns=[f"{model}_{field}" for field in expected]
+            ),
+        ),
+    ):
+      metrics = data["csv_summary"][sample_id][model]
+      self.assertEqual({field: metrics[field] for field in expected}, expected)
+      self.assertIs(metrics["final_assertion_verdict"], True)
+
+    with (
+        mock.patch.object(v, "EVAL_DIRS", [self.eval_dir, other_dir]),
+        mock.patch.dict(v._data_cache, {"key": None, "data": None}),
+    ):
+      client = v.app.test_client()
+      page = client.get("/api/data").get_json()
+      detail = client.get(f"/api/sample/{sample_id}").get_json()
+      runs = {m["eval_name"]: k for k, m in page["models_meta"].items()}
+      for columns in (page["csv_summary"][sample_id], detail["models"]):
+        failed = columns[runs["eval"]]
+        self.assertEqual({field: failed[field] for field in expected}, expected)
+        self.assertFalse(
+            any(field in columns[runs["other"]] for field in expected)
+        )
+      counts = client.get("/api/analytics/tool_success").get_json()
+      self.assertEqual(
+          counts["per_tool"]["mail"]["mail_read"],
+          {runs["other"]: {"pass": 1, "total": 1}},
+      )
+    with open(path) as source:
+      self.assertEqual(source.read(), raw_failure)
+
+  def test_legacy_scores_fill_from_votes_and_rater_text(self):
+    votes_id = "00001_votes"
+    text_id = "00002_text"
+    for sid, extra in (
+        (votes_id, {"verifier_votes": [{"instruction": {"verdict": False}}]}),
+        (
+            text_id,
+            {
+                "verifier_instruction_output_text": (
+                    "Evaluation: FAILS_TO_SATISFY_AT_LEAST_ONE_EXPECTATION"
+                )
+            },
+        ),
+    ):
+      self.write_result(
+          sid,
+          final_assertion_verdict=True,
+          verifier_dblevel_verdict=True,
+          **extra,
+      )
+    csv_path = os.path.join(self.eval_dir, "result_summary.csv")
+    direct = v.load_eval_data(self.eval_dir)
+    with open(csv_path, "w") as out:
+      out.write("sample_id,model_final_assertion_verdict\n")
+      for sid in (votes_id, text_id):
+        out.write(f"{sid},True\n")
+    for data in (direct, v.load_eval_data(self.eval_dir)):
+      for sid in (votes_id, text_id):
+        self.assertIs(
+            data["csv_summary"][sid]["model"]["verifier_instruction_verdict"],
+            False,
+        )
+      with mock.patch.object(v, "get_fresh_data", return_value=data):
+        rates = (
+            v.app.test_client().get("/api/analytics/tool_success").get_json()
+        )
+      self.assertEqual(
+          rates["per_tool"]["mail"]["mail_read"]["model"],
+          {"pass": 0, "total": 2},
+      )
+
+  def test_csv_dimension_statuses_and_legacy_errors_in_tool_success(self):
+    response_error = {
+        "verifier_dblevel_status": "scored",
+        "verifier_final_response_status": "error",
+        "verifier_instruction_status": "not_applicable",
+    }
+    rows = []
+    for sid, assertion, db, plan, setup_error in (
+        ("00001_unresolved_response", True, True, response_error, None),
+        ("00002_legacy_pass", True, True, {}, None),
+        ("00003_pending_db", False, None, {}, None),
+        ("00004_setup_error", True, True, {}, "Could not initialize Drive"),
+    ):
+      self.write_result(sid, verifier_votes=[], setup_errors=setup_error)
+      metrics = {
+          "final_assertion_verdict": assertion,
+          "verifier_dblevel_verdict": db,
+          "verifier_final_response_error": "past rater diagnostic",
+          **plan,
+      }
+      rows.append(
+          {"sample_id": sid, **{f"model_{k}": v for k, v in metrics.items()}}
+      )
+    with open(os.path.join(self.eval_dir, "result_summary.csv"), "w") as out:
+      writer = csv.DictWriter(out, fieldnames=rows[0])
+      writer.writeheader()
+      writer.writerows(rows)
+    data = self.full_data(v.load_eval_data(self.eval_dir))
+    self.assertEqual(
+        data["csv_summary"]["00004_setup_error"]["model"]["setup_errors"],
+        "Could not initialize Drive",
+    )
+    with mock.patch.object(v, "get_fresh_data", return_value=data):
+      summary = (
+          v.app.test_client().get("/api/analytics/tool_success").get_json()
+      )
+    self.assertEqual(
+        summary["per_api"], {"mail": {"model": {"pass": 2, "total": 2}}}
+    )
+
   def test_previous_summary_schema_is_ignored_with_matching_signature(self):
     cache_path, signature = v._summary_cache_info(self.eval_dir)
-    with mock.patch.object(v, "_SUMMARY_CACHE_VERSION", 5):
+    with mock.patch.object(
+        v, "_SUMMARY_CACHE_VERSION", v._SUMMARY_CACHE_VERSION - 1
+    ):
       v._write_cached_summary(cache_path, signature, {"obsolete": True})
     self.assertIsNone(v._read_cached_summary(cache_path, signature))
 
@@ -448,6 +607,26 @@ class TestLazyResultLoading(unittest.TestCase):
         json.dump({"dataset_sample_dir": "/new/reference/path"}, output)
       self.assertNotEqual(after_csv, v._combined_signature())
 
+  def test_live_viewer_refreshes_when_a_linked_csv_target_changes(self):
+    sample_id = "00001_first"
+    self.write_result(sample_id)
+    target = os.path.join(self.directory, "scores.csv")
+    os.symlink(target, os.path.join(self.eval_dir, "result_summary.csv"))
+    with (
+        mock.patch.object(v, "EVAL_DIRS", [self.eval_dir]),
+        mock.patch.dict(v._data_cache, {"key": None, "data": None}),
+    ):
+      client = v.app.test_client()
+      for verdict in (True, False):
+        with open(target, "w") as out:
+          out.write(
+              f"sample_id,model_final_assertion_verdict\n{sample_id},{verdict}\n"
+          )
+        response = client.get("/api/data")
+        self.assertEqual(response.status_code, 200)
+        metrics = response.get_json()["csv_summary"][sample_id]["model"]
+        self.assertIs(metrics["final_assertion_verdict"], verdict)
+
   def test_generated_csv_does_not_trigger_an_immediate_second_reload(self):
     def load():
       with open(
@@ -456,7 +635,11 @@ class TestLazyResultLoading(unittest.TestCase):
         output.write(
             "sample_id,model_final_assertion_verdict\n00001_first,True\n"
         )
-      return {"samples": [], "csv_summary": {}}
+      return {
+          "samples": [],
+          "csv_summary": {},
+          "source_signatures": v._combined_signature(),
+      }
 
     with (
         mock.patch.object(v, "EVAL_DIRS", [self.eval_dir]),
@@ -976,16 +1159,18 @@ class TestDbDiffView(unittest.TestCase):
     for name, marker in files.items():
       with open(os.path.join(eval_dir, name), "w") as f:
         json.dump({"db_diff": marker}, f)
-    meta = {"col": {"dir": eval_dir, "model_name": "model-x"}}
+    data = v.load_eval_data(eval_dir)
+    model = data["samples"][0]["models"].keys()
+    key = next(iter(model))
+    data["models_meta"] = {key: {"dir": eval_dir}}
+    data["sample_index"] = {s["sample_id"]: s for s in data["samples"]}
     with (
-        mock.patch.object(
-            v, "get_fresh_data", return_value={"models_meta": meta}
-        ),
+        mock.patch.object(v, "get_fresh_data", return_value=data),
         mock.patch.object(
             v, "_build_three_way_rows", return_value=[]
         ) as build_rows,
     ):
-      response = v.app.test_client().get("/db-diff/00001_abc?model=col")
+      response = v.app.test_client().get(f"/db-diff/00001_abc?model={key}")
     return response, build_rows
 
   def test_reads_newest_timestamped_result(self):

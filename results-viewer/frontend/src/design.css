@@ -124,6 +124,7 @@ button, a, input, select, [role="button"] { -webkit-tap-highlight-color: transpa
 .stats-progress { width: 100%; height: 3px; background: #344446; margin: 9px 0; border-radius: 8px; overflow: hidden; }
 .stats-progress > span { height: 100%; display: block; background: var(--accent); border-radius: inherit; }
 .stats-model-details { color: var(--text-muted); font-size: 12px; gap: 2px 9px; flex-wrap: wrap; }
+.stats-verifier-scope { flex-basis: 100%; }
 .stats-model-details b { color: var(--text); font-weight: 500; }
 .stats-model-skipped { font-size: 12px; color: var(--danger); margin-top: 3px; }
 /* A run that has not started: an empty dotted card, not a button. */
@@ -138,7 +139,7 @@ button, a, input, select, [role="button"] { -webkit-tap-highlight-color: transpa
 .list-panel .sample-row.all-not-run:hover { background: #2c2e35; }
 .list-panel .sample-row.all-not-run .sample-row-query { color: var(--text-muted); }
 .list-panel .sample-row.all-not-run .sample-row-footer { background: transparent; }
-.overall-status.overall-status--not-run { background: var(--surface); color: var(--text-muted); border: 1px solid var(--border); white-space: nowrap; }
+.overall-status.overall-status--not-run, .overall-status.sample-outcome--unscored { background: var(--surface); color: var(--text-muted); border: 1px solid var(--border); white-space: nowrap; }
 .model-column-not-run { padding: 16px; color: var(--text-muted); font-size: 14px; line-height: 1.5; }
 .model-column-not-run strong { display: block; color: var(--text); font-weight: 500; margin-bottom: 4px; }
 .model-column-not-run p { margin: 0; }
@@ -224,7 +225,9 @@ main.has-detail .list-panel { flex-basis: clamp(300px, 28%, 400px); padding: 16p
 .detail-pane-fold-preview { flex: 1; min-width: 0; margin-left: 9px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; opacity: .85; }
 .detail-pane .comparison-grid { padding: 16px; gap: 14px; }
 .detail-pane .model-column { min-width: 340px; border-radius: 9px; }
-.model-column-pass, .model-column-fail { background: var(--surface); }
+.model-column { background: var(--surface); }
+.setup-diagnostic { margin: 0; padding: 8px 16px; color: var(--text-muted); white-space: pre-wrap; overflow-wrap: anywhere; }
+.model-column-error { border-left: 4px solid var(--danger); }
 .column-header { background: var(--surface-raised); padding: 14px; border-radius: 8px 8px 0 0; color: var(--text); }
 .model-name-title, .model-run-stat-value { color: var(--text); }
 .model-name-title { font-size: 15px; overflow-wrap: anywhere; }

@@ -15,7 +15,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { VERIFIERS, VERIFIER_METRIC_MAP, TERMINATION_BADGE, getTerminationDetails, getTerminationReason, getNotRunState } from './constants.js';
-import { getSampleModelStatus, getVoteTally, hasSplitVotes, runCoversTask, columnsOfTask, getCellOutcome, countOutcomes } from './utils.js';
+import { getSampleModelStatus, getVerifierIssue, getVoteTally, hasSplitVotes, runCoversTask, columnsOfTask, getCellOutcome, countOutcomes } from './utils.js';
 
 const sample = { sample_id: 'task', models: { run: {} } };
 const passed = { final_assertion_verdict: true, verifier_dblevel_verdict: true };
@@ -38,6 +38,62 @@ test('failures and errors of a dimension outside the four verifiers cannot overt
   for (const verifier of VERIFIERS) {
     assert.equal(status({ ...withExtraDimension, [verifier.metric]: false }), 'fail', verifier.label);
   }
+});
+
+const completed = {
+  ...passed,
+  verifier_dblevel_status: 'scored',
+  verifier_final_response_status: 'not_applicable',
+  verifier_instruction_status: 'not_applicable',
+};
+
+test('a partial result cannot establish overall failure or success', () => {
+  for (const verdict of [true, false]) {
+    assert.equal(status({ final_assertion_verdict: verdict }), 'unscored');
+    assert.equal(status({ verifier_dblevel_verdict: verdict }), 'unscored');
+  }
+  assert.equal(status({ final_assertion_verdict: true, verifier_final_response_verdict: false }), 'unscored');
+  assert.equal(status({ final_assertion_verdict: false, verifier_dblevel_error: 'timeout' }), 'error');
+  assert.equal(status(passed), 'pass');
+});
+
+test('explicit verifier statuses require every rater to be resolved', () => {
+  assert.equal(status(completed), 'pass');
+  assert.equal(status({ ...completed, verifier_instruction_status: 'SCORED', verifier_instruction_verdict: false }), 'fail');
+  assert.equal(status({ ...completed, final_assertion_verdict: false, verifier_instruction_status: 'error' }), 'error');
+  for (const incomplete of [null, 'pending', 'scored']) {
+    assert.equal(status({ ...completed, final_assertion_verdict: false, verifier_instruction_status: incomplete }), 'unscored');
+  }
+  assert.equal(status({ ...completed, verifier_dblevel_status: 'not_applicable', verifier_dblevel_verdict: null }), 'fail');
+});
+
+test('legacy error diagnostics retain the evaluator denominator and ignore empty placeholders', () => {
+  assert.equal(status({ ...passed, verifier_instruction_error: 'timed out' }), 'pass');
+  for (const empty of ['', ' ', 'None', ' None ', false, null]) {
+    assert.equal(status({ final_assertion_verdict: false, verifier_dblevel_error: empty }), 'unscored');
+    assert.equal(status({ ...passed, setup_errors: empty }), 'pass');
+  }
+  assert.equal(status({ ...completed, verifier_instruction_error: 'old error' }), 'pass');
+  assert.equal(status({ ...completed, verifier_instruction_status: 'pending', verifier_instruction_error: 'old error' }), 'unscored');
+});
+
+test('a setup diagnostic leaves a completed verdict intact and identifies an incomplete attempt', () => {
+  const diagnostic = { setup_errors: 'Environment reported a setup error' };
+  for (const metrics of [passed, completed]) {
+    assert.equal(status({ ...metrics, ...diagnostic }), 'pass');
+    assert.equal(status({ ...metrics, ...diagnostic, final_assertion_verdict: false }), 'fail');
+    assert.equal(status({ ...metrics, ...diagnostic, skipped: true }), 'skipped');
+  }
+  assert.equal(status({ final_assertion_verdict: false, ...diagnostic }), 'error');
+});
+
+test('dimension status records unresolved checks and diagnostics identify a particular verifier', () => {
+  const response = VERIFIERS.find(v => v.key === 'final_response');
+  assert.equal(getVerifierIssue({ verifier_final_response_status: 'error' }, response), 'unresolved');
+  assert.equal(getVerifierIssue({ verifier_final_response_error: 'timed out' }, response), 'error');
+  assert.equal(getVerifierIssue({ verifier_final_response_status: 'error', verifier_final_response_error: 'timed out' }, response), 'error');
+  assert.equal(getVerifierIssue({ verifier_final_response_status: 'scored', verifier_final_response_error: 'old timeout' }, response), null);
+  assert.equal(getVerifierIssue({}, response), null);
 });
 
 test('only LLM verifier disagreements count as split votes', () => {
@@ -106,10 +162,19 @@ test('every result of the listed samples is counted under one outcome', () => {
   const csv = {
     passed: { a: passed },
     failed: { a: { ...passed, verifier_dblevel_verdict: false } },
-    setup: { a: { ...passed, setup_errors: 'Environment unavailable' } },
+    setup: { a: { final_assertion_verdict: true, setup_errors: 'Environment unavailable' } },
     rater: { a: { verifier_dblevel_error: 'timeout' } },
     lost: { a: passed },
   };
+  // As written at inference, before scoring: an assertion verdict and nothing else.
+  const scoring = { sample_id: 'scoring', runs: ['st'], models: { a: {} } };
+  const raterAfterInference = { sample_id: 'raterAfterInference', runs: ['st'], models: { a: {} } };
+  const atInference = {
+    scoring: { a: { final_assertion_verdict: true } },
+    raterAfterInference: { a: { final_assertion_verdict: true, verifier_dblevel_error: 'timeout' } },
+  };
+  assert.equal(getCellOutcome(scoring, 'a', atInference), 'unscored');
+  assert.equal(getCellOutcome(raterAfterInference, 'a', atInference), 'error');
   assert.equal(getCellOutcome(samples[0], 'a', csv), 'pass');
   assert.equal(getCellOutcome(samples[6], 'b', csv), 'not_finished');
   assert.deepEqual(countOutcomes(samples, visible, meta, csv),

@@ -21,7 +21,6 @@ import json
 import os
 from pathlib import Path
 import re
-import stat
 from typing import Any
 
 from multiverse.exceptions import EvaluationDisposition
@@ -34,6 +33,7 @@ from multiverse.results.inference_identity import INFERENCE_IDENTITY_SCHEMA_VERS
 from multiverse.results.inference_identity import SCORING_IDENTITY_SCHEMA_VERSION
 from multiverse.results.paths import run_timestamp_sort_key
 from multiverse.results.persistence import atomic_write_json
+from multiverse.results.persistence import open_bound_artifact
 from multiverse.results.persistence import read_result_artifact
 from multiverse.results.publication import PublicationPlan
 from multiverse.results.scoring_failure import parse_scoring_failure_marker
@@ -233,7 +233,7 @@ def _projection_compatibility(bindings: list[dict[str, Any]]) -> dict | None:
   }
 
 
-def _validate_case_binding(eval_dir: str, binding: object) -> dict:
+def _bound_case_path(eval_dir: str, binding: object) -> str:
   if not isinstance(binding, dict):
     raise RuntimeError("outcome report has an invalid case binding")
   artifact = binding.get("result_artifact")
@@ -258,9 +258,13 @@ def _validate_case_binding(eval_dir: str, binding: object) -> dict:
   candidate = os.path.abspath(os.path.join(eval_dir, identifier))
   if _artifact_identifier(eval_dir, candidate) != Path(identifier).as_posix():
     raise RuntimeError("outcome case artifact identifier is not canonical")
+  return candidate
+
+
+def _validate_case_binding(eval_dir: str, binding: object) -> dict:
   rebuilt = _build_case_binding(
       binding,
-      result_path=candidate,
+      result_path=_bound_case_path(eval_dir, binding),
       eval_dir=eval_dir,
   )
   # The stored execution mode is host scheduling evidence and is not derived
@@ -271,28 +275,50 @@ def _validate_case_binding(eval_dir: str, binding: object) -> dict:
   return rebuilt
 
 
+def _artifact_digest(path: str) -> str:
+  with open_bound_artifact(path) as source:
+    return hashlib.file_digest(source, "sha256").hexdigest()
+
+
 def _aggregate_artifact_bindings(eval_dir: str) -> list[dict[str, str]]:
-  records = []
-  for name in _AGGREGATE_ARTIFACT_NAMES:
-    path = os.path.join(eval_dir, name)
-    flags = os.O_RDONLY
-    if hasattr(os, "O_NOFOLLOW"):
-      flags |= os.O_NOFOLLOW
-    descriptor = os.open(path, flags)
-    digest = hashlib.sha256()
-    try:
-      metadata = os.fstat(descriptor)
-      if not stat.S_ISREG(metadata.st_mode):
-        raise RuntimeError("aggregate artifact is not a regular file")
-      while True:
-        chunk = os.read(descriptor, 1024 * 1024)
-        if not chunk:
-          break
-        digest.update(chunk)
-    finally:
-      os.close(descriptor)
-    records.append({"identifier": name, "sha256": digest.hexdigest()})
-  return records
+  return [
+      {
+          "identifier": name,
+          "sha256": _artifact_digest(os.path.join(eval_dir, name)),
+      }
+      for name in _AGGREGATE_ARTIFACT_NAMES
+  ]
+
+
+def _check_aggregate_artifacts(eval_dir: str, report: dict) -> None:
+  if report.get("aggregate_binding_schema_version") != (
+      _AGGREGATE_BINDING_SCHEMA_VERSION
+  ) or report.get("aggregate_artifacts") != _aggregate_artifact_bindings(
+      eval_dir
+  ):
+    raise RuntimeError("outcome aggregate artifact binding changed")
+
+
+def published_snapshot_files(
+    eval_dir: str, report: dict
+) -> list[tuple[str, str, str, str]]:
+  """Verify the aggregates and return the identity, path and digest of each result.
+
+  Readers check each digest against the bytes they open. Publication also
+  requires the current scoring stamps, via validate_outcome_bindings.
+  """
+  _check_aggregate_artifacts(eval_dir, report)
+  files = []
+  for case in report["declared_cases"]:
+    path = _bound_case_path(eval_dir, case)
+    _artifact_identifier(os.path.realpath(eval_dir), os.path.realpath(path))
+    files.append((
+        case["sample_id"],
+        case["model_dir"],
+        path,
+        case["result_artifact"]["sha256"],
+    ))
+  return files
 
 
 def validate_outcome_bindings(
@@ -309,15 +335,9 @@ def validate_outcome_bindings(
       validated
   ):
     raise RuntimeError("outcome projection compatibility binding changed")
-  aggregate = report.get("aggregate_artifacts")
   if require_aggregate_artifacts:
-    if report.get(
-        "aggregate_binding_schema_version"
-    ) != _AGGREGATE_BINDING_SCHEMA_VERSION or aggregate != _aggregate_artifact_bindings(
-        eval_dir
-    ):
-      raise RuntimeError("outcome aggregate artifact binding changed")
-  elif aggregate not in (None, []):
+    _check_aggregate_artifacts(eval_dir, report)
+  elif report.get("aggregate_artifacts") not in (None, []):
     raise RuntimeError("summary-pending outcome has premature artifacts")
   return [
       os.path.join(eval_dir, case["result_artifact"]["identifier"])

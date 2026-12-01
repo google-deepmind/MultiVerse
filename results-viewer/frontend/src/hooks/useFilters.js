@@ -181,10 +181,7 @@ export function useFilters(allData, csvData, modelsMeta, evalNames) {
 
     if (showFailedOnly) {
       filtered = filtered.filter(s =>
-        Array.from(effectiveVisibleModels).some(m => {
-          const status = getSampleModelStatus(s, m, csvData);
-          return status === 'fail' || status === 'skipped';
-        })
+        Array.from(effectiveVisibleModels).some(m => getSampleModelStatus(s, m, csvData) === 'fail')
       );
     }
 

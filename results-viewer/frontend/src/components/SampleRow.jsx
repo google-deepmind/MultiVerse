@@ -14,7 +14,7 @@
 
 import React from 'react';
 import { VERIFIERS, TERMINATION_BADGE, getTerminationReason, getNotRunState } from '../constants.js';
-import { getCellOutcome, getVoteTally, columnsOfTask } from '../utils.js';
+import { columnsOfTask, getCellOutcome, getVerifierDiagnostic, getVerifierIssue, getVoteTally, hasSetupError } from '../utils.js';
 import { TASK_SETTINGS, getTaskSetting } from '../hooks/useFilters.js';
 import '../cards.css';
 
@@ -38,15 +38,16 @@ export default function SampleRow({ sample, visibleModels, csvData, modelsMeta, 
   // Per-model state used both for badges and card-level classification
   const modelStates = models.map(m => {
     const info = sample.models[m];
-    if (!info) return { m, missing: true };
+    const outcome = getCellOutcome(sample, m, csvData);
+    if (!info) return { m, outcome, missing: true };
     const metrics = (csvData[sample.sample_id] && csvData[sample.sample_id][m]) || {};
     // A case the run has not finished has no result file and is not an error.
     const notRun = getNotRunState(info);
-    if (notRun) return { m, metrics, notRun, harnessError: false, skipped: false, termination: null };
-    const harnessError = metrics['setup_errors'] != null && metrics['setup_errors'] !== '';
+    if (notRun) return { m, outcome, metrics, notRun, harnessError: false, skipped: false, termination: null };
+    const harnessError = outcome === 'error' && hasSetupError(metrics);
     const skipped = metrics['skipped'] === true || info.skipped;
     const termination = getTerminationReason(info, metrics);
-    return { m, metrics, harnessError, skipped, termination };
+    return { m, outcome, metrics, harnessError, skipped, termination };
   });
 
   // Card-level classification: are ALL present models non-results?
@@ -70,7 +71,7 @@ export default function SampleRow({ sample, visibleModels, csvData, modelsMeta, 
   // of a failed execution; the existing scoring utility still decides every
   // result that has a recorded outcome.
   const counts = { pass: 0, fail: 0, error: 0, unscored: 0, not_finished: 0, missing: 0 };
-  modelStates.forEach(({ m }) => { counts[getCellOutcome(sample, m, csvData)]++; });
+  modelStates.forEach(({ outcome }) => { counts[outcome]++; });
   const outcomeParts = [
     counts.pass && `${counts.pass} passed`,
     counts.fail && `${counts.fail} failed`,
@@ -104,10 +105,13 @@ export default function SampleRow({ sample, visibleModels, csvData, modelsMeta, 
 
     const pipData = VERIFIERS.map(ar => {
       if (notRun)       return { ar, pipClass: 'pip-null', resultText: notRun.label };
-      if (harnessError) return { ar, pipClass: 'pip-harness', resultText: 'Harness error' };
+      if (harnessError && skipped) return { ar, pipClass: 'pip-harness', resultText: 'Harness error' };
       if (skipped)      return { ar, pipClass: 'pip-skipped', resultText: 'Skipped' };
-      const errVal = ar.errorMetric && metrics[ar.errorMetric];
-      if (errVal)        return { ar, pipClass: 'pip-error', resultText: `Verifier error: ${errVal}` };
+      const issue = getVerifierIssue(metrics, ar);
+      if (issue === 'unresolved') return { ar, pipClass: 'pip-null', resultText: 'Unresolved after scoring error' };
+      if (issue === 'error') {
+        return { ar, pipClass: 'pip-error', resultText: `Verifier error: ${getVerifierDiagnostic(metrics, ar)}` };
+      }
       const val = metrics[ar.metric];
       // Verifier votes that were not unanimous show their tally, such as
       // 2/3, beside the name: visible, but not marked as a problem.
@@ -119,7 +123,7 @@ export default function SampleRow({ sample, visibleModels, csvData, modelsMeta, 
       return { ar, pipClass: 'pip-null', resultText: 'N/A' };
     });
 
-    const summaryHeader = harnessError ? `${m} ⚠ Harness error` : m;
+    const summaryHeader = hasSetupError(metrics) ? `${m}\nSetup diagnostic: ${metrics.setup_errors}` : m;
     const summary = summaryHeader + '\n' + pipData.map(({ ar, resultText }) =>
       `${ar.label.padEnd(12)}${resultText}`
     ).join('\n');
