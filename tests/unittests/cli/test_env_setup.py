@@ -493,6 +493,26 @@ with patch.object(notify, "send_slack_message", send):
 """
 
 
+def _read_ready(master, timeout):
+  """Reads what a pseudo-terminal has for the test, waiting at most `timeout`.
+
+  Args:
+    master: The file descriptor of the terminal's controlling side.
+    timeout: The most seconds to wait for output.
+
+  Returns:
+    The bytes that were ready, b"" if none came in time, or None once the
+    program has closed the terminal.
+  """
+  readable, _, _ = select.select([master], [], [], timeout)
+  if not readable:
+    return b""
+  try:
+    return os.read(master, 65536) or None
+  except OSError:
+    return None
+
+
 def _type_on_a_terminal(tmp_path, launcher, answers):
   """Runs a launcher on a pseudo-terminal and types an answer at each prompt.
 
@@ -534,26 +554,31 @@ def _type_on_a_terminal(tmp_path, launcher, answers):
   deadline = time.monotonic() + 60
   try:
     while time.monotonic() < deadline:
-      readable, _, _ = select.select([master], [], [], 0.1)
-      if readable:
-        try:
-          chunk = os.read(master, 65536)
-        except OSError:
-          break
-        if not chunk:
-          break
+      chunk = _read_ready(master, 0.1)
+      if chunk is None:
+        break
+      if chunk:
         received += chunk
         unread += chunk
         if pending and pending[0][0].encode() in unread:
           unread = b""
           # The prompt is printed before the terminal stops echoing, and what
           # is typed before that is discarded. A person types later, and so
-          # does this test.
+          # does this test. The terminal is still read while the test waits:
+          # its buffer is small (1024 bytes on macOS), and a program that
+          # cannot finish its output never reaches the prompt that stops the
+          # echo.
           while (
               termios.tcgetattr(master)[3] & termios.ECHO
               and time.monotonic() < deadline
           ):
-            time.sleep(0.01)
+            chunk = _read_ready(master, 0.01)
+            if chunk is None:
+              break
+            received += chunk
+            unread += chunk
+          if chunk is None:
+            break
           os.write(master, pending.pop(0)[1].encode() + b"\n")
       elif process.poll() is not None:
         break
