@@ -2532,6 +2532,48 @@ class TestFilesUpdate(unittest.TestCase):
             "enforceSingleParent should keep the last parent",
         )
 
+    def test_update_enforceSingleParent_noop_keeps_modifiedTime(self):
+        """enforceSingleParent=True on a file with at most one parent changes nothing.
+
+        Neither the parents nor modifiedTime may change, because the file
+        already satisfies the single-parent rule.
+        """
+        parent = create_file_or_folder({
+            "name": "Parent",
+            "mimeType": "application/vnd.gridwell-apps.folder",
+            "size": "0",
+            "parents": [],
+        })
+        cases = {
+            "one parent": [parent["id"]],
+            "no parents": [],
+        }
+        for case_name, parents in cases.items():
+            with self.subTest(case=case_name):
+                with freeze_time("2026-01-01T00:00:00Z"):
+                    file_id = create_file_or_folder(
+                        body={
+                            "name": f"{case_name}.txt",
+                            "mimeType": "text/plain",
+                            "parents": parents,
+                        }
+                    )["id"]
+                    initial_modified_time = get_file_metadata_or_content(fileId=file_id)[
+                        "modifiedTime"
+                    ]
+
+                with freeze_time("2026-01-02T00:00:00Z"):
+                    updated_file = update_file_metadata_or_content(
+                        fileId=file_id, enforceSingleParent=True
+                    )
+
+                self.assertEqual(updated_file["parents"], parents)
+                self.assertEqual(
+                    updated_file["modifiedTime"],
+                    initial_modified_time,
+                    "modifiedTime must not change when enforceSingleParent changes nothing",
+                )
+
     def test_update_modifiedTime_default_value(self):
         """Test that modifiedTime has a default value if missing from database.
 

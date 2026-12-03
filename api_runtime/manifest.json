@@ -10,7 +10,7 @@
     "v1.1.0": {
       "manifest": "v1.1.0/manifest.json",
       "archive": "v1.1.0/content.tar",
-      "sha256": "a29b7083bfdb5e108b42530b981adf4afeb86a0d485c795f651c323c8a0f17b2"
+      "sha256": "5701d3d5cbb4c4b9b818f8af19be8b8663e3721cb9b3e27e90072fc7263a348b"
     }
   }
 }
