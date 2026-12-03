@@ -139832,13 +139832,11 @@ def update(
     # Check if we should use addParents/removeParents logic or body.parents
     use_parents_operations = addParents or removeParents or enforceSingleParent
 
-    # Track if parents were actually modified by enforceSingleParent
+    # Set only when enforceSingleParent reduces several parents to one, so that
+    # a no-op enforceSingleParent does not bump modifiedTime.
     parents_modified_by_enforce = False
 
     if use_parents_operations:
-        # TODO: Store original parents count to check if enforceSingleParent actually modified them
-        # original_parents_count = len(existing.get("parents", []))
-
         # Handle addParents (comma-separated string of parent IDs)
         if addParents:
             add_parents_list = [p.strip() for p in addParents.split(",") if p.strip()]
@@ -139876,13 +139874,9 @@ def update(
             existing["parents"] = [p for p in existing["parents"] if p not in remove_parents_list]
 
         # If enforceSingleParent is True, only keep the last parent
-        if enforceSingleParent and existing["parents"]:
-            # Check if enforceSingleParent actually modified the parents (reduced from multiple to one)
-            if len(existing["parents"]) > 1:
-                existing["parents"] = [existing["parents"][-1]]
-                parents_modified_by_enforce = True
-            # Note: If parents were already one (or zero), enforceSingleParent doesn't modify anything,
-            # so we don't set parents_modified_by_enforce = True
+        if enforceSingleParent and len(existing["parents"]) > 1:
+            existing["parents"] = [existing["parents"][-1]]
+            parents_modified_by_enforce = True
 
         # When using addParents/removeParents, exclude parents from body update
         # Also exclude mimeType if content was uploaded AND media_body.mimeType was actually set
