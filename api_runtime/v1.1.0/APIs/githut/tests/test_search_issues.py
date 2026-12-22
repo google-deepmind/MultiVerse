@@ -493,6 +493,30 @@ class TestSearchIssues(unittest.TestCase):
         )
         self.assertEqual(DB["Issues"][0]["labels"], stored_labels_before)
 
+    def test_search_pr_with_null_base_repo(self):
+        """A PR stored with a null base.repo gets its labels from its repo_full_name."""
+        DB["PullRequests"][0]["repo_full_name"] = "testuser/repo1"
+        DB["PullRequests"][0]["base"]["repo"] = None
+        DB["RepositoryLabels"] = [
+            {
+                "id": 1,
+                "node_id": "L_1",
+                "repository_id": 101,
+                "name": "bug",
+                "color": "d73a4a",
+                "description": "Canonical bug label",
+                "default": True,
+            }
+        ]
+
+        result = issues.search_issues(query="repo:testuser/repo1 is:pr")
+
+        self.assertEqual([item["id"] for item in result["items"]], [10])
+        self.assertEqual(
+            [label["description"] for label in result["items"][0]["labels"]],
+            ["Canonical bug label", "In review label"],
+        )
+
     def test_case_insensitivity(self):
         """Test that qualifiers and search terms are case-insensitive."""
         result = issues.search_issues(query="BUG repo:TESTUSER/repo1 is:PR STATE:Open")

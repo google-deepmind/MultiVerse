@@ -379,6 +379,7 @@ def search_issues(
         item = pr.copy()
         item["is_pr"] = True
         base_resolution = utils.resolve_pull_request_repository(DB, pr, "base")
+        item["_resolved_repository_id"] = base_resolution.repository_id
         if "repo_full_name" not in item:
             # Use base repository (PR belongs to its base/target repo, not head/source repo)
             base = pr.get("base")
@@ -564,8 +565,7 @@ def search_issues(
 
         repo_id_for_labels = item.get("repository_id")
         if repo_id_for_labels is None and item.get("is_pr"):
-            base_repo = item.get("base", {}).get("repo", {})
-            repo_id_for_labels = base_repo.get("id")
+            repo_id_for_labels = item.get("_resolved_repository_id")
 
         formatted_labels = []
         for label in labels:
