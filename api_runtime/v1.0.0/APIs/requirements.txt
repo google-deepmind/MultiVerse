@@ -45,7 +45,7 @@ langchain==1.3.9
 langchain_openai==1.1.14
 langchain_anthropic==1.4.6
 deepdiff==8.6.2
-wcmatch==11.2
+wcmatch==13.0
 rfc3339_validator==0.1.4
 icalendar==7.0.3
 reportlab==4.4.4
