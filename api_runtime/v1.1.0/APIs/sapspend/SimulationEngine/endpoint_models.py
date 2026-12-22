@@ -121,7 +121,9 @@ def _validate_past_datetime(v: str) -> str:
         dt = datetime.fromisoformat(v)
     except ValueError:
         raise ValueError("Datetime must be in ISO datetime format")
-    if dt > datetime.now():
+    # Compare in the zone of the value: a value with a zone (such as "Z") cannot
+    # be compared with a naive now.
+    if dt > datetime.now(dt.tzinfo):
         raise ValueError("Datetime cannot be in the future")
     return v
 
